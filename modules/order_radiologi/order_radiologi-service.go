@@ -16,6 +16,7 @@ type OrderRadiologiService interface {
 	Publish(nomorOrderRadiologi string) error
 	Update(nomorOrderRadiologi string, input *OrderRadiologiUpdate) (*OrderRadiologi, error)
 	Delete(nomorOrderRadiologi string) error
+	GetByNoRegistrasi(noRegistrasi string) ([]OrderRadiologi, error)
 }
 
 type orderRadiologiService struct {
@@ -210,4 +211,28 @@ func (s *orderRadiologiService) Delete(KodeOrder string) error {
 	}
 
 	return nil
+}
+
+func (s *orderRadiologiService) GetByNoRegistrasi(noRegistrasi string) ([]OrderRadiologi, error) {
+	var orders []OrderRadiologi
+
+	if err := s.database.Table("erm.order_radiologi").
+		Where("no_registrasi = ?", noRegistrasi).
+		Find(&orders).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, fmt.Errorf("data dengan no_registrasi %s tidak ditemukan", noRegistrasi)
+		}
+		return nil, fmt.Errorf("gagal mendapatkan data: %v", err)
+	}
+
+	for i, order := range orders {
+		var tindakanRadiologi []TindakanRadiologi
+		if err := json.Unmarshal(order.TindakanRadiologi, &tindakanRadiologi); err == nil {
+			orders[i].TindakanRadiologiDeserialized = tindakanRadiologi
+		} else {
+			return nil, fmt.Errorf("gagal mendeserialize TindakanRadiologi: %v", err)
+		}
+	}
+
+	return orders, nil
 }
