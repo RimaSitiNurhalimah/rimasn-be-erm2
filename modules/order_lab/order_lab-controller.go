@@ -120,3 +120,20 @@ func (c *OrderLabController) Update(ctx *gin.Context) {
 
 	ctx.JSON(http.StatusOK, orderObat)
 }
+
+func (c *OrderLabController) GetByNoRegistrasi(ctx *gin.Context) {
+	noRegistrasi := ctx.Param("no_registrasi")
+
+	if noRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
+		return
+	}
+
+	orders, err := c.service.GetByNoRegistrasi(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"data": orders})
+}

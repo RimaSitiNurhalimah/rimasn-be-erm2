@@ -46,5 +46,7 @@ func (s *OrderObatServer) Init() {
 		orderObat.POST("/send/:id", controller.Publish)
 		orderObat.DELETE("/delete/:id", controller.Delete)
 		orderObat.PUT("/update", controller.Update)
+		orderObat.GET("/get-by-no-registrasi/:no_registrasi", controller.GetByNoRegistrasi)
+
 	}
 }

@@ -46,5 +46,7 @@ func (s *OrderLabServer) Init() {
 		orderObatNonlist.POST("/send/:nomor_order_lab", controller.Publish)
 		orderObatNonlist.DELETE("/delete/:nomor_order_lab", controller.Delete)
 		orderObatNonlist.PUT("/update", controller.Update)
+		orderObatNonlist.GET("/get-by-no-registrasi/:no_registrasi", controller.GetByNoRegistrasi)
+
 	}
 }
