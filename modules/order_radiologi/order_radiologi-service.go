@@ -126,9 +126,9 @@ func (s *orderRadiologiService) Publish(nomorOrderRadiologi string) error {
 		return fmt.Errorf("gagal publish ke NATS: %v", err_req)
 	}
 
-	query := `UPDATE erm.order_obat_radiologi
+	query := `UPDATE erm.order_radiologi
           SET kirim_ke_farmasi = ? 
-          WHERE id = ?`
+          WHERE nomor_order_radiologi = ?`
 
 	formattedTime := time.Now().Format("02-01-2006 15:04:05")
 
