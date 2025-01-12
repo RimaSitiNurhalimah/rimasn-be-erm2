@@ -25,6 +25,7 @@ type TriaseService interface {
 	PublishDataTriaseByNomorTriase(nomorTriase string) error
 	PublishDataTriaseWithNoRegistrasi(nomorTriase string) error
 	GetByNoRegistrasi(noRegistrasi string) (Triase, error)
+	CheckIfNoRegistrasiExists(noRegistrasi string) error
 }
 
 type triaseService struct {
@@ -78,6 +79,11 @@ func (service *triaseService) GetAll() ([]Triase, error) {
 	}
 
 	return result, nil
+}
+
+func (s *triaseService) CheckIfNoRegistrasiExists(noRegistrasi string) error {
+    var triase Triase
+    return s.db.Table("erm.triase").Where("no_registrasi = ?", noRegistrasi).First(&triase).Error
 }
 
 func (service *triaseService) Create(triase Triase) (string, error) {
