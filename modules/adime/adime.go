@@ -2,7 +2,7 @@ package adime
 
 type Adime struct {
 	ID                string `json:"id" gorm:"primary_key;type:varchar(25)"`
-	KDInstalasi       string `json:"kd_instalasi" gorm:"type:int8;"`
+	KDInstalasi       string `json:"kd_instalasi"`
 	NamaInstalasi     string `json:"nama_instalasi" gorm:"column:nama_instalasi;type:varchar(30)"`
 	NoRegistrasi      string `json:"no_registrasi" gorm:"column:no_registrasi;type:varchar(20)"`
 	NoRm              string `json:"no_rm" gorm:"type:varchar(30);"`

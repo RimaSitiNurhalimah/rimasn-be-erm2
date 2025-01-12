@@ -6,7 +6,7 @@ package tindakan
 
 type Tindakan struct {
 	ID                string  `json:"id" gorm:"column:id;primary_key;type:char(14)"`
-	KdInstalasi       string  `json:"kd_instalasi" gorm:"column:kd_instalasi;type:int8;"`
+	KdInstalasi       string  `json:"kd_instalasi" gorm:"column:kd_instalasi;"`
 	NamaInstalasi     string  `json:"nama_instalasi" gorm:"column:nama_instalasi;type:varchar(30)"`
 	NoRegistrasi      string  `json:"no_registrasi" gorm:"column:no_registrasi;type:varchar(30);"`
 	NoRm              string  `json:"no_rm" gorm:"type:varchar(30);"`
