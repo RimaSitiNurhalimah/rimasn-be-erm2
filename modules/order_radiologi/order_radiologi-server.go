@@ -46,5 +46,6 @@ func (s *OrderRadiologiServer) Init() {
 		orderObatNonlist.POST("/send/:nomor_order_radiologi", controller.Publish)
 		orderObatNonlist.DELETE("/delete/:nomor_order_radiologi", controller.Delete)
 		orderObatNonlist.PUT("/update", controller.Update)
+		orderObatNonlist.GET("/get-by-no-registrasi/:no_registrasi", controller.GetOrderRadiologiByNoRegistrasi)
 	}
 }

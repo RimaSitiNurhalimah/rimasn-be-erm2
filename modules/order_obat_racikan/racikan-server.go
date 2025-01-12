@@ -47,5 +47,6 @@ func (s *OrderObatRacikanServer) Init() {
 		orderObatNonlist.POST("/send/:id", controller.Publish)
 		orderObatNonlist.DELETE("/delete/:id", controller.Delete)
 		orderObatNonlist.PUT("/update", controller.Update)
+		orderObatNonlist.GET("/get-by-no-registrasi/:no_registrasi", controller.GetByNoRegistrasiHandler)
 	}
 }

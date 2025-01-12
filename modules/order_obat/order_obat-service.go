@@ -17,6 +17,7 @@ type OrderObatService interface {
 	Publish(noRegistrasi string) error
 	Delete(ID string) error
 	Update(ID string, input *OrderObatNonRacikanUpdate) (*OrderObatNonRacikan, error)
+	GetByNoRegistrasi(noRegistrasi string) ([]OrderObatNonRacikan, error)
 }
 
 type orderObatService struct {
@@ -197,4 +198,19 @@ func (service *orderObatService) Update(ID string, input *OrderObatNonRacikanUpd
 
 	return &orderobat, nil
 
+}
+
+func (s *orderObatService) GetByNoRegistrasi(noRegistrasi string) ([]OrderObatNonRacikan, error) {
+	var orders []OrderObatNonRacikan
+
+	if err := s.database.Table("erm.order_obat_non_racikan").
+		Where("no_registrasi = ?", noRegistrasi).
+		Find(&orders).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, fmt.Errorf("data dengan no_registrasi %s tidak ditemukan", noRegistrasi)
+		}
+		return nil, fmt.Errorf("gagal mengambil data dengan no_registrasi %s: %v", noRegistrasi, err)
+	}
+
+	return orders, nil
 }
