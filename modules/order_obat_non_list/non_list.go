@@ -8,7 +8,7 @@ type OrderObatNonList struct {
 	NoRm           string    `json:"no_rm" gorm:"column:no_rm;type:varchar(255);"`
 	KodeObat       int64     `json:"kode_obat" gorm:"column:kode_obat;type:int8;"`
 	NamaObat       string    `json:"nama_obat" gorm:"column:nama_obat;type:varchar(255);"`
-	JumlahObat     int64     `json:"jumlah_obat" gorm:"column:jumlah_obat;type:int8;"`
+	JumlahObat     float64     `json:"jumlah_obat" gorm:"column:jumlah_obat;"`
 	Qty            float64   `json:"qty" gorm:"column:qty;"`
 	FrekuensiX     float64   `json:"frekuensi_x" gorm:"column:frekuensi_x;"`
 	FrekuensiHari  float64   `json:"frekuensi_hari" gorm:"column:frekuensi_hari;"`
@@ -33,7 +33,7 @@ type OrderObatNonListCreate struct {
 	NoRm          string  `json:"no_rm"`
 	KodeObat      int64   `json:"kode_obat"`
 	NamaObat      string  `json:"nama_obat"`
-	JumlahObat    int64   `json:"jumlah_obat"`
+	JumlahObat    float64   `json:"jumlah_obat"`
 	Qty           float64 `json:"qty"`
 	KdAturanPakai int64   `json:"kd_aturan_pakai"`
 	AturanPakai   string  `json:"aturan_pakai"`
@@ -49,7 +49,7 @@ type OrderObatNonListUpdate struct {
 	ID            string  `json:"id"`
 	KodeObat      int64   `json:"kode_obat"`
 	NamaObat      string  `json:"nama_obat"`
-	JumlahObat    int64   `json:"jumlah_obat"`
+	JumlahObat    float64   `json:"jumlah_obat"`
 	Qty           float64 `json:"qty"`
 	KdAturanPakai int64   `json:"kd_aturan_pakai"`
 	AturanPakai   string  `json:"aturan_pakai"`
