@@ -16,6 +16,8 @@ type OrderLabService interface {
 	Publish(nomorOrderLab string) error
 	Update(nomorOrderLab string, input *OrderLabUpdate) (*OrderLab, error)
 	Delete(nomorOrderLab string) error
+	GetByNoRegistrasi(noRegistrasi string) ([]OrderLab, error)
+
 }
 
 type orderLabService struct {
@@ -206,4 +208,27 @@ func (s *orderLabService) Delete(KodeOrder string) error {
 	}
 
 	return nil
+}
+func (s *orderLabService) GetByNoRegistrasi(noRegistrasi string) ([]OrderLab, error) {
+	var orders []OrderLab
+
+	if err := s.database.Table("erm.order_lab").
+		Where("no_registrasi = ?", noRegistrasi).
+		Find(&orders).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, fmt.Errorf("data dengan no registrasi %s tidak ditemukan", noRegistrasi)
+		}
+		return nil, fmt.Errorf("gagal mengambil data dengan no registrasi %s: %v", noRegistrasi, err)
+	}
+
+	for i, order := range orders {
+		var tindakanLab []TindakanLab
+		if err := json.Unmarshal(order.TindakanLab, &tindakanLab); err == nil {
+			orders[i].TindakanLabDeserialized = tindakanLab
+		} else {
+			return nil, fmt.Errorf("gagal memproses tindakan_lab untuk order %s: %v", order.NomorOrderLab, err)
+		}
+	}
+
+	return orders, nil
 }

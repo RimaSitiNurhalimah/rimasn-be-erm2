@@ -120,3 +120,19 @@ func (c *OrderRadiologiController) Update(ctx *gin.Context) {
 
 	ctx.JSON(http.StatusOK, orderObat)
 }
+
+func (ctrl *OrderRadiologiController) GetOrderRadiologiByNoRegistrasi(c *gin.Context) {
+	noRegistrasi := c.Param("no_registrasi")
+
+	orders, err := ctrl.service.GetByNoRegistrasi(noRegistrasi)
+	if err != nil {
+		c.JSON(http.StatusNotFound, gin.H{
+			"error": err.Error(),
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"data": orders,
+	})
+}
