@@ -168,7 +168,7 @@ func (c *tindakanController) DeleteTindakan(ctx *gin.Context) {
 }
 
 func (c *tindakanController) SendToRmById(ctx *gin.Context) {
-	id := ctx.Query("id_tindakan")
+	id := ctx.Param("id_tindakan")
 
 	if id == "" {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "id_tindakan tidak boleh kosong"})
