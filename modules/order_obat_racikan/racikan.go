@@ -6,12 +6,12 @@ import (
 )
 
 type TindakanLab struct {
-	KodeObat int64  `json:"kode_obat"`
-	NamaObat string `json:"nama_obat"`
-	Qty      int64  `json:"qty"`
-	Satuan   string `json:"satuan"`
-	IsDelete string `json:"is_delete"`
-	IsNew    string `json:"is_new"`
+	KodeObat int64   `json:"kode_obat"`
+	NamaObat string  `json:"nama_obat"`
+	Qty      float64 `json:"qty"`
+	Satuan   string  `json:"satuan"`
+	IsDelete string  `json:"is_delete"`
+	IsNew    string  `json:"is_new"`
 }
 
 type OrderObatRacikan struct {
@@ -20,9 +20,9 @@ type OrderObatRacikan struct {
 	NoRm                    string          `json:"no_rm" gorm:"column:no_rm;type:varchar(255);"`
 	Signa                   string          `json:"signa" gorm:"column:signa;type:varchar(255);"`
 	NamaRacikan             string          `json:"nama_racikan" gorm:"column:nama_racikan;type:varchar(255);"`
-	FrekuensiX              int64           `json:"frekuensi_x" gorm:"column:frekuensi_x;type:int8;"`
-	FrekuensiHari           int64           `json:"frekuensi_hari" gorm:"column:frekuensi_hari;type:int8;"`
-	KdSatuanObat            int64           `json:"kd_satuan_obat" gorm:"column:kd_satuan_obat;type:int8;"`
+	FrekuensiX              float64         `json:"frekuensi_x" gorm:"column:frekuensi_x;"`
+	FrekuensiHari           float64         `json:"frekuensi_hari" gorm:"column:frekuensi_hari;"`
+	KdSatuanObat            int64           `json:"kd_satuan_obat" gorm:"column:kd_satuan_obat;"`
 	SatuanObat              string          `json:"satuan_obat" gorm:"column:satuan_obat;type:varchar(255);"`
 	Catatan                 string          `json:"catatan" gorm:"column:catatan;type:varchar(255);"`
 	Draf                    string          `json:"draf" gorm:"column:draf;type:varchar(20);"`
@@ -42,8 +42,8 @@ type OrderObatRacikanUpdate struct {
 	Signa         string        `json:"signa"`
 	Catatan       string        `json:"catatan"`
 	NamaRacikan   string        `json:"nama_racikan" gorm:"column:nama_racikan;type:varchar(255);"`
-	FrekuensiX    int64         `json:"frekuensi_x" gorm:"column:frekuensi_x;type:int8;"`
-	FrekuensiHari int64         `json:"frekuensi_hari" gorm:"column:frekuensi_hari;type:int8;"`
+	FrekuensiX    float64       `json:"frekuensi_x" gorm:"column:frekuensi_x;type:int8;"`
+	FrekuensiHari float64       `json:"frekuensi_hari" gorm:"column:frekuensi_hari;type:int8;"`
 	KdSatuanObat  int64         `json:"kd_satuan_obat" gorm:"column:kd_satuan_obat;type:int8;"`
 	SatuanObat    string        `json:"satuan_obat" gorm:"column:satuan_obat;type:varchar(255);"`
 	TindakanLab   []TindakanLab `json:"tindakan_lab"`
@@ -54,11 +54,11 @@ type OrderObatRacikanCreate struct {
 	NoRm          string        `json:"no_rm"`
 	Signa         string        `json:"signa"`
 	NamaRacikan   string        `json:"nama_racikan" gorm:"column:nama_racikan;type:varchar(255);"`
-	FrekuensiX    int64         `json:"frekuensi_x" gorm:"column:frekuensi_x;type:int8;"`
-	FrekuensiHari int64         `json:"frekuensi_hari" gorm:"column:frekuensi_hari;type:int8;"`
+	FrekuensiX    float64       `json:"frekuensi_x" gorm:"column:frekuensi_x;type:int8;"`
+	FrekuensiHari float64       `json:"frekuensi_hari" gorm:"column:frekuensi_hari;type:int8;"`
 	KdSatuanObat  int64         `json:"kd_satuan_obat" gorm:"column:kd_satuan_obat;type:int8;"`
 	SatuanObat    string        `json:"satuan_obat" gorm:"column:satuan_obat;type:varchar(255);"`
-	Qty           int64         `json:"qty"`
+	Qty           float64       `json:"qty"`
 	Catatan       string        `json:"catatan"`
 	TindakanLab   []TindakanLab `json:"tindakan_lab"`
 }
