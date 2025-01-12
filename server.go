@@ -53,58 +53,6 @@ func main() {
 	}
 	defer nc.Close()
 
-	// js, err := nc.JetStream()
-	// if err != nil {
-	// 	log.Fatalf("Error initializing JetStream: %v", err)
-	// }
-
-	// streams := []struct {
-	// 	Name     string
-	// 	Subjects []string
-	// }{
-	// 	{"admlayanan-rajal", []string{"adm-rawat-jalan"}},
-	// 	{"admlayanan-rawatinap", []string{"adm-layanan-rawatinap"}},
-	// 	{"pendaftaran-igd-triase", []string{"pendaftaran-igd-triase"}},
-	// 	{"pendaftaran-igd-registrasi", []string{"pendaftaran-igd-registrasi"}},
-	// 	{"pendaftaran-igd-pasien", []string{"pendaftaran-igd-pasien"}},
-	// 	{"erm-radiologi", []string{"pendaftaran-radiologi"}},
-	// 	{"erm-radioterapi", []string{"pendaftaran-radioterapi"}},
-	// 	{"erm-kemoterapi", []string{"pendaftaran-kemoterapi"}},
-	// 	{"erm-hemodialisa", []string{"pendaftaran-hemodialisa"}},
-	// 	{"erm-rehabilitasi-medis", []string{"pendaftaran-rehabilitasi-medis"}},
-	// 	{"erm-mcu", []string{"pendaftaran-mcu"}},
-	// 	{"terima-order-obat-non-list", []string{"terima-order-obat-non-list"}},
-	// 	{"erm-terima-order-obat-nonracikan", []string{"terima-order-obat-nonracikan"}},
-	// 	{"erm-terima-order-obat-racikan", []string{"terima-order-obat-racikan"}},
-	// 	{"erm-terima-order-lab", []string{"terima-order-lab"}},
-	// 	{"erm-terima-order-radiologi", []string{"terima-order-radiologi"}},
-	// 	{"erm-update-status-order-obat-nonracikan", []string{"update-status-order-obat-nonracikan"}},
-	// 	{"erm-update-status-order-lab", []string{"update-status-order-lab"}},
-	// 	{"erm-update-status-order-radiologi", []string{"update-status-order-radiologi"}},
-	// 	{"erm-update-status-order-obat-non-list", []string{"update-status-order-obat-non-list"}},
-	// 	{"erm-update-status-order-obat-racikan", []string{"update-status-order-racikan"}},
-	// 	{"erm-perintah-publish", []string{"perintah-publish"}},
-	// 	{"erm-kirim-tindakan", []string{"kirim-tindakan"}},
-	// }
-
-	// for _, stream := range streams {
-	// 	_, err := js.AddStream(&nats.StreamConfig{
-	// 		Name:      stream.Name,
-	// 		Subjects:  stream.Subjects,
-	// 		Storage:   nats.FileStorage,
-	// 		Retention: nats.LimitsPolicy,
-	// 		MaxMsgs:   -1,
-	// 		MaxBytes:  -1,
-	// 	})
-	// 	if err != nil {
-	// 		log.Printf("Error creating stream '%s': %v", stream.Name, err)
-	// 	} else {
-	// 		log.Printf("Stream '%s' created successfully", stream.Name)
-	// 	}
-	// }
-
-	log.Println("Subscriber started, listening for messages...")
-
 	mainServer := gin.New()
 	mainServer.Use(gin.Recovery())
 
@@ -124,26 +72,12 @@ func main() {
 		})
 	})
 
-	// var wg sync.WaitGroup
-
-	// m_nats := modules.NewModulesNats(configEnv)
-	// wg.Add(1)
-	// go func() {
-	// 	defer wg.Done()
-	// 	m_nats.Run(nc, db)
-	// }()
-
 	m := modules.NewModules(mainServer, db, nc, "v1.0")
 	m.Init()
-	// go func() {
 	port := configEnv.Port
 	log.Printf("Starting server on port %s", port)
 	if err := mainServer.Run(":" + port); err != nil {
 		log.Fatalf("Failed to start server: %v", err)
 	}
-	// }()
 
-	// wg.Wait()
-
-	log.Printf("Server is ready and listening.")
 }
