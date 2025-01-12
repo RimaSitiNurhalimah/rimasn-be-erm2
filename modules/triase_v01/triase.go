@@ -1,0 +1,109 @@
+package triase_v01
+
+import (
+	"time"
+)
+
+type Triase struct {
+	NomorTriase                  string    `json:"nomor_triase" gorm:"primary_key; type:varchar(255)"`
+	NoRegistrasi                 string    `json:"no_registrasi" gorm:"type:varchar(255)"`
+	TanggalRegistrasi            string    `json:"tanggal_registrasi" gorm:"type:varchar(255)"`
+	NamaAlias                    string    `json:"nama_alias" gorm:"type:varchar(255)"`
+	NIK                          string    `json:"nik" gorm:"type:varchar(255)"`
+	Alamat                       string    `json:"alamat" gorm:"type:varchar(255)"`
+	KdJenisKelamin               int64     `json:"kd_jenis_kelamin" gorm:"type:int;;"`
+	JenisKelamin                 string    `json:"jenis_kelamin" gorm:"type:varchar(30);"`
+	NoRm                         string    `json:"no_rm" gorm:"type:varchar(255)"`
+	KdDokter                     int       `json:"kd_dokter" gorm:"type:int"`
+	NamaDokter                   string    `json:"nama_dokter" gorm:"type:varchar(255)"`
+	TanggalMasuk                 string    `json:"tanggal_masuk" gorm:"type:varchar(10)"`
+	JamMasuk                     string    `json:"jam_masuk" gorm:"type:varchar(10)"`
+	SaranaTransportasiKedatangan string    `json:"sarana_transportasi_kedatangan" gorm:"type:varchar(255)"`
+	DikirimOleh                  string    `json:"dikirim_oleh" gorm:"type:varchar(255)"`
+	DiantarOleh                  string    `json:"diantar_oleh" gorm:"type:varchar(255)"`
+	SaatDatang                   string    `json:"saat_datang" gorm:"type:varchar(255)"`
+	KategoriTriase               string    `json:"kategori_triase" gorm:"type:varchar(255)"`
+	SkalaNyeri                   int64     `json:"skala_nyeri" gorm:"type:int"`
+	LevelKesadaranE              string    `json:"level_kesadaran_e" gorm:"type:varchar(255)"`
+	LevelKesadaranV              string    `json:"level_kesadaran_v" gorm:"type:varchar(255)"`
+	LevelKesadaranM              string    `json:"level_kesadaran_m" gorm:"type:varchar(255)"`
+	Anamnesa                     string    `json:"anamnesa" gorm:"type:varchar(255)"`
+	Diagnosa                     string    `json:"diagnosa" gorm:"type:varchar(255)"`
+	JenisKasus                   string    `json:"jenis_kasus" gorm:"type:varchar(255)"`
+	JenisLayanan                 string    `json:"jenis_layanan" gorm:"type:varchar(255)"`
+	FotoTriase                   string    `json:"foto_triase" gorm:"type:varchar(255)"`
+	FotoURLTriase                string    `json:"foto_url_triase" gorm:"type:varchar(5100)"`
+	Published                    string    `json:"published" gorm:"column:published;type:varchar(10)"`
+	CreatedAt                    time.Time `json:"-" gorm:"autoCreateTime"`
+	UpdatedAt                    time.Time `json:"-" gorm:"column:updated_at;autoUpdateTime"`
+}
+
+type TriaseCreate struct {
+	NoRegistrasi                 string `json:"no_registrasi"`
+	NomorTriase                  string `json:"nomor_triase"`
+	NamaAlias                    string `json:"nama_alias"`
+	NIK                          string `json:"nik"`
+	Alamat                       string `json:"alamat"`
+	KdJenisKelamin               int64  `json:"kd_jenis_kelamin"`
+	JenisKelamin                 string `json:"jenis_kelamin"`
+	NoRm                         string `json:"no_rm"`
+	KdDokter                     int    `json:"kd_dokter"`
+	NamaDokter                   string `json:"nama_dokter"`
+	TanggalMasuk                 string `json:"tanggal_masuk"`
+	JamMasuk                     string `json:"jam_masuk"`
+	SaranaTransportasiKedatangan string `json:"sarana_transportasi_kedatangan"`
+	DikirimOleh                  string `json:"dikirim_oleh"`
+	DiantarOleh                  string `json:"diantar_oleh"`
+	SaatDatang                   string `json:"saat_datang"`
+	KategoriTriase               string `json:"kategori_triase"`
+	SkalaNyeri                   int64  `json:"skala_nyeri"`
+	LevelKesadaranE              string `json:"level_kesadaran_e"`
+	LevelKesadaranV              string `json:"level_kesadaran_v"`
+	LevelKesadaranM              string `json:"level_kesadaran_m"`
+	Anamnesa                     string `json:"anamnesa"`
+	Diagnosa                     string `json:"diagnosa"`
+	JenisKasus                   string `json:"jenis_kasus"`
+	JenisLayanan                 string `json:"jenis_layanan"`
+	FotoTriase                   string `json:"foto_triase"`
+	FotoURLTriase                string `json:"foto_url_triase"`
+}
+
+type TriaseEdit struct {
+	NoRegistrasi                 string `json:"no_registrasi"`
+	TanggalRegistrasi            string `json:"tanggal_registrasi"`
+	NamaAlias                    string `json:"nama_alias"`
+	NIK                          string `json:"nik"`
+	Alamat                       string `json:"alamat"`
+	KdJenisKelamin               int64  `json:"kd_jenis_kelamin"`
+	JenisKelamin                 string `json:"jenis_kelamin"`
+	NoRm                         string `json:"no_rm"`
+	KdDokter                     int    `json:"kd_dokter"`
+	NamaDokter                   string `json:"nama_dokter"`
+	TanggalMasuk                 string `json:"tanggal_masuk"`
+	JamMasuk                     string `json:"jam_masuk"`
+	SaranaTransportasiKedatangan string `json:"sarana_transportasi_kedatangan"`
+	DikirimOleh                  string `json:"dikirim_oleh"`
+	DiantarOleh                  string `json:"diantar_oleh"`
+	SaatDatang                   string `json:"saat_datang"`
+	KategoriTriase               string `json:"kategori_triase"`
+	SkalaNyeri                   int64  `json:"skala_nyeri"`
+	LevelKesadaranE              string `json:"level_kesadaran_e"`
+	LevelKesadaranV              string `json:"level_kesadaran_v"`
+	LevelKesadaranM              string `json:"level_kesadaran_m"`
+	Anamnesa                     string `json:"anamnesa"`
+	Diagnosa                     string `json:"diagnosa"`
+	JenisKasus                   string `json:"jenis_kasus"`
+	JenisLayanan                 string `json:"jenis_layanan"`
+	FotoTriase                   string `json:"foto_triase"`
+	FotoURLTriase                string `json:"foto_url_triase"`
+}
+
+type PayloadTriase struct {
+	NomorTriase       string `json:"nomor_triase"`
+	NoRegistrasi      string `json:"no_registrasi"`
+	TanggalRegistrasi string `json:"tanggal_registrasi"`
+	NamaAlias         string `json:"nama_alias"`
+	NIK               string `json:"nik"`
+	KdJenisKelamin    int64  `json:"kd_jenis_kelamin"`
+	JenisKelamin      string `json:"jenis_kelamin"`
+}

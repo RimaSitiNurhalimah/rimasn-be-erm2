@@ -1,0 +1,341 @@
+package triase_v01
+
+import (
+	"be-erm/helper"
+	"crypto/sha256"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"log"
+	"strconv"
+	"strings"
+	"time"
+
+	"github.com/gin-gonic/gin"
+	"github.com/nats-io/nats.go"
+	"gorm.io/gorm"
+)
+
+type TriaseController interface {
+	GetAll(ctx *gin.Context) ListResponse
+	GetList(ctx *gin.Context) ListResponse
+	GetByNomorTriase(ctx *gin.Context) (Triase, error)
+	Create(ctx *gin.Context) (Triase, error)
+	Update(ctx *gin.Context) (Triase, error)
+	Delete(ctx *gin.Context) error
+	GetByNoRegistrasi(ctx *gin.Context) (Triase, error)
+}
+
+type triaseController struct {
+	service TriaseService
+}
+
+func NewTriaseController(db *gorm.DB, nc *nats.Conn) TriaseController {
+	return &triaseController{
+		service: NewTriaseService(db, nc),
+	}
+}
+
+type ListResponse struct {
+	TotalRows int64    `json:"total_row"`
+	Data      []Triase `json:"data"`
+}
+
+func (c *triaseController) GetAll(ctx *gin.Context) ListResponse {
+	data, err := c.service.GetAll()
+	if err != nil {
+		return ListResponse{
+			TotalRows: 0,
+			Data:      []Triase{},
+		}
+	}
+
+	return ListResponse{
+		TotalRows: int64(len(data)),
+		Data:      data,
+	}
+}
+
+func (c *triaseController) GetList(ctx *gin.Context) ListResponse {
+	limit, _ := strconv.ParseInt(ctx.DefaultQuery("limit", "10"), 10, 64)
+	offset, _ := strconv.ParseInt(ctx.DefaultQuery("offset", "0"), 10, 64)
+	page, _ := strconv.ParseInt(ctx.DefaultQuery("page", "1"), 10, 64)
+	sort := ctx.DefaultQuery("sort", "")
+	order := ctx.DefaultQuery("order", "")
+	search := ctx.DefaultQuery("search", "")
+
+	data, totalData := c.service.GetList(limit, offset, page, sort, order, search)
+
+	return ListResponse{
+		TotalRows: totalData,
+		Data:      data,
+	}
+}
+
+func (c *triaseController) GetByNomorTriase(ctx *gin.Context) (Triase, error) {
+	nomorStr := ctx.Param("nomor_triase")
+	if nomorStr == "" {
+		return Triase{}, errors.New("Parameter nomor_triase tidak valid")
+	}
+
+	result, err := c.service.GetByNomorTriase(nomorStr)
+	if err != nil {
+		return Triase{}, err
+	}
+
+	return result, nil
+}
+
+func (c *triaseController) Create(ctx *gin.Context) (Triase, error) {
+	var triase Triase
+	var triaseCreate TriaseCreate
+
+	if err := ctx.Request.ParseMultipartForm(10 << 20); err != nil {
+		return Triase{}, errors.New("Permintaan tidak dapat diproses saat parsing form data, silakan coba lagi")
+	}
+
+	jsonData := ctx.Request.FormValue("data")
+	if jsonData == "" {
+		return Triase{}, errors.New("Data JSON tidak tersedia dalam form-data, silakan periksa kembali input yang diberikan")
+	}
+
+	if err := json.Unmarshal([]byte(jsonData), &triaseCreate); err != nil {
+		return Triase{}, errors.New("Format JSON tidak valid, silakan periksa kembali struktur data yang diberikan")
+	}
+
+	file, err := ctx.FormFile("foto_triase")
+	if err == nil {
+		filename, err := helper.UploadToMinio(file, helper.TRIASE)
+		if err != nil {
+			return Triase{}, errors.New("Permintaan tidak dapat diproses saat mengupload foto triase, silakan coba lagi")
+		}
+		triase.FotoTriase = filename
+	}
+
+	triaseCreate.TanggalMasuk = time.Now().Format("02-01-2006")
+	triaseCreate.JamMasuk = time.Now().Format("15:04:05")
+
+	triase.NomorTriase = triaseCreate.NomorTriase
+	triase.NoRegistrasi = triaseCreate.NoRegistrasi
+	triase.NomorTriase = triaseCreate.NomorTriase
+	triase.NamaAlias = triaseCreate.NamaAlias
+	triase.NIK = triaseCreate.NIK
+	triase.Alamat = triaseCreate.Alamat
+	triase.KdJenisKelamin = triaseCreate.KdJenisKelamin
+	triase.JenisKelamin = triaseCreate.JenisKelamin
+	triase.NoRm = triaseCreate.NoRm
+	triase.KdDokter = triaseCreate.KdDokter
+	triase.NamaDokter = triaseCreate.NamaDokter
+	triase.TanggalMasuk = triaseCreate.TanggalMasuk
+	triase.JamMasuk = triaseCreate.JamMasuk
+	triase.SaranaTransportasiKedatangan = triaseCreate.SaranaTransportasiKedatangan
+	triase.DikirimOleh = triaseCreate.DikirimOleh
+	triase.DiantarOleh = triaseCreate.DiantarOleh
+	triase.SaatDatang = triaseCreate.SaatDatang
+	triase.KategoriTriase = triaseCreate.KategoriTriase
+	triase.SkalaNyeri = triaseCreate.SkalaNyeri
+	triase.LevelKesadaranE = triaseCreate.LevelKesadaranE
+	triase.LevelKesadaranV = triaseCreate.LevelKesadaranV
+	triase.LevelKesadaranM = triaseCreate.LevelKesadaranM
+	triase.Anamnesa = triaseCreate.Anamnesa
+	triase.Diagnosa = triaseCreate.Diagnosa
+	triase.JenisKasus = triaseCreate.JenisKasus
+	triase.JenisLayanan = triaseCreate.JenisLayanan
+
+	nomorTriase, err := c.service.Create(triase)
+	if err != nil {
+		return Triase{}, err
+	}
+
+	time.Sleep(100 * time.Millisecond)
+
+	if triaseCreate.NoRegistrasi != "" {
+		if err := c.service.PublishDataTriaseWithNoRegistrasi(nomorTriase); err != nil {
+			log.Printf("Warning: gagal publish data triase dengan no registrasi: %v", err)
+		} else {
+			log.Printf("Berhasil publish data triase dengan no registrasi: %s", triaseCreate.NoRegistrasi)
+		}
+	} else {
+		if err := c.service.PublishDataTriaseByNomorTriase(nomorTriase); err != nil {
+			log.Printf("Warning: gagal publish data triase: %v", err)
+		} else {
+			log.Printf("Berhasil publish data triase: %s", nomorTriase)
+		}
+	}
+
+	result, err := c.service.GetByNomorTriase(nomorTriase)
+	if err != nil {
+		return Triase{}, err
+	}
+
+	return result, nil
+}
+
+func (c *triaseController) Update(ctx *gin.Context) (Triase, error) {
+	nomorTriase := ctx.Param("nomor_triase")
+	var triase Triase
+	var triaseEdit TriaseEdit
+
+	if err := ctx.Request.ParseMultipartForm(10 << 20); err != nil {
+		return Triase{}, errors.New("Permintaan tidak dapat diproses saat parsing form data, silakan coba lagi")
+	}
+
+	jsonData := ctx.Request.FormValue("data")
+	if jsonData == "" {
+		return Triase{}, errors.New("Data JSON tidak tersedia dalam form-data, silakan periksa kembali input yang diberikan")
+	}
+
+	if err := json.Unmarshal([]byte(jsonData), &triaseEdit); err != nil {
+		return Triase{}, errors.New("Format JSON tidak valid, silakan periksa kembali struktur data yang diberikan")
+	}
+
+	if nomorTriase == "" {
+		return Triase{}, errors.New("Nomor triase tidak boleh kosong, silakan periksa input yang diberikan")
+	}
+
+	triaseLama, err := c.service.GetByNomorTriase(nomorTriase)
+	if err != nil {
+		return Triase{}, errors.New("Data triase tidak ditemukan")
+	}
+
+	triase = triaseLama
+
+	file, err := ctx.FormFile("foto_triase")
+	if err == nil { // Ada file foto baru yang diupload
+		if triaseLama.FotoTriase == "" {
+			filename, err := helper.UploadToMinio(file, helper.TRIASE)
+			if err != nil {
+				return Triase{}, errors.New("permintaan tidak dapat diproses saat mengupload foto triase, silakan coba lagi")
+			}
+			triase.FotoTriase = filename
+		} else {
+			newFile, err := file.Open()
+			if err != nil {
+				return Triase{}, errors.New("permintaan tidak dapat diproses saat membuka file foto triase baru")
+			}
+			defer newFile.Close()
+
+			newHash := sha256.New()
+			if _, err := io.Copy(newHash, newFile); err != nil {
+				return Triase{}, errors.New("permintaan tidak dapat diproses saat membaca file foto triase baru")
+			}
+			newFileHash := fmt.Sprintf("%x", newHash.Sum(nil))
+
+			oldFile, err := helper.GetFileFromMinio(triaseLama.FotoTriase, helper.TRIASE)
+			if err != nil {
+				newFile.Seek(0, 0)
+				filename, err := helper.UploadToMinio(file, helper.TRIASE)
+				if err != nil {
+					return Triase{}, errors.New("permintaan tidak dapat diproses saat mengupload foto triase, silakan coba lagi")
+				}
+				if err := helper.DeleteFromMinio(triaseLama.FotoTriase, helper.TRIASE); err != nil {
+					log.Printf("Peringatan: Gagal menghapus foto triase lama dari storage")
+				}
+				triase.FotoTriase = filename
+			} else {
+				oldHash := sha256.New()
+				if _, err := io.Copy(oldHash, oldFile); err != nil {
+					newFile.Seek(0, 0)
+					filename, err := helper.UploadToMinio(file, helper.TRIASE)
+					if err != nil {
+						return Triase{}, errors.New("permintaan tidak dapat diproses saat mengupload foto triase, silakan coba lagi")
+					}
+					if err := helper.DeleteFromMinio(triaseLama.FotoTriase, helper.TRIASE); err != nil {
+						log.Printf("Peringatan: Gagal menghapus foto triase lama dari storage")
+					}
+					triase.FotoTriase = filename
+				} else {
+					oldFileHash := fmt.Sprintf("%x", oldHash.Sum(nil))
+					if newFileHash != oldFileHash {
+						newFile.Seek(0, 0)
+						filename, err := helper.UploadToMinio(file, helper.TRIASE)
+						if err != nil {
+							return Triase{}, errors.New("permintaan tidak dapat diproses saat mengupload foto triase, silakan coba lagi")
+						}
+						if err := helper.DeleteFromMinio(triaseLama.FotoTriase, helper.TRIASE); err != nil {
+							log.Printf("Peringatan: Gagal menghapus foto triase lama dari storage")
+						}
+						triase.FotoTriase = filename
+					} else {
+						triase.FotoTriase = triaseLama.FotoTriase
+					}
+				}
+			}
+		}
+	} else {
+		triase.FotoTriase = triaseLama.FotoTriase
+	}
+
+	triase.NamaAlias = triaseEdit.NamaAlias
+	triase.NIK = triaseEdit.NIK
+	triase.Alamat = triaseEdit.Alamat
+	triase.KdJenisKelamin = triaseEdit.KdJenisKelamin
+	triase.JenisKelamin = triaseEdit.JenisKelamin
+	triase.NoRm = triaseEdit.NoRm
+	triase.KdDokter = triaseEdit.KdDokter
+	triase.NamaDokter = triaseEdit.NamaDokter
+	triase.TanggalMasuk = triaseEdit.TanggalMasuk
+	triase.JamMasuk = triaseEdit.JamMasuk
+	triase.SaranaTransportasiKedatangan = triaseEdit.SaranaTransportasiKedatangan
+	triase.DikirimOleh = triaseEdit.DikirimOleh
+	triase.DiantarOleh = triaseEdit.DiantarOleh
+	triase.SaatDatang = triaseEdit.SaatDatang
+	triase.KategoriTriase = triaseEdit.KategoriTriase
+	triase.SkalaNyeri = triaseEdit.SkalaNyeri
+	triase.LevelKesadaranE = triaseEdit.LevelKesadaranE
+	triase.LevelKesadaranV = triaseEdit.LevelKesadaranV
+	triase.LevelKesadaranM = triaseEdit.LevelKesadaranM
+	triase.Anamnesa = triaseEdit.Anamnesa
+	triase.Diagnosa = triaseEdit.Diagnosa
+	triase.JenisKasus = triaseEdit.JenisKasus
+	triase.JenisLayanan = triaseEdit.JenisLayanan
+
+	result, err := c.service.Update(triase)
+	if err != nil {
+		return Triase{}, err
+	}
+
+	return result, nil
+}
+
+func (c *triaseController) Delete(ctx *gin.Context) error {
+	nomorStr := ctx.Param("nomor_triase")
+	if nomorStr == "" {
+		return errors.New("Parameter nomor triase tidak valid, silakan periksa kembali input yang diberikan")
+	}
+
+	// Ambil data triase
+	triase, err := c.service.GetByNomorTriase(nomorStr)
+	if err != nil {
+		return errors.New("Data triase tidak ditemukan, silakan periksa kembali input yang diberikan")
+	}
+
+	// Hapus data triase
+	err = c.service.Delete(triase)
+	if err != nil {
+		errMsg := strings.ToLower(err.Error())
+		switch {
+		case strings.Contains(errMsg, "foreign key constraint"):
+			return errors.New("Permintaan tidak dapat diproses saat menghapus data triase karena masih digunakan pada data lain")
+		default:
+			return errors.New("Permintaan tidak dapat diproses saat menghapus data triase")
+		}
+	}
+
+	return nil
+}
+
+func (c *triaseController) GetByNoRegistrasi(ctx *gin.Context) (Triase, error) {
+	noRegistrasi := ctx.Param("no_registrasi")
+	if noRegistrasi == "" {
+		return Triase{}, errors.New("Parameter no_registrasi tidak valid")
+	}
+
+	result, err := c.service.GetByNoRegistrasi(noRegistrasi)
+	if err != nil {
+		return Triase{}, err
+	}
+
+	return result, nil
+}

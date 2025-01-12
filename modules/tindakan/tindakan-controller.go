@@ -1,0 +1,188 @@
+package tindakan
+
+import (
+	"net/http"
+	"strconv"
+
+	"github.com/gin-gonic/gin"
+)
+
+type TindakanController interface {
+	GetAllTindakan(ctx *gin.Context)
+	GetTindakanBy(ctx *gin.Context)
+	CreateTindakan(ctx *gin.Context)
+	UpdateTindakan(ctx *gin.Context)
+	DeleteTindakan(ctx *gin.Context)
+	SendToRmById(ctx *gin.Context)
+}
+
+type tindakanController struct {
+	service TindakanService
+}
+
+func NewTindakanController(service TindakanService) TindakanController {
+	return &tindakanController{
+		service: service,
+	}
+}
+
+func (c *tindakanController) GetAllTindakan(ctx *gin.Context) {
+	limitStr := ctx.Query("limit")
+	offsetStr := ctx.Query("offset")
+	pageStr := ctx.Query("page")
+
+	limit := 10
+	offset := 0
+	page := 0
+
+	if limitStr != "" {
+		if l, err := strconv.Atoi(limitStr); err == nil {
+			limit = l
+		}
+	}
+
+	if offsetStr != "" {
+		if o, err := strconv.Atoi(offsetStr); err == nil {
+			offset = o
+		}
+	}
+
+	if pageStr != "" {
+		if p, err := strconv.Atoi(pageStr); err == nil {
+			page = p
+		}
+	}
+
+	result, totalRow, err := c.service.GetAllTindakan(limit, offset, page)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"total_row": totalRow,
+		"data":      result,
+	})
+}
+
+func (c *tindakanController) GetTindakanBy(ctx *gin.Context) {
+	noRegistrasi := ctx.Query("no_registrasi")
+	// if noRegistrasi != "" && len(noRegistrasi) != 18 {
+	// 	ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi harus 18 digit"})
+	// 	return
+	// }
+
+	nikPetugasMedis := ctx.Query("nik")
+	if nikPetugasMedis != "" && len(nikPetugasMedis) != 16 {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nik harus 16 digit"})
+		return
+	}
+
+	noRm := ctx.Query("no_rm")
+	kdInstalasi := ctx.Query("kd_instalasi")
+	kdUnitLayanan := ctx.Query("kd_unit_layanan")
+	tglCreated := ctx.Query("date_created")
+
+	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
+	offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
+	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "0"))
+
+	if limit < 1 {
+		limit = 10
+	}
+	if offset < 0 {
+		offset = 0
+	}
+	if page < 0 {
+		page = 0
+	}
+
+	result, totalRow, err := c.service.GetTindakanBy(noRegistrasi, nikPetugasMedis, noRm, kdInstalasi, kdUnitLayanan, tglCreated, limit, offset, page)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	if len(result) == 0 {
+		ctx.JSON(http.StatusOK, gin.H{
+			"message":   "Data tidak ditemukan",
+			"data":      []Tindakan{},
+			"total_row": totalRow,
+		})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"data":      result,
+		"total_row": totalRow,
+	})
+}
+
+func (c *tindakanController) CreateTindakan(ctx *gin.Context) {
+	var input TindakanCreate
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	result, err := c.service.CreateTindakan(input)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusCreated, result)
+}
+
+func (c *tindakanController) UpdateTindakan(ctx *gin.Context) {
+	var input TindakanEdit
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	result, err := c.service.UpdateTindakan(input)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, result)
+}
+
+func (c *tindakanController) DeleteTindakan(ctx *gin.Context) {
+	id := ctx.Param("id_tindakan")
+
+	if id == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "id_tindakan tidak boleh kosong"})
+		return
+	}
+
+	err := c.service.DeleteTindakan(id)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"message": "Tindakan berhasil dihapus"})
+}
+
+func (c *tindakanController) SendToRmById(ctx *gin.Context) {
+	id := ctx.Query("id_tindakan")
+
+	if id == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "id_tindakan tidak boleh kosong"})
+		return
+	}
+
+	result, err := c.service.SendToRmById(id)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"message": "Tindakan berhasil dikirim ke NATS",
+		"data":    result,
+	})
+}

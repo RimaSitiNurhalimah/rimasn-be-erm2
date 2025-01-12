@@ -1,0 +1,133 @@
+package modules
+
+import (
+	"log"
+
+	"be-erm/helper"
+	"be-erm/modules/adime"
+	"be-erm/modules/cppt"
+	orderlab "be-erm/modules/order_lab"
+	orderobat "be-erm/modules/order_obat"
+	orderobatnonlist "be-erm/modules/order_obat_non_list"
+	orderobatracikan "be-erm/modules/order_obat_racikan"
+	order_radiologi "be-erm/modules/order_radiologi"
+	pasienhemodialisa "be-erm/modules/pasien_hemodialisa"
+	pasienigd "be-erm/modules/pasien_igd"
+	pasienkemoterapi "be-erm/modules/pasien_kemoterapi"
+	pasienmcu "be-erm/modules/pasien_mcu"
+	pasienradiologi "be-erm/modules/pasien_radiologi"
+	pasienradioterapi "be-erm/modules/pasien_radioterapi"
+	pasienrawatinap "be-erm/modules/pasien_rawat_inap"
+	"be-erm/modules/pasien_rawat_jalan"
+	pasienrehabilitasimedis "be-erm/modules/pasien_rehabilitasi_medis"
+	pengkajiananak "be-erm/modules/pengkajian_anak"
+	pengkajianbedah "be-erm/modules/pengkajian_bedah"
+	pengkajianbidan "be-erm/modules/pengkajian_bidan"
+	"be-erm/modules/pengkajian_non_bedah"
+	"be-erm/modules/spri"
+	suratkontrol "be-erm/modules/surat_kontrol"
+	"be-erm/modules/tindakan"
+	triase_v01 "be-erm/modules/triase_v01"
+
+	"github.com/gin-gonic/gin"
+	"github.com/nats-io/nats.go"
+	"gorm.io/gorm"
+)
+
+type Modules interface {
+	Init()
+}
+
+type modules struct {
+	router  *gin.Engine
+	db      *gorm.DB
+	nc      *nats.Conn
+	version string
+}
+
+func NewModules(router *gin.Engine, db *gorm.DB, nc *nats.Conn, version string) Modules {
+	if nc == nil || !nc.IsConnected() {
+		log.Fatal("NATS connection is not established")
+	}
+
+	return &modules{
+		router:  router,
+		db:      db,
+		nc:      nc,
+		version: version,
+	}
+}
+
+func (m *modules) Init() {
+	api := m.router.Group("/")
+	cppt.NewCpptServer(api, m.db, m.nc).Init()
+	adime.NewAdimeServer(api, m.db, m.nc).Init()
+	tindakan.NewTindakanServer(api, m.db, m.nc).Init()
+	pasien_rawat_jalan.NewPasienRawatJalanServer(api, m.db, m.nc).Init()
+	spri.NewSpriServer(api, m.db, m.nc).Init()
+	suratkontrol.NewSuratKontrolServer(api, m.db, m.nc).Init()
+	triase_v01.NewTriaseServer(api, m.db, m.nc, m.version).Init()
+	pasienrawatinap.NewPasienRawatInapServer(api, m.db, m.nc).Init()
+	pasienigd.NewPasienIGDServer(api, m.db).Init()
+	pengkajiananak.NewPengkajianAnakServer(api, m.db).Init()
+	pengkajian_non_bedah.NewPengkajianNonBedahServer(api, m.db).Init()
+	pengkajianbidan.NewPengkajianBidanServer(api, m.db, m.version).Init()
+	pengkajianbedah.NewPengkajianBedahServer(api, m.db).Init()
+	pasienradiologi.NewPasienRadiologiServer(api, m.db).Init()
+	pasienradioterapi.NewPasienRadioterapiServer(api, m.db).Init()
+	pasienkemoterapi.NewPasienKemoterapiServer(api, m.db).Init()
+	pasienhemodialisa.NewPasienHemodialisaServer(api, m.db).Init()
+	pasienmcu.NewPasienMCUServer(api, m.db).Init()
+	pasienrehabilitasimedis.NewPasienRehabilitasiMedisServer(api, m.db).Init()
+	orderobatnonlist.NewOrderObatNonListServer(api, m.db, m.nc, m.version).Init()
+	orderobat.NewOrderObatServer(api, m.db, m.nc, m.version).Init()
+	orderobatracikan.NewOrderObatRacikanServer(api, m.db, m.nc, m.version).Init()
+	orderlab.NewOrderLabServer(api, m.db, m.nc, m.version).Init()
+	order_radiologi.NewOrderRadiologiServer(api, m.db, m.nc, m.version).Init()
+
+}
+
+type Version interface {
+	Run()
+}
+
+type version struct {
+	config *helper.Config
+	router *gin.Engine
+	db     *gorm.DB
+	nc     *nats.Conn
+}
+
+func NewVersion(config *helper.Config, router *gin.Engine, nc *nats.Conn) Version {
+	db := helper.PostgresConn()
+	return &version{
+		config: config,
+		router: router,
+		db:     db,
+		nc:     nc,
+	}
+}
+
+func (v *version) Run() {
+	if v.config.AutoMigrate == "on" {
+		v.db.Exec("CREATE SCHEMA IF NOT EXISTS " + v.config.SCHEMA)
+		v.db.Exec("SET search_path TO " + v.config.SCHEMA)
+
+		err := v.db.AutoMigrate(
+			&spri.Spri{},
+			&tindakan.Tindakan{},
+			&cppt.Cppt{},
+			&adime.Adime{},
+			&pasien_rawat_jalan.PasienRawatJalan{},
+			&pasienrawatinap.PasienRawatInap{},
+			&pasienigd.PasienIgd{},
+			&pengkajiananak.PengkajianAnak{},
+			&pengkajian_non_bedah.PengkajianNonBedah{},
+		)
+		if err != nil {
+			log.Printf("Failed to auto migrate: %v", err)
+		}
+	}
+
+	NewModules(v.router, v.db, v.nc, "v1.0").Init()
+}

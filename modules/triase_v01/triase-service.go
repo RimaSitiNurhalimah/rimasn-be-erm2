@@ -1,0 +1,383 @@
+package triase_v01
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"log"
+	"math/rand"
+	"strings"
+	"time"
+
+	"github.com/nats-io/nats.go"
+	"gorm.io/gorm"
+
+	"be-erm/helper"
+)
+
+type TriaseService interface {
+	Create(Triase) (string, error)
+	Update(Triase) (Triase, error)
+	Delete(Triase) error
+	GetList(limit int64, offset int64, page int64, sort string, order string, search string) ([]Triase, int64)
+	GetByNomorTriase(nomorTriase string) (Triase, error)
+	GetAll() ([]Triase, error)
+	PublishDataTriaseByNomorTriase(nomorTriase string) error
+	PublishDataTriaseWithNoRegistrasi(nomorTriase string) error
+	GetByNoRegistrasi(noRegistrasi string) (Triase, error)
+}
+
+type triaseService struct {
+	db *gorm.DB
+	nc *nats.Conn
+}
+
+func NewTriaseService(db *gorm.DB, nc *nats.Conn) TriaseService {
+	configEnv, errEnv := helper.LoadConfig("../.")
+	if errEnv != nil {
+		log.Fatal("cannot load config:", errEnv)
+	}
+
+	if configEnv.IsMigrate == "Y" {
+		err := db.AutoMigrate(&Triase{})
+		if err != nil {
+			log.Printf("Failed to auto migrate Triase: %v", err)
+		}
+	}
+
+	return &triaseService{
+		db: db,
+		nc: nc,
+	}
+}
+
+func (service *triaseService) GetAll() ([]Triase, error) {
+	var triases []Triase
+
+	err := service.db.Raw("SELECT * FROM erm.triase").Scan(&triases).Error
+	if err != nil {
+		return nil, err
+	}
+
+	if len(triases) == 0 {
+		return []Triase{}, nil
+	}
+
+	result := make([]Triase, len(triases))
+	copy(result, triases)
+
+	for i := range result {
+		if result[i].FotoTriase != "" {
+			url, err := helper.GetMinioURL(result[i].FotoTriase, helper.TRIASE)
+			if err != nil {
+				log.Printf("Peringatan: Tidak dapat mengambil URL foto untuk %s: %v", result[i].NomorTriase, err)
+			} else {
+				result[i].FotoURLTriase = url
+			}
+		}
+	}
+
+	return result, nil
+}
+
+func (service *triaseService) Create(triase Triase) (string, error) {
+
+	timestamp := time.Now().Format("20060102150405")
+	triase.NomorTriase = fmt.Sprintf("TR-%s-%d", timestamp, rand.Intn(1000))
+	triase.CreatedAt = time.Now()
+
+	if triase.FotoTriase != "" {
+		url, err := helper.GetMinioURL(triase.FotoTriase, helper.TRIASE)
+		if err != nil {
+			log.Printf("Peringatan: Tidak dapat mengambil URL foto: %v", err)
+		} else {
+			triase.FotoURLTriase = url
+		}
+	}
+
+	err := service.db.Create(&triase).Error
+	if err != nil {
+		return "", err
+	}
+
+	if strings.Contains(triase.FotoTriase, "http") {
+		parts := strings.Split(triase.FotoTriase, "/")
+		filename := parts[len(parts)-1]
+		if idx := strings.Index(filename, "?"); idx != -1 {
+			filename = filename[:idx]
+		}
+		triase.FotoTriase = filename
+	}
+
+	return triase.NomorTriase, nil
+
+}
+
+func (service *triaseService) Update(triase Triase) (Triase, error) {
+	existingTriase, err := service.GetByNomorTriase(triase.NomorTriase)
+	if existingTriase.NomorTriase == "" {
+		return Triase{}, errors.New("data dengan nomor triase tersebut tidak ditemukan")
+	}
+
+	triase.UpdatedAt = time.Now()
+
+	if triase.FotoTriase != "" {
+		url, err := helper.GetMinioURL(triase.FotoTriase, helper.TRIASE)
+		if err != nil {
+			log.Printf("Peringatan: Tidak dapat mengambil URL foto: %v", err)
+		} else {
+			triase.FotoURLTriase = url
+		}
+	}
+
+	updateData := map[string]interface{}{
+		"nama_alias":                     triase.NamaAlias,
+		"nik":                            triase.NIK,
+		"alamat":                         triase.Alamat,
+		"kd_jenis_kelamin":               triase.KdJenisKelamin,
+		"jenis_kelamin":                  triase.JenisKelamin,
+		"no_rm":                          triase.NoRm,
+		"kd_dokter":                      triase.KdDokter,
+		"nama_dokter":                    triase.NamaDokter,
+		"tanggal_masuk":                  triase.TanggalMasuk,
+		"jam_masuk":                      triase.JamMasuk,
+		"sarana_transportasi_kedatangan": triase.SaranaTransportasiKedatangan,
+		"dikirim_oleh":                   triase.DikirimOleh,
+		"diantar_oleh":                   triase.DiantarOleh,
+		"saat_datang":                    triase.SaatDatang,
+		"kategori_triase":                triase.KategoriTriase,
+		"skala_nyeri":                    triase.SkalaNyeri,
+		"level_kesadaran_e":              triase.LevelKesadaranE,
+		"level_kesadaran_v":              triase.LevelKesadaranV,
+		"level_kesadaran_m":              triase.LevelKesadaranM,
+		"anamnesa":                       triase.Anamnesa,
+		"diagnosa":                       triase.Diagnosa,
+		"jenis_kasus":                    triase.JenisKasus,
+		"jenis_layanan":                  triase.JenisLayanan,
+		"foto_triase":                    triase.FotoTriase,
+		"foto_url_triase":                triase.FotoURLTriase,
+		"updated_at":                     triase.UpdatedAt,
+	}
+
+	err = service.db.Model(&Triase{}).
+		Where("nomor_triase = ?", triase.NomorTriase).
+		Updates(updateData).Error
+
+	if err != nil {
+		return Triase{}, errors.New("permintaan tidak dapat diproses saat memperbarui data triase")
+	}
+
+	return service.GetByNomorTriase(triase.NomorTriase)
+}
+
+func (service *triaseService) Delete(triase Triase) error {
+	_, err := service.GetByNomorTriase(triase.NomorTriase)
+	if err != nil {
+		return errors.New("Data triase dengan nomor " + triase.NomorTriase + " tidak ditemukan")
+	}
+
+	err = service.db.Model(&Triase{}).Delete(&triase).Error
+	if err != nil {
+		return errors.New("Gagal menghapus data triase dengan nomor " + triase.NomorTriase + ", silakan hubungi administrator")
+	}
+	return nil
+}
+
+func (service *triaseService) GetList(limit int64, offset int64, page int64, sort string, order string, search string) ([]Triase, int64) {
+	var triases []Triase
+	var totalData int64
+
+	query := service.db.Model(&Triase{})
+
+	if search != "" {
+		searchQuery := "%" + strings.ToLower(search) + "%"
+		query = query.Where(
+			"LOWER(nomor_triase) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(nik) LIKE ? OR LOWER(nama_dokter) LIKE ?",
+			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery,
+		)
+	}
+
+	query.Count(&totalData)
+
+	if totalData == 0 {
+		return []Triase{}, totalData
+	}
+
+	if sort != "" {
+		allowedFields := map[string]bool{
+			"nomor_triase": true, "no_rm": true, "nama": true, "tanggal_masuk": true,
+			"nama_dokter": true, "kategori_triase": true,
+		}
+
+		if allowedFields[sort] {
+			if order != "desc" {
+				order = "asc"
+			}
+			query = query.Order(sort + " " + order)
+		}
+	}
+
+	var startIndex int64
+	if offset > 0 {
+		startIndex = offset
+	} else {
+		startIndex = (page - 1) * limit
+	}
+
+	query.Limit(int(limit)).Offset(int(startIndex)).Find(&triases)
+
+	result := make([]Triase, len(triases))
+	copy(result, triases)
+
+	for i := range result {
+		if result[i].FotoTriase != "" {
+			url, err := helper.GetMinioURL(result[i].FotoTriase, helper.TRIASE)
+			if err != nil {
+				log.Printf("Peringatan: Tidak dapat mengambil URL foto untuk %s: %v", result[i].NomorTriase, err)
+			} else {
+				result[i].FotoURLTriase = url
+			}
+		}
+	}
+
+	return result, totalData
+}
+
+func (service *triaseService) GetByNomorTriase(nomorTriase string) (Triase, error) {
+	var triase Triase
+
+	service.db.Model(&Triase{}).Where("nomor_triase = ?", nomorTriase).First(&triase)
+
+	if triase.NomorTriase == "" {
+		return Triase{}, errors.New("Data triase dengan nomor " + nomorTriase + " tidak ditemukan")
+	}
+
+	if triase.FotoTriase != "" {
+		url, err := helper.GetMinioURL(triase.FotoTriase, helper.TRIASE)
+		if err != nil {
+			log.Printf("Peringatan: tidak dapat mengambil URL foto, silakan periksa kembali file foto yang diberikan")
+		} else {
+			triase.FotoURLTriase = url
+		}
+	}
+
+	return triase, nil
+}
+
+func (s *triaseService) PublishDataTriaseByNomorTriase(nomorTriase string) error {
+	// Log awal untuk memantau nomor triase yang sedang diproses
+	log.Printf("Starting to publish data for nomor triase: %s", nomorTriase)
+
+	// Ambil data triase berdasarkan nomor triase
+	triase, err := s.GetByNomorTriase(nomorTriase)
+	if err != nil {
+		log.Printf("Error fetching triase data for nomor triase: %s, error: %v", nomorTriase, err)
+		return fmt.Errorf("gagal mengambil data triase: %v", err)
+	}
+
+	// Log untuk memantau data yang diambil dari database
+	log.Printf("Fetched triase data: %+v", triase)
+
+	// Siapkan payload untuk dikirim
+	payload := PayloadTriase{
+		NomorTriase:    triase.NomorTriase,
+		NoRegistrasi:   triase.NoRegistrasi,
+		NamaAlias:      triase.NamaAlias,
+		NIK:            triase.NIK,
+		KdJenisKelamin: triase.KdJenisKelamin,
+		JenisKelamin:   triase.JenisKelamin,
+	}
+
+	// Konversi payload ke JSON
+	dataJson, err := json.Marshal(payload)
+	if err != nil {
+		return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err)
+	}
+
+	// Log payload dalam bentuk JSON
+	log.Printf("Payload JSON to be published: %s", string(dataJson))
+
+	// Publish data ke NATS
+	_, err_req := s.nc.Request("pendaftaran-igd-triase", dataJson, 500*time.Millisecond)
+	if err_req != nil {
+		log.Printf("Error publishing data to NATS for nomor triase: %s, error: %v", nomorTriase, err)
+		return fmt.Errorf("gagal publish data ke NATS: %v", err_req)
+	}
+
+	// Log pesan sukses publish
+	log.Printf("Published message for nomor triase: %s", nomorTriase)
+
+	return nil
+}
+
+func (service *triaseService) GetByNoRegistrasi(noRegistrasi string) (Triase, error) {
+	var triase Triase
+
+	result := service.db.Table("erm.triase").
+		Where("no_registrasi = ?", noRegistrasi).
+		First(&triase)
+
+	if result.Error != nil {
+		if result.Error == gorm.ErrRecordNotFound {
+			return Triase{}, errors.New("Data triase dengan nomor registrasi " + noRegistrasi + " tidak ditemukan")
+		}
+		return Triase{}, errors.New("Terjadi kesalahan saat mengambil data triase")
+	}
+
+	if triase.FotoTriase != "" {
+		url, err := helper.GetMinioURL(triase.FotoTriase, helper.TRIASE)
+		if err != nil {
+			log.Printf("Peringatan: Tidak dapat mengambil URL foto, silakan periksa kembali file foto yang diberikan")
+		} else {
+			triase.FotoURLTriase = url
+		}
+	}
+
+	return triase, nil
+}
+
+func (s *triaseService) PublishDataTriaseWithNoRegistrasi(nomorTriase string) error {
+	// Log awal untuk memantau nomor triase yang sedang diproses
+	log.Printf("Starting to publish data for nomor triase: %s", nomorTriase)
+
+	// Ambil data triase berdasarkan nomor triase
+	triase, err := s.GetByNomorTriase(nomorTriase)
+	if err != nil {
+		log.Printf("Error fetching triase data for nomor triase: %s, error: %v", nomorTriase, err)
+		return fmt.Errorf("gagal mengambil data triase: %v", err)
+	}
+
+	// Log untuk memantau data yang diambil dari database
+	log.Printf("Fetched triase data: %+v", triase)
+
+	// Siapkan payload untuk dikirim
+	payload := PayloadTriase{
+		NomorTriase:    triase.NomorTriase,
+		NoRegistrasi:   triase.NoRegistrasi,
+		NamaAlias:      triase.NamaAlias,
+		NIK:            triase.NIK,
+		KdJenisKelamin: triase.KdJenisKelamin,
+		JenisKelamin:   triase.JenisKelamin,
+	}
+
+	// Konversi payload ke JSON
+	dataJson, err := json.Marshal(payload)
+	if err != nil {
+		return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err)
+	}
+
+	// Log payload dalam bentuk JSON
+	log.Printf("Payload JSON to be published: %s", string(dataJson))
+
+	// Publish data ke NATS
+	_, err_req := s.nc.Request("pendaftaran-igd-registrasi", dataJson, 500*time.Millisecond)
+	if err_req != nil {
+		log.Printf("Error publishing data to NATS for nomor triase: %s, error: %v", nomorTriase, err_req)
+		return fmt.Errorf("gagal publish data ke NATS: %v", err_req)
+	}
+
+	// Log pesan sukses publish
+	log.Printf("Published message for nomor triase: %s", nomorTriase)
+
+	return nil
+}

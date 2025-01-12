@@ -1,0 +1,90 @@
+package pasienigd
+
+import (
+	"net/http"
+	"strconv"
+
+	"github.com/gin-gonic/gin"
+)
+
+type PasienIGDController interface {
+	GetList(c *gin.Context)
+	UpdateStatus(c *gin.Context)
+	GetListPasienSelesai(c *gin.Context)
+}
+
+type pasienIGDController struct {
+	service PasienIGDService
+}
+
+func NewPasienIGDController(service PasienIGDService) PasienIGDController {
+	return &pasienIGDController{
+		service: service,
+	}
+}
+
+func (controller *pasienIGDController) GetList(c *gin.Context) {
+	tanggal_registrasi := c.Query("tanggal_registrasi")
+
+	limit, _ := strconv.Atoi(c.Query("limit"))
+	offset, _ := strconv.Atoi(c.Query("offset"))
+	page, _ := strconv.Atoi(c.Query("page"))
+
+	kd_dokterStr := c.Query("kd_dokter")
+	var kd_dokter *int
+
+	if kd_dokterStr != "" {
+		kd_dokterValue, err := strconv.Atoi(kd_dokterStr)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "kd_dokter harus berupa angka"})
+			return
+		}
+		kd_dokter = &kd_dokterValue
+	}
+
+	pasienIgd, totalRow, err := controller.service.GetList(limit, offset, page, kd_dokter, tanggal_registrasi)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"data":      pasienIgd,
+		"total_row": totalRow,
+	})
+}
+
+func (controller *pasienIGDController) GetListPasienSelesai(c *gin.Context) {
+	tanggal_registrasi := c.Query("tanggal_registrasi")
+	limit, _ := strconv.Atoi(c.Query("limit"))
+	offset, _ := strconv.Atoi(c.Query("offset"))
+	page, _ := strconv.Atoi(c.Query("page"))
+
+	pasienIgd, totalRow, err := controller.service.GetListPasienSelesai(limit, offset, page, tanggal_registrasi)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"data":      pasienIgd,
+		"total_row": totalRow,
+	})
+}
+
+func (controller *pasienIGDController) UpdateStatus(c *gin.Context) {
+	no_registrasi := c.Query("no_registrasi")
+
+	if no_registrasi == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
+		return
+	}
+
+	err := controller.service.UpdateStatus(no_registrasi, true)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"message": "Status berhasil diperbarui"})
+}

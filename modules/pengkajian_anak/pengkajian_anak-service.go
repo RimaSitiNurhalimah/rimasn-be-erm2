@@ -1,0 +1,293 @@
+package pengkajiananak
+
+import (
+	"fmt"
+	"time"
+
+	"gorm.io/gorm"
+)
+
+type PengkajianAnakService interface {
+	Create(data *PengkajianAnakCreate) (*PengkajianAnak, error)
+	Update(id string, data *PengkajianAnakUpdate) (*PengkajianAnak, error)
+	Delete(id string) error
+	GetList(limit, offset, page int) ([]PengkajianAnak, int64, error)
+}
+
+type pengkajianAnakService struct {
+	db *gorm.DB
+}
+
+func NewPengkajianAnakService(db *gorm.DB) PengkajianAnakService {
+	return &pengkajianAnakService{
+		db: db,
+	}
+}
+
+func (s *pengkajianAnakService) Create(input *PengkajianAnakCreate) (*PengkajianAnak, error) {
+	now := time.Now()
+	pengkajianAnak := &PengkajianAnak{
+		ID:                                  now.Format("20060102150405"),
+		RiwayatAlergiObat:                   input.RiwayatAlergiObat,
+		RiwayatAlergiMakanan:                input.RiwayatAlergiMakanan,
+		RiwayatAlergiLainnya:                input.RiwayatAlergiLainnya,
+		TipeReaksi:                          input.TipeReaksi,
+		KeluhanUtama:                        input.KeluhanUtama,
+		RiwayatPenyakitSekarang:             input.RiwayatPenyakitSekarang,
+		RiwayatPenyakitDahulu:               input.RiwayatPenyakitDahulu,
+		RiwayatPenyakitDalamKeluarga:        input.RiwayatPenyakitDalamKeluarga,
+		RiwayatPenyakitDalamKeluargaLainnya: input.RiwayatPenyakitDalamKeluargaLainnya,
+		RiwayatSosial:                       input.RiwayatSosial,
+		RiwayatPengobat:                     input.RiwayatPengobat,
+		RiwayatPersalinan:                   input.RiwayatPersalinan,
+		DitolongOleh:                        input.DitolongOleh,
+		DitolongOlehLainnya:                 input.DitolongOlehLainnya,
+		BB:                                  input.BB,
+		PB:                                  input.PB,
+		LK:                                  input.LK,
+		KeadaanSaatLahir:                    input.KeadaanSaatLahir,
+		AsiEksklusif:                        input.AsiEksklusif,
+		AsiDurasi:                           input.AsiDurasi,
+		AsiFrekuensi:                        input.AsiFrekuensi,
+		SusuFormulaSejakUsia:                input.SusuFormulaSejakUsia,
+		SusuFormulaFrekuensi:                input.SusuFormulaFrekuensi,
+		BuburSusuSejakUsia:                  input.BuburSusuSejakUsia,
+		BuburSusuFrekuensi:                  input.BuburSusuFrekuensi,
+		NasiTimSejakUsia:                    input.NasiTimSejakUsia,
+		NasiTimFrekuensi:                    input.NasiTimFrekuensi,
+		MakananSejakUsia:                    input.MakananSejakUsia,
+		MakananDewasaFrekuensi:              input.MakananDewasaFrekuensi,
+		MenegakkanKepala:                    input.MenegakkanKepala,
+		MembalikBadan:                       input.MembalikBadan,
+		Duduk:                               input.Duduk,
+		Merangkak:                           input.Merangkak,
+		KeadaanUmum:                         input.KeadaanUmum,
+		GCSE:                                input.GCSE,
+		GCSM:                                input.GCSM,
+		GCSV:                                input.GCSV,
+		BB2:                                 input.BB2,
+		TPPB:                                input.TPPB,
+		Tensi:                               input.Tensi,
+		Suhu:                                input.Suhu,
+		NadiIsi:                             input.NadiIsi,
+		Respirasi:                           input.Respirasi,
+		Tipe:                                input.Tipe,
+		SaturasiOksigen:                     input.SaturasiOksigen,
+		SaturasiOksigenLainnya:              input.SaturasiOksigenLainnya,
+		Kepala:                              input.Kepala,
+		KepalaLain:                          input.KepalaLain,
+		KonjungtivaPusat:                    input.KonjungtivaPusat,
+		Hiperemi:                            input.Hiperemi,
+		Sekret:                              input.Sekret,
+		SkleraIkterik:                       input.SkleraIkterik,
+		PupilIsokor:                         input.PupilIsokor,
+		ReflekCahaya:                        input.ReflekCahaya,
+		Oedema:                              input.Oedema,
+		Telinga:                             input.Telinga,
+		Hidung:                              input.Hidung,
+		Tenggorokan:                         input.Tenggorokan,
+		Faring:                              input.Faring,
+		JVP:                                 input.JVP,
+		PembesaranKelenjar:                  input.PembesaranKelenjar,
+		Ukuran:                              input.Ukuran,
+		KakuKuduk:                           input.KakuKuduk,
+		LeherLainnya:                        input.LeherLainnya,
+		Thoraks:                             input.Thoraks,
+		S1S2:                                input.S1S2,
+		Murmur:                              input.Murmur,
+		CorLainnya:                          input.CorLainnya,
+		SuaraNafas:                          input.SuaraNafas,
+		Rales:                               input.Rales,
+		Wheezing:                            input.Wheezing,
+		PulmoLainnya:                        input.PulmoLainnya,
+		Distensi:                            input.Distensi,
+		NyeriTekan:                          input.NyeriTekan,
+		Lokasi:                              input.Lokasi,
+		Meterismus:                          input.Meterismus,
+		Peristaltik:                         input.Peristaltik,
+		Turgor:                              input.Turgor,
+		Ascites:                             input.Ascites,
+		Hepar:                               input.Hepar,
+		Lien:                                input.Lien,
+		Massa:                               input.Massa,
+		EkstremitasHangatDingin:             input.EkstremitasHangatDingin,
+		EkstremitasOedema:                   input.EkstremitasOedema,
+		EkstremitasCRT:                      input.EkstremitasCRT,
+		EkstremitasLainnya:                  input.EkstremitasLainnya,
+		Kulit:                               input.Kulit,
+		GenetaliaEksterna:                   input.GenetaliaEksterna,
+		PerempuanM:                          input.PerempuanM,
+		PerempuanP:                          input.PerempuanP,
+		LakiLakiG:                           input.LakiLakiG,
+		LakiLakiP:                           input.LakiLakiP,
+		StatusAntropometriBBU:               input.StatusAntropometriBBU,
+		StatusAntropometriTBU:               input.StatusAntropometriTBU,
+		StatusAntropometriBBTB:              input.StatusAntropometriBBTB,
+		StatusAntropometriBBI:               input.StatusAntropometriBBI,
+		DiagnoseKerjaBanding:                input.DiagnoseKerjaBanding,
+		Terapi:                              input.Terapi,
+		DisposisiJamKeluar:                  input.DisposisiJamKeluar,
+		DisposisiTanggal:                    input.DisposisiTanggal,
+		KontrolPolitikTanggal:               input.KontrolPolitikTanggal,
+		RuangLain:                           input.RuangLain,
+		Direview:                            input.Direview,
+		KDDokter:                            input.KDDokter,
+		NamaDokter:                          input.NamaDokter,
+	}
+
+	if err := s.db.Create(pengkajianAnak).Error; err != nil {
+		return nil, err
+	}
+
+	return pengkajianAnak, nil
+}
+
+func (s *pengkajianAnakService) Update(id string, input *PengkajianAnakUpdate) (*PengkajianAnak, error) {
+	var pengkajianAnak PengkajianAnak
+
+	if err := s.db.First(&pengkajianAnak, "id = ?", id).Error; err != nil {
+		return nil, fmt.Errorf("data dengan ID %s tidak ditemukan: %w", id, err)
+	}
+
+	pengkajianAnak.RiwayatAlergiObat = input.RiwayatAlergiObat
+	pengkajianAnak.RiwayatAlergiMakanan = input.RiwayatAlergiMakanan
+	pengkajianAnak.RiwayatAlergiLainnya = input.RiwayatAlergiLainnya
+	pengkajianAnak.TipeReaksi = input.TipeReaksi
+	pengkajianAnak.KeluhanUtama = input.KeluhanUtama
+	pengkajianAnak.RiwayatPenyakitSekarang = input.RiwayatPenyakitSekarang
+	pengkajianAnak.RiwayatPenyakitDahulu = input.RiwayatPenyakitDahulu
+	pengkajianAnak.RiwayatPenyakitDalamKeluarga = input.RiwayatPenyakitDalamKeluarga
+	pengkajianAnak.RiwayatPenyakitDalamKeluargaLainnya = input.RiwayatPenyakitDalamKeluargaLainnya
+	pengkajianAnak.RiwayatSosial = input.RiwayatSosial
+	pengkajianAnak.RiwayatPengobat = input.RiwayatPengobat
+	pengkajianAnak.RiwayatPersalinan = input.RiwayatPersalinan
+	pengkajianAnak.DitolongOleh = input.DitolongOleh
+	pengkajianAnak.DitolongOlehLainnya = input.DitolongOlehLainnya
+	pengkajianAnak.BB = input.BB
+	pengkajianAnak.PB = input.PB
+	pengkajianAnak.LK = input.LK
+	pengkajianAnak.KeadaanSaatLahir = input.KeadaanSaatLahir
+	pengkajianAnak.AsiEksklusif = input.AsiEksklusif
+	pengkajianAnak.AsiDurasi = input.AsiDurasi
+	pengkajianAnak.AsiFrekuensi = input.AsiFrekuensi
+	pengkajianAnak.SusuFormulaSejakUsia = input.SusuFormulaSejakUsia
+	pengkajianAnak.SusuFormulaFrekuensi = input.SusuFormulaFrekuensi
+	pengkajianAnak.BuburSusuSejakUsia = input.BuburSusuSejakUsia
+	pengkajianAnak.BuburSusuFrekuensi = input.BuburSusuFrekuensi
+	pengkajianAnak.NasiTimSejakUsia = input.NasiTimSejakUsia
+	pengkajianAnak.NasiTimFrekuensi = input.NasiTimFrekuensi
+	pengkajianAnak.MakananSejakUsia = input.MakananSejakUsia
+	pengkajianAnak.MakananDewasaFrekuensi = input.MakananDewasaFrekuensi
+	pengkajianAnak.MenegakkanKepala = input.MenegakkanKepala
+	pengkajianAnak.MembalikBadan = input.MembalikBadan
+	pengkajianAnak.Duduk = input.Duduk
+	pengkajianAnak.Merangkak = input.Merangkak
+	pengkajianAnak.KeadaanUmum = input.KeadaanUmum
+	pengkajianAnak.GCSE = input.GCSE
+	pengkajianAnak.GCSM = input.GCSM
+	pengkajianAnak.GCSV = input.GCSV
+	pengkajianAnak.BB2 = input.BB2
+	pengkajianAnak.TPPB = input.TPPB
+	pengkajianAnak.Tensi = input.Tensi
+	pengkajianAnak.Suhu = input.Suhu
+	pengkajianAnak.NadiIsi = input.NadiIsi
+	pengkajianAnak.Respirasi = input.Respirasi
+	pengkajianAnak.Tipe = input.Tipe
+	pengkajianAnak.SaturasiOksigen = input.SaturasiOksigen
+	pengkajianAnak.SaturasiOksigenLainnya = input.SaturasiOksigenLainnya
+	pengkajianAnak.Kepala = input.Kepala
+	pengkajianAnak.KepalaLain = input.KepalaLain
+	pengkajianAnak.KonjungtivaPusat = input.KonjungtivaPusat
+	pengkajianAnak.Hiperemi = input.Hiperemi
+	pengkajianAnak.Sekret = input.Sekret
+	pengkajianAnak.SkleraIkterik = input.SkleraIkterik
+	pengkajianAnak.PupilIsokor = input.PupilIsokor
+	pengkajianAnak.ReflekCahaya = input.ReflekCahaya
+	pengkajianAnak.Oedema = input.Oedema
+	pengkajianAnak.Telinga = input.Telinga
+	pengkajianAnak.Hidung = input.Hidung
+	pengkajianAnak.Tenggorokan = input.Tenggorokan
+	pengkajianAnak.Faring = input.Faring
+	pengkajianAnak.JVP = input.JVP
+	pengkajianAnak.PembesaranKelenjar = input.PembesaranKelenjar
+	pengkajianAnak.Ukuran = input.Ukuran
+	pengkajianAnak.KakuKuduk = input.KakuKuduk
+	pengkajianAnak.LeherLainnya = input.LeherLainnya
+	pengkajianAnak.Thoraks = input.Thoraks
+	pengkajianAnak.S1S2 = input.S1S2
+	pengkajianAnak.Murmur = input.Murmur
+	pengkajianAnak.CorLainnya = input.CorLainnya
+	pengkajianAnak.SuaraNafas = input.SuaraNafas
+	pengkajianAnak.Rales = input.Rales
+	pengkajianAnak.Wheezing = input.Wheezing
+	pengkajianAnak.PulmoLainnya = input.PulmoLainnya
+	pengkajianAnak.Distensi = input.Distensi
+	pengkajianAnak.NyeriTekan = input.NyeriTekan
+	pengkajianAnak.Lokasi = input.Lokasi
+	pengkajianAnak.Meterismus = input.Meterismus
+	pengkajianAnak.Peristaltik = input.Peristaltik
+	pengkajianAnak.Turgor = input.Turgor
+	pengkajianAnak.Ascites = input.Ascites
+	pengkajianAnak.Hepar = input.Hepar
+	pengkajianAnak.Lien = input.Lien
+	pengkajianAnak.Massa = input.Massa
+	pengkajianAnak.EkstremitasHangatDingin = input.EkstremitasHangatDingin
+	pengkajianAnak.EkstremitasOedema = input.EkstremitasOedema
+	pengkajianAnak.EkstremitasCRT = input.EkstremitasCRT
+	pengkajianAnak.EkstremitasLainnya = input.EkstremitasLainnya
+	pengkajianAnak.Kulit = input.Kulit
+	pengkajianAnak.GenetaliaEksterna = input.GenetaliaEksterna
+	pengkajianAnak.PerempuanM = input.PerempuanM
+	pengkajianAnak.PerempuanP = input.PerempuanP
+	pengkajianAnak.LakiLakiG = input.LakiLakiG
+	pengkajianAnak.LakiLakiP = input.LakiLakiP
+	pengkajianAnak.StatusAntropometriBBU = input.StatusAntropometriBBU
+	pengkajianAnak.StatusAntropometriTBU = input.StatusAntropometriTBU
+	pengkajianAnak.StatusAntropometriBBTB = input.StatusAntropometriBBTB
+	pengkajianAnak.StatusAntropometriBBI = input.StatusAntropometriBBI
+	pengkajianAnak.DiagnoseKerjaBanding = input.DiagnoseKerjaBanding
+	pengkajianAnak.Terapi = input.Terapi
+	pengkajianAnak.DisposisiJamKeluar = input.DisposisiJamKeluar
+	pengkajianAnak.DisposisiTanggal = input.DisposisiTanggal
+	pengkajianAnak.KontrolPolitikTanggal = input.KontrolPolitikTanggal
+	pengkajianAnak.RuangLain = input.RuangLain
+	pengkajianAnak.Direview = input.Direview
+	pengkajianAnak.KDDokter = input.KDDokter
+	pengkajianAnak.NamaDokter = input.NamaDokter
+
+	if err := s.db.Save(&pengkajianAnak).Error; err != nil {
+		return nil, fmt.Errorf("gagal menyimpan perubahan untuk ID %s: %w", id, err)
+	}
+
+	return &pengkajianAnak, nil
+}
+
+func (s *pengkajianAnakService) Delete(id string) error {
+	if err := s.db.Delete(&PengkajianAnak{}, "id = ?", id).Error; err != nil {
+		return fmt.Errorf("gagal menghapus data dengan ID %s: %w", id, err)
+	}
+	return nil
+}
+
+func (s *pengkajianAnakService) GetList(limit, offset, page int) ([]PengkajianAnak, int64, error) {
+	var pengkajianAnakList []PengkajianAnak
+	var totalRow int64
+
+	if limit <= 0 {
+		limit = 10
+	}
+
+	if page > 0 {
+		offset = (page-1)*limit + offset
+	}
+
+	if err := s.db.Model(&PengkajianAnak{}).Count(&totalRow).Error; err != nil {
+		return nil, 0, fmt.Errorf("gagal menghitung total data: %w", err)
+	}
+
+	if err := s.db.Order("id desc").Limit(limit).Offset(offset).Find(&pengkajianAnakList).Error; err != nil {
+		return nil, 0, fmt.Errorf("gagal mengambil data: %w", err)
+	}
+
+	return pengkajianAnakList, totalRow, nil
+}

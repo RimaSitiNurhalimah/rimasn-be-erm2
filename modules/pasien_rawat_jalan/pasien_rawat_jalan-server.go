@@ -1,0 +1,47 @@
+package pasien_rawat_jalan
+
+import (
+	"be-erm/helper"
+	"log"
+
+	"github.com/gin-gonic/gin"
+	"github.com/nats-io/nats.go"
+	"gorm.io/gorm"
+)
+
+type PasienRawatJalanServer struct {
+	router  *gin.RouterGroup
+	db      *gorm.DB
+	nc      *nats.Conn
+	version string
+}
+
+func NewPasienRawatJalanServer(router *gin.RouterGroup, db *gorm.DB, nc *nats.Conn) *PasienRawatJalanServer {
+	return &PasienRawatJalanServer{
+		router:  router,
+		db:      db,
+		nc:      nc,
+		version: "/v1.0",
+	}
+}
+
+func (s *PasienRawatJalanServer) Init() {
+	configEnv, err := helper.LoadConfig(".")
+	if err != nil {
+		log.Fatal("Cannot load config:", err)
+	}
+	if configEnv.IsMigrate == "Y" {
+		err := s.db.AutoMigrate(&PasienRawatJalan{})
+		if err != nil {
+			log.Printf("Failed to auto migrate PasienHemodialisa: %v", err)
+		}
+	}
+	pasienRawatJalanService := NewPasienRawatJalanService(s.db, s.nc)
+	pasienRawatJalanController := NewPasienRawatJalanController(pasienRawatJalanService)
+
+	pasienRawatJalanRouter := s.router.Group(s.version + "/pasienrawatjalan")
+	{
+		pasienRawatJalanRouter.GET("/getlist/pasienspesialis", pasienRawatJalanController.GetListPasienSpesialis)
+		pasienRawatJalanRouter.PUT("/update/status/:no_registrasi", pasienRawatJalanController.UpdateStatus)
+	}
+}
