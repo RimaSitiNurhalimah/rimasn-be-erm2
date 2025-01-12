@@ -19,7 +19,7 @@ type TriaseService interface {
 	Create(Triase) (string, error)
 	Update(Triase) (Triase, error)
 	Delete(Triase) error
-	GetList(limit int64, offset int64, page int64, sort string, order string, search string) ([]Triase, int64)
+	GetList(limit int64, offset int64, page int64, sort string, order string, search string, noRegistrasi string, noRm string, nomorTriase string, tanggalRegistrasi string) ([]Triase, int64)
 	GetByNomorTriase(nomorTriase string) (Triase, error)
 	GetAll() ([]Triase, error)
 	PublishDataTriaseByNomorTriase(nomorTriase string) error
@@ -189,7 +189,7 @@ func (service *triaseService) Delete(triase Triase) error {
 	return nil
 }
 
-func (service *triaseService) GetList(limit int64, offset int64, page int64, sort string, order string, search string) ([]Triase, int64) {
+func (service *triaseService) GetList(limit int64, offset int64, page int64, sort string, order string, search string, noRegistrasi string, noRm string, nomorTriase string, tanggalRegistrasi string) ([]Triase, int64) {
 	var triases []Triase
 	var totalData int64
 
@@ -201,6 +201,22 @@ func (service *triaseService) GetList(limit int64, offset int64, page int64, sor
 			"LOWER(nomor_triase) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(nik) LIKE ? OR LOWER(nama_dokter) LIKE ?",
 			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery,
 		)
+	}
+
+	if noRegistrasi != "" {
+		query = query.Where("no_registrasi = ?", noRegistrasi)
+	}
+
+	if noRm != "" {
+		query = query.Where("no_rm = ?", noRm)
+	}
+
+	if nomorTriase != "" {
+		query = query.Where("nomor_triase = ?", nomorTriase)
+	}
+
+	if tanggalRegistrasi != "" {
+		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
 	}
 
 	query.Count(&totalData)
