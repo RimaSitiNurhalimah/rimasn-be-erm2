@@ -50,7 +50,7 @@ func (s *spriService) GetByNoSpri(noSpri string) (*Spri, error) {
 
 func (s *spriService) GetByNoRm(noRm string) (*Spri, error) {
 	var spri Spri
-	if err := s.db.Where("no_rm = ?", noRm).First(&spri).Error; err != nil {
+	if err := s.db.Where("no_rm = ?", noRm).Find(&spri).Error; err != nil {
 		return nil, fmt.Errorf("NO RM  tidak ditemukan")
 	}
 	return &spri, nil

@@ -6,19 +6,19 @@ package tindakan
 
 type Tindakan struct {
 	ID                string  `json:"id" gorm:"column:id;primary_key;type:char(14)"`
-	KdInstalasi       string  `json:"kd_instalasi" gorm:"column:kd_instalasi;type:int8;not null"`
+	KdInstalasi       string  `json:"kd_instalasi" gorm:"column:kd_instalasi;"`
 	NamaInstalasi     string  `json:"nama_instalasi" gorm:"column:nama_instalasi;type:varchar(30)"`
-	NoRegistrasi      string  `json:"no_registrasi" gorm:"column:no_registrasi;type:varchar(30);not null"`
+	NoRegistrasi      string  `json:"no_registrasi" gorm:"column:no_registrasi;type:varchar(30);"`
 	NoRm              string  `json:"no_rm" gorm:"type:varchar(30);"`
 	NamaPasien        string  `json:"nama_pasien" gorm:"column:nama_pasien;type:varchar(30)"`
-	KdUnitLayanan     int64   `json:"kd_unit_layanan" gorm:"column:kd_unit_layanan;type:int8;not null"`
+	KdUnitLayanan     int64   `json:"kd_unit_layanan" gorm:"column:kd_unit_layanan;type:int8;"`
 	NamaUnitLayanan   string  `json:"nama_unit_layanan" gorm:"column:nama_unit_layanan;type:varchar(30)"`
 	PetugasMedis      string  `json:"petugas_medis" gorm:"column:petugas_medis;type:petugas_medis_type"`
-	KdPetugasMedis    int64   `json:"kd_petugas_medis" gorm:"column:kd_petugas_medis;type:int8;not null"`
+	KdPetugasMedis    int64   `json:"kd_petugas_medis" gorm:"column:kd_petugas_medis;type:int8;"`
 	NikPetugasMedis   string  `json:"nik_petugas_medis" gorm:"column:nik_petugas_medis;type:char(18)"`
 	NamaPetugasMedis  string  `json:"nama_petugas_medis" gorm:"column:nama_petugas_medis;type:varchar(30)"`
-	KdTindakan        string  `json:"kd_tindakan" gorm:"column:kd_tindakan;type:char(30);not null"`
-	DeskripsiTindakan string  `json:"deskripsi_tindakan" gorm:"column:deskripsi_tindakan;type:varchar(100)"`
+	KdTindakan        string  `json:"kd_tindakan" gorm:"column:kd_tindakan;type:char(30);"`
+	DeskripsiTindakan string  `json:"deskripsi_tindakan" gorm:"column:deskripsi_tindakan;type:text"`
 	Nominal           int64   `json:"nominal" gorm:"column:nominal;type:int8;"`
 	RmPublished       *string `json:"rm_published" gorm:"column:rm_published;type:varchar(10)"`
 	Status            string  `json:"status"`
@@ -27,19 +27,19 @@ type Tindakan struct {
 }
 
 type TindakanCreate struct {
-	KdInstalasi       string `json:"kd_instalasi" binding:"required"`
+	KdInstalasi       string `json:"kd_instalasi"`
 	NamaInstalasi     string `json:"nama_instalasi"`
-	NoRegistrasi      string `json:"no_registrasi" binding:"required"`
+	NoRegistrasi      string `json:"no_registrasi"`
 	NoRm              string `json:"no_rm" gorm:"type:varchar(30);"`
 	NamaPasien        string `json:"nama_pasien"`
-	KdUnitLayanan     int64  `json:"kd_unit_layanan" binding:"required"`
+	KdUnitLayanan     int64  `json:"kd_unit_layanan"`
 	NamaUnitLayanan   string `json:"nama_unit_layanan"`
-	PetugasMedis      string `json:"petugas_medis" binding:"required,oneof=perawat bidan spesialis gigi umum"`
-	KdPetugasMedis    int64  `json:"kd_petugas_medis" binding:"required"`
-	NikPetugasMedis   string `json:"nik_petugas_medis" binding:"required"`
+	PetugasMedis      string `json:"petugas_medis","oneof=perawat bidan spesialis gigi umum"`
+	KdPetugasMedis    int64  `json:"kd_petugas_medis"`
+	NikPetugasMedis   string `json:"nik_petugas_medis"`
 	NamaPetugasMedis  string `json:"nama_petugas_medis"`
-	KdTindakan        string `json:"kd_tindakan" binding:"required"`
-	DeskripsiTindakan string `json:"deskripsi_tindakan" binding:"required"`
+	KdTindakan        string `json:"kd_tindakan"`
+	DeskripsiTindakan string `json:"deskripsi_tindakan"`
 	Nominal           int64  `json:"nominal"`
 }
 

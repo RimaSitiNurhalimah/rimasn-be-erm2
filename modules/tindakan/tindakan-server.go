@@ -46,6 +46,6 @@ func (s *TindakanServer) Init() {
 		tindakanRouter.POST("/create", tindakanController.CreateTindakan)
 		tindakanRouter.PUT("/update", tindakanController.UpdateTindakan)
 		tindakanRouter.DELETE("/deletebyid/:id_tindakan", tindakanController.DeleteTindakan)
-		tindakanRouter.PUT("/sendtormbyid", tindakanController.SendToRmById)
+		tindakanRouter.PUT("/sendtormbyid/:id_tindakan", tindakanController.SendToRmById)
 	}
 }
