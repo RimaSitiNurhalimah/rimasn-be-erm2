@@ -61,6 +61,7 @@ func (s *orderFarmasiService) GetList(limit int64, offset int64, page int64, sor
 	var totalData int64
 
 	query := s.conn.Table("erm.order_farmasi").
+	Model(&OrderFarmasi{}).
 	Preload("Racikan").
 	Preload("NonRacikan").
 	Preload("NonList")
