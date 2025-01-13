@@ -16,6 +16,8 @@ type TindakanRadiologi struct {
 type OrderRadiologi struct {
 	NomorOrderRadiologi           string              `json:"nomor_order_radiologi" grom:"column:nomor_order_radiologi;primaryKey"`
 	NoRegistrasi                  string              `json:"no_registrasi" gorm:"column:no_registrasi;type:varchar(255);"`
+	KdInstalasi                   string              `json:"kd_instalasi" grom:"column:kd_instalasi"`
+	NamaInstalasi                 string              `json:"nama_instalasi" grom:"column:nama_instalasi"`
 	KdDokter                      int64               `json:"kd_dokter" grom:"column:kd_dokter"`
 	NamaDokter                    string              `json:"nama_dokter" grom:"column:nama_dokter"`
 	RencanaPeriksa                string              `json:"rencana_periksa" grom:"column:rencana_periksa"`
