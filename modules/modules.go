@@ -28,6 +28,8 @@ import (
 	suratkontrol "be-erm/modules/surat_kontrol"
 	"be-erm/modules/tindakan"
 	triase_v01 "be-erm/modules/triase_v01"
+	order_farmasi_v01 "be-erm/modules/order_obat_farmasi_v01"
+
 
 	"github.com/gin-gonic/gin"
 	"github.com/nats-io/nats.go"
@@ -84,6 +86,7 @@ func (m *modules) Init() {
 	orderobatracikan.NewOrderObatRacikanServer(api, m.db, m.nc, m.version).Init()
 	orderlab.NewOrderLabServer(api, m.db, m.nc, m.version).Init()
 	order_radiologi.NewOrderRadiologiServer(api, m.db, m.nc, m.version).Init()
+	order_farmasi_v01.NewOrderObatFarmasiServer(api, m.db, m.version, m.nc,).Init()
 
 }
 
