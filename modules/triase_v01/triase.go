@@ -40,6 +40,7 @@ type Triase struct {
 
 type TriaseCreate struct {
 	NoRegistrasi                 string `json:"no_registrasi"`
+	TanggalRegistrasi            string `json:"tanggal_registrasi"`
 	NomorTriase                  string `json:"nomor_triase"`
 	NamaAlias                    string `json:"nama_alias"`
 	NIK                          string `json:"nik"`

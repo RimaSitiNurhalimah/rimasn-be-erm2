@@ -64,8 +64,12 @@ func (c *triaseController) GetList(ctx *gin.Context) ListResponse {
 	sort := ctx.DefaultQuery("sort", "")
 	order := ctx.DefaultQuery("order", "")
 	search := ctx.DefaultQuery("search", "")
+	noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
+	noRm := ctx.DefaultQuery("no_rm", "")
+	noTriase := ctx.DefaultQuery("nomor_triase", "")
+	tanggalRegistrasi := ctx.DefaultQuery("tanggal_registrasi", "")
 
-	data, totalData := c.service.GetList(limit, offset, page, sort, order, search)
+	data, totalData := c.service.GetList(limit, offset, page, sort, order, search, noRegistrasi, noRm, noTriase, tanggalRegistrasi)
 
 	return ListResponse{
 		TotalRows: totalData,
@@ -104,6 +108,14 @@ func (c *triaseController) Create(ctx *gin.Context) (Triase, error) {
 		return Triase{}, errors.New("Format JSON tidak valid, silakan periksa kembali struktur data yang diberikan")
 	}
 
+	if triaseCreate.NoRegistrasi != "" {
+		if err := c.service.CheckIfNoRegistrasiExists(triaseCreate.NoRegistrasi); err == nil {
+			return Triase{}, errors.New("No registrasi sudah terdaftar, silakan gunakan no registrasi yang lain")
+		} else if !errors.Is(err, gorm.ErrRecordNotFound) {
+			return Triase{}, errors.New("Terjadi kesalahan saat memvalidasi no registrasi, silakan coba lagi")
+		}
+	}
+
 	file, err := ctx.FormFile("foto_triase")
 	if err == nil {
 		filename, err := helper.UploadToMinio(file, helper.TRIASE)
@@ -113,12 +125,12 @@ func (c *triaseController) Create(ctx *gin.Context) (Triase, error) {
 		triase.FotoTriase = filename
 	}
 
-	triaseCreate.TanggalMasuk = time.Now().Format("02-01-2006")
-	triaseCreate.JamMasuk = time.Now().Format("15:04:05")
+	triase.TanggalMasuk = time.Now().Format("02-01-2006")
+	triase.JamMasuk = time.Now().Format("15:04:05")
+	triase.TanggalRegistrasi = time.Now().Format("02-01-2006")
 
 	triase.NomorTriase = triaseCreate.NomorTriase
 	triase.NoRegistrasi = triaseCreate.NoRegistrasi
-	triase.NomorTriase = triaseCreate.NomorTriase
 	triase.NamaAlias = triaseCreate.NamaAlias
 	triase.NIK = triaseCreate.NIK
 	triase.Alamat = triaseCreate.Alamat

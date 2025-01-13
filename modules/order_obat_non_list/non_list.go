@@ -8,10 +8,10 @@ type OrderObatNonList struct {
 	NoRm           string    `json:"no_rm" gorm:"column:no_rm;type:varchar(255);"`
 	KodeObat       int64     `json:"kode_obat" gorm:"column:kode_obat;type:int8;"`
 	NamaObat       string    `json:"nama_obat" gorm:"column:nama_obat;type:varchar(255);"`
-	JumlahObat     int64     `json:"jumlah_obat" gorm:"column:jumlah_obat;type:int8;"`
-	Qty            int64     `json:"qty" gorm:"column:qty;type:int8;"`
-	FrekuensiX     int64     `json:"frekuensi_x" gorm:"column:frekuensi_x;type:int8;"`
-	FrekuensiHari  int64     `json:"frekuensi_hari" gorm:"column:frekuensi_hari;type:int8;"`
+	JumlahObat     float64     `json:"jumlah_obat" gorm:"column:jumlah_obat;"`
+	Qty            float64   `json:"qty" gorm:"column:qty;"`
+	FrekuensiX     float64   `json:"frekuensi_x" gorm:"column:frekuensi_x;"`
+	FrekuensiHari  float64   `json:"frekuensi_hari" gorm:"column:frekuensi_hari;"`
 	KdSatuanObat   int64     `json:"kd_satuan_obat" gorm:"column:kd_satuan_obat;type:int8;"`
 	SatuanObat     string    `json:"satuan_obat" gorm:"column:satuan_obat;type:varchar(255);"`
 	KdAturanPakai  int64     `json:"kd_aturan_pakai"`
@@ -29,36 +29,36 @@ type OrderObatNonList struct {
 }
 
 type OrderObatNonListCreate struct {
-	NoRegistrasi  string `json:"no_registrasi"`
-	NoRm          string `json:"no_rm"`
-	KodeObat      int64  `json:"kode_obat"`
-	NamaObat      string `json:"nama_obat"`
-	JumlahObat    int64  `json:"jumlah_obat"`
-	Qty           int64  `json:"qty"`
-	KdAturanPakai int64  `json:"kd_aturan_pakai"`
-	AturanPakai   string `json:"aturan_pakai"`
-	CaraMinum     string `json:"cara_minum"`
-	Catatan       string `json:"catatan"`
-	FrekuensiX    int64  `json:"frekuensi_x" gorm:"column:frekuensi_x;type:int8;"`
-	FrekuensiHari int64  `json:"frekuensi_hari" gorm:"column:frekuensi_hari;type:int8;"`
-	KdSatuanObat  int64  `json:"kd_satuan_obat" gorm:"column:kd_satuan_obat;type:int8;"`
-	SatuanObat    string `json:"satuan_obat" gorm:"column:satuan_obat;type:varchar(255);"`
+	NoRegistrasi  string  `json:"no_registrasi"`
+	NoRm          string  `json:"no_rm"`
+	KodeObat      int64   `json:"kode_obat"`
+	NamaObat      string  `json:"nama_obat"`
+	JumlahObat    float64   `json:"jumlah_obat"`
+	Qty           float64 `json:"qty"`
+	KdAturanPakai int64   `json:"kd_aturan_pakai"`
+	AturanPakai   string  `json:"aturan_pakai"`
+	CaraMinum     string  `json:"cara_minum"`
+	Catatan       string  `json:"catatan"`
+	FrekuensiX    float64 `json:"frekuensi_x" gorm:"column:frekuensi_x;type:int8;"`
+	FrekuensiHari float64 `json:"frekuensi_hari" gorm:"column:frekuensi_hari;type:int8;"`
+	KdSatuanObat  int64   `json:"kd_satuan_obat" gorm:"column:kd_satuan_obat;type:int8;"`
+	SatuanObat    string  `json:"satuan_obat" gorm:"column:satuan_obat;type:varchar(255);"`
 }
 
 type OrderObatNonListUpdate struct {
-	ID            string `json:"id"`
-	KodeObat      int64  `json:"kode_obat"`
-	NamaObat      string `json:"nama_obat"`
-	JumlahObat    int64  `json:"jumlah_obat"`
-	Qty           int64  `json:"qty"`
-	KdAturanPakai int64  `json:"kd_aturan_pakai"`
-	AturanPakai   string `json:"aturan_pakai"`
-	CaraMinum     string `json:"cara_minum"`
-	Catatan       string `json:"catatan"`
-	FrekuensiX    int64  `json:"frekuensi_x" gorm:"column:frekuensi_x;type:int8;"`
-	FrekuensiHari int64  `json:"frekuensi_hari" gorm:"column:frekuensi_hari;type:int8;"`
-	KdSatuanObat  int64  `json:"kd_satuan_obat" gorm:"column:kd_satuan_obat;type:int8;"`
-	SatuanObat    string `json:"satuan_obat" gorm:"column:satuan_obat;type:varchar(255);"`
+	ID            string  `json:"id"`
+	KodeObat      int64   `json:"kode_obat"`
+	NamaObat      string  `json:"nama_obat"`
+	JumlahObat    float64   `json:"jumlah_obat"`
+	Qty           float64 `json:"qty"`
+	KdAturanPakai int64   `json:"kd_aturan_pakai"`
+	AturanPakai   string  `json:"aturan_pakai"`
+	CaraMinum     string  `json:"cara_minum"`
+	Catatan       string  `json:"catatan"`
+	FrekuensiX    float64 `json:"frekuensi_x" gorm:"column:frekuensi_x;type:int8;"`
+	FrekuensiHari float64 `json:"frekuensi_hari" gorm:"column:frekuensi_hari;type:int8;"`
+	KdSatuanObat  int64   `json:"kd_satuan_obat" gorm:"column:kd_satuan_obat;type:int8;"`
+	SatuanObat    string  `json:"satuan_obat" gorm:"column:satuan_obat;type:varchar(255);"`
 }
 
 type PayloadFarmasi struct {
