@@ -13,7 +13,6 @@ type OrderObatRacikanServer struct {
 	apiRoutes *gin.RouterGroup
 	database  *gorm.DB
 	nc        *nats.Conn
-	js        nats.JetStreamContext
 	version   string
 }
 
