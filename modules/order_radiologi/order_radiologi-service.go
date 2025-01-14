@@ -12,11 +12,12 @@ import (
 
 type OrderRadiologiService interface {
 	CreateOrderRadiologi(input *OrderRadiologiCreate) (*OrderRadiologi, error)
-	GetList(limit, offset, page int, search string) ([]OrderRadiologi, int64, error)
-	Publish(nomorOrderRadiologi string) error
-	Update(nomorOrderRadiologi string, input *OrderRadiologiUpdate) (*OrderRadiologi, error)
-	Delete(nomorOrderRadiologi string) error
-	GetByNoRegistrasi(noRegistrasi string) ([]OrderRadiologi, error)
+	GetListOrderRadiologi(noReg string, limit, offset, page int, search string) ([]OrderRadiologi, int64, error)
+	UpdateOrder(input *OrderRadiologiUpdate) (*OrderRadiologi, error)
+	GetListTindakanRadiologi(noOrder string, limit, offset, page int, search string) ([]TindakanOrderRadiologi, int64, error)
+	CreateTindakanRadiologi(input *TindakanOrderRadiologiCreate) (*TindakanOrderRadiologi, error)
+	DeleteTindakan(idTindakan string) error
+	PublishOrder(nomorOrder string) error
 }
 
 type orderRadiologiService struct {
@@ -33,26 +34,20 @@ func NewOrderRadiologiService(database *gorm.DB, nc *nats.Conn) OrderRadiologiSe
 
 func (s *orderRadiologiService) CreateOrderRadiologi(input *OrderRadiologiCreate) (*OrderRadiologi, error) {
 
-	tindakanRadiologiJSON, err := json.Marshal(input.TindakanRadiologi)
-	if err != nil {
-		return nil, fmt.Errorf("gagal mengonversi tindakan_radiologi ke JSON: %v", err)
-	}
-
 	now := time.Now()
-	status := "draf"
 	orderRadiologi := OrderRadiologi{
-		NomorOrderRadiologi:   now.Format("20060102150405"),
+		NomorOrder:            now.Format("20060102150405"),
 		NoRegistrasi:          input.NoRegistrasi,
-		Diagnosa:              input.Diagnosa,
+		KdInstalasi:           input.KdInstalasi,
+		NamaInstalasi:         input.NamaInstalasi,
+		KdUnitPelayanan:       input.KdUnitPelayanan,
+		NamaUnitPelayanan:     input.NamaUnitPelayanan,
 		KdDokter:              input.KdDokter,
 		NamaDokter:            input.NamaDokter,
 		RencanaPeriksa:        input.RencanaPeriksa,
 		TanggalRencanaPeriksa: input.TanggalRencanaPeriksa,
-		JenisPemeriksaan:      input.JenisPemeriksaan,
 		StatusPemeriksaan:     input.StatusPemeriksaan,
-		Status:                status,
-		Draf:                  now.Format("02-01-2006 15:04:05"),
-		TindakanRadiologi:     tindakanRadiologiJSON,
+		Diagnosa:              input.Diagnosa,
 	}
 
 	if err := s.database.Table("erm.order_radiologi").Create(&orderRadiologi).Error; err != nil {
@@ -62,14 +57,12 @@ func (s *orderRadiologiService) CreateOrderRadiologi(input *OrderRadiologiCreate
 	return &orderRadiologi, nil
 }
 
-func (s *orderRadiologiService) GetList(limit, offset, page int, search string) ([]OrderRadiologi, int64, error) {
+func (s *orderRadiologiService) GetListOrderRadiologi(noReg string, limit, offset, page int, search string) ([]OrderRadiologi, int64, error) {
 	var orders []OrderRadiologi
 	var totalRow int64
 
 	query := s.database.Table("erm.order_radiologi").Model(&OrderRadiologi{})
-	if search != "" {
-		query = query.Where("diagnosa LIKE ?", "%"+search+"%")
-	}
+	query = query.Where("no_registrasi = ?", noReg)
 
 	if err := query.Count(&totalRow).Error; err != nil {
 		return nil, 0, err
@@ -83,42 +76,135 @@ func (s *orderRadiologiService) GetList(limit, offset, page int, search string) 
 		return nil, 0, err
 	}
 
-	for i, order := range orders {
-		var tindakanRadiologi []TindakanRadiologi
-		if err := json.Unmarshal(order.TindakanRadiologi, &tindakanRadiologi); err == nil {
-			orders[i].TindakanRadiologiDeserialized = tindakanRadiologi
-		}
-	}
-
 	return orders, totalRow, nil
 }
 
-func (s *orderRadiologiService) Publish(nomorOrderRadiologi string) error {
-	var orderObat OrderRadiologi
+func (s *orderRadiologiService) UpdateOrder(input *OrderRadiologiUpdate) (*OrderRadiologi, error) {
+	var orderRadiologi OrderRadiologi
 
-	if err := s.database.Table("erm.order_radiologi").Where("nomor_order_radiologi = ?", nomorOrderRadiologi).First(&orderObat).Error; err != nil {
+	if err := s.database.Table("erm.order_radiologi").
+		Where("nomor_order = ?", input.NomorOrder).
+		First(&orderRadiologi).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return fmt.Errorf("kode order tidak ditemukan: %s", nomorOrderRadiologi)
+			return nil, fmt.Errorf("data dengan kode order %s tidak ditemukan", input.NomorOrder)
+		}
+		return nil, fmt.Errorf("gagal menemukan data: %v", err)
+	}
+
+	orderRadiologi.Diagnosa = input.Diagnosa
+	orderRadiologi.RencanaPeriksa = input.RencanaPeriksa
+	orderRadiologi.TanggalRencanaPeriksa = input.TanggalRencanaPeriksa
+	orderRadiologi.StatusPemeriksaan = input.StatusPemeriksaan
+
+	if err := s.database.Table("erm.order_radiologi").
+		Where("nomor_order = ?", input.NomorOrder).
+		Updates(&orderRadiologi).Error; err != nil {
+		return nil, fmt.Errorf("gagal menyimpan perubahan untuk kode order %s: %v", input.NomorOrder, err)
+	}
+
+	return &orderRadiologi, nil
+}
+
+func (s *orderRadiologiService) GetListTindakanRadiologi(noOrder string, limit, offset, page int, search string) ([]TindakanOrderRadiologi, int64, error) {
+	var tindakan_orders []TindakanOrderRadiologi
+	var totalRow int64
+
+	query := s.database.Table("erm.tindakan_order_radiologi").Model(&TindakanOrderRadiologi{})
+	query = query.Where("nomor_order = ?", noOrder)
+
+	if err := query.Count(&totalRow).Error; err != nil {
+		return nil, 0, err
+	}
+
+	if page > 0 {
+		offset = (page - 1) * limit
+	}
+
+	if err := query.Limit(limit).Offset(offset).Find(&tindakan_orders).Error; err != nil {
+		return nil, 0, err
+	}
+
+	return tindakan_orders, totalRow, nil
+}
+
+func (s *orderRadiologiService) CreateTindakanRadiologi(input *TindakanOrderRadiologiCreate) (*TindakanOrderRadiologi, error) {
+
+	now := time.Now()
+	tindakanOrderRadiologi := TindakanOrderRadiologi{
+		IdTindakan:   now.Format("20060102150405"),
+		NomorOrder:   input.NomorOrder,
+		KodeTindakan: input.KodeTindakan,
+		NamaTindakan: input.NamaTindakan,
+		Biaya:        input.Biaya,
+	}
+
+	if err := s.database.Table("erm.tindakan_order_radiologi").Create(&tindakanOrderRadiologi).Error; err != nil {
+		return nil, err
+	}
+
+	return &tindakanOrderRadiologi, nil
+}
+
+func (s *orderRadiologiService) DeleteTindakan(idTindakan string) error {
+	var tindakanOrderRadiologi TindakanOrderRadiologi
+
+	if err := s.database.Table("erm.tindakan_order_radiologi").
+		Where("id_tindakan = ?", idTindakan).
+		First(&tindakanOrderRadiologi).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return fmt.Errorf("data dengan id tindakan %s tidak ditemukan", idTindakan)
+		}
+		return fmt.Errorf("gagal mencari data dengan kode order %s: %v", idTindakan, err)
+	}
+
+	if err := s.database.Table("erm.tindakan_order_radiologi").
+		Where("id_tindakan = ?", idTindakan).
+		Delete(nil).Error; err != nil {
+		return fmt.Errorf("gagal menghapus data dengan kode order %s: %v", idTindakan, err)
+	}
+
+	return nil
+}
+
+func (s *orderRadiologiService) PublishOrder(nomorOrder string) error {
+
+	var orderRadiologi OrderRadiologi
+	var listTindakanOrderRadiologi []TindakanOrderRadiologi
+
+	if err := s.database.Table("erm.order_radiologi").Where("nomor_order = ?", nomorOrder).First(&orderRadiologi).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return fmt.Errorf("kode order tidak ditemukan: %s", nomorOrder)
 		}
 		return fmt.Errorf("gagal mencari data di database: %v", err)
 	}
 
-	payload := map[string]interface{}{
-		"nomor_order_radiologi":   orderObat.NomorOrderRadiologi,
-		"no_registrasi":           orderObat.NoRegistrasi,
-		"diagnosa":                orderObat.Diagnosa,
-		"kd_dokter":               orderObat.KdDokter,
-		"nama_dokter":             orderObat.NamaDokter,
-		"rencana_periksa":         orderObat.RencanaPeriksa,
-		"tanggal_rencana_periksa": orderObat.TanggalRencanaPeriksa,
-		"jenis_pemeriksaan":       orderObat.JenisPemeriksaan,
-		"status_pemeriksaan":      orderObat.StatusPemeriksaan,
-		"tindakan_radiologi":      json.RawMessage(orderObat.TindakanRadiologi),
+	query := s.database.Table("erm.tindakan_order_radiologi").Model(&TindakanOrderRadiologi{})
+	query = query.Where("nomor_order = ?", nomorOrder)
+	if err2 := query.Find(&listTindakanOrderRadiologi).Error; err2 != nil {
+		return fmt.Errorf("gagal mencari data di database: %v", err2)
 	}
 
-	dataJson, err := json.Marshal(payload)
-	if err != nil {
-		return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err)
+	payload := PayloadTindakanOrderRadiologi{
+		OrderRadiologi: OrderRadiologi{
+			NomorOrder:            orderRadiologi.NomorOrder,
+			NoRegistrasi:          orderRadiologi.NoRegistrasi,
+			KdInstalasi:           orderRadiologi.KdInstalasi,
+			NamaInstalasi:         orderRadiologi.NamaInstalasi,
+			KdUnitPelayanan:       orderRadiologi.KdUnitPelayanan,
+			NamaUnitPelayanan:     orderRadiologi.NamaUnitPelayanan,
+			KdDokter:              orderRadiologi.KdDokter,
+			NamaDokter:            orderRadiologi.NamaDokter,
+			RencanaPeriksa:        orderRadiologi.RencanaPeriksa,
+			TanggalRencanaPeriksa: orderRadiologi.TanggalRencanaPeriksa,
+			StatusPemeriksaan:     orderRadiologi.StatusPemeriksaan,
+			Diagnosa:              orderRadiologi.Diagnosa,
+		},
+		TindakanOrderRadiologiList: listTindakanOrderRadiologi,
+	}
+
+	dataJson, err_mars := json.Marshal(payload)
+	if err_mars != nil {
+		return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err_mars)
 	}
 
 	topic := "terima-order-radiologi"
@@ -126,113 +212,15 @@ func (s *orderRadiologiService) Publish(nomorOrderRadiologi string) error {
 		return fmt.Errorf("gagal publish ke NATS: %v", err_req)
 	}
 
-	query := `UPDATE erm.order_radiologi
-          SET kirim_ke_farmasi = ? 
-          WHERE nomor_order_radiologi = ?`
+	queryU := `UPDATE erm.order_radiologi
+          SET kirim_ke_radiologi = ?
+          WHERE nomor_order = ?`
 
 	formattedTime := time.Now().Format("02-01-2006 15:04:05")
 
-	if err := s.database.Exec(query, formattedTime, nomorOrderRadiologi).Error; err != nil {
+	if err := s.database.Exec(queryU, formattedTime, nomorOrder).Error; err != nil {
 		return fmt.Errorf("gagal update status KirimKeFarmasi order obat: %v", err)
 	}
 
 	return nil
-}
-
-func (s *orderRadiologiService) Update(nomorOrderRadiologi string, input *OrderRadiologiUpdate) (*OrderRadiologi, error) {
-	var orderRadiologi OrderRadiologi
-
-	if err := s.database.Table("erm.order_radiologi").
-		Where("nomor_order_radiologi = ?", nomorOrderRadiologi).
-		First(&orderRadiologi).Error; err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, fmt.Errorf("data dengan kode order %s tidak ditemukan", nomorOrderRadiologi)
-		}
-		return nil, fmt.Errorf("gagal menemukan data: %v", err)
-	}
-
-	orderRadiologi.KdDokter = input.KdDokter
-	orderRadiologi.NamaDokter = input.NamaDokter
-	orderRadiologi.Diagnosa = input.Diagnosa
-	orderRadiologi.RencanaPeriksa = input.RencanaPeriksa
-	orderRadiologi.TanggalRencanaPeriksa = input.TanggalRencanaPeriksa
-	orderRadiologi.StatusPemeriksaan = input.StatusPemeriksaan
-	orderRadiologi.JenisPemeriksaan = input.JenisPemeriksaan
-
-	var tindakanRadiologiToSave []TindakanRadiologi
-	for _, tindakan := range input.TindakanRadiologi {
-		if tindakan.IsDelete == "y" || tindakan.IsDelete == "Y" {
-			continue
-		}
-
-		if tindakan.IsNew == "y" || tindakan.IsNew == "Y" {
-			tindakanRadiologiToSave = append(tindakanRadiologiToSave, tindakan)
-			continue
-		}
-
-		tindakanRadiologiToSave = append(tindakanRadiologiToSave, tindakan)
-	}
-
-	tindakanRadiologiJSON, err := json.Marshal(tindakanRadiologiToSave)
-	if err != nil {
-		return nil, fmt.Errorf("gagal mengonversi tindakan_radiologi ke JSON: %v", err)
-	}
-	orderRadiologi.TindakanRadiologi = tindakanRadiologiJSON
-
-	if err := s.database.Table("erm.order_radiologi").
-		Where("nomor_order_radiologi = ?", nomorOrderRadiologi).
-		Updates(&orderRadiologi).Error; err != nil {
-		return nil, fmt.Errorf("gagal menyimpan perubahan untuk kode order %s: %v", nomorOrderRadiologi, err)
-	}
-
-	return &orderRadiologi, nil
-}
-
-func (s *orderRadiologiService) Delete(KodeOrder string) error {
-	var orderObat OrderRadiologi
-
-	if err := s.database.Table("erm.order_radiologi").
-		Where("nomor_order_radiologi = ?", KodeOrder).
-		First(&orderObat).Error; err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return fmt.Errorf("data dengan kode order %s tidak ditemukan", KodeOrder)
-		}
-		return fmt.Errorf("gagal mencari data dengan kode order %s: %v", KodeOrder, err)
-	}
-
-	if orderObat.Status == "terkirim" {
-		return fmt.Errorf("data dengan kode order %s tidak boleh dihapus karena sudah 'terkirim'", KodeOrder)
-	}
-
-	if err := s.database.Table("erm.order_radiologi").
-		Where("nomor_order_radiologi = ?", KodeOrder).
-		Delete(nil).Error; err != nil {
-		return fmt.Errorf("gagal menghapus data dengan kode order %s: %v", KodeOrder, err)
-	}
-
-	return nil
-}
-
-func (s *orderRadiologiService) GetByNoRegistrasi(noRegistrasi string) ([]OrderRadiologi, error) {
-	var orders []OrderRadiologi
-
-	if err := s.database.Table("erm.order_radiologi").
-		Where("no_registrasi = ?", noRegistrasi).
-		Find(&orders).Error; err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, fmt.Errorf("data dengan no_registrasi %s tidak ditemukan", noRegistrasi)
-		}
-		return nil, fmt.Errorf("gagal mendapatkan data: %v", err)
-	}
-
-	for i, order := range orders {
-		var tindakanRadiologi []TindakanRadiologi
-		if err := json.Unmarshal(order.TindakanRadiologi, &tindakanRadiologi); err == nil {
-			orders[i].TindakanRadiologiDeserialized = tindakanRadiologi
-		} else {
-			return nil, fmt.Errorf("gagal mendeserialize TindakanRadiologi: %v", err)
-		}
-	}
-
-	return orders, nil
 }

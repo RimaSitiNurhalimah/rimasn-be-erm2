@@ -10,6 +10,7 @@ import (
 	orderobat "be-erm/modules/order_obat"
 	orderobatnonlist "be-erm/modules/order_obat_non_list"
 	orderobatracikan "be-erm/modules/order_obat_racikan"
+	order_operasi "be-erm/modules/order_operasi"
 	order_radiologi "be-erm/modules/order_radiologi"
 	pasienhemodialisa "be-erm/modules/pasien_hemodialisa"
 	pasienigd "be-erm/modules/pasien_igd"
@@ -86,7 +87,11 @@ func (m *modules) Init() {
 	orderobatracikan.NewOrderObatRacikanServer(api, m.db, m.nc, m.version).Init()
 	orderlab.NewOrderLabServer(api, m.db, m.nc, m.version).Init()
 	order_radiologi.NewOrderRadiologiServer(api, m.db, m.nc, m.version).Init()
+<<<<<<< HEAD
 	order_farmasi_v01.NewOrderObatFarmasiServer(api, m.db, m.version, m.nc,).Init()
+=======
+	order_operasi.NewOrderOperasiServer(api, m.db, m.nc, m.version).Init()
+>>>>>>> 224cd3a (rad)
 
 }
 
@@ -126,6 +131,8 @@ func (v *version) Run() {
 			&pasienigd.PasienIgd{},
 			&pengkajiananak.PengkajianAnak{},
 			&pengkajian_non_bedah.PengkajianNonBedah{},
+			&order_radiologi.OrderRadiologi{},
+			&order_radiologi.TindakanOrderRadiologi{},
 		)
 		if err != nil {
 			log.Printf("Failed to auto migrate: %v", err)
