@@ -372,3 +372,19 @@ func (c *OrderObatController) UpdateRacikan(ctx *gin.Context) {
 
 	ctx.JSON(http.StatusOK, orderObat)
 }
+
+func (db *OrderObatController) PublishOrderObat(c *gin.Context) {
+	nomorResep := c.Param("nomor_resep")
+	if nomorResep == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "nomor resep tidak boleh kosong"})
+		return
+	}
+
+	err := db.service.PublishOrderObat(nomorResep)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"message": "Publish berhasil"})
+}

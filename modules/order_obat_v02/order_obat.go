@@ -42,12 +42,8 @@ type PayloadOrderObat struct {
 	OrderObat               OrderObat             `json:"order_obat"`
 	OrderObatNonRacikanList []OrderObatNonRacikan `json:"list_obat_non_racikan"`
 	OrderObatNonListList    []OrderObatNonList    `json:"list_obat_non_list"`
-	OrderObatRacikanList    []PayloadRacikan      `json:"list_obat_racikan"`
-}
-
-type PayloadRacikan struct {
-	OrderObatRacikan       OrderObatRacikan     `json:"list_obat_racikan"`
-	TindakanLabRacikanList []TindakanLabRacikan `json:"list_tindakan_lab_racikan"`
+	OrderObatRacikanList    []OrderObatRacikan    `json:"list_obat_racikan"`
+	TindakanLabRacikanList  []TindakanLabRacikan  `json:"list_tindakan_lab_racikan"`
 }
 
 type OrderObatNonRacikan struct {
@@ -174,6 +170,7 @@ type OrderObatRacikanUpdate struct {
 type TindakanLabRacikan struct {
 	IDLabRacikan string    `json:"id_lab_racikan" gorm:"primary key;column:id_lab_racikan;type:varchar(14);"`
 	IDRacikan    string    `json:"id_racikan" gorm:"primary key;column:id_racikan;type:varchar(14);"`
+	NomorResep   string    `json:"nomor_resep" gorm:"column:nomor_resep;type:varchar(255);"`
 	KodeObat     int64     `json:"kode_obat" gorm:"column:kode_obat;type:int8;"`
 	NamaObat     string    `json:"nama_obat" gorm:"column:nama_obat;type:varchar(255);"`
 	Qty          float64   `json:"qty" gorm:"column:qty;"`
@@ -185,6 +182,7 @@ type TindakanLabRacikan struct {
 
 type TindakanLabRacikanCreate struct {
 	IDRacikan    string  `json:"id_racikan" gorm:"primary key;column:id_racikan;type:varchar(14);"`
+	NomorResep   string  `json:"nomor_resep" gorm:"column:nomor_resep;type:varchar(255);"`
 	KodeObat     int64   `json:"kode_obat" gorm:"column:kode_obat;type:int8;"`
 	NamaObat     string  `json:"nama_obat" gorm:"column:nama_obat;type:varchar(255);"`
 	Qty          float64 `json:"qty" gorm:"column:qty;"`
@@ -194,6 +192,7 @@ type TindakanLabRacikanCreate struct {
 
 type TindakanLabRacikanUpdate struct {
 	IDLabRacikan string  `json:"id_lab_racikan" gorm:"primary key;column:id_lab_racikan;type:varchar(14);"`
+	NomorResep   string  `json:"nomor_resep" gorm:"column:nomor_resep;type:varchar(255);"`
 	IDRacikan    string  `json:"id_racikan" gorm:"primary key;column:id_racikan;type:varchar(14);"`
 	KodeObat     int64   `json:"kode_obat" gorm:"column:kode_obat;type:int8;"`
 	NamaObat     string  `json:"nama_obat" gorm:"column:nama_obat;type:varchar(255);"`

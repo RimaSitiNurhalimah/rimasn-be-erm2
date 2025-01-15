@@ -1,6 +1,7 @@
 package order_obat_v02
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
@@ -22,6 +23,7 @@ type OrderObatService interface {
 	GetListTindakanLabRacikan(idRacikan string, limit, offset, page int, search string) ([]TindakanLabRacikan, int64, error)
 	GetListOrderObatRacikan(noOrder string, limit, offset, page int, search string) ([]OrderObatRacikan, int64, error)
 	UpdateRacikan(input *OrderObatRacikanUpdate) (*OrderObatRacikan, error)
+	PublishOrderObat(nomorResep string) error
 }
 
 type orderObatService struct {
@@ -162,6 +164,7 @@ func (s *orderObatService) CreateTindakanLabRacikan(input *TindakanLabRacikanCre
 	orderObat := TindakanLabRacikan{
 		IDLabRacikan: now.Format("20060102150405"),
 		IDRacikan:    input.IDRacikan,
+		NomorResep:   input.NomorResep,
 		KodeObat:     input.KodeObat,
 		NamaObat:     input.NamaObat,
 		Qty:          input.Qty,
@@ -307,6 +310,82 @@ func (s *orderObatService) DeleteTindakanLabRacikan(idLabRacikan string) error {
 	return nil
 }
 
+func (s *orderObatService) PublishOrderObat(nomorResep string) error {
+
+	var orderObat OrderObat
+	var listOrderObatRacikan []OrderObatRacikan
+	var listOrderObatNonRacikan []OrderObatNonRacikan
+	var listOrderObatNonList []OrderObatNonList
+	var listTindakanLabRacikan []TindakanLabRacikan
+
+	if err := s.database.Table("erm.order_obat").Where("nomor_resep = ?", nomorResep).First(&orderObat).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return fmt.Errorf("nomor resep tidak ditemukan: %s", nomorResep)
+		}
+		return fmt.Errorf("gagal mencari data di database: %v", err)
+	}
+
+	query := s.database.Table("erm.order_obat_racikan").Model(&OrderObatRacikan{})
+	if err2 := query.Where("nomor_resep = ?", nomorResep).Find(&listOrderObatRacikan).Error; err2 != nil {
+		return fmt.Errorf("gagal mencari data di database: %v", err2)
+	}
+
+	query2 := s.database.Table("erm.order_obat_non_racikan").Model(&OrderObatNonRacikan{})
+	if err3 := query2.Where("nomor_resep = ?", nomorResep).Find(&listOrderObatNonRacikan).Error; err3 != nil {
+		return fmt.Errorf("gagal mencari data di database: %v", err3)
+	}
+
+	query3 := s.database.Table("erm.order_obat_non_list").Model(&OrderObatNonList{})
+	if err4 := query3.Where("nomor_resep = ?", nomorResep).Find(&listOrderObatNonList).Error; err4 != nil {
+		return fmt.Errorf("gagal mencari data di database: %v", err4)
+	}
+
+	query4 := s.database.Table("erm.tindakan_lab_racikan").Model(&TindakanLabRacikan{})
+	if err5 := query4.Where("nomor_resep = ?", nomorResep).Find(&listTindakanLabRacikan).Error; err5 != nil {
+		return fmt.Errorf("gagal mencari data di database: %v", err5)
+	}
+
+	payload := PayloadOrderObat{
+		OrderObat: OrderObat{
+			NomorResep:       orderObat.NomorResep,
+			NoRegistrasi:     orderObat.NoRegistrasi,
+			KdInstalasi:      orderObat.KdInstalasi,
+			NamaInstalasi:    orderObat.NamaInstalasi,
+			KdUnitLayanan:    orderObat.KdUnitLayanan,
+			TipePetugasMedis: orderObat.TipePetugasMedis,
+			KdPetugasMedis:   orderObat.KdPetugasMedis,
+			NamaPetugasMedis: orderObat.NamaPetugasMedis,
+			TanggalResep:     orderObat.TanggalResep,
+		},
+		OrderObatRacikanList:    listOrderObatRacikan,
+		OrderObatNonRacikanList: listOrderObatNonRacikan,
+		OrderObatNonListList:    listOrderObatNonList,
+		TindakanLabRacikanList:  listTindakanLabRacikan,
+	}
+
+	dataJson, err_mars := json.Marshal(payload)
+	if err_mars != nil {
+		return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err_mars)
+	}
+
+	fmt.Println("Data JSON yang akan dikirim:", string(dataJson))
+
+	if _, err_req := s.nc.Request("terima-order-obat", dataJson, 500*time.Millisecond); err_req != nil {
+		return fmt.Errorf("gagal publish ke NATS: %v", err_req)
+	}
+
+	queryU := `UPDATE erm.order_obat
+          SET kirim_ke_farmasi = ?
+          WHERE nomor_order = ?`
+
+	formattedTime := time.Now().Format("02-01-2006 15:04:05")
+	if err := s.database.Exec(queryU, formattedTime, nomorResep).Error; err != nil {
+		return fmt.Errorf("gagal update status KirimKeFarmasi order obat: %v", err)
+	}
+
+	return nil
+}
+
 // func (s *orderObatService) DeleteNonRacikan(idNonRacikan string) error {
 // 	var orderobatnonracikan OrderObatNonRacikan
 
@@ -318,7 +397,6 @@ func (s *orderObatService) DeleteTindakanLabRacikan(idLabRacikan string) error {
 // 		}
 // 		return fmt.Errorf("gagal mencari data dengan id non racikan %s: %v", idNonRacikan, err)
 // 	}
-
 // 	if err := s.database.Table("erm.order_obat_non_racikan").
 // 		Where("id_non_racikan = ?", idNonRacikan).
 // 		Delete(nil).Error; err != nil {
