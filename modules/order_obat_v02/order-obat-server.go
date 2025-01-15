@@ -1,0 +1,67 @@
+package order_obat_v02
+
+import (
+	"be-erm/helper"
+	"log"
+
+	"github.com/gin-gonic/gin"
+	"github.com/nats-io/nats.go"
+	"gorm.io/gorm"
+)
+
+type OrderObatiServer interface {
+	Init()
+}
+
+type orderObatServer struct {
+	apiRoutes *gin.RouterGroup
+	database  *gorm.DB
+	version   string
+	nc        *nats.Conn
+}
+
+func NewOrderObatServer(apiR *gin.RouterGroup, db *gorm.DB, nc *nats.Conn, ver string) *orderObatServer {
+	return &orderObatServer{
+		apiRoutes: apiR,
+		database:  db,
+		version:   ver,
+		nc:        nc,
+	}
+}
+
+func (s *orderObatServer) Init() {
+
+	configEnv, err := helper.LoadConfig(".")
+	if err != nil {
+		log.Fatal("Cannot load config:", err)
+	}
+	if configEnv.IsMigrate == "Y" {
+
+		err_1 := s.database.AutoMigrate(&OrderObat{})
+		err_2 := s.database.AutoMigrate(&OrderObatNonList{})
+		err_3 := s.database.AutoMigrate(&OrderObatNonRacikan{})
+		err_4 := s.database.AutoMigrate(&OrderObatRacikan{})
+		err_5 := s.database.AutoMigrate(&TindakanLabRacikan{})
+		if err_1 != nil || err_2 != nil || err_3 != nil || err_4 != nil || err_5 != nil {
+			log.Printf("Failed to auto migrate Order Radiologi: %v", err)
+		}
+	}
+	service2 := NewOrderObatService(s.database, s.nc)
+	controller := NewOrderObatController(service2)
+	orderRadiologi := s.apiRoutes.Group("/v1.0/order-obat")
+	{
+		orderRadiologi.POST("/create", controller.CreateOrderObat)
+		orderRadiologi.POST("/create-order-obat-racikan", controller.CreateOrderObatRacikan)
+		orderRadiologi.POST("/create-order-obat-non-racikan", controller.CreateOrderObatNonRacikan)
+		orderRadiologi.POST("/create-order-obat-non-list", controller.CreateOrderObatNonList)
+		orderRadiologi.POST("/create-tindakan-lab-racikan", controller.CreateTindakanLabRacikan)
+		orderRadiologi.GET("/getlist-order-obat-by-no-registrasi/:no_registrasi", controller.GetListOrderObatByNoRegistrasi)
+		orderRadiologi.GET("/getlist-non-racikan-by-nomor-resep/:nomor_resep", controller.GetListOrderObatNonRacikanByNoResep)
+		orderRadiologi.GET("/getlist-non-list-by-nomor-resep/:nomor_resep", controller.GetListOrderObatNonListByNoResep)
+		orderRadiologi.GET("/getlist-racikan-by-nomor-resep/:nomor_resep", controller.GetListOrderObatRacikanByNoResep)
+		orderRadiologi.GET("/getlist-tindakan-lab-racikan-by-id-racikan/:id_racikan", controller.GetListOrderObatLabRacikanByIdTindakan)
+		orderRadiologi.DELETE("/delete-tindakan-lab-racikan-by-id-lab-racikan/:id_lab_racikan", controller.DeleteTindakan)
+		orderRadiologi.PUT("/update-racikan-by-id-racikan/:id_racikan", controller.UpdateRacikan)
+
+	}
+}

@@ -1,0 +1,374 @@
+package order_obat_v02
+
+import (
+	"net/http"
+	"strconv"
+
+	"github.com/gin-gonic/gin"
+)
+
+type OrderObatController struct {
+	service OrderObatService
+}
+
+func NewOrderObatController(service OrderObatService) *OrderObatController {
+	return &OrderObatController{
+		service: service,
+	}
+}
+
+func (db *OrderObatController) CreateOrderObat(c *gin.Context) {
+	var input OrderObatCreate
+	if err := c.ShouldBindJSON(&input); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	orderObat, err := db.service.CreateOrderObat(&input)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"data": orderObat})
+}
+
+func (db *OrderObatController) CreateOrderObatRacikan(c *gin.Context) {
+	var input OrderObatRacikanCreate
+	if err := c.ShouldBindJSON(&input); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	orderObat, err := db.service.CreateOrderObatRacikan(&input)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"data": orderObat})
+}
+
+func (db *OrderObatController) CreateOrderObatNonRacikan(c *gin.Context) {
+	var input OrderObatNonRacikanCreate
+	if err := c.ShouldBindJSON(&input); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	orderObat, err := db.service.CreateOrderObatNonRacikan(&input)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"data": orderObat})
+}
+
+func (db *OrderObatController) CreateOrderObatNonList(c *gin.Context) {
+	var input OrderObatNonListCreate
+	if err := c.ShouldBindJSON(&input); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	orderObat, err := db.service.CreateOrderObatNonList(&input)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"data": orderObat})
+}
+
+func (db *OrderObatController) CreateTindakanLabRacikan(c *gin.Context) {
+	var input TindakanLabRacikanCreate
+	if err := c.ShouldBindJSON(&input); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	orderObat, err := db.service.CreateTindakanLabRacikan(&input)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"data": orderObat})
+}
+
+func (db *OrderObatController) GetListOrderObatByNoRegistrasi(c *gin.Context) {
+	noRegistrasi := c.Param("no_registrasi")
+
+	limitStr := c.Query("limit")
+	offsetStr := c.Query("offset")
+	pageStr := c.Query("page")
+	search := c.Query("search")
+
+	limit := 10
+	offset := 0
+	page := 0
+
+	if limitStr != "" {
+		l, err := strconv.Atoi(limitStr)
+		if err == nil {
+			limit = l
+		}
+	}
+
+	if offsetStr != "" {
+		o, err := strconv.Atoi(offsetStr)
+		if err == nil {
+			offset = o
+		}
+	}
+
+	if pageStr != "" {
+		p, err := strconv.Atoi(pageStr)
+		if err == nil {
+			page = p
+		}
+	}
+
+	list, totalRow, err := db.service.GetListOrderObat(noRegistrasi, limit, offset, page, search)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	response := struct {
+		TotalRow int64       `json:"total_row"`
+		Data     []OrderObat `json:"data"`
+	}{
+		TotalRow: totalRow,
+		Data:     list,
+	}
+
+	c.JSON(http.StatusOK, response)
+}
+
+func (db *OrderObatController) GetListOrderObatNonRacikanByNoResep(c *gin.Context) {
+	noResep := c.Param("nomor_resep")
+
+	limitStr := c.Query("limit")
+	offsetStr := c.Query("offset")
+	pageStr := c.Query("page")
+	search := c.Query("search")
+
+	limit := 10
+	offset := 0
+	page := 0
+
+	if limitStr != "" {
+		l, err := strconv.Atoi(limitStr)
+		if err == nil {
+			limit = l
+		}
+	}
+
+	if offsetStr != "" {
+		o, err := strconv.Atoi(offsetStr)
+		if err == nil {
+			offset = o
+		}
+	}
+
+	if pageStr != "" {
+		p, err := strconv.Atoi(pageStr)
+		if err == nil {
+			page = p
+		}
+	}
+
+	list, totalRow, err := db.service.GetListOrderObatNonRacikan(noResep, limit, offset, page, search)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	response := struct {
+		TotalRow int64                 `json:"total_row"`
+		Data     []OrderObatNonRacikan `json:"data"`
+	}{
+		TotalRow: totalRow,
+		Data:     list,
+	}
+
+	c.JSON(http.StatusOK, response)
+}
+
+func (db *OrderObatController) GetListOrderObatRacikanByNoResep(c *gin.Context) {
+	noResep := c.Param("nomor_resep")
+
+	limitStr := c.Query("limit")
+	offsetStr := c.Query("offset")
+	pageStr := c.Query("page")
+	search := c.Query("search")
+
+	limit := 10
+	offset := 0
+	page := 0
+
+	if limitStr != "" {
+		l, err := strconv.Atoi(limitStr)
+		if err == nil {
+			limit = l
+		}
+	}
+
+	if offsetStr != "" {
+		o, err := strconv.Atoi(offsetStr)
+		if err == nil {
+			offset = o
+		}
+	}
+
+	if pageStr != "" {
+		p, err := strconv.Atoi(pageStr)
+		if err == nil {
+			page = p
+		}
+	}
+
+	list, totalRow, err := db.service.GetListOrderObatRacikan(noResep, limit, offset, page, search)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	response := struct {
+		TotalRow int64              `json:"total_row"`
+		Data     []OrderObatRacikan `json:"data"`
+	}{
+		TotalRow: totalRow,
+		Data:     list,
+	}
+
+	c.JSON(http.StatusOK, response)
+}
+
+func (db *OrderObatController) GetListOrderObatNonListByNoResep(c *gin.Context) {
+	noResep := c.Param("nomor_resep")
+
+	limitStr := c.Query("limit")
+	offsetStr := c.Query("offset")
+	pageStr := c.Query("page")
+	search := c.Query("search")
+
+	limit := 10
+	offset := 0
+	page := 0
+
+	if limitStr != "" {
+		l, err := strconv.Atoi(limitStr)
+		if err == nil {
+			limit = l
+		}
+	}
+
+	if offsetStr != "" {
+		o, err := strconv.Atoi(offsetStr)
+		if err == nil {
+			offset = o
+		}
+	}
+
+	if pageStr != "" {
+		p, err := strconv.Atoi(pageStr)
+		if err == nil {
+			page = p
+		}
+	}
+
+	list, totalRow, err := db.service.GetListOrderObatNonList(noResep, limit, offset, page, search)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	response := struct {
+		TotalRow int64              `json:"total_row"`
+		Data     []OrderObatNonList `json:"data"`
+	}{
+		TotalRow: totalRow,
+		Data:     list,
+	}
+
+	c.JSON(http.StatusOK, response)
+}
+
+func (db *OrderObatController) GetListOrderObatLabRacikanByIdTindakan(c *gin.Context) {
+	idLabRacikan := c.Param("id_racikan")
+
+	limitStr := c.Query("limit")
+	offsetStr := c.Query("offset")
+	pageStr := c.Query("page")
+	search := c.Query("search")
+
+	limit := 10
+	offset := 0
+	page := 0
+
+	if limitStr != "" {
+		l, err := strconv.Atoi(limitStr)
+		if err == nil {
+			limit = l
+		}
+	}
+
+	if offsetStr != "" {
+		o, err := strconv.Atoi(offsetStr)
+		if err == nil {
+			offset = o
+		}
+	}
+
+	if pageStr != "" {
+		p, err := strconv.Atoi(pageStr)
+		if err == nil {
+			page = p
+		}
+	}
+
+	list, totalRow, err := db.service.GetListTindakanLabRacikan(idLabRacikan, limit, offset, page, search)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	response := struct {
+		TotalRow int64                `json:"total_row"`
+		Data     []TindakanLabRacikan `json:"data"`
+	}{
+		TotalRow: totalRow,
+		Data:     list,
+	}
+
+	c.JSON(http.StatusOK, response)
+}
+
+func (c *OrderObatController) DeleteTindakan(ctx *gin.Context) {
+	id := ctx.Param("id_lab_racikan")
+
+	if err := c.service.DeleteTindakanLabRacikan(id); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	ctx.JSON(http.StatusOK, gin.H{"message": "Data berhasil dihapus"})
+}
+
+func (c *OrderObatController) UpdateRacikan(ctx *gin.Context) {
+	var input OrderObatRacikanUpdate
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
+		return
+	}
+
+	orderObat, err := c.service.UpdateRacikan(&input)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal memperbarui data: " + err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, orderObat)
+}
