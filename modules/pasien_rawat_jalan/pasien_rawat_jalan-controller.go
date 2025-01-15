@@ -1,7 +1,6 @@
 package pasien_rawat_jalan
 
 import (
-	"log"
 	"net/http"
 	"strconv"
 
@@ -16,53 +15,6 @@ func NewPasienRawatJalanController(service PasienRawatJalanService) *PasienRawat
 	return &PasienRawatJalanController{
 		service: service,
 	}
-}
-
-func (c *PasienRawatJalanController) GetListPasienSpesialis(ctx *gin.Context) {
-	kdUnitLayanan := ctx.Query("kd_unit_layanan")
-	kdDokter := ctx.Query("kd_dokter")
-
-	log.Printf("%s kd unit layanan controller",kdUnitLayanan)
-	log.Printf("%s kd dokter controller",kdDokter)
-
-
-	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
-	offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
-	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "0"))
-
-	if limit < 1 {
-		limit = 10
-	}
-	if offset < 0 {
-		offset = 0
-	}
-	if page < 0 {
-		page = 0
-	}
-
-	result, totalRow, err := c.service.GetListPasienSpesialis(kdUnitLayanan, kdDokter, limit, offset, page)
-	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-	log.Printf("%d",len(result))
-	// log.Printf("%s",result)
-
-
-	if len(result) == 0 {
-		ctx.JSON(http.StatusOK, gin.H{
-			"message":   "Data tidak ditemukan",
-			"data":      []PasienRawatJalan{},
-			"total_row": totalRow,
-		})
-		return
-	}
-	 
-
-	ctx.JSON(http.StatusOK, gin.H{
-		"data":      result,
-		"total_row": totalRow,
-	})
 }
 
 func (c *PasienRawatJalanController) UpdateStatus(ctx *gin.Context) {
@@ -82,5 +34,98 @@ func (c *PasienRawatJalanController) UpdateStatus(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, gin.H{"message": "Status berhasil diperbarui"})
 }
 
+func (db *PasienRawatJalanController) GetList(c *gin.Context) {
+	limitStr := c.Query("limit")
+	offsetStr := c.Query("offset")
+	pageStr := c.Query("page")
+	search := c.Query("search")
 
+	limit := 10
+	offset := 0
+	page := 0
 
+	if limitStr != "" {
+		l, err := strconv.Atoi(limitStr)
+		if err == nil {
+			limit = l
+		}
+	}
+
+	if offsetStr != "" {
+		o, err := strconv.Atoi(offsetStr)
+		if err == nil {
+			offset = o
+		}
+	}
+
+	if pageStr != "" {
+		p, err := strconv.Atoi(pageStr)
+		if err == nil {
+			page = p
+		}
+	}
+
+	rawatjalan, totalRow, err := db.service.GetList(limit, offset, page, search)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	response := struct {
+		TotalRow int64              `json:"total_row"`
+		Data     []PasienRawatJalan `json:"data"`
+	}{
+		TotalRow: totalRow,
+		Data:     rawatjalan,
+	}
+
+	c.JSON(http.StatusOK, response)
+}
+
+func (db *PasienRawatJalanController) GetListSelesaiLayanan(c *gin.Context) {
+	limitStr := c.Query("limit")
+	offsetStr := c.Query("offset")
+	pageStr := c.Query("page")
+	search := c.Query("search")
+
+	limit := 10
+	offset := 0
+	page := 0
+
+	if limitStr != "" {
+		l, err := strconv.Atoi(limitStr)
+		if err == nil {
+			limit = l
+		}
+	}
+
+	if offsetStr != "" {
+		o, err := strconv.Atoi(offsetStr)
+		if err == nil {
+			offset = o
+		}
+	}
+
+	if pageStr != "" {
+		p, err := strconv.Atoi(pageStr)
+		if err == nil {
+			page = p
+		}
+	}
+
+	rawatjalan, totalRow, err := db.service.GetListSelesaiLayanan(limit, offset, page, search)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	response := struct {
+		TotalRow int64              `json:"total_row"`
+		Data     []PasienRawatJalan `json:"data"`
+	}{
+		TotalRow: totalRow,
+		Data:     rawatjalan,
+	}
+
+	c.JSON(http.StatusOK, response)
+}
