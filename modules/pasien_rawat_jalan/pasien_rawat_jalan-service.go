@@ -9,7 +9,8 @@ import (
 )
 
 type PasienRawatJalanService interface {
-	GetListPasienSpesialis(kdUnit, kdDokter string, limit, offset, page int) ([]PasienRawatJalan, int64, error)
+	GetList(limit, offset, page int, search string) ([]PasienRawatJalan, int64, error)
+	GetListSelesaiLayanan(limit, offset, page int, search string) ([]PasienRawatJalan, int64, error)
 	UpdateStatus(noRegistrasi string) error
 }
 
@@ -25,40 +26,66 @@ func NewPasienRawatJalanService(db *gorm.DB, nc *nats.Conn) PasienRawatJalanServ
 	}
 }
 
-func (s *pasienRawatJalanService) GetListPasienSpesialis(KDUnitLayanan, kdDokter string, limit, offset, page int) ([]PasienRawatJalan, int64, error) {
-	var pasienRawatJalan []PasienRawatJalan
+func (s *pasienRawatJalanService) GetList(limit, offset, page int, search string) ([]PasienRawatJalan, int64, error) {
+	var admLayanans []PasienRawatJalan
 	var totalRow int64
 
-	if limit <= 0 {
-		limit = 10
+	err := s.db.Model(&PasienRawatJalan{}).
+		Where("status_selesai_layanan = ?", false).Error
+	if err != nil {
+		return nil, 0, err
+	}
+
+	baseQuery := s.db.Session(&gorm.Session{NewDB: true}).Table("erm.pasien_rawat_jalan").Model(&PasienRawatJalan{})
+	if err := baseQuery.Count(&totalRow).Error; err != nil {
+		return nil, 0, err
+	}
+
+	query1 := s.db.Session(&gorm.Session{NewDB: true}).Table("erm.pasien_rawat_jalan").Model(&PasienRawatJalan{})
+	if search != "" {
+		query1 = query1.Where("no_registrasi LIKE ? OR nama_pasien LIKE ?", "%"+search+"%", "%"+search+"%")
 	}
 
 	if page > 0 {
-		offset = (page-1)*limit + offset
+		offset = (page - 1) * limit
 	}
+
+	if err := query1.Limit(limit).Offset(offset).Find(&admLayanans).Error; err != nil {
+		return nil, 0, err
+	}
+
+	return admLayanans, totalRow, nil
+}
+
+func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int, search string) ([]PasienRawatJalan, int64, error) {
+	var admLayanans []PasienRawatJalan
+	var totalRow int64
 
 	err := s.db.Model(&PasienRawatJalan{}).
-		Where("kd_unit_layanan = ? AND kd_dokter = ?", KDUnitLayanan, kdDokter).
-		Where("status_selesai_layanan = ?", "false").
-		Count(&totalRow).Error
+		Where("status_selesai_layanan = ?", true).Error
 	if err != nil {
 		return nil, 0, err
 	}
 
-	query := s.db.Model(&PasienRawatJalan{}).
-		Where("kd_unit_layanan = ? AND kd_dokter = ?", KDUnitLayanan, kdDokter).
-		Where("status_selesai_layanan = ?", "false")
-
-	err = query.Order("tanggal_antrian desc").
-		Limit(limit).
-		Offset(offset).
-		Find(&pasienRawatJalan).Error
-
-	if err != nil {
+	baseQuery := s.db.Session(&gorm.Session{NewDB: true}).Table("erm.pasien_rawat_jalan").Model(&PasienRawatJalan{})
+	if err := baseQuery.Count(&totalRow).Error; err != nil {
 		return nil, 0, err
 	}
 
-	return pasienRawatJalan, totalRow, nil
+	query1 := s.db.Session(&gorm.Session{NewDB: true}).Table("erm.pasien_rawat_jalan").Model(&PasienRawatJalan{})
+	if search != "" {
+		query1 = query1.Where("no_registrasi LIKE ? OR nama_pasien LIKE ?", "%"+search+"%", "%"+search+"%")
+	}
+
+	if page > 0 {
+		offset = (page - 1) * limit
+	}
+
+	if err := query1.Where("status_selesai_layanan = ?", true).Limit(limit).Offset(offset).Find(&admLayanans).Error; err != nil {
+		return nil, 0, err
+	}
+
+	return admLayanans, totalRow, nil
 }
 
 func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string) error {

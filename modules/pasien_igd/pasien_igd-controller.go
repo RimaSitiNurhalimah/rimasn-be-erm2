@@ -73,7 +73,7 @@ func (controller *pasienIGDController) GetListPasienSelesai(c *gin.Context) {
 }
 
 func (controller *pasienIGDController) UpdateStatus(c *gin.Context) {
-	no_registrasi := c.Query("no_registrasi")
+	no_registrasi := c.Param("no_registrasi")
 
 	if no_registrasi == "" {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})

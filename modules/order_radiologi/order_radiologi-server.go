@@ -32,20 +32,22 @@ func (s *OrderRadiologiServer) Init() {
 	}
 	if configEnv.IsMigrate == "Y" {
 
-		err := s.database.AutoMigrate(&OrderRadiologi{})
-		if err != nil {
-			log.Printf("Failed to auto migrate PasienIGD: %v", err)
+		err_1 := s.database.AutoMigrate(&OrderRadiologi{})
+		err_2 := s.database.AutoMigrate(&TindakanOrderRadiologi{})
+		if err_1 != nil || err_2 != nil {
+			log.Printf("Failed to auto migrate Order Radiologi: %v", err)
 		}
 	}
 	service2 := NewOrderRadiologiService(s.database, s.nc)
 	controller := NewOrderRadiologiController(service2)
-	orderObatNonlist := s.apiRoutes.Group("/v1.0/order-radiologi")
+	orderRadiologi := s.apiRoutes.Group("/v1.0/order-radiologi")
 	{
-		orderObatNonlist.POST("/create", controller.Create)
-		orderObatNonlist.GET("/getlist", controller.GetList)
-		orderObatNonlist.POST("/send/:nomor_order_radiologi", controller.Publish)
-		orderObatNonlist.DELETE("/delete/:nomor_order_radiologi", controller.Delete)
-		orderObatNonlist.PUT("/update", controller.Update)
-		orderObatNonlist.GET("/get-by-no-registrasi/:no_registrasi", controller.GetOrderRadiologiByNoRegistrasi)
+		orderRadiologi.POST("/create-order", controller.CreateOrder)
+		orderRadiologi.GET("/getlist-order-by-no-registrasi/:no_registrasi", controller.GetListOrderByNoRegistrasi)
+		orderRadiologi.PUT("/update-order", controller.UpdateOrder)
+		orderRadiologi.GET("/getlist-tindakan-by-no-order/:no_order", controller.GetListTindakanByNoOrder)
+		orderRadiologi.POST("/create-tindakan", controller.CreateTindakanRadiologi)
+		orderRadiologi.DELETE("/delete-tindakan/:id_tindakan", controller.DeleteTindakan)
+		orderRadiologi.POST("/send-order/:nomor_order", controller.PublishOrder)
 	}
 }

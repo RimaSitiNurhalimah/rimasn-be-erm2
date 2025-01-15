@@ -33,7 +33,7 @@ func (s *PasienRawatJalanServer) Init() {
 	if configEnv.IsMigrate == "Y" {
 		err := s.db.AutoMigrate(&PasienRawatJalan{})
 		if err != nil {
-			log.Printf("Failed to auto migrate PasienHemodialisa: %v", err)
+			log.Printf("Failed to auto migrate pasien rawat jalan: %v", err)
 		}
 	}
 	pasienRawatJalanService := NewPasienRawatJalanService(s.db, s.nc)
@@ -41,7 +41,8 @@ func (s *PasienRawatJalanServer) Init() {
 
 	pasienRawatJalanRouter := s.router.Group(s.version + "/pasienrawatjalan")
 	{
-		pasienRawatJalanRouter.GET("/getlist/pasienspesialis", pasienRawatJalanController.GetListPasienSpesialis)
+		pasienRawatJalanRouter.GET("/getlist", pasienRawatJalanController.GetList)
 		pasienRawatJalanRouter.PUT("/update/status/:no_registrasi", pasienRawatJalanController.UpdateStatus)
+		pasienRawatJalanRouter.GET("/getlist/selesai-layanan", pasienRawatJalanController.GetListSelesaiLayanan)
 	}
 }
