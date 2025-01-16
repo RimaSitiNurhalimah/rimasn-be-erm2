@@ -18,12 +18,12 @@ type OrderLab struct {
 	StatusPemeriksaan     string    `json:"status_pemeriksaan" grom:"column:status_pemeriksaan"`
 	Diagnosa              string    `json:"diagnosa" gorm:"column:diagnosa;type:varchar(255);"`
 	JenisPemeriksaan      string    `json:"jenis_pemeriksaan" grom:"column:jenis_pemeriksaan"`
-	Draf                  string    `json:"draf" gorm:"column:draf;type:varchar(20);"`
-	KirimKeLab            string    `json:"kirim_ke_lab" gorm:"column:kirim_ke_lab;type:varchar(20);"`
-	Proses                string    `json:"proses" gorm:"column:proses;type:varchar(20);"`
-	Selesai               string    `json:"selesai" gorm:"column:selesai;type:varchar(20);"`
-	DiterimaPasien        string    `json:"diterima_pasien" gorm:"column:diterima;type:varchar(20);"`
-	Diterima              string    `json:"diterima" gorm:"column:diterima;type:varchar(20);"`
+	KirimKeLab            string    `json:"kirim_ke_lab" gorm:"column:kirim_ke_lab;type:varchar(225);"`
+	Draf                  string    `json:"draf" gorm:"column:draf;type:varchar(225);"`
+	Proses                string    `json:"proses" gorm:"column:proses;type:varchar(225);"`
+	Selesai               string    `json:"selesai" gorm:"column:selesai;type:varchar(225);"`
+	Diterima              string    `json:"diterima" gorm:"column:diterima;type:varchar(225);"`
+	DiterimaPasien        string    `json:"diterima_pasien" gorm:"column:diterima;type:varchar(225);"`
 	CreatedAt             time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt             time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -41,7 +41,6 @@ type OrderLabCreate struct {
 	StatusPemeriksaan     string `json:"status_pemeriksaan" grom:"column:status_pemeriksaan"`
 	Diagnosa              string `json:"diagnosa" gorm:"column:diagnosa;type:varchar(255);"`
 	JenisPemeriksaan      string `json:"jenis_pemeriksaan" grom:"column:jenis_pemeriksaan"`
-	Draf                  string `json:"draf" gorm:"column:draf;type:varchar(20);"`
 }
 
 type OrderLabUpdate struct {
