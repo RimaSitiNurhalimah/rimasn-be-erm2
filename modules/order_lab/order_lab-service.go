@@ -12,12 +12,12 @@ import (
 
 type OrderLabService interface {
 	CreateOrderLab(input *OrderLabCreate) (*OrderLab, error)
-	GetList(limit, offset, page int, search string) ([]OrderLab, int64, error)
+	CreateTindakanLab(input *TindakanLabCreate) (*TindakanLab, error)
+	GetListOrderLab(noReg string, limit, offset, page int, search string) ([]OrderLab, int64, error)
+	GetListTindakanLab(noOrderLab string, limit, offset, page int, search string) ([]TindakanLab, int64, error)
 	Publish(nomorOrderLab string) error
 	Update(nomorOrderLab string, input *OrderLabUpdate) (*OrderLab, error)
-	Delete(nomorOrderLab string) error
-	GetByNoRegistrasi(noRegistrasi string) ([]OrderLab, error)
-
+	DeleteTindakanLab(IdTindakan string) error
 }
 
 type orderLabService struct {
@@ -33,24 +33,22 @@ func NewOrderLabService(database *gorm.DB, nc *nats.Conn) OrderLabService {
 }
 
 func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, error) {
-	tindakanLabJSON, err := json.Marshal(input.TindakanLab)
-	if err != nil {
-		return nil, fmt.Errorf("gagal mengonversi tindakan_lab ke JSON: %v", err)
-	}
-
 	now := time.Now()
 	orderLab := OrderLab{
 		NomorOrderLab:         now.Format("20060102150405"),
 		NoRegistrasi:          input.NoRegistrasi,
-		Diagnosa:              input.Diagnosa,
+		KdInstalasi:           input.KdInstalasi,
+		NamaInstalasi:         input.NamaInstalasi,
+		KdUnitPelayanan:       input.KdUnitPelayanan,
+		NamaUnitPelayanan:     input.NamaUnitPelayanan,
 		KdDokter:              input.KdDokter,
 		NamaDokter:            input.NamaDokter,
+		Diagnosa:              input.Diagnosa,
 		RencanaPeriksa:        input.RencanaPeriksa,
 		TanggalRencanaPeriksa: input.TanggalRencanaPeriksa,
 		JenisPemeriksaan:      input.JenisPemeriksaan,
 		StatusPemeriksaan:     input.StatusPemeriksaan,
 		Draf:                  now.Format("02-01-2006 15:04:05"),
-		TindakanLab:           tindakanLabJSON,
 	}
 
 	if err := s.database.Table("erm.order_lab").Create(&orderLab).Error; err != nil {
@@ -60,58 +58,56 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, erro
 	return &orderLab, nil
 }
 
-func (s *orderLabService) GetList(limit, offset, page int, search string) ([]OrderLab, int64, error) {
-	var orders []OrderLab
-	var totalRow int64
-
-	query := s.database.Table("erm.order_lab").Model(&OrderLab{})
-	if search != "" {
-		query = query.Where("diagnosa LIKE ?", "%"+search+"%")
+func (s *orderLabService) CreateTindakanLab(input *TindakanLabCreate) (*TindakanLab, error) {
+	now := time.Now()
+	tindakan := TindakanLab{
+		IdTindakanLab: now.Format("20060102150405"),
+		NomorOrderLab: input.NomorOrderLab,
+		KodeTindakan:  input.KodeTindakan,
+		NamaTindakan:  input.NamaTindakan,
+		Biaya:         input.Biaya,
 	}
 
-	if err := query.Count(&totalRow).Error; err != nil {
-		return nil, 0, err
+	if err := s.database.Table("erm.tindakan_lab").Create(&tindakan).Error; err != nil {
+		return nil, err
 	}
 
-	if page > 0 {
-		offset = (page - 1) * limit
-	}
-
-	if err := query.Limit(limit).Offset(offset).Find(&orders).Error; err != nil {
-		return nil, 0, err
-	}
-
-	for i, order := range orders {
-		var tindakanLab []TindakanLab
-		if err := json.Unmarshal(order.TindakanLab, &tindakanLab); err == nil {
-			orders[i].TindakanLabDeserialized = tindakanLab
-		}
-	}
-
-	return orders, totalRow, nil
+	return &tindakan, nil
 }
 
 func (s *orderLabService) Publish(nomorOrderLab string) error {
 	var orderObat OrderLab
+	var listTindakanLab []TindakanLab
 
 	if err := s.database.Table("erm.order_lab").Where("nomor_order_lab = ?", nomorOrderLab).First(&orderObat).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return fmt.Errorf("kode order tidak ditemukan: %s", nomorOrderLab)
+			return fmt.Errorf("nomor order lab tidak ditemukan: %s", nomorOrderLab)
 		}
 		return fmt.Errorf("gagal mencari data di database: %v", err)
 	}
 
-	payload := map[string]interface{}{
-		"nomor_order_lab":         orderObat.NomorOrderLab,
-		"no_registrasi":           orderObat.NoRegistrasi,
-		"diagnosa":                orderObat.Diagnosa,
-		"kd_dokter":               orderObat.KdDokter,
-		"nama_dokter":             orderObat.NamaDokter,
-		"rencana_periksa":         orderObat.RencanaPeriksa,
-		"tanggal_rencana_periksa": orderObat.TanggalRencanaPeriksa,
-		"jenis_pemeriksaan":       orderObat.JenisPemeriksaan,
-		"status_pemeriksaan":      orderObat.StatusPemeriksaan,
-		"tindakan_lab":            json.RawMessage(orderObat.TindakanLab),
+	query := s.database.Table("erm.tindakan_lab").Model(&TindakanLab{})
+	query = query.Where("nomor_order_lab = ?", nomorOrderLab)
+	if err2 := query.Find(&listTindakanLab).Error; err2 != nil {
+		return fmt.Errorf("gagal mencari data di database: %v", err2)
+	}
+
+	payload := PayloadTindakanLab{
+		OrderLab: OrderLab{
+			NomorOrderLab:         orderObat.NomorOrderLab,
+			NoRegistrasi:          orderObat.NoRegistrasi,
+			KdInstalasi:           orderObat.KdInstalasi,
+			NamaInstalasi:         orderObat.NamaInstalasi,
+			KdUnitPelayanan:       orderObat.KdUnitPelayanan,
+			NamaUnitPelayanan:     orderObat.NamaUnitPelayanan,
+			KdDokter:              orderObat.KdDokter,
+			NamaDokter:            orderObat.NamaDokter,
+			RencanaPeriksa:        orderObat.RencanaPeriksa,
+			TanggalRencanaPeriksa: orderObat.TanggalRencanaPeriksa,
+			Diagnosa:              orderObat.Diagnosa,
+			JenisPemeriksaan:      orderObat.JenisPemeriksaan,
+		},
+		TindakanLabOrderLabList: listTindakanLab,
 	}
 
 	dataJson, err := json.Marshal(payload)
@@ -124,14 +120,13 @@ func (s *orderLabService) Publish(nomorOrderLab string) error {
 		return fmt.Errorf("gagal publish ke NATS: %v", err_req)
 	}
 
-	query := `UPDATE erm.order_obat_lab
-          SET kirim_ke_farmasi = ? 
-          WHERE id = ?`
-
+	query2 := `UPDATE erm.order_lab
+          SET kirim_ke_lab = ? 
+          WHERE nomor_order_lab = ?`
 	formattedTime := time.Now().Format("02-01-2006 15:04:05")
 
-	if err := s.database.Exec(query, formattedTime, nomorOrderLab).Error; err != nil {
-		return fmt.Errorf("gagal update status KirimKeFarmasi order obat: %v", err)
+	if err := s.database.Exec(query2, formattedTime, nomorOrderLab).Error; err != nil {
+		return fmt.Errorf("gagal update status KirimKeLab: %v", err)
 	}
 	return nil
 }
@@ -148,33 +143,11 @@ func (s *orderLabService) Update(nomorOrderLab string, input *OrderLabUpdate) (*
 		return nil, fmt.Errorf("gagal menemukan data: %v", err)
 	}
 
-	orderLab.KdDokter = input.KdDokter
-	orderLab.NamaDokter = input.NamaDokter
 	orderLab.Diagnosa = input.Diagnosa
 	orderLab.RencanaPeriksa = input.RencanaPeriksa
 	orderLab.TanggalRencanaPeriksa = input.TanggalRencanaPeriksa
 	orderLab.StatusPemeriksaan = input.StatusPemeriksaan
 	orderLab.JenisPemeriksaan = input.JenisPemeriksaan
-
-	var tindakanLabToSave []TindakanLab
-	for _, tindakan := range input.TindakanLab {
-		if tindakan.IsDelete == "y" || tindakan.IsDelete == "Y" {
-			continue
-		}
-
-		if tindakan.IsNew == "y" || tindakan.IsNew == "Y" {
-			tindakanLabToSave = append(tindakanLabToSave, tindakan)
-			continue
-		}
-
-		tindakanLabToSave = append(tindakanLabToSave, tindakan)
-	}
-
-	tindakanLabJSON, err := json.Marshal(tindakanLabToSave)
-	if err != nil {
-		return nil, fmt.Errorf("gagal mengonversi tindakan_lab ke JSON: %v", err)
-	}
-	orderLab.TindakanLab = tindakanLabJSON
 
 	if err := s.database.Table("erm.order_lab").
 		Where("nomor_order_lab = ?", nomorOrderLab).
@@ -185,50 +158,67 @@ func (s *orderLabService) Update(nomorOrderLab string, input *OrderLabUpdate) (*
 	return &orderLab, nil
 }
 
-func (s *orderLabService) Delete(KodeOrder string) error {
+func (s *orderLabService) DeleteTindakanLab(IdTindakan string) error {
 	var orderObat OrderLab
 
-	if err := s.database.Table("erm.order_lab").
-		Where("nomor_order_lab = ?", KodeOrder).
+	if err := s.database.Table("erm.tindakan_lab").
+		Where("id_tindakan_lab = ?", IdTindakan).
 		First(&orderObat).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return fmt.Errorf("data dengan kode order %s tidak ditemukan", KodeOrder)
+			return fmt.Errorf("data dengan kode order %s tidak ditemukan", IdTindakan)
 		}
-		return fmt.Errorf("gagal mencari data dengan kode order %s: %v", KodeOrder, err)
+		return fmt.Errorf("gagal mencari data dengan kode order %s: %v", IdTindakan, err)
 	}
 
-	if orderObat.Status == "terkirim" {
-		return fmt.Errorf("data dengan kode order %s tidak boleh dihapus karena sudah 'terkirim'", KodeOrder)
-	}
-
-	if err := s.database.Table("erm.order_lab").
-		Where("nomor_order_lab = ?", KodeOrder).
+	if err := s.database.Table("erm.tindakan_lab").
+		Where("id_tindakan_lab = ?", IdTindakan).
 		Delete(nil).Error; err != nil {
-		return fmt.Errorf("gagal menghapus data dengan kode order %s: %v", KodeOrder, err)
+		return fmt.Errorf("gagal menghapus data dengan kode order %s: %v", IdTindakan, err)
 	}
 
 	return nil
 }
-func (s *orderLabService) GetByNoRegistrasi(noRegistrasi string) ([]OrderLab, error) {
+
+func (s *orderLabService) GetListOrderLab(noReg string, limit, offset, page int, search string) ([]OrderLab, int64, error) {
 	var orders []OrderLab
+	var totalRow int64
 
-	if err := s.database.Table("erm.order_lab").
-		Where("no_registrasi = ?", noRegistrasi).
-		Find(&orders).Error; err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, fmt.Errorf("data dengan no registrasi %s tidak ditemukan", noRegistrasi)
-		}
-		return nil, fmt.Errorf("gagal mengambil data dengan no registrasi %s: %v", noRegistrasi, err)
+	query := s.database.Table("erm.order_lab").Model(&OrderLab{})
+	query = query.Where("no_registrasi = ?", noReg)
+
+	if err := query.Count(&totalRow).Error; err != nil {
+		return nil, 0, err
 	}
 
-	for i, order := range orders {
-		var tindakanLab []TindakanLab
-		if err := json.Unmarshal(order.TindakanLab, &tindakanLab); err == nil {
-			orders[i].TindakanLabDeserialized = tindakanLab
-		} else {
-			return nil, fmt.Errorf("gagal memproses tindakan_lab untuk order %s: %v", order.NomorOrderLab, err)
-		}
+	if page > 0 {
+		offset = (page - 1) * limit
 	}
 
-	return orders, nil
+	if err := query.Limit(limit).Offset(offset).Find(&orders).Error; err != nil {
+		return nil, 0, err
+	}
+
+	return orders, totalRow, nil
+}
+
+func (s *orderLabService) GetListTindakanLab(noOrderLab string, limit, offset, page int, search string) ([]TindakanLab, int64, error) {
+	var orders []TindakanLab
+	var totalRow int64
+
+	query := s.database.Table("erm.tindakan_lab").Model(&OrderLab{})
+	query = query.Where("nomor_order_lab = ?", noOrderLab)
+
+	if err := query.Count(&totalRow).Error; err != nil {
+		return nil, 0, err
+	}
+
+	if page > 0 {
+		offset = (page - 1) * limit
+	}
+
+	if err := query.Limit(limit).Offset(offset).Find(&orders).Error; err != nil {
+		return nil, 0, err
+	}
+
+	return orders, totalRow, nil
 }
