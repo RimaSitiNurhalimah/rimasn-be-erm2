@@ -15,12 +15,12 @@ type OrderObat struct {
 	KdPetugasMedis   int64     `json:"kd_petugas_medis" gorm:"column:kd_petugas_medis;type:int;"`
 	NamaPetugasMedis string    `json:"nama_petugas_medis" gorm:"column:nama_petugas_medis;type:varchar(255);"`
 	TanggalResep     string    `json:"tanggal_resep" gorm:"column:tanggal_resep;type:varchar(255);"`
-	Draf             string    `json:"draf" gorm:"column:draf;type:varchar(20);"`
-	KirimKeFarmasi   string    `json:"kirim_ke_farmasi" gorm:"column:kirim_ke_farmasi;type:varchar(20);"`
-	Diterima         string    `json:"diterima" gorm:"column:diterima;type:varchar(20);"`
-	Proses           string    `json:"proses" gorm:"column:proses;type:varchar(20);"`
-	Selesai          string    `json:"selesai" gorm:"column:selesai;type:varchar(20);"`
-	DiterimaPasien   string    `json:"diterima_pasien" gorm:"column:diterima;type:varchar(20);"`
+	KirimKeFarmasi   string    `json:"kirim_ke_farmasi" gorm:"column:kirim_ke_farmasi;type:varchar(225);"`
+	Draf             string    `json:"draf" gorm:"column:draf;type:varchar(225);"`
+	Proses           string    `json:"proses" gorm:"column:proses;type:varchar(225);"`
+	Selesai          string    `json:"selesai" gorm:"column:selesai;type:varchar(225);"`
+	Diterima         string    `json:"diterima" gorm:"column:diterima;type:varchar(225);"`
+	DiterimaPasien   string    `json:"diterima_pasien" gorm:"column:diterima;type:varchar(225);"`
 	CreatedAt        time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt        time.Time `json:"-" gorm:"autoCreateTime"`
 }
@@ -35,7 +35,6 @@ type OrderObatCreate struct {
 	KdPetugasMedis   int64  `json:"kd_petugas_medis" gorm:"column:kd_petugas_medis;type:int;"`
 	NamaPetugasMedis string `json:"nama_petugas_medis" gorm:"column:nama_petugas_medis;type:varchar(255);"`
 	TanggalResep     string `json:"tanggal_resep" gorm:"column:tanggal_resep;type:varchar(255);"`
-	Draf             string `json:"draf" gorm:"column:draf;type:varchar(20);"`
 }
 
 type PayloadOrderObat struct {

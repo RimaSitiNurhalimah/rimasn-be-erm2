@@ -48,6 +48,7 @@ func (s *orderRadiologiService) CreateOrderRadiologi(input *OrderRadiologiCreate
 		TanggalRencanaPeriksa: input.TanggalRencanaPeriksa,
 		StatusPemeriksaan:     input.StatusPemeriksaan,
 		Diagnosa:              input.Diagnosa,
+		Draf:                  now.Format("01-02-2006 12:29:01"),
 	}
 
 	if err := s.database.Table("erm.order_radiologi").Create(&orderRadiologi).Error; err != nil {
