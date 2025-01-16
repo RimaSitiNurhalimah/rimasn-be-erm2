@@ -103,6 +103,7 @@ func (s *orderObatService) CreateOrderObatNonRacikan(input *OrderObatNonRacikanC
 		AturanPakai:   input.AturanPakai,
 		KdSatuanObat:  input.KdSatuanObat,
 		SatuanObat:    input.SatuanObat,
+		Catatan:       input.Catatan,
 		CreatedAt:     time.Now(),
 	}
 
