@@ -12,6 +12,9 @@ import (
 
 type OrderObatService interface {
 	DeleteTindakanLabRacikan(idLabRacikan string) error
+	DeleteNonList(idNonList string) error
+	DeleteNonRacikan(idNonRacikan string) error
+	DeleteRacikan(idNonList string) error
 	CreateOrderObat(input *OrderObatCreate) (*OrderObat, error)
 	CreateOrderObatNonRacikan(input *OrderObatNonRacikanCreate) (*OrderObatNonRacikan, error)
 	CreateOrderObatNonList(input *OrderObatNonListCreate) (*OrderObatNonList, error)
@@ -23,6 +26,8 @@ type OrderObatService interface {
 	GetListTindakanLabRacikan(idRacikan string, limit, offset, page int, search string) ([]TindakanLabRacikan, int64, error)
 	GetListOrderObatRacikan(noOrder string, limit, offset, page int, search string) ([]OrderObatRacikan, int64, error)
 	UpdateRacikan(input *OrderObatRacikanUpdate) (*OrderObatRacikan, error)
+	UpdateNonRacikan(input *OrderObatNonRacikanUpdate) (*OrderObatNonRacikan, error)
+	UpdateNonList(input *OrderObatNonListUpdate) (*OrderObatNonList, error)
 	PublishOrderObat(nomorResep string) error
 }
 
@@ -62,6 +67,69 @@ func (s *orderObatService) UpdateRacikan(input *OrderObatRacikanUpdate) (*OrderO
 	}
 
 	return &orderracikan, nil
+}
+
+func (s *orderObatService) UpdateNonRacikan(input *OrderObatNonRacikanUpdate) (*OrderObatNonRacikan, error) {
+	var ordernonracikan OrderObatNonRacikan
+
+	if err := s.database.Table("erm.order_obat_non_racikan").
+		Where("id_non_racikan = ?", input.IDNonRacikan).
+		First(&ordernonracikan).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, fmt.Errorf("data dengan id non racikan %s tidak ditemukan", input.IDNonRacikan)
+		}
+		return nil, fmt.Errorf("gagal menemukan data: %v", err)
+	}
+
+	ordernonracikan.KodeObat = input.KodeObat
+	ordernonracikan.NamaObat = input.NamaObat
+	ordernonracikan.JumlahObat = input.JumlahObat
+	ordernonracikan.Qty = input.Qty
+	ordernonracikan.FrekuensiX = input.FrekuensiX
+	ordernonracikan.FrekuensiHari = input.FrekuensiHari
+	ordernonracikan.KdAturanPakai = input.KdAturanPakai
+	ordernonracikan.KdSatuanObat = input.KdSatuanObat
+	ordernonracikan.SatuanObat = input.SatuanObat
+	ordernonracikan.Catatan = input.Catatan
+
+	if err := s.database.Table("erm.order_obat_non_racikan").
+		Where("id_non_racikan = ?", input.IDNonRacikan).
+		Updates(&ordernonracikan).Error; err != nil {
+		return nil, fmt.Errorf("gagal menyimpan perubahan untuk id non racikan %s: %v", input.IDNonRacikan, err)
+	}
+
+	return &ordernonracikan, nil
+}
+
+func (s *orderObatService) UpdateNonList(input *OrderObatNonListUpdate) (*OrderObatNonList, error) {
+	var orderobatnonlist OrderObatNonList
+
+	if err := s.database.Table("erm.order_obat_non_list").
+		Where("id_non_list = ?", input.IDNonList).
+		First(&orderobatnonlist).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, fmt.Errorf("data dengan id non list %s tidak ditemukan", input.IDNonList)
+		}
+		return nil, fmt.Errorf("gagal menemukan data: %v", err)
+	}
+
+	orderobatnonlist.NamaObat = input.NamaObat
+	orderobatnonlist.JumlahObat = input.JumlahObat
+	orderobatnonlist.Qty = input.Qty
+	orderobatnonlist.FrekuensiX = input.FrekuensiX
+	orderobatnonlist.FrekuensiHari = input.FrekuensiHari
+	orderobatnonlist.KdAturanPakai = input.KdAturanPakai
+	orderobatnonlist.KdSatuanObat = input.KdSatuanObat
+	orderobatnonlist.SatuanObat = input.SatuanObat
+	orderobatnonlist.Catatan = input.Catatan
+
+	if err := s.database.Table("erm.order_obat_non_list").
+		Where("id_non_list = ?", input.IDNonList).
+		Updates(&orderobatnonlist).Error; err != nil {
+		return nil, fmt.Errorf("gagal menyimpan perubahan untuk id non list %s: %v", input.IDNonList, err)
+	}
+
+	return &orderobatnonlist, nil
 }
 
 func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, error) {
@@ -146,6 +214,7 @@ func (s *orderObatService) CreateOrderObatRacikan(input *OrderObatRacikanCreate)
 	orderObat := OrderObatRacikan{
 		IDRacikan:     now.Format("20060102150405"),
 		NomorResep:    input.NomorResep,
+		NamaRacikan:   input.NamaRacikan,
 		FrekuensiX:    input.FrekuensiX,
 		FrekuensiHari: input.FrekuensiHari,
 		Catatan:       input.Catatan,
@@ -268,6 +337,7 @@ func (s *orderObatService) GetListOrderObatRacikan(noOrder string, limit, offset
 
 	return obat_racikan, totalRow, nil
 }
+
 func (s *orderObatService) GetListTindakanLabRacikan(idRacikan string, limit, offset, page int, search string) ([]TindakanLabRacikan, int64, error) {
 	var lab_racikan []TindakanLabRacikan
 	var totalRow int64
@@ -288,27 +358,6 @@ func (s *orderObatService) GetListTindakanLabRacikan(idRacikan string, limit, of
 	}
 
 	return lab_racikan, totalRow, nil
-}
-
-func (s *orderObatService) DeleteTindakanLabRacikan(idLabRacikan string) error {
-	var tindakanlabracikan TindakanLabRacikan
-
-	if err := s.database.Table("erm.tindakan_lab_racikan").
-		Where("id_lab_racikan = ?", idLabRacikan).
-		First(&tindakanlabracikan).Error; err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return fmt.Errorf("data dengan id tindakan %s tidak ditemukan", idLabRacikan)
-		}
-		return fmt.Errorf("gagal mencari data dengan id tindakan %s: %v", idLabRacikan, err)
-	}
-
-	if err := s.database.Table("erm.tindakan_lab_racikan").
-		Where("id_lab_racikan = ?", idLabRacikan).
-		Delete(nil).Error; err != nil {
-		return fmt.Errorf("gagal menghapus data dengan tindakan %s: %v", idLabRacikan, err)
-	}
-
-	return nil
 }
 
 func (s *orderObatService) PublishOrderObat(nomorResep string) error {
@@ -387,43 +436,82 @@ func (s *orderObatService) PublishOrderObat(nomorResep string) error {
 	return nil
 }
 
-// func (s *orderObatService) DeleteNonRacikan(idNonRacikan string) error {
-// 	var orderobatnonracikan OrderObatNonRacikan
+func (s *orderObatService) DeleteNonRacikan(idNonRacikan string) error {
+	var orderobatnonracikan OrderObatNonRacikan
 
-// 	if err := s.database.Table("erm.order_obat_non_racikan").
-// 		Where("id_non_racikan = ?", idNonRacikan).
-// 		First(&orderobatnonracikan).Error; err != nil {
-// 		if errors.Is(err, gorm.ErrRecordNotFound) {
-// 			return fmt.Errorf("data dengan id tindakan %s tidak ditemukan", idNonRacikan)
-// 		}
-// 		return fmt.Errorf("gagal mencari data dengan id non racikan %s: %v", idNonRacikan, err)
-// 	}
-// 	if err := s.database.Table("erm.order_obat_non_racikan").
-// 		Where("id_non_racikan = ?", idNonRacikan).
-// 		Delete(nil).Error; err != nil {
-// 		return fmt.Errorf("gagal menghapus data dengan id non racikan  %s: %v", idNonRacikan, err)
-// 	}
+	if err := s.database.Table("erm.order_obat_non_racikan").
+		Where("id_non_racikan = ?", idNonRacikan).
+		First(&orderobatnonracikan).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return fmt.Errorf("data dengan id non racikan %s tidak ditemukan", idNonRacikan)
+		}
+		return fmt.Errorf("gagal mencari data dengan id non racikan %s: %v", idNonRacikan, err)
+	}
+	
 
-// 	return nil
-// }
+	return nil
+}
 
-// func (s *orderObatService) DeleteNonList(idNonList string) error {
-// 	var orderobatnonlist OrderObatNonRacikan
+func (s *orderObatService) DeleteNonList(idNonList string) error {
+	var orderobatnonlist OrderObatNonList
 
-// 	if err := s.database.Table("erm.order_obat_non_racikan").
-// 		Where("id_non_racikan = ?", idNonList).
-// 		First(&orderobatnonlist).Error; err != nil {
-// 		if errors.Is(err, gorm.ErrRecordNotFound) {
-// 			return fmt.Errorf("data dengan id tindakan %s tidak ditemukan", idNonList)
-// 		}
-// 		return fmt.Errorf("gagal mencari data dengan id non racikan %s: %v", idNonList, err)
-// 	}
+	if err := s.database.Table("erm.order_obat_non_list").
+		Where("id_non_list = ?", idNonList).
+		First(&orderobatnonlist).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return fmt.Errorf("data dengan id non list %s tidak ditemukan", idNonList)
+		}
+		return fmt.Errorf("gagal mencari data dengan id non list %s: %v", idNonList, err)
+	}
 
-// 	if err := s.database.Table("erm.order_obat_non_racikan").
-// 		Where("id_non_racikan = ?", idNonList).
-// 		Delete(nil).Error; err != nil {
-// 		return fmt.Errorf("gagal menghapus data dengan id non racikan  %s: %v", idNonList, err)
-// 	}
+	if err := s.database.Table("erm.order_obat_non_list").
+		Where("id_non_list = ?", idNonList).
+		Delete(nil).Error; err != nil {
+		return fmt.Errorf("gagal menghapus data dengan id non list  %s: %v", idNonList, err)
+	}
 
-// 	return nil
-// }
+	return nil
+}
+
+func (s *orderObatService) DeleteRacikan(idNonList string) error {
+	var exists bool
+	if err := s.database.Table("erm.tindakan_lab_racikan").
+		Select("1").
+		Where("id_racikan = ?", idNonList).
+		Scan(&exists).Error; err != nil {
+		return fmt.Errorf("gagal memeriksa tabel tindakan_lab untuk id racikan %s: %v", idNonList, err)
+	}
+
+	if exists {
+		return fmt.Errorf("data racikan tidak bisa dihapus karena masih mempunyai tindakan_lab , harap hapus tindakan lab terlebih dahulu")
+	}
+
+	if err := s.database.Table("erm.order_obat_racikan").
+		Where("id_racikan = ?", idNonList).
+		Delete(nil).Error; err != nil {
+		return fmt.Errorf("gagal menghapus data dengan id racikan %s: %v", idNonList, err)
+	}
+
+	return nil
+}
+
+func (s *orderObatService) DeleteTindakanLabRacikan(idLabRacikan string) error {
+	var tindakanlabracikan TindakanLabRacikan
+
+	if err := s.database.Table("erm.tindakan_lab_racikan").
+		Where("id_lab_racikan = ?", idLabRacikan).
+		First(&tindakanlabracikan).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return fmt.Errorf("data dengan id tindakan %s tidak ditemukan", idLabRacikan)
+		}
+		return fmt.Errorf("gagal mencari data dengan id tindakan %s: %v", idLabRacikan, err)
+	}
+
+	if err := s.database.Table("erm.tindakan_lab_racikan").
+		Where("id_lab_racikan = ?", idLabRacikan).
+		Delete(nil).Error; err != nil {
+		return fmt.Errorf("gagal menghapus data dengan tindakan %s: %v", idLabRacikan, err)
+	}
+
+	return nil
+}

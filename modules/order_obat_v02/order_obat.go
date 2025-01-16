@@ -74,7 +74,7 @@ type OrderObatNonRacikanCreate struct {
 	KdAturanPakai int64   `json:"kd_aturan_pakai"`
 	AturanPakai   string  `json:"aturan_pakai" gorm:"column:aturan_pakai;type:varchar(255);"`
 	KdSatuanObat  int64   `json:"kd_satuan_obat" gorm:"column:kd_satuan_obat;type:int8;"`
-	Catatan       string    `json:"catatan" gorm:"column:catatan;type:varchar(255);"`
+	Catatan       string  `json:"catatan" gorm:"column:catatan;type:varchar(255);"`
 	SatuanObat    string  `json:"satuan_obat" gorm:"column:satuan_obat;type:varchar(255);"`
 }
 
