@@ -89,9 +89,14 @@ func (s *triaseService) CheckIfNoRegistrasiExists(noRegistrasi string) error {
 
 func (service *triaseService) Create(triase Triase) (string, error) {
 
+	// timestamp := time.Now().Format("20060102150405")
+	// triase.NomorTriase = fmt.Sprintf("TR-%s-%d", timestamp, rand.Intn(1000))
+	// triase.CreatedAt = time.Now()
+
 	timestamp := time.Now().Format("20060102150405")
-	triase.NomorTriase = fmt.Sprintf("TR-%s-%d", timestamp, rand.Intn(1000))
-	triase.CreatedAt = time.Now()
+	randomNumber := rand.Intn(1000)
+	triase.NomorTriase = fmt.Sprintf("TR-%s-%03d", timestamp, randomNumber)
+	triase.CreatedAt = time.Now()	
 
 	if triase.FotoTriase != "" {
 		url, err := helper.GetMinioURL(triase.FotoTriase, helper.TRIASE)
