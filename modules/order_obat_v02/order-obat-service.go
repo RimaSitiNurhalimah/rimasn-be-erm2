@@ -135,17 +135,18 @@ func (s *orderObatService) UpdateNonList(input *OrderObatNonListUpdate) (*OrderO
 func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, error) {
 	now := time.Now()
 	orderObat := OrderObat{
-		NomorResep:       now.Format("20060102150405"),
-		NoRegistrasi:     input.NoRegistrasi,
-		KdInstalasi:      input.KdInstalasi,
-		NamaInstalasi:    input.NamaInstalasi,
-		KdUnitLayanan:    input.KdUnitLayanan,
-		TipePetugasMedis: input.TipePetugasMedis,
-		KdPetugasMedis:   input.KdPetugasMedis,
-		NamaPetugasMedis: input.NamaPetugasMedis,
-		TanggalResep:     input.TanggalResep,
-		Draf:             now.Format("01-02-2006 12:29:01"),
-		CreatedAt:        time.Now(),
+		NomorResep:        now.Format("20060102150405"),
+		NoRegistrasi:      input.NoRegistrasi,
+		KdInstalasi:       input.KdInstalasi,
+		NamaInstalasi:     input.NamaInstalasi,
+		KdUnitPelayanan:   input.KdUnitPelayanan,
+		NamaUnitPelayanan: input.NamaUnitPelayanan,
+		TipePetugasMedis:  input.TipePetugasMedis,
+		KdPetugasMedis:    input.KdPetugasMedis,
+		NamaPetugasMedis:  input.NamaPetugasMedis,
+		TanggalResep:      input.TanggalResep,
+		Draf:              now.Format("01-02-2006 12:29:01"),
+		CreatedAt:         time.Now(),
 	}
 
 	if err := s.database.Table("erm.order_obat").Create(&orderObat).Error; err != nil {
@@ -397,15 +398,16 @@ func (s *orderObatService) PublishOrderObat(nomorResep string) error {
 
 	payload := PayloadOrderObat{
 		OrderObat: OrderObat{
-			NomorResep:       orderObat.NomorResep,
-			NoRegistrasi:     orderObat.NoRegistrasi,
-			KdInstalasi:      orderObat.KdInstalasi,
-			NamaInstalasi:    orderObat.NamaInstalasi,
-			KdUnitLayanan:    orderObat.KdUnitLayanan,
-			TipePetugasMedis: orderObat.TipePetugasMedis,
-			KdPetugasMedis:   orderObat.KdPetugasMedis,
-			NamaPetugasMedis: orderObat.NamaPetugasMedis,
-			TanggalResep:     orderObat.TanggalResep,
+			NomorResep:        orderObat.NomorResep,
+			NoRegistrasi:      orderObat.NoRegistrasi,
+			KdInstalasi:       orderObat.KdInstalasi,
+			NamaInstalasi:     orderObat.NamaInstalasi,
+			KdUnitPelayanan:   orderObat.KdUnitPelayanan,
+			NamaUnitPelayanan: orderObat.NamaUnitPelayanan,
+			TipePetugasMedis:  orderObat.TipePetugasMedis,
+			KdPetugasMedis:    orderObat.KdPetugasMedis,
+			NamaPetugasMedis:  orderObat.NamaPetugasMedis,
+			TanggalResep:      orderObat.TanggalResep,
 		},
 		OrderObatRacikanList:    listOrderObatRacikan,
 		OrderObatNonRacikanList: listOrderObatNonRacikan,
@@ -420,13 +422,13 @@ func (s *orderObatService) PublishOrderObat(nomorResep string) error {
 
 	fmt.Println("Data JSON yang akan dikirim:", string(dataJson))
 
-	if _, err_req := s.nc.Request("terima-order-obat", dataJson, 500*time.Millisecond); err_req != nil {
+	if _, err_req := s.nc.Request("terima-order-farmasi", dataJson, 500*time.Millisecond); err_req != nil {
 		return fmt.Errorf("gagal publish ke NATS: %v", err_req)
 	}
 
 	queryU := `UPDATE erm.order_obat
           SET kirim_ke_farmasi = ?
-          WHERE nomor_order = ?`
+          WHERE nomor_resep = ?`
 
 	formattedTime := time.Now().Format("02-01-2006 15:04:05")
 	if err := s.database.Exec(queryU, formattedTime, nomorResep).Error; err != nil {
@@ -447,7 +449,6 @@ func (s *orderObatService) DeleteNonRacikan(idNonRacikan string) error {
 		}
 		return fmt.Errorf("gagal mencari data dengan id non racikan %s: %v", idNonRacikan, err)
 	}
-	
 
 	return nil
 }

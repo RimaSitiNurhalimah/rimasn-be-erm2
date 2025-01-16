@@ -8,6 +8,7 @@ import (
 	"be-erm/modules/cppt"
 	orderlab "be-erm/modules/order_lab"
 	order_obat_v02 "be-erm/modules/order_obat_v02"
+	"be-erm/modules/order_operasi"
 	order_radiologi "be-erm/modules/order_radiologi"
 	pasienhemodialisa "be-erm/modules/pasien_hemodialisa"
 	pasienigd "be-erm/modules/pasien_igd"
@@ -80,6 +81,7 @@ func (m *modules) Init() {
 	orderlab.NewOrderLabServer(api, m.db, m.nc, m.version).Init()
 	order_radiologi.NewOrderRadiologiServer(api, m.db, m.nc, m.version).Init()
 	order_obat_v02.NewOrderObatServer(api, m.db, m.nc, m.version).Init()
+	order_operasi.NewOrderOperasiServer(api, m.db, m.nc, m.version).Init()
 }
 
 type Version interface {
