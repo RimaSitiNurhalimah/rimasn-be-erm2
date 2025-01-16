@@ -15,10 +15,10 @@ func NewOrderLabController(service OrderLabService) *OrderLabController {
 	return &OrderLabController{service: service}
 }
 
-func (c *OrderLabController) Delete(ctx *gin.Context) {
-	id := ctx.Param("nomor_order_lab")
+func (c *OrderLabController) DeleteTindakanLab(ctx *gin.Context) {
+	idTindakan := ctx.Param("id_tindakan_lab")
 
-	if err := c.service.Delete(id); err != nil {
+	if err := c.service.DeleteTindakanLab(idTindakan); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
@@ -41,7 +41,24 @@ func (db *OrderLabController) Create(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": orderObat})
 }
 
-func (db *OrderLabController) GetList(c *gin.Context) {
+func (db *OrderLabController) CreateTindakanLab(c *gin.Context) {
+	var input TindakanLabCreate
+	if err := c.ShouldBindJSON(&input); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	orderObat, err := db.service.CreateTindakanLab(&input)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"data": orderObat})
+}
+
+func (db *OrderLabController) GetListByNoRegistrasi(c *gin.Context) {
+	noRegistrasi := c.Param("no_registrasi")
 	limitStr := c.Query("limit")
 	offsetStr := c.Query("offset")
 	pageStr := c.Query("page")
@@ -72,7 +89,7 @@ func (db *OrderLabController) GetList(c *gin.Context) {
 		}
 	}
 
-	nonlist, totalRow, err := db.service.GetList(limit, offset, page, search)
+	nonlist, totalRow, err := db.service.GetListOrderLab(noRegistrasi, limit, offset, page, search)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
@@ -89,14 +106,63 @@ func (db *OrderLabController) GetList(c *gin.Context) {
 	c.JSON(http.StatusOK, response)
 }
 
-func (db *OrderLabController) Publish(c *gin.Context) {
-	kodeOrder := c.Param("nomor_order_lab")
-	if kodeOrder == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "kode order tidak boleh kosong"})
+func (db *OrderLabController) GetListTindakanLab(c *gin.Context) {
+	noOrder := c.Param("nomor_order_lab")
+	limitStr := c.Query("limit")
+	offsetStr := c.Query("offset")
+	pageStr := c.Query("page")
+	search := c.Query("search")
+
+	limit := 10
+	offset := 0
+	page := 0
+
+	if limitStr != "" {
+		l, err := strconv.Atoi(limitStr)
+		if err == nil {
+			limit = l
+		}
+	}
+
+	if offsetStr != "" {
+		o, err := strconv.Atoi(offsetStr)
+		if err == nil {
+			offset = o
+		}
+	}
+
+	if pageStr != "" {
+		p, err := strconv.Atoi(pageStr)
+		if err == nil {
+			page = p
+		}
+	}
+
+	nonlist, totalRow, err := db.service.GetListTindakanLab(noOrder, limit, offset, page, search)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	err := db.service.Publish(kodeOrder)
+	response := struct {
+		TotalRow int64         `json:"total_row"`
+		Data     []TindakanLab `json:"data"`
+	}{
+		TotalRow: totalRow,
+		Data:     nonlist,
+	}
+
+	c.JSON(http.StatusOK, response)
+}
+
+func (db *OrderLabController) Publish(c *gin.Context) {
+	nomorOrder := c.Param("nomor_order_lab")
+	if nomorOrder == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "nomor order tidak boleh kosong"})
+		return
+	}
+
+	err := db.service.Publish(nomorOrder)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
@@ -119,21 +185,4 @@ func (c *OrderLabController) Update(ctx *gin.Context) {
 	}
 
 	ctx.JSON(http.StatusOK, orderObat)
-}
-
-func (c *OrderLabController) GetByNoRegistrasi(ctx *gin.Context) {
-	noRegistrasi := ctx.Param("no_registrasi")
-
-	if noRegistrasi == "" {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
-		return
-	}
-
-	orders, err := c.service.GetByNoRegistrasi(noRegistrasi)
-	if err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return
-	}
-
-	ctx.JSON(http.StatusOK, gin.H{"data": orders})
 }
