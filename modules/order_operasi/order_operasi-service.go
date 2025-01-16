@@ -215,7 +215,7 @@ func (s *orderOperasiService) PublishOrder(nomorOrder string) error {
 		return fmt.Errorf("gagal publish ke NATS: %v", err_req)
 	}
 
-	queryU := `UPDATE erm.order_operaso
+	queryU := `UPDATE erm.order_operasi
           SET kirim_ke_operasi = ?
           WHERE nomor_order = ?`
 
