@@ -5,36 +5,36 @@ import (
 )
 
 type OrderObat struct {
-	NomorResep       string    `json:"nomor_resep" gorm:"column:nomor_resep;type:varchar(255);"`
-	NoRegistrasi     string    `json:"no_registrasi" gorm:"primary key;column:no_registrasi;type:varchar(255);"`
-	KdInstalasi      int64     `json:"kd_instalasi" gorm:"column:kd_instalasi;type:int8;"`
-	NamaInstalasi    string    `json:"nama_instalasi" gorm:"column:nama_instalasi;type:varchar(255);"`
-	KdUnitLayanan    int64     `json:"kd_unit_layanan" gorm:"column:kd_unit_layanan;type:int;"`
-	NamaUnitLayanan  string    `json:"nama_unit_layanan" gorm:"column:nama_unit_layanan;type:varchar(255);"`
-	TipePetugasMedis string    `json:"tipe_petugas_medis" gorm:"column:tipe_petugas_medis;type:varchar(255);"`
-	KdPetugasMedis   int64     `json:"kd_petugas_medis" gorm:"column:kd_petugas_medis;type:int;"`
-	NamaPetugasMedis string    `json:"nama_petugas_medis" gorm:"column:nama_petugas_medis;type:varchar(255);"`
-	TanggalResep     string    `json:"tanggal_resep" gorm:"column:tanggal_resep;type:varchar(255);"`
-	KirimKeFarmasi   string    `json:"kirim_ke_farmasi" gorm:"column:kirim_ke_farmasi;type:varchar(225);"`
-	Draf             string    `json:"draf" gorm:"column:draf;type:varchar(225);"`
-	Proses           string    `json:"proses" gorm:"column:proses;type:varchar(225);"`
-	Selesai          string    `json:"selesai" gorm:"column:selesai;type:varchar(225);"`
-	Diterima         string    `json:"diterima" gorm:"column:diterima;type:varchar(225);"`
-	DiterimaPasien   string    `json:"diterima_pasien" gorm:"column:diterima;type:varchar(225);"`
-	CreatedAt        time.Time `json:"-" gorm:"autoCreateTime"`
-	UpdatedAt        time.Time `json:"-" gorm:"autoCreateTime"`
+	NomorResep        string    `json:"nomor_resep" gorm:"column:nomor_resep;type:varchar(255);"`
+	NoRegistrasi      string    `json:"no_registrasi" gorm:"primary key;column:no_registrasi;type:varchar(255);"`
+	KdInstalasi       int64     `json:"kd_instalasi" gorm:"column:kd_instalasi;type:int8;"`
+	NamaInstalasi     string    `json:"nama_instalasi" gorm:"column:nama_instalasi;type:varchar(255);"`
+	KdUnitPelayanan   int64     `json:"kd_unit_pelayanan" grom:"column:kd_unit_pelayanan"`
+	NamaUnitPelayanan string    `json:"nama_unit_pelayanan" grom:"column:nama_unit_pelayanan"`
+	TipePetugasMedis  string    `json:"tipe_petugas_medis" gorm:"column:tipe_petugas_medis;type:varchar(255);"`
+	KdPetugasMedis    int64     `json:"kd_petugas_medis" gorm:"column:kd_petugas_medis;type:int;"`
+	NamaPetugasMedis  string    `json:"nama_petugas_medis" gorm:"column:nama_petugas_medis;type:varchar(255);"`
+	TanggalResep      string    `json:"tanggal_resep" gorm:"column:tanggal_resep;type:varchar(255);"`
+	KirimKeFarmasi    string    `json:"kirim_ke_farmasi" gorm:"column:kirim_ke_farmasi;type:varchar(225);"`
+	Draf              string    `json:"draf" gorm:"column:draf;type:varchar(225);"`
+	Proses            string    `json:"proses" gorm:"column:proses;type:varchar(225);"`
+	Selesai           string    `json:"selesai" gorm:"column:selesai;type:varchar(225);"`
+	Diterima          string    `json:"diterima" gorm:"column:diterima;type:varchar(225);"`
+	DiterimaPasien    string    `json:"diterima_pasien" gorm:"column:diterima;type:varchar(225);"`
+	CreatedAt         time.Time `json:"-" gorm:"autoCreateTime"`
+	UpdatedAt         time.Time `json:"-" gorm:"autoCreateTime"`
 }
 
 type OrderObatCreate struct {
-	NoRegistrasi     string `json:"no_registrasi" gorm:"primary key;column:no_registrasi;type:varchar(255);"`
-	KdInstalasi      int64  `json:"kd_instalasi" gorm:"column:kd_instalasi;type:int8;"`
-	NamaInstalasi    string `json:"nama_instalasi" gorm:"column:nm_instalasi;type:varchar(255);"`
-	KdUnitLayanan    int64  `json:"kd_unit_layanan" gorm:"column:kd_unit_layanan;type:int;"`
-	NamaUnitLayanan  string `json:"nama_unit_layanan" gorm:"column:nama_unit_layanan;type:varchar(255);"`
-	TipePetugasMedis string `json:"tipe_petugas_medis" gorm:"column:tipe_petugas_medis;type:varchar(255);"`
-	KdPetugasMedis   int64  `json:"kd_petugas_medis" gorm:"column:kd_petugas_medis;type:int;"`
-	NamaPetugasMedis string `json:"nama_petugas_medis" gorm:"column:nama_petugas_medis;type:varchar(255);"`
-	TanggalResep     string `json:"tanggal_resep" gorm:"column:tanggal_resep;type:varchar(255);"`
+	NoRegistrasi      string `json:"no_registrasi" gorm:"primary key;column:no_registrasi;type:varchar(255);"`
+	KdInstalasi       int64  `json:"kd_instalasi" gorm:"column:kd_instalasi;type:int8;"`
+	NamaInstalasi     string `json:"nama_instalasi" gorm:"column:nm_instalasi;type:varchar(255);"`
+	KdUnitPelayanan   int64  `json:"kd_unit_pelayanan" grom:"column:kd_unit_pelayanan"`
+	NamaUnitPelayanan string `json:"nama_unit_pelayanan" grom:"column:nama_unit_pelayanan"`
+	TipePetugasMedis  string `json:"tipe_petugas_medis" gorm:"column:tipe_petugas_medis;type:varchar(255);"`
+	KdPetugasMedis    int64  `json:"kd_petugas_medis" gorm:"column:kd_petugas_medis;type:int;"`
+	NamaPetugasMedis  string `json:"nama_petugas_medis" gorm:"column:nama_petugas_medis;type:varchar(255);"`
+	TanggalResep      string `json:"tanggal_resep" gorm:"column:tanggal_resep;type:varchar(255);"`
 }
 
 type PayloadOrderObat struct {
@@ -74,7 +74,7 @@ type OrderObatNonRacikanCreate struct {
 	KdAturanPakai int64   `json:"kd_aturan_pakai"`
 	AturanPakai   string  `json:"aturan_pakai" gorm:"column:aturan_pakai;type:varchar(255);"`
 	KdSatuanObat  int64   `json:"kd_satuan_obat" gorm:"column:kd_satuan_obat;type:int8;"`
-	Catatan       string    `json:"catatan" gorm:"column:catatan;type:varchar(255);"`
+	Catatan       string  `json:"catatan" gorm:"column:catatan;type:varchar(255);"`
 	SatuanObat    string  `json:"satuan_obat" gorm:"column:satuan_obat;type:varchar(255);"`
 }
 
