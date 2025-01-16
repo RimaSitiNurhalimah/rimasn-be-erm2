@@ -32,21 +32,23 @@ func (s *OrderLabServer) Init() {
 	}
 	if configEnv.IsMigrate == "Y" {
 
-		err := s.database.AutoMigrate(&OrderLab{})
-		if err != nil {
-			log.Printf("Failed to auto migrate PasienIGD: %v", err)
+		err_1 := s.database.AutoMigrate(&OrderLab{})
+		err_2 := s.database.AutoMigrate(&TindakanLab{})
+		if err_1 != nil || err_2 != nil {
+			log.Printf("Failed to auto migrate Order Radiologi: %v", err)
 		}
 	}
 	service2 := NewOrderLabService(s.database, s.nc)
 	controller := NewOrderLabController(service2)
 	orderObatNonlist := s.apiRoutes.Group("/v1.0/order-lab")
 	{
-		orderObatNonlist.POST("/create", controller.Create)
-		orderObatNonlist.GET("/getlist", controller.GetList)
+		orderObatNonlist.POST("/create-order", controller.Create)
+		orderObatNonlist.POST("/create-tindakan-lab", controller.CreateTindakanLab)
+		orderObatNonlist.GET("/getlist-by-no-registrasi/:no_registrasi", controller.GetListByNoRegistrasi)
+		orderObatNonlist.GET("/getlist-by-nomor-order-lab/:nomor_order_lab", controller.GetListTindakanLab)
 		orderObatNonlist.POST("/send/:nomor_order_lab", controller.Publish)
-		orderObatNonlist.DELETE("/delete/:nomor_order_lab", controller.Delete)
-		orderObatNonlist.PUT("/update", controller.Update)
-		orderObatNonlist.GET("/get-by-no-registrasi/:no_registrasi", controller.GetByNoRegistrasi)
+		orderObatNonlist.DELETE("/delete/:id_tindakan_lab", controller.DeleteTindakanLab)
+		orderObatNonlist.PUT("/update-order", controller.Update)
 
 	}
 }
