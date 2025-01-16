@@ -7,10 +7,7 @@ import (
 	"be-erm/modules/adime"
 	"be-erm/modules/cppt"
 	orderlab "be-erm/modules/order_lab"
-	orderobat "be-erm/modules/order_obat"
-	order_farmasi_v01 "be-erm/modules/order_obat_farmasi_v01"
-	orderobatnonlist "be-erm/modules/order_obat_non_list"
-	orderobatracikan "be-erm/modules/order_obat_racikan"
+	order_obat_v02 "be-erm/modules/order_obat_v02"
 	order_radiologi "be-erm/modules/order_radiologi"
 	pasienhemodialisa "be-erm/modules/pasien_hemodialisa"
 	pasienigd "be-erm/modules/pasien_igd"
@@ -80,13 +77,9 @@ func (m *modules) Init() {
 	pasienhemodialisa.NewPasienHemodialisaServer(api, m.db).Init()
 	pasienmcu.NewPasienMCUServer(api, m.db).Init()
 	pasienrehabilitasimedis.NewPasienRehabilitasiMedisServer(api, m.db).Init()
-	orderobatnonlist.NewOrderObatNonListServer(api, m.db, m.nc, m.version).Init()
-	orderobat.NewOrderObatServer(api, m.db, m.nc, m.version).Init()
-	orderobatracikan.NewOrderObatRacikanServer(api, m.db, m.nc, m.version).Init()
 	orderlab.NewOrderLabServer(api, m.db, m.nc, m.version).Init()
 	order_radiologi.NewOrderRadiologiServer(api, m.db, m.nc, m.version).Init()
-	order_farmasi_v01.NewOrderObatFarmasiServer(api, m.db, m.version, m.nc).Init()
-
+	order_obat_v02.NewOrderObatServer(api, m.db, m.nc, m.version).Init()
 }
 
 type Version interface {
