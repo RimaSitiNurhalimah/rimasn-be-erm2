@@ -1,4 +1,4 @@
-package order_lab
+package order_lab_pk
 
 import (
 	"net/http"
@@ -26,7 +26,7 @@ func (c *OrderLabController) DeleteTindakanLab(ctx *gin.Context) {
 }
 
 func (db *OrderLabController) Create(c *gin.Context) {
-	var input OrderLabCreate
+	var input OrderLabPkCreate
 	if err := c.ShouldBindJSON(&input); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
@@ -42,7 +42,7 @@ func (db *OrderLabController) Create(c *gin.Context) {
 }
 
 func (db *OrderLabController) CreateTindakanLab(c *gin.Context) {
-	var input TindakanLabCreate
+	var input TindakanLabPkCreate
 	if err := c.ShouldBindJSON(&input); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
@@ -96,8 +96,8 @@ func (db *OrderLabController) GetListByNoRegistrasi(c *gin.Context) {
 	}
 
 	response := struct {
-		TotalRow int64      `json:"total_row"`
-		Data     []OrderLab `json:"data"`
+		TotalRow int64        `json:"total_row"`
+		Data     []OrderLabPk `json:"data"`
 	}{
 		TotalRow: totalRow,
 		Data:     nonlist,
@@ -107,7 +107,7 @@ func (db *OrderLabController) GetListByNoRegistrasi(c *gin.Context) {
 }
 
 func (db *OrderLabController) GetListTindakanLab(c *gin.Context) {
-	noOrder := c.Param("nomor_order_lab")
+	noOrder := c.Param("nomor_order")
 	limitStr := c.Query("limit")
 	offsetStr := c.Query("offset")
 	pageStr := c.Query("page")
@@ -145,8 +145,8 @@ func (db *OrderLabController) GetListTindakanLab(c *gin.Context) {
 	}
 
 	response := struct {
-		TotalRow int64         `json:"total_row"`
-		Data     []TindakanLab `json:"data"`
+		TotalRow int64           `json:"total_row"`
+		Data     []TindakanLabPk `json:"data"`
 	}{
 		TotalRow: totalRow,
 		Data:     nonlist,
@@ -156,7 +156,7 @@ func (db *OrderLabController) GetListTindakanLab(c *gin.Context) {
 }
 
 func (db *OrderLabController) Publish(c *gin.Context) {
-	nomorOrder := c.Param("nomor_order_lab")
+	nomorOrder := c.Param("nomor_order")
 	if nomorOrder == "" {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "nomor order tidak boleh kosong"})
 		return
@@ -172,13 +172,13 @@ func (db *OrderLabController) Publish(c *gin.Context) {
 }
 
 func (c *OrderLabController) Update(ctx *gin.Context) {
-	var input OrderLabUpdate
+	var input OrderLabPkUpdate
 	if err := ctx.ShouldBindJSON(&input); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
 		return
 	}
 
-	orderObat, err := c.service.Update(input.NomorOrderLab, &input)
+	orderObat, err := c.service.Update(input.NomorOrder, &input)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal memperbarui data: " + err.Error()})
 		return
