@@ -357,6 +357,36 @@ func (c *OrderObatController) DeleteTindakan(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, gin.H{"message": "Data berhasil dihapus"})
 }
 
+func (c *OrderObatController) DeleteNonList(ctx *gin.Context) {
+	id := ctx.Param("id_non_list")
+
+	if err := c.service.DeleteNonList(id); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	ctx.JSON(http.StatusOK, gin.H{"message": "Data berhasil dihapus"})
+}
+
+func (c *OrderObatController) DeleteNonRacikan(ctx *gin.Context) {
+	idracikan := ctx.Param("id_non_racikan")
+
+	if err := c.service.DeleteNonRacikan(idracikan); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	ctx.JSON(http.StatusOK, gin.H{"message": "Data berhasil dihapus"})
+}
+
+func (c *OrderObatController) DeleteRacikan(ctx *gin.Context) {
+	id := ctx.Param("id_racikan")
+
+	if err := c.service.DeleteRacikan(id); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	ctx.JSON(http.StatusOK, gin.H{"message": "Data berhasil dihapus"})
+}
+
 func (c *OrderObatController) UpdateRacikan(ctx *gin.Context) {
 	var input OrderObatRacikanUpdate
 	if err := ctx.ShouldBindJSON(&input); err != nil {
@@ -365,6 +395,38 @@ func (c *OrderObatController) UpdateRacikan(ctx *gin.Context) {
 	}
 
 	orderObat, err := c.service.UpdateRacikan(&input)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal memperbarui data: " + err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, orderObat)
+}
+
+func (c *OrderObatController) UpdateNonRacikan(ctx *gin.Context) {
+	var input OrderObatNonRacikanUpdate
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
+		return
+	}
+
+	orderObat, err := c.service.UpdateNonRacikan(&input)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal memperbarui data: " + err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, orderObat)
+}
+
+func (c *OrderObatController) UpdateNonList(ctx *gin.Context) {
+	var input OrderObatNonListUpdate
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
+		return
+	}
+
+	orderObat, err := c.service.UpdateNonList(&input)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal memperbarui data: " + err.Error()})
 		return
