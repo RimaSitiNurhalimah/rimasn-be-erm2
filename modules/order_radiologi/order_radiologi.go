@@ -17,13 +17,13 @@ type OrderRadiologi struct {
 	TanggalRencanaPeriksa string    `json:"tanggal_rencana_periksa" grom:"column:tanggal_rencana_periksa"`
 	StatusPemeriksaan     string    `json:"status_pemeriksaan" grom:"column:status_pemeriksaan"`
 	Diagnosa              string    `json:"diagnosa" grom:"column:diagnosa"`
+	Draf                  string    `json:"draf" gorm:"column:draf;type:varchar(225);"`
 	StatusKasir           string    `json:"status_kasir"`
 	KirimKeRadiologi      string    `json:"kirim_ke_radiologi" gorm:"column:kirim_ke_radiologi;type:varchar(225);"`
-	Draf                  string    `json:"draf" gorm:"column:draf;type:varchar(225);"`
-	Proses                string    `json:"proses" gorm:"column:proses;type:varchar(225);"`
-	Selesai               string    `json:"selesai" gorm:"column:selesai;type:varchar(225);"`
-	Diterima              string    `json:"diterima" gorm:"column:diterima;type:varchar(225);"`
-	DiterimaPasien        string    `json:"diterima_pasien" gorm:"column:diterima;type:varchar(225);"`
+	JadwalDiterima        string    `json:"jadwal_diterima" gorm:"column:jadwal_diterima;type:varchar(10)"`
+	Proses                string    `json:"proses" gorm:"column:proses;type:varchar(10)"`
+	Selesai               string    `json:"selesai" gorm:"column:selesai;type:varchar(10)"`
+	DiterimaPasien        string    `json:"diterima_pasien" gorm:"type:varchar(255)"`
 	CreatedAt             time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt             time.Time `json:"-" gorm:"autoUpdateTime"`
 }
