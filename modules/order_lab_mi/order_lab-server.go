@@ -1,4 +1,4 @@
-package order_lab
+package order_lab_mi
 
 import (
 	"be-erm/helper"
@@ -16,7 +16,7 @@ type OrderLabServer struct {
 	version   string
 }
 
-func NewOrderLabServer(apiR *gin.RouterGroup, db *gorm.DB, nc *nats.Conn, ver string) *OrderLabServer {
+func NewOrderLabMiServer(apiR *gin.RouterGroup, db *gorm.DB, nc *nats.Conn, ver string) *OrderLabServer {
 	return &OrderLabServer{
 		apiRoutes: apiR,
 		database:  db,
@@ -32,23 +32,22 @@ func (s *OrderLabServer) Init() {
 	}
 	if configEnv.IsMigrate == "Y" {
 
-		err_1 := s.database.AutoMigrate(&OrderLab{})
-		err_2 := s.database.AutoMigrate(&TindakanLab{})
+		err_1 := s.database.AutoMigrate(&OrderLabMi{})
+		err_2 := s.database.AutoMigrate(&TindakanLabMi{})
 		if err_1 != nil || err_2 != nil {
 			log.Printf("Failed to auto migrate Order Radiologi: %v", err)
 		}
 	}
 	service2 := NewOrderLabService(s.database, s.nc)
 	controller := NewOrderLabController(service2)
-	orderObatNonlist := s.apiRoutes.Group("/v1.0/order-lab")
+	orderObatNonlist := s.apiRoutes.Group("/v1.0/order-lab-mi")
 	{
 		orderObatNonlist.POST("/create-order", controller.Create)
 		orderObatNonlist.POST("/create-tindakan-lab", controller.CreateTindakanLab)
 		orderObatNonlist.GET("/getlist-by-no-registrasi/:no_registrasi", controller.GetListByNoRegistrasi)
-		orderObatNonlist.GET("/getlist-by-nomor-order-lab/:nomor_order_lab", controller.GetListTindakanLab)
-		orderObatNonlist.POST("/send/:nomor_order_lab", controller.Publish)
+		orderObatNonlist.GET("/getlist-by-nomor-order/:nomor_order", controller.GetListTindakanLab)
+		orderObatNonlist.POST("/send/:nomor_order", controller.Publish)
 		orderObatNonlist.DELETE("/delete/:id_tindakan_lab", controller.DeleteTindakanLab)
 		orderObatNonlist.PUT("/update-order", controller.Update)
-
 	}
 }

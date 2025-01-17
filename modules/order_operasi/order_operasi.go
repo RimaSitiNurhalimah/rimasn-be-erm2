@@ -18,8 +18,11 @@ type OrderOperasi struct {
 	TanggalOperasi     string    `json:"tanggal_operasi" grom:"column:tanggal_operasi;type:varchar(20);"`
 	JamOperasi         string    `json:"jam_operasi" grom:"column:jam_operasi;type:varchar(20);"`
 	MenitOperasi       string    `json:"menit_operasi" grom:"column:menit_operasi;type:varchar(20);"`
-	StatusKasir        string    `json:"status_kasir" grom:"column:status_kasir;type:varchar(30);"`
 	KirimKeOperasi     string    `json:"kirim_ke_operasi" gorm:"column:kirim_ke_operasi;type:varchar(30);"`
+	JadwalDiterima     string    `json:"jadwal_diterima" gorm:"column:jadwal_diterima;type:varchar(30)"`
+	DiSiapkan          string    `json:"di_siapkan" gorm:"column:disiapkan;type:varchar(30)"`
+	Proses             string    `json:"proses" gorm:"column:proses;type:varchar(10)"`
+	Selesai            string    `json:"selesai" gorm:"column:selesai;type:varchar(30)"`
 	CreatedAt          time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt          time.Time `json:"-" gorm:"autoUpdateTime"`
 }
