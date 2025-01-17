@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
 	"time"
 
 	"github.com/nats-io/nats.go"
@@ -14,7 +15,7 @@ type OrderObatService interface {
 	DeleteTindakanLabRacikan(idLabRacikan string) error
 	DeleteNonList(idNonList string) error
 	DeleteNonRacikan(idNonRacikan string) error
-	DeleteRacikan(idNonList string) error
+	DeleteRacikan(idRacikan string) error
 	CreateOrderObat(input *OrderObatCreate) (*OrderObat, error)
 	CreateOrderObatNonRacikan(input *OrderObatNonRacikanCreate) (*OrderObatNonRacikan, error)
 	CreateOrderObatNonList(input *OrderObatNonListCreate) (*OrderObatNonList, error)
@@ -449,6 +450,11 @@ func (s *orderObatService) DeleteNonRacikan(idNonRacikan string) error {
 		}
 		return fmt.Errorf("gagal mencari data dengan id non racikan %s: %v", idNonRacikan, err)
 	}
+	if err := s.database.Table("erm.order_obat_non_racikan").
+		Where("id_non_racikan = ?", idNonRacikan).
+		Delete(nil).Error; err != nil {
+		return fmt.Errorf("gagal menghapus data dengan id non racikan  %s: %v", idNonRacikan, err)
+	}
 
 	return nil
 }
@@ -474,25 +480,37 @@ func (s *orderObatService) DeleteNonList(idNonList string) error {
 	return nil
 }
 
-func (s *orderObatService) DeleteRacikan(idNonList string) error {
+func (s *orderObatService) DeleteRacikan(idRacikan string) error {
 	var exists bool
 	if err := s.database.Table("erm.tindakan_lab_racikan").
 		Select("1").
-		Where("id_racikan = ?", idNonList).
+		Where("id_racikan = ?", idRacikan).
 		Scan(&exists).Error; err != nil {
-		return fmt.Errorf("gagal memeriksa tabel tindakan_lab untuk id racikan %s: %v", idNonList, err)
+		return fmt.Errorf("gagal memeriksa tabel tindakan_lab untuk id racikan %s: %v", idRacikan, err)
 	}
 
 	if exists {
-		return fmt.Errorf("data racikan tidak bisa dihapus karena masih mempunyai tindakan_lab , harap hapus tindakan lab terlebih dahulu")
+		return fmt.Errorf("data racikan tidak bisa dihapus karena masih mempunyai tindakan_lab, harap hapus tindakan lab terlebih dahulu")
+	}
+
+	var existsCheck int64
+	if err := s.database.Table("erm.order_obat_racikan").
+		Where("id_racikan = ?", idRacikan).
+		Count(&existsCheck).Error; err != nil {
+		return fmt.Errorf("gagal memeriksa data dengan id racikan %s: %v", idRacikan, err)
+	}
+
+	if existsCheck == 0 {
+		return fmt.Errorf("data dengan id racikan %s tidak ditemukan", idRacikan)
 	}
 
 	if err := s.database.Table("erm.order_obat_racikan").
-		Where("id_racikan = ?", idNonList).
+		Where("id_racikan = ?", idRacikan).
 		Delete(nil).Error; err != nil {
-		return fmt.Errorf("gagal menghapus data dengan id racikan %s: %v", idNonList, err)
+		return fmt.Errorf("gagal menghapus data dengan id racikan %s: %v", idRacikan, err)
 	}
 
+	log.Printf("Data dengan id racikan %s berhasil dihapus", idRacikan)
 	return nil
 }
 

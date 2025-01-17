@@ -21,8 +21,8 @@ type OrderObat struct {
 	Selesai           string    `json:"selesai" gorm:"column:selesai;type:varchar(225);"`
 	Diterima          string    `json:"diterima" gorm:"column:diterima;type:varchar(225);"`
 	DiterimaPasien    string    `json:"diterima_pasien" gorm:"column:diterima;type:varchar(225);"`
-	CreatedAt         time.Time `json:"-" gorm:"autoCreateTime"`
-	UpdatedAt         time.Time `json:"-" gorm:"autoCreateTime"`
+	CreatedAt         time.Time `json:"-"`
+	UpdatedAt         time.Time `json:"-"`
 }
 
 type OrderObatCreate struct {
