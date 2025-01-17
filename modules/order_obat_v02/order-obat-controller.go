@@ -368,9 +368,9 @@ func (c *OrderObatController) DeleteNonList(ctx *gin.Context) {
 }
 
 func (c *OrderObatController) DeleteNonRacikan(ctx *gin.Context) {
-	id := ctx.Param("id_non_racikan")
+	idracikan := ctx.Param("id_non_racikan")
 
-	if err := c.service.DeleteNonRacikan(id); err != nil {
+	if err := c.service.DeleteNonRacikan(idracikan); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
@@ -386,7 +386,6 @@ func (c *OrderObatController) DeleteRacikan(ctx *gin.Context) {
 	}
 	ctx.JSON(http.StatusOK, gin.H{"message": "Data berhasil dihapus"})
 }
-
 
 func (c *OrderObatController) UpdateRacikan(ctx *gin.Context) {
 	var input OrderObatRacikanUpdate
