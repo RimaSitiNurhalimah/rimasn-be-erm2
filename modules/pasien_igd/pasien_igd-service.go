@@ -10,6 +10,7 @@ type PasienIGDService interface {
 	GetList(limit, offset, page int, kd_dokter *int, tanggal_registrasi string) ([]PasienIgd, int64, error)
 	UpdateStatus(no_registrasi string, status bool) error
 	GetListPasienSelesai(limit, offset, page int, tanggal_registrasi string) ([]PasienIgd, int64, error)
+	GetListByNoRegistrasi(no_registrasi string) (*PasienIgd, error)
 }
 
 type pasienIGDService struct {
@@ -106,4 +107,31 @@ func (service *pasienIGDService) GetListPasienSelesai(limit, offset, page int, t
 	}
 
 	return pasienIgd, totalRow, nil
+}
+
+
+func (service *pasienIGDService) GetListByNoRegistrasi(no_registrasi string) (*PasienIgd, error) {
+    var pasienIgd PasienIgd
+
+    if no_registrasi == "" {
+        return nil, fmt.Errorf("no_registrasi tidak boleh kosong")
+    }
+
+    err := service.conn.Model(&PasienIgd{}).
+        Select("erm.pasien_igd.*, COALESCE(erm.triase.nama_alias, '') as nama_alias, "+
+            "COALESCE(erm.triase.kd_jenis_kelamin, 0) as kd_jenis_kelamin, "+
+            "COALESCE(erm.triase.jenis_kelamin, '') as jenis_kelamin, "+
+            "COALESCE(erm.triase.nik, '') as nik").
+        Joins("LEFT JOIN erm.triase ON erm.pasien_igd.nomor_triase = erm.triase.nomor_triase").
+        Where("erm.pasien_igd.no_registrasi = ?", no_registrasi).
+        First(&pasienIgd).Error
+
+    if err != nil {
+        if err == gorm.ErrRecordNotFound {
+            return nil, fmt.Errorf("pasien dengan no_registrasi %s tidak ditemukan", no_registrasi)
+        }
+        return nil, fmt.Errorf("error mengambil data pasien: %v", err)
+    }
+
+    return &pasienIgd, nil
 }
