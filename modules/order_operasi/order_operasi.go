@@ -16,8 +16,7 @@ type OrderOperasi struct {
 	KdDokterOperator   int64     `json:"kd_dokter_operator" grom:"column:kd_dokter_operator;type:int;"`
 	NamaDokterOperator string    `json:"nama_dokter_operator" grom:"column:nama_dokter_operator;type:varchar(255);"`
 	TanggalOperasi     string    `json:"tanggal_operasi" grom:"column:tanggal_operasi;type:varchar(20);"`
-	JamOperasi         string    `json:"jam_operasi" grom:"column:jam_operasi;type:varchar(20);"`
-	MenitOperasi       string    `json:"menit_operasi" grom:"column:menit_operasi;type:varchar(20);"`
+	WaktuOperasi       string    `json:"waktu_operasi" grom:"column:waktu_operasi;type:varchar(40);"`
 	KirimKeOperasi     string    `json:"kirim_ke_operasi" gorm:"column:kirim_ke_operasi;type:varchar(30);"`
 	JadwalDiterima     string    `json:"jadwal_diterima" gorm:"column:jadwal_diterima;type:varchar(30)"`
 	DiSiapkan          string    `json:"di_siapkan" gorm:"column:disiapkan;type:varchar(30)"`
@@ -51,8 +50,7 @@ type OrderOperasiCreate struct {
 	KdDokterOperator   int64  `json:"kd_dokter_operator"`
 	NamaDokterOperator string `json:"nama_dokter_operator"`
 	TanggalOperasi     string `json:"tanggal_operasi"`
-	JamOperasi         string `json:"jam_operasi"`
-	MenitOperasi       string `json:"menit_operasi"`
+	WaktuOperasi       string `json:"waktu_operasi" grom:"column:waktu_operasi;type:varchar(40);"`
 }
 
 type OrderOperasiUpdate struct {
@@ -60,8 +58,7 @@ type OrderOperasiUpdate struct {
 	KdDokterOperator   int64  `json:"kd_dokter_operator"`
 	NamaDokterOperator string `json:"nama_dokter_operator"`
 	TanggalOperasi     string `json:"tanggal_operasi"`
-	JamOperasi         string `json:"jam_operasi"`
-	MenitOperasi       string `json:"menit_operasi"`
+	WaktuOperasi       string `json:"waktu_operasi" grom:"column:waktu_operasi;type:varchar(40);"`
 }
 
 type TindakanOrderOperasiCreate struct {

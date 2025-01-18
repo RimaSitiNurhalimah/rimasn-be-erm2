@@ -47,8 +47,7 @@ func (s *orderOperasiService) CreateOrderOperasi(input *OrderOperasiCreate) (*Or
 		KdDokterOperator:   input.KdDokterOperator,
 		NamaDokterOperator: input.NamaDokterOperator,
 		TanggalOperasi:     input.TanggalOperasi,
-		JamOperasi:         input.JamOperasi,
-		MenitOperasi:       input.MenitOperasi,
+		WaktuOperasi:       input.WaktuOperasi,
 	}
 
 	if err := s.database.Table("erm.order_operasi").Create(&orderOperasi).Error; err != nil {
@@ -95,8 +94,7 @@ func (s *orderOperasiService) UpdateOrder(input *OrderOperasiUpdate) (*OrderOper
 	orderOperasi.KdDokterOperator = input.KdDokterOperator
 	orderOperasi.NamaDokterOperator = input.NamaDokterOperator
 	orderOperasi.TanggalOperasi = input.TanggalOperasi
-	orderOperasi.JamOperasi = input.JamOperasi
-	orderOperasi.MenitOperasi = input.MenitOperasi
+	orderOperasi.WaktuOperasi = input.WaktuOperasi
 
 	if err := s.database.Table("erm.order_operasi").
 		Where("nomor_order = ?", input.NomorOrder).
@@ -199,8 +197,7 @@ func (s *orderOperasiService) PublishOrder(nomorOrder string) error {
 			KdDokterOperator:   orderOperasi.KdDokterOperator,
 			NamaDokterOperator: orderOperasi.NamaDokterOperator,
 			TanggalOperasi:     orderOperasi.TanggalOperasi,
-			JamOperasi:         orderOperasi.JamOperasi,
-			MenitOperasi:       orderOperasi.MenitOperasi,
+			WaktuOperasi:       orderOperasi.WaktuOperasi,
 		},
 		TindakanOrderOperasiList: listTindakanOrderOperasi,
 	}
