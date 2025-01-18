@@ -44,5 +44,7 @@ func (s *PasienRawatJalanServer) Init() {
 		pasienRawatJalanRouter.GET("/getlist", pasienRawatJalanController.GetList)
 		pasienRawatJalanRouter.PUT("/update/status/:no_registrasi", pasienRawatJalanController.UpdateStatus)
 		pasienRawatJalanRouter.GET("/getlist/selesai-layanan", pasienRawatJalanController.GetListSelesaiLayanan)
+		pasienRawatJalanRouter.GET("/getlist/by-no-registrasi", pasienRawatJalanController.GetByNoRegistrasi)
+
 	}
 }
