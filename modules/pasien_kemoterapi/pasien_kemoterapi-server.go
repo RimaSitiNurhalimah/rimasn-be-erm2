@@ -5,19 +5,22 @@ import (
 	"log"
 
 	"github.com/gin-gonic/gin"
+	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
 )
 
 type PasienKemoterapiServer struct {
 	router  *gin.RouterGroup
 	db      *gorm.DB
+	nc      *nats.Conn
 	version string
 }
 
-func NewPasienKemoterapiServer(router *gin.RouterGroup, db *gorm.DB) *PasienKemoterapiServer {
+func NewPasienKemoterapiServer(router *gin.RouterGroup, db *gorm.DB, nc *nats.Conn) *PasienKemoterapiServer {
 	return &PasienKemoterapiServer{
 		router:  router,
 		db:      db,
+		nc:      nc,
 		version: "/v1.0",
 	}
 }
@@ -28,19 +31,19 @@ func (s *PasienKemoterapiServer) Init() {
 		log.Fatal("Cannot load config:", err)
 	}
 	if configEnv.IsMigrate == "Y" {
-
 		err := s.db.AutoMigrate(&PasienKemoterapi{})
 		if err != nil {
 			log.Printf("Failed to auto migrate PasienKemoterapi: %v", err)
 		}
 	}
-
-	pasienKemoterapiService := NewPasienKemoterapiService(s.db)
+	pasienKemoterapiService := NewPasienKemoterapiService(s.db, s.nc)
 	pasienKemoterapiController := NewPasienKemoterapiController(pasienKemoterapiService)
 
-	pasienKemoterapiRouter := s.router.Group(s.version + "/pasienkemoterapi")
+	pasienKemoterapiRouter := s.router.Group(s.version + "/pasien-kemoterapi")
 	{
-		pasienKemoterapiRouter.GET("/getlist", pasienKemoterapiController.GetList)
-		pasienKemoterapiRouter.PUT("/update/status/:no_registrasi", pasienKemoterapiController.UpdateStatus)
+		pasienKemoterapiRouter.GET("/getlist", pasienKemoterapiController.GetListKemoterapi)
+		pasienKemoterapiRouter.PUT("/update/status/:no_registrasi", pasienKemoterapiController.UpdateStatusKemoterapi)
+		pasienKemoterapiRouter.GET("/getlist/selesai-kemoterapi", pasienKemoterapiController.GetListSelesaiKemoterapi)
+		pasienKemoterapiRouter.GET("/getlist/by-no-registrasi/:no_registrasi", pasienKemoterapiController.GetByNoRegistrasiKemoterapi)
 	}
 }
