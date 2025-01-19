@@ -30,19 +30,48 @@ func (s *pasienRawatInapService) GetList(limit, offset, page int) ([]PasienRawat
 	var totalRow int64
 
 	err := s.db.Model(&PasienRawatInap{}).
+		Where("status_selesai_layanan = ?", false).
 		Count(&totalRow).Error
 	if err != nil {
 		return nil, 0, err
 	}
 
 	query := s.db.Model(&PasienRawatInap{}).
-		Where("status_selesai_layanan = ?", false)
+		Where("status_selesai_layanan = ?", false).
+		Order("no_registrasi asc")
 
-	err = query.Order("no_registrasi asc").
-		Limit(limit).
-		Offset(offset).
-		Find(&pasienRawatInap).Error
+	if limit > 0 {
+		query = query.Limit(limit).Offset(offset)
+	}
 
+	err = query.Find(&pasienRawatInap).Error
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return pasienRawatInap, totalRow, nil
+}
+
+func (s *pasienRawatInapService) GetListSelesaiLayanan(limit, offset, page int) ([]PasienRawatInap, int64, error) {
+	var pasienRawatInap []PasienRawatInap
+	var totalRow int64
+
+	err := s.db.Model(&PasienRawatInap{}).
+		Where("status_selesai_layanan = ?", true).
+		Count(&totalRow).Error
+	if err != nil {
+		return nil, 0, err
+	}
+
+	query := s.db.Model(&PasienRawatInap{}).
+		Where("status_selesai_layanan = ?", true).
+		Order("no_registrasi asc")
+
+	if limit > 0 {
+		query = query.Limit(limit).Offset(offset)
+	}
+
+	err = query.Find(&pasienRawatInap).Error
 	if err != nil {
 		return nil, 0, err
 	}
@@ -67,31 +96,6 @@ func (s *pasienRawatInapService) UpdateStatus(noRegistrasi string) error {
 		return fmt.Errorf("no_registrasi %s tidak ditemukan", noRegistrasi)
 	}
 	return nil
-}
-
-func (s *pasienRawatInapService) GetListSelesaiLayanan(limit, offset, page int) ([]PasienRawatInap, int64, error) {
-	var pasienRawatInap []PasienRawatInap
-	var totalRow int64
-
-	err := s.db.Model(&PasienRawatInap{}).
-		Count(&totalRow).Error
-	if err != nil {
-		return nil, 0, err
-	}
-
-	query := s.db.Model(&PasienRawatInap{}).
-		Where("status_selesai_layanan = ?", true)
-
-	err = query.Order("no_registrasi asc").
-		Limit(limit).
-		Offset(offset).
-		Find(&pasienRawatInap).Error
-
-	if err != nil {
-		return nil, 0, err
-	}
-
-	return pasienRawatInap, totalRow, nil
 }
 
 func (s *pasienRawatInapService) GetByNoRegistrasi(noRegistrasi string) (*PasienRawatInap, error) {

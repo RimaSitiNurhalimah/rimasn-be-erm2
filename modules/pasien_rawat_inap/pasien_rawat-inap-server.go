@@ -39,12 +39,12 @@ func (s *PasienRawatInapServer) Init() {
 	pasienRawatInapService := NewPasienRawatInapService(s.db, s.nc)
 	pasienRawatInapController := NewPasienRawatInapController(pasienRawatInapService)
 
-	pasienRawatInapRouter := s.router.Group(s.version + "/pasienrawatinap")
+	pasienRawatInapRouter := s.router.Group(s.version + "/pasien-rawat-inap")
 	{
 		pasienRawatInapRouter.GET("/getlist", pasienRawatInapController.GetList)
 		pasienRawatInapRouter.PUT("/update/status/:no_registrasi", pasienRawatInapController.UpdateStatus)
-		pasienRawatInapRouter.GET("/getlist/pasien-selesai", pasienRawatInapController.GetListSelesaiLayanan)
-		pasienRawatInapRouter.GET("/getlist/by-no-registrasi", pasienRawatInapController.GetByNoRegistrasi)
+		pasienRawatInapRouter.GET("/getlist/selesai-layanan", pasienRawatInapController.GetListSelesaiLayanan)
+		pasienRawatInapRouter.GET("/getlist/by-no-registrasi/:no_registrasi", pasienRawatInapController.GetByNoRegistrasi)
 
 	}
 }

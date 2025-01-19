@@ -32,7 +32,6 @@ func (c *PasienRawatInapController) GetList(ctx *gin.Context) {
 
 	if len(result) == 0 {
 		ctx.JSON(http.StatusOK, gin.H{
-			"message":   "Data tidak ditemukan",
 			"data":      []PasienRawatInap{},
 			"total_row": totalRow,
 		})
@@ -76,7 +75,6 @@ func (c *PasienRawatInapController) GetListSelesaiLayanan(ctx *gin.Context) {
 
 	if len(result) == 0 {
 		ctx.JSON(http.StatusOK, gin.H{
-			"message":   "Data tidak ditemukan",
 			"data":      []PasienRawatInap{},
 			"total_row": totalRow,
 		})
