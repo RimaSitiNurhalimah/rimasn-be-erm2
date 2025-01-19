@@ -49,7 +49,7 @@ func (c *SpriController) Create(ctx *gin.Context) {
 
 	if input.KategoriPasien == "umum" {
 		dokterStr := fmt.Sprintf("%03d", input.KdDokter)
-		unitStr := fmt.Sprintf("%03d", input.KdUnitLayanan)
+		unitStr := fmt.Sprintf("%03s", input.KdUnitLayanan)
 		currentDate := time.Now().Format("060102")
 
 		lastSpri, err := c.service.GetLastSpri(dokterStr + unitStr + currentDate)
