@@ -15,6 +15,7 @@ type OrderAmbulanceService interface {
 	GetListOrderAmbulance(noReg string, limit, offset, page int, search string) ([]OrderAmbulance, int64, error)
 	UpdateOrder(input *OrderAmbulanceUpdate) (*OrderAmbulance, error)
 	PublishOrder(nomorOrder string) error
+	DeleteOrder(nomorOrder string) error
 }
 
 type orderAmbulanceService struct {
@@ -45,7 +46,7 @@ func (s *orderAmbulanceService) CreateOrderAmbulance(input *OrderAmbulanceCreate
 		Draf:              now.Format("01-02-2006 12:29:01"),
 	}
 
-	if err := s.database.Table("erm.order_Ambulance").Create(&orderAmbulance).Error; err != nil {
+	if err := s.database.Table("erm.order_ambulance").Create(&orderAmbulance).Error; err != nil {
 		return nil, err
 	}
 
@@ -56,7 +57,7 @@ func (s *orderAmbulanceService) GetListOrderAmbulance(noReg string, limit, offse
 	var orders []OrderAmbulance
 	var totalRow int64
 
-	query := s.database.Table("erm.order_Ambulance").Model(&OrderAmbulance{})
+	query := s.database.Table("erm.order_ambulance").Model(&OrderAmbulance{})
 	query = query.Where("no_registrasi = ?", noReg)
 
 	if err := query.Count(&totalRow).Error; err != nil {
@@ -77,7 +78,7 @@ func (s *orderAmbulanceService) GetListOrderAmbulance(noReg string, limit, offse
 func (s *orderAmbulanceService) UpdateOrder(input *OrderAmbulanceUpdate) (*OrderAmbulance, error) {
 	var orderAmbulance OrderAmbulance
 
-	if err := s.database.Table("erm.order_Ambulance").
+	if err := s.database.Table("erm.order_ambulance").
 		Where("nomor_order = ?", input.NomorOrder).
 		First(&orderAmbulance).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -90,7 +91,7 @@ func (s *orderAmbulanceService) UpdateOrder(input *OrderAmbulanceUpdate) (*Order
 	orderAmbulance.Jam = input.Jam
 	orderAmbulance.Alamat = input.Alamat
 
-	if err := s.database.Table("erm.order_Ambulance").
+	if err := s.database.Table("erm.order_ambulance").
 		Where("nomor_order = ?", input.NomorOrder).
 		Updates(&orderAmbulance).Error; err != nil {
 		return nil, fmt.Errorf("gagal menyimpan perubahan untuk kode order %s: %v", input.NomorOrder, err)
@@ -99,48 +100,63 @@ func (s *orderAmbulanceService) UpdateOrder(input *OrderAmbulanceUpdate) (*Order
 	return &orderAmbulance, nil
 }
 
-
 func (s *orderAmbulanceService) PublishOrder(nomorOrder string) error {
 
 	var orderAmbulance OrderAmbulance
 
-	if err := s.database.Table("erm.order_Ambulance").Where("nomor_order = ?", nomorOrder).First(&orderAmbulance).Error; err != nil {
+	if err := s.database.Table("erm.order_ambulance").Where("nomor_order = ?", nomorOrder).First(&orderAmbulance).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return fmt.Errorf("kode order tidak ditemukan: %s", nomorOrder)
 		}
 		return fmt.Errorf("gagal mencari data di database: %v", err)
 	}
 
-	query := s.database.Table("erm.tindakan_order_Ambulance").Model(&TindakanOrderAmbulance{})
-	query = query.Where("nomor_order = ?", nomorOrder)
-	if err2 := query.Find(&listTindakanOrderAmbulance).Error; err2 != nil {
-		return fmt.Errorf("gagal mencari data di database: %v", err2)
-	}
-
 	payload := OrderAmbulance{
-			NomorOrder:            orderAmbulance.NomorOrder,
-			NoRegistrasi:          orderAmbulance.NoRegistrasi,
-			KdInstalasi:           orderAmbulance.KdInstalasi,
-			NamaInstalasi:         orderAmbulance.NamaInstalasi,
-			KdUnitPelayanan:       orderAmbulance.KdUnitPelayanan,
-			NamaUnitPelayanan:     orderAmbulance.NamaUnitPelayanan,
-		},
+		NomorOrder:        orderAmbulance.NomorOrder,
+		NoRegistrasi:      orderAmbulance.NoRegistrasi,
+		KdInstalasi:       orderAmbulance.KdInstalasi,
+		NamaInstalasi:     orderAmbulance.NamaInstalasi,
+		KdUnitPelayanan:   orderAmbulance.KdUnitPelayanan,
+		NamaUnitPelayanan: orderAmbulance.NamaUnitPelayanan,
+		Tanggal:           orderAmbulance.Tanggal,
+		Jam:               orderAmbulance.Jam,
+		Alamat:            orderAmbulance.Alamat,
 	}
 
-
-	topic := "terima-order-Ambulance"
-	if _, err_req := s.nc.Request(topic, 500*time.Millisecond); err_req != nil {
-		return fmt.Errorf("gagal publish ke NATS: %v", err_req)
+	payloadBytes, err := json.Marshal(payload)
+	if err != nil {
+		return fmt.Errorf("gagal membuat payload JSON: %v", err)
 	}
 
-	queryU := `UPDATE erm.order_Ambulance
+	topic := "terima-order-ambulance"
+	if err := s.nc.Publish(topic, payloadBytes); err != nil {
+		return fmt.Errorf("gagal publish ke NATS: %v", err)
+	}
+
+	queryU := `UPDATE erm.order_ambulance
           SET kirim_ke_Ambulance = ?
           WHERE nomor_order = ?`
 
 	formattedTime := time.Now().Format("02-01-2006 15:04:05")
 
 	if err := s.database.Exec(queryU, formattedTime, nomorOrder).Error; err != nil {
-		return fmt.Errorf("gagal update status KirimKeFarmasi order obat: %v", err)
+		return fmt.Errorf("gagal update status kirim_ke_Ambulance: %v", err)
+	}
+
+	return nil
+}
+
+func (s *orderAmbulanceService) DeleteOrder(nomorOrder string) error {
+	var orderAmbulance OrderAmbulance
+	if err := s.database.Table("erm.order_ambulance").Where("nomor_order = ?", nomorOrder).First(&orderAmbulance).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return fmt.Errorf("data dengan nomor order %s tidak ditemukan", nomorOrder)
+		}
+		return fmt.Errorf("gagal mencari data di database: %v", err)
+	}
+
+	if err := s.database.Table("erm.order_ambulance").Where("nomor_order = ?", nomorOrder).Delete(&OrderAmbulance{}).Error; err != nil {
+		return fmt.Errorf("gagal menghapus data dengan nomor order %s: %v", nomorOrder, err)
 	}
 
 	return nil

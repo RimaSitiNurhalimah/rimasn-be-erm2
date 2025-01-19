@@ -5,7 +5,7 @@ import (
 )
 
 type OrderAmbulance struct {
-	NomorOrder        string    `json:"nomor_order" grom:"column:nomor_order;primaryKey"`
+	NomorOrder        string    `json:"nomor_order" grom:"column:nomor_order;primaryKey;type:varchar(30);"`
 	NoRegistrasi      string    `json:"no_registrasi" gorm:"column:no_registrasi;type:varchar(255);"`
 	KdInstalasi       int64     `json:"kd_instalasi" grom:"column:kd_instalasi"`
 	NamaInstalasi     string    `json:"nama_instalasi" grom:"column:nama_instalasi"`
@@ -16,9 +16,9 @@ type OrderAmbulance struct {
 	Alamat            string    `json:"alamat" gorm:"column:alamat"`
 	Draf              string    `json:"draf" gorm:"column:draf;type:varchar(225);"`
 	KirimKeAmbulance  string    `json:"kirim_ke_ambulance" gorm:"column:kirim_ke_ambulance;type:varchar(225);"`
-	Diterima          string    `json:"Diterima" gorm:"column:Diterima;type:varchar(10)"`
-	Proses            string    `json:"proses" gorm:"column:proses;type:varchar(10)"`
-	Selesai           string    `json:"selesai" gorm:"column:selesai;type:varchar(10)"`
+	Diterima          string    `json:"Diterima" gorm:"column:Diterima;type:varchar(100)"`
+	Proses            string    `json:"proses" gorm:"column:proses;type:varchar(100)"`
+	Selesai           string    `json:"selesai" gorm:"column:selesai;type:varchar(100)"`
 	CreatedAt         time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt         time.Time `json:"-" gorm:"autoUpdateTime"`
 }

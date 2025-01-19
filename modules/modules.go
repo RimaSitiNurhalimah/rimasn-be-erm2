@@ -6,6 +6,7 @@ import (
 	"be-erm/helper"
 	"be-erm/modules/adime"
 	"be-erm/modules/cppt"
+	"be-erm/modules/order_ambulance"
 	"be-erm/modules/order_lab_mi"
 	"be-erm/modules/order_lab_pa"
 	"be-erm/modules/order_lab_pk"
@@ -86,6 +87,7 @@ func (m *modules) Init() {
 	order_lab_mi.NewOrderLabMiServer(api, m.db, m.nc, m.version).Init()
 	order_lab_pa.NewOrderLabPaServer(api, m.db, m.nc, m.version).Init()
 	order_lab_pk.NewOrderLabPkServer(api, m.db, m.nc, m.version).Init()
+	order_ambulance.NewOrderAmbuServer(api, m.db, m.nc, m.version).Init()
 }
 
 type Version interface {
