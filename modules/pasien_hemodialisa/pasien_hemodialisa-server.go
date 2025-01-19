@@ -5,25 +5,27 @@ import (
 	"log"
 
 	"github.com/gin-gonic/gin"
+	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
 )
 
 type PasienHemodialisaServer struct {
 	router  *gin.RouterGroup
 	db      *gorm.DB
+	nc      *nats.Conn
 	version string
 }
 
-func NewPasienHemodialisaServer(router *gin.RouterGroup, db *gorm.DB) *PasienHemodialisaServer {
+func NewPasienHemodialisaServer(router *gin.RouterGroup, db *gorm.DB, nc *nats.Conn) *PasienHemodialisaServer {
 	return &PasienHemodialisaServer{
 		router:  router,
 		db:      db,
+		nc:      nc,
 		version: "/v1.0",
 	}
 }
 
 func (s *PasienHemodialisaServer) Init() {
-
 	configEnv, err := helper.LoadConfig(".")
 	if err != nil {
 		log.Fatal("Cannot load config:", err)
@@ -34,13 +36,15 @@ func (s *PasienHemodialisaServer) Init() {
 			log.Printf("Failed to auto migrate PasienHemodialisa: %v", err)
 		}
 	}
-
-	pasienHemodialisaService := NewPasienHemodialisaService(s.db)
+	pasienHemodialisaService := NewPasienHemodialisaService(s.db, s.nc)
 	pasienHemodialisaController := NewPasienHemodialisaController(pasienHemodialisaService)
 
-	pasienHemodialisaRouter := s.router.Group(s.version + "/pasienhemodialisa")
+	pasienHemodialisaRouter := s.router.Group(s.version + "/pasien-hemodialisa")
 	{
 		pasienHemodialisaRouter.GET("/getlist", pasienHemodialisaController.GetList)
 		pasienHemodialisaRouter.PUT("/update/status/:no_registrasi", pasienHemodialisaController.UpdateStatus)
+		pasienHemodialisaRouter.GET("/getlist/selesai-layanan", pasienHemodialisaController.GetListSelesaiLayanan)
+		pasienHemodialisaRouter.GET("/getlist/by-no-registrasi/:no_registrasi", pasienHemodialisaController.GetByNoRegistrasi)
+
 	}
 }

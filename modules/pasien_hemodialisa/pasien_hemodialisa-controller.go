@@ -1,57 +1,107 @@
 package pasienhemodialisa
 
 import (
+	"log"
 	"net/http"
 	"strconv"
 
 	"github.com/gin-gonic/gin"
 )
 
-type PasienHemodialisaController interface {
-	GetList(c *gin.Context)
-	UpdateStatus(c *gin.Context)
-}
-
-type pasienHemodialisaController struct {
+type PasienHemodialisaController struct {
 	service PasienHemodialisaService
 }
 
-func NewPasienHemodialisaController(service PasienHemodialisaService) PasienHemodialisaController {
-	return &pasienHemodialisaController{
+func NewPasienHemodialisaController(service PasienHemodialisaService) *PasienHemodialisaController {
+	return &PasienHemodialisaController{
 		service: service,
 	}
 }
 
-func (controller *pasienHemodialisaController) GetList(c *gin.Context) {
-	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "10"))
-	offset, _ := strconv.Atoi(c.DefaultQuery("offset", "0"))
-	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
+func (c *PasienHemodialisaController) GetList(ctx *gin.Context) {
+	limit, _ := strconv.Atoi(ctx.Query("limit"))
+	offset, _ := strconv.Atoi(ctx.Query("offset"))
+	page, _ := strconv.Atoi(ctx.Query("page"))
 
-	pasienHemodialisa, total, err := controller.service.GetList(limit, offset, page)
+	result, totalRow, err := c.service.GetList(limit, offset, page)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	log.Printf("%d", len(result))
+
+	if len(result) == 0 {
+		ctx.JSON(http.StatusOK, gin.H{
+			"data":      []PasienHemodialisa{},
+			"total_row": totalRow,
+		})
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"data":  pasienHemodialisa,
-		"total": total,
+	ctx.JSON(http.StatusOK, gin.H{
+		"data":      result,
+		"total_row": totalRow,
 	})
 }
 
-func (controller *pasienHemodialisaController) UpdateStatus(c *gin.Context) {
-	no_registrasi := c.Param("no_registrasi")
+func (c *PasienHemodialisaController) UpdateStatus(ctx *gin.Context) {
+	noRegistrasi := ctx.Param("no_registrasi")
 
-	if no_registrasi == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
+	if noRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
 		return
 	}
 
-	err := controller.service.UpdateStatus(no_registrasi, true)
+	err := c.service.UpdateStatus(noRegistrasi)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"message": "Status berhasil diperbarui"})
+	ctx.JSON(http.StatusOK, gin.H{"message": "Status berhasil diperbarui"})
+}
+
+func (c *PasienHemodialisaController) GetListSelesaiLayanan(ctx *gin.Context) {
+	limit, _ := strconv.Atoi(ctx.Query("limit"))
+	offset, _ := strconv.Atoi(ctx.Query("offset"))
+	page, _ := strconv.Atoi(ctx.Query("page"))
+
+	result, totalRow, err := c.service.GetListSelesaiLayanan(limit, offset, page)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	log.Printf("%d", len(result))
+
+	if len(result) == 0 {
+		ctx.JSON(http.StatusOK, gin.H{
+			"data":      []PasienHemodialisa{},
+			"total_row": totalRow,
+		})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"data":      result,
+		"total_row": totalRow,
+	})
+}
+
+func (c *PasienHemodialisaController) GetByNoRegistrasi(ctx *gin.Context) {
+	noRegistrasi := ctx.Param("no_registrasi")
+
+	if noRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
+		return
+	}
+
+	pasien, err := c.service.GetByNoRegistrasi(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"data": pasien,
+	})
 }
