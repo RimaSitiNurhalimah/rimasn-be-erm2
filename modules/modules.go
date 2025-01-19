@@ -14,11 +14,16 @@ import (
 	"be-erm/modules/order_operasi"
 	order_radiologi "be-erm/modules/order_radiologi"
 	pasienhemodialisa "be-erm/modules/pasien_hemodialisa"
-	pasienigd "be-erm/modules/pasien_igd"
 	pasienkemoterapi "be-erm/modules/pasien_kemoterapi"
+	pasienradioterapi "be-erm/modules/pasien_radioterapi"
+
+	// pasienhemodialisa "be-erm/modules/pasien_hemodialisa"
+	pasienigd "be-erm/modules/pasien_igd"
+	// pasienkemoterapi "be-erm/modules/pasien_kemoterapi"
 	pasienmcu "be-erm/modules/pasien_mcu"
 	pasienradiologi "be-erm/modules/pasien_radiologi"
-	pasienradioterapi "be-erm/modules/pasien_radioterapi"
+
+	// pasienradioterapi "be-erm/modules/pasien_radioterapi"
 	pasienrawatinap "be-erm/modules/pasien_rawat_inap"
 	"be-erm/modules/pasien_rawat_jalan"
 	pasienrehabilitasimedis "be-erm/modules/pasien_rehabilitasi_medis"
@@ -76,9 +81,9 @@ func (m *modules) Init() {
 	pengkajianbidan.NewPengkajianBidanServer(api, m.db, m.version).Init()
 	pengkajianbedah.NewPengkajianBedahServer(api, m.db).Init()
 	pasienradiologi.NewPasienRadiologiServer(api, m.db).Init()
-	pasienradioterapi.NewPasienRadioterapiServer(api, m.db).Init()
-	pasienkemoterapi.NewPasienKemoterapiServer(api, m.db).Init()
-	pasienhemodialisa.NewPasienHemodialisaServer(api, m.db).Init()
+	pasienradioterapi.NewPasienRadioterapiServer(api, m.db, m.nc).Init()
+	pasienkemoterapi.NewPasienKemoterapiServer(api, m.db, m.nc).Init()
+	pasienhemodialisa.NewPasienHemodialisaServer(api, m.db, m.nc).Init()
 	pasienmcu.NewPasienMCUServer(api, m.db).Init()
 	pasienrehabilitasimedis.NewPasienRehabilitasiMedisServer(api, m.db).Init()
 	order_radiologi.NewOrderRadiologiServer(api, m.db, m.nc, m.version).Init()

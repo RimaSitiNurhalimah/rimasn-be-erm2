@@ -5,19 +5,22 @@ import (
 	"log"
 
 	"github.com/gin-gonic/gin"
+	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
 )
 
 type PasienRadioterapiServer struct {
 	router  *gin.RouterGroup
 	db      *gorm.DB
+	nc      *nats.Conn
 	version string
 }
 
-func NewPasienRadioterapiServer(router *gin.RouterGroup, db *gorm.DB) *PasienRadioterapiServer {
+func NewPasienRadioterapiServer(router *gin.RouterGroup, db *gorm.DB, nc *nats.Conn) *PasienRadioterapiServer {
 	return &PasienRadioterapiServer{
 		router:  router,
 		db:      db,
+		nc:      nc,
 		version: "/v1.0",
 	}
 }
@@ -28,19 +31,19 @@ func (s *PasienRadioterapiServer) Init() {
 		log.Fatal("Cannot load config:", err)
 	}
 	if configEnv.IsMigrate == "Y" {
-
 		err := s.db.AutoMigrate(&PasienRadioterapi{})
 		if err != nil {
-			log.Printf("Failed to auto migrate PasienRadiologi: %v", err)
+			log.Printf("Failed to auto migrate PasienRadioterapi: %v", err)
 		}
 	}
-
-	pasienRadioterapiService := NewPasienRadioterapiService(s.db)
+	pasienRadioterapiService := NewPasienRadioterapiService(s.db, s.nc)
 	pasienRadioterapiController := NewPasienRadioterapiController(pasienRadioterapiService)
 
-	pasienRadioterapiRouter := s.router.Group(s.version + "/pasienradioterapi")
+	pasienRadioterapiRouter := s.router.Group(s.version + "/pasien-radioterapi")
 	{
 		pasienRadioterapiRouter.GET("/getlist", pasienRadioterapiController.GetList)
 		pasienRadioterapiRouter.PUT("/update/status/:no_registrasi", pasienRadioterapiController.UpdateStatus)
+		pasienRadioterapiRouter.GET("/getlist/selesai-layanan", pasienRadioterapiController.GetListSelesaiLayanan)
+		pasienRadioterapiRouter.GET("/getlist/by-no-registrasi/:no_registrasi", pasienRadioterapiController.GetByNoRegistrasi)
 	}
 }
