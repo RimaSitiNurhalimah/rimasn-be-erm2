@@ -11,7 +11,6 @@ type PasienRawatJalan struct {
 	KategoriPasien       string    `json:"kategori_pasien" gorm:"type:varchar(20)"`
 	KdUnitBpjs           string    `json:"kd_unit_bpjs" gorm:"type:varchar(20)"`
 	Kelas                string    `json:"kelas" gorm:"type:varchar(225)"`
-	StandarPelayanan     string    `json:"standar_pelayanan" gorm:"type:varchar(225)"`
 	StatusSelesaiLayanan bool      `json:"status_selesai_layanan" gorm:"type:boolean;default:false"`
 	CreatedAt            time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt            time.Time `json:"-" gorm:"autoUpdateTime"`

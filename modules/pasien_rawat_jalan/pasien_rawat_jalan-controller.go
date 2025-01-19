@@ -30,7 +30,6 @@ func (c *PasienRawatJalanController) UpdateStatus(ctx *gin.Context) {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-
 	ctx.JSON(http.StatusOK, gin.H{"message": "Status berhasil diperbarui"})
 }
 
@@ -128,4 +127,23 @@ func (db *PasienRawatJalanController) GetListSelesaiLayanan(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, response)
+}
+
+func (c *PasienRawatJalanController) GetByNoRegistrasi(ctx *gin.Context) {
+	noRegistrasi := ctx.Param("no_registrasi")
+
+	if noRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
+		return
+	}
+
+	pasien, err := c.service.GetByNoRegistrasi(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"data": pasien,
+	})
 }
