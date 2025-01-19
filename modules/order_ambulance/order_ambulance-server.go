@@ -9,15 +9,15 @@ import (
 	"gorm.io/gorm"
 )
 
-type OrderAmbuServer struct {
+type OrderAmbunceServer struct {
 	apiRoutes *gin.RouterGroup
 	database  *gorm.DB
 	nc        *nats.Conn
 	version   string
 }
 
-func NewOrderAmbuServer(apiR *gin.RouterGroup, db *gorm.DB, nc *nats.Conn, ver string) *OrderAmbuServer {
-	return &OrderAmbuServer{
+func NewOrderAmbuServer(apiR *gin.RouterGroup, db *gorm.DB, nc *nats.Conn, ver string) *OrderAmbunceServer {
+	return &OrderAmbunceServer{
 		apiRoutes: apiR,
 		database:  db,
 		nc:        nc,
@@ -25,7 +25,7 @@ func NewOrderAmbuServer(apiR *gin.RouterGroup, db *gorm.DB, nc *nats.Conn, ver s
 	}
 }
 
-func (s *OrderAmbuServer) Init() {
+func (s *OrderAmbunceServer) Init() {
 	configEnv, err := helper.LoadConfig(".")
 	if err != nil {
 		log.Fatal("Cannot load config:", err)
@@ -34,19 +34,18 @@ func (s *OrderAmbuServer) Init() {
 
 		err_1 := s.database.AutoMigrate(&OrderAmbulance{})
 		if err_1 != nil {
-			log.Printf("Failed to auto migrate Order Ambu: %v", err)
+			log.Printf("Failed to auto migrate Order Ambunce: %v", err)
 		}
 	}
-	service2 := NewOrderAmbuService(s.database, s.nc)
-	controller := NewOrderAmbuController(service2)
-	orderAmbu := s.apiRoutes.Group("/v1.0/order-Ambu")
+	service2 := NewOrderAmbulanceService(s.database, s.nc)
+	controller := NewOrderAmbulanceController(service2)
+	orderAmbunce := s.apiRoutes.Group("/v1.0/order-ambulance")
 	{
-		orderAmbu.POST("/create-order", controller.CreateOrder)
-		orderAmbu.GET("/getlist-order-by-no-registrasi/:no_registrasi", controller.GetListOrderByNoRegistrasi)
-		orderAmbu.PUT("/update-order", controller.UpdateOrder)
-		orderAmbu.GET("/getlist-tindakan-by-no-order/:no_order", controller.GetListTindakanByNoOrder)
-		orderAmbu.POST("/create-tindakan", controller.CreateTindakanAmbu)
-		orderAmbu.DELETE("/delete-tindakan/:id_tindakan", controller.DeleteTindakan)
-		orderAmbu.POST("/send-order/:nomor_order", controller.PublishOrder)
+		orderAmbunce.POST("/create-order", controller.CreateOrder)
+		orderAmbunce.GET("/getlist-order-by-no-registrasi/:no_registrasi", controller.GetListOrderByNoRegistrasi)
+		orderAmbunce.PUT("/update-order", controller.UpdateOrder)
+		orderAmbunce.POST("/send-order/:nomor_order", controller.PublishOrder)
+		orderAmbunce.DELETE("delete-order/:nomor_order",controller.DeleteOrder)
 	}
 }
+
