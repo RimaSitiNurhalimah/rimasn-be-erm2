@@ -38,6 +38,8 @@ func (c *SpriController) Create(ctx *gin.Context) {
 		KdDokter:          input.KdDokter,
 		KategoriPasien:    input.KategoriPasien,
 		NamaDokter:        input.NamaDokter,
+		KodeDiagnosa:      input.KodeDiagnosa,
+		NamaDiagnosa:      input.NamaDiagnosa,
 		KdUnitLayanan:     input.KdUnitLayanan,
 		NamaUnitLayanan:   input.NamaUnitLayanan,
 		TglSpri:           input.TglSpri,
@@ -91,6 +93,8 @@ func (c *SpriController) Create(ctx *gin.Context) {
 			"no_rm":               input.NoRm,
 			"kd_dokter":           input.KdDokter,
 			"nama_dokter":         input.NamaDokter,
+			"kode_diagnosa":       input.KodeDiagnosa,
+			"nama_diagnosa":       input.NamaDiagnosa,
 			"kd_unit_layanan":     input.KdUnitLayanan,
 			"nama_unit_layanan":   input.NamaUnitLayanan,
 			"kd_instalasi":        input.KdInstalasi,
@@ -212,6 +216,8 @@ func (c *SpriController) Update(ctx *gin.Context) {
 	spri.NoRm = input.NoRm
 	spri.KdDokter = input.KdDokter
 	spri.NamaDokter = input.NamaDokter
+	spri.KodeDiagnosa = input.KodeDiagnosa
+	spri.NamaDiagnosa = input.NamaDiagnosa
 	spri.KdUnitLayanan = input.KdUnitLayanan
 	spri.NamaUnitLayanan = input.NamaUnitLayanan
 	spri.KategoriPasien = input.KategoriPasien
@@ -238,6 +244,8 @@ func (c *SpriController) Update(ctx *gin.Context) {
 			"no_kartu":            spri.NoKartu,
 			"kd_dokter":           spri.KdDokter,
 			"nama_dokter":         spri.NamaDokter,
+			"kode_diagnosa":       input.KodeDiagnosa,
+			"nama_diagnosa":       input.NamaDiagnosa,
 			"kd_unit_layanan":     spri.KdUnitLayanan,
 			"nama_unit_layanan":   spri.NamaUnitLayanan,
 			"kd_instalasi":        spri.KdInstalasi,
