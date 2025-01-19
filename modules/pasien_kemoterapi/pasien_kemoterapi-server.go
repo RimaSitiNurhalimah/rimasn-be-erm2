@@ -43,7 +43,7 @@ func (s *PasienKemoterapiServer) Init() {
 	{
 		pasienKemoterapiRouter.GET("/getlist", pasienKemoterapiController.GetListKemoterapi)
 		pasienKemoterapiRouter.PUT("/update/status/:no_registrasi", pasienKemoterapiController.UpdateStatusKemoterapi)
-		pasienKemoterapiRouter.GET("/getlist/selesai-kemoterapi", pasienKemoterapiController.GetListSelesaiKemoterapi)
+		pasienKemoterapiRouter.GET("/getlist/selesai-layanan", pasienKemoterapiController.GetListSelesaiKemoterapi)
 		pasienKemoterapiRouter.GET("/getlist/by-no-registrasi/:no_registrasi", pasienKemoterapiController.GetByNoRegistrasiKemoterapi)
 	}
 }

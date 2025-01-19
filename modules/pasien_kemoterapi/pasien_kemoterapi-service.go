@@ -30,14 +30,14 @@ func (s *pasienKemoterapiService) GetListKemoterapi(limit, offset, page int) ([]
 	var totalRow int64
 
 	err := s.db.Model(&PasienKemoterapi{}).
-		Where("status_selesai_kemoterapi = ?", false).
+		Where("status_selesai_layanan = ?", false).
 		Count(&totalRow).Error
 	if err != nil {
 		return nil, 0, err
 	}
 
 	query := s.db.Model(&PasienKemoterapi{}).
-		Where("status_selesai_kemoterapi = ?", false).
+		Where("status_selesai_layanan = ?", false).
 		Order("no_registrasi asc")
 
 	if limit > 0 {
@@ -57,14 +57,14 @@ func (s *pasienKemoterapiService) GetListSelesaiKemoterapi(limit, offset, page i
 	var totalRow int64
 
 	err := s.db.Model(&PasienKemoterapi{}).
-		Where("status_selesai_kemoterapi = ?", true).
+		Where("status_selesai_layanan = ?", true).
 		Count(&totalRow).Error
 	if err != nil {
 		return nil, 0, err
 	}
 
 	query := s.db.Model(&PasienKemoterapi{}).
-		Where("status_selesai_kemoterapi = ?", true).
+		Where("status_selesai_layanan = ?", true).
 		Order("no_registrasi asc")
 
 	if limit > 0 {
@@ -86,7 +86,7 @@ func (s *pasienKemoterapiService) UpdateStatusKemoterapi(noRegistrasi string) er
 
 	result := s.db.Model(&PasienKemoterapi{}).
 		Where("no_registrasi = ?", noRegistrasi).
-		Update("status_selesai_kemoterapi", true)
+		Update("status_selesai_layanan", true)
 
 	if result.Error != nil {
 		return fmt.Errorf("gagal mengupdate status: %v", result.Error)
