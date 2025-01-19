@@ -14,7 +14,6 @@ type OrderAmbulanceService interface {
 	CreateOrderAmbulance(input *OrderAmbulanceCreate) (*OrderAmbulance, error)
 	GetListOrderAmbulance(noReg string, limit, offset, page int, search string) ([]OrderAmbulance, int64, error)
 	UpdateOrder(input *OrderAmbulanceUpdate) (*OrderAmbulance, error)
-	DeleteTindakan(idTindakan string) error
 	PublishOrder(nomorOrder string) error
 }
 
@@ -34,19 +33,16 @@ func (s *orderAmbulanceService) CreateOrderAmbulance(input *OrderAmbulanceCreate
 
 	now := time.Now()
 	orderAmbulance := OrderAmbulance{
-		NomorOrder:            now.Format("20060102150405"),
-		NoRegistrasi:          input.NoRegistrasi,
-		KdInstalasi:           input.KdInstalasi,
-		NamaInstalasi:         input.NamaInstalasi,
-		KdUnitPelayanan:       input.KdUnitPelayanan,
-		NamaUnitPelayanan:     input.NamaUnitPelayanan,
-		KdDokter:              input.KdDokter,
-		NamaDokter:            input.NamaDokter,
-		RencanaPeriksa:        input.RencanaPeriksa,
-		TanggalRencanaPeriksa: input.TanggalRencanaPeriksa,
-		StatusPemeriksaan:     input.StatusPemeriksaan,
-		Diagnosa:              input.Diagnosa,
-		Draf:                  now.Format("01-02-2006 12:29:01"),
+		NomorOrder:        now.Format("20060102150405"),
+		NoRegistrasi:      input.NoRegistrasi,
+		KdInstalasi:       input.KdInstalasi,
+		NamaInstalasi:     input.NamaInstalasi,
+		KdUnitPelayanan:   input.KdUnitPelayanan,
+		NamaUnitPelayanan: input.NamaUnitPelayanan,
+		Tanggal:           input.Tanggal,
+		Jam:               input.Jam,
+		Alamat:            input.Alamat,
+		Draf:              now.Format("01-02-2006 12:29:01"),
 	}
 
 	if err := s.database.Table("erm.order_Ambulance").Create(&orderAmbulance).Error; err != nil {
@@ -90,10 +86,9 @@ func (s *orderAmbulanceService) UpdateOrder(input *OrderAmbulanceUpdate) (*Order
 		return nil, fmt.Errorf("gagal menemukan data: %v", err)
 	}
 
-	orderAmbulance.Diagnosa = input.Diagnosa
-	orderAmbulance.RencanaPeriksa = input.RencanaPeriksa
-	orderAmbulance.TanggalRencanaPeriksa = input.TanggalRencanaPeriksa
-	orderAmbulance.StatusPemeriksaan = input.StatusPemeriksaan
+	orderAmbulance.Tanggal = input.Tanggal
+	orderAmbulance.Jam = input.Jam
+	orderAmbulance.Alamat = input.Alamat
 
 	if err := s.database.Table("erm.order_Ambulance").
 		Where("nomor_order = ?", input.NomorOrder).
@@ -104,71 +99,10 @@ func (s *orderAmbulanceService) UpdateOrder(input *OrderAmbulanceUpdate) (*Order
 	return &orderAmbulance, nil
 }
 
-func (s *orderAmbulanceService) GetListTindakanAmbulance(noOrder string, limit, offset, page int, search string) ([]TindakanOrderAmbulance, int64, error) {
-	var tindakan_orders []TindakanOrderAmbulance
-	var totalRow int64
-
-	query := s.database.Table("erm.tindakan_order_Ambulance").Model(&TindakanOrderAmbulance{})
-	query = query.Where("nomor_order = ?", noOrder)
-
-	if err := query.Count(&totalRow).Error; err != nil {
-		return nil, 0, err
-	}
-
-	if page > 0 {
-		offset = (page - 1) * limit
-	}
-
-	if err := query.Limit(limit).Offset(offset).Find(&tindakan_orders).Error; err != nil {
-		return nil, 0, err
-	}
-
-	return tindakan_orders, totalRow, nil
-}
-
-func (s *orderAmbulanceService) CreateTindakanAmbulance(input *TindakanOrderAmbulanceCreate) (*TindakanOrderAmbulance, error) {
-
-	now := time.Now()
-	tindakanOrderAmbulance := TindakanOrderAmbulance{
-		IdTindakan:   now.Format("20060102150405"),
-		NomorOrder:   input.NomorOrder,
-		KodeTindakan: input.KodeTindakan,
-		NamaTindakan: input.NamaTindakan,
-		Biaya:        input.Biaya,
-	}
-
-	if err := s.database.Table("erm.tindakan_order_Ambulance").Create(&tindakanOrderAmbulance).Error; err != nil {
-		return nil, err
-	}
-
-	return &tindakanOrderAmbulance, nil
-}
-
-func (s *orderAmbulanceService) DeleteTindakan(idTindakan string) error {
-	var tindakanOrderAmbulance TindakanOrderAmbulance
-
-	if err := s.database.Table("erm.tindakan_order_Ambulance").
-		Where("id_tindakan = ?", idTindakan).
-		First(&tindakanOrderAmbulance).Error; err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return fmt.Errorf("data dengan id tindakan %s tidak ditemukan", idTindakan)
-		}
-		return fmt.Errorf("gagal mencari data dengan kode order %s: %v", idTindakan, err)
-	}
-
-	if err := s.database.Table("erm.tindakan_order_Ambulance").
-		Where("id_tindakan = ?", idTindakan).
-		Delete(nil).Error; err != nil {
-		return fmt.Errorf("gagal menghapus data dengan kode order %s: %v", idTindakan, err)
-	}
-
-	return nil
-}
 
 func (s *orderAmbulanceService) PublishOrder(nomorOrder string) error {
 
 	var orderAmbulance OrderAmbulance
-	var listTindakanOrderAmbulance []TindakanOrderAmbulance
 
 	if err := s.database.Table("erm.order_Ambulance").Where("nomor_order = ?", nomorOrder).First(&orderAmbulance).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -183,31 +117,19 @@ func (s *orderAmbulanceService) PublishOrder(nomorOrder string) error {
 		return fmt.Errorf("gagal mencari data di database: %v", err2)
 	}
 
-	payload := PayloadTindakanOrderAmbulance{
-		OrderAmbulance: OrderAmbulance{
+	payload := OrderAmbulance{
 			NomorOrder:            orderAmbulance.NomorOrder,
 			NoRegistrasi:          orderAmbulance.NoRegistrasi,
 			KdInstalasi:           orderAmbulance.KdInstalasi,
 			NamaInstalasi:         orderAmbulance.NamaInstalasi,
 			KdUnitPelayanan:       orderAmbulance.KdUnitPelayanan,
 			NamaUnitPelayanan:     orderAmbulance.NamaUnitPelayanan,
-			KdDokter:              orderAmbulance.KdDokter,
-			NamaDokter:            orderAmbulance.NamaDokter,
-			RencanaPeriksa:        orderAmbulance.RencanaPeriksa,
-			TanggalRencanaPeriksa: orderAmbulance.TanggalRencanaPeriksa,
-			StatusPemeriksaan:     orderAmbulance.StatusPemeriksaan,
-			Diagnosa:              orderAmbulance.Diagnosa,
 		},
-		TindakanOrderAmbulanceList: listTindakanOrderAmbulance,
 	}
 
-	dataJson, err_mars := json.Marshal(payload)
-	if err_mars != nil {
-		return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err_mars)
-	}
 
 	topic := "terima-order-Ambulance"
-	if _, err_req := s.nc.Request(topic, dataJson, 500*time.Millisecond); err_req != nil {
+	if _, err_req := s.nc.Request(topic, 500*time.Millisecond); err_req != nil {
 		return fmt.Errorf("gagal publish ke NATS: %v", err_req)
 	}
 
