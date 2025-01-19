@@ -9,6 +9,8 @@ type Spri struct {
 	KategoriPasien    string `json:"kategori_pasien" gorm:"type:varchar(10)"`
 	NoKartu           string `json:"no_kartu" gorm:"type:varchar(30)"`
 	NoRegistrasi      string `json:"no_registrasi" gorm:"type:char(18)"`
+	KodeDiagnosa      string `json:"kode_diagnosa" gorm:"kode_diagnosa(30)"`
+	NamaDiagnosa      string `json:"nama_diagnosa" gorm:"nama_diagnosa(225)"`
 	KdDokter          int64  `json:"kd_dokter" gorm:"type:int8"`
 	NamaDokter        string `json:"nama_dokter" gorm:"type:varchar(225)"`
 	KdUnitLayanan     string `json:"kd_unit_layanan" gorm:"type:varchar(255)"`
@@ -25,6 +27,8 @@ type SpriCreate struct {
 	NoRm              string `json:"no_rm"`
 	KdDokter          int64  `json:"kd_dokter"`
 	NamaDokter        string `json:"nama_dokter"`
+	KodeDiagnosa      string `json:"kode_diagnosa"`
+	NamaDiagnosa      string `json:"nama_diagnosa"`
 	KdUnitLayanan     string `json:"kd_unit_layanan"`
 	NamaUnitLayanan   string `json:"nama_unit_layanan"`
 	KdInstalasi       string `json:"kd_instalasi"`
@@ -49,4 +53,6 @@ type SpriUpdate struct {
 	NamaUnitLayanan   string `json:"nama_unit_layanan"`
 	KdInstalasi       string `json:"kd_instalasi"`
 	Keterangan        string `json:"keterangan"`
+	KodeDiagnosa      string `json:"kode_diagnosa"`
+	NamaDiagnosa      string `json:"nama_diagnosa"`
 }
