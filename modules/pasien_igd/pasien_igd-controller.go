@@ -11,6 +11,7 @@ type PasienIGDController interface {
 	GetList(c *gin.Context)
 	UpdateStatus(c *gin.Context)
 	GetListPasienSelesai(c *gin.Context)
+	GetPasienByNoRegistrasiHandler(ctx *gin.Context)
 }
 
 type pasienIGDController struct {
@@ -87,4 +88,27 @@ func (controller *pasienIGDController) UpdateStatus(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{"message": "Status berhasil diperbarui"})
+}
+
+func (controller *pasienIGDController) GetPasienByNoRegistrasiHandler(ctx *gin.Context) {
+	noRegistrasi := ctx.Param("no_registrasi")
+
+	if noRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{
+			"message": "NoRegistrasi is required",
+		})
+		return
+	}
+
+	pasien, err := controller.service.GetListByNoRegistrasi(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusNotFound, gin.H{
+			"error": err.Error(),
+		})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"data": pasien,
+	})
 }

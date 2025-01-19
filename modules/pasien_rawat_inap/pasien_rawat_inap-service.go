@@ -2,8 +2,6 @@ package pasienrawatinap
 
 import (
 	"fmt"
-	// "log"
-
 	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
 )
@@ -11,6 +9,8 @@ import (
 type PasienRawatInapService interface {
 	GetList(limit, offset, page int) ([]PasienRawatInap, int64, error)
 	UpdateStatus(noRegistrasi string) error
+	GetListSelesaiLayanan(limit, offset, page int) ([]PasienRawatInap, int64, error)
+	GetByNoRegistrasi(noRegistrasi string) (*PasienRawatInap, error) // New function to get by noRegistrasi
 }
 
 type pasienRawatInapService struct {
@@ -29,31 +29,49 @@ func (s *pasienRawatInapService) GetList(limit, offset, page int) ([]PasienRawat
 	var pasienRawatInap []PasienRawatInap
 	var totalRow int64
 
-	if limit <= 0 {
-		limit = 10
-	}
-
-	if page > 0 {
-		offset = (page-1)*limit + offset
-	}
-
 	err := s.db.Model(&PasienRawatInap{}).
-		// Where("kd_unit_layanan = ? AND kd_dokter = ?", KDUnitLayanan, kdDokter).
-		// Where("status_selesai_layanan = ?", "false").
+		Where("status_selesai_layanan = ?", false).
 		Count(&totalRow).Error
 	if err != nil {
 		return nil, 0, err
 	}
 
 	query := s.db.Model(&PasienRawatInap{}).
-		// Where("kd_unit_layanan = ? AND kd_dokter = ?", KDUnitLayanan, kdDokter).
-		Where("status_selesai_layanan = ?", false)
+		Where("status_selesai_layanan = ?", false).
+		Order("no_registrasi asc")
 
-	err = query.Order("tanggal_antrian desc").
-		Limit(limit).
-		Offset(offset).
-		Find(&pasienRawatInap).Error
+	if limit > 0 {
+		query = query.Limit(limit).Offset(offset)
+	}
 
+	err = query.Find(&pasienRawatInap).Error
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return pasienRawatInap, totalRow, nil
+}
+
+func (s *pasienRawatInapService) GetListSelesaiLayanan(limit, offset, page int) ([]PasienRawatInap, int64, error) {
+	var pasienRawatInap []PasienRawatInap
+	var totalRow int64
+
+	err := s.db.Model(&PasienRawatInap{}).
+		Where("status_selesai_layanan = ?", true).
+		Count(&totalRow).Error
+	if err != nil {
+		return nil, 0, err
+	}
+
+	query := s.db.Model(&PasienRawatInap{}).
+		Where("status_selesai_layanan = ?", true).
+		Order("no_registrasi asc")
+
+	if limit > 0 {
+		query = query.Limit(limit).Offset(offset)
+	}
+
+	err = query.Find(&pasienRawatInap).Error
 	if err != nil {
 		return nil, 0, err
 	}
@@ -77,6 +95,25 @@ func (s *pasienRawatInapService) UpdateStatus(noRegistrasi string) error {
 	if result.RowsAffected == 0 {
 		return fmt.Errorf("no_registrasi %s tidak ditemukan", noRegistrasi)
 	}
-
 	return nil
+}
+
+func (s *pasienRawatInapService) GetByNoRegistrasi(noRegistrasi string) (*PasienRawatInap, error) {
+	if noRegistrasi == "" {
+		return nil, fmt.Errorf("no_registrasi tidak boleh kosong")
+	}
+
+	var pasien PasienRawatInap
+	err := s.db.Model(&PasienRawatInap{}).
+		Where("no_registrasi = ?", noRegistrasi).
+		First(&pasien).Error
+
+	if err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return nil, fmt.Errorf("no_registrasi %s tidak ditemukan", noRegistrasi)
+		}
+		return nil, fmt.Errorf("gagal mengambil data: %v", err)
+	}
+
+	return &pasien, nil
 }
