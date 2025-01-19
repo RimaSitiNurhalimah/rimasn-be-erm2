@@ -91,6 +91,24 @@ func (c *triaseController) GetByNomorTriase(ctx *gin.Context) (Triase, error) {
 	return result, nil
 }
 
+func isValidNIK(nik string) error {
+	if nik == "" {
+		return errors.New("Nomor identitas tidak boleh kosong, silahkan periksa nomor identitas yang anda masukkan")
+	}
+
+	if len(nik) != 16 {
+		return errors.New("NIK harus terdiri dari 16 digit, silakan periksa kembali input yang diberikan")
+	}
+
+	for _, char := range nik {
+		if char < '0' || char > '9' {
+			return errors.New("NIK hanya boleh berisi angka, silakan periksa kembali input yang diberikan")
+		}
+	}
+
+	return nil
+}
+
 func (c *triaseController) Create(ctx *gin.Context) (Triase, error) {
 	var triase Triase
 	var triaseCreate TriaseCreate
@@ -106,6 +124,15 @@ func (c *triaseController) Create(ctx *gin.Context) (Triase, error) {
 
 	if err := json.Unmarshal([]byte(jsonData), &triaseCreate); err != nil {
 		return Triase{}, errors.New("Format JSON tidak valid, silakan periksa kembali struktur data yang diberikan")
+	}
+
+	if c.service.CheckDuplicateNomorIdentitas(triaseCreate.NIK, triaseCreate.TanggalRegistrasi) {
+		return Triase{}, errors.New("NIK sudah terdaftar hari ini, silakan gunakan NIK yang berbeda")
+	}
+
+
+	if err := isValidNIK(triaseCreate.NIK); err != nil {
+		return Triase{}, err
 	}
 
 	if triaseCreate.NoRegistrasi != "" {

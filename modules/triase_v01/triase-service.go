@@ -22,6 +22,7 @@ type TriaseService interface {
 	GetList(limit int64, offset int64, page int64, sort string, order string, search string, noRegistrasi string, noRm string, nomorTriase string, tanggalRegistrasi string) ([]Triase, int64)
 	GetByNomorTriase(nomorTriase string) (Triase, error)
 	GetAll() ([]Triase, error)
+	CheckDuplicateNomorIdentitas(nomorIdentitas string, tanggalRegistrasi string) bool
 	PublishDataTriaseByNomorTriase(nomorTriase string) error
 	PublishDataTriaseWithNoRegistrasi(nomorTriase string) error
 	GetByNoRegistrasi(noRegistrasi string) (Triase, error)
@@ -88,9 +89,14 @@ func (s *triaseService) CheckIfNoRegistrasiExists(noRegistrasi string) error {
 
 func (service *triaseService) Create(triase Triase) (string, error) {
 
+	// timestamp := time.Now().Format("20060102150405")
+	// triase.NomorTriase = fmt.Sprintf("TR-%s-%d", timestamp, rand.Intn(1000))
+	// triase.CreatedAt = time.Now()
+
 	timestamp := time.Now().Format("20060102150405")
-	triase.NomorTriase = fmt.Sprintf("TR-%s-%d", timestamp, rand.Intn(1000))
-	triase.CreatedAt = time.Now()
+	randomNumber := rand.Intn(1000)
+	triase.NomorTriase = fmt.Sprintf("TR-%s-%03d", timestamp, randomNumber)
+	triase.CreatedAt = time.Now()	
 
 	if triase.FotoTriase != "" {
 		url, err := helper.GetMinioURL(triase.FotoTriase, helper.TRIASE)
@@ -402,4 +408,14 @@ func (s *triaseService) PublishDataTriaseWithNoRegistrasi(nomorTriase string) er
 	log.Printf("Published message for nomor triase: %s", nomorTriase)
 
 	return nil
+}
+
+func (service *triaseService) CheckDuplicateNomorIdentitas(nomorIdentitas string, tanggalRegistrasi string) bool {
+	var existingData Triase
+	
+	tanggalRegistrasi = time.Now().Format("02-01-2006")
+	query := service.db.Where("nik = ? AND tanggal_registrasi = ?", nomorIdentitas, tanggalRegistrasi)
+	
+	result := query.First(&existingData)
+	return result.Error == nil
 }
