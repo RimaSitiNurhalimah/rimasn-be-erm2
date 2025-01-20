@@ -3,7 +3,7 @@ package pasienkemoterapi
 import "time"
 
 type PasienKemoterapi struct {
-	NoRegistrasi         string    `json:"no_registrasi" gorm:"primaryKey;type:varchar(18);"`
+	NoRegistrasi         string    `json:"no_registrasi" gorm:"primaryKey;type:varchar(30);"`
 	CaraBayar            string    `json:"cara_bayar" gorm:"type:varchar(20)"`
 	NoRm                 string    `json:"no_rm" binding:"required" gorm:"type:varchar(30);"`
 	NoSep                string    `json:"no_sep" gorm:"type:varchar(255)"`
@@ -18,7 +18,7 @@ type PasienKemoterapi struct {
 }
 
 type PayloadPasienKemoterapi struct {
-	NoRegistrasi         string `json:"no_registrasi" gorm:"primaryKey;type:varchar(18);"`
+	NoRegistrasi         string `json:"no_registrasi" gorm:"primaryKey;type:varchar(30);"`
 	CaraBayar            string `json:"cara_bayar" gorm:"type:varchar(20)"`
 	NoRm                 string `json:"no_rm" binding:"required" gorm:"type:varchar(30);"`
 	NamaPasien           string `json:"nama_pasien" binding:"required" gorm:"type:varchar(50);"`

@@ -3,7 +3,7 @@ package pasien_rawat_jalan
 import "time"
 
 type PasienRawatJalan struct {
-	NoRegistrasi         string    `json:"no_registrasi" gorm:"primary_key;type:varchar(18);"`
+	NoRegistrasi         string    `json:"no_registrasi" gorm:"primary_key;type:varchar(30);"`
 	NoRm                 string    `json:"no_rm" binding:"required" gorm:"type:varchar(30);"`
 	NoSep                string    `json:"no_sep" gorm:"type:varchar(255)"`
 	NamaPasien           string    `json:"nama_pasien" binding:"required" gorm:"type:varchar(50);"`

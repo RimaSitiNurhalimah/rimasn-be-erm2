@@ -6,7 +6,7 @@ import (
 )
 
 type PasienIgd struct {
-	NoRegistrasi         string             `json:"no_registrasi" gorm:"primaryKey;type:varchar(18)"`
+	NoRegistrasi         string             `json:"no_registrasi" gorm:"primaryKey;type:varchar(30)"`
 	NoRm                 string             `json:"no_rm" gorm:"type:varchar(30)"`
 	NoSep                string             `json:"no_sep" gorm:"type:varchar(255)"`
 	NomorTriase          string             `json:"nomor_triase" gorm:"type:varchar(255);foreignKey:NomorTriase;references:NomorTriase"`
@@ -32,7 +32,7 @@ type PasienIgd struct {
 }
 
 type PayloadPasienIgd struct {
-	NoRegistrasi         string             `json:"no_registrasi" gorm:"primaryKey;type:varchar(18)"`
+	NoRegistrasi         string             `json:"no_registrasi" gorm:"primaryKey;type:varchar(30)"`
 	NoRm                 string             `json:"no_rm" gorm:"type:varchar(30)"`
 	NomorTriase          string             `json:"nomor_triase" gorm:"type:varchar(255);foreignKey:NomorTriase;references:NomorTriase"`
 	Triase               *triase_v01.Triase `json:"triase" gorm:"foreignKey:NomorTriase;references:NomorTriase"`
