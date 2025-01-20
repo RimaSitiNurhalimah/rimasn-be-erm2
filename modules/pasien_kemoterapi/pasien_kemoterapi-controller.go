@@ -19,9 +19,9 @@ func NewPasienKemoterapiController(service PasienKemoterapiService) *PasienKemot
 }
 
 func (c *PasienKemoterapiController) GetListKemoterapi(ctx *gin.Context) {
-	limit, _ := strconv.Atoi(ctx.Query("limit"))
-	offset, _ := strconv.Atoi(ctx.Query("offset"))
-	page, _ := strconv.Atoi(ctx.Query("page"))
+	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))   
+	offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))  
+	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))     
 
 	result, totalRow, err := c.service.GetListKemoterapi(limit, offset, page)
 	if err != nil {
@@ -62,9 +62,9 @@ func (c *PasienKemoterapiController) UpdateStatusKemoterapi(ctx *gin.Context) {
 }
 
 func (c *PasienKemoterapiController) GetListSelesaiKemoterapi(ctx *gin.Context) {
-	limit, _ := strconv.Atoi(ctx.Query("limit"))
-	offset, _ := strconv.Atoi(ctx.Query("offset"))
-	page, _ := strconv.Atoi(ctx.Query("page"))
+	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))   
+	offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))  
+	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))     
 
 	result, totalRow, err := c.service.GetListSelesaiKemoterapi(limit, offset, page)
 	if err != nil {

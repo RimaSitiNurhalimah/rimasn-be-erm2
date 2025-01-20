@@ -14,16 +14,11 @@ import (
 	"be-erm/modules/order_operasi"
 	order_radiologi "be-erm/modules/order_radiologi"
 	pasienhemodialisa "be-erm/modules/pasien_hemodialisa"
-	pasienkemoterapi "be-erm/modules/pasien_kemoterapi"
-	pasienradioterapi "be-erm/modules/pasien_radioterapi"
-
-	// pasienhemodialisa "be-erm/modules/pasien_hemodialisa"
 	pasienigd "be-erm/modules/pasien_igd"
-	// pasienkemoterapi "be-erm/modules/pasien_kemoterapi"
+	pasienkemoterapi "be-erm/modules/pasien_kemoterapi"
 	pasienmcu "be-erm/modules/pasien_mcu"
 	pasienradiologi "be-erm/modules/pasien_radiologi"
-
-	// pasienradioterapi "be-erm/modules/pasien_radioterapi"
+	pasienradioterapi "be-erm/modules/pasien_radioterapi"
 	pasienrawatinap "be-erm/modules/pasien_rawat_inap"
 	"be-erm/modules/pasien_rawat_jalan"
 	pasienrehabilitasimedis "be-erm/modules/pasien_rehabilitasi_medis"
@@ -85,7 +80,6 @@ func (m *modules) Init() {
 	pasienkemoterapi.NewPasienKemoterapiServer(api, m.db, m.nc).Init()
 	pasienhemodialisa.NewPasienHemodialisaServer(api, m.db, m.nc).Init()
 	pasienmcu.NewPasienMCUServer(api, m.db).Init()
-	pasienrehabilitasimedis.NewPasienRehabilitasiMedisServer(api, m.db).Init()
 	order_radiologi.NewOrderRadiologiServer(api, m.db, m.nc, m.version).Init()
 	order_obat_v02.NewOrderObatServer(api, m.db, m.nc, m.version).Init()
 	order_operasi.NewOrderOperasiServer(api, m.db, m.nc, m.version).Init()
@@ -93,6 +87,7 @@ func (m *modules) Init() {
 	order_lab_pa.NewOrderLabPaServer(api, m.db, m.nc, m.version).Init()
 	order_lab_pk.NewOrderLabPkServer(api, m.db, m.nc, m.version).Init()
 	order_ambulance.NewOrderAmbuServer(api, m.db, m.nc, m.version).Init()
+	pasienrehabilitasimedis.NewPasienRehabilitasiMedisServer(api, m.db, m.nc).Init()
 }
 
 type Version interface {

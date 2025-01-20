@@ -14,7 +14,7 @@ type PasienIgd struct {
 	NamaPasien           string             `json:"nama_pasien" gorm:"type:varchar(50);"`
 	KdJenisKelamin       int64              `json:"kd_jenis_kelamin" gorm:"type:int8;"`
 	JenisKelamin         string             `json:"jenis_kelamin" gorm:"type:varchar(30);"`
-	KategoriPasien       string             `json:"kategori_pasien" gorm:"type:varchar(30)"`
+	CaraBayar            string             `json:"cara_bayar" gorm:"type:varchar(20)"`
 	NamaAlias            string             `json:"nama_alias" gorm:"type:varchar(255)"`
 	KdUnitLayanan        int64              `json:"kd_unit_layanan" gorm:"type:int8"`
 	KdInstalasi          string             `json:"kd_instalasi" gorm:"type:varchar(225)"`
@@ -39,7 +39,7 @@ type PayloadPasienIgd struct {
 	NamaPasien           string             `json:"nama_pasien" gorm:"type:varchar(50);"`
 	KdJenisKelamin       int64              `json:"kd_jenis_kelamin" gorm:"type:int;;"`
 	JenisKelamin         string             `json:"jenis_kelamin" gorm:"type:varchar(30);"`
-	KategoriPasien       string             `json:"kategori_pasien" gorm:"type:varchar(30)"`
+	CaraBayar            string             `json:"cara_bayar" gorm:"type:varchar(20)"`
 	NamaAlias            string             `json:"nama_alias" gorm:"type:varchar(255)"`
 	SumberKedatangan     string             `json:"sumber_kedatangan" gorm:"type:varchar(5100)"`
 	KdUnitLayanan        int64              `json:"kd_unit_layanan" gorm:"type:int8"`

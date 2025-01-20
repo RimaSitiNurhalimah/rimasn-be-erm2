@@ -19,16 +19,16 @@ func NewPasienHemodialisaController(service PasienHemodialisaService) *PasienHem
 }
 
 func (c *PasienHemodialisaController) GetList(ctx *gin.Context) {
-	limit, _ := strconv.Atoi(ctx.Query("limit"))
-	offset, _ := strconv.Atoi(ctx.Query("offset"))
-	page, _ := strconv.Atoi(ctx.Query("page"))
+	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
+	offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
+	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
 
 	result, totalRow, err := c.service.GetList(limit, offset, page)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	log.Printf("%d", len(result))
+	log.Printf("Fetched %d records", len(result))
 
 	if len(result) == 0 {
 		ctx.JSON(http.StatusOK, gin.H{
@@ -62,16 +62,16 @@ func (c *PasienHemodialisaController) UpdateStatus(ctx *gin.Context) {
 }
 
 func (c *PasienHemodialisaController) GetListSelesaiLayanan(ctx *gin.Context) {
-	limit, _ := strconv.Atoi(ctx.Query("limit"))
-	offset, _ := strconv.Atoi(ctx.Query("offset"))
-	page, _ := strconv.Atoi(ctx.Query("page"))
+	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
+	offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
+	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
 
 	result, totalRow, err := c.service.GetListSelesaiLayanan(limit, offset, page)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	log.Printf("%d", len(result))
+	log.Printf("Fetched %d records", len(result))
 
 	if len(result) == 0 {
 		ctx.JSON(http.StatusOK, gin.H{

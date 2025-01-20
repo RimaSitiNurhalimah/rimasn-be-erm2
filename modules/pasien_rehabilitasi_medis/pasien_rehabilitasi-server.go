@@ -5,19 +5,22 @@ import (
 	"log"
 
 	"github.com/gin-gonic/gin"
+	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
 )
 
 type PasienRehabilitasiMedisServer struct {
 	router  *gin.RouterGroup
 	db      *gorm.DB
+	nc      *nats.Conn
 	version string
 }
 
-func NewPasienRehabilitasiMedisServer(router *gin.RouterGroup, db *gorm.DB) *PasienRehabilitasiMedisServer {
+func NewPasienRehabilitasiMedisServer(router *gin.RouterGroup, db *gorm.DB, nc *nats.Conn) *PasienRehabilitasiMedisServer {
 	return &PasienRehabilitasiMedisServer{
 		router:  router,
 		db:      db,
+		nc:      nc,
 		version: "/v1.0",
 	}
 }
@@ -30,16 +33,17 @@ func (s *PasienRehabilitasiMedisServer) Init() {
 	if configEnv.IsMigrate == "Y" {
 		err := s.db.AutoMigrate(&PasienRehabilitasiMedis{})
 		if err != nil {
-			log.Printf("Failed to auto migrate PasienHemodialisa: %v", err)
+			log.Printf("Failed to auto migrate PasienRehabilitasiMedis: %v", err)
 		}
 	}
-
-	pasienRehabilitasiMedisService := NewPasienRehabilitasiMedisService(s.db)
+	pasienRehabilitasiMedisService := NewPasienRehabilitasiMedisService(s.db, s.nc)
 	pasienRehabilitasiMedisController := NewPasienRehabilitasiMedisController(pasienRehabilitasiMedisService)
 
-	pasienRehabilitasiMedisRouter := s.router.Group(s.version + "/pasienrehabilitasimedis")
+	pasienRehabilitasiMedisRouter := s.router.Group(s.version + "/pasien-rehabilitasi-medis")
 	{
 		pasienRehabilitasiMedisRouter.GET("/getlist", pasienRehabilitasiMedisController.GetList)
 		pasienRehabilitasiMedisRouter.PUT("/update/status/:no_registrasi", pasienRehabilitasiMedisController.UpdateStatus)
+		pasienRehabilitasiMedisRouter.GET("/getlist/selesai-layanan", pasienRehabilitasiMedisController.GetListSelesaiLayanan)
+		pasienRehabilitasiMedisRouter.GET("/getlist/by-no-registrasi/:no_registrasi", pasienRehabilitasiMedisController.GetByNoRegistrasi)
 	}
 }
