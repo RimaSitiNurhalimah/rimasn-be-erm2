@@ -10,7 +10,7 @@ type PasienRawatInapService interface {
 	GetList(limit, offset, page int) ([]PasienRawatInap, int64, error)
 	UpdateStatus(noRegistrasi string) error
 	GetListSelesaiLayanan(limit, offset, page int) ([]PasienRawatInap, int64, error)
-	GetByNoRegistrasi(noRegistrasi string) (*PasienRawatInap, error) // New function to get by noRegistrasi
+	GetByNoRegistrasi(noRegistrasi string) (*PasienRawatInap, error)
 }
 
 type pasienRawatInapService struct {
@@ -34,6 +34,10 @@ func (s *pasienRawatInapService) GetList(limit, offset, page int) ([]PasienRawat
 		Count(&totalRow).Error
 	if err != nil {
 		return nil, 0, err
+	}
+
+	if page > 0 {
+		offset = (page - 1) * limit
 	}
 
 	query := s.db.Model(&PasienRawatInap{}).
@@ -61,6 +65,10 @@ func (s *pasienRawatInapService) GetListSelesaiLayanan(limit, offset, page int) 
 		Count(&totalRow).Error
 	if err != nil {
 		return nil, 0, err
+	}
+
+	if page > 0 {
+		offset = (page - 1) * limit
 	}
 
 	query := s.db.Model(&PasienRawatInap{}).

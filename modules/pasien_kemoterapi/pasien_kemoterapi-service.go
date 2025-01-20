@@ -29,6 +29,10 @@ func (s *pasienKemoterapiService) GetListKemoterapi(limit, offset, page int) ([]
 	var pasienKemoterapi []PasienKemoterapi
 	var totalRow int64
 
+	if page > 0 {
+		offset = (page - 1) * limit
+	}
+
 	err := s.db.Model(&PasienKemoterapi{}).
 		Where("status_selesai_layanan = ?", false).
 		Count(&totalRow).Error
@@ -55,6 +59,10 @@ func (s *pasienKemoterapiService) GetListKemoterapi(limit, offset, page int) ([]
 func (s *pasienKemoterapiService) GetListSelesaiKemoterapi(limit, offset, page int) ([]PasienKemoterapi, int64, error) {
 	var pasienKemoterapi []PasienKemoterapi
 	var totalRow int64
+
+	if page > 0 {
+		offset = (page - 1) * limit
+	}
 
 	err := s.db.Model(&PasienKemoterapi{}).
 		Where("status_selesai_layanan = ?", true).

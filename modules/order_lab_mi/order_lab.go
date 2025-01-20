@@ -7,6 +7,7 @@ import (
 type OrderLabMi struct {
 	NomorOrder            string    `json:"nomor_order" grom:"column:nomor_order;primaryKey"`
 	NoRegistrasi          string    `json:"no_registrasi" gorm:"column:no_registrasi;type:varchar(255);"`
+	CaraBayar             string    `json:"cara_bayar" gorm:"type:varchar(20)"`
 	KdInstalasi           int64     `json:"kd_instalasi" grom:"column:kd_instalasi"`
 	NamaInstalasi         string    `json:"nama_instalasi" grom:"column:nama_instalasi"`
 	KdUnitPelayanan       int64     `json:"kd_unit_pelayanan" grom:"column:kd_unit_pelayanan"`
@@ -30,6 +31,7 @@ type OrderLabMi struct {
 
 type OrderLabMiCreate struct {
 	NoRegistrasi          string `json:"no_registrasi" gorm:"column:no_registrasi;type:varchar(255);"`
+	CaraBayar             string `json:"cara_bayar" gorm:"type:varchar(20)"`
 	KdInstalasi           int64  `json:"kd_instalasi" grom:"column:kd_instalasi"`
 	NamaInstalasi         string `json:"nama_instalasi" grom:"column:nama_instalasi"`
 	KdUnitPelayanan       int64  `json:"kd_unit_pelayanan" grom:"column:kd_unit_pelayanan"`
@@ -54,7 +56,7 @@ type OrderLabMiUpdate struct {
 
 type TindakanLabMi struct {
 	IdTindakanLab string `json:"id_tindakan_lab" gorm:"column:id_tindakan_lab;primaryKey"`
-	NomorOrder string `json:"nomor_order" grom:"column:nomor_order;"`
+	NomorOrder    string `json:"nomor_order" grom:"column:nomor_order;"`
 	KodeTindakan  int64  `json:"kode_tindakan"`
 	NamaTindakan  string `json:"nama_tindakan"`
 	Biaya         int64  `json:"biaya"`

@@ -2,50 +2,53 @@ package pasienradiologi
 
 import (
 	"fmt"
+	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
 )
 
 type PasienRadiologiService interface {
 	GetList(limit, offset, page int) ([]PasienRadiologi, int64, error)
-	UpdateStatus(no_registrasi string, status bool) error
+	UpdateStatus(noRegistrasi string) error
+	GetListSelesaiLayanan(limit, offset, page int) ([]PasienRadiologi, int64, error)
+	GetByNoRegistrasi(noRegistrasi string) (*PasienRadiologi, error)
 }
 
 type pasienRadiologiService struct {
-	conn *gorm.DB
+	db *gorm.DB
+	nc *nats.Conn
 }
 
-func NewPasienRadiologiService(db *gorm.DB) PasienRadiologiService {
+func NewPasienRadiologiService(db *gorm.DB, nc *nats.Conn) PasienRadiologiService {
 	return &pasienRadiologiService{
-		conn: db,
+		db: db,
+		nc: nc,
 	}
 }
 
-func (service *pasienRadiologiService) GetList(limit, offset, page int) ([]PasienRadiologi, int64, error) {
+func (s *pasienRadiologiService) GetList(limit, offset, page int) ([]PasienRadiologi, int64, error) {
 	var pasienRadiologi []PasienRadiologi
 	var totalRow int64
 
-	if limit <= 0 {
-		limit = 10
-	}
-
-	if page > 0 {
-		offset = (page-1)*limit + offset
-	}
-
-	err := service.conn.Model(&PasienRadiologi{}).
+	err := s.db.Model(&PasienRadiologi{}).
 		Where("status_selesai_layanan = ?", false).
 		Count(&totalRow).Error
 	if err != nil {
 		return nil, 0, err
 	}
 
-	query := service.conn.Model(&PasienRadiologi{}).
-		Where("status_selesai_layanan = ?", false)
+	if page > 0 {
+		offset = (page - 1) * limit
+	}
 
-	err = query.Order("tanggal_registrasi desc").
-		Limit(limit).
-		Offset(offset).
-		Find(&pasienRadiologi).Error
+	query := s.db.Model(&PasienRadiologi{}).
+		Where("status_selesai_layanan = ?", false).
+		Order("no_registrasi asc")
+
+	if limit > 0 {
+		query = query.Limit(limit).Offset(offset)
+	}
+
+	err = query.Find(&pasienRadiologi).Error
 	if err != nil {
 		return nil, 0, err
 	}
@@ -53,22 +56,72 @@ func (service *pasienRadiologiService) GetList(limit, offset, page int) ([]Pasie
 	return pasienRadiologi, totalRow, nil
 }
 
-func (service *pasienRadiologiService) UpdateStatus(no_registrasi string, status bool) error {
-	if no_registrasi == "" {
+func (s *pasienRadiologiService) GetListSelesaiLayanan(limit, offset, page int) ([]PasienRadiologi, int64, error) {
+	var pasienRadiologi []PasienRadiologi
+	var totalRow int64
+
+	err := s.db.Model(&PasienRadiologi{}).
+		Where("status_selesai_layanan = ?", true).
+		Count(&totalRow).Error
+	if err != nil {
+		return nil, 0, err
+	}
+
+	if page > 0 {
+		offset = (page - 1) * limit
+	}
+
+	query := s.db.Model(&PasienRadiologi{}).
+		Where("status_selesai_layanan = ?", true).
+		Order("no_registrasi asc")
+
+	if limit > 0 {
+		query = query.Limit(limit).Offset(offset)
+	}
+
+	err = query.Find(&pasienRadiologi).Error
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return pasienRadiologi, totalRow, nil
+}
+
+func (s *pasienRadiologiService) UpdateStatus(noRegistrasi string) error {
+	if noRegistrasi == "" {
 		return fmt.Errorf("no_registrasi tidak boleh kosong")
 	}
 
-	result := service.conn.Model(&PasienRadiologi{}).
-		Where("no_registrasi = ?", no_registrasi).
-		Update("status_selesai_layanan", status)
+	result := s.db.Model(&PasienRadiologi{}).
+		Where("no_registrasi = ?", noRegistrasi).
+		Update("status_selesai_layanan", true)
 
 	if result.Error != nil {
 		return fmt.Errorf("gagal mengupdate status: %v", result.Error)
 	}
 
 	if result.RowsAffected == 0 {
-		return fmt.Errorf("no_registrasi %s tidak ditemukan", no_registrasi)
+		return fmt.Errorf("no_registrasi %s tidak ditemukan", noRegistrasi)
+	}
+	return nil
+}
+
+func (s *pasienRadiologiService) GetByNoRegistrasi(noRegistrasi string) (*PasienRadiologi, error) {
+	if noRegistrasi == "" {
+		return nil, fmt.Errorf("no_registrasi tidak boleh kosong")
 	}
 
-	return nil
+	var pasien PasienRadiologi
+	err := s.db.Model(&PasienRadiologi{}).
+		Where("no_registrasi = ?", noRegistrasi).
+		First(&pasien).Error
+
+	if err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return nil, fmt.Errorf("no_registrasi %s tidak ditemukan", noRegistrasi)
+		}
+		return nil, fmt.Errorf("gagal mengambil data: %v", err)
+	}
+
+	return &pasien, nil
 }

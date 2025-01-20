@@ -3,7 +3,8 @@ package pasienrawatinap
 import "time"
 
 type PasienRawatInap struct {
-	NoRegistrasi         string    `json:"no_registrasi" gorm:"primaryKey;type:varchar(18);"`
+	NoRegistrasi         string    `json:"no_registrasi" gorm:"primaryKey;type:varchar(30);"`
+	CaraBayar            string    `json:"cara_bayar" gorm:"type:varchar(20)"`
 	NoRm                 string    `json:"no_rm" binding:"required" gorm:"type:varchar(30);"`
 	NoSep                string    `json:"no_sep" gorm:"type:varchar(255)"`
 	NamaPasien           string    `json:"nama_pasien" binding:"required" gorm:"type:varchar(50);"`
@@ -17,7 +18,8 @@ type PasienRawatInap struct {
 }
 
 type PayloadPasienRawatInap struct {
-	NoRegistrasi         string `json:"no_registrasi" gorm:"primaryKey;type:varchar(18);"`
+	NoRegistrasi         string `json:"no_registrasi" gorm:"primaryKey;type:varchar(30);"`
+	CaraBayar            string `json:"cara_bayar" gorm:"type:varchar(20)"`
 	NoRm                 string `json:"no_rm" binding:"required" gorm:"type:varchar(30);"`
 	NamaPasien           string `json:"nama_pasien" binding:"required" gorm:"type:varchar(50);"`
 	JenisKelamin         string `json:"jenis_kelamin" gorm:"type:varchar(50)"`

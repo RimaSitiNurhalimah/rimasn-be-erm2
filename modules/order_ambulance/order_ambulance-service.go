@@ -36,6 +36,7 @@ func (s *orderAmbulanceService) CreateOrderAmbulance(input *OrderAmbulanceCreate
 	orderAmbulance := OrderAmbulance{
 		NomorOrder:        now.Format("20060102150405"),
 		NoRegistrasi:      input.NoRegistrasi,
+		CaraBayar:         input.CaraBayar,
 		KdInstalasi:       input.KdInstalasi,
 		NamaInstalasi:     input.NamaInstalasi,
 		KdUnitPelayanan:   input.KdUnitPelayanan,
@@ -114,6 +115,7 @@ func (s *orderAmbulanceService) PublishOrder(nomorOrder string) error {
 	payload := OrderAmbulance{
 		NomorOrder:        orderAmbulance.NomorOrder,
 		NoRegistrasi:      orderAmbulance.NoRegistrasi,
+		CaraBayar:         orderAmbulance.CaraBayar,
 		KdInstalasi:       orderAmbulance.KdInstalasi,
 		NamaInstalasi:     orderAmbulance.NamaInstalasi,
 		KdUnitPelayanan:   orderAmbulance.KdUnitPelayanan,

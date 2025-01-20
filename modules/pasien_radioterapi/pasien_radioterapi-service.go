@@ -29,6 +29,10 @@ func (s *pasienRadioterapiService) GetList(limit, offset, page int) ([]PasienRad
 	var pasienRadioterapi []PasienRadioterapi
 	var totalRow int64
 
+	if page > 0 {
+		offset = (page - 1) * limit
+	}
+
 	err := s.db.Model(&PasienRadioterapi{}).
 		Where("status_selesai_layanan = ?", false).
 		Count(&totalRow).Error
@@ -55,6 +59,10 @@ func (s *pasienRadioterapiService) GetList(limit, offset, page int) ([]PasienRad
 func (s *pasienRadioterapiService) GetListSelesaiLayanan(limit, offset, page int) ([]PasienRadioterapi, int64, error) {
 	var pasienRadioterapi []PasienRadioterapi
 	var totalRow int64
+
+	if page > 0 {
+		offset = (page - 1) * limit
+	}
 
 	err := s.db.Model(&PasienRadioterapi{}).
 		Where("status_selesai_layanan = ?", true).

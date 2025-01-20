@@ -138,6 +138,7 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 	orderObat := OrderObat{
 		NomorResep:        now.Format("20060102150405"),
 		NoRegistrasi:      input.NoRegistrasi,
+		CaraBayar:         input.CaraBayar,
 		KdInstalasi:       input.KdInstalasi,
 		NamaInstalasi:     input.NamaInstalasi,
 		KdUnitPelayanan:   input.KdUnitPelayanan,
@@ -402,6 +403,7 @@ func (s *orderObatService) PublishOrderObat(nomorResep string) error {
 		OrderObat: OrderObat{
 			NomorResep:        orderObat.NomorResep,
 			NoRegistrasi:      orderObat.NoRegistrasi,
+			CaraBayar:         orderObat.CaraBayar,
 			KdInstalasi:       orderObat.KdInstalasi,
 			NamaInstalasi:     orderObat.NamaInstalasi,
 			KdUnitPelayanan:   orderObat.KdUnitPelayanan,
