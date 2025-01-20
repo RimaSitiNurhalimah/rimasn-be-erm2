@@ -75,11 +75,9 @@ func (m *modules) Init() {
 	pengkajian_non_bedah.NewPengkajianNonBedahServer(api, m.db).Init()
 	pengkajianbidan.NewPengkajianBidanServer(api, m.db, m.version).Init()
 	pengkajianbedah.NewPengkajianBedahServer(api, m.db).Init()
-	pasienradiologi.NewPasienRadiologiServer(api, m.db).Init()
 	pasienradioterapi.NewPasienRadioterapiServer(api, m.db, m.nc).Init()
 	pasienkemoterapi.NewPasienKemoterapiServer(api, m.db, m.nc).Init()
 	pasienhemodialisa.NewPasienHemodialisaServer(api, m.db, m.nc).Init()
-	pasienmcu.NewPasienMCUServer(api, m.db).Init()
 	order_radiologi.NewOrderRadiologiServer(api, m.db, m.nc, m.version).Init()
 	order_obat_v02.NewOrderObatServer(api, m.db, m.nc, m.version).Init()
 	order_operasi.NewOrderOperasiServer(api, m.db, m.nc, m.version).Init()
@@ -88,6 +86,8 @@ func (m *modules) Init() {
 	order_lab_pk.NewOrderLabPkServer(api, m.db, m.nc, m.version).Init()
 	order_ambulance.NewOrderAmbuServer(api, m.db, m.nc, m.version).Init()
 	pasienrehabilitasimedis.NewPasienRehabilitasiMedisServer(api, m.db, m.nc).Init()
+	pasienmcu.NewPasienMCUServer(api, m.db, m.nc).Init()
+	pasienradiologi.NewPasienRadiologiServer(api, m.db, m.nc).Init()
 }
 
 type Version interface {

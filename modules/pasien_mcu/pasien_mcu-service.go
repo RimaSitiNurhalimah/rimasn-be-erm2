@@ -2,50 +2,53 @@ package pasienmcu
 
 import (
 	"fmt"
+	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
 )
 
 type PasienMCUService interface {
-	GetList(limit, offset, page int) ([]PasienMcu, int64, error)
-	UpdateStatus(no_registrasi string, status bool) error
+	GetList(limit, offset, page int) ([]PasienMCU, int64, error)
+	UpdateStatus(noRegistrasi string) error
+	GetListSelesaiLayanan(limit, offset, page int) ([]PasienMCU, int64, error)
+	GetByNoRegistrasi(noRegistrasi string) (*PasienMCU, error)
 }
 
 type pasienMCUService struct {
-	conn *gorm.DB
+	db *gorm.DB
+	nc *nats.Conn
 }
 
-func NewPasienMCUService(db *gorm.DB) PasienMCUService {
+func NewPasienMCUService(db *gorm.DB, nc *nats.Conn) PasienMCUService {
 	return &pasienMCUService{
-		conn: db,
+		db: db,
+		nc: nc,
 	}
 }
 
-func (service *pasienMCUService) GetList(limit, offset, page int) ([]PasienMcu, int64, error) {
-	var pasienMCU []PasienMcu
+func (s *pasienMCUService) GetList(limit, offset, page int) ([]PasienMCU, int64, error) {
+	var pasienMCU []PasienMCU
 	var totalRow int64
 
-	if limit <= 0 {
-		limit = 10
-	}
-
-	if page > 0 {
-		offset = (page-1)*limit + offset
-	}
-
-	err := service.conn.Model(&PasienMcu{}).
+	err := s.db.Model(&PasienMCU{}).
 		Where("status_selesai_layanan = ?", false).
 		Count(&totalRow).Error
 	if err != nil {
 		return nil, 0, err
 	}
 
-	query := service.conn.Model(&PasienMcu{}).
-		Where("status_selesai_layanan = ?", false)
+	if page > 0 {
+		offset = (page - 1) * limit
+	}
 
-	err = query.Order("tanggal_registrasi desc").
-		Limit(limit).
-		Offset(offset).
-		Find(&pasienMCU).Error
+	query := s.db.Model(&PasienMCU{}).
+		Where("status_selesai_layanan = ?", false).
+		Order("no_registrasi asc")
+
+	if limit > 0 {
+		query = query.Limit(limit).Offset(offset)
+	}
+
+	err = query.Find(&pasienMCU).Error
 	if err != nil {
 		return nil, 0, err
 	}
@@ -53,22 +56,72 @@ func (service *pasienMCUService) GetList(limit, offset, page int) ([]PasienMcu, 
 	return pasienMCU, totalRow, nil
 }
 
-func (service *pasienMCUService) UpdateStatus(no_registrasi string, status bool) error {
-	if no_registrasi == "" {
+func (s *pasienMCUService) GetListSelesaiLayanan(limit, offset, page int) ([]PasienMCU, int64, error) {
+	var pasienMCU []PasienMCU
+	var totalRow int64
+
+	err := s.db.Model(&PasienMCU{}).
+		Where("status_selesai_layanan = ?", true).
+		Count(&totalRow).Error
+	if err != nil {
+		return nil, 0, err
+	}
+
+	if page > 0 {
+		offset = (page - 1) * limit
+	}
+
+	query := s.db.Model(&PasienMCU{}).
+		Where("status_selesai_layanan = ?", true).
+		Order("no_registrasi asc")
+
+	if limit > 0 {
+		query = query.Limit(limit).Offset(offset)
+	}
+
+	err = query.Find(&pasienMCU).Error
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return pasienMCU, totalRow, nil
+}
+
+func (s *pasienMCUService) UpdateStatus(noRegistrasi string) error {
+	if noRegistrasi == "" {
 		return fmt.Errorf("no_registrasi tidak boleh kosong")
 	}
 
-	result := service.conn.Model(&PasienMcu{}).
-		Where("no_registrasi = ?", no_registrasi).
-		Update("status_selesai_layanan", status)
+	result := s.db.Model(&PasienMCU{}).
+		Where("no_registrasi = ?", noRegistrasi).
+		Update("status_selesai_layanan", true)
 
 	if result.Error != nil {
 		return fmt.Errorf("gagal mengupdate status: %v", result.Error)
 	}
 
 	if result.RowsAffected == 0 {
-		return fmt.Errorf("no_registrasi %s tidak ditemukan", no_registrasi)
+		return fmt.Errorf("no_registrasi %s tidak ditemukan", noRegistrasi)
+	}
+	return nil
+}
+
+func (s *pasienMCUService) GetByNoRegistrasi(noRegistrasi string) (*PasienMCU, error) {
+	if noRegistrasi == "" {
+		return nil, fmt.Errorf("no_registrasi tidak boleh kosong")
 	}
 
-	return nil
+	var pasien PasienMCU
+	err := s.db.Model(&PasienMCU{}).
+		Where("no_registrasi = ?", noRegistrasi).
+		First(&pasien).Error
+
+	if err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return nil, fmt.Errorf("no_registrasi %s tidak ditemukan", noRegistrasi)
+		}
+		return nil, fmt.Errorf("gagal mengambil data: %v", err)
+	}
+
+	return &pasien, nil
 }
