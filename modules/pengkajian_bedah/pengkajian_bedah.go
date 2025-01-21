@@ -74,6 +74,11 @@ type PengkajianBedah struct {
 	KiriLambat               string `json:"kiri_lambat" gorm:"type:text"`
 	KiriDilatasi             string `json:"kiri_dilatasi" gorm:"type:text"`
 	KiriTakBereaksi          string `json:"kiri_tak_bereaksi" gorm:"type:text"`
+	MekanismeDetail1         string `json:"mekanisme_detail1"`
+	MekanismeDetail2         string `json:"mekanisme_detail2"`
+	KekerasanPada            string `json:"kekerasan_pada"`
+	KekerasanLainnya         string `json:"kekerasan_lainnya"`
+	KekuatanNadi             string `json:"kekuatan_nadi"`
 	FotoKepalaLeherBedah     string `json:"foto_kepala_leher_bedah" gorm:"type:text"`
 	FotoThoraxBedah          string `json:"foto_thorax_bedah" gorm:"type:text"`
 	FotoAbdomenBedah         string `json:"foto_abdomen_bedah" gorm:"type:text"`
@@ -163,6 +168,11 @@ type PengkajianBedahCreate struct {
 	KiriLambat               string `json:"kiri_lambat"`
 	KiriDilatasi             string `json:"kiri_dilatasi"`
 	KiriTakBereaksi          string `json:"kiri_tak_bereaksi"`
+	MekanismeDetail1         string `json:"mekanisme_detail1"`
+	MekanismeDetail2         string `json:"mekanisme_detail2"`
+	KekerasanPada            string `json:"kekerasan_pada"`
+	KekerasanLainnya         string `json:"kekerasan_lainnya"`
+	KekuatanNadi             string `json:"kekuatan_nadi"`
 	FotoKepalaLeherBedah     string `json:"foto_kepala_leher_bedah"`
 	FotoThoraxBedah          string `json:"foto_thorax_bedah"`
 	FotoAbdomenBedah         string `json:"foto_abdomen_bedah"`
@@ -253,6 +263,11 @@ type PengkajianBedahUpdate struct {
 	KiriLambat               string `json:"kiri_lambat"`
 	KiriDilatasi             string `json:"kiri_dilatasi"`
 	KiriTakBereaksi          string `json:"kiri_tak_bereaksi"`
+	MekanismeDetail1         string `json:"mekanisme_detail1"`
+	MekanismeDetail2         string `json:"mekanisme_detail2"`
+	KekerasanPada            string `json:"kekerasan_pada"`
+	KekerasanLainnya         string `json:"kekerasan_lainnya"`
+	KekuatanNadi             string `json:"kekuatan_nadi"`
 	FotoKepalaLeherBedah     string `json:"foto_kepala_leher_bedah"`
 	FotoThoraxBedah          string `json:"foto_thorax_bedah"`
 	FotoAbdomenBedah         string `json:"foto_abdomen_bedah"`
