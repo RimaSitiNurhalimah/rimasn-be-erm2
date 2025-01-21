@@ -12,6 +12,12 @@ type PasienMCU struct {
 	KdUnitLayanan        int64     `json:"kd_unit_layanan" gorm:"type:int8"`
 	KdInstalasi          int64     `json:"kd_instalasi" gorm:"type:int8"`
 	Kelas                string    `json:"kelas" gorm:"type:varchar(225)"`
+	KdUnitBpjs           string    `json:"kd_unit_bpjs" gorm:"type:varchar(20)"`
+	StandarPelayanan     string    `json:"standar_pelayanan" gorm:"type:varchar(225)"`
+	FotoURLPasien        string    `json:"foto_url_pasien" gorm:"type:text"`
+	FotoURLIdentitas     string    `json:"foto_url_identitas" gorm:"type:text"`
+	FotoPasien           string    `json:"foto_pasien" gorm:"type:text"`
+	FotoIdentitas        string    `json:"foto_identitas" gorm:"type:text"`
 	CreatedAt            time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt            time.Time `json:"-" gorm:"autoUpdateTime"`
 	StatusSelesaiLayanan bool      `json:"status_selesai_layanan" gorm:"type:boolean;default:false"`
@@ -26,5 +32,11 @@ type PayloadPasienMCU struct {
 	KdUnitLayanan        int64  `json:"kd_unit_layanan" gorm:"type:int8"`
 	KdInstalasi          int64  `json:"kd_instalasi" gorm:"type:int8"`
 	Kelas                string `json:"kelas" gorm:"type:varchar(225)"`
+	KdUnitBpjs           string    `json:"kd_unit_bpjs" gorm:"type:varchar(20)"`
+	StandarPelayanan     string    `json:"standar_pelayanan" gorm:"type:varchar(225)"`
+	FotoURLPasien        string    `json:"foto_url_pasien" gorm:"type:text"`
+	FotoURLIdentitas     string    `json:"foto_url_identitas" gorm:"type:text"`
+	FotoPasien           string    `json:"foto_pasien" gorm:"type:text"`
+	FotoIdentitas        string    `json:"foto_identitas" gorm:"type:text"`
 	StatusSelesaiLayanan bool   `json:"status_selesai_layanan" gorm:"type:boolean;default:false"`
 }
