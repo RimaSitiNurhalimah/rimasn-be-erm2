@@ -185,6 +185,11 @@ func (c *pengkajianBedahController) Create(ctx *gin.Context) (PengkajianBedah, e
 	pengkajian.KiriLambat = createPengkajian.KiriLambat
 	pengkajian.KiriDilatasi = createPengkajian.KiriDilatasi
 	pengkajian.KiriTakBereaksi = createPengkajian.KiriTakBereaksi
+	pengkajian.KekerasanPada = createPengkajian.KekerasanPada
+	pengkajian.KekerasanLainnya = createPengkajian.KekerasanLainnya
+	pengkajian.KekuatanNadi = createPengkajian.KekuatanNadi
+	pengkajian.MekanismeDetail1 = createPengkajian.MekanismeDetail1
+	pengkajian.MekanismeDetail2 = createPengkajian.MekanismeDetail2
 
 	result, err := c.service.Create(pengkajian)
 	if err != nil {
@@ -366,6 +371,11 @@ func (c *pengkajianBedahController) Update(ctx *gin.Context) (PengkajianBedah, e
 	pengkajian.KiriLambat = updatePengkajian.KiriLambat
 	pengkajian.KiriDilatasi = updatePengkajian.KiriDilatasi
 	pengkajian.KiriTakBereaksi = updatePengkajian.KiriTakBereaksi
+	pengkajian.MekanismeDetail1 = updatePengkajian.MekanismeDetail1
+	pengkajian.MekanismeDetail2 = updatePengkajian.MekanismeDetail2
+	pengkajian.KekerasanPada = updatePengkajian.KekerasanPada
+	pengkajian.KekerasanLainnya = updatePengkajian.KekerasanLainnya
+	pengkajian.KekuatanNadi = updatePengkajian.KekuatanNadi
 
 	result, err := c.service.Update(pengkajian)
 	if err != nil {

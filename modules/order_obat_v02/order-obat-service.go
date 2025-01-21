@@ -427,7 +427,7 @@ func (s *orderObatService) PublishOrderObat(nomorResep string) error {
 
 	fmt.Println("Data JSON yang akan dikirim:", string(dataJson))
 
-	if _, err_req := s.nc.Request("terima-order-farmasi", dataJson, 500*time.Millisecond); err_req != nil {
+	if _, err_req := s.nc.Request("terima.order.farmasi", dataJson, 500*time.Millisecond); err_req != nil {
 		return fmt.Errorf("gagal publish ke NATS: %v", err_req)
 	}
 
