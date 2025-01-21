@@ -2,11 +2,12 @@ package spri
 
 import (
 	"fmt"
-	"github.com/gin-gonic/gin"
 	"net/http"
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/gin-gonic/gin"
 )
 
 type SpriController struct {
@@ -31,22 +32,26 @@ func (c *SpriController) Create(ctx *gin.Context) {
 	}
 
 	newspri := &Spri{
-		NoRegistrasi:    input.NoRegistrasi,
-		NoKartu:         input.NoKartu,
-		NoRm:            input.NoRm,
-		KdDokter:        input.KdDokter,
-		KategoriPasien:  input.KategoriPasien,
-		NamaDokter:      input.NamaDokter,
-		KdUnitLayanan:   input.KdUnitLayanan,
-		NamaUnitLayanan: input.NamaUnitLayanan,
-		TglSpri:         input.TglSpri,
-		KdInstalasi:     input.KdInstalasi,
-		Keterangan:      input.Keterangan,
+		NoRegistrasi:      input.NoRegistrasi,
+		NoKartu:           input.NoKartu,
+		NoRm:              input.NoRm,
+		KdDokter:          input.KdDokter,
+		KategoriPasien:    input.KategoriPasien,
+		NamaDokter:        input.NamaDokter,
+		KodeDiagnosa:      input.KodeDiagnosa,
+		NamaDiagnosa:      input.NamaDiagnosa,
+		KdUnitLayanan:     input.KdUnitLayanan,
+		NamaUnitLayanan:   input.NamaUnitLayanan,
+		TglSpri:           input.TglSpri,
+		TglRencanaKontrol: input.TglRencanaKontrol,
+		NoSep:             input.NoSep,
+		KdInstalasi:       input.KdInstalasi,
+		Keterangan:        input.Keterangan,
 	}
 
 	if input.KategoriPasien == "umum" {
 		dokterStr := fmt.Sprintf("%03d", input.KdDokter)
-		unitStr := fmt.Sprintf("%03d", input.KdUnitLayanan)
+		unitStr := fmt.Sprintf("%03s", input.KdUnitLayanan)
 		currentDate := time.Now().Format("060102")
 
 		lastSpri, err := c.service.GetLastSpri(dokterStr + unitStr + currentDate)
@@ -78,18 +83,22 @@ func (c *SpriController) Create(ctx *gin.Context) {
 
 	ctx.JSON(http.StatusCreated, gin.H{
 		"data": gin.H{
-			"no_spri":           newspri.NoSpri,
-			"kateogri_pasien":   input.KategoriPasien,
-			"no_registrasi":     input.NoRegistrasi,
-			"no_kartu":          input.NoKartu,
-			"no_rm":             input.NoRm,
-			"kd_dokter":         input.KdDokter,
-			"nama_dokter":       input.NamaDokter,
-			"kd_unit_layanan":   input.KdUnitLayanan,
-			"nama_unit_layanan": input.NamaUnitLayanan,
-			"kd_instalasi":      input.KdInstalasi,
-			"tgl_spri":          input.TglSpri,
-			"keterangan":        input.Keterangan,
+			"no_spri":             newspri.NoSpri,
+			"tgl_spri":            input.TglSpri,
+			"tgl_rencana_kontrol": input.TglRencanaKontrol,
+			"no_sep":              input.NoSep,
+			"kateogri_pasien":     input.KategoriPasien,
+			"no_registrasi":       input.NoRegistrasi,
+			"no_kartu":            input.NoKartu,
+			"no_rm":               input.NoRm,
+			"kd_dokter":           input.KdDokter,
+			"nama_dokter":         input.NamaDokter,
+			"kode_diagnosa":       input.KodeDiagnosa,
+			"nama_diagnosa":       input.NamaDiagnosa,
+			"kd_unit_layanan":     input.KdUnitLayanan,
+			"nama_unit_layanan":   input.NamaUnitLayanan,
+			"kd_instalasi":        input.KdInstalasi,
+			"keterangan":          input.Keterangan,
 		},
 	})
 }
@@ -207,11 +216,16 @@ func (c *SpriController) Update(ctx *gin.Context) {
 	spri.NoRm = input.NoRm
 	spri.KdDokter = input.KdDokter
 	spri.NamaDokter = input.NamaDokter
+	spri.KodeDiagnosa = input.KodeDiagnosa
+	spri.NamaDiagnosa = input.NamaDiagnosa
 	spri.KdUnitLayanan = input.KdUnitLayanan
 	spri.NamaUnitLayanan = input.NamaUnitLayanan
+	spri.KategoriPasien = input.KategoriPasien
 	spri.KdInstalasi = input.KdInstalasi
 	spri.Keterangan = input.Keterangan
 	spri.TglSpri = input.TglSpri
+	spri.TglRencanaKontrol = input.TglRencanaKontrol
+	spri.NoRm = input.NoRm
 
 	if err := c.service.Update(spri); err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal memperbarui SPRI"})
@@ -220,18 +234,22 @@ func (c *SpriController) Update(ctx *gin.Context) {
 
 	ctx.JSON(http.StatusOK, gin.H{
 		"data": gin.H{
-			"no_spri":           spri.NoSpri,
-			"kategori_pasien":   spri.KategoriPasien,
-			"no_registrasi":     spri.NoRegistrasi,
-			"no_kartu":          spri.NoKartu,
-			"no_rm":             spri.NoRm,
-			"kd_dokter":         spri.KdDokter,
-			"nama_dokter":       spri.NamaDokter,
-			"kd_unit_layanan":   spri.KdUnitLayanan,
-			"nama_unit_layanan": spri.NamaUnitLayanan,
-			"kd_instalasi":      spri.KdInstalasi,
-			"tgl_spri":          spri.TglSpri,
-			"keterangan":        spri.Keterangan,
+			"no_spri":             spri.NoSpri,
+			"tgl_spri":            input.TglSpri,
+			"tgl_rencana_kontrol": input.TglRencanaKontrol,
+			"no_rm":               spri.NoRm,
+			"no_sep":              input.NoSep,
+			"kategori_pasien":     spri.KategoriPasien,
+			"no_registrasi":       spri.NoRegistrasi,
+			"no_kartu":            spri.NoKartu,
+			"kd_dokter":           spri.KdDokter,
+			"nama_dokter":         spri.NamaDokter,
+			"kode_diagnosa":       input.KodeDiagnosa,
+			"nama_diagnosa":       input.NamaDiagnosa,
+			"kd_unit_layanan":     spri.KdUnitLayanan,
+			"nama_unit_layanan":   spri.NamaUnitLayanan,
+			"kd_instalasi":        spri.KdInstalasi,
+			"keterangan":          spri.Keterangan,
 		},
 	})
 }

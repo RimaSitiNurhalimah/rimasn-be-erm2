@@ -11,6 +11,7 @@ type PasienIGDController interface {
 	GetList(c *gin.Context)
 	UpdateStatus(c *gin.Context)
 	GetListPasienSelesai(c *gin.Context)
+	GetPasienByNoRegistrasiHandler(ctx *gin.Context)
 }
 
 type pasienIGDController struct {
@@ -25,10 +26,9 @@ func NewPasienIGDController(service PasienIGDService) PasienIGDController {
 
 func (controller *pasienIGDController) GetList(c *gin.Context) {
 	tanggal_registrasi := c.Query("tanggal_registrasi")
-
-	limit, _ := strconv.Atoi(c.Query("limit"))
-	offset, _ := strconv.Atoi(c.Query("offset"))
-	page, _ := strconv.Atoi(c.Query("page"))
+	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "10"))
+	offset, _ := strconv.Atoi(c.DefaultQuery("offset", "0"))
+	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
 
 	kd_dokterStr := c.Query("kd_dokter")
 	var kd_dokter *int
@@ -40,6 +40,10 @@ func (controller *pasienIGDController) GetList(c *gin.Context) {
 			return
 		}
 		kd_dokter = &kd_dokterValue
+	}
+
+	if page > 1 {
+		offset = (page - 1) * limit
 	}
 
 	pasienIgd, totalRow, err := controller.service.GetList(limit, offset, page, kd_dokter, tanggal_registrasi)
@@ -56,9 +60,13 @@ func (controller *pasienIGDController) GetList(c *gin.Context) {
 
 func (controller *pasienIGDController) GetListPasienSelesai(c *gin.Context) {
 	tanggal_registrasi := c.Query("tanggal_registrasi")
-	limit, _ := strconv.Atoi(c.Query("limit"))
-	offset, _ := strconv.Atoi(c.Query("offset"))
-	page, _ := strconv.Atoi(c.Query("page"))
+	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "10"))
+	offset, _ := strconv.Atoi(c.DefaultQuery("offset", "0"))
+	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
+
+	if page > 1 {
+		offset = (page - 1) * limit
+	}
 
 	pasienIgd, totalRow, err := controller.service.GetListPasienSelesai(limit, offset, page, tanggal_registrasi)
 	if err != nil {
@@ -87,4 +95,27 @@ func (controller *pasienIGDController) UpdateStatus(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{"message": "Status berhasil diperbarui"})
+}
+
+func (controller *pasienIGDController) GetPasienByNoRegistrasiHandler(ctx *gin.Context) {
+	noRegistrasi := ctx.Param("no_registrasi")
+
+	if noRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{
+			"message": "NoRegistrasi is required",
+		})
+		return
+	}
+
+	pasien, err := controller.service.GetListByNoRegistrasi(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusNotFound, gin.H{
+			"error": err.Error(),
+		})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"data": pasien,
+	})
 }

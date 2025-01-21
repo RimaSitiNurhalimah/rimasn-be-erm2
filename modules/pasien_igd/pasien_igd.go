@@ -6,14 +6,15 @@ import (
 )
 
 type PasienIgd struct {
-	NoRegistrasi         string             `json:"no_registrasi" gorm:"primaryKey;type:varchar(18)"`
+	NoRegistrasi         string             `json:"no_registrasi" gorm:"primaryKey;type:varchar(30)"`
 	NoRm                 string             `json:"no_rm" gorm:"type:varchar(30)"`
+	NoSep                string             `json:"no_sep" gorm:"type:varchar(255)"`
 	NomorTriase          string             `json:"nomor_triase" gorm:"type:varchar(255);foreignKey:NomorTriase;references:NomorTriase"`
 	Triase               *triase_v01.Triase `json:"triase" gorm:"foreignKey:NomorTriase;references:NomorTriase"`
 	NamaPasien           string             `json:"nama_pasien" gorm:"type:varchar(50);"`
 	KdJenisKelamin       int64              `json:"kd_jenis_kelamin" gorm:"type:int8;"`
 	JenisKelamin         string             `json:"jenis_kelamin" gorm:"type:varchar(30);"`
-	KategoriPasien       string             `json:"kategori_pasien" gorm:"type:varchar(30)"`
+	CaraBayar            string             `json:"cara_bayar" gorm:"type:varchar(20)"`
 	NamaAlias            string             `json:"nama_alias" gorm:"type:varchar(255)"`
 	KdUnitLayanan        int64              `json:"kd_unit_layanan" gorm:"type:int8"`
 	KdInstalasi          string             `json:"kd_instalasi" gorm:"type:varchar(225)"`
@@ -31,14 +32,14 @@ type PasienIgd struct {
 }
 
 type PayloadPasienIgd struct {
-	NoRegistrasi         string             `json:"no_registrasi" gorm:"primaryKey;type:varchar(18)"`
+	NoRegistrasi         string             `json:"no_registrasi" gorm:"primaryKey;type:varchar(30)"`
 	NoRm                 string             `json:"no_rm" gorm:"type:varchar(30)"`
 	NomorTriase          string             `json:"nomor_triase" gorm:"type:varchar(255);foreignKey:NomorTriase;references:NomorTriase"`
 	Triase               *triase_v01.Triase `json:"triase" gorm:"foreignKey:NomorTriase;references:NomorTriase"`
 	NamaPasien           string             `json:"nama_pasien" gorm:"type:varchar(50);"`
 	KdJenisKelamin       int64              `json:"kd_jenis_kelamin" gorm:"type:int;;"`
 	JenisKelamin         string             `json:"jenis_kelamin" gorm:"type:varchar(30);"`
-	KategoriPasien       string             `json:"kategori_pasien" gorm:"type:varchar(30)"`
+	CaraBayar            string             `json:"cara_bayar" gorm:"type:varchar(20)"`
 	NamaAlias            string             `json:"nama_alias" gorm:"type:varchar(255)"`
 	SumberKedatangan     string             `json:"sumber_kedatangan" gorm:"type:varchar(5100)"`
 	KdUnitLayanan        int64              `json:"kd_unit_layanan" gorm:"type:int8"`

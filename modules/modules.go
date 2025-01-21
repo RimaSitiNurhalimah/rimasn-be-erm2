@@ -6,6 +6,7 @@ import (
 	"be-erm/helper"
 	"be-erm/modules/adime"
 	"be-erm/modules/cppt"
+	"be-erm/modules/order_ambulance"
 	"be-erm/modules/order_lab_mi"
 	"be-erm/modules/order_lab_pa"
 	"be-erm/modules/order_lab_pk"
@@ -74,18 +75,19 @@ func (m *modules) Init() {
 	pengkajian_non_bedah.NewPengkajianNonBedahServer(api, m.db).Init()
 	pengkajianbidan.NewPengkajianBidanServer(api, m.db, m.version).Init()
 	pengkajianbedah.NewPengkajianBedahServer(api, m.db).Init()
-	pasienradiologi.NewPasienRadiologiServer(api, m.db).Init()
-	pasienradioterapi.NewPasienRadioterapiServer(api, m.db).Init()
-	pasienkemoterapi.NewPasienKemoterapiServer(api, m.db).Init()
-	pasienhemodialisa.NewPasienHemodialisaServer(api, m.db).Init()
-	pasienmcu.NewPasienMCUServer(api, m.db).Init()
-	pasienrehabilitasimedis.NewPasienRehabilitasiMedisServer(api, m.db).Init()
+	pasienradioterapi.NewPasienRadioterapiServer(api, m.db, m.nc).Init()
+	pasienkemoterapi.NewPasienKemoterapiServer(api, m.db, m.nc).Init()
+	pasienhemodialisa.NewPasienHemodialisaServer(api, m.db, m.nc).Init()
 	order_radiologi.NewOrderRadiologiServer(api, m.db, m.nc, m.version).Init()
 	order_obat_v02.NewOrderObatServer(api, m.db, m.nc, m.version).Init()
 	order_operasi.NewOrderOperasiServer(api, m.db, m.nc, m.version).Init()
 	order_lab_mi.NewOrderLabMiServer(api, m.db, m.nc, m.version).Init()
 	order_lab_pa.NewOrderLabPaServer(api, m.db, m.nc, m.version).Init()
 	order_lab_pk.NewOrderLabPkServer(api, m.db, m.nc, m.version).Init()
+	order_ambulance.NewOrderAmbuServer(api, m.db, m.nc, m.version).Init()
+	pasienrehabilitasimedis.NewPasienRehabilitasiMedisServer(api, m.db, m.nc).Init()
+	pasienmcu.NewPasienMCUServer(api, m.db, m.nc).Init()
+	pasienradiologi.NewPasienRadiologiServer(api, m.db, m.nc).Init()
 }
 
 type Version interface {

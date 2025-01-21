@@ -12,6 +12,7 @@ type PasienRawatJalanService interface {
 	GetList(limit, offset, page int, search string) ([]PasienRawatJalan, int64, error)
 	GetListSelesaiLayanan(limit, offset, page int, search string) ([]PasienRawatJalan, int64, error)
 	UpdateStatus(noRegistrasi string) error
+	GetByNoRegistrasi(noRegistrasi string) (PasienRawatJalan, error)
 }
 
 type pasienRawatJalanService struct {
@@ -106,4 +107,23 @@ func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string) error {
 	}
 
 	return nil
+}
+
+
+func (s *pasienRawatJalanService) GetByNoRegistrasi(noRegistrasi string) (PasienRawatJalan, error) {
+	var pasien PasienRawatJalan
+
+	if noRegistrasi == "" {
+		return pasien, fmt.Errorf("no_registrasi tidak boleh kosong")
+	}
+
+	err := s.db.Model(&PasienRawatJalan{}).
+		Where("no_registrasi = ?", noRegistrasi).
+		First(&pasien).Error
+
+	if err != nil {
+		return pasien, fmt.Errorf("pasien dengan no_registrasi %s tidak ditemukan: %v", noRegistrasi, err)
+	}
+
+	return pasien, nil
 }

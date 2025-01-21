@@ -138,6 +138,7 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 	orderObat := OrderObat{
 		NomorResep:        now.Format("20060102150405"),
 		NoRegistrasi:      input.NoRegistrasi,
+		CaraBayar:         input.CaraBayar,
 		KdInstalasi:       input.KdInstalasi,
 		NamaInstalasi:     input.NamaInstalasi,
 		KdUnitPelayanan:   input.KdUnitPelayanan,
@@ -146,6 +147,7 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 		KdPetugasMedis:    input.KdPetugasMedis,
 		NamaPetugasMedis:  input.NamaPetugasMedis,
 		TanggalResep:      input.TanggalResep,
+		TujuanOrder:       input.TujuanOrder,
 		Draf:              now.Format("01-02-2006 12:29:01"),
 		CreatedAt:         time.Now(),
 	}
@@ -401,6 +403,7 @@ func (s *orderObatService) PublishOrderObat(nomorResep string) error {
 		OrderObat: OrderObat{
 			NomorResep:        orderObat.NomorResep,
 			NoRegistrasi:      orderObat.NoRegistrasi,
+			CaraBayar:         orderObat.CaraBayar,
 			KdInstalasi:       orderObat.KdInstalasi,
 			NamaInstalasi:     orderObat.NamaInstalasi,
 			KdUnitPelayanan:   orderObat.KdUnitPelayanan,
@@ -409,6 +412,7 @@ func (s *orderObatService) PublishOrderObat(nomorResep string) error {
 			KdPetugasMedis:    orderObat.KdPetugasMedis,
 			NamaPetugasMedis:  orderObat.NamaPetugasMedis,
 			TanggalResep:      orderObat.TanggalResep,
+			TujuanOrder:       orderObat.TujuanOrder,
 		},
 		OrderObatRacikanList:    listOrderObatRacikan,
 		OrderObatNonRacikanList: listOrderObatNonRacikan,
@@ -423,7 +427,7 @@ func (s *orderObatService) PublishOrderObat(nomorResep string) error {
 
 	fmt.Println("Data JSON yang akan dikirim:", string(dataJson))
 
-	if _, err_req := s.nc.Request("terima-order-farmasi", dataJson, 500*time.Millisecond); err_req != nil {
+	if _, err_req := s.nc.Request("terima.order.farmasi", dataJson, 500*time.Millisecond); err_req != nil {
 		return fmt.Errorf("gagal publish ke NATS: %v", err_req)
 	}
 

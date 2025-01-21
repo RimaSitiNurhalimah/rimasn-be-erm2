@@ -38,6 +38,7 @@ func (s *orderRadiologiService) CreateOrderRadiologi(input *OrderRadiologiCreate
 	orderRadiologi := OrderRadiologi{
 		NomorOrder:            now.Format("20060102150405"),
 		NoRegistrasi:          input.NoRegistrasi,
+		CaraBayar:             input.CaraBayar,
 		KdInstalasi:           input.KdInstalasi,
 		NamaInstalasi:         input.NamaInstalasi,
 		KdUnitPelayanan:       input.KdUnitPelayanan,
@@ -189,6 +190,7 @@ func (s *orderRadiologiService) PublishOrder(nomorOrder string) error {
 		OrderRadiologi: OrderRadiologi{
 			NomorOrder:            orderRadiologi.NomorOrder,
 			NoRegistrasi:          orderRadiologi.NoRegistrasi,
+			CaraBayar:             orderRadiologi.CaraBayar,
 			KdInstalasi:           orderRadiologi.KdInstalasi,
 			NamaInstalasi:         orderRadiologi.NamaInstalasi,
 			KdUnitPelayanan:       orderRadiologi.KdUnitPelayanan,

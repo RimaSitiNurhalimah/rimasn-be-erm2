@@ -7,6 +7,7 @@ import (
 type OrderRadiologi struct {
 	NomorOrder            string    `json:"nomor_order" grom:"column:nomor_order;primaryKey"`
 	NoRegistrasi          string    `json:"no_registrasi" gorm:"column:no_registrasi;type:varchar(255);"`
+	CaraBayar             string    `json:"cara_bayar" gorm:"type:varchar(20)"`
 	KdInstalasi           int64     `json:"kd_instalasi" grom:"column:kd_instalasi"`
 	NamaInstalasi         string    `json:"nama_instalasi" grom:"column:nama_instalasi"`
 	KdUnitPelayanan       int64     `json:"kd_unit_pelayanan" grom:"column:kd_unit_pelayanan"`
@@ -43,6 +44,7 @@ type PayloadTindakanOrderRadiologi struct {
 
 type OrderRadiologiCreate struct {
 	NoRegistrasi          string `json:"no_registrasi"`
+	CaraBayar             string `json:"cara_bayar" gorm:"type:varchar(20)"`
 	KdInstalasi           int64  `json:"kd_instalasi"`
 	NamaInstalasi         string `json:"nama_instalasi"`
 	KdUnitPelayanan       int64  `json:"kd_unit_pelayanan"`

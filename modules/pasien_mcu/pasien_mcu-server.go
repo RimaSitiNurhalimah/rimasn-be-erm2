@@ -5,19 +5,22 @@ import (
 	"log"
 
 	"github.com/gin-gonic/gin"
+	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
 )
 
 type PasienMCUServer struct {
 	router  *gin.RouterGroup
 	db      *gorm.DB
+	nc      *nats.Conn
 	version string
 }
 
-func NewPasienMCUServer(router *gin.RouterGroup, db *gorm.DB) *PasienMCUServer {
+func NewPasienMCUServer(router *gin.RouterGroup, db *gorm.DB, nc *nats.Conn) *PasienMCUServer {
 	return &PasienMCUServer{
 		router:  router,
 		db:      db,
+		nc:      nc,
 		version: "/v1.0",
 	}
 }
@@ -28,19 +31,19 @@ func (s *PasienMCUServer) Init() {
 		log.Fatal("Cannot load config:", err)
 	}
 	if configEnv.IsMigrate == "Y" {
-
-		err := s.db.AutoMigrate(&PasienMcu{})
+		err := s.db.AutoMigrate(&PasienMCU{})
 		if err != nil {
 			log.Printf("Failed to auto migrate PasienMCU: %v", err)
 		}
 	}
-
-	pasienMCUService := NewPasienMCUService(s.db)
+	pasienMCUService := NewPasienMCUService(s.db, s.nc)
 	pasienMCUController := NewPasienMCUController(pasienMCUService)
 
-	pasienMCURouter := s.router.Group(s.version + "/pasienmcu")
+	pasienMCURouter := s.router.Group(s.version + "/pasien-mcu")
 	{
 		pasienMCURouter.GET("/getlist", pasienMCUController.GetList)
 		pasienMCURouter.PUT("/update/status/:no_registrasi", pasienMCUController.UpdateStatus)
+		pasienMCURouter.GET("/getlist/selesai-layanan", pasienMCUController.GetListSelesaiLayanan)
+		pasienMCURouter.GET("/getlist/by-no-registrasi/:no_registrasi", pasienMCUController.GetByNoRegistrasi)
 	}
 }
