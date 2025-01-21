@@ -209,7 +209,7 @@ func (s *orderOperasiService) PublishOrder(nomorOrder string) error {
 		return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err_mars)
 	}
 
-	topic := "terima-order-operasi"
+	topic := "terima.order.operasi"
 	if _, err_req := s.nc.Request(topic, dataJson, 500*time.Millisecond); err_req != nil {
 		return fmt.Errorf("gagal publish ke NATS: %v", err_req)
 	}

@@ -117,7 +117,7 @@ func (s *orderLabService) Publish(nomorOrderLab string) error {
 		return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err)
 	}
 
-	topic := "terima-order-lab-pk"
+	topic := "terima.order.lab.pk"
 	if _, err_req := s.nc.Request(topic, dataJson, 500*time.Millisecond); err_req != nil {
 		return fmt.Errorf("gagal publish ke NATS: %v", err_req)
 	}
