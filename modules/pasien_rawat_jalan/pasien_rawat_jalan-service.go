@@ -9,7 +9,7 @@ import (
 )
 
 type PasienRawatJalanService interface {
-	GetList(limit, offset, page int, search string) ([]PasienRawatJalan, int64, error)
+	GetList(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string) ([]PasienRawatJalan, int64, error)
 	GetListSelesaiLayanan(limit, offset, page int, search string) ([]PasienRawatJalan, int64, error)
 	UpdateStatus(noRegistrasi string) error
 	GetByNoRegistrasi(noRegistrasi string) (PasienRawatJalan, error)
@@ -27,7 +27,7 @@ func NewPasienRawatJalanService(db *gorm.DB, nc *nats.Conn) PasienRawatJalanServ
 	}
 }
 
-func (s *pasienRawatJalanService) GetList(limit, offset, page int, search string) ([]PasienRawatJalan, int64, error) {
+func (s *pasienRawatJalanService) GetList(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string) ([]PasienRawatJalan, int64, error) {
 	var admLayanans []PasienRawatJalan
 	var totalRow int64
 
@@ -43,8 +43,19 @@ func (s *pasienRawatJalanService) GetList(limit, offset, page int, search string
 	}
 
 	query1 := s.db.Session(&gorm.Session{NewDB: true}).Table("erm.pasien_rawat_jalan").Model(&PasienRawatJalan{})
+
 	if search != "" {
 		query1 = query1.Where("no_registrasi LIKE ? OR nama_pasien LIKE ?", "%"+search+"%", "%"+search+"%")
+	}
+
+	if KDDokter != 0 {
+		query1 = query1.Where("kd_dokter = ?", KDDokter)
+	}
+	if Dokter != "" {
+		query1 = query1.Where("dokter LIKE ?", "%"+Dokter+"%")
+	}
+	if KDDokterBpjs != "" {
+		query1 = query1.Where("kd_dokter_bpjs = ?", KDDokterBpjs)
 	}
 
 	if page > 0 {
@@ -108,7 +119,6 @@ func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string) error {
 
 	return nil
 }
-
 
 func (s *pasienRawatJalanService) GetByNoRegistrasi(noRegistrasi string) (PasienRawatJalan, error) {
 	var pasien PasienRawatJalan

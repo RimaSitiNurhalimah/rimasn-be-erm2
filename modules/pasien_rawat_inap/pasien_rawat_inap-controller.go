@@ -23,12 +23,15 @@ func (c *PasienRawatInapController) GetList(ctx *gin.Context) {
 	offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
 	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
 
-	result, totalRow, err := c.service.GetList(limit, offset, page)
+	kdDokter, _ := strconv.ParseInt(ctx.DefaultQuery("kd_dokter", "0"), 10, 64)
+	dokter := ctx.DefaultQuery("dokter", "")
+	kdDokterBpjs := ctx.DefaultQuery("kd_dokter_bpjs", "")
+
+	result, totalRow, err := c.service.GetList(limit, offset, page, kdDokter, dokter, kdDokterBpjs)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	log.Printf("Fetched %d records", len(result))
 
 	if len(result) == 0 {
 		ctx.JSON(http.StatusOK, gin.H{

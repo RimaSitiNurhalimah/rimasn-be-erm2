@@ -139,6 +139,8 @@ func (s *tindakanService) CreateTindakan(input TindakanCreate) (*Tindakan, error
 		KdTindakan:        input.KdTindakan,
 		DeskripsiTindakan: input.DeskripsiTindakan,
 		Nominal:           input.Nominal,
+		StandarPelayanan:  input.StandarPelayanan,
+		Kelas:             input.Kelas,
 		Status:            status,
 		TglCreated:        now.Format("02-01-2006"),
 		TglLatestModified: now.Format("02-01-2006"),
@@ -180,6 +182,8 @@ func (s *tindakanService) UpdateTindakan(input TindakanEdit) (*Tindakan, error) 
 		"kd_tindakan":         input.KdTindakan,
 		"deskripsi_tindakan":  input.DeskripsiTindakan,
 		"nominal":             input.Nominal,
+		"standar_pelayanan":   input.StandarPelayanan,
+		"kelas":               input.Kelas,
 		"tgl_latest_modified": now.Format("02-01-2006"),
 	}
 
@@ -217,6 +221,8 @@ func (s *tindakanService) SendToRmById(id string) (*Tindakan, error) {
 		"kd_tindakan":        tindakan.KdTindakan,
 		"deskripsi_tindakan": tindakan.DeskripsiTindakan,
 		"nominal":            tindakan.Nominal,
+		"standar_pelayanan":  tindakan.StandarPelayanan,
+		"kelas":              tindakan.Kelas,
 	}
 
 	dataJson, err := json.Marshal(payload)

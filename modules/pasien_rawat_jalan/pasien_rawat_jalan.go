@@ -17,6 +17,9 @@ type PasienRawatJalan struct {
 	FotoURLIdentitas     string    `json:"foto_url_identitas" gorm:"type:text"`
 	FotoPasien           string    `json:"foto_pasien" gorm:"type:text"`
 	FotoIdentitas        string    `json:"foto_identitas" gorm:"type:text"`
+	KDDokter             int64     `json:"kd_dokter"`
+	Dokter               string    `json:"dokter"`
+	KDDokterBpjs         string    `json:"kd_dokter_bpjs"`
 	StatusSelesaiLayanan bool      `json:"status_selesai_layanan" gorm:"type:boolean;default:false"`
 	CreatedAt            time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt            time.Time `json:"-" gorm:"autoUpdateTime"`
