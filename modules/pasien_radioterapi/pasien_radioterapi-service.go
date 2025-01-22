@@ -7,7 +7,7 @@ import (
 )
 
 type PasienRadioterapiService interface {
-	GetList(limit, offset, page int) ([]PasienRadioterapi, int64, error)
+	GetList(limit, offset, page int,kdDokter int64,dokter, kdDokterBpjs string,) ([]PasienRadioterapi, int64, error)
 	UpdateStatus(noRegistrasi string) error
 	GetListSelesaiLayanan(limit, offset, page int) ([]PasienRadioterapi, int64, error)
 	GetByNoRegistrasi(noRegistrasi string) (*PasienRadioterapi, error)
@@ -25,35 +25,42 @@ func NewPasienRadioterapiService(db *gorm.DB, nc *nats.Conn) PasienRadioterapiSe
 	}
 }
 
-func (s *pasienRadioterapiService) GetList(limit, offset, page int) ([]PasienRadioterapi, int64, error) {
-	var pasienRadioterapi []PasienRadioterapi
-	var totalRow int64
+func (s *pasienRadioterapiService) GetList(limit, offset, page int,kdDokter int64,dokter, kdDokterBpjs string,) ([]PasienRadioterapi, int64, error) {
+    var pasienRadioterapi []PasienRadioterapi
+    var totalRow int64
 
-	if page > 0 {
-		offset = (page - 1) * limit
-	}
+    if page > 0 {
+        offset = (page - 1) * limit
+    }
 
-	err := s.db.Model(&PasienRadioterapi{}).
-		Where("status_selesai_layanan = ?", false).
-		Count(&totalRow).Error
-	if err != nil {
-		return nil, 0, err
-	}
+    query := s.db.Model(&PasienRadioterapi{}).
+        Where("status_selesai_layanan = ?", false)
 
-	query := s.db.Model(&PasienRadioterapi{}).
-		Where("status_selesai_layanan = ?", false).
-		Order("no_registrasi asc")
+    if kdDokter > 0 {
+        query = query.Where("kd_dokter = ?", kdDokter)
+    }
+    if dokter != "" {
+        query = query.Where("dokter ILIKE ?", "%"+dokter+"%")
+    }
+    if kdDokterBpjs != "" {
+        query = query.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
+    }
 
-	if limit > 0 {
-		query = query.Limit(limit).Offset(offset)
-	}
+    err := query.Count(&totalRow).Error
+    if err != nil {
+        return nil, 0, err
+    }
 
-	err = query.Find(&pasienRadioterapi).Error
-	if err != nil {
-		return nil, 0, err
-	}
+    if limit > 0 {
+        query = query.Limit(limit).Offset(offset)
+    }
 
-	return pasienRadioterapi, totalRow, nil
+    err = query.Order("no_registrasi asc").Find(&pasienRadioterapi).Error
+    if err != nil {
+        return nil, 0, err
+    }
+
+    return pasienRadioterapi, totalRow, nil
 }
 
 func (s *pasienRadioterapiService) GetListSelesaiLayanan(limit, offset, page int) ([]PasienRadioterapi, int64, error) {

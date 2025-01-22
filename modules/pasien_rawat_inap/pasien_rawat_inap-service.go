@@ -2,12 +2,13 @@ package pasienrawatinap
 
 import (
 	"fmt"
+
 	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
 )
 
 type PasienRawatInapService interface {
-	GetList(limit, offset, page int) ([]PasienRawatInap, int64, error)
+	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs string) ([]PasienRawatInap, int64, error)
 	UpdateStatus(noRegistrasi string) error
 	GetListSelesaiLayanan(limit, offset, page int) ([]PasienRawatInap, int64, error)
 	GetByNoRegistrasi(noRegistrasi string) (*PasienRawatInap, error)
@@ -25,13 +26,24 @@ func NewPasienRawatInapService(db *gorm.DB, nc *nats.Conn) PasienRawatInapServic
 	}
 }
 
-func (s *pasienRawatInapService) GetList(limit, offset, page int) ([]PasienRawatInap, int64, error) {
+func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs string) ([]PasienRawatInap, int64, error) {
 	var pasienRawatInap []PasienRawatInap
 	var totalRow int64
 
-	err := s.db.Model(&PasienRawatInap{}).
-		Where("status_selesai_layanan = ?", false).
-		Count(&totalRow).Error
+	query := s.db.Model(&PasienRawatInap{}).
+		Where("status_selesai_layanan = ?", false)
+
+	if kdDokter > 0 {
+		query = query.Where("kd_dokter = ?", kdDokter)
+	}
+	if dokter != "" {
+		query = query.Where("dokter ILIKE ?", "%"+dokter+"%")
+	}
+	if kdDokterBpjs != "" {
+		query = query.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
+	}
+
+	err := query.Count(&totalRow).Error
 	if err != nil {
 		return nil, 0, err
 	}
@@ -40,15 +52,11 @@ func (s *pasienRawatInapService) GetList(limit, offset, page int) ([]PasienRawat
 		offset = (page - 1) * limit
 	}
 
-	query := s.db.Model(&PasienRawatInap{}).
-		Where("status_selesai_layanan = ?", false).
-		Order("no_registrasi asc")
-
 	if limit > 0 {
 		query = query.Limit(limit).Offset(offset)
 	}
 
-	err = query.Find(&pasienRawatInap).Error
+	err = query.Order("no_registrasi asc").Find(&pasienRawatInap).Error
 	if err != nil {
 		return nil, 0, err
 	}

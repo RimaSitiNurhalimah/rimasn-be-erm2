@@ -19,6 +19,8 @@ type Tindakan struct {
 	NamaPetugasMedis  string  `json:"nama_petugas_medis" gorm:"column:nama_petugas_medis;type:varchar(30)"`
 	KdTindakan        string  `json:"kd_tindakan" gorm:"column:kd_tindakan;type:char(30);"`
 	DeskripsiTindakan string  `json:"deskripsi_tindakan" gorm:"column:deskripsi_tindakan;type:text"`
+	Kelas             string  `json:"kelas" gorm:"type:varchar(225)"`
+	StandarPelayanan  string  `json:"standar_pelayanan" gorm:"type:varchar(225)"`
 	Nominal           int64   `json:"nominal" gorm:"column:nominal;type:int8;"`
 	RmPublished       *string `json:"rm_published" gorm:"column:rm_published;type:varchar(10)"`
 	Status            string  `json:"status"`
@@ -41,6 +43,8 @@ type TindakanCreate struct {
 	KdTindakan        string `json:"kd_tindakan"`
 	DeskripsiTindakan string `json:"deskripsi_tindakan"`
 	Nominal           int64  `json:"nominal"`
+	Kelas             string `json:"kelas" gorm:"type:varchar(225)"`
+	StandarPelayanan  string `json:"standar_pelayanan" gorm:"type:varchar(225)"`
 }
 
 type TindakanEdit struct {
@@ -59,6 +63,8 @@ type TindakanEdit struct {
 	KdTindakan        string `json:"kd_tindakan"`
 	DeskripsiTindakan string `json:"deskripsi_tindakan"`
 	Nominal           int64  `json:"nominal"`
+	Kelas             string `json:"kelas" gorm:"type:varchar(225)"`
+	StandarPelayanan  string `json:"standar_pelayanan" gorm:"type:varchar(225)"`
 }
 
 type PayloadAdm struct {
