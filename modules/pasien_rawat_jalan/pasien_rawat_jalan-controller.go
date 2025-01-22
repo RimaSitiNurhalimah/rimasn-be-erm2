@@ -38,10 +38,14 @@ func (db *PasienRawatJalanController) GetList(c *gin.Context) {
 	offsetStr := c.Query("offset")
 	pageStr := c.Query("page")
 	search := c.Query("search")
+	kdDokterStr := c.Query("kd_dokter")
+	dokter := c.Query("dokter")
+	kdDokterBpjs := c.Query("kd_dokter_bpjs")
 
 	limit := 10
 	offset := 0
 	page := 0
+	var kdDokter int64
 
 	if limitStr != "" {
 		l, err := strconv.Atoi(limitStr)
@@ -64,7 +68,14 @@ func (db *PasienRawatJalanController) GetList(c *gin.Context) {
 		}
 	}
 
-	rawatjalan, totalRow, err := db.service.GetList(limit, offset, page, search)
+	if kdDokterStr != "" {
+		kd, err := strconv.ParseInt(kdDokterStr, 10, 64)
+		if err == nil {
+			kdDokter = kd
+		}
+	}
+
+	rawatjalan, totalRow, err := db.service.GetList(limit, offset, page, search, kdDokter, dokter, kdDokterBpjs)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return

@@ -19,6 +19,9 @@ type PasienRadiologi struct {
 	FotoURLIdentitas     string    `json:"foto_url_identitas" gorm:"type:text"`
 	FotoPasien           string    `json:"foto_pasien" gorm:"type:text"`
 	FotoIdentitas        string    `json:"foto_identitas" gorm:"type:text"`
+	KDDokter             int64     `json:"kd_dokter"`
+	Dokter               string    `json:"dokter"`
+	KDDokterBpjs         string    `json:"kd_dokter_bpjs"`
 	CreatedAt            time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt            time.Time `json:"-" gorm:"autoUpdateTime"`
 	StatusSelesaiLayanan bool      `json:"status_selesai_layanan" gorm:"type:boolean;default:false"`
@@ -34,11 +37,14 @@ type PayloadPasienRadiologi struct {
 	KdInstalasiRadiologi int64  `json:"kd_instalasi_radiologi" gorm:"type:int8"`
 	JenisPemeriksaan     string `json:"jenis_pemeriksaan" gorm:"type:varchar(255)"`
 	Kelas                string `json:"kelas" gorm:"type:varchar(225)"`
-	KdUnitBpjs           string    `json:"kd_unit_bpjs" gorm:"type:varchar(20)"`
-	StandarPelayanan     string    `json:"standar_pelayanan" gorm:"type:varchar(225)"`
-	FotoURLPasien        string    `json:"foto_url_pasien" gorm:"type:text"`
-	FotoURLIdentitas     string    `json:"foto_url_identitas" gorm:"type:text"`
-	FotoPasien           string    `json:"foto_pasien" gorm:"type:text"`
-	FotoIdentitas        string    `json:"foto_identitas" gorm:"type:text"`
+	KdUnitBpjs           string `json:"kd_unit_bpjs" gorm:"type:varchar(20)"`
+	StandarPelayanan     string `json:"standar_pelayanan" gorm:"type:varchar(225)"`
+	FotoURLPasien        string `json:"foto_url_pasien" gorm:"type:text"`
+	FotoURLIdentitas     string `json:"foto_url_identitas" gorm:"type:text"`
+	FotoPasien           string `json:"foto_pasien" gorm:"type:text"`
+	FotoIdentitas        string `json:"foto_identitas" gorm:"type:text"`
+	KDDokter             int64  `json:"kd_dokter"`
+	Dokter               string `json:"dokter"`
+	KDDokterBpjs         string `json:"kd_dokter_bpjs"`
 	StatusSelesaiLayanan bool   `json:"status_selesai_layanan" gorm:"type:boolean;default:false"`
 }

@@ -130,7 +130,7 @@ func (s *orderAmbulanceService) PublishOrder(nomorOrder string) error {
 		return fmt.Errorf("gagal membuat payload JSON: %v", err)
 	}
 
-	topic := "terima-order-ambulance"
+	topic := "terima.order.ambulance"
 	if err := s.nc.Publish(topic, payloadBytes); err != nil {
 		return fmt.Errorf("gagal publish ke NATS: %v", err)
 	}
@@ -163,3 +163,5 @@ func (s *orderAmbulanceService) DeleteOrder(nomorOrder string) error {
 
 	return nil
 }
+
+

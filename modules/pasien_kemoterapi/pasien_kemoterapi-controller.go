@@ -19,16 +19,19 @@ func NewPasienKemoterapiController(service PasienKemoterapiService) *PasienKemot
 }
 
 func (c *PasienKemoterapiController) GetListKemoterapi(ctx *gin.Context) {
-	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))   
-	offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))  
-	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))     
+	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
+	offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
+	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
 
-	result, totalRow, err := c.service.GetListKemoterapi(limit, offset, page)
+	kdDokter, _ := strconv.ParseInt(ctx.DefaultQuery("kd_dokter", "0"), 10, 64)
+	dokter := ctx.DefaultQuery("dokter", "")
+	kdDokterBpjs := ctx.DefaultQuery("kd_dokter_bpjs", "")
+
+	result, totalRow, err := c.service.GetListKemoterapi(limit, offset, page, kdDokter, dokter, kdDokterBpjs)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-	log.Printf("%d", len(result))
 
 	if len(result) == 0 {
 		ctx.JSON(http.StatusOK, gin.H{
