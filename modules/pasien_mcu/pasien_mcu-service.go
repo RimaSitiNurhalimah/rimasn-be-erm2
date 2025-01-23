@@ -2,14 +2,15 @@ package pasienmcu
 
 import (
 	"fmt"
+
 	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
 )
 
 type PasienMCUService interface {
-	GetList(limit, offset, page int) ([]PasienMCU, int64, error)
+	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string) ([]PasienMCU, int64, error)
 	UpdateStatus(noRegistrasi string) error
-	GetListSelesaiLayanan(limit, offset, page int) ([]PasienMCU, int64, error)
+	GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string) ([]PasienMCU, int64, error)
 	GetByNoRegistrasi(noRegistrasi string) (*PasienMCU, error)
 }
 
@@ -25,7 +26,7 @@ func NewPasienMCUService(db *gorm.DB, nc *nats.Conn) PasienMCUService {
 	}
 }
 
-func (s *pasienMCUService) GetList(limit, offset, page int) ([]PasienMCU, int64, error) {
+func (s *pasienMCUService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string) ([]PasienMCU, int64, error) {
 	var pasienMCU []PasienMCU
 	var totalRow int64
 
@@ -41,8 +42,22 @@ func (s *pasienMCUService) GetList(limit, offset, page int) ([]PasienMCU, int64,
 	}
 
 	query := s.db.Model(&PasienMCU{}).
-		Where("status_selesai_layanan = ?", false).
-		Order("no_registrasi asc")
+		Where("status_selesai_layanan = ?", false)
+
+	if kdDokter > 0 {
+		query = query.Where("kd_dokter = ?", kdDokter)
+	}
+	if dokter != "" {
+		query = query.Where("dokter = ?", dokter)
+	}
+	if kdDokterBpjs != "" {
+		query = query.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
+	}
+	if search != "" {
+		query = query.Where("no_registrasi ILIKE ? OR nama_pasien ILIKE ? OR no_rm ILIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+	}
+
+	query = query.Order("no_registrasi asc")
 
 	if limit > 0 {
 		query = query.Limit(limit).Offset(offset)
@@ -56,7 +71,7 @@ func (s *pasienMCUService) GetList(limit, offset, page int) ([]PasienMCU, int64,
 	return pasienMCU, totalRow, nil
 }
 
-func (s *pasienMCUService) GetListSelesaiLayanan(limit, offset, page int) ([]PasienMCU, int64, error) {
+func (s *pasienMCUService) GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string) ([]PasienMCU, int64, error) {
 	var pasienMCU []PasienMCU
 	var totalRow int64
 
@@ -72,8 +87,22 @@ func (s *pasienMCUService) GetListSelesaiLayanan(limit, offset, page int) ([]Pas
 	}
 
 	query := s.db.Model(&PasienMCU{}).
-		Where("status_selesai_layanan = ?", true).
-		Order("no_registrasi asc")
+		Where("status_selesai_layanan = ?", true)
+
+	if kdDokter > 0 {
+		query = query.Where("kd_dokter = ?", kdDokter)
+	}
+	if dokter != "" {
+		query = query.Where("dokter = ?", dokter)
+	}
+	if kdDokterBpjs != "" {
+		query = query.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
+	}
+	if search != "" {
+		query = query.Where("no_registrasi ILIKE ? OR nama_pasien ILIKE ? OR no_rm ILIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+	}
+
+	query = query.Order("no_registrasi asc")
 
 	if limit > 0 {
 		query = query.Limit(limit).Offset(offset)

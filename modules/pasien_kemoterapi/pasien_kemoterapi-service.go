@@ -7,9 +7,9 @@ import (
 )
 
 type PasienKemoterapiService interface {
-	GetListKemoterapi(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs string) ([]PasienKemoterapi, int64, error)
+	GetListKemoterapi(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string) ([]PasienKemoterapi, int64, error)
 	UpdateStatusKemoterapi(noRegistrasi string) error
-	GetListSelesaiKemoterapi(limit, offset, page int) ([]PasienKemoterapi, int64, error)
+	GetListSelesaiKemoterapi(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string) ([]PasienKemoterapi, int64, error)
 	GetByNoRegistrasiKemoterapi(noRegistrasi string) (*PasienKemoterapi, error)
 }
 
@@ -25,73 +25,86 @@ func NewPasienKemoterapiService(db *gorm.DB, nc *nats.Conn) PasienKemoterapiServ
 	}
 }
 
-func (s *pasienKemoterapiService) GetListKemoterapi(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs string) ([]PasienKemoterapi, int64, error) {
-	var pasienKemoterapi []PasienKemoterapi
-	var totalRow int64
+func (s *pasienKemoterapiService) GetListKemoterapi(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string) ([]PasienKemoterapi, int64, error) {
+    var pasienKemoterapi []PasienKemoterapi
+    var totalRow int64
 
-	if page > 0 {
-		offset = (page - 1) * limit
-	}
+    if page > 0 {
+        offset = (page - 1) * limit
+    }
 
-	query := s.db.Model(&PasienKemoterapi{}).
-		Where("status_selesai_layanan = ?", false)
+    query := s.db.Model(&PasienKemoterapi{}).
+        Where("status_selesai_layanan = ?", false)
 
-	if kdDokter > 0 {
-		query = query.Where("kd_dokter = ?", kdDokter)
-	}
-	if dokter != "" {
-		query = query.Where("dokter ILIKE ?", "%"+dokter+"%")
-	}
-	if kdDokterBpjs != "" {
-		query = query.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
-	}
+    if kdDokter > 0 {
+        query = query.Where("kd_dokter = ?", kdDokter)
+    }
+    if dokter != "" {
+        query = query.Where("dokter = ?", dokter)
+    }
+    if kdDokterBpjs != "" {
+        query = query.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
+    }
+    if search != "" {
+        query = query.Where("no_registrasi ILIKE ? OR nama_pasien ILIKE ? OR no_rm ILIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+    }
 
-	err := query.Count(&totalRow).Error
-	if err != nil {
-		return nil, 0, err
-	}
+    err := query.Count(&totalRow).Error
+    if err != nil {
+        return nil, 0, err
+    }
 
-	if limit > 0 {
-		query = query.Limit(limit).Offset(offset)
-	}
+    if limit > 0 {
+        query = query.Limit(limit).Offset(offset)
+    }
 
-	err = query.Order("no_registrasi asc").Find(&pasienKemoterapi).Error
-	if err != nil {
-		return nil, 0, err
-	}
+    err = query.Order("no_registrasi asc").Find(&pasienKemoterapi).Error
+    if err != nil {
+        return nil, 0, err
+    }
 
-	return pasienKemoterapi, totalRow, nil
+    return pasienKemoterapi, totalRow, nil
 }
 
-func (s *pasienKemoterapiService) GetListSelesaiKemoterapi(limit, offset, page int) ([]PasienKemoterapi, int64, error) {
-	var pasienKemoterapi []PasienKemoterapi
-	var totalRow int64
+func (s *pasienKemoterapiService) GetListSelesaiKemoterapi(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string) ([]PasienKemoterapi, int64, error) {
+    var pasienKemoterapi []PasienKemoterapi
+    var totalRow int64
 
-	if page > 0 {
-		offset = (page - 1) * limit
-	}
+    if page > 0 {
+        offset = (page - 1) * limit
+    }
 
-	err := s.db.Model(&PasienKemoterapi{}).
-		Where("status_selesai_layanan = ?", true).
-		Count(&totalRow).Error
-	if err != nil {
-		return nil, 0, err
-	}
+    query := s.db.Model(&PasienKemoterapi{}).
+        Where("status_selesai_layanan = ?", true)
 
-	query := s.db.Model(&PasienKemoterapi{}).
-		Where("status_selesai_layanan = ?", true).
-		Order("no_registrasi asc")
+    if kdDokter > 0 {
+        query = query.Where("kd_dokter = ?", kdDokter)
+    }
+    if dokter != "" {
+        query = query.Where("dokter = ?", dokter)
+    }
+    if kdDokterBpjs != "" {
+        query = query.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
+    }
+    if search != "" {
+        query = query.Where("no_registrasi ILIKE ? OR nama_pasien ILIKE ? OR no_rm ILIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+    }
 
-	if limit > 0 {
-		query = query.Limit(limit).Offset(offset)
-	}
+    err := query.Count(&totalRow).Error
+    if err != nil {
+        return nil, 0, err
+    }
 
-	err = query.Find(&pasienKemoterapi).Error
-	if err != nil {
-		return nil, 0, err
-	}
+    if limit > 0 {
+        query = query.Limit(limit).Offset(offset)
+    }
 
-	return pasienKemoterapi, totalRow, nil
+    err = query.Order("no_registrasi asc").Find(&pasienKemoterapi).Error
+    if err != nil {
+        return nil, 0, err
+    }
+
+    return pasienKemoterapi, totalRow, nil
 }
 
 func (s *pasienKemoterapiService) UpdateStatusKemoterapi(noRegistrasi string) error {

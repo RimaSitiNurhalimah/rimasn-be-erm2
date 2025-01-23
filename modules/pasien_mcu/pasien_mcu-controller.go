@@ -19,29 +19,33 @@ func NewPasienMCUController(service PasienMCUService) *PasienMCUController {
 }
 
 func (c *PasienMCUController) GetList(ctx *gin.Context) {
-	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
-	offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
-	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
+    limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
+    offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
+    page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
+    kdDokter, _ := strconv.ParseInt(ctx.DefaultQuery("kd_dokter", "0"), 10, 64)
+    dokter := ctx.DefaultQuery("dokter", "")
+    kdDokterBpjs := ctx.DefaultQuery("kd_dokter_bpjs", "")
+    search := ctx.DefaultQuery("search", "")
 
-	result, totalRow, err := c.service.GetList(limit, offset, page)
-	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-	log.Printf("Fetched %d records", len(result))
+    result, totalRow, err := c.service.GetList(limit, offset, page, kdDokter, dokter, kdDokterBpjs, search)
+    if err != nil {
+        ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+        return
+    }
+    log.Printf("Fetched %d records", len(result))
 
-	if len(result) == 0 {
-		ctx.JSON(http.StatusOK, gin.H{
-			"data":      []PasienMCU{},
-			"total_row": totalRow,
-		})
-		return
-	}
+    if len(result) == 0 {
+        ctx.JSON(http.StatusOK, gin.H{
+            "data":      []PasienMCU{},
+            "total_row": totalRow,
+        })
+        return
+    }
 
-	ctx.JSON(http.StatusOK, gin.H{
-		"data":      result,
-		"total_row": totalRow,
-	})
+    ctx.JSON(http.StatusOK, gin.H{
+        "data":      result,
+        "total_row": totalRow,
+    })
 }
 
 func (c *PasienMCUController) UpdateStatus(ctx *gin.Context) {
@@ -62,29 +66,33 @@ func (c *PasienMCUController) UpdateStatus(ctx *gin.Context) {
 }
 
 func (c *PasienMCUController) GetListSelesaiLayanan(ctx *gin.Context) {
-	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
-	offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
-	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
+    limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
+    offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
+    page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
+    kdDokter, _ := strconv.ParseInt(ctx.DefaultQuery("kd_dokter", "0"), 10, 64)
+    dokter := ctx.DefaultQuery("dokter", "")
+    kdDokterBpjs := ctx.DefaultQuery("kd_dokter_bpjs", "")
+    search := ctx.DefaultQuery("search", "")
 
-	result, totalRow, err := c.service.GetListSelesaiLayanan(limit, offset, page)
-	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-	log.Printf("Fetched %d records", len(result))
+    result, totalRow, err := c.service.GetListSelesaiLayanan(limit, offset, page, kdDokter, dokter, kdDokterBpjs, search)
+    if err != nil {
+        ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+        return
+    }
+    log.Printf("Fetched %d records", len(result))
 
-	if len(result) == 0 {
-		ctx.JSON(http.StatusOK, gin.H{
-			"data":      []PasienMCU{},
-			"total_row": totalRow,
-		})
-		return
-	}
+    if len(result) == 0 {
+        ctx.JSON(http.StatusOK, gin.H{
+            "data":      []PasienMCU{},
+            "total_row": totalRow,
+        })
+        return
+    }
 
-	ctx.JSON(http.StatusOK, gin.H{
-		"data":      result,
-		"total_row": totalRow,
-	})
+    ctx.JSON(http.StatusOK, gin.H{
+        "data":      result,
+        "total_row": totalRow,
+    })
 }
 
 func (c *PasienMCUController) GetByNoRegistrasi(ctx *gin.Context) {
