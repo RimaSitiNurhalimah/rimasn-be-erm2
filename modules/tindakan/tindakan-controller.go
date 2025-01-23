@@ -72,12 +72,6 @@ func (c *tindakanController) GetTindakanBy(ctx *gin.Context) {
 	// 	return
 	// }
 
-	nikPetugasMedis := ctx.Query("nik")
-	if nikPetugasMedis != "" && len(nikPetugasMedis) != 16 {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nik harus 16 digit"})
-		return
-	}
-
 	noRm := ctx.Query("no_rm")
 	kdInstalasi := ctx.Query("kd_instalasi")
 	kdUnitLayanan := ctx.Query("kd_unit_layanan")
@@ -97,7 +91,7 @@ func (c *tindakanController) GetTindakanBy(ctx *gin.Context) {
 		page = 0
 	}
 
-	result, totalRow, err := c.service.GetTindakanBy(noRegistrasi, nikPetugasMedis, noRm, kdInstalasi, kdUnitLayanan, tglCreated, limit, offset, page)
+	result, totalRow, err := c.service.GetTindakanBy(noRegistrasi, noRm, kdInstalasi, kdUnitLayanan, tglCreated, limit, offset, page)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return

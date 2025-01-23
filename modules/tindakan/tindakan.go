@@ -13,9 +13,7 @@ type Tindakan struct {
 	NamaPasien        string  `json:"nama_pasien" gorm:"column:nama_pasien;"`
 	KdUnitLayanan     int64   `json:"kd_unit_layanan" gorm:"column:kd_unit_layanan;type:int8;"`
 	UnitLayanan       string  `json:"unit_layanan" gorm:"column:unit_layanan;type:varchar(225)"`
-	PetugasMedis      string  `json:"petugas_medis" gorm:"column:petugas_medis;type:petugas_medis_type"`
 	KdPetugasMedis    int64   `json:"kd_petugas_medis" gorm:"column:kd_petugas_medis;type:int8;"`
-	NikPetugasMedis   string  `json:"nik_petugas_medis" gorm:"column:nik_petugas_medis;type:char(18)"`
 	NamaPetugasMedis  string  `json:"nama_petugas_medis" gorm:"column:nama_petugas_medis;"`
 	KdTindakan        int64   `json:"kd_tindakan" gorm:"column:kd_tindakan;type:int64;"`
 	DeskripsiTindakan string  `json:"deskripsi_tindakan" gorm:"column:deskripsi_tindakan;type:text"`
@@ -36,9 +34,7 @@ type TindakanCreate struct {
 	NamaPasien        string `json:"nama_pasien"`
 	KdUnitLayanan     int64  `json:"kd_unit_layanan"`
 	UnitLayanan       string `json:"unit_layanan"`
-	PetugasMedis      string `json:"petugas_medis","oneof=perawat bidan spesialis gigi umum"`
 	KdPetugasMedis    int64  `json:"kd_petugas_medis"`
-	NikPetugasMedis   string `json:"nik_petugas_medis"`
 	NamaPetugasMedis  string `json:"nama_petugas_medis"`
 	KdTindakan        int64  `json:"kd_tindakan"`
 	DeskripsiTindakan string `json:"deskripsi_tindakan"`
@@ -56,9 +52,7 @@ type TindakanEdit struct {
 	NamaPasien        string `json:"nama_pasien"`
 	KdUnitLayanan     int64  `json:"kd_unit_layanan"`
 	UnitLayanan       string `json:"unit_layanan"`
-	PetugasMedis      string `json:"petugas_medis"`
 	KdPetugasMedis    int64  `json:"kd_petugas_medis"`
-	NikPetugasMedis   string `json:"nik_petugas_medis"`
 	NamaPetugasMedis  string `json:"nama_petugas_medis"`
 	KdTindakan        int64  `json:"kd_tindakan"`
 	DeskripsiTindakan string `json:"deskripsi_tindakan"`

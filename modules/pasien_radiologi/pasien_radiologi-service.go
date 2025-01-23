@@ -7,9 +7,9 @@ import (
 )
 
 type PasienRadiologiService interface {
-	GetList(limit, offset, page int) ([]PasienRadiologi, int64, error)
+	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string) ([]PasienRadiologi, int64, error)
 	UpdateStatus(noRegistrasi string) error
-	GetListSelesaiLayanan(limit, offset, page int) ([]PasienRadiologi, int64, error)
+	GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string) ([]PasienRadiologi, int64, error)
 	GetByNoRegistrasi(noRegistrasi string) (*PasienRadiologi, error)
 }
 
@@ -25,7 +25,7 @@ func NewPasienRadiologiService(db *gorm.DB, nc *nats.Conn) PasienRadiologiServic
 	}
 }
 
-func (s *pasienRadiologiService) GetList(limit, offset, page int) ([]PasienRadiologi, int64, error) {
+func (s *pasienRadiologiService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string) ([]PasienRadiologi, int64, error) {
 	var pasienRadiologi []PasienRadiologi
 	var totalRow int64
 
@@ -41,8 +41,22 @@ func (s *pasienRadiologiService) GetList(limit, offset, page int) ([]PasienRadio
 	}
 
 	query := s.db.Model(&PasienRadiologi{}).
-		Where("status_selesai_layanan = ?", false).
-		Order("no_registrasi asc")
+		Where("status_selesai_layanan = ?", false)
+
+	if kdDokter > 0 {
+		query = query.Where("kd_dokter = ?", kdDokter)
+	}
+	if dokter != "" {
+		query = query.Where("dokter = ?", dokter)
+	}
+	if kdDokterBpjs != "" {
+		query = query.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
+	}
+	if search != "" {
+		query = query.Where("no_registrasi ILIKE ? OR nama_pasien ILIKE ? OR no_rm ILIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+	}
+
+	query = query.Order("no_registrasi asc")
 
 	if limit > 0 {
 		query = query.Limit(limit).Offset(offset)
@@ -56,7 +70,7 @@ func (s *pasienRadiologiService) GetList(limit, offset, page int) ([]PasienRadio
 	return pasienRadiologi, totalRow, nil
 }
 
-func (s *pasienRadiologiService) GetListSelesaiLayanan(limit, offset, page int) ([]PasienRadiologi, int64, error) {
+func (s *pasienRadiologiService) GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string) ([]PasienRadiologi, int64, error) {
 	var pasienRadiologi []PasienRadiologi
 	var totalRow int64
 
@@ -72,8 +86,22 @@ func (s *pasienRadiologiService) GetListSelesaiLayanan(limit, offset, page int) 
 	}
 
 	query := s.db.Model(&PasienRadiologi{}).
-		Where("status_selesai_layanan = ?", true).
-		Order("no_registrasi asc")
+		Where("status_selesai_layanan = ?", true)
+
+	if kdDokter > 0 {
+		query = query.Where("kd_dokter = ?", kdDokter)
+	}
+	if dokter != "" {
+		query = query.Where("dokter = ?", dokter)
+	}
+	if kdDokterBpjs != "" {
+		query = query.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
+	}
+	if search != "" {
+		query = query.Where("no_registrasi ILIKE ? OR nama_pasien ILIKE ? OR no_rm ILIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+	}
+
+	query = query.Order("no_registrasi asc")
 
 	if limit > 0 {
 		query = query.Limit(limit).Offset(offset)
