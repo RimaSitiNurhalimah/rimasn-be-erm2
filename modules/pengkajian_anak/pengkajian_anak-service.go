@@ -73,6 +73,7 @@ func (s *pengkajianAnakService) Create(input *PengkajianAnakCreate) (*Pengkajian
 		Respirasi:                           input.Respirasi,
 		Tipe:                                input.Tipe,
 		SaturasiOksigen:                     input.SaturasiOksigen,
+		SaturasiOksigenCheckbox:             input.SaturasiOksigenCheckbox,
 		SaturasiOksigenLainnya:              input.SaturasiOksigenLainnya,
 		Kepala:                              input.Kepala,
 		KepalaLain:                          input.KepalaLain,
@@ -90,10 +91,12 @@ func (s *pengkajianAnakService) Create(input *PengkajianAnakCreate) (*Pengkajian
 		JVP:                                 input.JVP,
 		PembesaranKelenjar:                  input.PembesaranKelenjar,
 		Ukuran:                              input.Ukuran,
+		UkuranCheckbox:                      input.UkuranCheckbox,
 		KakuKuduk:                           input.KakuKuduk,
 		LeherLainnya:                        input.LeherLainnya,
 		Thoraks:                             input.Thoraks,
 		S1S2:                                input.S1S2,
+		S1S2Checkbox:                        input.S1S2Checkbox,
 		Murmur:                              input.Murmur,
 		CorLainnya:                          input.CorLainnya,
 		SuaraNafas:                          input.SuaraNafas,
@@ -128,7 +131,7 @@ func (s *pengkajianAnakService) Create(input *PengkajianAnakCreate) (*Pengkajian
 		Terapi:                              input.Terapi,
 		DisposisiJamKeluar:                  input.DisposisiJamKeluar,
 		DisposisiTanggal:                    input.DisposisiTanggal,
-		KontrolPolitikTanggal:               input.KontrolPolitikTanggal,
+		KontrolPoliKlinikTanggal:            input.KontrolPoliKlinikTanggal,
 		RuangLain:                           input.RuangLain,
 		Direview:                            input.Direview,
 		KDDokter:                            input.KDDokter,
@@ -194,6 +197,7 @@ func (s *pengkajianAnakService) Update(id string, input *PengkajianAnakUpdate) (
 	pengkajianAnak.Respirasi = input.Respirasi
 	pengkajianAnak.Tipe = input.Tipe
 	pengkajianAnak.SaturasiOksigen = input.SaturasiOksigen
+	pengkajianAnak.SaturasiOksigenCheckbox = input.SaturasiOksigenCheckbox
 	pengkajianAnak.SaturasiOksigenLainnya = input.SaturasiOksigenLainnya
 	pengkajianAnak.Kepala = input.Kepala
 	pengkajianAnak.KepalaLain = input.KepalaLain
@@ -211,10 +215,12 @@ func (s *pengkajianAnakService) Update(id string, input *PengkajianAnakUpdate) (
 	pengkajianAnak.JVP = input.JVP
 	pengkajianAnak.PembesaranKelenjar = input.PembesaranKelenjar
 	pengkajianAnak.Ukuran = input.Ukuran
+	pengkajianAnak.UkuranCheckbox = input.UkuranCheckbox
 	pengkajianAnak.KakuKuduk = input.KakuKuduk
 	pengkajianAnak.LeherLainnya = input.LeherLainnya
 	pengkajianAnak.Thoraks = input.Thoraks
 	pengkajianAnak.S1S2 = input.S1S2
+	pengkajianAnak.S1S2Checkbox = input.S1S2Checkbox
 	pengkajianAnak.Murmur = input.Murmur
 	pengkajianAnak.CorLainnya = input.CorLainnya
 	pengkajianAnak.SuaraNafas = input.SuaraNafas
@@ -249,7 +255,7 @@ func (s *pengkajianAnakService) Update(id string, input *PengkajianAnakUpdate) (
 	pengkajianAnak.Terapi = input.Terapi
 	pengkajianAnak.DisposisiJamKeluar = input.DisposisiJamKeluar
 	pengkajianAnak.DisposisiTanggal = input.DisposisiTanggal
-	pengkajianAnak.KontrolPolitikTanggal = input.KontrolPolitikTanggal
+	pengkajianAnak.KontrolPoliKlinikTanggal = input.KontrolPoliKlinikTanggal
 	pengkajianAnak.RuangLain = input.RuangLain
 	pengkajianAnak.Direview = input.Direview
 	pengkajianAnak.KDDokter = input.KDDokter
