@@ -19,6 +19,7 @@ type OrderLabPa struct {
 	StatusPemeriksaan     string    `json:"status_pemeriksaan" grom:"column:status_pemeriksaan"`
 	Diagnosa              string    `json:"diagnosa" gorm:"column:diagnosa;type:varchar(255);"`
 	JenisPemeriksaan      string    `json:"jenis_pemeriksaan" grom:"column:jenis_pemeriksaan"`
+	TanggalOrder          string    `json:"tanggal_order" gorm:"column:tanggal_order"`
 	KirimKeLab            string    `json:"kirim_ke_lab" gorm:"column:kirim_ke_lab;type:varchar(225);"`
 	Draf                  string    `json:"draf" gorm:"column:draf;type:varchar(225);"`
 	JadwalDiterima        string    `json:"jadwal_diterima" gorm:"column:jadwal_diterima;type:varchar(30)"`

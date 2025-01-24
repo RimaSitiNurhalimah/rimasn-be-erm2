@@ -49,6 +49,7 @@ func (s *orderOperasiService) CreateOrderOperasi(input *OrderOperasiCreate) (*Or
 		NamaDokterOperator: input.NamaDokterOperator,
 		TanggalOperasi:     input.TanggalOperasi,
 		WaktuOperasi:       input.WaktuOperasi,
+		TanggalOrder:      now.Format("01-02-2006 15:04:05"),
 	}
 
 	if err := s.database.Table("erm.order_operasi").Create(&orderOperasi).Error; err != nil {
@@ -200,6 +201,7 @@ func (s *orderOperasiService) PublishOrder(nomorOrder string) error {
 			NamaDokterOperator: orderOperasi.NamaDokterOperator,
 			TanggalOperasi:     orderOperasi.TanggalOperasi,
 			WaktuOperasi:       orderOperasi.WaktuOperasi,
+			TanggalOrder:       orderOperasi.TanggalOrder,
 		},
 		TindakanOrderOperasiList: listTindakanOrderOperasi,
 	}
