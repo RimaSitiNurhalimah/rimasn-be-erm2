@@ -45,6 +45,7 @@ func (s *orderAmbulanceService) CreateOrderAmbulance(input *OrderAmbulanceCreate
 		Jam:               input.Jam,
 		Alamat:            input.Alamat,
 		Draf:              now.Format("01-02-2006 12:29:01"),
+		TanggalOrder:      now.Format("01-02-2006 15:04:05"),
 	}
 
 	if err := s.database.Table("erm.order_ambulance").Create(&orderAmbulance).Error; err != nil {
@@ -123,6 +124,7 @@ func (s *orderAmbulanceService) PublishOrder(nomorOrder string) error {
 		Tanggal:           orderAmbulance.Tanggal,
 		Jam:               orderAmbulance.Jam,
 		Alamat:            orderAmbulance.Alamat,
+		TanggalOrder:      orderAmbulance.TanggalOrder,
 	}
 
 	payloadBytes, err := json.Marshal(payload)
@@ -163,5 +165,3 @@ func (s *orderAmbulanceService) DeleteOrder(nomorOrder string) error {
 
 	return nil
 }
-
-

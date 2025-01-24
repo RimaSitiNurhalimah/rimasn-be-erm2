@@ -18,6 +18,7 @@ type OrderRadiologi struct {
 	TanggalRencanaPeriksa string    `json:"tanggal_rencana_periksa" grom:"column:tanggal_rencana_periksa"`
 	StatusPemeriksaan     string    `json:"status_pemeriksaan" grom:"column:status_pemeriksaan"`
 	Diagnosa              string    `json:"diagnosa" grom:"column:diagnosa"`
+	TanggalOrder          string    `json:"tanggal_order" gorm:"column:tanggal_order"`
 	Draf                  string    `json:"draf" gorm:"column:draf;type:varchar(225);"`
 	StatusKasir           string    `json:"status_kasir"`
 	KirimKeRadiologi      string    `json:"kirim_ke_radiologi" gorm:"column:kirim_ke_radiologi;type:varchar(225);"`
