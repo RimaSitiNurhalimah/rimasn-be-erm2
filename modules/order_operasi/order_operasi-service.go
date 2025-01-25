@@ -33,30 +33,32 @@ func NewOrderOperasiService(database *gorm.DB, nc *nats.Conn) OrderOperasiServic
 }
 
 func (s *orderOperasiService) CreateOrderOperasi(input *OrderOperasiCreate) (*OrderOperasi, error) {
+    now := time.Now()
 
-	now := time.Now()
-	orderOperasi := OrderOperasi{
-		NomorOrder:         now.Format("20060102150405"),
-		NoRegistrasi:       input.NoRegistrasi,
-		CaraBayar:          input.CaraBayar,
-		KdInstalasi:        input.KdInstalasi,
-		NamaInstalasi:      input.NamaInstalasi,
-		KdUnitPelayanan:    input.KdUnitPelayanan,
-		NamaUnitPelayanan:  input.NamaUnitPelayanan,
-		KdDokterPengirim:   input.KdDokterPengirim,
-		NamaDokterPengirim: input.NamaDokterPengirim,
-		KdDokterOperator:   input.KdDokterOperator,
-		NamaDokterOperator: input.NamaDokterOperator,
-		TanggalOperasi:     input.TanggalOperasi,
-		WaktuOperasi:       input.WaktuOperasi,
-		TanggalOrder:      now.Format("01-02-2006 15:04:05"),
-	}
+    orderOperasi := OrderOperasi{
+        NomorOrder:         now.Format("20060102150405"),
+        NoRegistrasi:       input.NoRegistrasi,
+        CaraBayar:          input.CaraBayar,
+        KdInstalasi:        input.KdInstalasi,
+        NamaInstalasi:      input.NamaInstalasi,
+        KdUnitPelayanan:    input.KdUnitPelayanan,
+        NamaUnitPelayanan:  input.NamaUnitPelayanan,
+        KdDokterPengirim:   input.KdDokterPengirim,
+        NamaDokterPengirim: input.NamaDokterPengirim,
+        KdDokterOperator:   input.KdDokterOperator,
+        NamaDokterOperator: input.NamaDokterOperator,
+        TanggalOperasi:     input.TanggalOperasi,
+        JamMulai:           input.JamMulai,
+        JamSelesai:         input.JamSelesai,
+        TanggalOrder:       now.Format("01-02-2006 15:04:05"),
+    }
 
-	if err := s.database.Table("erm.order_operasi").Create(&orderOperasi).Error; err != nil {
-		return nil, err
-	}
+    fmt.Printf("Order Operasi: %+v\n", orderOperasi)
 
-	return &orderOperasi, nil
+    if err := s.database.Table("erm.order_operasi").Create(&orderOperasi).Error; err != nil {
+        return nil, err
+    }
+    return &orderOperasi, nil
 }
 
 func (s *orderOperasiService) GetListOrderOperasi(noReg string, limit, offset, page int, search string) ([]OrderOperasi, int64, error) {
@@ -96,7 +98,8 @@ func (s *orderOperasiService) UpdateOrder(input *OrderOperasiUpdate) (*OrderOper
 	orderOperasi.KdDokterOperator = input.KdDokterOperator
 	orderOperasi.NamaDokterOperator = input.NamaDokterOperator
 	orderOperasi.TanggalOperasi = input.TanggalOperasi
-	orderOperasi.WaktuOperasi = input.WaktuOperasi
+	orderOperasi.JamMulai = input.JamMulai
+	orderOperasi.JamSelesai = input.JamSelesai
 
 	if err := s.database.Table("erm.order_operasi").
 		Where("nomor_order = ?", input.NomorOrder).
@@ -200,8 +203,9 @@ func (s *orderOperasiService) PublishOrder(nomorOrder string) error {
 			KdDokterOperator:   orderOperasi.KdDokterOperator,
 			NamaDokterOperator: orderOperasi.NamaDokterOperator,
 			TanggalOperasi:     orderOperasi.TanggalOperasi,
-			WaktuOperasi:       orderOperasi.WaktuOperasi,
 			TanggalOrder:       orderOperasi.TanggalOrder,
+			JamMulai:           orderOperasi.JamMulai,
+			JamSelesai:         orderOperasi.JamSelesai,
 		},
 		TindakanOrderOperasiList: listTindakanOrderOperasi,
 	}
