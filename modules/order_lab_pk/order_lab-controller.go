@@ -15,10 +15,10 @@ func NewOrderLabController(service OrderLabService) *OrderLabController {
 	return &OrderLabController{service: service}
 }
 
-func (c *OrderLabController) DeleteTindakanLab(ctx *gin.Context) {
-	idTindakan := ctx.Param("id_tindakan_lab")
+func (c *OrderLabController) DeleteOrderLabPaItems(ctx *gin.Context) {
+	idTindakan := ctx.Param("id")
 
-	if err := c.service.DeleteTindakanLab(idTindakan); err != nil {
+	if err := c.service.DeleteOrderLabPaItems(idTindakan); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
@@ -41,14 +41,14 @@ func (db *OrderLabController) Create(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": orderObat})
 }
 
-func (db *OrderLabController) CreateTindakanLab(c *gin.Context) {
-	var input TindakanLabPkCreate
+func (db *OrderLabController) CreateOrderLabPaItems(c *gin.Context) {
+	var input OrderLabPkItemsCreate
 	if err := c.ShouldBindJSON(&input); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	orderObat, err := db.service.CreateTindakanLab(&input)
+	orderObat, err := db.service.CreateOrderLabPaItems(&input)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
@@ -106,7 +106,7 @@ func (db *OrderLabController) GetListByNoRegistrasi(c *gin.Context) {
 	c.JSON(http.StatusOK, response)
 }
 
-func (db *OrderLabController) GetListTindakanLab(c *gin.Context) {
+func (db *OrderLabController) GetListOrderLabPaItems(c *gin.Context) {
 	noOrder := c.Param("nomor_order")
 	limitStr := c.Query("limit")
 	offsetStr := c.Query("offset")
@@ -138,15 +138,15 @@ func (db *OrderLabController) GetListTindakanLab(c *gin.Context) {
 		}
 	}
 
-	nonlist, totalRow, err := db.service.GetListTindakanLab(noOrder, limit, offset, page, search)
+	nonlist, totalRow, err := db.service.GetListOrderLabPaItems(noOrder, limit, offset, page, search)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
 	response := struct {
-		TotalRow int64           `json:"total_row"`
-		Data     []TindakanLabPk `json:"data"`
+		TotalRow int64             `json:"total_row"`
+		Data     []OrderLabPkItems `json:"data"`
 	}{
 		TotalRow: totalRow,
 		Data:     nonlist,

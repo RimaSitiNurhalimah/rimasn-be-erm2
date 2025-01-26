@@ -7,6 +7,8 @@ import (
 type OrderRadiologi struct {
 	NomorOrder            string    `json:"nomor_order" grom:"column:nomor_order;primaryKey"`
 	NoRegistrasi          string    `json:"no_registrasi" gorm:"column:no_registrasi;type:varchar(255);"`
+	StandarPelayanan      string    `json:"standar_pelayanan"`
+	Kelas                 string    `json:"kelas"`
 	CaraBayar             string    `json:"cara_bayar" gorm:"type:varchar(20)"`
 	KdInstalasi           int64     `json:"kd_instalasi" grom:"column:kd_instalasi"`
 	NamaInstalasi         string    `json:"nama_instalasi" grom:"column:nama_instalasi"`
@@ -60,6 +62,8 @@ type OrderRadiologiCreate struct {
 	TanggalRencanaPeriksa string `json:"tanggal_rencana_periksa"`
 	StatusPemeriksaan     string `json:"status_pemeriksaan"`
 	Diagnosa              string `json:"diagnosa"`
+	StandarPelayanan      string `json:"standar_pelayanan"`
+	Kelas                 string `json:"kelas"`
 }
 
 type OrderRadiologiUpdate struct {
@@ -68,6 +72,8 @@ type OrderRadiologiUpdate struct {
 	TanggalRencanaPeriksa string `json:"tanggal_rencana_periksa"`
 	StatusPemeriksaan     string `json:"status_pemeriksaan"`
 	Diagnosa              string `json:"diagnosa"`
+	StandarPelayanan      string `json:"standar_pelayanan"`
+	Kelas                 string `json:"kelas"`
 }
 
 type TindakanOrderRadiologi struct {
@@ -77,4 +83,3 @@ type TindakanOrderRadiologi struct {
 	NamaTindakan string `json:"nama_tindakan" gorm:"column:nama_tindakan;type:varchar(255);"`
 	Biaya        int64  `json:"biaya"`
 }
-
