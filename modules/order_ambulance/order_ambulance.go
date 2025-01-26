@@ -14,6 +14,7 @@ type OrderAmbulance struct {
 	NamaUnitPelayanan string    `json:"nama_unit_pelayanan" grom:"column:nama_unit_pelayanan"`
 	Tanggal           string    `json:"tanggal" grom:"column:tanggal"`
 	Jam               string    `json:"jam" gorm:"column:jam"`
+	TanggalOrder      string    `json:"tanggal_order" gorm:"column:tanggal_order"`
 	Alamat            string    `json:"alamat" gorm:"column:alamat"`
 	Draf              string    `json:"draf" gorm:"column:draf;type:varchar(225);"`
 	KirimKeAmbulance  string    `json:"kirim_ke_ambulance" gorm:"column:kirim_ke_ambulance;type:varchar(225);"`

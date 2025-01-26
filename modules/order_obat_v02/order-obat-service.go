@@ -369,7 +369,6 @@ func (s *orderObatService) PublishOrderObat(nomorResep string) error {
 	var orderObat OrderObat
 	var listOrderObatRacikan []OrderObatRacikan
 	var listOrderObatNonRacikan []OrderObatNonRacikan
-	var listOrderObatNonList []OrderObatNonList
 	var listTindakanLabRacikan []TindakanLabRacikan
 
 	if err := s.database.Table("erm.order_obat").Where("nomor_resep = ?", nomorResep).First(&orderObat).Error; err != nil {
@@ -387,11 +386,6 @@ func (s *orderObatService) PublishOrderObat(nomorResep string) error {
 	query2 := s.database.Table("erm.order_obat_non_racikan").Model(&OrderObatNonRacikan{})
 	if err3 := query2.Where("nomor_resep = ?", nomorResep).Find(&listOrderObatNonRacikan).Error; err3 != nil {
 		return fmt.Errorf("gagal mencari data di database: %v", err3)
-	}
-
-	query3 := s.database.Table("erm.order_obat_non_list").Model(&OrderObatNonList{})
-	if err4 := query3.Where("nomor_resep = ?", nomorResep).Find(&listOrderObatNonList).Error; err4 != nil {
-		return fmt.Errorf("gagal mencari data di database: %v", err4)
 	}
 
 	query4 := s.database.Table("erm.tindakan_lab_racikan").Model(&TindakanLabRacikan{})
@@ -416,7 +410,6 @@ func (s *orderObatService) PublishOrderObat(nomorResep string) error {
 		},
 		OrderObatRacikanList:    listOrderObatRacikan,
 		OrderObatNonRacikanList: listOrderObatNonRacikan,
-		OrderObatNonListList:    listOrderObatNonList,
 		TindakanLabRacikanList:  listTindakanLabRacikan,
 	}
 

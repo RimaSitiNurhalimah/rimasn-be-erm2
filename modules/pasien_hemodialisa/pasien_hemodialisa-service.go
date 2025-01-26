@@ -7,9 +7,9 @@ import (
 )
 
 type PasienHemodialisaService interface {
-	GetList(limit, offset, page int) ([]PasienHemodialisa, int64, error)
+	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string) ([]PasienHemodialisa, int64, error)
 	UpdateStatus(noRegistrasi string) error
-	GetListSelesaiLayanan(limit, offset, page int) ([]PasienHemodialisa, int64, error)
+	GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string) ([]PasienHemodialisa, int64, error)
 	GetByNoRegistrasi(noRegistrasi string) (*PasienHemodialisa, error)
 }
 
@@ -25,7 +25,7 @@ func NewPasienHemodialisaService(db *gorm.DB, nc *nats.Conn) PasienHemodialisaSe
 	}
 }
 
-func (s *pasienHemodialisaService) GetList(limit, offset, page int) ([]PasienHemodialisa, int64, error) {
+func (s *pasienHemodialisaService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string) ([]PasienHemodialisa, int64, error) {
 	var pasienHemodialisa []PasienHemodialisa
 	var totalRow int64
 
@@ -41,14 +41,26 @@ func (s *pasienHemodialisaService) GetList(limit, offset, page int) ([]PasienHem
 	}
 
 	query := s.db.Model(&PasienHemodialisa{}).
-		Where("status_selesai_layanan = ?", false).
-		Order("no_registrasi asc")
+		Where("status_selesai_layanan = ?", false)
+
+	if kdDokter > 0 {
+		query = query.Where("kd_dokter = ?", kdDokter)
+	}
+	if dokter != "" {
+		query = query.Where("dokter ILIKE ?", "%"+dokter+"%")
+	}
+	if kdDokterBpjs != "" {
+		query = query.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
+	}
+	if search != "" {
+		query = query.Where("no_registrasi ILIKE ? OR nama_pasien ILIKE ? OR no_rm ILIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+	}
 
 	if limit > 0 {
 		query = query.Limit(limit).Offset(offset)
 	}
 
-	err = query.Find(&pasienHemodialisa).Error
+	err = query.Order("no_registrasi asc").Find(&pasienHemodialisa).Error
 	if err != nil {
 		return nil, 0, err
 	}
@@ -56,7 +68,7 @@ func (s *pasienHemodialisaService) GetList(limit, offset, page int) ([]PasienHem
 	return pasienHemodialisa, totalRow, nil
 }
 
-func (s *pasienHemodialisaService) GetListSelesaiLayanan(limit, offset, page int) ([]PasienHemodialisa, int64, error) {
+func (s *pasienHemodialisaService) GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string) ([]PasienHemodialisa, int64, error) {
 	var pasienHemodialisa []PasienHemodialisa
 	var totalRow int64
 
@@ -72,8 +84,22 @@ func (s *pasienHemodialisaService) GetListSelesaiLayanan(limit, offset, page int
 	}
 
 	query := s.db.Model(&PasienHemodialisa{}).
-		Where("status_selesai_layanan = ?", true).
-		Order("no_registrasi asc")
+		Where("status_selesai_layanan = ?", true)
+
+	if kdDokter > 0 {
+		query = query.Where("kd_dokter = ?", kdDokter)
+	}
+	if dokter != "" {
+		query = query.Where("dokter ILIKE ?", "%"+dokter+"%")
+	}
+	if kdDokterBpjs != "" {
+		query = query.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
+	}
+	if search != "" {
+		query = query.Where("no_registrasi ILIKE ? OR nama_pasien ILIKE ? OR no_rm ILIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+	}
+
+	query = query.Order("no_registrasi asc")
 
 	if limit > 0 {
 		query = query.Limit(limit).Offset(offset)

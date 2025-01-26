@@ -50,6 +50,7 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabMiCreate) (*OrderLabMi, 
 		JenisPemeriksaan:      input.JenisPemeriksaan,
 		StatusPemeriksaan:     input.StatusPemeriksaan,
 		Draf:                  now.Format("02-01-2006 15:04:05"),
+		TanggalOrder:      now.Format("01-02-2006 15:04:05"),
 	}
 
 	if err := s.database.Table("erm.order_lab_mi").Create(&orderLab).Error; err != nil {
@@ -108,6 +109,7 @@ func (s *orderLabService) Publish(nomorOrderLab string) error {
 			TanggalRencanaPeriksa: orderObat.TanggalRencanaPeriksa,
 			Diagnosa:              orderObat.Diagnosa,
 			JenisPemeriksaan:      orderObat.JenisPemeriksaan,
+			TanggalOrder:          orderObat.TanggalOrder,
 		},
 		TindakanLabOrderLabList: listTindakanLab,
 	}
@@ -117,7 +119,7 @@ func (s *orderLabService) Publish(nomorOrderLab string) error {
 		return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err)
 	}
 
-	topic := "terima-order-lab-mi"
+	topic := "terima.order.lab.mi"
 	if _, err_req := s.nc.Request(topic, dataJson, 500*time.Millisecond); err_req != nil {
 		return fmt.Errorf("gagal publish ke NATS: %v", err_req)
 	}

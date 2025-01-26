@@ -25,37 +25,39 @@ func NewPasienIGDController(service PasienIGDService) PasienIGDController {
 }
 
 func (controller *pasienIGDController) GetList(c *gin.Context) {
-	tanggal_registrasi := c.Query("tanggal_registrasi")
-	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "10"))
-	offset, _ := strconv.Atoi(c.DefaultQuery("offset", "0"))
-	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
+    tanggal_registrasi := c.Query("tanggal_registrasi")
+    limit, _ := strconv.Atoi(c.DefaultQuery("limit", "10"))
+    offset, _ := strconv.Atoi(c.DefaultQuery("offset", "0"))
+    page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
 
-	kd_dokterStr := c.Query("kd_dokter")
-	var kd_dokter *int
+    kd_dokterStr := c.Query("kd_dokter")
+    var kd_dokter *int
 
-	if kd_dokterStr != "" {
-		kd_dokterValue, err := strconv.Atoi(kd_dokterStr)
-		if err != nil {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "kd_dokter harus berupa angka"})
-			return
-		}
-		kd_dokter = &kd_dokterValue
-	}
+    if kd_dokterStr != "" {
+        kd_dokterValue, err := strconv.Atoi(kd_dokterStr)
+        if err != nil {
+            c.JSON(http.StatusBadRequest, gin.H{"error": "kd_dokter harus berupa angka"})
+            return
+        }
+        kd_dokter = &kd_dokterValue
+    }
 
-	if page > 1 {
-		offset = (page - 1) * limit
-	}
+    search := c.Query("search")
 
-	pasienIgd, totalRow, err := controller.service.GetList(limit, offset, page, kd_dokter, tanggal_registrasi)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
+    if page > 1 {
+        offset = (page - 1) * limit
+    }
 
-	c.JSON(http.StatusOK, gin.H{
-		"data":      pasienIgd,
-		"total_row": totalRow,
-	})
+    pasienIgd, totalRow, err := controller.service.GetList(limit, offset, page, kd_dokter, tanggal_registrasi, search)
+    if err != nil {
+        c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+        return
+    }
+
+    c.JSON(http.StatusOK, gin.H{
+        "data":      pasienIgd,
+        "total_row": totalRow,
+    })
 }
 
 func (controller *pasienIGDController) GetListPasienSelesai(c *gin.Context) {
@@ -67,8 +69,10 @@ func (controller *pasienIGDController) GetListPasienSelesai(c *gin.Context) {
 	if page > 1 {
 		offset = (page - 1) * limit
 	}
+	search := c.Query("search")
 
-	pasienIgd, totalRow, err := controller.service.GetListPasienSelesai(limit, offset, page, tanggal_registrasi)
+
+	pasienIgd, totalRow, err := controller.service.GetListPasienSelesai(limit, offset, page, tanggal_registrasi,search)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return

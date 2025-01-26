@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
-	"regexp"
 	"time"
 
 	"github.com/nats-io/nats.go"
@@ -13,7 +12,7 @@ import (
 
 type TindakanService interface {
 	GetAllTindakan(limit, offset, page int) ([]Tindakan, int64, error)
-	GetTindakanBy(noRegistrasi, nikPetugasMedis, noRm, kdInstalasi, kdUnitLayanan, tglCreated string, limit, offset, page int) ([]Tindakan, int64, error)
+	GetTindakanBy(noRegistrasi, noRm, kdInstalasi, kdUnitLayanan, tglCreated string, limit, offset, page int) ([]Tindakan, int64, error)
 	CreateTindakan(input TindakanCreate) (*Tindakan, error)
 	UpdateTindakan(input TindakanEdit) (*Tindakan, error)
 	DeleteTindakan(id string) error
@@ -60,7 +59,7 @@ func (s *tindakanService) GetAllTindakan(limit, offset, page int) ([]Tindakan, i
 	return tindakans, totalRow, nil
 }
 
-func (s *tindakanService) GetTindakanBy(noRegistrasi, nikPetugasMedis, noRm, kdInstalasi, kdUnitLayanan, tglCreated string, limit, offset, page int) ([]Tindakan, int64, error) {
+func (s *tindakanService) GetTindakanBy(noRegistrasi, noRm, kdInstalasi, kdUnitLayanan, tglCreated string, limit, offset, page int) ([]Tindakan, int64, error) {
 	var tindakans []Tindakan
 	var totalRow int64
 
@@ -76,9 +75,6 @@ func (s *tindakanService) GetTindakanBy(noRegistrasi, nikPetugasMedis, noRm, kdI
 
 	if noRegistrasi != "" {
 		query = query.Where("no_registrasi = ?", noRegistrasi)
-	}
-	if nikPetugasMedis != "" {
-		query = query.Where("nik_petugas_medis = ?", nikPetugasMedis)
 	}
 	if noRm != "" {
 		query = query.Where("no_rm = ?", noRm)
@@ -112,16 +108,6 @@ func (s *tindakanService) GetTindakanBy(noRegistrasi, nikPetugasMedis, noRm, kdI
 func (s *tindakanService) CreateTindakan(input TindakanCreate) (*Tindakan, error) {
 	now := time.Now()
 
-	if input.NikPetugasMedis != "" {
-		if !regexp.MustCompile(`^\d{16}$`).MatchString(input.NikPetugasMedis) {
-			return nil, fmt.Errorf("NIK harus 16 digit angka")
-		}
-	}
-	// if input.NoRegistrasi != "" {
-	// 	if !regexp.MustCompile(`^\d{18}$`).MatchString(input.NoRegistrasi) {
-	// 		return nil, fmt.Errorf("no Registrasi harus 18 digit angka")
-	// 	}
-	// }
 	status := "ada"
 	tindakan := &Tindakan{
 		ID:                now.Format("20060102150405"),
@@ -131,14 +117,14 @@ func (s *tindakanService) CreateTindakan(input TindakanCreate) (*Tindakan, error
 		NoRm:              input.NoRm,
 		NamaPasien:        input.NamaPasien,
 		KdUnitLayanan:     input.KdUnitLayanan,
-		NamaUnitLayanan:   input.NamaUnitLayanan,
-		PetugasMedis:      input.PetugasMedis,
+		UnitLayanan:       input.UnitLayanan,
 		KdPetugasMedis:    input.KdPetugasMedis,
-		NikPetugasMedis:   input.NikPetugasMedis,
 		NamaPetugasMedis:  input.NamaPetugasMedis,
 		KdTindakan:        input.KdTindakan,
 		DeskripsiTindakan: input.DeskripsiTindakan,
 		Nominal:           input.Nominal,
+		StandarPelayanan:  input.StandarPelayanan,
+		Kelas:             input.Kelas,
 		Status:            status,
 		TglCreated:        now.Format("02-01-2006"),
 		TglLatestModified: now.Format("02-01-2006"),
@@ -152,17 +138,6 @@ func (s *tindakanService) CreateTindakan(input TindakanCreate) (*Tindakan, error
 }
 
 func (s *tindakanService) UpdateTindakan(input TindakanEdit) (*Tindakan, error) {
-	if input.NikPetugasMedis != "" {
-		if !regexp.MustCompile(`^\d{16}$`).MatchString(input.NikPetugasMedis) {
-			return nil, fmt.Errorf("NIK harus 16 digit angka")
-		}
-	}
-	// if input.NoRegistrasi != "" {
-	// 	if !regexp.MustCompile(`^\d{18}$`).MatchString(input.NoRegistrasi) {
-	// 		return nil, fmt.Errorf("no Registrasi harus 18 digit angka")
-	// 	}
-	// }
-
 	now := time.Now()
 
 	updates := map[string]interface{}{
@@ -172,14 +147,14 @@ func (s *tindakanService) UpdateTindakan(input TindakanEdit) (*Tindakan, error) 
 		"no_rm":               input.NoRm,
 		"nama_pasien":         input.NamaPasien,
 		"kd_unit_layanan":     input.KdUnitLayanan,
-		"nama_unit_layanan":   input.NamaUnitLayanan,
-		"petugas_medis":       input.PetugasMedis,
+		"unit_layanan":        input.UnitLayanan,
 		"kd_petugas_medis":    input.KdPetugasMedis,
-		"nik_petugas_medis":   input.NikPetugasMedis,
 		"nama_petugas_medis":  input.NamaPetugasMedis,
 		"kd_tindakan":         input.KdTindakan,
 		"deskripsi_tindakan":  input.DeskripsiTindakan,
 		"nominal":             input.Nominal,
+		"standar_pelayanan":   input.StandarPelayanan,
+		"kelas":               input.Kelas,
 		"tgl_latest_modified": now.Format("02-01-2006"),
 	}
 
@@ -209,14 +184,14 @@ func (s *tindakanService) SendToRmById(id string) (*Tindakan, error) {
 		"no_rm":              tindakan.NoRm,
 		"nama_pasien":        tindakan.NamaPasien,
 		"kd_unit_layanan":    tindakan.KdUnitLayanan,
-		"nama_unit_layanan":  tindakan.NamaUnitLayanan,
-		"petugas_medis":      tindakan.PetugasMedis,
+		"unit_layanan":       tindakan.UnitLayanan,
 		"kd_petugas_medis":   tindakan.KdPetugasMedis,
-		"nik_petugas_medis":  tindakan.NikPetugasMedis,
 		"nama_petugas_medis": tindakan.NamaPetugasMedis,
 		"kd_tindakan":        tindakan.KdTindakan,
 		"deskripsi_tindakan": tindakan.DeskripsiTindakan,
 		"nominal":            tindakan.Nominal,
+		"standar_pelayanan":  tindakan.StandarPelayanan,
+		"kelas":              tindakan.Kelas,
 	}
 
 	dataJson, err := json.Marshal(payload)

@@ -27,6 +27,9 @@ type PasienIgd struct {
 	StatusSelesaiLayanan bool               `json:"status_selesai_layanan" gorm:"type:boolean;default:false"`
 	SumberKedatangan     string             `json:"sumber_kedatangan" gorm:"type:varchar(5100)"`
 	Kelas                string             `json:"kelas" gorm:"type:varchar(225)"`
+	KDDokter             int64              `json:"kd_dokter"`
+	Dokter               string             `json:"dokter"`
+	KDDokterBpjs         string             `json:"kd_dokter_bpjs"`
 	CreatedAt            time.Time          `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt            time.Time          `json:"-" gorm:"autoUpdateTime"`
 }
@@ -51,6 +54,9 @@ type PayloadPasienIgd struct {
 	FotoURLIdentitas     string             `json:"foto_url_identitas" gorm:"type:varchar(5100)"`
 	FotoPasien           string             `json:"foto_pasien" gorm:"type:varchar(255)"`
 	FotoIdentitas        string             `json:"foto_identitas" gorm:"type:varchar(255)"`
+	KDDokter             int64              `json:"kd_dokter"`
+	Dokter               string             `json:"dokter"`
+	KDDokterBpjs         string             `json:"kd_dokter_bpjs"`
 	CreatedAt            time.Time          `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt            time.Time          `json:"-" gorm:"autoUpdateTime"`
 }
