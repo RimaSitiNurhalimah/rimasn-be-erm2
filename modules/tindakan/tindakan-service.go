@@ -118,6 +118,7 @@ func (s *tindakanService) CreateTindakan(input TindakanCreate) (*Tindakan, error
 		NamaPasien:        input.NamaPasien,
 		KdUnitLayanan:     input.KdUnitLayanan,
 		UnitLayanan:       input.UnitLayanan,
+		TipePetugas:       input.TipePetugas,
 		KdPetugasMedis:    input.KdPetugasMedis,
 		NamaPetugasMedis:  input.NamaPetugasMedis,
 		KdTindakan:        input.KdTindakan,
@@ -125,6 +126,7 @@ func (s *tindakanService) CreateTindakan(input TindakanCreate) (*Tindakan, error
 		Nominal:           input.Nominal,
 		StandarPelayanan:  input.StandarPelayanan,
 		Kelas:             input.Kelas,
+		TanggalTindakan:   input.TanggalTindakan,
 		Status:            status,
 		TglCreated:        now.Format("02-01-2006"),
 		TglLatestModified: now.Format("02-01-2006"),
@@ -148,6 +150,7 @@ func (s *tindakanService) UpdateTindakan(input TindakanEdit) (*Tindakan, error) 
 		"nama_pasien":         input.NamaPasien,
 		"kd_unit_layanan":     input.KdUnitLayanan,
 		"unit_layanan":        input.UnitLayanan,
+		"tipe_petugas":        input.TipePetugas,
 		"kd_petugas_medis":    input.KdPetugasMedis,
 		"nama_petugas_medis":  input.NamaPetugasMedis,
 		"kd_tindakan":         input.KdTindakan,
@@ -155,6 +158,7 @@ func (s *tindakanService) UpdateTindakan(input TindakanEdit) (*Tindakan, error) 
 		"nominal":             input.Nominal,
 		"standar_pelayanan":   input.StandarPelayanan,
 		"kelas":               input.Kelas,
+		"tanggal_tindakan":    input.TanggalTindakan,
 		"tgl_latest_modified": now.Format("02-01-2006"),
 	}
 
@@ -185,6 +189,7 @@ func (s *tindakanService) SendToRmById(id string) (*Tindakan, error) {
 		"nama_pasien":        tindakan.NamaPasien,
 		"kd_unit_layanan":    tindakan.KdUnitLayanan,
 		"unit_layanan":       tindakan.UnitLayanan,
+		"tipe_petugas":       tindakan.TipePetugas,
 		"kd_petugas_medis":   tindakan.KdPetugasMedis,
 		"nama_petugas_medis": tindakan.NamaPetugasMedis,
 		"kd_tindakan":        tindakan.KdTindakan,
@@ -192,6 +197,7 @@ func (s *tindakanService) SendToRmById(id string) (*Tindakan, error) {
 		"nominal":            tindakan.Nominal,
 		"standar_pelayanan":  tindakan.StandarPelayanan,
 		"kelas":              tindakan.Kelas,
+		"tanggal_tindakan":   tindakan.TanggalTindakan,
 	}
 
 	dataJson, err := json.Marshal(payload)
