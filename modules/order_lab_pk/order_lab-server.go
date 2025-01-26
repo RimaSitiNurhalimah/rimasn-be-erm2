@@ -43,11 +43,11 @@ func (s *OrderLabServer) Init() {
 	orderObatNonlist := s.apiRoutes.Group("/v1.0/order-lab-pk")
 	{
 		orderObatNonlist.POST("/create-order", controller.Create)
-		orderObatNonlist.POST("/create-order-lab-items", controller.CreateOrderLabPaItems)
+		orderObatNonlist.POST("/create-order-lab-items", controller.CreateOrderLabPkItems)
 		orderObatNonlist.GET("/getlist-by-no-registrasi/:no_registrasi", controller.GetListByNoRegistrasi)
-		orderObatNonlist.GET("/getlist-by-nomor-order/:nomor_order", controller.GetListOrderLabPaItems)
+		orderObatNonlist.GET("/getlist-by-nomor-order/:nomor_order", controller.GetListOrderLabPkItems)
 		orderObatNonlist.POST("/send/:nomor_order", controller.Publish)
-		orderObatNonlist.DELETE("/delete/:id", controller.DeleteOrderLabPaItems)
+		orderObatNonlist.DELETE("/delete/:id", controller.DeleteOrderLabPkItems)
 		orderObatNonlist.PUT("/update-order", controller.Update)
 	}
 }
