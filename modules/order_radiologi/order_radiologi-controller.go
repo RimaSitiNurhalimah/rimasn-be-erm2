@@ -97,7 +97,7 @@ func (c *OrderRadiologiController) UpdateOrder(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, orderObat)
 }
 
-func (db *OrderRadiologiController) GetListTindakanByNoOrder(c *gin.Context) {
+func (db *OrderRadiologiController) GetListOrderRadiologiItems(c *gin.Context) {
 	noOrder := c.Param("no_order")
 
 	limitStr := c.Query("limit")
@@ -130,15 +130,15 @@ func (db *OrderRadiologiController) GetListTindakanByNoOrder(c *gin.Context) {
 		}
 	}
 
-	list, totalRow, err := db.service.GetListTindakanRadiologi(noOrder, limit, offset, page, search)
+	list, totalRow, err := db.service.GetListOrderRadiologiItems(noOrder, limit, offset, page, search)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
 	response := struct {
-		TotalRow int64                    `json:"total_row"`
-		Data     []TindakanOrderRadiologi `json:"data"`
+		TotalRow int64                 `json:"total_row"`
+		Data     []OrderRadiologiItems `json:"data"`
 	}{
 		TotalRow: totalRow,
 		Data:     list,
@@ -147,14 +147,14 @@ func (db *OrderRadiologiController) GetListTindakanByNoOrder(c *gin.Context) {
 	c.JSON(http.StatusOK, response)
 }
 
-func (db *OrderRadiologiController) CreateTindakanRadiologi(c *gin.Context) {
-	var input TindakanOrderRadiologiCreate
+func (db *OrderRadiologiController) CreateOrderRadiologiItems(c *gin.Context) {
+	var input OrderRadiologiItemsCreate
 	if err := c.ShouldBindJSON(&input); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	orderObat, err := db.service.CreateTindakanRadiologi(&input)
+	orderObat, err := db.service.CreateOrderRadiologiItems(&input)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
@@ -163,10 +163,10 @@ func (db *OrderRadiologiController) CreateTindakanRadiologi(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": orderObat})
 }
 
-func (c *OrderRadiologiController) DeleteTindakan(ctx *gin.Context) {
-	id := ctx.Param("id_tindakan")
+func (c *OrderRadiologiController) DeleteOrderRadiologiItems(ctx *gin.Context) {
+	id := ctx.Param("id")
 
-	if err := c.service.DeleteTindakan(id); err != nil {
+	if err := c.service.DeleteOrderRadiologiItems(id); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}

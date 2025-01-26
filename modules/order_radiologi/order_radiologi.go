@@ -20,27 +20,31 @@ type OrderRadiologi struct {
 	Diagnosa              string    `json:"diagnosa" grom:"column:diagnosa"`
 	TanggalOrder          string    `json:"tanggal_order" gorm:"column:tanggal_order"`
 	Draf                  string    `json:"draf" gorm:"column:draf;type:varchar(225);"`
-	StatusKasir           string    `json:"status_kasir"`
 	KirimKeRadiologi      string    `json:"kirim_ke_radiologi" gorm:"column:kirim_ke_radiologi;type:varchar(225);"`
-	JadwalDiterima        string    `json:"jadwal_diterima" gorm:"column:jadwal_diterima;type:varchar(10)"`
-	Proses                string    `json:"proses" gorm:"column:proses;type:varchar(10)"`
+	Diterima              string    `json:"diterima" gorm:"column:diterima;type:varchar(10)"`
 	Selesai               string    `json:"selesai" gorm:"column:selesai;type:varchar(10)"`
-	DiterimaPasien        string    `json:"diterima_pasien" gorm:"type:varchar(255)"`
 	CreatedAt             time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt             time.Time `json:"-" gorm:"autoUpdateTime"`
 }
 
-type TindakanOrderRadiologi struct {
-	IdTindakan   string `json:"id_tindakan" grom:"column:id_tindakan;primaryKey"`
-	NomorOrder   string `json:"nomor_order" grom:"column:nomor_order;primaryKey"`
-	KodeTindakan int64  `json:"kode_tindakan"  gorm:"column:kode_tindakan;type:int;"`
-	NamaTindakan string `json:"nama_tindakan" gorm:"column:nama_tindakan;type:varchar(255);"`
-	Biaya        int64  `json:"biaya"`
+type PayloadTindakanOrderRadiologi struct {
+	OrderRadiologi          OrderRadiologi        `json:"order_radiologi"`
+	ListOrderRadiologiItems []OrderRadiologiItems `json:"list_radiologi_items"`
 }
 
-type PayloadTindakanOrderRadiologi struct {
-	OrderRadiologi             OrderRadiologi           `json:"order_radiologi"`
-	TindakanOrderRadiologiList []TindakanOrderRadiologi `json:"list_tindakan"`
+type OrderRadiologiItems struct {
+	ID           string `json:"id"`
+	NomorOrder   string `json:"nomor_order"`
+	IDItem       int64  `json:"id_item"`
+	NamaItem     string `json:"nama_item"`
+	KategoriItem string `json:"kategori_item"`
+}
+
+type OrderRadiologiItemsCreate struct {
+	NomorOrder   string `json:"nomor_order"`
+	IDItem       int64  `json:"id_item"`
+	NamaItem     string `json:"nama_item"`
+	KategoriItem string `json:"kategori_item"`
 }
 
 type OrderRadiologiCreate struct {
@@ -70,5 +74,13 @@ type TindakanOrderRadiologiCreate struct {
 	NomorOrder   string `json:"nomor_order"`
 	KodeTindakan int64  `json:"kode_tindakan"`
 	NamaTindakan string `json:"nama_tindakan"`
+	Biaya        int64  `json:"biaya"`
+}
+
+type TindakanOrderRadiologi struct {
+	IdTindakan   string `json:"id_tindakan" grom:"column:id_tindakan;primaryKey"`
+	NomorOrder   string `json:"nomor_order" grom:"column:nomor_order;primaryKey"`
+	KodeTindakan int64  `json:"kode_tindakan"  gorm:"column:kode_tindakan;type:int;"`
+	NamaTindakan string `json:"nama_tindakan" gorm:"column:nama_tindakan;type:varchar(255);"`
 	Biaya        int64  `json:"biaya"`
 }

@@ -45,9 +45,9 @@ func (s *OrderRadiologiServer) Init() {
 		orderRadiologi.POST("/create-order", controller.CreateOrder)
 		orderRadiologi.GET("/getlist-order-by-no-registrasi/:no_registrasi", controller.GetListOrderByNoRegistrasi)
 		orderRadiologi.PUT("/update-order", controller.UpdateOrder)
-		orderRadiologi.GET("/getlist-tindakan-by-no-order/:no_order", controller.GetListTindakanByNoOrder)
-		orderRadiologi.POST("/create-tindakan", controller.CreateTindakanRadiologi)
-		orderRadiologi.DELETE("/delete-tindakan/:id_tindakan", controller.DeleteTindakan)
+		orderRadiologi.GET("/getlist-order-radiologi-items-by-no-order/:no_order", controller.GetListOrderRadiologiItems)
+		orderRadiologi.POST("/create-order-radiologi-items", controller.CreateOrderRadiologiItems)
+		orderRadiologi.DELETE("/delete-order-radiologi-items/:id", controller.DeleteOrderRadiologiItems)
 		orderRadiologi.POST("/send-order/:nomor_order", controller.PublishOrder)
 	}
 }
