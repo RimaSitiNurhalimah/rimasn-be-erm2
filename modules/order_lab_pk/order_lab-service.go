@@ -12,12 +12,12 @@ import (
 
 type OrderLabService interface {
 	CreateOrderLab(input *OrderLabPkCreate) (*OrderLabPk, error)
-	CreateOrderLabPaItems(input *OrderLabPkItemsCreate) (*OrderLabPkItems, error)
+	CreateOrderLabPkItems(input *OrderLabPkItemsCreate) (*OrderLabPkItems, error)
 	GetListOrderLab(noReg string, limit, offset, page int, search string) ([]OrderLabPk, int64, error)
-	GetListOrderLabPaItems(noOrderLab string, limit, offset, page int, search string) ([]OrderLabPkItems, int64, error)
+	GetListOrderLabPkItems(noOrderLab string, limit, offset, page int, search string) ([]OrderLabPkItems, int64, error)
 	Publish(nomorOrderLab string) error
 	Update(nomorOrderLab string, input *OrderLabPkUpdate) (*OrderLabPk, error)
-	DeleteOrderLabPaItems(id string) error
+	DeleteOrderLabPkItems(id string) error
 }
 
 type orderLabService struct {
@@ -62,7 +62,7 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabPkCreate) (*OrderLabPk, 
 	return &orderLab, nil
 }
 
-func (s *orderLabService) CreateOrderLabPaItems(input *OrderLabPkItemsCreate) (*OrderLabPkItems, error) {
+func (s *orderLabService) CreateOrderLabPkItems(input *OrderLabPkItemsCreate) (*OrderLabPkItems, error) {
 	now := time.Now()
 	tindakan := OrderLabPkItems{
 		ID:           now.Format("20060102150405"),
@@ -168,7 +168,7 @@ func (s *orderLabService) Update(nomorOrderLab string, input *OrderLabPkUpdate) 
 	return &orderLab, nil
 }
 
-func (s *orderLabService) DeleteOrderLabPaItems(ID string) error {
+func (s *orderLabService) DeleteOrderLabPkItems(ID string) error {
 	var orderLabPaItems OrderLabPkItems
 
 	if err := s.database.Table("erm.order_lab_pk_items").
@@ -211,7 +211,7 @@ func (s *orderLabService) GetListOrderLab(noReg string, limit, offset, page int,
 	return orders, totalRow, nil
 }
 
-func (s *orderLabService) GetListOrderLabPaItems(noOrderLab string, limit, offset, page int, search string) ([]OrderLabPkItems, int64, error) {
+func (s *orderLabService) GetListOrderLabPkItems(noOrderLab string, limit, offset, page int, search string) ([]OrderLabPkItems, int64, error) {
 	var orders []OrderLabPkItems
 	var totalRow int64
 

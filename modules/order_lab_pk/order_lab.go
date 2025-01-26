@@ -63,7 +63,7 @@ type OrderLabPkUpdate struct {
 
 type PayloadTindakanLab struct {
 	OrderLab            OrderLabPk        `json:"order_lab_pk"`
-	ListOrderLabPkItems []OrderLabPkItems `json:"list_tindakan_lab_pk"`
+	ListOrderLabPkItems []OrderLabPkItems `json:"list_order_lab_items_pk"`
 }
 
 type OrderLabPkItems struct {
