@@ -70,13 +70,6 @@ type OrderRadiologiUpdate struct {
 	Diagnosa              string `json:"diagnosa"`
 }
 
-type TindakanOrderRadiologiCreate struct {
-	NomorOrder   string `json:"nomor_order"`
-	KodeTindakan int64  `json:"kode_tindakan"`
-	NamaTindakan string `json:"nama_tindakan"`
-	Biaya        int64  `json:"biaya"`
-}
-
 type TindakanOrderRadiologi struct {
 	IdTindakan   string `json:"id_tindakan" grom:"column:id_tindakan;primaryKey"`
 	NomorOrder   string `json:"nomor_order" grom:"column:nomor_order;primaryKey"`
@@ -84,3 +77,4 @@ type TindakanOrderRadiologi struct {
 	NamaTindakan string `json:"nama_tindakan" gorm:"column:nama_tindakan;type:varchar(255);"`
 	Biaya        int64  `json:"biaya"`
 }
+

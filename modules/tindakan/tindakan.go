@@ -9,10 +9,11 @@ type Tindakan struct {
 	KdInstalasi       int64   `json:"kd_instalasi" gorm:"column:kd_instalasi;"`
 	NamaInstalasi     string  `json:"nama_instalasi" gorm:"column:nama_instalasi;"`
 	NoRegistrasi      string  `json:"no_registrasi" gorm:"column:no_registrasi;"`
-	NoRm              string  `json:"no_rm";`
+	NoRm              string  `json:"no_rm"`
 	NamaPasien        string  `json:"nama_pasien" gorm:"column:nama_pasien;"`
 	KdUnitLayanan     int64   `json:"kd_unit_layanan" gorm:"column:kd_unit_layanan;type:int8;"`
 	UnitLayanan       string  `json:"unit_layanan" gorm:"column:unit_layanan;type:varchar(225)"`
+	TipePetugas       string  `json:"tipe_petugas" gorm:"column:tipe_petugas;type:varchar(255)"`
 	KdPetugasMedis    int64   `json:"kd_petugas_medis" gorm:"column:kd_petugas_medis;type:int8;"`
 	NamaPetugasMedis  string  `json:"nama_petugas_medis" gorm:"column:nama_petugas_medis;"`
 	KdTindakan        int64   `json:"kd_tindakan" gorm:"column:kd_tindakan;type:int64;"`
@@ -22,6 +23,7 @@ type Tindakan struct {
 	Nominal           int64   `json:"nominal" gorm:"column:nominal;type:int8;"`
 	RmPublished       *string `json:"rm_published" gorm:"column:rm_published;type:varchar(10)"`
 	Status            string  `json:"status"`
+	TanggalTindakan   string  `json:"tanggal_tindakan"`
 	TglCreated        string  `json:"tgl_created" gorm:"column:tgl_created;type:varchar(10)"`
 	TglLatestModified string  `json:"tgl_latest_modified" gorm:"column:tgl_latest_modified;type:varchar(10)"`
 }
@@ -30,7 +32,8 @@ type TindakanCreate struct {
 	KdInstalasi       int64  `json:"kd_instalasi"`
 	NamaInstalasi     string `json:"nama_instalasi"`
 	NoRegistrasi      string `json:"no_registrasi"`
-	NoRm              string `json:"no_rm" gorm:";"`
+	NoRm              string `json:"no_rm"`
+	TipePetugas       string `json:"tipe_petugas"`
 	NamaPasien        string `json:"nama_pasien"`
 	KdUnitLayanan     int64  `json:"kd_unit_layanan"`
 	UnitLayanan       string `json:"unit_layanan"`
@@ -39,6 +42,7 @@ type TindakanCreate struct {
 	KdTindakan        int64  `json:"kd_tindakan"`
 	DeskripsiTindakan string `json:"deskripsi_tindakan"`
 	Nominal           int64  `json:"nominal"`
+	TanggalTindakan   string `json:"tanggal_tindakan"`
 	Kelas             string `json:"kelas" gorm:"type:varchar(225)"`
 	StandarPelayanan  string `json:"standar_pelayanan" gorm:"type:varchar(225)"`
 }
@@ -52,12 +56,14 @@ type TindakanEdit struct {
 	NamaPasien        string `json:"nama_pasien"`
 	KdUnitLayanan     int64  `json:"kd_unit_layanan"`
 	UnitLayanan       string `json:"unit_layanan"`
+	TipePetugas       string `json:"tipe_petugas"`
 	KdPetugasMedis    int64  `json:"kd_petugas_medis"`
 	NamaPetugasMedis  string `json:"nama_petugas_medis"`
 	KdTindakan        int64  `json:"kd_tindakan"`
 	DeskripsiTindakan string `json:"deskripsi_tindakan"`
 	Nominal           int64  `json:"nominal"`
 	Kelas             string `json:"kelas" gorm:"type:varchar(225)"`
+	TanggalTindakan   string `json:"tanggal_tindakan"`
 	StandarPelayanan  string `json:"standar_pelayanan" gorm:"type:varchar(225)"`
 }
 
