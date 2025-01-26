@@ -72,6 +72,8 @@ type OrderRadiologiUpdate struct {
 	TanggalRencanaPeriksa string `json:"tanggal_rencana_periksa"`
 	StatusPemeriksaan     string `json:"status_pemeriksaan"`
 	Diagnosa              string `json:"diagnosa"`
+	StandarPelayanan      string `json:"standar_pelayanan"`
+	Kelas                 string `json:"kelas"`
 }
 
 type TindakanOrderRadiologi struct {
