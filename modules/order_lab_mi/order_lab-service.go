@@ -51,6 +51,8 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabMiCreate) (*OrderLabMi, 
 		StatusPemeriksaan:     input.StatusPemeriksaan,
 		KDRuangan:             input.KDRuangan,
 		Ruangan:               input.Ruangan,
+		StandarPelayanan:      input.StandarPelayanan,
+		Kelas:                 input.Kelas,
 		Draf:                  now.Format("02-01-2006 15:04:05"),
 		TanggalOrder:          now.Format("01-02-2006 15:04:05"),
 	}
@@ -114,6 +116,8 @@ func (s *orderLabService) Publish(nomorOrderLab string) error {
 			TanggalOrder:          orderObat.TanggalOrder,
 			KDRuangan:             orderObat.KDRuangan,
 			Ruangan:               orderObat.Ruangan,
+			StandarPelayanan:      orderObat.StandarPelayanan,
+			Kelas:                 orderObat.Kelas,
 		},
 		ListOrderLabMiItems: listOrderLabMiItems,
 	}
