@@ -65,6 +65,7 @@ type OrderObatNonRacikan struct {
 	AturanPakai       string    `json:"aturan_pakai" gorm:"column:aturan_pakai;type:varchar(255);"`
 	KdSatuanObat      int64     `json:"kd_satuan_obat" gorm:"column:kd_satuan_obat;type:int8;"`
 	Catatan           string    `json:"catatan" gorm:"column:catatan;type:varchar(255);"`
+	HargaJual         float64   `json:"harga_jual"`
 	SatuanObat        string    `json:"satuan_obat" gorm:"column:satuan_obat;type:varchar(255);"`
 	CreatedAt         time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt         time.Time `json:"-" gorm:"autoCreateTime"`
@@ -83,6 +84,7 @@ type OrderObatNonRacikanCreate struct {
 	KdSatuanObat  int64   `json:"kd_satuan_obat" gorm:"column:kd_satuan_obat;type:int8;"`
 	Catatan       string  `json:"catatan" gorm:"column:catatan;type:varchar(255);"`
 	SatuanObat    string  `json:"satuan_obat" gorm:"column:satuan_obat;type:varchar(255);"`
+	HargaJual    float64 `json:"harga_jual"`
 }
 
 type OrderObatNonRacikanUpdate struct {
@@ -99,6 +101,7 @@ type OrderObatNonRacikanUpdate struct {
 	KdSatuanObat  int64     `json:"kd_satuan_obat" gorm:"column:kd_satuan_obat;type:int8;"`
 	Catatan       string    `json:"catatan" gorm:"column:catatan;type:varchar(255);"`
 	SatuanObat    string    `json:"satuan_obat" gorm:"column:satuan_obat;type:varchar(255);"`
+	HargaJual    float64 `json:"harga_jual"`
 	UpdatedAt     time.Time `json:"-" gorm:"autoUpdateTime"`
 }
 
@@ -188,6 +191,7 @@ type TindakanLabRacikan struct {
 	QtyDipenuhi       float64   `json:"qty_dipenuhi" gorm:"column:qty_dipenuhi;"`
 	KdSatuanObat      int64     `json:"kd_satuan_obat" gorm:"column:kd_satuan_obat;type:int8;"`
 	SatuanObat        string    `json:"satuan_obat" gorm:"column:satuan_obat;type:varchar(255);"`
+	HargaJual         float64   `json:"harga_jual"`
 	CreatedAt         time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt         time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -200,6 +204,7 @@ type TindakanLabRacikanCreate struct {
 	Qty          float64 `json:"qty" gorm:"column:qty;"`
 	KdSatuanObat int64   `json:"kd_satuan_obat" gorm:"column:kd_satuan_obat;type:int8;"`
 	SatuanObat   string  `json:"satuan_obat" gorm:"column:satuan_obat;type:varchar(255);"`
+	HargaJual    float64 `json:"harga_jual"`
 }
 
 type TindakanLabRacikanUpdate struct {
@@ -211,4 +216,5 @@ type TindakanLabRacikanUpdate struct {
 	Qty          float64 `json:"qty" gorm:"column:qty;"`
 	KdSatuanObat int64   `json:"kd_satuan_obat" gorm:"column:kd_satuan_obat;type:int8;"`
 	SatuanObat   string  `json:"satuan_obat" gorm:"column:satuan_obat;type:varchar(255);"`
+	HargaJual    float64 `json:"harga_jual"`
 }
