@@ -87,7 +87,7 @@ func (m *modules) Init() {
 	pasienradioterapi.NewPasienRadioterapiServer(api, m.db, m.nc).Init()
 	pasienkemoterapi.NewPasienKemoterapiServer(api, m.db, m.nc).Init()
 	pasienhemodialisa.NewPasienHemodialisaServer(api, m.db, m.nc).Init()
-	pasienigd.NewPasienIGDServer(api, m.db).Init()
+	pasienigd.NewPasienIGDServer(api, m.db,m.nc).Init()
 }
 
 type Version interface {
