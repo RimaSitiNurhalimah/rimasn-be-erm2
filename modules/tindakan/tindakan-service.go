@@ -13,10 +13,11 @@ import (
 type TindakanService interface {
 	GetAllTindakan(limit, offset, page int) ([]Tindakan, int64, error)
 	GetTindakanBy(noRegistrasi, noRm, kdInstalasi, kdUnitLayanan, tglCreated string, limit, offset, page int) ([]Tindakan, int64, error)
+	GetTindakanByParameter(tipePetugas string, kdUnitLayanan, kdPetugasMedis int64, noRegistrasi, kdInstalasi string, limit, offset, page int) ([]Tindakan, int64, error)
 	CreateTindakan(input TindakanCreate) (*Tindakan, error)
 	UpdateTindakan(input TindakanEdit) (*Tindakan, error)
 	DeleteTindakan(id string) error
-	SendToRmById(id string) (*Tindakan, error)
+	SendByNoReg(noReg string) error
 }
 
 type tindakanService struct {
@@ -38,15 +39,12 @@ func (s *tindakanService) GetAllTindakan(limit, offset, page int) ([]Tindakan, i
 	if limit <= 0 {
 		limit = 10
 	}
-
 	if page > 0 {
 		offset = (page-1)*limit + offset
 	}
-
 	if err := s.db.Model(&Tindakan{}).Count(&totalRow).Error; err != nil {
 		return nil, 0, err
 	}
-
 	err := s.db.Order("id desc").
 		Limit(limit).
 		Offset(offset).
@@ -174,54 +172,98 @@ func (s *tindakanService) DeleteTindakan(id string) error {
 	return s.db.Delete(&Tindakan{}, "id = ?", id).Error
 }
 
-func (s *tindakanService) SendToRmById(id string) (*Tindakan, error) {
-	var tindakan Tindakan
-	if err := s.db.Where("id = ?", id).First(&tindakan).Error; err != nil {
-		return nil, err
+func (s *tindakanService) SendByNoReg(noReg string) error {
+    var tindakans []Tindakan
+    if err := s.db.Where("no_registrasi = ?", noReg).Find(&tindakans).Error; err != nil {
+        return err
+    }
+	
+    uniquePetugas := make(map[string]bool)
+    var payloads []map[string]interface{}
+    formattedDate := time.Now().Format("02-01-2006")
+
+    for _, tindakan := range tindakans {
+        key := fmt.Sprintf("%s-%d", tindakan.TipePetugas, tindakan.KdPetugasMedis)
+        if uniquePetugas[key] {
+            continue
+        }
+        uniquePetugas[key] = true
+
+        payload := map[string]interface{}{
+            "kd_instalasi":       tindakan.KdInstalasi,
+            "no_registrasi":      tindakan.NoRegistrasi,
+            "kd_unit_layanan":    tindakan.KdUnitLayanan,
+            "unit_layanan":       tindakan.UnitLayanan,
+            "tipe_petugas":       tindakan.TipePetugas,
+            "kd_petugas_medis":   tindakan.KdPetugasMedis,
+            "nama_petugas_medis": tindakan.NamaPetugasMedis,
+        }
+        payloads = append(payloads, payload)
+
+        s.db.Model(&tindakan).Updates(map[string]interface{}{
+            "rm_published":        formattedDate,
+            "tgl_latest_modified": formattedDate,
+        })
+    }
+
+    if len(payloads) == 0 {
+        return nil
+    }
+
+    dataJson, err := json.Marshal(payloads)
+    if err != nil {
+        return fmt.Errorf("gagal mengkonversi data ke JSON: %w", err)
+    }
+
+    if _, err := s.nc.Request("erm.tindakan.selesai", dataJson, 500*time.Millisecond); err != nil {
+        return fmt.Errorf("gagal publish data ke NATS JetStream: %w", err)
+    }
+
+    log.Printf("Berhasil publish %d tindakan untuk no reg: %s", len(payloads), noReg)
+    return nil
+}
+
+func (s *tindakanService) GetTindakanByParameter(tipePetugas string, kdUnitLayanan, kdPetugasMedis int64, noRegistrasi, kdInstalasi string, limit, offset, page int) ([]Tindakan, int64, error) {
+	var tindakans []Tindakan
+	var totalRow int64
+
+	if limit <= 0 {
+		limit = 10
+	}
+	if page > 0 {
+		offset = (page-1)*limit + offset
 	}
 
-	payload := map[string]interface{}{
-		"id":                 tindakan.ID,
-		"kd_instalasi":       tindakan.KdInstalasi,
-		"nama_instalasi":     tindakan.NamaInstalasi,
-		"no_registrasi":      tindakan.NoRegistrasi,
-		"no_rm":              tindakan.NoRm,
-		"nama_pasien":        tindakan.NamaPasien,
-		"kd_unit_layanan":    tindakan.KdUnitLayanan,
-		"unit_layanan":       tindakan.UnitLayanan,
-		"tipe_petugas":       tindakan.TipePetugas,
-		"kd_petugas_medis":   tindakan.KdPetugasMedis,
-		"nama_petugas_medis": tindakan.NamaPetugasMedis,
-		"kd_tindakan":        tindakan.KdTindakan,
-		"deskripsi_tindakan": tindakan.DeskripsiTindakan,
-		"nominal":            tindakan.Nominal,
-		"standar_pelayanan":  tindakan.StandarPelayanan,
-		"kelas":              tindakan.Kelas,
-		"tanggal_tindakan":   tindakan.TanggalTindakan,
+	query := s.db.Model(&Tindakan{})
+
+	if tipePetugas != "" {
+		query = query.Where("tipe_petugas = ?", tipePetugas)
+	}
+	if kdUnitLayanan > 0 {
+		query = query.Where("kd_unit_layanan = ?", kdUnitLayanan)
+	}
+	if kdPetugasMedis > 0 {
+		query = query.Where("kd_petugas_medis = ?", kdPetugasMedis)
+	}
+	if noRegistrasi != "" {
+		query = query.Where("no_registrasi = ?", noRegistrasi)
+	}
+	if kdInstalasi != "" {
+		query = query.Where("kd_instalasi = ?", kdInstalasi)
 	}
 
-	dataJson, err := json.Marshal(payload)
+	if err := query.Count(&totalRow).Error; err != nil {
+		return nil, 0, err
+	}
+
+	err := query.Order("id desc").
+		Limit(limit).
+		Offset(offset).
+		Find(&tindakans).Error
+
 	if err != nil {
-		return nil, fmt.Errorf("gagal mengkonversi data ke JSON: %v", err)
+		return nil, 0, err
 	}
 
-	_, err = s.nc.Request("erm-tindakan", dataJson, 500*time.Millisecond)
-	if err != nil {
-		return nil, fmt.Errorf("gagal publish data ke NATS JetStream: %v", err)
-	}
-
-	now := time.Now()
-	if err := s.db.Model(&tindakan).Updates(map[string]interface{}{
-		"rm_published":        now.Format("02-01-2006"),
-		"tgl_latest_modified": now.Format("02-01-2006"),
-	}).Error; err != nil {
-		return nil, fmt.Errorf("gagal update status publish: %v", err)
-	}
-
-	if err := s.db.Where("id = ?", id).First(&tindakan).Error; err != nil {
-		return nil, err
-	}
-
-	log.Printf("Berhasil publish tindakan untuk ID: %s", id)
-	return &tindakan, nil
+	return tindakans, totalRow, nil
 }

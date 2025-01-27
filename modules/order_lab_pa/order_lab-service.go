@@ -113,6 +113,8 @@ func (s *orderLabService) Publish(nomorOrderLab string) error {
 			Diagnosa:              orderObat.Diagnosa,
 			JenisPemeriksaan:      orderObat.JenisPemeriksaan,
 			TanggalOrder:          orderObat.TanggalOrder,
+			KDRuangan:             orderObat.KDRuangan,
+			Ruangan:               orderObat.Ruangan,
 		},
 		ListOrderLabPaItems: listOrderLabPaItems,
 	}
