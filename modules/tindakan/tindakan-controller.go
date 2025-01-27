@@ -13,7 +13,8 @@ type TindakanController interface {
 	CreateTindakan(ctx *gin.Context)
 	UpdateTindakan(ctx *gin.Context)
 	DeleteTindakan(ctx *gin.Context)
-	GetTindakanByParameters(ctx *gin.Context) 
+	GetTindakanByParameters(ctx *gin.Context)
+	SendToKasir(ctx *gin.Context)
 }
 
 type tindakanController struct {
@@ -108,45 +109,45 @@ func (c *tindakanController) GetTindakanBy(ctx *gin.Context) {
 }
 
 func (c *tindakanController) GetTindakanByParameters(ctx *gin.Context) {
-    tipePetugas := ctx.Query("tipe_petugas")
-    kdUnitLayanan, _ := strconv.ParseInt(ctx.Query("kd_unit_layanan"), 10, 64)
-    kdPetugasMedis, _ := strconv.ParseInt(ctx.Query("kd_petugas_medis"), 10, 64)
-    noRegistrasi := ctx.Query("no_registrasi")
-    kdInstalasi := ctx.Query("kd_instalasi")
+	tipePetugas := ctx.Query("tipe_petugas")
+	kdUnitLayanan, _ := strconv.ParseInt(ctx.Query("kd_unit_layanan"), 10, 64)
+	kdPetugasMedis, _ := strconv.ParseInt(ctx.Query("kd_petugas_medis"), 10, 64)
+	noRegistrasi := ctx.Query("no_registrasi")
+	kdInstalasi := ctx.Query("kd_instalasi")
 
-    limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
-    offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
-    page, _ := strconv.Atoi(ctx.DefaultQuery("page", "0"))
+	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
+	offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
+	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "0"))
 
-    if limit < 1 {
-        limit = 10
-    }
-    if offset < 0 {
-        offset = 0
-    }
-    if page < 0 {
-        page = 0
-    }
+	if limit < 1 {
+		limit = 10
+	}
+	if offset < 0 {
+		offset = 0
+	}
+	if page < 0 {
+		page = 0
+	}
 
-    result, totalRow, err := c.service.GetTindakanByParameter(tipePetugas, kdUnitLayanan, kdPetugasMedis, noRegistrasi, kdInstalasi, limit, offset, page)
-    if err != nil {
-        ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-        return
-    }
+	result, totalRow, err := c.service.GetTindakanByParameter(tipePetugas, kdUnitLayanan, kdPetugasMedis, noRegistrasi, kdInstalasi, limit, offset, page)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
 
-    if len(result) == 0 {
-        ctx.JSON(http.StatusOK, gin.H{
-            "message":   "Data tidak ditemukan",
-            "data":      []Tindakan{},
-            "total_row": totalRow,
-        })
-        return
-    }
+	if len(result) == 0 {
+		ctx.JSON(http.StatusOK, gin.H{
+			"message":   "Data tidak ditemukan",
+			"data":      []Tindakan{},
+			"total_row": totalRow,
+		})
+		return
+	}
 
-    ctx.JSON(http.StatusOK, gin.H{
-        "data":      result,
-        "total_row": totalRow,
-    })
+	ctx.JSON(http.StatusOK, gin.H{
+		"data":      result,
+		"total_row": totalRow,
+	})
 }
 
 func (c *tindakanController) CreateTindakan(ctx *gin.Context) {
@@ -198,3 +199,18 @@ func (c *tindakanController) DeleteTindakan(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, gin.H{"message": "Tindakan berhasil dihapus"})
 }
 
+func (c *tindakanController) SendToKasir(ctx *gin.Context) {
+	noRegistrasi := ctx.Param("no_registrasi")
+	if noRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi harus diisi"})
+		return
+	}
+
+	err := c.service.SendToKasirByNoReg(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"message": "Data berhasil dikirim ke kasir"})
+}
