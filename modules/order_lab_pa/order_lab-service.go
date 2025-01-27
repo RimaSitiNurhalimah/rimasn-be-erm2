@@ -51,6 +51,8 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabPaCreate) (*OrderLabPa, 
 		TanggalRencanaPeriksa: input.TanggalRencanaPeriksa,
 		JenisPemeriksaan:      input.JenisPemeriksaan,
 		StatusPemeriksaan:     input.StatusPemeriksaan,
+		KDRuangan:             input.KDRuangan,
+		Ruangan:               input.Ruangan,
 		Draf:                  now.Format("02-01-2006 15:04:05"),
 		TanggalOrder:          now.Format("01-02-2006 15:04:05"),
 	}

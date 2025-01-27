@@ -18,6 +18,7 @@ type TindakanService interface {
 	UpdateTindakan(input TindakanEdit) (*Tindakan, error)
 	DeleteTindakan(id string) error
 	SendByNoReg(noReg string) error
+	SendToKasirByNoReg(noReg string) error
 }
 
 type tindakanService struct {
@@ -106,7 +107,6 @@ func (s *tindakanService) GetTindakanBy(noRegistrasi, noRm, kdInstalasi, kdUnitL
 func (s *tindakanService) CreateTindakan(input TindakanCreate) (*Tindakan, error) {
 	now := time.Now()
 
-	status := "ada"
 	tindakan := &Tindakan{
 		ID:                now.Format("20060102150405"),
 		KdInstalasi:       input.KdInstalasi,
@@ -125,7 +125,6 @@ func (s *tindakanService) CreateTindakan(input TindakanCreate) (*Tindakan, error
 		StandarPelayanan:  input.StandarPelayanan,
 		Kelas:             input.Kelas,
 		TanggalTindakan:   input.TanggalTindakan,
-		Status:            status,
 		TglCreated:        now.Format("02-01-2006"),
 		TglLatestModified: now.Format("02-01-2006"),
 	}
@@ -173,54 +172,55 @@ func (s *tindakanService) DeleteTindakan(id string) error {
 }
 
 func (s *tindakanService) SendByNoReg(noReg string) error {
-    var tindakans []Tindakan
-    if err := s.db.Where("no_registrasi = ?", noReg).Find(&tindakans).Error; err != nil {
-        return err
-    }
-	
-    uniquePetugas := make(map[string]bool)
-    var payloads []map[string]interface{}
-    formattedDate := time.Now().Format("02-01-2006")
+	var tindakans []Tindakan
+	if err := s.db.Where("no_registrasi = ?", noReg).Find(&tindakans).Error; err != nil {
+		return err
+	}
 
-    for _, tindakan := range tindakans {
-        key := fmt.Sprintf("%s-%d", tindakan.TipePetugas, tindakan.KdPetugasMedis)
-        if uniquePetugas[key] {
-            continue
-        }
-        uniquePetugas[key] = true
+	uniquePetugas := make(map[string]bool)
+	var payloads []map[string]interface{}
+	formattedDate := time.Now().Format("02-01-2006")
 
-        payload := map[string]interface{}{
-            "kd_instalasi":       tindakan.KdInstalasi,
-            "no_registrasi":      tindakan.NoRegistrasi,
-            "kd_unit_layanan":    tindakan.KdUnitLayanan,
-            "unit_layanan":       tindakan.UnitLayanan,
-            "tipe_petugas":       tindakan.TipePetugas,
-            "kd_petugas_medis":   tindakan.KdPetugasMedis,
-            "nama_petugas_medis": tindakan.NamaPetugasMedis,
-        }
-        payloads = append(payloads, payload)
+	for _, tindakan := range tindakans {
+		key := fmt.Sprintf("%s-%d", tindakan.TipePetugas, tindakan.KdPetugasMedis)
+		if uniquePetugas[key] {
+			continue
+		}
+		uniquePetugas[key] = true
+		tipeBilling := "Tindakan"
+		payload := map[string]interface{}{
+			"kd_instalasi":       tindakan.KdInstalasi,
+			"no_registrasi":      tindakan.NoRegistrasi,
+			"kd_unit_layanan":    tindakan.KdUnitLayanan,
+			"unit_layanan":       tindakan.UnitLayanan,
+			"tipe_petugas":       tindakan.TipePetugas,
+			"kd_petugas_medis":   tindakan.KdPetugasMedis,
+			"nama_petugas_medis": tindakan.NamaPetugasMedis,
+			"tipe_billing":       tipeBilling,
+		}
+		payloads = append(payloads, payload)
 
-        s.db.Model(&tindakan).Updates(map[string]interface{}{
-            "rm_published":        formattedDate,
-            "tgl_latest_modified": formattedDate,
-        })
-    }
+		s.db.Model(&tindakan).Updates(map[string]interface{}{
+			"rm_published":        formattedDate,
+			"tgl_latest_modified": formattedDate,
+		})
+	}
 
-    if len(payloads) == 0 {
-        return nil
-    }
+	if len(payloads) == 0 {
+		return nil
+	}
 
-    dataJson, err := json.Marshal(payloads)
-    if err != nil {
-        return fmt.Errorf("gagal mengkonversi data ke JSON: %w", err)
-    }
+	dataJson, err := json.Marshal(payloads)
+	if err != nil {
+		return fmt.Errorf("gagal mengkonversi data ke JSON: %w", err)
+	}
 
-    if _, err := s.nc.Request("erm.tindakan.selesai", dataJson, 500*time.Millisecond); err != nil {
-        return fmt.Errorf("gagal publish data ke NATS JetStream: %w", err)
-    }
+	if _, err := s.nc.Request("erm.tindakan.selesai", dataJson, 500*time.Millisecond); err != nil {
+		return fmt.Errorf("gagal publish data ke NATS : %w", err)
+	}
 
-    log.Printf("Berhasil publish %d tindakan untuk no reg: %s", len(payloads), noReg)
-    return nil
+	log.Printf("Berhasil publish %d tindakan untuk no reg: %s", len(payloads), noReg)
+	return nil
 }
 
 func (s *tindakanService) GetTindakanByParameter(tipePetugas string, kdUnitLayanan, kdPetugasMedis int64, noRegistrasi, kdInstalasi string, limit, offset, page int) ([]Tindakan, int64, error) {
@@ -266,4 +266,55 @@ func (s *tindakanService) GetTindakanByParameter(tipePetugas string, kdUnitLayan
 	}
 
 	return tindakans, totalRow, nil
+}
+
+func (s *tindakanService) SendToKasirByNoReg(noReg string) error {
+	var tindakans []Tindakan
+	if err := s.db.Where("no_registrasi = ?", noReg).Find(&tindakans).Error; err != nil {
+		return err
+	}
+
+	var payloads []map[string]interface{}
+	for _, tindakan := range tindakans {
+		payload := map[string]interface{}{
+			"id":                 tindakan.ID,
+			"kd_instalasi":       tindakan.KdInstalasi,
+			"nama_instalasi":     tindakan.NamaInstalasi,
+			"no_registrasi":      tindakan.NoRegistrasi,
+			"no_rm":              tindakan.NoRm,
+			"nama_pasien":        tindakan.NamaPasien,
+			"kd_unit_layanan":    tindakan.KdUnitLayanan,
+			"unit_layanan":       tindakan.UnitLayanan,
+			"tipe_petugas":       tindakan.TipePetugas,
+			"kd_petugas_medis":   tindakan.KdPetugasMedis,
+			"nama_petugas_medis": tindakan.NamaPetugasMedis,
+			"kd_tindakan":        tindakan.KdTindakan,
+			"deskripsi_tindakan": tindakan.DeskripsiTindakan,
+			"kelas":              tindakan.Kelas,
+			"standar_pelayanan":  tindakan.StandarPelayanan,
+			"nominal":            tindakan.Nominal,
+			"tanggal_tindakan":   tindakan.TanggalTindakan,
+		}
+		payloads = append(payloads, payload)
+
+		s.db.Model(&tindakan).Updates(map[string]interface{}{
+			"status_kasir": "terkirim",
+		})
+	}
+
+	if len(payloads) == 0 {
+		return nil
+	}
+
+	dataJson, err := json.Marshal(payloads)
+	if err != nil {
+		return fmt.Errorf("gagal mengkonversi data ke JSON: %w", err)
+	}
+
+	if _, err := s.nc.Request("kasir.tindakan.selesai", dataJson, 500*time.Millisecond); err != nil {
+		return fmt.Errorf("gagal publish data ke NATS: %w", err)
+	}
+
+	log.Printf("Berhasil publish %d tindakan ke kasir untuk no reg: %s", len(payloads), noReg)
+	return nil
 }
