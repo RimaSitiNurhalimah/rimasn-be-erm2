@@ -187,7 +187,7 @@ func (s *tindakanService) SendByNoReg(noReg string) error {
 			continue
 		}
 		uniquePetugas[key] = true
-		tipeBilling := "Tindakan"
+		tipeBilling := "tindakan"
 		payload := map[string]interface{}{
 			"kd_instalasi":       tindakan.KdInstalasi,
 			"no_registrasi":      tindakan.NoRegistrasi,
@@ -273,7 +273,7 @@ func (s *tindakanService) SendToKasirByNoReg(noReg string) error {
 	if err := s.db.Where("no_registrasi = ?", noReg).Find(&tindakans).Error; err != nil {
 		return err
 	}
-
+	tipeBilling := "tindakan"
 	var payloads []map[string]interface{}
 	for _, tindakan := range tindakans {
 		payload := map[string]interface{}{
@@ -294,6 +294,7 @@ func (s *tindakanService) SendToKasirByNoReg(noReg string) error {
 			"standar_pelayanan":  tindakan.StandarPelayanan,
 			"nominal":            tindakan.Nominal,
 			"tanggal_tindakan":   tindakan.TanggalTindakan,
+			"tipe_billing":       tipeBilling,
 		}
 		payloads = append(payloads, payload)
 
