@@ -1,6 +1,7 @@
 package pasienigd
 
 import (
+	"be-erm/modules/tindakan"
 	"net/http"
 	"strconv"
 
@@ -8,20 +9,22 @@ import (
 )
 
 type PasienIGDController interface {
-	GetList(c *gin.Context)
-	UpdateStatus(c *gin.Context)
-	GetListPasienSelesai(c *gin.Context)
-	GetPasienByNoRegistrasiHandler(ctx *gin.Context)
+    GetList(c *gin.Context)
+    UpdateStatus(c *gin.Context)
+    GetListPasienSelesai(c *gin.Context)
+    GetPasienByNoRegistrasiHandler(ctx *gin.Context)
 }
 
 type pasienIGDController struct {
-	service PasienIGDService
+    service        PasienIGDService
+    tindakanService tindakan.TindakanService
 }
 
-func NewPasienIGDController(service PasienIGDService) PasienIGDController {
-	return &pasienIGDController{
-		service: service,
-	}
+func NewPasienIGDController(service PasienIGDService, tindakanService tindakan.TindakanService) PasienIGDController {
+    return &pasienIGDController{
+        service:        service,
+        tindakanService: tindakanService,
+    }
 }
 
 func (controller *pasienIGDController) GetList(c *gin.Context) {
@@ -61,65 +64,65 @@ func (controller *pasienIGDController) GetList(c *gin.Context) {
 }
 
 func (controller *pasienIGDController) GetListPasienSelesai(c *gin.Context) {
-	tanggal_registrasi := c.Query("tanggal_registrasi")
-	limit, _ := strconv.Atoi(c.DefaultQuery("limit", "10"))
-	offset, _ := strconv.Atoi(c.DefaultQuery("offset", "0"))
-	page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
+    tanggal_registrasi := c.Query("tanggal_registrasi")
+    limit, _ := strconv.Atoi(c.DefaultQuery("limit", "10"))
+    offset, _ := strconv.Atoi(c.DefaultQuery("offset", "0"))
+    page, _ := strconv.Atoi(c.DefaultQuery("page", "1"))
 
-	if page > 1 {
-		offset = (page - 1) * limit
-	}
-	search := c.Query("search")
+    if page > 1 {
+        offset = (page - 1) * limit
+    }
+    search := c.Query("search")
 
-
-	pasienIgd, totalRow, err := controller.service.GetListPasienSelesai(limit, offset, page, tanggal_registrasi,search)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-
-	c.JSON(http.StatusOK, gin.H{
-		"data":      pasienIgd,
-		"total_row": totalRow,
-	})
+    pasienIgd, totalRow, err := controller.service.GetListPasienSelesai(limit, offset, page, tanggal_registrasi, search)
+    if err != nil {
+        c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+        return
+    }
+    c.JSON(http.StatusOK, gin.H{
+        "data":      pasienIgd,
+        "total_row": totalRow,
+    })
 }
 
 func (controller *pasienIGDController) UpdateStatus(c *gin.Context) {
-	no_registrasi := c.Param("no_registrasi")
+    no_registrasi := c.Param("no_registrasi")
 
-	if no_registrasi == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
-		return
-	}
+    if no_registrasi == "" {
+        c.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
+        return
+    }
 
-	err := controller.service.UpdateStatus(no_registrasi, true)
-	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
+    err := controller.service.UpdateStatus(no_registrasi, true)
+    if err != nil {
+        c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+        return
+    }
 
-	c.JSON(http.StatusOK, gin.H{"message": "Status berhasil diperbarui"})
+    tindakan := controller.tindakanService.SendByNoReg(no_registrasi)
+
+    c.JSON(http.StatusOK, gin.H{"message": "Status berhasil diperbarui", "tindakan": tindakan})
 }
 
 func (controller *pasienIGDController) GetPasienByNoRegistrasiHandler(ctx *gin.Context) {
-	noRegistrasi := ctx.Param("no_registrasi")
+    noRegistrasi := ctx.Param("no_registrasi")
 
-	if noRegistrasi == "" {
-		ctx.JSON(http.StatusBadRequest, gin.H{
-			"message": "NoRegistrasi is required",
-		})
-		return
-	}
+    if noRegistrasi == "" {
+        ctx.JSON(http.StatusBadRequest, gin.H{
+            "message": "NoRegistrasi is required",
+        })
+        return
+    }
 
-	pasien, err := controller.service.GetListByNoRegistrasi(noRegistrasi)
-	if err != nil {
-		ctx.JSON(http.StatusNotFound, gin.H{
-			"error": err.Error(),
-		})
-		return
-	}
+    pasien, err := controller.service.GetListByNoRegistrasi(noRegistrasi)
+    if err != nil {
+        ctx.JSON(http.StatusNotFound, gin.H{
+            "error": err.Error(),
+        })
+        return
+    }
 
-	ctx.JSON(http.StatusOK, gin.H{
-		"data": pasien,
-	})
+    ctx.JSON(http.StatusOK, gin.H{
+        "data": pasien,
+    })
 }

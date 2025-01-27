@@ -2,7 +2,6 @@ package pasienigd
 
 import (
 	"fmt"
-
 	"gorm.io/gorm"
 )
 
@@ -30,13 +29,7 @@ func (service *pasienIGDService) GetList(limit, offset, page int, kd_dokter *int
 	if page > 0 {
 		offset = (page - 1) * limit
 	}
-
 	query := service.conn.Model(&PasienIgd{}).
-		Select("erm.pasien_igd.*, COALESCE(erm.triase.nama_alias, '') as nama_alias, "+
-			"COALESCE(erm.triase.kd_jenis_kelamin, 0) as kd_jenis_kelamin, "+
-			"COALESCE(erm.triase.jenis_kelamin, '') as jenis_kelamin, "+
-			"COALESCE(erm.triase.nik, '') as nik").
-		Joins("LEFT JOIN erm.triase ON erm.pasien_igd.nomor_triase = erm.triase.nomor_triase").
 		Where("erm.pasien_igd.status_selesai_layanan = ?", false)
 
 	if kd_dokter != nil {
@@ -71,11 +64,6 @@ func (service *pasienIGDService) GetListPasienSelesai(limit, offset, page int, t
 	}
 
 	query := service.conn.Model(&PasienIgd{}).
-		Select("erm.pasien_igd.*, COALESCE(erm.triase.nama_alias, '') as nama_alias, "+
-			"COALESCE(erm.triase.kd_jenis_kelamin, 0) as kd_jenis_kelamin, "+
-			"COALESCE(erm.triase.jenis_kelamin, '') as jenis_kelamin, "+
-			"COALESCE(erm.triase.nik, '') as nik").
-		Joins("LEFT JOIN erm.triase ON erm.pasien_igd.nomor_triase = erm.triase.nomor_triase").
 		Where("erm.pasien_igd.status_selesai_layanan = ?", true)
 
 	if tanggal_registrasi != "" {
@@ -128,11 +116,6 @@ func (service *pasienIGDService) GetListByNoRegistrasi(no_registrasi string) (*P
 	}
 
 	err := service.conn.Model(&PasienIgd{}).
-		Select("erm.pasien_igd.*, COALESCE(erm.triase.nama_alias, '') as nama_alias, "+
-			"COALESCE(erm.triase.kd_jenis_kelamin, 0) as kd_jenis_kelamin, "+
-			"COALESCE(erm.triase.jenis_kelamin, '') as jenis_kelamin, "+
-			"COALESCE(erm.triase.nik, '') as nik").
-		Joins("LEFT JOIN erm.triase ON erm.pasien_igd.nomor_triase = erm.triase.nomor_triase").
 		Where("erm.pasien_igd.no_registrasi = ?", no_registrasi).
 		First(&pasienIgd).Error
 
