@@ -79,7 +79,7 @@ type OrderLabMiItemsCreate struct {
 }
 
 type PayloadTindakanLab struct {
-	OrderLab            OrderLabMi        `json:"order_lab_pa"`
+	OrderLab            OrderLabMi        `json:"order_lab_mi"`
 	ListOrderLabMiItems []OrderLabMiItems `json:"list_order_lab_items_mi"`
 }
 
