@@ -25,6 +25,7 @@ type OrderRadiologi struct {
 	KirimKeRadiologi      string    `json:"kirim_ke_radiologi" gorm:"column:kirim_ke_radiologi;type:varchar(225);"`
 	Diterima              string    `json:"diterima" gorm:"column:diterima;type:varchar(10)"`
 	Selesai               string    `json:"selesai" gorm:"column:selesai;type:varchar(10)"`
+	StatusOrder           string    `json:"status_order" gorm:"type:varchar(255)"`
 	CreatedAt             time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt             time.Time `json:"-" gorm:"autoUpdateTime"`
 }
