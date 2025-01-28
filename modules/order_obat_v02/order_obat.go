@@ -19,10 +19,9 @@ type OrderObat struct {
 	TujuanOrder       string    `json:"tujuan_order" gorm:"column:tujuan_order;type:varchar(255)"`
 	KirimKeFarmasi    string    `json:"kirim_ke_farmasi" gorm:"column:kirim_ke_farmasi;type:varchar(225);"`
 	Draf              string    `json:"draf" gorm:"column:draf;type:varchar(225);"`
-	Proses            string    `json:"proses" gorm:"column:proses;type:varchar(225);"`
 	Selesai           string    `json:"selesai" gorm:"column:selesai;type:varchar(225);"`
 	Diterima          string    `json:"diterima" gorm:"column:diterima;type:varchar(225);"`
-	DiterimaPasien    string    `json:"diterima_pasien" gorm:"column:diterima;type:varchar(225);"`
+	StatusOrder      string    `json:"status_order" gorm:"column:status_order;type:varchar(225);"`
 	CreatedAt         time.Time `json:"-"`
 	UpdatedAt         time.Time `json:"-"`
 }
@@ -84,7 +83,7 @@ type OrderObatNonRacikanCreate struct {
 	KdSatuanObat  int64   `json:"kd_satuan_obat" gorm:"column:kd_satuan_obat;type:int8;"`
 	Catatan       string  `json:"catatan" gorm:"column:catatan;type:varchar(255);"`
 	SatuanObat    string  `json:"satuan_obat" gorm:"column:satuan_obat;type:varchar(255);"`
-	HargaJual    float64 `json:"harga_jual"`
+	HargaJual     float64 `json:"harga_jual"`
 }
 
 type OrderObatNonRacikanUpdate struct {
@@ -101,7 +100,7 @@ type OrderObatNonRacikanUpdate struct {
 	KdSatuanObat  int64     `json:"kd_satuan_obat" gorm:"column:kd_satuan_obat;type:int8;"`
 	Catatan       string    `json:"catatan" gorm:"column:catatan;type:varchar(255);"`
 	SatuanObat    string    `json:"satuan_obat" gorm:"column:satuan_obat;type:varchar(255);"`
-	HargaJual    float64 `json:"harga_jual"`
+	HargaJual     float64   `json:"harga_jual"`
 	UpdatedAt     time.Time `json:"-" gorm:"autoUpdateTime"`
 }
 
