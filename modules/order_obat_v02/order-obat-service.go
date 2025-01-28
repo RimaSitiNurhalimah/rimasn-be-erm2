@@ -21,7 +21,7 @@ type OrderObatService interface {
 	CreateOrderObatNonList(input *OrderObatNonListCreate) (*OrderObatNonList, error)
 	CreateOrderObatRacikan(input *OrderObatRacikanCreate) (*OrderObatRacikan, error)
 	CreateTindakanLabRacikan(input *TindakanLabRacikanCreate) (*TindakanLabRacikan, error)
-	GetListOrderObat(noReg string, limit, offset, page int, search string) ([]OrderObat, int64, error)
+	GetListOrderObat(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderObat, int64, error)
 	GetListOrderObatNonRacikan(noOrder string, limit, offset, page int, search string) ([]OrderObatNonRacikan, int64, error)
 	GetListOrderObatNonList(noOrder string, limit, offset, page int, search string) ([]OrderObatNonList, int64, error)
 	GetListTindakanLabRacikan(idRacikan string, limit, offset, page int, search string) ([]TindakanLabRacikan, int64, error)
@@ -257,12 +257,16 @@ func (s *orderObatService) CreateTindakanLabRacikan(input *TindakanLabRacikanCre
 	return &orderObat, nil
 }
 
-func (s *orderObatService) GetListOrderObat(noReg string, limit, offset, page int, search string) ([]OrderObat, int64, error) {
+func (s *orderObatService) GetListOrderObat(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderObat, int64, error) {
 	var orders []OrderObat
 	var totalRow int64
 
 	query := s.database.Table("erm.order_obat").Model(&OrderObat{})
 	query = query.Where("no_registrasi = ?", noReg)
+
+	if statusOrder != "" {
+		query = query.Where("status_order = ?", statusOrder)
+	}
 
 	if err := query.Count(&totalRow).Error; err != nil {
 		return nil, 0, err
