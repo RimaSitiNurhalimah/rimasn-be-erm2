@@ -13,7 +13,7 @@ import (
 type OrderLabService interface {
 	CreateOrderLab(input *OrderLabMiCreate) (*OrderLabMi, error)
 	CreateOrderLabMiItems(input *OrderLabMiItemsCreate) (*OrderLabMiItems, error)
-	GetListOrderLab(noReg string, limit, offset, page int, search string) ([]OrderLabMi, int64, error)
+	GetListOrderLab(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderLabMi, int64, error)
 	GetListOrderLabMiItems(noOrderLab string, limit, offset, page int, search string) ([]OrderLabMiItems, int64, error)
 	Publish(nomorOrderLab string) error
 	Update(nomorOrderLab string, input *OrderLabMiUpdate) (*OrderLabMi, error)
@@ -193,12 +193,16 @@ func (s *orderLabService) DeleteOrderLabMiItems(ID string) error {
 	return nil
 }
 
-func (s *orderLabService) GetListOrderLab(noReg string, limit, offset, page int, search string) ([]OrderLabMi, int64, error) {
+func (s *orderLabService) GetListOrderLab(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderLabMi, int64, error) {
 	var orders []OrderLabMi
 	var totalRow int64
 
 	query := s.database.Table("erm.order_lab_mi").Model(&OrderLabMi{})
 	query = query.Where("no_registrasi = ?", noReg)
+
+	if statusOrder != "" {
+		query = query.Where("status_order = ?", statusOrder)
+	}
 
 	if err := query.Count(&totalRow).Error; err != nil {
 		return nil, 0, err
