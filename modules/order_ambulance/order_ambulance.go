@@ -18,9 +18,9 @@ type OrderAmbulance struct {
 	Alamat            string    `json:"alamat" gorm:"column:alamat"`
 	Draf              string    `json:"draf" gorm:"column:draf;type:varchar(225);"`
 	KirimKeAmbulance  string    `json:"kirim_ke_ambulance" gorm:"column:kirim_ke_ambulance;type:varchar(225);"`
-	Diterima          string    `json:"Diterima" gorm:"column:Diterima;type:varchar(100)"`
-	Proses            string    `json:"proses" gorm:"column:proses;type:varchar(100)"`
+	Diterima          string    `json:"diterima" gorm:"column:diterima;type:varchar(100)"`
 	Selesai           string    `json:"selesai" gorm:"column:selesai;type:varchar(100)"`
+	StatusOrder       string    `json:"status_order" gorm:"column:status_order;type:varchar(225);"`
 	CreatedAt         time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt         time.Time `json:"-" gorm:"autoUpdateTime"`
 }

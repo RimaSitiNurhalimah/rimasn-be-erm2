@@ -30,9 +30,8 @@ type OrderOperasi struct {
 	TanggalOrder        string    `json:"tanggal_order" gorm:"column:tanggal_order"`
 	KirimKeOperasi      string    `json:"kirim_ke_operasi" gorm:"column:kirim_ke_operasi;type:varchar(30);default:null"`
 	JadwalDiterima      string    `json:"jadwal_diterima" gorm:"column:jadwal_diterima;type:varchar(30);default:null"`
-	DiSiapkan           string    `json:"di_siapkan" gorm:"column:disiapkan;type:varchar(30);default:null"`
-	Proses              string    `json:"proses" gorm:"column:proses;type:varchar(10);default:null"`
 	Selesai             string    `json:"selesai" gorm:"column:selesai;type:varchar(30);default:null"`
+	StatusOrder         string    `json:"status_order" gorm:"column:status_order;type:varchar(225);"`
 	CreatedAt           time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt           time.Time `json:"-" gorm:"autoUpdateTime"`
 }
