@@ -28,6 +28,7 @@ type OrderLabMi struct {
 	Ruangan               string    `json:"ruangan" gorm:"ruangan"`
 	Selesai               string    `json:"selesai" gorm:"column:selesai;type:varchar(225);"`
 	Diterima              string    `json:"diterima" gorm:"column:diterima;type:varchar(225);"`
+	StatusOrder           string    `json:"status_order" gorm:"column:status_order;type:varchar(225);"`
 	CreatedAt             time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt             time.Time `json:"-" gorm:"autoUpdateTime"`
 }
