@@ -88,20 +88,23 @@ func (s *billingBarangService) CreateBillingBarang(input BillingBarangCreate) (*
 	now := time.Now()
 
 	billingBarang := &BillingBarang{
-		ID:              now.Format("20060102150405"),
-		KdInstalasi:     input.KdInstalasi,
-		NamaInstalasi:   input.NamaInstalasi,
-		KdUnitLayanan:   input.KdUnitLayanan,
-		NamaUnitLayanan: input.NamaUnitLayanan,
-		NamaBarang:      input.NamaBarang,
-		Satuan:          input.Satuan,
-		Qty:             input.Qty,
-		HargaSatuan:     input.HargaSatuan,
-		NoRegistrasi:    input.NoRegistrasi,
-		NamaPasien:      input.NamaPasien,
-		TanggalBilling:  input.TanggalBilling,
-		TglCreated:      now.Format("02-01-2006"),
-		TglModified:     now.Format("02-01-2006"),
+		ID:               now.Format("20060102150405"),
+		KdInstalasi:      input.KdInstalasi,
+		NamaInstalasi:    input.NamaInstalasi,
+		TipePetugas:      input.TipePetugas,
+		KdPetugasMedis:   input.KdPetugasMedis,
+		NamaPetugasMedis: input.NamaPetugasMedis,
+		KdUnitLayanan:    input.KdUnitLayanan,
+		NamaUnitLayanan:  input.NamaUnitLayanan,
+		NamaBarang:       input.NamaBarang,
+		Satuan:           input.Satuan,
+		Qty:              input.Qty,
+		HargaSatuan:      input.HargaSatuan,
+		NoRegistrasi:     input.NoRegistrasi,
+		NamaPasien:       input.NamaPasien,
+		TanggalBilling:   input.TanggalBilling,
+		TglCreated:       now.Format("02-01-2006"),
+		TglModified:      now.Format("02-01-2006"),
 	}
 
 	if err := s.db.Create(billingBarang).Error; err != nil {
@@ -118,6 +121,9 @@ func (s *billingBarangService) UpdateBillingBarang(id string, input *BillingBara
 		return nil, fmt.Errorf("data dengan ID %s tidak ditemukan: %w", id, err)
 	}
 
+	billingBarang.TipePetugas = input.TipePetugas
+	billingBarang.KdPetugasMedis = input.KdPetugasMedis
+	billingBarang.NamaPetugasMedis = input.NamaPetugasMedis
 	billingBarang.KdInstalasi = input.KdInstalasi
 	billingBarang.NamaInstalasi = input.NamaInstalasi
 	billingBarang.KdUnitLayanan = input.KdUnitLayanan
