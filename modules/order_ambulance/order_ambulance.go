@@ -43,3 +43,4 @@ type OrderAmbulanceUpdate struct {
 	Jam        string `json:"jam"`
 	Alamat     string `json:"alamat"`
 }
+
