@@ -1,0 +1,136 @@
+package billingsarana
+
+import (
+	"fmt"
+	"time"
+
+	"gorm.io/gorm"
+)
+
+type BillingSaranaService interface {
+	GetAllBillingSarana(limit, offset, page int) ([]BillingSarana, int64, error)
+	GetBillingSaranaBy(noRegistrasi string, limit, offset, page int) ([]BillingSarana, int64, error)
+	CreateBillingSarana(input BillingSaranaCreate) (*BillingSarana, error)
+	UpdateBillingSarana(id string, input *BillingSaranaEdit) (*BillingSarana, error)
+	DeleteBillingSarana(id string) error
+}
+
+type billingSaranaService struct {
+	db *gorm.DB
+}
+
+func NewBillingSaranaService(db *gorm.DB) BillingSaranaService {
+	return &billingSaranaService{
+		db: db,
+	}
+}
+
+func (s *billingSaranaService) GetAllBillingSarana(limit, offset, page int) ([]BillingSarana, int64, error) {
+	var billingSaranas []BillingSarana
+	var totalRow int64
+
+	if limit <= 0 {
+		limit = 10
+	}
+	if page > 0 {
+		offset = (page-1)*limit + offset
+	}
+
+	if err := s.db.Model(&BillingSarana{}).Count(&totalRow).Error; err != nil {
+		return nil, 0, err
+	}
+
+	err := s.db.Order("id desc").
+		Limit(limit).
+		Offset(offset).
+		Find(&billingSaranas).Error
+
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return billingSaranas, totalRow, nil
+}
+
+func (s *billingSaranaService) GetBillingSaranaBy(noRegistrasi string, limit, offset, page int) ([]BillingSarana, int64, error) {
+	var billingSaranas []BillingSarana
+	var totalRow int64
+
+	if limit <= 0 {
+		limit = 10
+	}
+	if page > 0 {
+		offset = (page-1)*limit + offset
+	}
+
+	query := s.db.Model(&BillingSarana{})
+	if noRegistrasi != "" {
+		query = query.Where("no_registrasi = ?", noRegistrasi)
+	}
+
+	if err := query.Count(&totalRow).Error; err != nil {
+		return nil, 0, err
+	}
+
+	err := query.Order("id desc").
+		Limit(limit).
+		Offset(offset).
+		Find(&billingSaranas).Error
+
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return billingSaranas, totalRow, nil
+}
+
+func (s *billingSaranaService) CreateBillingSarana(input BillingSaranaCreate) (*BillingSarana, error) {
+	now := time.Now()
+	billingSarana := &BillingSarana{
+		ID:                now.Format("20060102150405"),
+		KdInstalasi:       input.KdInstalasi,
+		NamaInstalasi:     input.NamaInstalasi,
+		KodeTindakan:      input.KodeTindakan,
+		DeskripsiTindakan: input.DeskripsiTindakan,
+		Nominal:           input.Nominal,
+		NoRegistrasi:      input.NoRegistrasi,
+		NamaPasien:        input.NamaPasien,
+		TanggalBilling:    input.TanggalBilling,
+		CreatedAt:         now,
+		UpdatedAt:         now,
+	}
+
+	if err := s.db.Create(billingSarana).Error; err != nil {
+		return nil, err
+	}
+
+	return billingSarana, nil
+}
+
+func (s *billingSaranaService) UpdateBillingSarana(id string, input *BillingSaranaEdit) (*BillingSarana, error) {
+	var billingSarana BillingSarana
+
+	if err := s.db.First(&billingSarana, "id = ?", id).Error; err != nil {
+		return nil, fmt.Errorf("data dengan ID %s tidak ditemukan: %w", id, err)
+	}
+
+	billingSarana.KdInstalasi = input.KdInstalasi
+	billingSarana.NamaInstalasi = input.NamaInstalasi
+	billingSarana.KodeTindakan = input.KodeTindakan
+	billingSarana.DeskripsiTindakan = input.DeskripsiTindakan
+	billingSarana.Nominal = input.Nominal
+	billingSarana.NoRegistrasi = input.NoRegistrasi
+	billingSarana.NamaPasien = input.NamaPasien
+	billingSarana.TanggalBilling = input.TanggalBilling
+	billingSarana.UpdatedAt = time.Now()
+
+	if err := s.db.Save(&billingSarana).Error; err != nil {
+		return nil, fmt.Errorf("gagal menyimpan perubahan untuk ID %s: %w", id, err)
+	}
+
+	return &billingSarana, nil
+}
+
+func (s *billingSaranaService) DeleteBillingSarana(id string) error {
+	return s.db.Delete(&BillingSarana{}, "id = ?", id).Error
+}
