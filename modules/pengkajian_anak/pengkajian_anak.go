@@ -163,7 +163,7 @@ type PengkajianAnakCreate struct {
 	SaturasiOksigen                     float64 `json:"saturasi_oksigen"`
 	SaturasiOksigenCheckbox             string  `json:"saturasi_oksigen_checkbox"`
 	SaturasiOksigenLainnya              string  `json:"saturasi_oksigen_lainnya"`
-	SaturasiOksigenCheckbox             string  `json:"saturasi_oksigen_checkbox" gorm:"type:text"`
+	SaturasiOksigenCheckbox             string  `json:"saturasi_oksigen_checkbox"`
 	Kepala                              string  `json:"kepala"`
 	KepalaLain                          string  `json:"kepala_lain"`
 	KonjungtivaPusat                    string  `json:"konjungtiva_pusat"`
@@ -278,7 +278,7 @@ type PengkajianAnakUpdate struct {
 	SaturasiOksigen                     float64 `json:"saturasi_oksigen"`
 	SaturasiOksigenCheckbox             string  `json:"saturasi_oksigen_checkbox"`
 	SaturasiOksigenLainnya              string  `json:"saturasi_oksigen_lainnya"`
-	SaturasiOksigenCheckbox             string  `json:"saturasi_oksigen_checkbox" gorm:"type:text"`
+	SaturasiOksigenCheckbox             string  `json:"saturasi_oksigen_checkbox"`
 	Kepala                              string  `json:"kepala"`
 	KepalaLain                          string  `json:"kepala_lain"`
 	KonjungtivaPusat                    string  `json:"konjungtiva_pusat"`
