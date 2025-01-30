@@ -13,7 +13,7 @@ import (
 type OrderLabService interface {
 	CreateOrderLab(input *OrderLabPkCreate) (*OrderLabPk, error)
 	CreateOrderLabPkItems(input *OrderLabPkItemsCreate) (*OrderLabPkItems, error)
-	GetListOrderLab(noReg string, limit, offset, page int, search string) ([]OrderLabPk, int64, error)
+	GetListOrderLab(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderLabPk, int64, error)
 	GetListOrderLabPkItems(noOrderLab string, limit, offset, page int, search string) ([]OrderLabPkItems, int64, error)
 	Publish(nomorOrderLab string) error
 	Update(nomorOrderLab string, input *OrderLabPkUpdate) (*OrderLabPk, error)
@@ -195,12 +195,16 @@ func (s *orderLabService) DeleteOrderLabPkItems(ID string) error {
 	return nil
 }
 
-func (s *orderLabService) GetListOrderLab(noReg string, limit, offset, page int, search string) ([]OrderLabPk, int64, error) {
+func (s *orderLabService) GetListOrderLab(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderLabPk, int64, error) {
 	var orders []OrderLabPk
 	var totalRow int64
 
 	query := s.database.Table("erm.order_lab_pk").Model(&OrderLabPk{})
 	query = query.Where("no_registrasi = ?", noReg)
+
+	if statusOrder != "" {
+		query = query.Where("status_order = ?", statusOrder)
+	}
 
 	if err := query.Count(&totalRow).Error; err != nil {
 		return nil, 0, err
