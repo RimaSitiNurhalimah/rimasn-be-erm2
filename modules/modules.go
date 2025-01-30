@@ -2,7 +2,6 @@ package modules
 
 import (
 	"log"
-
 	"be-erm/helper"
 	"be-erm/modules/adime"
 	billingbarang "be-erm/modules/billing_barang"
@@ -32,7 +31,6 @@ import (
 	suratkontrol "be-erm/modules/surat_kontrol"
 	"be-erm/modules/tindakan"
 	triase_v01 "be-erm/modules/triase_v01"
-
 	"github.com/gin-gonic/gin"
 	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
