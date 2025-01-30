@@ -113,7 +113,7 @@ func (db *OrderAmbulanceController) PublishOrder(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"message": "Publish berhasil"})
+	c.JSON(http.StatusOK, gin.H{"message": "Order ambulance berhasil dikirim"})
 }
 
 func (c *OrderAmbulanceController) DeleteOrder(ctx *gin.Context) {
