@@ -4,6 +4,9 @@ type BillingBarang struct {
 	ID              string  `json:"id" gorm:"column:id;primary_key;type:char(14)"`
 	NoRegistrasi    string  `json:"no_registrasi" gorm:"column:no_registrasi"`
 	NamaPasien      string  `json:"nama_pasien" gorm:"column:nama_pasien"`
+	TipePetugas     string  `json:"tipe_petugas" gorm:"column:tipe_petugas"`
+	KdPetugasMedis    int64   `json:"kd_petugas_medis" gorm:"column:kd_petugas_medis;type:int8;"`
+	NamaPetugasMedis  string  `json:"nama_petugas_medis" gorm:"column:nama_petugas_medis;"`
 	KdInstalasi     int64   `json:"kd_instalasi" gorm:"column:kd_instalasi;type:int8"`
 	NamaInstalasi   string  `json:"nama_instalasi" gorm:"column:nama_instalasi"`
 	KdUnitLayanan   int64   `json:"kd_unit_layanan" gorm:"column:kd_unit_layanan;type:int8"`
@@ -19,6 +22,9 @@ type BillingBarang struct {
 
 type BillingBarangCreate struct {
 	NoRegistrasi    string  `json:"no_registrasi"`
+	TipePetugas     string  `json:"tipe_petugas"`
+	KdPetugasMedis    int64   `json:"kd_petugas_medis"`
+	NamaPetugasMedis  string  `json:"nama_petugas_medis"`
 	NamaPasien      string  `json:"nama_pasien"`
 	KdInstalasi     int64   `json:"kd_instalasi"`
 	NamaInstalasi   string  `json:"nama_instalasi"`
@@ -35,6 +41,9 @@ type BillingBarangEdit struct {
 	ID              string  `json:"id"`
 	NoRegistrasi    string  `json:"no_registrasi"`
 	NamaPasien      string  `json:"nama_pasien"`
+	TipePetugas     string  `json:"tipe_petugas"`
+	KdPetugasMedis    int64   `json:"kd_petugas_medis"`
+	NamaPetugasMedis  string  `json:"nama_petugas_medis"`
 	KdInstalasi     int64   `json:"kd_instalasi"`
 	NamaInstalasi   string  `json:"nama_instalasi"`
 	KdUnitLayanan   int64   `json:"kd_unit_layanan"`
