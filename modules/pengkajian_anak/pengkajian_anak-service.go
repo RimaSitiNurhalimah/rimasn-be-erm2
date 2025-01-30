@@ -75,6 +75,7 @@ func (s *pengkajianAnakService) Create(input *PengkajianAnakCreate) (*Pengkajian
 		SaturasiOksigen:                     input.SaturasiOksigen,
 		SaturasiOksigenCheckbox:             input.SaturasiOksigenCheckbox,
 		SaturasiOksigenLainnya:              input.SaturasiOksigenLainnya,
+		SaturasiOksigenCheckbox:             input.SaturasiOksigenCheckbox,
 		Kepala:                              input.Kepala,
 		KepalaLain:                          input.KepalaLain,
 		KonjungtivaPusat:                    input.KonjungtivaPusat,
@@ -199,6 +200,7 @@ func (s *pengkajianAnakService) Update(id string, input *PengkajianAnakUpdate) (
 	pengkajianAnak.SaturasiOksigen = input.SaturasiOksigen
 	pengkajianAnak.SaturasiOksigenCheckbox = input.SaturasiOksigenCheckbox
 	pengkajianAnak.SaturasiOksigenLainnya = input.SaturasiOksigenLainnya
+	pengkajianAnak.SaturasiOksigenCheckbox = input.SaturasiOksigenCheckbox
 	pengkajianAnak.Kepala = input.Kepala
 	pengkajianAnak.KepalaLain = input.KepalaLain
 	pengkajianAnak.KonjungtivaPusat = input.KonjungtivaPusat
