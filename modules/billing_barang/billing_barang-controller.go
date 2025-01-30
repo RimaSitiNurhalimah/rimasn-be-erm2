@@ -118,15 +118,13 @@ func (c *billingBarangController) CreateBillingBarang(ctx *gin.Context) {
 }
 
 func (c *billingBarangController) UpdateBillingBarang(ctx *gin.Context) {
-	id := ctx.Param("id")
 	var input BillingBarangEdit
-
 	if err := ctx.ShouldBindJSON(&input); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	result, err := c.service.UpdateBillingBarang(id, &input)
+	result, err := c.service.UpdateBillingBarang(input.ID, &input)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
