@@ -96,6 +96,7 @@ func (s *billingSaranaService) CreateBillingSarana(input BillingSaranaCreate) (*
 		NoRegistrasi:      input.NoRegistrasi,
 		NamaPasien:        input.NamaPasien,
 		TanggalBilling:    input.TanggalBilling,
+		JamLayanan:        input.JamLayanan,
 		CreatedAt:         now,
 		UpdatedAt:         now,
 	}
@@ -122,6 +123,7 @@ func (s *billingSaranaService) UpdateBillingSarana(id string, input *BillingSara
 	billingSarana.NoRegistrasi = input.NoRegistrasi
 	billingSarana.NamaPasien = input.NamaPasien
 	billingSarana.TanggalBilling = input.TanggalBilling
+	billingSarana.JamLayanan = input.JamLayanan
 	billingSarana.UpdatedAt = time.Now()
 
 	if err := s.db.Save(&billingSarana).Error; err != nil {

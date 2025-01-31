@@ -23,6 +23,7 @@ type Tindakan struct {
 	Nominal           int64   `json:"nominal" gorm:"column:nominal;type:int8;"`
 	Status            string  `json:"status_kasir"`
 	TanggalTindakan   string  `json:"tanggal_tindakan"`
+	JamLayanan        string  `json:"jam_layanan" gorm:"column:jam_layanan;type:varchar(30)"`
 	RmPublished       *string `json:"rm_published" gorm:"column:rm_published;type:varchar(10)"`
 	TglCreated        string  `json:"tgl_created" gorm:"column:tgl_created;type:varchar(10)"`
 	TglLatestModified string  `json:"tgl_latest_modified" gorm:"column:tgl_latest_modified;type:varchar(10)"`
@@ -43,6 +44,7 @@ type TindakanCreate struct {
 	DeskripsiTindakan string `json:"deskripsi_tindakan"`
 	Nominal           int64  `json:"nominal"`
 	TanggalTindakan   string `json:"tanggal_tindakan"`
+	JamLayanan        string `json:"jam_layanan"`
 	Kelas             string `json:"kelas" gorm:"type:varchar(225)"`
 	StandarPelayanan  string `json:"standar_pelayanan" gorm:"type:varchar(225)"`
 }
@@ -64,6 +66,7 @@ type TindakanEdit struct {
 	Nominal           int64  `json:"nominal"`
 	Kelas             string `json:"kelas" gorm:"type:varchar(225)"`
 	TanggalTindakan   string `json:"tanggal_tindakan"`
+	JamLayanan        string `json:"jam_layanan"`
 	StandarPelayanan  string `json:"standar_pelayanan" gorm:"type:varchar(225)"`
 }
 

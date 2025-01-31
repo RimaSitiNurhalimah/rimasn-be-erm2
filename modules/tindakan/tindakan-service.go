@@ -125,6 +125,7 @@ func (s *tindakanService) CreateTindakan(input TindakanCreate) (*Tindakan, error
 		StandarPelayanan:  input.StandarPelayanan,
 		Kelas:             input.Kelas,
 		TanggalTindakan:   input.TanggalTindakan,
+		JamLayanan:        input.JamLayanan,
 		TglCreated:        now.Format("02-01-2006"),
 		TglLatestModified: now.Format("02-01-2006"),
 	}
@@ -156,6 +157,7 @@ func (s *tindakanService) UpdateTindakan(input TindakanEdit) (*Tindakan, error) 
 		"standar_pelayanan":   input.StandarPelayanan,
 		"kelas":               input.Kelas,
 		"tanggal_tindakan":    input.TanggalTindakan,
+		"jam_layanan":         input.JamLayanan,
 		"tgl_latest_modified": now.Format("02-01-2006"),
 	}
 
