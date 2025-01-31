@@ -26,6 +26,7 @@ type PasienIgd struct {
 	FotoPasien           string    `json:"foto_pasien" gorm:"type:varchar(255)"`
 	FotoIdentitas        string    `json:"foto_identitas" gorm:"type:varchar(255)"`
 	StatusSelesaiLayanan bool      `json:"status_selesai_layanan" gorm:"type:boolean;default:false"`
+	WaktuSelesaiLayanan  string    `json:"waktu_selesai_layanan"`
 	SumberKedatangan     string    `json:"sumber_kedatangan" gorm:"type:varchar(5100)"`
 	Kelas                string    `json:"kelas" gorm:"type:varchar(225)"`
 	KDDokter             int64     `json:"kd_dokter"`
