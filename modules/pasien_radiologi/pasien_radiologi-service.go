@@ -2,6 +2,7 @@ package pasienradiologi
 
 import (
 	"fmt"
+
 	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
 )
@@ -29,17 +30,11 @@ func (s *pasienRadiologiService) GetList(limit, offset, page int, kdDokter int64
 	var pasienRadiologi []PasienRadiologi
 	var totalRow int64
 
-	err := s.db.Model(&PasienRadiologi{}).
-		Where("status_selesai_layanan = ?", false).
-		Count(&totalRow).Error
-	if err != nil {
-		return nil, 0, err
-	}
-
 	if page > 0 {
 		offset = (page - 1) * limit
 	}
 
+	// Build base query with all filters
 	query := s.db.Model(&PasienRadiologi{}).
 		Where("status_selesai_layanan = ?", false)
 
@@ -56,13 +51,18 @@ func (s *pasienRadiologiService) GetList(limit, offset, page int, kdDokter int64
 		query = query.Where("no_registrasi ILIKE ? OR nama_pasien ILIKE ? OR no_rm ILIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
 
-	query = query.Order("no_registrasi asc")
+	// Count total rows with applied filters
+	err := query.Count(&totalRow).Error
+	if err != nil {
+		return nil, 0, err
+	}
 
+	// Execute query with limit and offset
 	if limit > 0 {
 		query = query.Limit(limit).Offset(offset)
 	}
 
-	err = query.Find(&pasienRadiologi).Error
+	err = query.Order("no_registrasi asc").Find(&pasienRadiologi).Error
 	if err != nil {
 		return nil, 0, err
 	}
@@ -74,17 +74,11 @@ func (s *pasienRadiologiService) GetListSelesaiLayanan(limit, offset, page int, 
 	var pasienRadiologi []PasienRadiologi
 	var totalRow int64
 
-	err := s.db.Model(&PasienRadiologi{}).
-		Where("status_selesai_layanan = ?", true).
-		Count(&totalRow).Error
-	if err != nil {
-		return nil, 0, err
-	}
-
 	if page > 0 {
 		offset = (page - 1) * limit
 	}
 
+	// Build base query with all filters
 	query := s.db.Model(&PasienRadiologi{}).
 		Where("status_selesai_layanan = ?", true)
 
@@ -101,13 +95,18 @@ func (s *pasienRadiologiService) GetListSelesaiLayanan(limit, offset, page int, 
 		query = query.Where("no_registrasi ILIKE ? OR nama_pasien ILIKE ? OR no_rm ILIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
 
-	query = query.Order("no_registrasi asc")
+	// Count total rows with applied filters
+	err := query.Count(&totalRow).Error
+	if err != nil {
+		return nil, 0, err
+	}
 
+	// Execute query with limit and offset
 	if limit > 0 {
 		query = query.Limit(limit).Offset(offset)
 	}
 
-	err = query.Find(&pasienRadiologi).Error
+	err = query.Order("no_registrasi asc").Find(&pasienRadiologi).Error
 	if err != nil {
 		return nil, 0, err
 	}

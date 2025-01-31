@@ -2,6 +2,7 @@ package pasienigd
 
 import (
 	"fmt"
+
 	"gorm.io/gorm"
 )
 
@@ -29,6 +30,7 @@ func (service *pasienIGDService) GetList(limit, offset, page int, kd_dokter *int
 	if page > 0 {
 		offset = (page - 1) * limit
 	}
+
 	query := service.conn.Model(&PasienIgd{}).
 		Where("erm.pasien_igd.status_selesai_layanan = ?", false)
 
@@ -42,11 +44,13 @@ func (service *pasienIGDService) GetList(limit, offset, page int, kd_dokter *int
 		query = query.Where("erm.pasien_igd.no_registrasi ILIKE ? OR erm.pasien_igd.nama_pasien ILIKE ? OR erm.pasien_igd.no_rm ILIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
 
+	// Count total rows with applied filters
 	err := query.Count(&totalRow).Error
 	if err != nil {
 		return nil, 0, fmt.Errorf("error menghitung total data: %v", err)
 	}
 
+	// Execute query with limit and offset
 	err = query.Limit(limit).Offset(offset).Order("erm.pasien_igd.no_registrasi asc").Find(&pasienIgd).Error
 	if err != nil {
 		return nil, 0, fmt.Errorf("error mengambil data: %v", err)
@@ -79,8 +83,7 @@ func (service *pasienIGDService) GetListPasienSelesai(limit, offset, page int, t
 		return nil, 0, fmt.Errorf("error menghitung total data: %v", err)
 	}
 
-	err = query.Limit(limit).Offset(offset).Order("erm.pasien_igd.no_registrasi asc").
-		Find(&pasienIgd).Error
+	err = query.Limit(limit).Offset(offset).Order("erm.pasien_igd.no_registrasi asc").Find(&pasienIgd).Error
 	if err != nil {
 		return nil, 0, fmt.Errorf("error mengambil data: %v", err)
 	}
