@@ -31,38 +31,41 @@ func (s *pasienRawatJalanService) GetList(limit, offset, page int, search string
 	var admLayanans []PasienRawatJalan
 	var totalRow int64
 
-	err := s.db.Model(&PasienRawatJalan{}).
-		Where("status_selesai_layanan = ?", false).Error
-	if err != nil {
-		return nil, 0, err
-	}
-
-	baseQuery := s.db.Session(&gorm.Session{NewDB: true}).Table("erm.pasien_rawat_jalan").Model(&PasienRawatJalan{})
-	if err := baseQuery.Count(&totalRow).Error; err != nil {
-		return nil, 0, err
-	}
-
-	query1 := s.db.Session(&gorm.Session{NewDB: true}).Table("erm.pasien_rawat_jalan").Model(&PasienRawatJalan{})
-
-	if search != "" {
-		query1 = query1.Where("no_registrasi LIKE ? OR nama_pasien LIKE ?", "%"+search+"%", "%"+search+"%")
-	}
-
-	if KDDokter != 0 {
-		query1 = query1.Where("kd_dokter = ?", KDDokter)
-	}
-	if Dokter != "" {
-		query1 = query1.Where("dokter LIKE ?", "%"+Dokter+"%")
-	}
-	if KDDokterBpjs != "" {
-		query1 = query1.Where("kd_dokter_bpjs = ?", KDDokterBpjs)
-	}
-
 	if page > 0 {
 		offset = (page - 1) * limit
 	}
 
-	if err := query1.Limit(limit).Offset(offset).Find(&admLayanans).Error; err != nil {
+	// Build base query with all filters
+	query := s.db.Model(&PasienRawatJalan{}).
+		Where("status_selesai_layanan = ?", false)
+
+	if search != "" {
+		query = query.Where("no_registrasi ILIKE ? OR nama_pasien ILIKE ?", "%"+search+"%", "%"+search+"%")
+	}
+
+	if KDDokter != 0 {
+		query = query.Where("kd_dokter = ?", KDDokter)
+	}
+	if Dokter != "" {
+		query = query.Where("dokter ILIKE ?", "%"+Dokter+"%")
+	}
+	if KDDokterBpjs != "" {
+		query = query.Where("kd_dokter_bpjs = ?", KDDokterBpjs)
+	}
+
+	// Count total rows with applied filters
+	err := query.Count(&totalRow).Error
+	if err != nil {
+		return nil, 0, err
+	}
+
+	// Execute query with limit and offset
+	if limit > 0 {
+		query = query.Limit(limit).Offset(offset)
+	}
+
+	err = query.Order("no_registrasi asc").Find(&admLayanans).Error
+	if err != nil {
 		return nil, 0, err
 	}
 
@@ -73,27 +76,31 @@ func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int,
 	var admLayanans []PasienRawatJalan
 	var totalRow int64
 
-	err := s.db.Model(&PasienRawatJalan{}).
-		Where("status_selesai_layanan = ?", true).Error
-	if err != nil {
-		return nil, 0, err
-	}
-
-	baseQuery := s.db.Session(&gorm.Session{NewDB: true}).Table("erm.pasien_rawat_jalan").Model(&PasienRawatJalan{})
-	if err := baseQuery.Count(&totalRow).Error; err != nil {
-		return nil, 0, err
-	}
-
-	query1 := s.db.Session(&gorm.Session{NewDB: true}).Table("erm.pasien_rawat_jalan").Model(&PasienRawatJalan{})
-	if search != "" {
-		query1 = query1.Where("no_registrasi LIKE ? OR nama_pasien LIKE ?", "%"+search+"%", "%"+search+"%")
-	}
-
 	if page > 0 {
 		offset = (page - 1) * limit
 	}
 
-	if err := query1.Where("status_selesai_layanan = ?", true).Limit(limit).Offset(offset).Find(&admLayanans).Error; err != nil {
+	// Build base query with all filters
+	query := s.db.Model(&PasienRawatJalan{}).
+		Where("status_selesai_layanan = ?", true)
+
+	if search != "" {
+		query = query.Where("no_registrasi ILIKE ? OR nama_pasien ILIKE ?", "%"+search+"%", "%"+search+"%")
+	}
+
+	// Count total rows with applied filters
+	err := query.Count(&totalRow).Error
+	if err != nil {
+		return nil, 0, err
+	}
+
+	// Execute query with limit and offset
+	if limit > 0 {
+		query = query.Limit(limit).Offset(offset)
+	}
+
+	err = query.Order("no_registrasi asc").Find(&admLayanans).Error
+	if err != nil {
 		return nil, 0, err
 	}
 

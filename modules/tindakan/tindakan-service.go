@@ -201,7 +201,7 @@ func (s *tindakanService) SendByNoReg(noReg string) error {
             "tipe_billing":       tipeBilling,
         }
         payloads = append(payloads, payload)
-		
+
         s.db.Model(&tindakan).Updates(map[string]interface{}{
             "rm_published":        formattedDate,
             "tgl_latest_modified": formattedDate,
@@ -216,7 +216,7 @@ func (s *tindakanService) SendByNoReg(noReg string) error {
     if err != nil {
         return fmt.Errorf("gagal mengkonversi data ke JSON: %w", err)
     }
-
+	
     if _, err := s.nc.Request("erm.tindakan.selesai", dataJson, 500*time.Millisecond); err != nil {
         return fmt.Errorf("gagal publish data ke NATS : %w", err)
     }

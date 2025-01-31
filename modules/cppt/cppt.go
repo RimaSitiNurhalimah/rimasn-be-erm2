@@ -4,7 +4,7 @@ package cppt
 
 type Cppt struct {
 	ID                       string `json:"id" gorm:"primary_key;type:varchar(25)"`
-	KDInstalasi              string `json:"kd_instalasi"`
+	KDInstalasi              int64 `json:"kd_instalasi"`
 	NamaInstalasi            string `json:"nama_instalasi" gorm:"column:nama_instalasi;type:varchar(30)"`
 	NoRegistrasi             string `json:"no_registrasi" gorm:"column:no_registrasi;type:varchar(20)"`
 	NoRm                     string `json:"no_rm" gorm:"type:varchar(30);"`
@@ -33,7 +33,7 @@ type Cppt struct {
 }
 
 type CpptCreate struct {
-	KDInstalasi              string `json:"kd_instalasi"`
+	KDInstalasi              int64 `json:"kd_instalasi"`
 	NamaInstalasi            string `json:"nama_instalasi"`
 	NoRegistrasi             string `json:"no_registrasi"`
 	NoRm                     string `json:"no_rm" gorm:"type:varchar(30);"`
@@ -60,7 +60,7 @@ type CpptCreate struct {
 
 type CpptUpdate struct {
 	ID                       string `json:"id"`
-	KDInstalasi              string `json:"kd_instalasi"`
+	KDInstalasi              int64 `json:"kd_instalasi"`
 	NamaInstalasi            string `json:"nama_instalasi"`
 	NoRegistrasi             string `json:"no_registrasi"`
 	NoRm                     string `json:"no_rm" gorm:"type:varchar(30);"`
