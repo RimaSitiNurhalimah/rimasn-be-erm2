@@ -27,91 +27,97 @@ func NewPasienRawatInapService(db *gorm.DB, nc *nats.Conn) PasienRawatInapServic
 }
 
 func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int) ([]PasienRawatInap, int64, error) {
-    var pasienRawatInap []PasienRawatInap
-    var totalRow int64
+	var pasienRawatInap []PasienRawatInap
+	var totalRow int64
 
-    query := s.db.Model(&PasienRawatInap{}).
-        Where("status_selesai_layanan = ?", false)
+	if page > 0 {
+		offset = (page - 1) * limit
+	}
 
-    if kdDokter > 0 {
-        query = query.Where("kd_dokter = ?", kdDokter)
-    }
-    if dokter != "" {
-        query = query.Where("dokter ILIKE ?", "%"+dokter+"%")
-    }
-    if kdDokterBpjs != "" {
-        query = query.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
-    }
-    if kd_ruangan > 0 {
-        query = query.Where("kd_ruangan = ?", kd_ruangan)
-    }
-    if search != "" {
-        query = query.Where("no_registrasi ILIKE ? OR nama_pasien ILIKE ? OR no_rm ILIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
-    }
+	// Build base query with all filters
+	query := s.db.Model(&PasienRawatInap{}).
+		Where("status_selesai_layanan = ?", false)
 
-    err := query.Count(&totalRow).Error
-    if err != nil {
-        return nil, 0, err
-    }
+	if kdDokter > 0 {
+		query = query.Where("kd_dokter = ?", kdDokter)
+	}
+	if dokter != "" {
+		query = query.Where("dokter ILIKE ?", "%"+dokter+"%")
+	}
+	if kdDokterBpjs != "" {
+		query = query.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
+	}
+	if kd_ruangan > 0 {
+		query = query.Where("kd_ruangan = ?", kd_ruangan)
+	}
+	if search != "" {
+		query = query.Where("no_registrasi ILIKE ? OR nama_pasien ILIKE ? OR no_rm ILIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+	}
 
-    if page > 0 {
-        offset = (page - 1) * limit
-    }
+	// Count total rows with applied filters
+	err := query.Count(&totalRow).Error
+	if err != nil {
+		return nil, 0, err
+	}
 
-    if limit > 0 {
-        query = query.Limit(limit).Offset(offset)
-    }
+	// Execute query with limit and offset
+	if limit > 0 {
+		query = query.Limit(limit).Offset(offset)
+	}
 
-    err = query.Order("no_registrasi asc").Find(&pasienRawatInap).Error
-    if err != nil {
-        return nil, 0, err
-    }
+	err = query.Order("no_registrasi asc").Find(&pasienRawatInap).Error
+	if err != nil {
+		return nil, 0, err
+	}
 
-    return pasienRawatInap, totalRow, nil
+	return pasienRawatInap, totalRow, nil
 }
 
 func (s *pasienRawatInapService) GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int) ([]PasienRawatInap, int64, error) {
-    var pasienRawatInap []PasienRawatInap
-    var totalRow int64
+	var pasienRawatInap []PasienRawatInap
+	var totalRow int64
 
-    query := s.db.Model(&PasienRawatInap{}).
-        Where("status_selesai_layanan = ?", true)
+	if page > 0 {
+		offset = (page - 1) * limit
+	}
 
-    if kdDokter > 0 {
-        query = query.Where("kd_dokter = ?", kdDokter)
-    }
-    if dokter != "" {
-        query = query.Where("dokter ILIKE ?", "%"+dokter+"%")
-    }
-    if kdDokterBpjs != "" {
-        query = query.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
-    }
-    if kd_ruangan > 0 {
-        query = query.Where("kd_ruangan = ?", kd_ruangan)
-    }
-    if search != "" {
-        query = query.Where("no_registrasi ILIKE ? OR nama_pasien ILIKE ? OR no_rm ILIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
-    }
+	// Build base query with all filters
+	query := s.db.Model(&PasienRawatInap{}).
+		Where("status_selesai_layanan = ?", true)
 
-    err := query.Count(&totalRow).Error
-    if err != nil {
-        return nil, 0, err
-    }
+	if kdDokter > 0 {
+		query = query.Where("kd_dokter = ?", kdDokter)
+	}
+	if dokter != "" {
+		query = query.Where("dokter ILIKE ?", "%"+dokter+"%")
+	}
+	if kdDokterBpjs != "" {
+		query = query.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
+	}
+	if kd_ruangan > 0 {
+		query = query.Where("kd_ruangan = ?", kd_ruangan)
+	}
+	if search != "" {
+		query = query.Where("no_registrasi ILIKE ? OR nama_pasien ILIKE ? OR no_rm ILIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+	}
 
-    if page > 0 {
-        offset = (page - 1) * limit
-    }
+	// Count total rows with applied filters
+	err := query.Count(&totalRow).Error
+	if err != nil {
+		return nil, 0, err
+	}
 
-    if limit > 0 {
-        query = query.Limit(limit).Offset(offset)
-    }
+	// Execute query with limit and offset
+	if limit > 0 {
+		query = query.Limit(limit).Offset(offset)
+	}
 
-    err = query.Order("no_registrasi asc").Find(&pasienRawatInap).Error
-    if err != nil {
-        return nil, 0, err
-    }
+	err = query.Order("no_registrasi asc").Find(&pasienRawatInap).Error
+	if err != nil {
+		return nil, 0, err
+	}
 
-    return pasienRawatInap, totalRow, nil
+	return pasienRawatInap, totalRow, nil
 }
 
 func (s *pasienRawatInapService) UpdateStatus(noRegistrasi string) error {
