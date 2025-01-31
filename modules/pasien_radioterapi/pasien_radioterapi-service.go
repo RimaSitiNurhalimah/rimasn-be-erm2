@@ -2,6 +2,7 @@ package pasienradioterapi
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
@@ -121,7 +122,8 @@ func (s *pasienRadioterapiService) UpdateStatus(noRegistrasi string) error {
 
 	result := s.db.Model(&PasienRadioterapi{}).
 		Where("no_registrasi = ?", noRegistrasi).
-		Update("status_selesai_layanan", true)
+		Update("status_selesai_layanan", true).
+        Update("waktu_selesai_layanan", time.Now().Format("2006-01-02 15:04:05"))
 
 	if result.Error != nil {
 		return fmt.Errorf("gagal mengupdate status: %v", result.Error)

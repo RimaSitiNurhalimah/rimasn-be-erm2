@@ -27,5 +27,6 @@ type PasienKemoterapi struct {
 	CreatedAt            time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt            time.Time `json:"-" gorm:"autoUpdateTime"`
 	StatusSelesaiLayanan bool      `json:"status_selesai_layanan" gorm:"type:boolean;default:false"`
+	WaktuSelesaiLayanan  string    `json:"waktu_selesai_layanan"`
 }
 

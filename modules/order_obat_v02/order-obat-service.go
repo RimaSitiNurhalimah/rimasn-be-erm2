@@ -148,7 +148,7 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 		KdPetugasMedis:    input.KdPetugasMedis,
 		NamaPetugasMedis:  input.NamaPetugasMedis,
 		TanggalResep:      input.TanggalResep,
-		KdTujuanOrder:    input.KdTujuanOrder,
+		KdTujuanOrder:     input.KdTujuanOrder,
 		TujuanOrder:       input.TujuanOrder,
 		Draf:              now.Format("01-02-2006 12:29:01"),
 		CreatedAt:         time.Now(),
@@ -263,10 +263,17 @@ func (s *orderObatService) GetListOrderObat(noReg string, limit, offset, page in
 	var totalRow int64
 
 	query := s.database.Table("erm.order_obat").Model(&OrderObat{})
-	query = query.Where("no_registrasi = ?", noReg)
+
+	if noReg != "" {
+		query = query.Where("no_registrasi = ?", noReg)
+	}
 
 	if statusOrder != "" {
 		query = query.Where("status_order = ?", statusOrder)
+	}
+
+	if search != "" {
+		query = query.Where("nomor_resep ILIKE ?", "%"+search+"%")
 	}
 
 	if err := query.Count(&totalRow).Error; err != nil {
