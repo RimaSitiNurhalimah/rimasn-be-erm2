@@ -104,6 +104,7 @@ func (db *OrderObatController) GetListByNoRegistrasi(c *gin.Context) {
 	pageStr := c.Query("page")
 	search := c.Query("nomor_resep")
 	statusOrder := c.Query("status_order")
+	search = c.Query("search")
 
 	limit := 10
 	offset := 0
