@@ -76,7 +76,7 @@ func (s *orderLabService) CreateOrderLabItems(input *OrderLabItemsCreate) (*Orde
 		KategoriItem: input.KategoriItem,
 	}
 
-	if err := s.database.Table("erm.order_lab_pk_items").Create(&tindakan).Error; err != nil {
+	if err := s.database.Table("erm.order_lab_items").Create(&tindakan).Error; err != nil {
 		return nil, err
 	}
 
@@ -106,7 +106,7 @@ func (s *orderLabService) Publish(nomorOrderLab string) error {
 		return fmt.Errorf("tipe lab tidak valid: %s", orderObat.TipeLab)
 	}
 
-	query := s.database.Table("erm.order_lab_pk_items").Model(&TindakanLab{})
+	query := s.database.Table("erm.order_lab_items").Model(&TindakanLab{})
 	query = query.Where("nomor_order = ?", nomorOrderLab)
 	if err2 := query.Find(&listOrderLabItems).Error; err2 != nil {
 		return fmt.Errorf("gagal mencari data di database: %v", err2)
@@ -191,7 +191,7 @@ func (s *orderLabService) Update(nomorOrderLab string, input *OrderLabUpdate) (*
 func (s *orderLabService) DeleteOrderLabItems(ID string) error {
 	var orderLabPaItems OrderLabItems
 
-	if err := s.database.Table("erm.order_lab_pk_items").
+	if err := s.database.Table("erm.order_lab_items").
 		Where("id = ?", ID).
 		First(&orderLabPaItems).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -200,7 +200,7 @@ func (s *orderLabService) DeleteOrderLabItems(ID string) error {
 		return fmt.Errorf("gagal mencari data dengan id %s: %v", ID, err)
 	}
 
-	if err := s.database.Table("erm.order_lab_pk_items").
+	if err := s.database.Table("erm.order_lab_items").
 		Where("id = ?", ID).
 		Delete(nil).Error; err != nil {
 		return fmt.Errorf("gagal menghapus data dengan id %s: %v", ID, err)
@@ -239,7 +239,7 @@ func (s *orderLabService) GetListOrderLabItems(noOrderLab string, limit, offset,
 	var orders []OrderLabItems
 	var totalRow int64
 
-	query := s.database.Table("erm.order_lab_pk_items").Model(&OrderLabItems{})
+	query := s.database.Table("erm.order_lab_items").Model(&OrderLabItems{})
 	query = query.Where("nomor_order = ?", noOrderLab)
 
 	if err := query.Count(&totalRow).Error; err != nil {
