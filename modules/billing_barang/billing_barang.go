@@ -16,6 +16,7 @@ type BillingBarang struct {
 	Qty             float64 `json:"qty" gorm:"column:qty"`
 	HargaSatuan     float64 `json:"harga_satuan" gorm:"column:harga_satuan"`
 	TanggalBilling  string  `json:"tanggal_billing" gorm:"column:tanggal_billing;type:varchar(10)"`
+	JamLayanan      string  `json:"jam_layanan" gorm:"column:jam_layanan;type:varchar(30)"`
 	TglCreated      string  `json:"_" gorm:"column:tgl_created;type:varchar(10)"`
 	TglModified     string  `json:"_" gorm:"column:tgl_modified;type:varchar(10)"`
 }
@@ -35,6 +36,7 @@ type BillingBarangCreate struct {
 	Qty             float64 `json:"qty"`
 	HargaSatuan     float64 `json:"harga_satuan"`
 	TanggalBilling  string  `json:"tanggal_billing"`
+	JamLayanan      string  `json:"jam_layanan"`
 }
 
 type BillingBarangEdit struct {
@@ -53,4 +55,5 @@ type BillingBarangEdit struct {
 	Qty             float64 `json:"qty"`
 	HargaSatuan     float64 `json:"harga_satuan"`
 	TanggalBilling  string  `json:"tanggal_billing"`
+	JamLayanan      string  `json:"jam_layanan"`
 }
