@@ -2,6 +2,7 @@ package pasienigd
 
 import (
 	"fmt"
+	"time"
 
 	"gorm.io/gorm"
 )
@@ -98,7 +99,8 @@ func (service *pasienIGDService) UpdateStatus(no_registrasi string, status bool)
 
 	result := service.conn.Model(&PasienIgd{}).
 		Where("no_registrasi = ?", no_registrasi).
-		Update("status_selesai_layanan", true)
+		Update("status_selesai_layanan", true).
+		Update("waktu_selesai_layanan", time.Now().Format("2006-01-02 15:04:05"))
 
 	if result.Error != nil {
 		return fmt.Errorf("gagal mengupdate status: %v", result.Error)
