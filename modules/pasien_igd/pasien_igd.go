@@ -16,7 +16,9 @@ type PasienIgd struct {
 	CaraBayar            string    `json:"cara_bayar" gorm:"type:varchar(20)"`
 	NamaAlias            string    `json:"nama_alias" gorm:"type:varchar(255)"`
 	KdUnitLayanan        int64     `json:"kd_unit_layanan" gorm:"type:int8"`
+	UnitLayanan          string    `json:"unit_layanan" gorm:"type:varchar(255)"`
 	KdInstalasi          string    `json:"kd_instalasi" gorm:"type:varchar(225)"`
+	NamaInstalasi        string    `json:"nama_instalasi" gorm:"type:varchar(255)"`
 	KdUnitBpjs           string    `json:"kd_unit_bpjs" gorm:"type:varchar(20)"`
 	StandarPelayanan     string    `json:"standar_pelayanan" gorm:"type:varchar(225)"`
 	FotoURLPasien        string    `json:"foto_url_pasien" gorm:"type:varchar(5100)"`

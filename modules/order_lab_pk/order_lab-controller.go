@@ -187,3 +187,15 @@ func (c *OrderLabController) Update(ctx *gin.Context) {
 
 	ctx.JSON(http.StatusOK, orderObat)
 }
+
+func (c *OrderLabController) GetOrderLabItemByID(ctx *gin.Context) {
+	id := ctx.Param("id")
+
+	orderLabItem, err := c.service.GetOrderLabItemByID(id)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"data": orderLabItem})
+}

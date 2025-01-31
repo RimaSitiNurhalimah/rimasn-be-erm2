@@ -9,7 +9,9 @@ type PasienRawatJalan struct {
 	NoSep                string    `json:"no_sep" gorm:"type:varchar(255)"`
 	NamaPasien           string    `json:"nama_pasien" binding:"required" gorm:"type:varchar(50);"`
 	KdUnitLayanan        int64     `json:"kd_unit_layanan" gorm:"type:int8"`
+	UnitLayanan          string    `json:"unit_layanan" gorm:"type:varchar(255)"`
 	KdInstalasi          int64     `json:"kd_instalasi" gorm:"type:int8"`
+	NamaInstalasi        string    `json:"nama_instalasi" gorm:"type:varchar(255)"`
 	CaraBayar            string    `json:"cara_bayar" gorm:"type:varchar(20)"`
 	Kelas                string    `json:"kelas" gorm:"type:varchar(225)"`
 	KdUnitBpjs           string    `json:"kd_unit_bpjs" gorm:"type:varchar(20)"`

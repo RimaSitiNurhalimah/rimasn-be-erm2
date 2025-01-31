@@ -49,5 +49,6 @@ func (s *OrderLabServer) Init() {
 		orderLab.POST("/send/:nomor_order", controller.Publish)
 		orderLab.DELETE("/delete/:id", controller.DeleteOrderLabItems)
 		orderLab.PUT("/update-order", controller.Update)
+		orderLab.GET("/get-items-by-id/:id", controller.GetOrderLabItemByID)
 	}
 }
