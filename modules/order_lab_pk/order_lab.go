@@ -77,19 +77,20 @@ type PayloadTindakanLab struct {
 }
 
 type OrderLabItems struct {
-	ID                   string `json:"id"`
-	NomorOrder           string `json:"nomor_order"`
-	IDItem               int64  `json:"id_item"`
-	NamaItem             string `json:"nama_item"`
-	KategoriItem         string `json:"kategori_item"`
-	TanggalHasil         string `json:"tanggal_hasil"`
-	Hasil                string `json:"hasil"`
-	Satuan               string `json:"satuan"`
-	NilaiRujukan         string `json:"nilai_rujukan"`
-	Metode               string `json:"metode"`
-	HasilFoto            string `json:"hasil_foto"`
-	FotoHasilTindakan    string `json:"foto_hasil_tindakan"`
-	FotoUrlHasilTindakan string `json:"foto_url_hasil_tindakan"`
+	ID                         string `json:"id"`
+	NomorOrder                 string `json:"nomor_order"`
+	IDItem                     int64  `json:"id_item"`
+	NamaItem                   string `json:"nama_item"`
+	KategoriItem               string `json:"kategori_item"`
+	TanggalHasil               string `json:"tanggal_hasil"`
+	Hasil                      string `json:"hasil"`
+	Satuan                     string `json:"satuan"`
+	NilaiRujukan               string `json:"nilai_rujukan"`
+	Metode                     string `json:"metode"`
+	PencatatanHasilPemeriksaan string `json:"pencatatan_hasil_pemeriksaan"`
+	HasilFoto                  string `json:"hasil_foto"`
+	FotoHasilTindakan          string `json:"foto_hasil_tindakan"`
+	FotoUrlHasilTindakan       string `json:"foto_url_hasil_tindakan"`
 }
 
 type OrderLabItemsCreate struct {
