@@ -201,7 +201,7 @@ func (s *tindakanService) SendByNoReg(noReg string) error {
             "tipe_billing":       tipeBilling,
         }
         payloads = append(payloads, payload)
-
+		
         s.db.Model(&tindakan).Updates(map[string]interface{}{
             "rm_published":        formattedDate,
             "tgl_latest_modified": formattedDate,
