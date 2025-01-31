@@ -171,6 +171,7 @@ func (s *orderLabService) Update(nomorOrderLab string, input *OrderLabUpdate) (*
 	}
 
 	orderLab.Diagnosa = input.Diagnosa
+	orderLab.TipeLab = input.TipeLab
 	orderLab.RencanaPeriksa = input.RencanaPeriksa
 	orderLab.TanggalRencanaPeriksa = input.TanggalRencanaPeriksa
 	orderLab.StatusPemeriksaan = input.StatusPemeriksaan
