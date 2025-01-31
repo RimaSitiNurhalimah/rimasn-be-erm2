@@ -147,7 +147,7 @@ func (s *orderLabService) Publish(nomorOrderLab string) error {
 		return fmt.Errorf("gagal publish ke NATS dengan topic %s: %v", topic, err_req)
 	}
 
-	query2 := `UPDATE erm.order_lab_pk
+	query2 := `UPDATE erm.order_lab
           SET kirim_ke_lab = ? 
           WHERE nomor_order = ?`
 	formattedTime := time.Now().Format("02-01-2006 15:04:05")
