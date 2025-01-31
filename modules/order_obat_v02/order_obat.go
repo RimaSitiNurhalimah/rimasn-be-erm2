@@ -16,6 +16,7 @@ type OrderObat struct {
 	KdPetugasMedis    int64     `json:"kd_petugas_medis" gorm:"column:kd_petugas_medis;type:int;"`
 	NamaPetugasMedis  string    `json:"nama_petugas_medis" gorm:"column:nama_petugas_medis;type:varchar(255);"`
 	TanggalResep      string    `json:"tanggal_resep" gorm:"column:tanggal_resep;type:varchar(255);"`
+	KdTujuanOrder    int64     `json:"kd_tujuan_order" gorm:"column:kd_tujuan_order;type:int8;"`
 	TujuanOrder       string    `json:"tujuan_order" gorm:"column:tujuan_order;type:varchar(255)"`
 	KirimKeFarmasi    string    `json:"kirim_ke_farmasi" gorm:"column:kirim_ke_farmasi;type:varchar(225);"`
 	Draf              string    `json:"draf" gorm:"column:draf;type:varchar(225);"`
@@ -37,6 +38,7 @@ type OrderObatCreate struct {
 	KdPetugasMedis    int64  `json:"kd_petugas_medis" gorm:"column:kd_petugas_medis;type:int;"`
 	NamaPetugasMedis  string `json:"nama_petugas_medis" gorm:"column:nama_petugas_medis;type:varchar(255);"`
 	TanggalResep      string `json:"tanggal_resep" gorm:"column:tanggal_resep;type:varchar(255);"`
+	KdTujuanOrder    int64 	`json:"kd_tujuan_order" gorm:"column:kd_tujuan_order;type:int8;"`
 	TujuanOrder       string `json:"tujuan_order" gorm:"column:tujuan_order;type:varchar(255)"`
 }
 
