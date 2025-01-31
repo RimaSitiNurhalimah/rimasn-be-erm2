@@ -82,8 +82,8 @@ type OrderLabPaItemsCreate struct {
 }
 
 type PayloadTindakanLab struct {
-	OrderLab            OrderLabPa        `json:"order_lab_pa"`
-	ListOrderLabPaItems []OrderLabPaItems `json:"list_order_lab_items_pa"`
+	OrderLab            OrderLabPa        `json:"order_lab"`
+	ListOrderLabPaItems []OrderLabPaItems `json:"list_order_lab_items"`
 }
 
 type TindakanLabPa struct {

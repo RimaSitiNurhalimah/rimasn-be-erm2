@@ -15,6 +15,7 @@ type TindakanController interface {
 	DeleteTindakan(ctx *gin.Context)
 	GetTindakanByParameters(ctx *gin.Context)
 	SendToKasir(ctx *gin.Context)
+	SendByNoReg(ctx *gin.Context)
 }
 
 type tindakanController struct {
@@ -213,4 +214,25 @@ func (c *tindakanController) SendToKasir(ctx *gin.Context) {
 	}
 
 	ctx.JSON(http.StatusOK, gin.H{"message": "Data berhasil dikirim ke kasir"})
+}
+
+func (c *tindakanController) SendByNoReg(ctx *gin.Context) {
+	var payload PayloadAdm
+	if err := ctx.ShouldBindJSON(&payload); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	if payload.NoRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi harus diisi"})
+		return
+	}
+
+	err := c.service.SendByNoReg(payload.NoRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"message": "Data berhasil dikirim"})
 }
