@@ -107,7 +107,7 @@ func (c *CpptController) GetListBy(ctx *gin.Context) {
 func (c *CpptController) Create(ctx *gin.Context) {
 	var input CpptCreate
 	if err := ctx.ShouldBindJSON(&input); err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid"})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid" + err.Error()})
 		return
 	}
 
