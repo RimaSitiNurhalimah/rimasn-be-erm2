@@ -1,16 +1,17 @@
 package modules
 
 import (
-	"log"
 	"be-erm/helper"
 	"be-erm/modules/adime"
 	billingbarang "be-erm/modules/billing_barang"
 	billingsarana "be-erm/modules/billing_sarana"
 	"be-erm/modules/cppt"
 	"be-erm/modules/order_ambulance"
-	"be-erm/modules/order_lab_mi"
-	"be-erm/modules/order_lab_pa"
-	"be-erm/modules/order_lab_pk"
+	order_lab "be-erm/modules/order_lab_pk"
+	"log"
+
+	// "be-erm/modules/order_lab_mi"
+	// "be-erm/modules/order_lab_pa"
 	order_obat_v02 "be-erm/modules/order_obat_v02"
 	"be-erm/modules/order_operasi"
 	order_radiologi "be-erm/modules/order_radiologi"
@@ -31,6 +32,7 @@ import (
 	suratkontrol "be-erm/modules/surat_kontrol"
 	"be-erm/modules/tindakan"
 	triase_v01 "be-erm/modules/triase_v01"
+
 	"github.com/gin-gonic/gin"
 	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
@@ -75,9 +77,9 @@ func (m *modules) Init() {
 	order_radiologi.NewOrderRadiologiServer(api, m.db, m.nc, m.version).Init()
 	order_obat_v02.NewOrderObatServer(api, m.db, m.nc, m.version).Init()
 	order_operasi.NewOrderOperasiServer(api, m.db, m.nc, m.version).Init()
-	order_lab_mi.NewOrderLabMiServer(api, m.db, m.nc, m.version).Init()
-	order_lab_pa.NewOrderLabPaServer(api, m.db, m.nc, m.version).Init()
-	order_lab_pk.NewOrderLabPkServer(api, m.db, m.nc, m.version).Init()
+	// order_lab_mi.NewOrderLabMiServer(api, m.db, m.nc, m.version).Init()
+	// order_lab_pa.NewOrderLabPaServer(api, m.db, m.nc, m.version).Init()
+	order_lab.NewOrderLabPkServer(api, m.db, m.nc, m.version).Init()
 	order_ambulance.NewOrderAmbuServer(api, m.db, m.nc, m.version).Init()
 	pasien_rawat_jalan.NewPasienRawatJalanServer(api, m.db, m.nc).Init()
 	pasienrehabilitasimedis.NewPasienRehabilitasiMedisServer(api, m.db, m.nc).Init()
