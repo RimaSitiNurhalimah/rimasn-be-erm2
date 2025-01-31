@@ -62,8 +62,14 @@ func (s *orderAmbulanceService) GetListOrderAmbulance(noReg string, limit, offse
 	query := s.database.Table("erm.order_ambulance").Model(&OrderAmbulance{})
 	query = query.Where("no_registrasi = ?", noReg)
 
+
+
 	if err := query.Count(&totalRow).Error; err != nil {
 		return nil, 0, err
+	}
+
+	if search != "" {
+		query = query.Where("nomor_order LIKE ?", "%"+search+"%")
 	}
 
 	if page > 0 {

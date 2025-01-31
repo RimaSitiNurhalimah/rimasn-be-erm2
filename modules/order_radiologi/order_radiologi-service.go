@@ -73,6 +73,12 @@ func (s *orderRadiologiService) GetListOrderRadiologi(noReg string, limit, offse
 		query = query.Where("status_order = ?", statusOrder)
 	}
 
+	if search != "" {
+		query = query.Where("nomor_order LIKE ?", "%"+search+"%")
+	}
+
+	query = query.Order("tanggal_rencana_periksa ASC")
+
 	if err := query.Count(&totalRow).Error; err != nil {
 		return nil, 0, err
 	}
