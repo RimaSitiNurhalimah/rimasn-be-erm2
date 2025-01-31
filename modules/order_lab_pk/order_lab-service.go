@@ -18,6 +18,7 @@ type OrderLabService interface {
 	Publish(nomorOrderLab string) error
 	Update(nomorOrderLab string, input *OrderLabUpdate) (*OrderLab, error)
 	DeleteOrderLabItems(id string) error
+	GetOrderLabItemByID(id string) (*OrderLabItems, error)
 }
 
 type orderLabService struct {
@@ -76,7 +77,7 @@ func (s *orderLabService) CreateOrderLabItems(input *OrderLabItemsCreate) (*Orde
 		KategoriItem: input.KategoriItem,
 	}
 
-	if err := s.database.Table("erm.order_lab_pk_items").Create(&tindakan).Error; err != nil {
+	if err := s.database.Table("erm.order_lab_items").Create(&tindakan).Error; err != nil {
 		return nil, err
 	}
 
@@ -106,7 +107,7 @@ func (s *orderLabService) Publish(nomorOrderLab string) error {
 		return fmt.Errorf("tipe lab tidak valid: %s", orderObat.TipeLab)
 	}
 
-	query := s.database.Table("erm.order_lab_pk_items").Model(&TindakanLab{})
+	query := s.database.Table("erm.order_lab_items").Model(&TindakanLab{})
 	query = query.Where("nomor_order = ?", nomorOrderLab)
 	if err2 := query.Find(&listOrderLabItems).Error; err2 != nil {
 		return fmt.Errorf("gagal mencari data di database: %v", err2)
@@ -146,7 +147,6 @@ func (s *orderLabService) Publish(nomorOrderLab string) error {
 	if _, err_req := s.nc.Request(topic, dataJson, 500*time.Millisecond); err_req != nil {
 		return fmt.Errorf("gagal publish ke NATS dengan topic %s: %v", topic, err_req)
 	}
-
 	query2 := `UPDATE erm.order_lab
           SET kirim_ke_lab = ? 
           WHERE nomor_order = ?`
@@ -191,7 +191,7 @@ func (s *orderLabService) Update(nomorOrderLab string, input *OrderLabUpdate) (*
 func (s *orderLabService) DeleteOrderLabItems(ID string) error {
 	var orderLabPaItems OrderLabItems
 
-	if err := s.database.Table("erm.order_lab_pk_items").
+	if err := s.database.Table("erm.order_lab_items").
 		Where("id = ?", ID).
 		First(&orderLabPaItems).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -200,7 +200,7 @@ func (s *orderLabService) DeleteOrderLabItems(ID string) error {
 		return fmt.Errorf("gagal mencari data dengan id %s: %v", ID, err)
 	}
 
-	if err := s.database.Table("erm.order_lab_pk_items").
+	if err := s.database.Table("erm.order_lab_items").
 		Where("id = ?", ID).
 		Delete(nil).Error; err != nil {
 		return fmt.Errorf("gagal menghapus data dengan id %s: %v", ID, err)
@@ -228,7 +228,8 @@ func (s *orderLabService) GetListOrderLab(noReg string, limit, offset, page int,
 		offset = (page - 1) * limit
 	}
 
-	if err := query.Limit(limit).Offset(offset).Find(&orders).Error; err != nil {
+	if err := query.Order("tanggal_rencana_periksa ASC").
+		Limit(limit).Offset(offset).Find(&orders).Error; err != nil {
 		return nil, 0, err
 	}
 
@@ -239,7 +240,7 @@ func (s *orderLabService) GetListOrderLabItems(noOrderLab string, limit, offset,
 	var orders []OrderLabItems
 	var totalRow int64
 
-	query := s.database.Table("erm.order_lab_pk_items").Model(&OrderLabItems{})
+	query := s.database.Table("erm.order_lab_items").Model(&OrderLabItems{})
 	query = query.Where("nomor_order = ?", noOrderLab)
 
 	if err := query.Count(&totalRow).Error; err != nil {
@@ -255,4 +256,19 @@ func (s *orderLabService) GetListOrderLabItems(noOrderLab string, limit, offset,
 	}
 
 	return orders, totalRow, nil
+}
+
+func (s *orderLabService) GetOrderLabItemByID(id string) (*OrderLabItems, error) {
+	var orderLabItem OrderLabItems
+
+	if err := s.database.Table("erm.order_lab_items").
+		Where("id = ?", id).
+		First(&orderLabItem).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, fmt.Errorf("data dengan id %s tidak ditemukan", id)
+		}
+		return nil, fmt.Errorf("gagal mencari data: %v", err)
+	}
+
+	return &orderLabItem, nil
 }
