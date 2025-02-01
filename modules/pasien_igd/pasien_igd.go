@@ -6,6 +6,8 @@ import (
 
 type PasienIgd struct {
 	NoRegistrasi         string    `json:"no_registrasi" gorm:"primaryKey;type:varchar(30)"`
+	TanggalRegistrasi    string    `json:"tanggal_registrasi" gorm:"type:varchar(30)"`
+	JamMasuk             string    `json:"jam_masuk" gorm:"type:varchar(20)"`
 	NoPesertaBpjs        string    `json:"no_peserta_bpjs" gorm:"type:varchar(30)"`
 	NoRm                 string    `json:"no_rm" gorm:"type:varchar(30)"`
 	NoSep                string    `json:"no_sep" gorm:"type:varchar(255)"`

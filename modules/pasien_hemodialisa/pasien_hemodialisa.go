@@ -4,6 +4,8 @@ import "time"
 
 type PasienHemodialisa struct {
 	NoRegistrasi         string    `json:"no_registrasi" gorm:"primaryKey;type:varchar(30);"`
+	TanggalRegistrasi    string    `json:"tanggal_registrasi" gorm:"type:varchar(30)"`
+	JamMasuk             string    `json:"jam_masuk" gorm:"type:varchar(20)"`
 	NoPesertaBpjs        string    `json:"no_peserta_bpjs" gorm:"type:varchar(30);"`
 	CaraBayar            string    `json:"cara_bayar" gorm:"type:varchar(20)"`
 	NoRm                 string    `json:"no_rm" binding:"required" gorm:"type:varchar(30);"`
@@ -29,4 +31,3 @@ type PasienHemodialisa struct {
 	StatusSelesaiLayanan bool      `json:"status_selesai_layanan" gorm:"type:boolean;default:false"`
 	WaktuSelesaiLayanan  string    `json:"waktu_selesai_layanan"`
 }
-
