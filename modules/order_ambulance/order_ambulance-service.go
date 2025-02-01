@@ -12,7 +12,7 @@ import (
 
 type OrderAmbulanceService interface {
 	CreateOrderAmbulance(input *OrderAmbulanceCreate) (*OrderAmbulance, error)
-	GetListOrderAmbulance(noReg string, limit, offset, page int, search string) ([]OrderAmbulance, int64, error)
+	GetListOrderAmbulance(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderAmbulance, int64, error)
 	UpdateOrder(input *OrderAmbulanceUpdate) (*OrderAmbulance, error)
 	PublishOrder(nomorOrder string) error
 	DeleteOrder(nomorOrder string) error
@@ -55,21 +55,23 @@ func (s *orderAmbulanceService) CreateOrderAmbulance(input *OrderAmbulanceCreate
 	return &orderAmbulance, nil
 }
 
-func (s *orderAmbulanceService) GetListOrderAmbulance(noReg string, limit, offset, page int, search string) ([]OrderAmbulance, int64, error) {
+func (s *orderAmbulanceService) GetListOrderAmbulance(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderAmbulance, int64, error) {
 	var orders []OrderAmbulance
 	var totalRow int64
 
 	query := s.database.Table("erm.order_ambulance").Model(&OrderAmbulance{})
 	query = query.Where("no_registrasi = ?", noReg)
 
-
-
-	if err := query.Count(&totalRow).Error; err != nil {
-		return nil, 0, err
+	if statusOrder != "" {
+		query = query.Where("status_order = ?", statusOrder)
 	}
 
 	if search != "" {
 		query = query.Where("nomor_order LIKE ?", "%"+search+"%")
+	}
+
+	if err := query.Count(&totalRow).Error; err != nil {
+		return nil, 0, err
 	}
 
 	if page > 0 {

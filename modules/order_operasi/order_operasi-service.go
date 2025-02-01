@@ -12,7 +12,7 @@ import (
 
 type OrderOperasiService interface {
 	CreateOrderOperasi(input *OrderOperasiCreate) (*OrderOperasi, error)
-	GetListOrderOperasi(noReg string, limit, offset, page int, search string) ([]OrderOperasi, int64, error)
+	GetListOrderOperasi(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderOperasi, int64, error)
 	UpdateOrder(input *OrderOperasiUpdate) (*OrderOperasi, error)
 	GetListTindakanOperasi(noOrder string, limit, offset, page int, search string) ([]TindakanOrderOperasi, int64, error)
 	CreateTindakanOperasi(input *TindakanOrderOperasiCreate) (*TindakanOrderOperasi, error)
@@ -33,40 +33,44 @@ func NewOrderOperasiService(database *gorm.DB, nc *nats.Conn) OrderOperasiServic
 }
 
 func (s *orderOperasiService) CreateOrderOperasi(input *OrderOperasiCreate) (*OrderOperasi, error) {
-    now := time.Now()
+	now := time.Now()
 
-    orderOperasi := OrderOperasi{
-        NomorOrder:         now.Format("20060102150405"),
-        NoRegistrasi:       input.NoRegistrasi,
-        CaraBayar:          input.CaraBayar,
-        KdInstalasi:        input.KdInstalasi,
-        NamaInstalasi:      input.NamaInstalasi,
-        KdUnitPelayanan:    input.KdUnitPelayanan,
-        NamaUnitPelayanan:  input.NamaUnitPelayanan,
-        KdDokterPengirim:   input.KdDokterPengirim,
-        NamaDokterPengirim: input.NamaDokterPengirim,
-        KdDokterOperator:   input.KdDokterOperator,
-        NamaDokterOperator: input.NamaDokterOperator,
-        TanggalOperasi:     input.TanggalOperasi,
-        JamMulai:           input.JamMulai,
-        JamSelesai:         input.JamSelesai,
-        TanggalOrder:       now.Format("01-02-2006 15:04:05"),
-    }
+	orderOperasi := OrderOperasi{
+		NomorOrder:         now.Format("20060102150405"),
+		NoRegistrasi:       input.NoRegistrasi,
+		CaraBayar:          input.CaraBayar,
+		KdInstalasi:        input.KdInstalasi,
+		NamaInstalasi:      input.NamaInstalasi,
+		KdUnitPelayanan:    input.KdUnitPelayanan,
+		NamaUnitPelayanan:  input.NamaUnitPelayanan,
+		KdDokterPengirim:   input.KdDokterPengirim,
+		NamaDokterPengirim: input.NamaDokterPengirim,
+		KdDokterOperator:   input.KdDokterOperator,
+		NamaDokterOperator: input.NamaDokterOperator,
+		TanggalOperasi:     input.TanggalOperasi,
+		JamMulai:           input.JamMulai,
+		JamSelesai:         input.JamSelesai,
+		TanggalOrder:       now.Format("01-02-2006 15:04:05"),
+	}
 
-    fmt.Printf("Order Operasi: %+v\n", orderOperasi)
+	fmt.Printf("Order Operasi: %+v\n", orderOperasi)
 
-    if err := s.database.Table("erm.order_operasi").Create(&orderOperasi).Error; err != nil {
-        return nil, err
-    }
-    return &orderOperasi, nil
+	if err := s.database.Table("erm.order_operasi").Create(&orderOperasi).Error; err != nil {
+		return nil, err
+	}
+	return &orderOperasi, nil
 }
 
-func (s *orderOperasiService) GetListOrderOperasi(noReg string, limit, offset, page int, search string) ([]OrderOperasi, int64, error) {
+func (s *orderOperasiService) GetListOrderOperasi(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderOperasi, int64, error) {
 	var orders []OrderOperasi
 	var totalRow int64
 
 	query := s.database.Table("erm.order_operasi").Model(&OrderOperasi{})
 	query = query.Where("no_registrasi = ?", noReg)
+
+	if statusOrder != "" {
+		query = query.Where("status_order = ?", statusOrder)
+	}
 
 	if err := query.Count(&totalRow).Error; err != nil {
 		return nil, 0, err
