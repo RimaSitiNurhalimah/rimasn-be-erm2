@@ -2,6 +2,7 @@ package pasienhemodialisa
 
 import (
 	"be-erm/helper"
+	"be-erm/modules/tindakan"
 	"log"
 
 	"github.com/gin-gonic/gin"
@@ -37,7 +38,8 @@ func (s *PasienHemodialisaServer) Init() {
 		}
 	}
 	pasienHemodialisaService := NewPasienHemodialisaService(s.db, s.nc)
-	pasienHemodialisaController := NewPasienHemodialisaController(pasienHemodialisaService)
+	tindakanService := tindakan.NewTindakanService(s.db, s.nc)
+	pasienHemodialisaController := NewPasienHemodialisaController(pasienHemodialisaService, tindakanService)
 
 	pasienHemodialisaRouter := s.router.Group(s.version + "/pasien-hemodialisa")
 	{

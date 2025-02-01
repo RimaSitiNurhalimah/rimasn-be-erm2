@@ -1,6 +1,7 @@
 package pasienkemoterapi
 
 import (
+	"be-erm/modules/tindakan"
 	"log"
 	"net/http"
 	"strconv"
@@ -8,17 +9,26 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-type PasienKemoterapiController struct {
-	service PasienKemoterapiService
+type PasienKemoterapiController interface {
+	GetListKemoterapi(ctx *gin.Context)
+	UpdateStatusKemoterapi(ctx *gin.Context)
+	GetListSelesaiKemoterapi(ctx *gin.Context)
+	GetByNoRegistrasiKemoterapi(ctx *gin.Context)
 }
 
-func NewPasienKemoterapiController(service PasienKemoterapiService) *PasienKemoterapiController {
-	return &PasienKemoterapiController{
-		service: service,
+type pasienKemoterapiController struct {
+	service         PasienKemoterapiService
+	tindakanService tindakan.TindakanService
+}
+
+func NewPasienKemoterapiController(service PasienKemoterapiService, tindakanService tindakan.TindakanService) PasienKemoterapiController {
+	return &pasienKemoterapiController{
+		service:         service,
+		tindakanService: tindakanService,
 	}
 }
 
-func (c *PasienKemoterapiController) GetListKemoterapi(ctx *gin.Context) {
+func (c *pasienKemoterapiController) GetListKemoterapi(ctx *gin.Context) {
 	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
 	offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
 	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
@@ -48,7 +58,7 @@ func (c *PasienKemoterapiController) GetListKemoterapi(ctx *gin.Context) {
 	})
 }
 
-func (c *PasienKemoterapiController) UpdateStatusKemoterapi(ctx *gin.Context) {
+func (c *pasienKemoterapiController) UpdateStatusKemoterapi(ctx *gin.Context) {
 	noRegistrasi := ctx.Param("no_registrasi")
 
 	if noRegistrasi == "" {
@@ -62,40 +72,45 @@ func (c *PasienKemoterapiController) UpdateStatusKemoterapi(ctx *gin.Context) {
 		return
 	}
 
-	ctx.JSON(http.StatusOK, gin.H{"message": "Status berhasil diperbarui"})
+	tindakan := c.tindakanService.SendByNoReg(noRegistrasi)
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"message":  "Status berhasil diperbarui",
+		"tindakan": tindakan,
+	})
 }
 
-func (c *PasienKemoterapiController) GetListSelesaiKemoterapi(ctx *gin.Context) {
-    limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
-    offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
-    page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
-    kdDokter, _ := strconv.ParseInt(ctx.DefaultQuery("kd_dokter", "0"), 10, 64)
-    dokter := ctx.DefaultQuery("dokter", "")
-    kdDokterBpjs := ctx.DefaultQuery("kd_dokter_bpjs", "")
-    search := ctx.DefaultQuery("search", "")
+func (c *pasienKemoterapiController) GetListSelesaiKemoterapi(ctx *gin.Context) {
+	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
+	offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
+	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
+	kdDokter, _ := strconv.ParseInt(ctx.DefaultQuery("kd_dokter", "0"), 10, 64)
+	dokter := ctx.DefaultQuery("dokter", "")
+	kdDokterBpjs := ctx.DefaultQuery("kd_dokter_bpjs", "")
+	search := ctx.DefaultQuery("search", "")
 
-    result, totalRow, err := c.service.GetListSelesaiKemoterapi(limit, offset, page, kdDokter, dokter, kdDokterBpjs, search)
-    if err != nil {
-        ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-        return
-    }
-    log.Printf("%d", len(result))
+	result, totalRow, err := c.service.GetListSelesaiKemoterapi(limit, offset, page, kdDokter, dokter, kdDokterBpjs, search)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	log.Printf("%d", len(result))
 
-    if len(result) == 0 {
-        ctx.JSON(http.StatusOK, gin.H{
-            "data":      []PasienKemoterapi{},
-            "total_row": totalRow,
-        })
-        return
-    }
+	if len(result) == 0 {
+		ctx.JSON(http.StatusOK, gin.H{
+			"data":      []PasienKemoterapi{},
+			"total_row": totalRow,
+		})
+		return
+	}
 
-    ctx.JSON(http.StatusOK, gin.H{
-        "data":      result,
-        "total_row": totalRow,
-    })
+	ctx.JSON(http.StatusOK, gin.H{
+		"data":      result,
+		"total_row": totalRow,
+	})
 }
 
-func (c *PasienKemoterapiController) GetByNoRegistrasiKemoterapi(ctx *gin.Context) {
+func (c *pasienKemoterapiController) GetByNoRegistrasiKemoterapi(ctx *gin.Context) {
 	noRegistrasi := ctx.Param("no_registrasi")
 
 	if noRegistrasi == "" {
