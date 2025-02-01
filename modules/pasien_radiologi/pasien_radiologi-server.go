@@ -2,6 +2,7 @@ package pasienradiologi
 
 import (
 	"be-erm/helper"
+	"be-erm/modules/tindakan"
 	"log"
 
 	"github.com/gin-gonic/gin"
@@ -36,8 +37,10 @@ func (s *PasienRadiologiServer) Init() {
 			log.Printf("Failed to auto migrate PasienRadiologi: %v", err)
 		}
 	}
+
 	pasienRadiologiService := NewPasienRadiologiService(s.db, s.nc)
-	pasienRadiologiController := NewPasienRadiologiController(pasienRadiologiService)
+	tindakanService := tindakan.NewTindakanService(s.db, s.nc)
+	pasienRadiologiController := NewPasienRadiologiController(pasienRadiologiService, tindakanService)
 
 	pasienRadiologiRouter := s.router.Group(s.version + "/pasien-radiologi")
 	{

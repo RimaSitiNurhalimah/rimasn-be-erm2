@@ -52,13 +52,11 @@ func (s *pasienKemoterapiService) GetListKemoterapi(limit, offset, page int, kdD
 		query = query.Where("no_registrasi ILIKE ? OR nama_pasien ILIKE ? OR no_rm ILIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
 
-	// Count total rows with applied filters
 	err := query.Count(&totalRow).Error
 	if err != nil {
 		return nil, 0, err
 	}
 
-	// Execute query with limit and offset
 	if limit > 0 {
 		query = query.Limit(limit).Offset(offset)
 	}
@@ -79,7 +77,6 @@ func (s *pasienKemoterapiService) GetListSelesaiKemoterapi(limit, offset, page i
 		offset = (page - 1) * limit
 	}
 
-	// Build base query with all filters
 	query := s.db.Model(&PasienKemoterapi{}).
 		Where("status_selesai_layanan = ?", true)
 
@@ -96,13 +93,11 @@ func (s *pasienKemoterapiService) GetListSelesaiKemoterapi(limit, offset, page i
 		query = query.Where("no_registrasi ILIKE ? OR nama_pasien ILIKE ? OR no_rm ILIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
 
-	// Count total rows with applied filters
 	err := query.Count(&totalRow).Error
 	if err != nil {
 		return nil, 0, err
 	}
 
-	// Execute query with limit and offset
 	if limit > 0 {
 		query = query.Limit(limit).Offset(offset)
 	}
@@ -154,3 +149,4 @@ func (s *pasienKemoterapiService) GetByNoRegistrasiKemoterapi(noRegistrasi strin
 
 	return &pasien, nil
 }
+

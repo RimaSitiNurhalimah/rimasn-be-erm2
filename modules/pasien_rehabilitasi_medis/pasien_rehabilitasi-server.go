@@ -2,6 +2,7 @@ package pasienrehabilitasimedis
 
 import (
 	"be-erm/helper"
+	"be-erm/modules/tindakan"
 	"log"
 
 	"github.com/gin-gonic/gin"
@@ -36,8 +37,10 @@ func (s *PasienRehabilitasiMedisServer) Init() {
 			log.Printf("Failed to auto migrate PasienRehabilitasiMedis: %v", err)
 		}
 	}
+
 	pasienRehabilitasiMedisService := NewPasienRehabilitasiMedisService(s.db, s.nc)
-	pasienRehabilitasiMedisController := NewPasienRehabilitasiMedisController(pasienRehabilitasiMedisService)
+	tindakanService := tindakan.NewTindakanService(s.db, s.nc)
+	pasienRehabilitasiMedisController := NewPasienRehabilitasiMedisController(pasienRehabilitasiMedisService, tindakanService)
 
 	pasienRehabilitasiMedisRouter := s.router.Group(s.version + "/pasien-rehabilitasi-medis")
 	{

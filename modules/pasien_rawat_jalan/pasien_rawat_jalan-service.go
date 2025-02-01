@@ -36,7 +36,6 @@ func (s *pasienRawatJalanService) GetList(limit, offset, page int, search string
 		offset = (page - 1) * limit
 	}
 
-	// Build base query with all filters
 	query := s.db.Model(&PasienRawatJalan{}).
 		Where("status_selesai_layanan = ?", false)
 
@@ -54,13 +53,11 @@ func (s *pasienRawatJalanService) GetList(limit, offset, page int, search string
 		query = query.Where("kd_dokter_bpjs = ?", KDDokterBpjs)
 	}
 
-	// Count total rows with applied filters
 	err := query.Count(&totalRow).Error
 	if err != nil {
 		return nil, 0, err
 	}
 
-	// Execute query with limit and offset
 	if limit > 0 {
 		query = query.Limit(limit).Offset(offset)
 	}
@@ -81,7 +78,6 @@ func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int,
 		offset = (page - 1) * limit
 	}
 
-	// Build base query with all filters
 	query := s.db.Model(&PasienRawatJalan{}).
 		Where("status_selesai_layanan = ?", true)
 
@@ -89,13 +85,11 @@ func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int,
 		query = query.Where("no_registrasi ILIKE ? OR nama_pasien ILIKE ?", "%"+search+"%", "%"+search+"%")
 	}
 
-	// Count total rows with applied filters
 	err := query.Count(&totalRow).Error
 	if err != nil {
 		return nil, 0, err
 	}
 
-	// Execute query with limit and offset
 	if limit > 0 {
 		query = query.Limit(limit).Offset(offset)
 	}
