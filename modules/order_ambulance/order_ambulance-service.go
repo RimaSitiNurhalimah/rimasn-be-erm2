@@ -12,7 +12,7 @@ import (
 
 type OrderAmbulanceService interface {
 	CreateOrderAmbulance(input *OrderAmbulanceCreate) (*OrderAmbulance, error)
-	GetListOrderAmbulance(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderAmbulance, int64, error)
+	GetListOrderAmbulance(noReg string, limit, offset, page int, search string, statusOrder string, statusKirim string) ([]OrderAmbulance, int64, error)
 	UpdateOrder(input *OrderAmbulanceUpdate) (*OrderAmbulance, error)
 	PublishOrder(nomorOrder string) error
 	DeleteOrder(nomorOrder string) error
@@ -55,7 +55,7 @@ func (s *orderAmbulanceService) CreateOrderAmbulance(input *OrderAmbulanceCreate
 	return &orderAmbulance, nil
 }
 
-func (s *orderAmbulanceService) GetListOrderAmbulance(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderAmbulance, int64, error) {
+func (s *orderAmbulanceService) GetListOrderAmbulance(noReg string, limit, offset, page int, search string, statusOrder string, statusKirim string) ([]OrderAmbulance, int64, error) {
 	var orders []OrderAmbulance
 	var totalRow int64
 
@@ -64,6 +64,15 @@ func (s *orderAmbulanceService) GetListOrderAmbulance(noReg string, limit, offse
 
 	if statusOrder != "" {
 		query = query.Where("status_order = ?", statusOrder)
+	}
+
+	if statusKirim != "" {
+		switch statusKirim {
+		case "belum_dikirim":
+			query = query.Where("kirim_ke_ambulance IS NULL OR kirim_ke_ambulance = ''")
+		case "terkirim":
+			query = query.Where("kirim_ke_ambulance IS NOT NULL AND kirim_ke_ambulance != ''")
+		}
 	}
 
 	if search != "" {
