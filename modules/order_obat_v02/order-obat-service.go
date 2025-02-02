@@ -495,10 +495,11 @@ func (s *orderObatService) PublishOrderObat(nomorResep string) error {
 
 	queryU := `UPDATE erm.order_obat
           SET kirim_ke_farmasi = ?
+		  ,status_order = ?
           WHERE nomor_resep = ?`
 
 	formattedTime := time.Now().Format("02-01-2006 15:04:05")
-	if err := s.database.Exec(queryU, formattedTime, nomorResep).Error; err != nil {
+	if err := s.database.Exec(queryU, formattedTime, "Terkirim ke farmasi", nomorResep).Error; err != nil {
 		return fmt.Errorf("gagal update status KirimKeFarmasi order obat: %v", err)
 	}
 
