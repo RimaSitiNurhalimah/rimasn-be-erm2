@@ -36,7 +36,7 @@ func (s *pasienRadiologiService) GetList(limit, offset, page int, kdDokter int64
 	}
 
 	query := s.db.Model(&PasienRadiologi{}).
-		Where("status_selesai_layanan = ?", false)
+		Where("status_selesai_layanan = ? AND status_kedatangan = ?", false, true)
 
 	if kdDokter > 0 {
 		query = query.Where("kd_dokter = ?", kdDokter)

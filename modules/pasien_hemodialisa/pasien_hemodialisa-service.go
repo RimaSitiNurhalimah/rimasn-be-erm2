@@ -37,7 +37,7 @@ func (s *pasienHemodialisaService) GetList(limit, offset, page int, kdDokter int
 
 	// Build base query with all filters
 	query := s.db.Model(&PasienHemodialisa{}).
-		Where("status_selesai_layanan = ?", false)
+		Where("status_selesai_layanan = ? AND status_kedatangan = ?", false, true)
 
 	if kdDokter > 0 {
 		query = query.Where("kd_dokter = ?", kdDokter)
