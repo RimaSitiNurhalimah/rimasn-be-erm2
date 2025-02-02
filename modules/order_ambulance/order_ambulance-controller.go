@@ -34,7 +34,7 @@ func (db *OrderAmbulanceController) CreateOrder(c *gin.Context) {
 func (db *OrderAmbulanceController) GetListOrderByNoRegistrasi(c *gin.Context) {
 	noRegistrasi := c.Param("no_registrasi")
 	statusOrder := c.Query("status_order")
-
+	statusKirim := c.Query("status_kirim")
 	limitStr := c.Query("limit")
 	offsetStr := c.Query("offset")
 	pageStr := c.Query("page")
@@ -65,7 +65,7 @@ func (db *OrderAmbulanceController) GetListOrderByNoRegistrasi(c *gin.Context) {
 		}
 	}
 
-	list, totalRow, err := db.service.GetListOrderAmbulance(noRegistrasi, limit, offset, page, search, statusOrder)
+	list, totalRow, err := db.service.GetListOrderAmbulance(noRegistrasi, limit, offset, page, search, statusOrder, statusKirim)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
