@@ -62,6 +62,10 @@ func (s *orderObatService) UpdateRacikan(input *OrderObatRacikanUpdate) (*OrderO
 	orderracikan.FrekuensiHari = input.FrekuensiHari
 	orderracikan.Catatan = input.Catatan
 	orderracikan.TotalHariKonsumsi = input.TotalHariKonsumsi
+	orderracikan.KdSatuanKonsumsi = input.KdSatuanKonsumsi
+	orderracikan.SatuanKonsumsi = input.SatuanKonsumsi
+	orderracikan.KdAturanPakai = input.KdAturanPakai
+	orderracikan.AturanPakai = input.AturanPakai
 
 	if err := s.database.Table("erm.order_obat_racikan").
 		Where("id_racikan = ?", input.IDRacikan).
@@ -234,6 +238,10 @@ func (s *orderObatService) CreateOrderObatRacikan(input *OrderObatRacikanCreate)
 		FrekuensiHari:     input.FrekuensiHari,
 		Catatan:           input.Catatan,
 		TotalHariKonsumsi: input.TotalHariKonsumsi,
+		KdSatuanKonsumsi:  input.KdSatuanKonsumsi,
+		SatuanKonsumsi:    input.SatuanKonsumsi,
+		KdAturanPakai:     input.KdAturanPakai,
+		AturanPakai:       input.AturanPakai,
 		CreatedAt:         time.Now(),
 	}
 
@@ -248,18 +256,16 @@ func (s *orderObatService) CreateTindakanLabRacikan(input *TindakanLabRacikanCre
 
 	now := time.Now()
 	orderObat := TindakanLabRacikan{
-		IDLabRacikan:     now.Format("20060102150405"),
-		IDRacikan:        input.IDRacikan,
-		NomorResep:       input.NomorResep,
-		KodeObat:         input.KodeObat,
-		NamaObat:         input.NamaObat,
-		Qty:              input.Qty,
-		KdSatuanObat:     input.KdSatuanObat,
-		SatuanObat:       input.SatuanObat,
-		HargaJual:        input.HargaJual,
-		KdSatuanKonsumsi: input.KdSatuanKonsumsi,
-		SatuanKonsumsi:   input.SatuanKonsumsi,
-		CreatedAt:        time.Now(),
+		IDLabRacikan: now.Format("20060102150405"),
+		IDRacikan:    input.IDRacikan,
+		NomorResep:   input.NomorResep,
+		KodeObat:     input.KodeObat,
+		NamaObat:     input.NamaObat,
+		Qty:          input.Qty,
+		KdSatuanObat: input.KdSatuanObat,
+		SatuanObat:   input.SatuanObat,
+		HargaJual:    input.HargaJual,
+		CreatedAt:    time.Now(),
 	}
 
 	if err := s.database.Table("erm.tindakan_lab_racikan").Create(&orderObat).Error; err != nil {
