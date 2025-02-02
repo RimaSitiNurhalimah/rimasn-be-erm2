@@ -3,6 +3,7 @@ package pasien_rawat_jalan
 import (
 	"fmt"
 	"time"
+
 	// "log"
 
 	"github.com/nats-io/nats.go"
@@ -10,8 +11,8 @@ import (
 )
 
 type PasienRawatJalanService interface {
-	GetList(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string) ([]PasienRawatJalan, int64, error)
-	GetListSelesaiLayanan(limit, offset, page int, search string) ([]PasienRawatJalan, int64, error)
+	GetList(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string) ([]PasienRawatJalan, int64, error)
+	GetListSelesaiLayanan(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string) ([]PasienRawatJalan, int64, error)
 	UpdateStatus(noRegistrasi string) error
 	GetByNoRegistrasi(noRegistrasi string) (PasienRawatJalan, error)
 }
@@ -28,7 +29,7 @@ func NewPasienRawatJalanService(db *gorm.DB, nc *nats.Conn) PasienRawatJalanServ
 	}
 }
 
-func (s *pasienRawatJalanService) GetList(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string) ([]PasienRawatJalan, int64, error) {
+func (s *pasienRawatJalanService) GetList(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string) ([]PasienRawatJalan, int64, error) {
 	var admLayanans []PasienRawatJalan
 	var totalRow int64
 
@@ -52,6 +53,12 @@ func (s *pasienRawatJalanService) GetList(limit, offset, page int, search string
 	if KDDokterBpjs != "" {
 		query = query.Where("kd_dokter_bpjs = ?", KDDokterBpjs)
 	}
+	if KDUnitLayanan != "" {
+		query = query.Where("kd_unit_layanan = ?", KDUnitLayanan)
+	}
+	if KDInstansi != "" {
+		query = query.Where("kd_instalasi = ?", KDInstansi)
+	}
 
 	err := query.Count(&totalRow).Error
 	if err != nil {
@@ -70,7 +77,7 @@ func (s *pasienRawatJalanService) GetList(limit, offset, page int, search string
 	return admLayanans, totalRow, nil
 }
 
-func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int, search string) ([]PasienRawatJalan, int64, error) {
+func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string) ([]PasienRawatJalan, int64, error) {
 	var admLayanans []PasienRawatJalan
 	var totalRow int64
 
@@ -83,6 +90,22 @@ func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int,
 
 	if search != "" {
 		query = query.Where("no_registrasi ILIKE ? OR nama_pasien ILIKE ?", "%"+search+"%", "%"+search+"%")
+	}
+
+	if KDDokter != 0 {
+		query = query.Where("kd_dokter = ?", KDDokter)
+	}
+	if Dokter != "" {
+		query = query.Where("dokter ILIKE ?", "%"+Dokter+"%")
+	}
+	if KDDokterBpjs != "" {
+		query = query.Where("kd_dokter_bpjs = ?", KDDokterBpjs)
+	}
+	if KDUnitLayanan != "" {
+		query = query.Where("kd_unit_layanan = ?", KDUnitLayanan)
+	}
+	if KDInstansi != "" {
+		query = query.Where("kd_instansi = ?", KDInstansi)
 	}
 
 	err := query.Count(&totalRow).Error
