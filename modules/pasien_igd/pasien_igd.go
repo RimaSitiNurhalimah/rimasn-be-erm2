@@ -30,6 +30,7 @@ type PasienIgd struct {
 	StatusSelesaiLayanan bool      `json:"status_selesai_layanan" gorm:"type:boolean;default:false"`
 	WaktuSelesaiLayanan  string    `json:"waktu_selesai_layanan"`
 	SumberKedatangan     string    `json:"sumber_kedatangan" gorm:"type:varchar(5100)"`
+	StatusKedatangan     bool      `json:"status_kedatangan" gorm:"type:boolean;default:false"`
 	Kelas                string    `json:"kelas" gorm:"type:varchar(225)"`
 	KDDokter             int64     `json:"kd_dokter"`
 	Dokter               string    `json:"dokter"`

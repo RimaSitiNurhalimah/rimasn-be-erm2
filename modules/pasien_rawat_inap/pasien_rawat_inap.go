@@ -40,4 +40,5 @@ type PasienRawatInap struct {
 	UpdatedAt            time.Time `json:"-" gorm:"autoUpdateTime"`
 	StatusSelesaiLayanan bool      `json:"status_selesai_layanan" gorm:"type:boolean;default:false"`
 	WaktuSelesaiLayanan  string    `json:"waktu_selesai_layanan"`
+	StatusKedatangan     bool      `json:"status_kedatangan" gorm:"type:boolean;default:false"`
 }

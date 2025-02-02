@@ -27,6 +27,7 @@ type PasienRawatJalan struct {
 	KDDokterBpjs         string    `json:"kd_dokter_bpjs"`
 	StatusSelesaiLayanan bool      `json:"status_selesai_layanan" gorm:"type:boolean;default:false"`
 	WaktuSelesaiLayanan  string    `json:"waktu_selesai_layanan"`
+	StatusKedatangan     bool      `json:"status_kedatangan" gorm:"type:boolean;default:false"`
 	CreatedAt            time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt            time.Time `json:"-" gorm:"autoUpdateTime"`
 }

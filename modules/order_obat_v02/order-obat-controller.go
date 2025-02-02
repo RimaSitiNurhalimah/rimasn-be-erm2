@@ -451,3 +451,19 @@ func (db *OrderObatController) PublishOrderObat(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{"message": "Publish berhasil"})
 }
+
+func (db *OrderObatController) CreateBulkTindakanLabRacikan(c *gin.Context) {
+	var inputs []TindakanLabRacikanCreate
+	if err := c.ShouldBindJSON(&inputs); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	results, err := db.service.CreateBulkTindakanLabRacikan(inputs)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"data": results})
+}
