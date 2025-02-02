@@ -4,6 +4,8 @@ import "time"
 
 type PasienKemoterapi struct {
 	NoRegistrasi         string    `json:"no_registrasi" gorm:"primaryKey;type:varchar(30);"`
+	NoReferensi          string    `json:"no_referensi" gorm:"type:varchar(30)"`
+	Referensi           string    `json:"referensi" gorm:"type:varchar(30)"`
 	TanggalRegistrasi    string    `json:"tanggal_registrasi" gorm:"type:varchar(30)"`
 	JamMasuk             string    `json:"jam_masuk" gorm:"type:varchar(20)"`
 	NoPesertaBpjs        string    `json:"no_peserta_bpjs" gorm:"type:varchar(30)"`
