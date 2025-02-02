@@ -30,6 +30,7 @@ type OrderObatService interface {
 	UpdateNonRacikan(input *OrderObatNonRacikanUpdate) (*OrderObatNonRacikan, error)
 	UpdateNonList(input *OrderObatNonListUpdate) (*OrderObatNonList, error)
 	PublishOrderObat(nomorResep string) error
+	CreateBulkTindakanLabRacikan(inputs []TindakanLabRacikanCreate) ([]TindakanLabRacikan, error)
 }
 
 type orderObatService struct {
@@ -256,6 +257,43 @@ func (s *orderObatService) CreateTindakanLabRacikan(input *TindakanLabRacikanCre
 	}
 
 	return &orderObat, nil
+}
+
+func (s *orderObatService) CreateBulkTindakanLabRacikan(inputs []TindakanLabRacikanCreate) ([]TindakanLabRacikan, error) {
+	var results []TindakanLabRacikan
+
+	// Begin transaction
+	tx := s.database.Begin()
+
+	for _, input := range inputs {
+		now := time.Now()
+		tindakan := TindakanLabRacikan{
+			IDLabRacikan: now.Format("20060102150405"),
+			IDRacikan:    input.IDRacikan,
+			NomorResep:   input.NomorResep,
+			KodeObat:     input.KodeObat,
+			NamaObat:     input.NamaObat,
+			Qty:          input.Qty,
+			KdSatuanObat: input.KdSatuanObat,
+			SatuanObat:   input.SatuanObat,
+			HargaJual:    input.HargaJual,
+			CreatedAt:    now,
+		}
+
+		if err := tx.Table("erm.tindakan_lab_racikan").Create(&tindakan).Error; err != nil {
+			tx.Rollback()
+			return nil, fmt.Errorf("gagal menyimpan tindakan: %v", err)
+		}
+
+		results = append(results, tindakan)
+	}
+
+	// Commit transaction
+	if err := tx.Commit().Error; err != nil {
+		return nil, fmt.Errorf("gagal commit transaction: %v", err)
+	}
+
+	return results, nil
 }
 
 func (s *orderObatService) GetListOrderObat(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderObat, int64, error) {

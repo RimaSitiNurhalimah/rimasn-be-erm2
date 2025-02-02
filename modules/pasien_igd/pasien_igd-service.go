@@ -33,7 +33,7 @@ func (service *pasienIGDService) GetList(limit, offset, page int, kd_dokter *int
 	}
 
 	query := service.conn.Model(&PasienIgd{}).
-		Where("erm.pasien_igd.status_selesai_layanan = ?", false)
+		Where("erm.pasien_igd.status_selesai_layanan = ? AND erm.pasien_igd.status_kedatangan = ?", false, true)
 
 	if kd_dokter != nil {
 		query = query.Where("erm.pasien_igd.kd_dokter = ?", *kd_dokter)

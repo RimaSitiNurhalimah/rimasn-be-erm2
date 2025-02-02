@@ -37,7 +37,7 @@ func (s *pasienRawatJalanService) GetList(limit, offset, page int, search string
 	}
 
 	query := s.db.Model(&PasienRawatJalan{}).
-		Where("status_selesai_layanan = ?", false)
+		Where("status_selesai_layanan = ? AND status_kedatangan = ?", false, true)
 
 	if search != "" {
 		query = query.Where("no_registrasi ILIKE ? OR nama_pasien ILIKE ?", "%"+search+"%", "%"+search+"%")

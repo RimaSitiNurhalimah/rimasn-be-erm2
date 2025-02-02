@@ -68,5 +68,6 @@ func (s *orderObatServer) Init() {
 		orderRadiologi.PUT("/update-non-racikan-by-id-non-racikan", controller.UpdateNonRacikan)
 		orderRadiologi.PUT("/update-non-list-by-id-non-list", controller.UpdateNonList)
 		orderRadiologi.POST("/send-order-obat-by-nomor-resep/:nomor_resep", controller.PublishOrderObat)
+		orderRadiologi.POST("/create-array-tindakan-lab-racikan", controller.CreateBulkTindakanLabRacikan)
 	}
 }
