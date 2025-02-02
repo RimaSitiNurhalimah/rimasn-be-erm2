@@ -36,8 +36,10 @@ func (c *pasienRehabilitasiMedisController) GetList(ctx *gin.Context) {
 	dokter := ctx.DefaultQuery("dokter", "")
 	kdDokterBpjs := ctx.DefaultQuery("kd_dokter_bpjs", "")
 	search := ctx.DefaultQuery("search", "")
+	kdUnitLayanan := ctx.DefaultQuery("kd_unit_layanan", "")
+	kdInstalasi := ctx.DefaultQuery("kd_instalasi", "")
 
-	result, totalRow, err := c.service.GetList(limit, offset, page, kdDokter, dokter, kdDokterBpjs, search)
+	result, totalRow, err := c.service.GetList(limit, offset, page, kdDokter, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -87,8 +89,10 @@ func (c *pasienRehabilitasiMedisController) GetListSelesaiLayanan(ctx *gin.Conte
 	dokter := ctx.DefaultQuery("dokter", "")
 	kdDokterBpjs := ctx.DefaultQuery("kd_dokter_bpjs", "")
 	search := ctx.DefaultQuery("search", "")
+	kdUnitLayanan := ctx.DefaultQuery("kd_unit_layanan", "")
+	kdInstalasi := ctx.DefaultQuery("kd_instalasi", "")
 
-	result, totalRow, err := c.service.GetListSelesaiLayanan(limit, offset, page, kdDokter, dokter, kdDokterBpjs, search)
+	result, totalRow, err := c.service.GetListSelesaiLayanan(limit, offset, page, kdDokter, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return

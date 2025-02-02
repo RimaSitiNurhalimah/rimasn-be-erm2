@@ -50,6 +50,7 @@ type PayloadOrderObat struct {
 	TindakanLabRacikanList  []TindakanLabRacikan  `json:"list_tindakan_lab_racikan"`
 }
 
+
 type OrderObatNonRacikan struct {
 	IDNonRacikan      string    `json:"id_non_racikan" gorm:"primary key;column:id_non_racikan;type:varchar(14);"`
 	NomorResep        string    `json:"nomor_resep" gorm:"column:nomor_resep;type:varchar(255);"`
@@ -67,43 +68,52 @@ type OrderObatNonRacikan struct {
 	KdSatuanObat      int64     `json:"kd_satuan_obat" gorm:"column:kd_satuan_obat;type:int8;"`
 	Catatan           string    `json:"catatan" gorm:"column:catatan;type:varchar(255);"`
 	HargaJual         float64   `json:"harga_jual"`
+	KdSatuanKonsumsi  int64     `json:"kd_satuan_konsumsi" gorm:"column:kd_satuan_konsumsi;type:int8;"`
+	SatuanKonsumsi    string    `json:"satuan_konsumsi" gorm:"column:satuan_konsumsi;type:varchar(255);"`
+	TotalHariKonsumsi int64     `json:"total_hari_konsumsi" gorm:"column:total_hari_konsumsi;type:int8;"`
 	SatuanObat        string    `json:"satuan_obat" gorm:"column:satuan_obat;type:varchar(255);"`
 	CreatedAt         time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt         time.Time `json:"-" gorm:"autoCreateTime"`
 }
 
 type OrderObatNonRacikanCreate struct {
-	NomorResep    string  `json:"nomor_resep" gorm:"column:nomor_resep;type:varchar(255);"`
-	KodeObat      int64   `json:"kode_obat" gorm:"column:kode_obat;type:int8;"`
-	NamaObat      string  `json:"nama_obat" gorm:"column:nama_obat;type:varchar(255);"`
-	JumlahObat    float64 `json:"jumlah_obat" gorm:"column:jumlah_obat;"`
-	Qty           float64 `json:"qty" gorm:"column:qty;"`
-	FrekuensiX    float64 `json:"frekuensi_x" gorm:"column:frekuensi_x;"`
-	FrekuensiHari float64 `json:"frekuensi_hari" gorm:"column:frekuensi_hari;"`
-	KdAturanPakai int64   `json:"kd_aturan_pakai"`
-	AturanPakai   string  `json:"aturan_pakai" gorm:"column:aturan_pakai;type:varchar(255);"`
-	KdSatuanObat  int64   `json:"kd_satuan_obat" gorm:"column:kd_satuan_obat;type:int8;"`
-	Catatan       string  `json:"catatan" gorm:"column:catatan;type:varchar(255);"`
-	SatuanObat    string  `json:"satuan_obat" gorm:"column:satuan_obat;type:varchar(255);"`
-	HargaJual     float64 `json:"harga_jual"`
+	NomorResep        string  `json:"nomor_resep" gorm:"column:nomor_resep;type:varchar(255);"`
+	KodeObat          int64   `json:"kode_obat" gorm:"column:kode_obat;type:int8;"`
+	NamaObat          string  `json:"nama_obat" gorm:"column:nama_obat;type:varchar(255);"`
+	JumlahObat        float64 `json:"jumlah_obat" gorm:"column:jumlah_obat;"`
+	Qty               float64 `json:"qty" gorm:"column:qty;"`
+	FrekuensiX        float64 `json:"frekuensi_x" gorm:"column:frekuensi_x;"`
+	FrekuensiHari     float64 `json:"frekuensi_hari" gorm:"column:frekuensi_hari;"`
+	KdAturanPakai     int64   `json:"kd_aturan_pakai"`
+	AturanPakai       string  `json:"aturan_pakai" gorm:"column:aturan_pakai;type:varchar(255);"`
+	KdSatuanObat      int64   `json:"kd_satuan_obat" gorm:"column:kd_satuan_obat;type:int8;"`
+	Catatan           string  `json:"catatan" gorm:"column:catatan;type:varchar(255);"`
+	SatuanObat        string  `json:"satuan_obat" gorm:"column:satuan_obat;type:varchar(255);"`
+	HargaJual         float64 `json:"harga_jual"`
+	KdSatuanKonsumsi  int64   `json:"kd_satuan_konsumsi" gorm:"column:kd_satuan_konsumsi;type:int8;"`
+	SatuanKonsumsi    string  `json:"satuan_konsumsi" gorm:"column:satuan_konsumsi;type:varchar(255);"`
+	TotalHariKonsumsi int64   `json:"total_hari_konsumsi" gorm:"column:total_hari_konsumsi;type:int8;"`
 }
 
 type OrderObatNonRacikanUpdate struct {
-	IDNonRacikan  string    `json:"id_non_racikan" gorm:"primary key;column:id_non_racikan;type:varchar(14);"`
-	NomorResep    string    `json:"nomor_resep" gorm:"column:nomor_resep;type:varchar(255);"`
-	KodeObat      int64     `json:"kode_obat" gorm:"column:kode_obat;type:int8;"`
-	NamaObat      string    `json:"nama_obat" gorm:"column:nama_obat;type:varchar(255);"`
-	JumlahObat    float64   `json:"jumlah_obat" gorm:"column:jumlah_obat;"`
-	Qty           float64   `json:"qty" gorm:"column:qty;"`
-	FrekuensiX    float64   `json:"frekuensi_x" gorm:"column:frekuensi_x;"`
-	FrekuensiHari float64   `json:"frekuensi_hari" gorm:"column:frekuensi_hari;"`
-	KdAturanPakai int64     `json:"kd_aturan_pakai"`
-	AturanPakai   string    `json:"aturan_pakai" gorm:"column:aturan_pakai;type:varchar(255);"`
-	KdSatuanObat  int64     `json:"kd_satuan_obat" gorm:"column:kd_satuan_obat;type:int8;"`
-	Catatan       string    `json:"catatan" gorm:"column:catatan;type:varchar(255);"`
-	SatuanObat    string    `json:"satuan_obat" gorm:"column:satuan_obat;type:varchar(255);"`
-	HargaJual     float64   `json:"harga_jual"`
-	UpdatedAt     time.Time `json:"-" gorm:"autoUpdateTime"`
+	IDNonRacikan      string    `json:"id_non_racikan" gorm:"primary key;column:id_non_racikan;type:varchar(14);"`
+	NomorResep        string    `json:"nomor_resep" gorm:"column:nomor_resep;type:varchar(255);"`
+	KodeObat          int64     `json:"kode_obat" gorm:"column:kode_obat;type:int8;"`
+	NamaObat          string    `json:"nama_obat" gorm:"column:nama_obat;type:varchar(255);"`
+	JumlahObat        float64   `json:"jumlah_obat" gorm:"column:jumlah_obat;"`
+	Qty               float64   `json:"qty" gorm:"column:qty;"`
+	FrekuensiX        float64   `json:"frekuensi_x" gorm:"column:frekuensi_x;"`
+	FrekuensiHari     float64   `json:"frekuensi_hari" gorm:"column:frekuensi_hari;"`
+	KdAturanPakai     int64     `json:"kd_aturan_pakai"`
+	AturanPakai       string    `json:"aturan_pakai" gorm:"column:aturan_pakai;type:varchar(255);"`
+	KdSatuanObat      int64     `json:"kd_satuan_obat" gorm:"column:kd_satuan_obat;type:int8;"`
+	Catatan           string    `json:"catatan" gorm:"column:catatan;type:varchar(255);"`
+	SatuanObat        string    `json:"satuan_obat" gorm:"column:satuan_obat;type:varchar(255);"`
+	HargaJual         float64   `json:"harga_jual"`
+	KdSatuanKonsumsi  int64     `json:"kd_satuan_konsumsi" gorm:"column:kd_satuan_konsumsi;type:int8;"`
+	SatuanKonsumsi    string    `json:"satuan_konsumsi" gorm:"column:satuan_konsumsi;type:varchar(255);"`
+	TotalHariKonsumsi int64     `json:"total_hari_konsumsi" gorm:"column:total_hari_konsumsi;type:int8;"`
+	UpdatedAt         time.Time `json:"-" gorm:"autoUpdateTime"`
 }
 
 type OrderObatNonList struct {
@@ -153,31 +163,34 @@ type OrderObatNonListUpdate struct {
 }
 
 type OrderObatRacikan struct {
-	IDRacikan     string    `json:"id_racikan" gorm:"primary key;column:id_racikan;type:varchar(14);"`
-	NomorResep    string    `json:"nomor_resep" gorm:"column:nomor_resep;type:varchar(255);"`
-	NamaRacikan   string    `json:"nama_racikan" gorm:"column:nama_racikan;type:varchar(255)"`
-	FrekuensiX    float64   `json:"frekuensi_x" gorm:"column:frekuensi_x;"`
-	FrekuensiHari float64   `json:"frekuensi_hari" gorm:"column:frekuensi_hari;"`
-	Catatan       string    `json:"catatan" gorm:"column:catatan;type:varchar(255);"`
-	CreatedAt     time.Time `json:"-" gorm:"autoCreateTime"`
-	UpdatedAt     time.Time `json:"-" gorm:"autoUpdateTime"`
+	IDRacikan         string    `json:"id_racikan" gorm:"primary key;column:id_racikan;type:varchar(14);"`
+	NomorResep        string    `json:"nomor_resep" gorm:"column:nomor_resep;type:varchar(255);"`
+	NamaRacikan       string    `json:"nama_racikan" gorm:"column:nama_racikan;type:varchar(255)"`
+	FrekuensiX        float64   `json:"frekuensi_x" gorm:"column:frekuensi_x;"`
+	FrekuensiHari     float64   `json:"frekuensi_hari" gorm:"column:frekuensi_hari;"`
+	Catatan           string    `json:"catatan" gorm:"column:catatan;type:varchar(255);"`
+	TotalHariKonsumsi int64     `json:"total_hari_konsumsi" gorm:"column:total_hari_konsumsi;type:int8;"`
+	CreatedAt         time.Time `json:"-" gorm:"autoCreateTime"`
+	UpdatedAt         time.Time `json:"-" gorm:"autoUpdateTime"`
 }
 
 type OrderObatRacikanCreate struct {
-	NomorResep    string  `json:"nomor_resep" gorm:"column:nomor_resep;type:varchar(255);"`
-	NamaRacikan   string  `json:"nama_racikan" gorm:"column:nama_racikan;type:varchar(255)"`
-	FrekuensiX    float64 `json:"frekuensi_x" gorm:"column:frekuensi_x;"`
-	FrekuensiHari float64 `json:"frekuensi_hari" gorm:"column:frekuensi_hari;"`
-	Catatan       string  `json:"catatan" gorm:"column:catatan;type:varchar(255);"`
+	NomorResep        string  `json:"nomor_resep" gorm:"column:nomor_resep;type:varchar(255);"`
+	NamaRacikan       string  `json:"nama_racikan" gorm:"column:nama_racikan;type:varchar(255)"`
+	FrekuensiX        float64 `json:"frekuensi_x" gorm:"column:frekuensi_x;"`
+	FrekuensiHari     float64 `json:"frekuensi_hari" gorm:"column:frekuensi_hari;"`
+	Catatan           string  `json:"catatan" gorm:"column:catatan;type:varchar(255);"`
+	TotalHariKonsumsi int64   `json:"total_hari_konsumsi" gorm:"column:total_hari_konsumsi;type:int8;"`
 }
 
 type OrderObatRacikanUpdate struct {
-	IDRacikan     string  `json:"id_racikan" gorm:"primary key;column:id_racikan;type:varchar(14);"`
-	NomorResep    string  `json:"nomor_resep" gorm:"column:nomor_resep;type:varchar(255);"`
-	NamaRacikan   string  `json:"nama_racikan" gorm:"column:nama_racikan;type:varchar(255)"`
-	FrekuensiX    float64 `json:"frekuensi_x" gorm:"column:frekuensi_x;"`
-	FrekuensiHari float64 `json:"frekuensi_hari" gorm:"column:frekuensi_hari;"`
-	Catatan       string  `json:"catatan" gorm:"column:catatan;type:varchar(255);"`
+	IDRacikan         string  `json:"id_racikan" gorm:"primary key;column:id_racikan;type:varchar(14);"`
+	NomorResep        string  `json:"nomor_resep" gorm:"column:nomor_resep;type:varchar(255);"`
+	NamaRacikan       string  `json:"nama_racikan" gorm:"column:nama_racikan;type:varchar(255)"`
+	FrekuensiX        float64 `json:"frekuensi_x" gorm:"column:frekuensi_x;"`
+	FrekuensiHari     float64 `json:"frekuensi_hari" gorm:"column:frekuensi_hari;"`
+	Catatan           string  `json:"catatan" gorm:"column:catatan;type:varchar(255);"`
+	TotalHariKonsumsi int64   `json:"total_hari_konsumsi" gorm:"column:total_hari_konsumsi;type:int8;"`
 }
 
 type TindakanLabRacikan struct {
@@ -193,29 +206,35 @@ type TindakanLabRacikan struct {
 	KdSatuanObat      int64     `json:"kd_satuan_obat" gorm:"column:kd_satuan_obat;type:int8;"`
 	SatuanObat        string    `json:"satuan_obat" gorm:"column:satuan_obat;type:varchar(255);"`
 	HargaJual         float64   `json:"harga_jual"`
+	KdSatuanKonsumsi  int64     `json:"kd_satuan_konsumsi" gorm:"column:kd_satuan_konsumsi;type:int8;"`
+	SatuanKonsumsi    string    `json:"satuan_konsumsi" gorm:"column:satuan_konsumsi;type:varchar(255);"`
 	CreatedAt         time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt         time.Time `json:"-" gorm:"autoUpdateTime"`
 }
 
 type TindakanLabRacikanCreate struct {
-	IDRacikan    string  `json:"id_racikan" gorm:"primary key;column:id_racikan;type:varchar(14);"`
-	NomorResep   string  `json:"nomor_resep" gorm:"column:nomor_resep;type:varchar(255);"`
-	KodeObat     int64   `json:"kode_obat" gorm:"column:kode_obat;type:int8;"`
-	NamaObat     string  `json:"nama_obat" gorm:"column:nama_obat;type:varchar(255);"`
-	Qty          float64 `json:"qty" gorm:"column:qty;"`
-	KdSatuanObat int64   `json:"kd_satuan_obat" gorm:"column:kd_satuan_obat;type:int8;"`
-	SatuanObat   string  `json:"satuan_obat" gorm:"column:satuan_obat;type:varchar(255);"`
-	HargaJual    float64 `json:"harga_jual"`
+	IDRacikan        string  `json:"id_racikan" gorm:"primary key;column:id_racikan;type:varchar(14);"`
+	NomorResep       string  `json:"nomor_resep" gorm:"column:nomor_resep;type:varchar(255);"`
+	KodeObat         int64   `json:"kode_obat" gorm:"column:kode_obat;type:int8;"`
+	NamaObat         string  `json:"nama_obat" gorm:"column:nama_obat;type:varchar(255);"`
+	Qty              float64 `json:"qty" gorm:"column:qty;"`
+	KdSatuanObat     int64   `json:"kd_satuan_obat" gorm:"column:kd_satuan_obat;type:int8;"`
+	SatuanObat       string  `json:"satuan_obat" gorm:"column:satuan_obat;type:varchar(255);"`
+	HargaJual        float64 `json:"harga_jual"`
+	KdSatuanKonsumsi int64   `json:"kd_satuan_konsumsi" gorm:"column:kd_satuan_konsumsi;type:int8;"`
+	SatuanKonsumsi   string  `json:"satuan_konsumsi" gorm:"column:satuan_konsumsi;type:varchar(255);"`
 }
 
 type TindakanLabRacikanUpdate struct {
-	IDLabRacikan string  `json:"id_lab_racikan" gorm:"primary key;column:id_lab_racikan;type:varchar(14);"`
-	NomorResep   string  `json:"nomor_resep" gorm:"column:nomor_resep;type:varchar(255);"`
-	IDRacikan    string  `json:"id_racikan" gorm:"primary key;column:id_racikan;type:varchar(14);"`
-	KodeObat     int64   `json:"kode_obat" gorm:"column:kode_obat;type:int8;"`
-	NamaObat     string  `json:"nama_obat" gorm:"column:nama_obat;type:varchar(255);"`
-	Qty          float64 `json:"qty" gorm:"column:qty;"`
-	KdSatuanObat int64   `json:"kd_satuan_obat" gorm:"column:kd_satuan_obat;type:int8;"`
-	SatuanObat   string  `json:"satuan_obat" gorm:"column:satuan_obat;type:varchar(255);"`
-	HargaJual    float64 `json:"harga_jual"`
+	IDLabRacikan     string  `json:"id_lab_racikan" gorm:"primary key;column:id_lab_racikan;type:varchar(14);"`
+	NomorResep       string  `json:"nomor_resep" gorm:"column:nomor_resep;type:varchar(255);"`
+	IDRacikan        string  `json:"id_racikan" gorm:"primary key;column:id_racikan;type:varchar(14);"`
+	KodeObat         int64   `json:"kode_obat" gorm:"column:kode_obat;type:int8;"`
+	NamaObat         string  `json:"nama_obat" gorm:"column:nama_obat;type:varchar(255);"`
+	Qty              float64 `json:"qty" gorm:"column:qty;"`
+	KdSatuanObat     int64   `json:"kd_satuan_obat" gorm:"column:kd_satuan_obat;type:int8;"`
+	SatuanObat       string  `json:"satuan_obat" gorm:"column:satuan_obat;type:varchar(255);"`
+	HargaJual        float64 `json:"harga_jual"`
+	KdSatuanKonsumsi int64   `json:"kd_satuan_konsumsi" gorm:"column:kd_satuan_konsumsi;type:int8;"`
+	SatuanKonsumsi   string  `json:"satuan_konsumsi" gorm:"column:satuan_konsumsi;type:varchar(255);"`
 }
