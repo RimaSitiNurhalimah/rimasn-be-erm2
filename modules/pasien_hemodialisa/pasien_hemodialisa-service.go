@@ -58,13 +58,11 @@ func (s *pasienHemodialisaService) GetList(limit, offset, page int, kdDokter int
 		query = query.Where("kd_instalasi = ?", kdInstalasi)
 	}
 
-	// Count total rows with applied filters
 	err := query.Count(&totalRow).Error
 	if err != nil {
 		return nil, 0, err
 	}
 
-	// Execute query with limit and offset
 	if limit > 0 {
 		query = query.Limit(limit).Offset(offset)
 	}
