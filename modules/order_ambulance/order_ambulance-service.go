@@ -44,8 +44,8 @@ func (s *orderAmbulanceService) CreateOrderAmbulance(input *OrderAmbulanceCreate
 		Tanggal:           input.Tanggal,
 		Jam:               input.Jam,
 		Alamat:            input.Alamat,
-		Draf:              now.Format("01-02-2006 12:29:01"),
-		TanggalOrder:      now.Format("01-02-2006 15:04:05"),
+		Draf:              now.Format("02-01-2006 12:29:01"),
+		TanggalOrder:      now.Format("02-01-2006 12:29:01"),
 	}
 
 	if err := s.database.Table("erm.order_ambulance").Create(&orderAmbulance).Error; err != nil {
