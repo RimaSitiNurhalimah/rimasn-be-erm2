@@ -50,7 +50,7 @@ func (s *orderOperasiService) CreateOrderOperasi(input *OrderOperasiCreate) (*Or
 		TanggalOperasi:     input.TanggalOperasi,
 		JamMulai:           input.JamMulai,
 		JamSelesai:         input.JamSelesai,
-		TanggalOrder:       now.Format("01-02-2006 15:04:05"),
+		TanggalOrder:       now.Format("02-01-2006 12:29:01"),
 	}
 
 	fmt.Printf("Order Operasi: %+v\n", orderOperasi)
