@@ -156,10 +156,10 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 		TipePetugasMedis:  input.TipePetugasMedis,
 		KdPetugasMedis:    input.KdPetugasMedis,
 		NamaPetugasMedis:  input.NamaPetugasMedis,
-		TanggalResep:      input.TanggalResep,
 		KdTujuanOrder:     input.KdTujuanOrder,
 		TujuanOrder:       input.TujuanOrder,
-		Draf:              now.Format("01-02-2006 12:29:01"),
+		TanggalResep:      now.Format("02-01-2006 12:29:01"),
+		Draf:              now.Format("02-01-2006 12:29:01"),
 		CreatedAt:         time.Now(),
 	}
 
