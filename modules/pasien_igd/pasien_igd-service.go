@@ -42,7 +42,7 @@ func (service *pasienIGDService) GetList(limit, offset, page int, kd_dokter *int
 		query = query.Where("erm.pasien_igd.tanggal_registrasi = ?", tanggal_registrasi)
 	}
 	if search != "" {
-		query = query.Where("erm.pasien_igd.no_registrasi ILIKE ? OR erm.pasien_igd.nama_pasien ILIKE ? OR erm.pasien_igd.no_rm ILIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+		query = query.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
 	if kdUnitLayanan != "" {
 		query = query.Where("erm.pasien_igd.kd_unit_layanan = ?", kdUnitLayanan)
@@ -82,7 +82,7 @@ func (service *pasienIGDService) GetListPasienSelesai(limit, offset, page int, t
 	}
 
 	if search != "" {
-		query = query.Where("erm.pasien_igd.no_registrasi ILIKE ? OR erm.pasien_igd.nama_pasien ILIKE ? OR erm.pasien_igd.no_rm ILIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+		query = query.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
 	if kdUnitLayanan != "" {
 		query = query.Where("erm.pasien_igd.kd_unit_layanan = ?", kdUnitLayanan)
