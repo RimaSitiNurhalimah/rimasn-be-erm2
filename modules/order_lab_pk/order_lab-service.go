@@ -38,6 +38,7 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, erro
 	orderLab := OrderLab{
 		NomorOrder:            now.Format("20060102150405"),
 		NoRegistrasi:          input.NoRegistrasi,
+		NamaPasien:            input.NamaPasien,
 		TipeLab:               input.TipeLab,
 		NoRm:                  input.NoRm,
 		CaraBayar:             input.CaraBayar,
@@ -119,6 +120,7 @@ func (s *orderLabService) Publish(nomorOrderLab string) error {
 		OrderLab: OrderLab{
 			NomorOrder:            orderObat.NomorOrder,
 			NoRegistrasi:          orderObat.NoRegistrasi,
+			NamaPasien:            orderObat.NamaPasien,
 			TipeLab:               orderObat.TipeLab,
 			NoRm:                  orderObat.NoRm,
 			CaraBayar:             orderObat.CaraBayar,
