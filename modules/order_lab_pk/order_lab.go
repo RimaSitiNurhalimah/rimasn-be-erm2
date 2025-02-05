@@ -6,6 +6,7 @@ import (
 
 type OrderLab struct {
 	NomorOrder            string    `json:"nomor_order" grom:"column:nomor_order;primaryKey"`
+	NamaPasien            string    `json:"nama_pasien"`
 	TipeLab               string    `json:"tipe_lab" grom:"column:tipe_lab;type:varchar(255);"`
 	NoRegistrasi          string    `json:"no_registrasi" gorm:"column:no_registrasi;type:varchar(255);"`
 	NoRm                  string    `json:"no_rm" gorm:"column:no_rm;type:varchar(255);"`
@@ -38,6 +39,7 @@ type OrderLab struct {
 
 type OrderLabCreate struct {
 	NoRegistrasi          string `json:"no_registrasi" gorm:"column:no_registrasi;type:varchar(255);"`
+	NamaPasien            string `json:"nama_pasien"`
 	TipeLab               string `json:"tipe_lab" grom:"column:tipe_lab;type:varchar(255);"`
 	NoRm                  string `json:"no_rm" gorm:"column:no_rm;type:varchar(255);"`
 	CaraBayar             string `json:"cara_bayar" gorm:"type:varchar(20)"`
