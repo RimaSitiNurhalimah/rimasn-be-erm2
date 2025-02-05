@@ -26,8 +26,17 @@ type OrderLab struct {
 	Diagnosa              string    `json:"diagnosa" gorm:"column:diagnosa;type:varchar(255);"`
 	JenisPemeriksaan      string    `json:"jenis_pemeriksaan" grom:"column:jenis_pemeriksaan"`
 	TanggalOrder          string    `json:"tanggal_order" gorm:"column:tanggal_order"`
-	KDRuangan             int64     `json:"kd_ruangan" gorm:"kd_ruangan"`
-	Ruangan               string    `json:"ruangan" gorm:"ruangan"`
+	WaktuOrder            string    `json:"waktu_order"`
+	KDGedung              int64     `json:"kd_gedung" gorm:"type:int"`
+	Gedung                string    `json:"gedung" gorm:"type:varchar(100)"`
+	KDRuangan             int64     `json:"kd_ruangan" gorm:"type:int"`
+	Ruangan               string    `json:"ruangan" gorm:"type:varchar(100)"`
+	KDKategoriKamar       int64     `json:"kd_kategori_kamar" gorm:"type:int"`
+	KategoriKamar         string    `json:"kategori_kamar" gorm:"type:varchar(100)"`
+	KDKamar               int64     `json:"kd_kamar" gorm:"type:int"`
+	Kamar                 string    `json:"kamar" gorm:"type:varchar(100)"`
+	KDBed                 int64     `json:"kd_bed" gorm:"type:int"`
+	Bed                   string    `json:"bed" gorm:"type:varchar(100)"`
 	KirimKeLab            string    `json:"kirim_ke_lab" gorm:"column:kirim_ke_lab;type:varchar(225);"`
 	Draf                  string    `json:"draf" gorm:"column:draf;type:varchar(225);"`
 	Selesai               string    `json:"selesai" gorm:"column:selesai;type:varchar(225);"`
@@ -56,8 +65,16 @@ type OrderLabCreate struct {
 	TanggalRencanaPeriksa string `json:"tanggal_rencana_periksa" grom:"column:tanggal_rencana_periksa"`
 	StatusPemeriksaan     string `json:"status_pemeriksaan" grom:"column:status_pemeriksaan"`
 	Diagnosa              string `json:"diagnosa" gorm:"column:diagnosa;type:varchar(255);"`
-	KDRuangan             int64  `json:"kd_ruangan" gorm:"kd_ruangan"`
-	Ruangan               string `json:"ruangan" gorm:"ruangan"`
+	KDGedung              int64  `json:"kd_gedung" gorm:"type:int"`
+	Gedung                string `json:"gedung" gorm:"type:varchar(100)"`
+	KDRuangan             int64  `json:"kd_ruangan" gorm:"type:int"`
+	Ruangan               string `json:"ruangan" gorm:"type:varchar(100)"`
+	KDKategoriKamar       int64  `json:"kd_kategori_kamar" gorm:"type:int"`
+	KategoriKamar         string `json:"kategori_kamar" gorm:"type:varchar(100)"`
+	KDKamar               int64  `json:"kd_kamar" gorm:"type:int"`
+	Kamar                 string `json:"kamar" gorm:"type:varchar(100)"`
+	KDBed                 int64  `json:"kd_bed" gorm:"type:int"`
+	Bed                   string `json:"bed" gorm:"type:varchar(100)"`
 	JenisPemeriksaan      string `json:"jenis_pemeriksaan" grom:"column:jenis_pemeriksaan"`
 	TanggalOrder          string `json:"tanggal_order" gorm:"column:tanggal_order"`
 }
