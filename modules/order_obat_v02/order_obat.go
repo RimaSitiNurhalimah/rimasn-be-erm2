@@ -17,9 +17,20 @@ type OrderObat struct {
 	KdPetugasMedis    int64     `json:"kd_petugas_medis" gorm:"column:kd_petugas_medis;type:int;"`
 	NamaPetugasMedis  string    `json:"nama_petugas_medis" gorm:"column:nama_petugas_medis;type:varchar(255);"`
 	TanggalResep      string    `json:"tanggal_resep" gorm:"column:tanggal_resep;type:varchar(255);"`
+	WaktuOrder        string    `json:"waktu_order"`
 	KdTujuanOrder     int64     `json:"kd_tujuan_order" gorm:"column:kd_tujuan_order;type:int8;"`
 	TujuanOrder       string    `json:"tujuan_order" gorm:"column:tujuan_order;type:varchar(255)"`
 	KirimKeFarmasi    string    `json:"kirim_ke_farmasi" gorm:"column:kirim_ke_farmasi;type:varchar(225);"`
+	KDGedung          int64     `json:"kd_gedung" gorm:"type:int"`
+	Gedung            string    `json:"gedung" gorm:"type:varchar(100)"`
+	KDRuangan         int64     `json:"kd_ruangan" gorm:"type:int"`
+	Ruangan           string    `json:"ruangan" gorm:"type:varchar(100)"`
+	KDKategoriKamar   int64     `json:"kd_kategori_kamar" gorm:"type:int"`
+	KategoriKamar     string    `json:"kategori_kamar" gorm:"type:varchar(100)"`
+	KDKamar           int64     `json:"kd_kamar" gorm:"type:int"`
+	Kamar             string    `json:"kamar" gorm:"type:varchar(100)"`
+	KDBed             int64     `json:"kd_bed" gorm:"type:int"`
+	Bed               string    `json:"bed" gorm:"type:varchar(100)"`
 	Draf              string    `json:"draf" gorm:"column:draf;type:varchar(225);"`
 	Selesai           string    `json:"selesai" gorm:"column:selesai;type:varchar(225);"`
 	Diterima          string    `json:"diterima" gorm:"column:diterima;type:varchar(225);"`
@@ -39,9 +50,18 @@ type OrderObatCreate struct {
 	TipePetugasMedis  string `json:"tipe_petugas_medis" gorm:"column:tipe_petugas_medis;type:varchar(255);"`
 	KdPetugasMedis    int64  `json:"kd_petugas_medis" gorm:"column:kd_petugas_medis;type:int;"`
 	NamaPetugasMedis  string `json:"nama_petugas_medis" gorm:"column:nama_petugas_medis;type:varchar(255);"`
-	TanggalResep      string `json:"tanggal_resep" gorm:"column:tanggal_resep;type:varchar(255);"`
 	KdTujuanOrder     int64  `json:"kd_tujuan_order" gorm:"column:kd_tujuan_order;type:int8;"`
 	TujuanOrder       string `json:"tujuan_order" gorm:"column:tujuan_order;type:varchar(255)"`
+	KDGedung          int64  `json:"kd_gedung" gorm:"type:int"`
+	Gedung            string `json:"gedung" gorm:"type:varchar(100)"`
+	KDRuangan         int64  `json:"kd_ruangan" gorm:"type:int"`
+	Ruangan           string `json:"ruangan" gorm:"type:varchar(100)"`
+	KDKategoriKamar   int64  `json:"kd_kategori_kamar" gorm:"type:int"`
+	KategoriKamar     string `json:"kategori_kamar" gorm:"type:varchar(100)"`
+	KDKamar           int64  `json:"kd_kamar" gorm:"type:int"`
+	Kamar             string `json:"kamar" gorm:"type:varchar(100)"`
+	KDBed             int64  `json:"kd_bed" gorm:"type:int"`
+	Bed               string `json:"bed" gorm:"type:varchar(100)"`
 }
 
 type PayloadOrderObat struct {

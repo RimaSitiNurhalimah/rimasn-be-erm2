@@ -23,6 +23,17 @@ type OrderRadiologi struct {
 	StatusPemeriksaan     string    `json:"status_pemeriksaan" grom:"column:status_pemeriksaan"`
 	Diagnosa              string    `json:"diagnosa" grom:"column:diagnosa"`
 	TanggalOrder          string    `json:"tanggal_order" gorm:"column:tanggal_order"`
+	WaktuOrder            string    `json:"waktu_order"`
+	KDGedung              int64     `json:"kd_gedung" gorm:"type:int"`
+	Gedung                string    `json:"gedung" gorm:"type:varchar(100)"`
+	KDRuangan             int64     `json:"kd_ruangan" gorm:"type:int"`
+	Ruangan               string    `json:"ruangan" gorm:"type:varchar(100)"`
+	KDKategoriKamar       int64     `json:"kd_kategori_kamar" gorm:"type:int"`
+	KategoriKamar         string    `json:"kategori_kamar" gorm:"type:varchar(100)"`
+	KDKamar               int64     `json:"kd_kamar" gorm:"type:int"`
+	Kamar                 string    `json:"kamar" gorm:"type:varchar(100)"`
+	KDBed                 int64     `json:"kd_bed" gorm:"type:int"`
+	Bed                   string    `json:"bed" gorm:"type:varchar(100)"`
 	Draf                  string    `json:"draf" gorm:"column:draf;type:varchar(225);"`
 	KirimKeRadiologi      string    `json:"kirim_ke_radiologi" gorm:"column:kirim_ke_radiologi;type:varchar(225);"`
 	Diterima              string    `json:"diterima" gorm:"column:diterima;type:varchar(10)"`
@@ -54,7 +65,7 @@ type OrderRadiologiItemsCreate struct {
 
 type OrderRadiologiCreate struct {
 	NoRegistrasi          string `json:"no_registrasi"`
-	NamaPasien        string `json:"nama_pasien"`
+	NamaPasien            string `json:"nama_pasien"`
 	CaraBayar             string `json:"cara_bayar" gorm:"type:varchar(20)"`
 	KdInstalasi           int64  `json:"kd_instalasi"`
 	NamaInstalasi         string `json:"nama_instalasi"`
@@ -69,6 +80,16 @@ type OrderRadiologiCreate struct {
 	Diagnosa              string `json:"diagnosa"`
 	StandarPelayanan      string `json:"standar_pelayanan"`
 	Kelas                 string `json:"kelas"`
+	KDGedung              int64  `json:"kd_gedung" gorm:"type:int"`
+	Gedung                string `json:"gedung" gorm:"type:varchar(100)"`
+	KDRuangan             int64  `json:"kd_ruangan" gorm:"type:int"`
+	Ruangan               string `json:"ruangan" gorm:"type:varchar(100)"`
+	KDKategoriKamar       int64  `json:"kd_kategori_kamar" gorm:"type:int"`
+	KategoriKamar         string `json:"kategori_kamar" gorm:"type:varchar(100)"`
+	KDKamar               int64  `json:"kd_kamar" gorm:"type:int"`
+	Kamar                 string `json:"kamar" gorm:"type:varchar(100)"`
+	KDBed                 int64  `json:"kd_bed" gorm:"type:int"`
+	Bed                   string `json:"bed" gorm:"type:varchar(100)"`
 }
 
 type OrderRadiologiUpdate struct {
