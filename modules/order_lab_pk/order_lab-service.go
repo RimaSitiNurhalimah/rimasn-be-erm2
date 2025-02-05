@@ -14,7 +14,7 @@ type OrderLabService interface {
 	CreateOrderLab(input *OrderLabCreate) (*OrderLab, error)
 	CreateOrderLabItems(input *OrderLabItemsCreate) (*OrderLabItems, error)
 	GetListOrderLab(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderLab, int64, error)
-	GetListOrderLabItems(noOrderLab string, limit, offset, page int, search string) ([]OrderLabItems, int64, error)
+	GetListOrderLabItems(noOrderLab string, limit, offset, page int, tipeLab string) ([]OrderLabItems, int64, error)
 	Publish(nomorOrderLab string) error
 	Update(nomorOrderLab string, input *OrderLabUpdate) (*OrderLab, error)
 	DeleteOrderLabItems(id string) error
@@ -58,7 +58,7 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, erro
 		KDRuangan:             input.KDRuangan,
 		Ruangan:               input.Ruangan,
 		Draf:                  now.Format("02-01-2006 15:04:05"),
-		TanggalOrder:          now.Format("01-02-2006 15:04:05"),
+		TanggalOrder:          now.Format("02-01-2006 15:04:05"),
 	}
 
 	if err := s.database.Table("erm.order_lab").Create(&orderLab).Error; err != nil {
@@ -73,6 +73,7 @@ func (s *orderLabService) CreateOrderLabItems(input *OrderLabItemsCreate) (*Orde
 	tindakan := OrderLabItems{
 		ID:           now.Format("20060102150405"),
 		IDItem:       input.IDItem,
+		TipeLab:      input.TipeLab,
 		NomorOrder:   input.NomorOrder,
 		NamaItem:     input.NamaItem,
 		KategoriItem: input.KategoriItem,
@@ -152,7 +153,7 @@ func (s *orderLabService) Publish(nomorOrderLab string) error {
 	query2 := `UPDATE erm.order_lab
           SET kirim_ke_lab = ? 
           WHERE nomor_order = ?`
-	formattedTime := time.Now().Format("02-01-2006 15:04:05")
+	formattedTime := time.Now().Format("01-02-2006 15:04:05")
 
 	if err := s.database.Exec(query2, formattedTime, nomorOrderLab).Error; err != nil {
 		return fmt.Errorf("gagal update status KirimKeLab: %v", err)
@@ -238,12 +239,17 @@ func (s *orderLabService) GetListOrderLab(noReg string, limit, offset, page int,
 	return orders, totalRow, nil
 }
 
-func (s *orderLabService) GetListOrderLabItems(noOrderLab string, limit, offset, page int, search string) ([]OrderLabItems, int64, error) {
+func (s *orderLabService) GetListOrderLabItems(noOrderLab string, limit, offset, page int, tipeLab string) ([]OrderLabItems, int64, error) {
 	var orders []OrderLabItems
 	var totalRow int64
 
 	query := s.database.Table("erm.order_lab_items").Model(&OrderLabItems{})
 	query = query.Where("nomor_order = ?", noOrderLab)
+
+	// Filter by tipe_lab if it's not empty
+	if tipeLab != "" {
+		query = query.Where("tipe_lab = ?", tipeLab)
+	}
 
 	if err := query.Count(&totalRow).Error; err != nil {
 		return nil, 0, err

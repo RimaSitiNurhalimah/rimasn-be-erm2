@@ -80,6 +80,7 @@ type PayloadTindakanLab struct {
 
 type OrderLabItems struct {
 	ID                         string `json:"id"`
+	TipeLab                    string `json:"tipe_lab" grom:"column:tipe_lab;type:varchar(255);"`
 	NomorOrder                 string `json:"nomor_order"`
 	IDItem                     int64  `json:"id_item"`
 	NamaItem                   string `json:"nama_item"`
@@ -98,6 +99,7 @@ type OrderLabItems struct {
 type OrderLabItemsCreate struct {
 	NomorOrder   string `json:"nomor_order"`
 	IDItem       int64  `json:"id_item"`
+	TipeLab      string `json:"tipe_lab" grom:"column:tipe_lab;type:varchar(255);"`
 	NamaItem     string `json:"nama_item"`
 	KategoriItem string `json:"kategori_item"`
 }
@@ -105,6 +107,7 @@ type OrderLabItemsCreate struct {
 type OrderLabItemsUpdate struct {
 	ID           string `json:"id"`
 	NomorOrder   string `json:"nomor_order"`
+	TipeLab      string `json:"tipe_lab" grom:"column:tipe_lab;type:varchar(255);"`
 	IDItem       int64  `json:"id_item"`
 	NamaItem     string `json:"nama_item"`
 	KategoriItem string `json:"kategori_item"`

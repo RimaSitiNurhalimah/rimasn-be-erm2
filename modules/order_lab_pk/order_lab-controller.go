@@ -112,7 +112,7 @@ func (db *OrderLabController) GetListOrderLabItems(c *gin.Context) {
 	limitStr := c.Query("limit")
 	offsetStr := c.Query("offset")
 	pageStr := c.Query("page")
-	search := c.Query("search")
+	tipeLab := c.Query("tipe_lab")
 
 	limit := 10
 	offset := 0
@@ -139,7 +139,7 @@ func (db *OrderLabController) GetListOrderLabItems(c *gin.Context) {
 		}
 	}
 
-	nonlist, totalRow, err := db.service.GetListOrderLabItems(noOrder, limit, offset, page, search)
+	nonlist, totalRow, err := db.service.GetListOrderLabItems(noOrder, limit, offset, page, tipeLab)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
