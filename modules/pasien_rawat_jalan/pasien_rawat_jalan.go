@@ -33,3 +33,8 @@ type PasienRawatJalan struct {
 	CreatedAt            time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt            time.Time `json:"-" gorm:"autoUpdateTime"`
 }
+
+type PasienRawatJalanStatus struct {
+	NoRegistrasi    string `json:"no_registrasi"`
+	StatusSelesaiLayanan bool      `json:"status_selesai_layanan"`
+}

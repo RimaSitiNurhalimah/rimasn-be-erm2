@@ -69,15 +69,35 @@ func (c *pasienRawatInapController) UpdateStatus(ctx *gin.Context) {
 		return
 	}
 
+	// Update status in database
 	err := c.service.UpdateStatus(noRegistrasi)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
 
-	tindakan := c.tindakanService.SendByNoReg(noRegistrasi) // Use tindakan service here
+	// Send status update to NATS
+	err = c.service.SendStatus(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
 
-	ctx.JSON(http.StatusOK, gin.H{"message": "Status berhasil diperbarui", "tindakan": tindakan})
+	// Get tindakan data
+	tindakan := c.tindakanService.SendByNoReg(noRegistrasi)
+
+	// Get updated pasien data
+	pasien, err := c.service.GetByNoRegistrasi(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"message":  "Status berhasil diperbarui",
+		"tindakan": tindakan,
+		"pasien":   pasien,
+	})
 }
 
 func (c *pasienRawatInapController) GetListSelesaiLayanan(ctx *gin.Context) {

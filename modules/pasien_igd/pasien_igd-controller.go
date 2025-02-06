@@ -95,6 +95,7 @@ func (controller *pasienIGDController) UpdateStatus(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
 		return
 	}
+	
 
 	err := controller.service.UpdateStatus(no_registrasi, true)
 	if err != nil {

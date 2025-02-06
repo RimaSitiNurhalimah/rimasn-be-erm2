@@ -5,7 +5,7 @@ import "time"
 type PasienRawatInap struct {
 	NoRegistrasi         string    `json:"no_registrasi" gorm:"primaryKey;type:varchar(30);"`
 	NoReferensi          string    `json:"no_referensi" gorm:"type:varchar(30)"`
-	Referensi           string    `json:"referensi" gorm:"type:varchar(30)"`
+	Referensi            string    `json:"referensi" gorm:"type:varchar(30)"`
 	TanggalRegistrasi    string    `json:"tanggal_registrasi" gorm:"type:varchar(30)"`
 	JamMasuk             string    `json:"jam_masuk" gorm:"type:varchar(20)"`
 	NoPesertaBpjs        string    `json:"no_peserta_bpjs" gorm:"type:varchar(30)"`
@@ -43,4 +43,19 @@ type PasienRawatInap struct {
 	StatusSelesaiLayanan bool      `json:"status_selesai_layanan" gorm:"type:boolean;default:false"`
 	WaktuSelesaiLayanan  string    `json:"waktu_selesai_layanan"`
 	StatusKedatangan     bool      `json:"status_kedatangan" gorm:"type:boolean;default:false"`
+}
+
+type PasienRawatInapStatus struct {
+	NoRegistrasi    string `json:"no_registrasi"`
+	StatusSelesaiLayanan bool   `json:"status_selesai_layanan"`
+	KdGedung        int64  `json:"kd_gedung" gorm:"column:kd_gedung"`
+	Gedung          string `json:"gedung" gorm:"column:gedung"`
+	KdRuangan       int64  `json:"kd_ruangan" gorm:"column:kd_ruangan"`
+	Ruangan         string `json:"ruangan" gorm:"column:ruangan"`
+	KdKategoriKamar int64  `json:"kd_kategori_kamar" gorm:"column:kd_kategori_kamar"`
+	KategoriKamar   string `json:"kategori_kamar" gorm:"column:kategori_kamar"`
+	KdKamar         int64  `json:"kd_kamar" gorm:"column:kd_kamar"`
+	Kamar           string `json:"kamar" gorm:"column:kamar"`
+	KdBed           int64  `json:"kd_bed" gorm:"column:kd_bed"`
+	Bed             string `json:"bed" gorm:"column:bed"`
 }
