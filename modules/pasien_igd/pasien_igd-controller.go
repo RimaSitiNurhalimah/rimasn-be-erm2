@@ -102,6 +102,12 @@ func (controller *pasienIGDController) UpdateStatus(c *gin.Context) {
 		return
 	}
 
+	err = controller.service.SendStatus(no_registrasi)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Status berhasil diupdate tapi gagal mengirim notifikasi: " + err.Error()})
+		return
+	}
+
 	tindakan := controller.tindakanService.SendByNoReg(no_registrasi)
 
 	c.JSON(http.StatusOK, gin.H{"message": "Status berhasil diperbarui", "tindakan": tindakan})

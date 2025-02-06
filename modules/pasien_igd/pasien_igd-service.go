@@ -1,9 +1,11 @@
 package pasienigd
 
 import (
+	"encoding/json"
 	"fmt"
 	"time"
 
+	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
 )
 
@@ -12,15 +14,18 @@ type PasienIGDService interface {
 	UpdateStatus(no_registrasi string, status bool) error
 	GetListPasienSelesai(limit, offset, page int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string) ([]PasienIgd, int64, error)
 	GetListByNoRegistrasi(no_registrasi string) (*PasienIgd, error)
+	SendStatus(noRegistrasi string) error
 }
 
 type pasienIGDService struct {
 	conn *gorm.DB
+	nc   *nats.Conn
 }
 
-func NewPasienIGDService(db *gorm.DB) PasienIGDService {
+func NewPasienIGDService(db *gorm.DB, nc *nats.Conn) PasienIGDService {
 	return &pasienIGDService{
 		conn: db,
+		nc:   nc,
 	}
 }
 
@@ -144,4 +149,33 @@ func (service *pasienIGDService) GetListByNoRegistrasi(no_registrasi string) (*P
 	}
 
 	return &pasienIgd, nil
+}
+
+func (s *pasienIGDService) SendStatus(noRegistrasi string) error {
+	if noRegistrasi == "" {
+		return fmt.Errorf("no_registrasi tidak boleh kosong")
+	}
+
+	pasien, err := s.GetListByNoRegistrasi(noRegistrasi)
+	if err != nil {
+		return fmt.Errorf("gagal mendapatkan data pasien: %v", err)
+	}
+
+	payload := PasienIgdStatus{
+		NoRegistrasi:   pasien.NoRegistrasi,
+		StatusSelesaiLayanan: pasien.StatusSelesaiLayanan,
+	}
+
+
+	dataJson, err := json.Marshal(payload)
+	if err != nil {
+		return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err)
+	}
+
+	_, err = s.nc.Request("igd.status", dataJson, 500*time.Millisecond)
+	if err != nil {
+		return fmt.Errorf("gagal mengirim status ke igd.status: %v", err)
+	}
+
+	return nil
 }

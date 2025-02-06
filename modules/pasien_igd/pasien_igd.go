@@ -43,3 +43,9 @@ type PasienIgd struct {
 func (PasienIgd) TableName() string {
 	return "erm.pasien_igd"
 }
+
+type PasienIgdStatus struct {
+	NoRegistrasi    string `json:"no_registrasi"`
+	StatusSelesaiLayanan bool   `json:"status_selesai_layanan"`
+}
+
