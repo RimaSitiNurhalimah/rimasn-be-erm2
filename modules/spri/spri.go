@@ -8,7 +8,7 @@ type Spri struct {
 	NoSep             string `json:"no_sep" gorm:"type:varchar(50)"`
 	KategoriPasien    string `json:"kategori_pasien" gorm:"type:varchar(10)"`
 	NoKartu           string `json:"no_kartu" gorm:"type:varchar(30)"`
-	NoRegistrasi      string `json:"no_registrasi" gorm:"type:char(18)"`
+	NoRegistrasi      string `json:"no_registrasi" gorm:"type:varchar(18)"`
 	KodeDiagnosa      string `json:"kode_diagnosa" gorm:"kode_diagnosa(30)"`
 	NamaDiagnosa      string `json:"nama_diagnosa" gorm:"nama_diagnosa(225)"`
 	KdDokter          int64  `json:"kd_dokter" gorm:"type:int8"`
