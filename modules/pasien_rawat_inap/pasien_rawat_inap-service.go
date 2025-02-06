@@ -181,18 +181,18 @@ func (s *pasienRawatInapService) SendStatus(noRegistrasi string) error {
 	}
 
 	payload := PasienRawatInapStatus{
-		NoRegistrasi:    pasien.NoRegistrasi,
+		NoRegistrasi:         pasien.NoRegistrasi,
 		StatusSelesaiLayanan: pasien.StatusSelesaiLayanan,
-		KdGedung:        pasien.KdGedung,
-		Gedung:          pasien.Gedung,
-		KdRuangan:       pasien.KdRuangan,
-		Ruangan:         pasien.Ruangan,
-		KdKategoriKamar: pasien.KdKategoriKamar,
-		KategoriKamar:   pasien.KategoriKamar,
-		KdKamar:         pasien.KdKamar,
-		Kamar:           pasien.Kamar,
-		KdBed:           pasien.KdBed,
-		Bed:             pasien.Bed,
+		KdGedung:             pasien.KdGedung,
+		Gedung:               pasien.Gedung,
+		KdRuangan:            pasien.KdRuangan,
+		Ruangan:              pasien.Ruangan,
+		KdKategoriKamar:      pasien.KdKategoriKamar,
+		KategoriKamar:        pasien.KategoriKamar,
+		KdKamar:              pasien.KdKamar,
+		Kamar:                pasien.Kamar,
+		KdBed:                pasien.KdBed,
+		Bed:                  pasien.Bed,
 	}
 
 	dataJson, err := json.Marshal(payload)
