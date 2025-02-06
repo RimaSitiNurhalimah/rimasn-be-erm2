@@ -1,6 +1,7 @@
 package pasienrawatinap
 
 import (
+	"encoding/json"
 	"fmt"
 	"time"
 
@@ -13,6 +14,7 @@ type PasienRawatInapService interface {
 	UpdateStatus(noRegistrasi string) error
 	GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi string) ([]PasienRawatInap, int64, error)
 	GetByNoRegistrasi(noRegistrasi string) (*PasienRawatInap, error)
+	SendStatus(noRegistrasi string) error
 }
 
 type pasienRawatInapService struct {
@@ -111,13 +113,11 @@ func (s *pasienRawatInapService) GetListSelesaiLayanan(limit, offset, page int, 
 		query = query.Where("kd_instalasi = ?", kdInstalasi)
 	}
 
-	// Count total rows with applied filters
 	err := query.Count(&totalRow).Error
 	if err != nil {
 		return nil, 0, err
 	}
 
-	// Execute query with limit and offset
 	if limit > 0 {
 		query = query.Limit(limit).Offset(offset)
 	}
@@ -168,4 +168,42 @@ func (s *pasienRawatInapService) GetByNoRegistrasi(noRegistrasi string) (*Pasien
 	}
 
 	return &pasien, nil
+}
+
+func (s *pasienRawatInapService) SendStatus(noRegistrasi string) error {
+	if noRegistrasi == "" {
+		return fmt.Errorf("no_registrasi tidak boleh kosong")
+	}
+
+	pasien, err := s.GetByNoRegistrasi(noRegistrasi)
+	if err != nil {
+		return fmt.Errorf("gagal mendapatkan data pasien: %v", err)
+	}
+
+	payload := PasienRawatInapStatus{
+		NoRegistrasi:    pasien.NoRegistrasi,
+		StatusSelesaiLayanan: pasien.StatusSelesaiLayanan,
+		KdGedung:        pasien.KdGedung,
+		Gedung:          pasien.Gedung,
+		KdRuangan:       pasien.KdRuangan,
+		Ruangan:         pasien.Ruangan,
+		KdKategoriKamar: pasien.KdKategoriKamar,
+		KategoriKamar:   pasien.KategoriKamar,
+		KdKamar:         pasien.KdKamar,
+		Kamar:           pasien.Kamar,
+		KdBed:           pasien.KdBed,
+		Bed:             pasien.Bed,
+	}
+
+	dataJson, err := json.Marshal(payload)
+	if err != nil {
+		return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err)
+	}
+
+	_, err = s.nc.Request("rawat.inap.status", dataJson, 500*time.Millisecond)
+	if err != nil {
+		return fmt.Errorf("gagal mengirim status ke rawat.inap.status: %v", err)
+	}
+
+	return nil
 }

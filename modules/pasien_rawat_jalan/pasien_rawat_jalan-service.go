@@ -1,6 +1,7 @@
 package pasien_rawat_jalan
 
 import (
+	"encoding/json"
 	"fmt"
 	"time"
 
@@ -15,7 +16,9 @@ type PasienRawatJalanService interface {
 	GetListSelesaiLayanan(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string) ([]PasienRawatJalan, int64, error)
 	UpdateStatus(noRegistrasi string) error
 	GetByNoRegistrasi(noRegistrasi string) (PasienRawatJalan, error)
+	SendStatus(noRegistrasi string) error
 }
+
 
 type pasienRawatJalanService struct {
 	db *gorm.DB
@@ -43,7 +46,6 @@ func (s *pasienRawatJalanService) GetList(limit, offset, page int, search string
 	if search != "" {
 		query = query.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
-
 	if KDDokter != 0 {
 		query = query.Where("kd_dokter = ?", KDDokter)
 	}
@@ -162,4 +164,32 @@ func (s *pasienRawatJalanService) GetByNoRegistrasi(noRegistrasi string) (Pasien
 	}
 
 	return pasien, nil
+}
+
+func (s *pasienRawatJalanService) SendStatus(noRegistrasi string) error {
+	if noRegistrasi == "" {
+		return fmt.Errorf("no_registrasi tidak boleh kosong")
+	}
+
+	var pasien PasienRawatJalan
+	if err := s.db.Where("no_registrasi = ?", noRegistrasi).First(&pasien).Error; err != nil {
+		return fmt.Errorf("gagal mendapatkan data pasien: %v", err)
+	}
+
+	payload := PasienRawatJalanStatus{
+		NoRegistrasi:   pasien.NoRegistrasi,
+		StatusSelesaiLayanan: pasien.StatusSelesaiLayanan,
+	}
+
+	dataJson, err := json.Marshal(payload)
+	if err != nil {
+		return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err)
+	}
+
+	_, err = s.nc.Request("rawat.jalan.status", dataJson, 500*time.Millisecond)
+	if err != nil {
+		return fmt.Errorf("gagal mengirim status ke rawat.jalan.status: %v", err)
+	}
+
+	return nil
 }
