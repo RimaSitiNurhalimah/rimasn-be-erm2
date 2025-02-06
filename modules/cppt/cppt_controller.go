@@ -1,9 +1,10 @@
 package cppt
 
 import (
-	"github.com/gin-gonic/gin"
 	"net/http"
-	"strconv" 
+	"strconv"
+
+	"github.com/gin-gonic/gin"
 )
 
 type CpptController struct {
@@ -15,7 +16,6 @@ func NewCpptController(service CpptService) *CpptController {
 		service: service,
 	}
 }
-
 
 func (c *CpptController) GetListAll(ctx *gin.Context) {
 	limit := 10
@@ -102,7 +102,6 @@ func (c *CpptController) GetListBy(ctx *gin.Context) {
 	})
 }
 
-
 // Create handles POST request to create a new CPPT
 func (c *CpptController) Create(ctx *gin.Context) {
 	var input CpptCreate
@@ -171,5 +170,31 @@ func (c *CpptController) SendToRmById(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, gin.H{
 		"message": "Cppt berhasil dikirim ke NATS",
 		"data":    result,
+	})
+}
+
+func (c *CpptController) RiwayatCppt(ctx *gin.Context) {
+	noRegistrasi := ctx.Param("no_registrasi")
+	if noRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
+		return
+	}
+
+	result, err := c.service.RiwayatCppt(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	if len(result) == 0 {
+		ctx.JSON(http.StatusOK, gin.H{
+			"message": "Tidak ada riwayat CPPT",
+			"data":    []Cppt{},
+		})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"data": result,
 	})
 }

@@ -4,7 +4,7 @@ package cppt
 
 type Cppt struct {
 	ID                       string `json:"id" gorm:"primary_key;type:varchar(25)"`
-	KDInstalasi              int64 `json:"kd_instalasi"`
+	KDInstalasi              int64  `json:"kd_instalasi"`
 	NamaInstalasi            string `json:"nama_instalasi" gorm:"column:nama_instalasi;type:varchar(30)"`
 	NoRegistrasi             string `json:"no_registrasi" gorm:"column:no_registrasi;type:varchar(20)"`
 	NoRm                     string `json:"no_rm" gorm:"type:varchar(30);"`
@@ -20,10 +20,23 @@ type Cppt struct {
 	Assesment                string `json:"assesment" gorm:"type:varchar(255)"`
 	KDDiagnosaPrimer         string `json:"kd_diagnosa_primer" gorm:"type:varchar(25)"`
 	DiagnosaPrimer           string `json:"diagnosa_primer" gorm:"type:text"`
-	KDDiagnosaKomplikasi     string `json:"kd_diagnosa_komplikasi" gorm:"type:varchar(25)"`
-	DiagnosaKomplikasi       string `json:"diagnosa_komplikasi" gorm:"type:text"`
 	KDDiagnosaSekunder       string `json:"kd_diagnosa_sekunder" gorm:"type:varchar(10)"`
 	DiagnosaSekunder         string `json:"diagnosa_sekunder" gorm:"type:text"`
+	DiagnosaSekunderTeks     string `json:"diagnosa_sekunder_teks" gorm:"type:text"`
+	KDDiagnosaSekunder2      string `json:"kd_diagnosa_sekunder2" gorm:"type:varchar(10)"`
+	DiagnosaSekunder2        string `json:"diagnosa_sekunder2" gorm:"type:text"`
+	DiagnosaSekunderTeks2    string `json:"diagnosa_sekunder_teks2" gorm:"type:text"`
+	DiagnosaSekunder3        string `json:"diagnosa_sekunder3" gorm:"type:text"`
+	KDDiagnosaSekunder3      string `json:"kd_diagnosa_sekunder3" gorm:"type:varchar(10)"`
+	DiagnosaSekunderTeks3    string `json:"diagnosa_sekunder_teks3" gorm:"type:text"`
+	DiagnosaSekunder4        string `json:"diagnosa_sekunder4" gorm:"type:text"`
+	KDDiagnosaSekunder4      string `json:"kd_diagnosa_sekunder4" gorm:"type:varchar(10)"`
+	DiagnosaSekunderTeks4    string `json:"diagnosa_sekunder_teks4" gorm:"type:text"`
+	DiagnosaSekunder5        string `json:"diagnosa_sekunder5" gorm:"type:text"`
+	KDDiagnosaSekunder5      string `json:"kd_diagnosa_sekunder5" gorm:"type:varchar(10)"`
+	DiagnosaSekunderTeks5    string `json:"diagnosa_sekunder_teks5" gorm:"type:text"`
+	TanggalCppt              string `json:"tanggal_cppt" gorm:"type:varchar(30)"`
+	WaktuCppt                string `json:"waktu_cppt" gorm:"type:varchar(30)"`
 	Planning                 string `json:"planning" gorm:"type:text"`
 	InstruksiTenagaKesehatan string `json:"instruksi_tenaga_kesehatan" gorm:"type:text"`
 	Evaluasi                 string `json:"evaluasi" gorm:"type:text"`
@@ -33,7 +46,7 @@ type Cppt struct {
 }
 
 type CpptCreate struct {
-	KDInstalasi              int64 `json:"kd_instalasi"`
+	KDInstalasi              int64  `json:"kd_instalasi"`
 	NamaInstalasi            string `json:"nama_instalasi"`
 	NoRegistrasi             string `json:"no_registrasi"`
 	NoRm                     string `json:"no_rm" gorm:"type:varchar(30);"`
@@ -49,18 +62,32 @@ type CpptCreate struct {
 	Assesment                string `json:"assesment"`
 	KDDiagnosaPrimer         string `json:"kd_diagnosa_primer"`
 	DiagnosaPrimer           string `json:"diagnosa_primer"`
-	KDDiagnosaKomplikasi     string `json:"kd_diagnosa_komplikasi"`
-	DiagnosaKomplikasi       string `json:"diagnosa_komplikasi"`
 	KDDiagnosaSekunder       string `json:"kd_diagnosa_sekunder"`
 	DiagnosaSekunder         string `json:"diagnosa_sekunder"`
+	DiagnosaSekunderTeks     string `json:"diagnosa_sekunder_teks"`
+	KDDiagnosaSekunder2      string `json:"kd_diagnosa_sekunder2"`
+	DiagnosaSekunder2        string `json:"diagnosa_sekunder2"`
+	DiagnosaSekunderTeks2    string `json:"diagnosa_sekunder_teks2"`
+	KDDiagnosaSekunder3      string `json:"kd_diagnosa_sekunder3"`
+	DiagnosaSekunder3        string `json:"diagnosa_sekunder3"`
+	DiagnosaSekunderTeks3    string `json:"diagnosa_sekunder_teks3"`
+	KDDiagnosaSekunder4      string `json:"kd_diagnosa_sekunder4"`
+	DiagnosaSekunder4        string `json:"diagnosa_sekunder4"`
+	DiagnosaSekunderTeks4    string `json:"diagnosa_sekunder_teks4"`
+	KDDiagnosaSekunder5      string `json:"kd_diagnosa_sekunder5"`
+	DiagnosaSekunder5        string `json:"diagnosa_sekunder5"`
+	DiagnosaSekunderTeks5    string `json:"diagnosa_sekunder_teks5"`
 	Planning                 string `json:"planning"`
 	InstruksiTenagaKesehatan string `json:"instruksi_tenaga_kesehatan"`
 	Evaluasi                 string `json:"evaluasi"`
+	TanggalCppt              string `json:"tanggal_cppt"`
+	WaktuCppt                string `json:"waktu_cppt"`
 }
+
 
 type CpptUpdate struct {
 	ID                       string `json:"id"`
-	KDInstalasi              int64 `json:"kd_instalasi"`
+	KDInstalasi              int64  `json:"kd_instalasi"`
 	NamaInstalasi            string `json:"nama_instalasi"`
 	NoRegistrasi             string `json:"no_registrasi"`
 	NoRm                     string `json:"no_rm" gorm:"type:varchar(30);"`
@@ -76,14 +103,28 @@ type CpptUpdate struct {
 	Assesment                string `json:"assesment"`
 	KDDiagnosaPrimer         string `json:"kd_diagnosa_primer"`
 	DiagnosaPrimer           string `json:"diagnosa_primer"`
-	KDDiagnosaKomplikasi     string `json:"kd_diagnosa_komplikasi"`
-	DiagnosaKomplikasi       string `json:"diagnosa_komplikasi"`
 	KDDiagnosaSekunder       string `json:"kd_diagnosa_sekunder"`
 	DiagnosaSekunder         string `json:"diagnosa_sekunder"`
+	DiagnosaSekunderTeks     string `json:"diagnosa_sekunder_teks"`
+	KDDiagnosaSekunder2      string `json:"kd_diagnosa_sekunder2"`
+	DiagnosaSekunder2        string `json:"diagnosa_sekunder2"`
+	DiagnosaSekunderTeks2    string `json:"diagnosa_sekunder_teks2"`
+	KDDiagnosaSekunder3      string `json:"kd_diagnosa_sekunder3"`
+	DiagnosaSekunder3        string `json:"diagnosa_sekunder3"`
+	DiagnosaSekunderTeks3    string `json:"diagnosa_sekunder_teks3"`
+	KDDiagnosaSekunder4      string `json:"kd_diagnosa_sekunder4"`
+	DiagnosaSekunder4        string `json:"diagnosa_sekunder4"`
+	DiagnosaSekunderTeks4    string `json:"diagnosa_sekunder_teks4"`
+	KDDiagnosaSekunder5      string `json:"kd_diagnosa_sekunder5"`
+	DiagnosaSekunder5        string `json:"diagnosa_sekunder5"`
+	DiagnosaSekunderTeks5    string `json:"diagnosa_sekunder_teks5"`
 	Planning                 string `json:"planning"`
 	InstruksiTenagaKesehatan string `json:"instruksi_tenaga_kesehatan"`
 	Evaluasi                 string `json:"evaluasi"`
+	TanggalCppt              string `json:"tanggal_cppt"`
+	WaktuCppt                string `json:"waktu_cppt"`
 }
+
 
 // func AutoMigrate(db *gorm.DB) error {
 // 	db.Exec(`DO $$
