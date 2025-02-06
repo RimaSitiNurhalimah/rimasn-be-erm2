@@ -35,7 +35,6 @@ func (s *pasienRehabilitasiMedisService) GetList(limit, offset, page int, kdDokt
 		offset = (page - 1) * limit
 	}
 
-	// Build base query with all filters
 	query := s.db.Model(&PasienRehabilitasiMedis{}).
 		Where("status_selesai_layanan = ? AND status_kedatangan = ?", false, true)
 
@@ -58,13 +57,11 @@ func (s *pasienRehabilitasiMedisService) GetList(limit, offset, page int, kdDokt
 		query = query.Where("kd_instalasi = ?", kdInstalasi)
 	}
 
-	// Count total rows with applied filters
 	err := query.Count(&totalRow).Error
 	if err != nil {
 		return nil, 0, err
 	}
 
-	// Execute query with limit and offset
 	if limit > 0 {
 		query = query.Limit(limit).Offset(offset)
 	}
