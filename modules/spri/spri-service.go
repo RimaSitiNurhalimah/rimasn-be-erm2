@@ -43,7 +43,10 @@ func (s *spriService) Create(spri *Spri) error {
 
 func (s *spriService) GetByNoSpri(noSpri string) (*Spri, error) {
 	var spri Spri
-	if err := s.db.Where("no_spri = ?", noSpri).First(&spri).Error; err != nil {
+
+	cleanNoSpri := strings.TrimSpace(noSpri)
+
+	if err := s.db.Where("TRIM(no_spri) LIKE TRIM(?)", cleanNoSpri).First(&spri).Error; err != nil {
 		return nil, fmt.Errorf("SPRI tidak ditemukan")
 	}
 	return &spri, nil
