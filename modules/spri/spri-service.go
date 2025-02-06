@@ -2,6 +2,7 @@ package spri
 
 import (
 	"fmt"
+	"strings"
 
 	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
@@ -11,7 +12,7 @@ type SpriService interface {
 	Create(spri *Spri) error
 	GetByNoSpri(noSpri string) (*Spri, error)
 	GetList(limit, offset, page int) ([]Spri, int64, error)
-	GetByNoRm(noRm string) ([]Spri, error) 
+	GetByNoRm(noRm string) ([]Spri, error)
 	Update(spri *Spri) error
 	GetLastSpri(prefix string) (*Spri, error)
 }
@@ -51,7 +52,13 @@ func (s *spriService) GetByNoSpri(noSpri string) (*Spri, error) {
 func (s *spriService) GetByNoRm(noRm string) ([]Spri, error) {
 	var spris []Spri
 
-	if err := s.db.Where("no_rm = ?", noRm).Find(&spris).Error; err != nil {
+	cleanNoRm := strings.TrimSpace(noRm)
+
+	if err := s.db.Where("TRIM(no_rm) LIKE TRIM(?)", cleanNoRm).Find(&spris).Error; err != nil {
+		return nil, fmt.Errorf("NO RM tidak ditemukan")
+	}
+
+	if len(spris) == 0 {
 		return nil, fmt.Errorf("NO RM tidak ditemukan")
 	}
 

@@ -46,16 +46,16 @@ type PasienRawatInap struct {
 }
 
 type PasienRawatInapStatus struct {
-	NoRegistrasi    string `json:"no_registrasi"`
+	NoRegistrasi         string `json:"no_registrasi"`
 	StatusSelesaiLayanan bool   `json:"status_selesai_layanan"`
-	KdGedung        int64  `json:"kd_gedung" gorm:"column:kd_gedung"`
-	Gedung          string `json:"gedung" gorm:"column:gedung"`
-	KdRuangan       int64  `json:"kd_ruangan" gorm:"column:kd_ruangan"`
-	Ruangan         string `json:"ruangan" gorm:"column:ruangan"`
-	KdKategoriKamar int64  `json:"kd_kategori_kamar" gorm:"column:kd_kategori_kamar"`
-	KategoriKamar   string `json:"kategori_kamar" gorm:"column:kategori_kamar"`
-	KdKamar         int64  `json:"kd_kamar" gorm:"column:kd_kamar"`
-	Kamar           string `json:"kamar" gorm:"column:kamar"`
-	KdBed           int64  `json:"kd_bed" gorm:"column:kd_bed"`
-	Bed             string `json:"bed" gorm:"column:bed"`
+	KdGedung             int64  `json:"kd_gedung" gorm:"column:kd_gedung"`
+	Gedung               string `json:"gedung" gorm:"column:gedung"`
+	KdRuangan            int64  `json:"kd_ruangan" gorm:"column:kd_ruangan"`
+	Ruangan              string `json:"ruangan" gorm:"column:ruangan"`
+	KdKategoriKamar      int64  `json:"kd_kategori_kamar" gorm:"column:kd_kategori_kamar"`
+	KategoriKamar        string `json:"kategori_kamar" gorm:"column:kategori_kamar"`
+	KdKamar              int64  `json:"kd_kamar" gorm:"column:kd_kamar"`
+	Kamar                string `json:"kamar" gorm:"column:kamar"`
+	KdBed                int64  `json:"kd_bed" gorm:"column:kd_bed"`
+	Bed                  string `json:"bed" gorm:"column:bed"`
 }
