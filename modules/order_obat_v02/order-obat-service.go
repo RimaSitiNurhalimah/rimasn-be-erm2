@@ -325,36 +325,37 @@ func (s *orderObatService) CreateBulkTindakanLabRacikan(inputs []TindakanLabRaci
 }
 
 func (s *orderObatService) GetListOrderObat(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderObat, int64, error) {
-	var orders []OrderObat
-	var totalRow int64
+    var orders []OrderObat
+    var totalRow int64
 
-	query := s.database.Table("erm.order_obat").Model(&OrderObat{})
+    query := s.database.Table("erm.order_obat").Model(&OrderObat{})
 
-	if noReg != "" {
-		query = query.Where("no_registrasi = ?", noReg)
-	}
+    if noReg != "" {
+        query = query.Where("no_registrasi = ?", noReg)
+    }
+    if statusOrder != "" {
+        query = query.Where("status_order = ?", statusOrder)
+    } else {
+        // Jika status_order tidak diberikan, abaikan status "selesai"
+        query = query.Where("status_order != ?", "selesai")
+    }
+    if search != "" {
+        query = query.Where("nomor_resep ILIKE ?", "%"+search+"%")
+    }
 
-	if statusOrder != "" {
-		query = query.Where("status_order = ?", statusOrder)
-	}
+    if err := query.Count(&totalRow).Error; err != nil {
+        return nil, 0, err
+    }
 
-	if search != "" {
-		query = query.Where("nomor_resep ILIKE ?", "%"+search+"%")
-	}
+    if page > 0 {
+        offset = (page - 1) * limit
+    }
 
-	if err := query.Count(&totalRow).Error; err != nil {
-		return nil, 0, err
-	}
+    if err := query.Limit(limit).Offset(offset).Find(&orders).Error; err != nil {
+        return nil, 0, err
+    }
 
-	if page > 0 {
-		offset = (page - 1) * limit
-	}
-
-	if err := query.Limit(limit).Offset(offset).Find(&orders).Error; err != nil {
-		return nil, 0, err
-	}
-
-	return orders, totalRow, nil
+    return orders, totalRow, nil
 }
 
 func (s *orderObatService) GetListOrderObatNonRacikan(noOrder string, limit, offset, page int, search string) ([]OrderObatNonRacikan, int64, error) {
