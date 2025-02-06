@@ -77,6 +77,10 @@ func (s *orderObatService) UpdateRacikan(input *OrderObatRacikanUpdate) (*OrderO
 }
 
 func (s *orderObatService) UpdateNonRacikan(input *OrderObatNonRacikanUpdate) (*OrderObatNonRacikan, error) {
+	if input.Qty <= 0 {
+		return nil, fmt.Errorf("qty tidak boleh 0 atau kurang dari 0")
+	}
+
 	var ordernonracikan OrderObatNonRacikan
 
 	if err := s.database.Table("erm.order_obat_non_racikan").
@@ -113,6 +117,10 @@ func (s *orderObatService) UpdateNonRacikan(input *OrderObatNonRacikanUpdate) (*
 }
 
 func (s *orderObatService) UpdateNonList(input *OrderObatNonListUpdate) (*OrderObatNonList, error) {
+	if input.Qty <= 0 {
+		return nil, fmt.Errorf("qty tidak boleh 0 atau kurang dari 0")
+	}
+
 	var orderobatnonlist OrderObatNonList
 
 	if err := s.database.Table("erm.order_obat_non_list").
@@ -183,6 +191,9 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 }
 
 func (s *orderObatService) CreateOrderObatNonRacikan(input *OrderObatNonRacikanCreate) (*OrderObatNonRacikan, error) {
+	if input.Qty <= 0 {
+		return nil, fmt.Errorf("qty tidak boleh 0 atau kurang dari 0")
+	}
 
 	now := time.Now()
 	orderObat := OrderObatNonRacikan{
@@ -214,6 +225,9 @@ func (s *orderObatService) CreateOrderObatNonRacikan(input *OrderObatNonRacikanC
 }
 
 func (s *orderObatService) CreateOrderObatNonList(input *OrderObatNonListCreate) (*OrderObatNonList, error) {
+	if input.Qty <= 0 {
+		return nil, fmt.Errorf("qty tidak boleh 0 atau kurang dari 0")
+	}
 
 	now := time.Now()
 	orderObat := OrderObatNonList{
@@ -265,6 +279,9 @@ func (s *orderObatService) CreateOrderObatRacikan(input *OrderObatRacikanCreate)
 }
 
 func (s *orderObatService) CreateTindakanLabRacikan(input *TindakanLabRacikanCreate) (*TindakanLabRacikan, error) {
+	if input.Qty <= 0 {
+		return nil, fmt.Errorf("qty tidak boleh 0 atau kurang dari 0")
+	}
 
 	now := time.Now()
 	orderObat := TindakanLabRacikan{
@@ -290,10 +307,14 @@ func (s *orderObatService) CreateTindakanLabRacikan(input *TindakanLabRacikanCre
 func (s *orderObatService) CreateBulkTindakanLabRacikan(inputs []TindakanLabRacikanCreate) ([]TindakanLabRacikan, error) {
 	var results []TindakanLabRacikan
 
-	// Begin transaction
 	tx := s.database.Begin()
 
 	for _, input := range inputs {
+		if input.Qty <= 0 {
+			tx.Rollback()
+			return nil, fmt.Errorf("qty tidak boleh 0 atau kurang dari 0")
+		}
+
 		now := time.Now()
 		tindakan := TindakanLabRacikan{
 			IDLabRacikan: now.Format("20060102150405"),
@@ -316,7 +337,6 @@ func (s *orderObatService) CreateBulkTindakanLabRacikan(inputs []TindakanLabRaci
 		results = append(results, tindakan)
 	}
 
-	// Commit transaction
 	if err := tx.Commit().Error; err != nil {
 		return nil, fmt.Errorf("gagal commit transaction: %v", err)
 	}
@@ -325,37 +345,37 @@ func (s *orderObatService) CreateBulkTindakanLabRacikan(inputs []TindakanLabRaci
 }
 
 func (s *orderObatService) GetListOrderObat(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderObat, int64, error) {
-    var orders []OrderObat
-    var totalRow int64
+	var orders []OrderObat
+	var totalRow int64
 
-    query := s.database.Table("erm.order_obat").Model(&OrderObat{})
+	query := s.database.Table("erm.order_obat").Model(&OrderObat{})
 
-    if noReg != "" {
-        query = query.Where("no_registrasi = ?", noReg)
-    }
-    if statusOrder != "" {
-        query = query.Where("status_order = ?", statusOrder)
-    } else {
-        // Jika status_order tidak diberikan, abaikan status "selesai"
-        query = query.Where("status_order != ?", "selesai")
-    }
-    if search != "" {
-        query = query.Where("nomor_resep ILIKE ?", "%"+search+"%")
-    }
+	if noReg != "" {
+		query = query.Where("no_registrasi = ?", noReg)
+	}
+	if statusOrder != "" {
+		query = query.Where("status_order = ?", statusOrder)
+	} else {
+		// Jika status_order tidak diberikan, abaikan status "selesai"
+		query = query.Where("status_order != ?", "selesai")
+	}
+	if search != "" {
+		query = query.Where("nomor_resep ILIKE ?", "%"+search+"%")
+	}
 
-    if err := query.Count(&totalRow).Error; err != nil {
-        return nil, 0, err
-    }
+	if err := query.Count(&totalRow).Error; err != nil {
+		return nil, 0, err
+	}
 
-    if page > 0 {
-        offset = (page - 1) * limit
-    }
+	if page > 0 {
+		offset = (page - 1) * limit
+	}
 
-    if err := query.Limit(limit).Offset(offset).Find(&orders).Error; err != nil {
-        return nil, 0, err
-    }
+	if err := query.Limit(limit).Offset(offset).Find(&orders).Error; err != nil {
+		return nil, 0, err
+	}
 
-    return orders, totalRow, nil
+	return orders, totalRow, nil
 }
 
 func (s *orderObatService) GetListOrderObatNonRacikan(noOrder string, limit, offset, page int, search string) ([]OrderObatNonRacikan, int64, error) {
