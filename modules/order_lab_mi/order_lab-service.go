@@ -156,7 +156,7 @@ func (s *orderLabService) Update(nomorOrderLab string, input *OrderLabMiUpdate) 
 		}
 		return nil, fmt.Errorf("gagal menemukan data: %v", err)
 	}
-
+    
 	orderLab.Diagnosa = input.Diagnosa
 	orderLab.RencanaPeriksa = input.RencanaPeriksa
 	orderLab.TanggalRencanaPeriksa = input.TanggalRencanaPeriksa

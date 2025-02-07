@@ -145,6 +145,7 @@ func (s *orderLabService) Publish(nomorOrderLab string) error {
 			RencanaPeriksa:        orderObat.RencanaPeriksa,
 			TanggalRencanaPeriksa: orderObat.TanggalRencanaPeriksa,
 			Diagnosa:              orderObat.Diagnosa,
+			StatusPemeriksaan:     orderObat.StatusPemeriksaan,
 			JenisPemeriksaan:      orderObat.JenisPemeriksaan,
 			TanggalOrder:          orderObat.TanggalOrder,
 			WaktuOrder:            orderObat.WaktuOrder,
