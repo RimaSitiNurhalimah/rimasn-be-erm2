@@ -12,12 +12,12 @@ type Triase struct {
 	NIK                          string    `json:"nik" gorm:"type:varchar(255)"`
 	Alamat                       string    `json:"alamat" gorm:"type:varchar(255)"`
 	KdJenisKelamin               int64     `json:"kd_jenis_kelamin" gorm:"type:int;;"`
-	JenisKelamin                 string    `json:"jenis_kelamin" gorm:"type:varchar(30);"`
+	JenisKelamin                 string    `json:"jenis_kelamin" gorm:"type:varchar(255);"`
 	NoRm                         string    `json:"no_rm" gorm:"type:varchar(255)"`
 	KdDokter                     int       `json:"kd_dokter" gorm:"type:int"`
 	NamaDokter                   string    `json:"nama_dokter" gorm:"type:varchar(255)"`
-	TanggalMasuk                 string    `json:"tanggal_masuk" gorm:"type:varchar(10)"`
-	JamMasuk                     string    `json:"jam_masuk" gorm:"type:varchar(10)"`
+	TanggalMasuk                 string    `json:"tanggal_masuk" gorm:"type:varchar(255)"`
+	JamMasuk                     string    `json:"jam_masuk" gorm:"type:varchar(255)"`
 	SaranaTransportasiKedatangan string    `json:"sarana_transportasi_kedatangan" gorm:"type:varchar(255)"`
 	DikirimOleh                  string    `json:"dikirim_oleh" gorm:"type:varchar(255)"`
 	DiantarOleh                  string    `json:"diantar_oleh" gorm:"type:varchar(255)"`
@@ -29,11 +29,15 @@ type Triase struct {
 	LevelKesadaranM              string    `json:"level_kesadaran_m" gorm:"type:varchar(255)"`
 	Anamnesa                     string    `json:"anamnesa" gorm:"type:varchar(255)"`
 	Diagnosa                     string    `json:"diagnosa" gorm:"type:varchar(255)"`
+	TensiDarah                   string    `json:"tensi_darah" gorm:"column:tensi_darah;type:varchar(255)"`
+	SuhuTubuh                    string    `json:"suhu_tubuh" gorm:"type:varchar(255)"`
+	FrekuensiPernapasan          string    `json:"frekuensi_pernapasan" gorm:"type:varchar(255)"`
+	DenyutJantung                string    `json:"denyut_jantung" gorm:"type:varchar(255)"`
 	JenisKasus                   string    `json:"jenis_kasus" gorm:"type:varchar(255)"`
 	JenisLayanan                 string    `json:"jenis_layanan" gorm:"type:varchar(255)"`
 	FotoTriase                   string    `json:"foto_triase" gorm:"type:varchar(255)"`
-	FotoURLTriase                string    `json:"foto_url_triase" gorm:"type:varchar(5100)"`
-	Published                    string    `json:"published" gorm:"column:published;type:varchar(10)"`
+	FotoURLTriase                string    `json:"foto_url_triase" gorm:"type:varchar(52550)"`
+	Published                    string    `json:"published" gorm:"column:published;type:varchar(255)"`
 	CreatedAt                    time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt                    time.Time `json:"-" gorm:"column:updated_at;autoUpdateTime"`
 }
@@ -65,6 +69,10 @@ type TriaseCreate struct {
 	Diagnosa                     string `json:"diagnosa"`
 	JenisKasus                   string `json:"jenis_kasus"`
 	JenisLayanan                 string `json:"jenis_layanan"`
+	TensiDarah                   string `json:"tensi_darah"`
+	SuhuTubuh                    string `json:"suhu_tubuh"`
+	FrekuensiPernapasan          string `json:"frekuensi_pernapasan"`
+	DenyutJantung                string `json:"denyut_jantung"`
 	FotoTriase                   string `json:"foto_triase"`
 	FotoURLTriase                string `json:"foto_url_triase"`
 }
@@ -95,6 +103,10 @@ type TriaseEdit struct {
 	Diagnosa                     string `json:"diagnosa"`
 	JenisKasus                   string `json:"jenis_kasus"`
 	JenisLayanan                 string `json:"jenis_layanan"`
+	TensiDarah                   string `json:"tensi_darah"`
+	SuhuTubuh                    string `json:"suhu_tubuh"`
+	FrekuensiPernapasan          string `json:"frekuensi_pernapasan"`
+	DenyutJantung                string `json:"denyut_jantung"`
 	FotoTriase                   string `json:"foto_triase"`
 	FotoURLTriase                string `json:"foto_url_triase"`
 }
