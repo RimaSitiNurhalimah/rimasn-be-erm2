@@ -63,8 +63,8 @@ func (s *orderRadiologiService) CreateOrderRadiologi(input *OrderRadiologiCreate
 		KategoriKamar:         input.KategoriKamar,
 		KDBed:                 input.KDBed,
 		Bed:                   input.Bed,
-		WaktuOrder:            now.Format("12:29:01"),
-		Draf:                  now.Format("02-01-2006 12:29:01"),
+		WaktuOrder:            now.Format("15:04:05"),
+		Draf:                  now.Format("02-01-2006 15:04:05"),
 		TanggalOrder:          now.Format("02-01-2006 15:04:05"),
 	}
 

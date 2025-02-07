@@ -111,6 +111,7 @@ type PengkajianAnak struct {
 	Direview                            string  `json:"direview" gorm:"type:text"`
 	KDDokter                            int     `json:"kd_dokter" gorm:"type:int"`
 	NamaDokter                          string  `json:"nama_dokter" gorm:"type:text"`
+	RiwayatAlergi                       string  `json:"riwayat_alergi"`
 }
 
 type PengkajianAnakCreate struct {
@@ -224,6 +225,7 @@ type PengkajianAnakCreate struct {
 	Direview                            string  `json:"direview"`
 	KDDokter                            int     `json:"kd_dokter"`
 	NamaDokter                          string  `json:"nama_dokter"`
+	RiwayatAlergi                       string  `json:"riwayat_alergi"`
 }
 
 type PengkajianAnakUpdate struct {
@@ -337,4 +339,5 @@ type PengkajianAnakUpdate struct {
 	Direview                            string  `json:"direview"`
 	KDDokter                            int     `json:"kd_dokter"`
 	NamaDokter                          string  `json:"nama_dokter"`
+	RiwayatAlergi                       string  `json:"riwayat_alergi"`
 }
