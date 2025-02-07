@@ -81,6 +81,11 @@ func (s *cpptService) Create(input *CpptCreate) (*Cppt, error) {
 		InstruksiTenagaKesehatan: input.InstruksiTenagaKesehatan,
 		TglCreated:               now.Format("02-01-2006"),
 		TglLatestModified:        now.Format("02-01-2006"),
+		ObjectiveSuhuTubuh:       input.ObjectiveSuhuTubuh,
+		ObjectiveFrekuensiNapas:  input.ObjectiveFrekuensiNapas,
+		ObjectiveDenyutJantung:   input.ObjectiveDenyutJantung,
+		ObjectiveTekananDarah:    input.ObjectiveTekananDarah,
+		ObjectiveFreeText:        input.ObjectiveFreeText,
 	}
 
 	if err := s.db.Create(cppt).Error; err != nil {
@@ -131,6 +136,11 @@ func (s *cpptService) Update(input *CpptUpdate) (*Cppt, error) {
 		"planning":                   input.Planning,
 		"instruksi_tenaga_kesehatan": input.InstruksiTenagaKesehatan,
 		"tgl_latest_modified":        time.Now().Format("02-01-2006"),
+		"objective_suhu_tubuh":       input.ObjectiveSuhuTubuh,
+		"objective_frekuensi_napas":  input.ObjectiveFrekuensiNapas,
+		"objective_denyut_jantung":   input.ObjectiveDenyutJantung,
+		"objective_tekanan_darah":    input.ObjectiveTekananDarah,
+		"objective_free_text":        input.ObjectiveFreeText,
 	}
 
 	var cppt Cppt
@@ -277,6 +287,11 @@ func (s *cpptService) SendToRmById(id string) (*Cppt, error) {
 		"evaluasi":                   cppt.Evaluasi,
 		"tanggal_cppt":               cppt.TanggalCppt,
 		"waktu_cppt":                 cppt.WaktuCppt,
+		"objective_suhu_tubuh":       cppt.ObjectiveSuhuTubuh,
+		"objective_frekuensi_napas":  cppt.ObjectiveFrekuensiNapas,
+		"objective_denyut_jantung":   cppt.ObjectiveDenyutJantung,
+		"objective_tekanan_darah":    cppt.ObjectiveTekananDarah,
+		"objective_free_text":        cppt.ObjectiveFreeText,
 	}
 
 	dataJson, err := json.Marshal(payload)
