@@ -66,7 +66,7 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, erro
 		KategoriKamar:         input.KategoriKamar,
 		KDBed:                 input.KDBed,
 		Bed:                   input.Bed,
-		WaktuOrder:            now.Format("12:29:01"),
+		WaktuOrder:            now.Format("15:04:05"),
 		Draf:                  now.Format("02-01-2006 15:04:05"),
 		TanggalOrder:          now.Format("02-01-2006 15:04:05"),
 	}
@@ -145,8 +145,8 @@ func (s *orderLabService) Publish(nomorOrderLab string) error {
 			RencanaPeriksa:        orderObat.RencanaPeriksa,
 			TanggalRencanaPeriksa: orderObat.TanggalRencanaPeriksa,
 			Diagnosa:              orderObat.Diagnosa,
-			StatusPemeriksaan:     orderObat.StatusPemeriksaan,
 			JenisPemeriksaan:      orderObat.JenisPemeriksaan,
+			StatusPemeriksaan:     orderObat.StatusPemeriksaan,
 			TanggalOrder:          orderObat.TanggalOrder,
 			WaktuOrder:            orderObat.WaktuOrder,
 			KDGedung:              orderObat.KDGedung,
