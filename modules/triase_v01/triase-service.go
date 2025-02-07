@@ -83,8 +83,8 @@ func (service *triaseService) GetAll() ([]Triase, error) {
 }
 
 func (s *triaseService) CheckIfNoRegistrasiExists(noRegistrasi string) error {
-    var triase Triase
-    return s.db.Table("erm.triase").Where("no_registrasi = ?", noRegistrasi).First(&triase).Error
+	var triase Triase
+	return s.db.Table("erm.triase").Where("no_registrasi = ?", noRegistrasi).First(&triase).Error
 }
 
 func (service *triaseService) Create(triase Triase) (string, error) {
@@ -96,7 +96,7 @@ func (service *triaseService) Create(triase Triase) (string, error) {
 	timestamp := time.Now().Format("20060102150405")
 	randomNumber := rand.Intn(1000)
 	triase.NomorTriase = fmt.Sprintf("TR-%s-%03d", timestamp, randomNumber)
-	triase.CreatedAt = time.Now()	
+	triase.CreatedAt = time.Now()
 
 	if triase.FotoTriase != "" {
 		url, err := helper.GetMinioURL(triase.FotoTriase, helper.TRIASE)
@@ -166,9 +166,100 @@ func (service *triaseService) Update(triase Triase) (Triase, error) {
 		"diagnosa":                       triase.Diagnosa,
 		"jenis_kasus":                    triase.JenisKasus,
 		"jenis_layanan":                  triase.JenisLayanan,
+		"tensi_darah":                    triase.TensiDarah,
+		"suhu_tubuh":                     triase.SuhuTubuh,
+		"frekuensi_pernapasan":           triase.FrekuensiPernapasan,
+		"denyut_jantung":                 triase.DenyutJantung,
 		"foto_triase":                    triase.FotoTriase,
 		"foto_url_triase":                triase.FotoURLTriase,
-		"updated_at":                     triase.UpdatedAt,
+		"published":                      time.Now().Format("02-01-2006 15:04:05"),
+	}
+
+	// Jika field kosong, gunakan nilai yang ada di existingTriase
+	if triase.NamaAlias == "" {
+		updateData["nama_alias"] = existingTriase.NamaAlias
+	}
+	if triase.NIK == "" {
+		updateData["nik"] = existingTriase.NIK
+	}
+	if triase.Alamat == "" {
+		updateData["alamat"] = existingTriase.Alamat
+	}
+	if triase.KdJenisKelamin == 0 {
+		updateData["kd_jenis_kelamin"] = existingTriase.KdJenisKelamin
+	}
+	if triase.JenisKelamin == "" {
+		updateData["jenis_kelamin"] = existingTriase.JenisKelamin
+	}
+	if triase.NoRm == "" {
+		updateData["no_rm"] = existingTriase.NoRm
+	}
+	if triase.KdDokter == 0 {
+		updateData["kd_dokter"] = existingTriase.KdDokter
+	}
+	if triase.NamaDokter == "" {
+		updateData["nama_dokter"] = existingTriase.NamaDokter
+	}
+	if triase.TanggalMasuk == "" {
+		updateData["tanggal_masuk"] = existingTriase.TanggalMasuk
+	}
+	if triase.JamMasuk == "" {
+		updateData["jam_masuk"] = existingTriase.JamMasuk
+	}
+	if triase.SaranaTransportasiKedatangan == "" {
+		updateData["sarana_transportasi_kedatangan"] = existingTriase.SaranaTransportasiKedatangan
+	}
+	if triase.DikirimOleh == "" {
+		updateData["dikirim_oleh"] = existingTriase.DikirimOleh
+	}
+	if triase.DiantarOleh == "" {
+		updateData["diantar_oleh"] = existingTriase.DiantarOleh
+	}
+	if triase.SaatDatang == "" {
+		updateData["saat_datang"] = existingTriase.SaatDatang
+	}
+	if triase.KategoriTriase == "" {
+		updateData["kategori_triase"] = existingTriase.KategoriTriase
+	}
+	if triase.SkalaNyeri == 0 {
+		updateData["skala_nyeri"] = existingTriase.SkalaNyeri
+	}
+	if triase.LevelKesadaranE == "" {
+		updateData["level_kesadaran_e"] = existingTriase.LevelKesadaranE
+	}
+	if triase.LevelKesadaranV == "" {
+		updateData["level_kesadaran_v"] = existingTriase.LevelKesadaranV
+	}
+	if triase.LevelKesadaranM == "" {
+		updateData["level_kesadaran_m"] = existingTriase.LevelKesadaranM
+	}
+	if triase.Anamnesa == "" {
+		updateData["anamnesa"] = existingTriase.Anamnesa
+	}
+	if triase.Diagnosa == "" {
+		updateData["diagnosa"] = existingTriase.Diagnosa
+	}
+	if triase.JenisKasus == "" {
+		updateData["jenis_kasus"] = existingTriase.JenisKasus
+	}
+	if triase.JenisLayanan == "" {
+		updateData["jenis_layanan"] = existingTriase.JenisLayanan
+	}
+	if triase.TensiDarah == "" {
+		updateData["tensi_darah"] = existingTriase.TensiDarah
+	}
+	if triase.SuhuTubuh == "" {
+		updateData["suhu_tubuh"] = existingTriase.SuhuTubuh
+	}
+	if triase.FrekuensiPernapasan == "" {
+		updateData["frekuensi_pernapasan"] = existingTriase.FrekuensiPernapasan
+	}
+	if triase.DenyutJantung == "" {
+		updateData["denyut_jantung"] = existingTriase.DenyutJantung
+	}
+	if triase.FotoTriase == "" {
+		updateData["foto_triase"] = existingTriase.FotoTriase
+		updateData["foto_url_triase"] = existingTriase.FotoURLTriase
 	}
 
 	err = service.db.Model(&Triase{}).
@@ -412,10 +503,10 @@ func (s *triaseService) PublishDataTriaseWithNoRegistrasi(nomorTriase string) er
 
 func (service *triaseService) CheckDuplicateNomorIdentitas(nomorIdentitas string, tanggalRegistrasi string) bool {
 	var existingData Triase
-	
+
 	tanggalRegistrasi = time.Now().Format("02-01-2006")
 	query := service.db.Where("nik = ? AND tanggal_registrasi = ?", nomorIdentitas, tanggalRegistrasi)
-	
+
 	result := query.First(&existingData)
 	return result.Error == nil
 }
