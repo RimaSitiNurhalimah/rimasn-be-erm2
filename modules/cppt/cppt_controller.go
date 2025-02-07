@@ -198,3 +198,21 @@ func (c *CpptController) RiwayatCppt(ctx *gin.Context) {
 		"data": result,
 	})
 }
+
+func (c *CpptController) UpdateEvaluasi(ctx *gin.Context) {
+	var input CpptEvaluasi
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	result, err := c.service.UpdateEvaluasi(&input)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"data": result,
+	})
+}
