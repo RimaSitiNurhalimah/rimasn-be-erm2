@@ -181,6 +181,11 @@ func (c *triaseController) Create(ctx *gin.Context) (Triase, error) {
 	triase.Diagnosa = triaseCreate.Diagnosa
 	triase.JenisKasus = triaseCreate.JenisKasus
 	triase.JenisLayanan = triaseCreate.JenisLayanan
+	triase.TensiDarah = triaseCreate.TensiDarah
+	triase.SuhuTubuh = triaseCreate.SuhuTubuh
+	triase.FrekuensiPernapasan = triaseCreate.FrekuensiPernapasan
+	triase.DenyutJantung = triaseCreate.DenyutJantung
+
 
 	nomorTriase, err := c.service.Create(triase)
 	if err != nil {
@@ -329,6 +334,11 @@ func (c *triaseController) Update(ctx *gin.Context) (Triase, error) {
 	triase.Diagnosa = triaseEdit.Diagnosa
 	triase.JenisKasus = triaseEdit.JenisKasus
 	triase.JenisLayanan = triaseEdit.JenisLayanan
+	triase.TensiDarah = triaseEdit.TensiDarah
+	triase.SuhuTubuh = triaseEdit.SuhuTubuh
+	triase.FrekuensiPernapasan = triaseEdit.FrekuensiPernapasan
+	triase.DenyutJantung = triaseEdit.DenyutJantung
+
 
 	result, err := c.service.Update(triase)
 	if err != nil {

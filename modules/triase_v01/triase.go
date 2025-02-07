@@ -29,6 +29,10 @@ type Triase struct {
 	LevelKesadaranM              string    `json:"level_kesadaran_m" gorm:"type:varchar(255)"`
 	Anamnesa                     string    `json:"anamnesa" gorm:"type:varchar(255)"`
 	Diagnosa                     string    `json:"diagnosa" gorm:"type:varchar(255)"`
+	TensiDarah                   string    `json:"tensi_darah" gorm:"column:tensi_darah;type:varchar(255)"`
+	SuhuTubuh                    string    `json:"suhu_tubuh" gorm:"type:varchar(255)"`
+	FrekuensiPernapasan          string    `json:"frekuensi_pernapasan" gorm:"type:varchar(255)"`
+	DenyutJantung                string    `json:"denyut_jantung" gorm:"type:varchar(255)"`
 	JenisKasus                   string    `json:"jenis_kasus" gorm:"type:varchar(255)"`
 	JenisLayanan                 string    `json:"jenis_layanan" gorm:"type:varchar(255)"`
 	FotoTriase                   string    `json:"foto_triase" gorm:"type:varchar(255)"`
@@ -65,6 +69,10 @@ type TriaseCreate struct {
 	Diagnosa                     string `json:"diagnosa"`
 	JenisKasus                   string `json:"jenis_kasus"`
 	JenisLayanan                 string `json:"jenis_layanan"`
+	TensiDarah                   string `json:"tensi_darah"`
+	SuhuTubuh                    string `json:"suhu_tubuh"`
+	FrekuensiPernapasan          string `json:"frekuensi_pernapasan"`
+	DenyutJantung                string `json:"denyut_jantung"`
 	FotoTriase                   string `json:"foto_triase"`
 	FotoURLTriase                string `json:"foto_url_triase"`
 }
@@ -95,6 +103,10 @@ type TriaseEdit struct {
 	Diagnosa                     string `json:"diagnosa"`
 	JenisKasus                   string `json:"jenis_kasus"`
 	JenisLayanan                 string `json:"jenis_layanan"`
+	TensiDarah                   string `json:"tensi_darah"`
+	SuhuTubuh                    string `json:"suhu_tubuh"`
+	FrekuensiPernapasan          string `json:"frekuensi_pernapasan"`
+	DenyutJantung                string `json:"denyut_jantung"`
 	FotoTriase                   string `json:"foto_triase"`
 	FotoURLTriase                string `json:"foto_url_triase"`
 }
@@ -107,4 +119,8 @@ type PayloadTriase struct {
 	NIK               string `json:"nik"`
 	KdJenisKelamin    int64  `json:"kd_jenis_kelamin"`
 	JenisKelamin      string `json:"jenis_kelamin"`
+}
+
+func (Triase) TableName() string {
+	return "erm.triase"
 }

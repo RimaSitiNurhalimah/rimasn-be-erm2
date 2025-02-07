@@ -41,9 +41,26 @@ func NewTriaseService(db *gorm.DB, nc *nats.Conn) TriaseService {
 	}
 
 	if configEnv.IsMigrate == "Y" {
+		log.Println("Starting database migration...")
+		
+		// Coba tambahkan kolom jika belum ada
+		if db.Migrator().HasTable(&Triase{}) {
+			if !db.Migrator().HasColumn(&Triase{}, "tensi_darah") {
+				log.Println("Adding tensi_darah column...")
+				err := db.Exec("ALTER TABLE erm.triase ADD COLUMN IF NOT EXISTS tensi_darah varchar(255)").Error
+				if err != nil {
+					log.Printf("Error adding tensi_darah column: %v", err)
+				} else {
+					log.Println("Successfully added tensi_darah column")
+				}
+			}
+		}
+
 		err := db.AutoMigrate(&Triase{})
 		if err != nil {
 			log.Printf("Failed to auto migrate Triase: %v", err)
+		} else {
+			log.Println("Database migration completed successfully")
 		}
 	}
 
@@ -83,8 +100,8 @@ func (service *triaseService) GetAll() ([]Triase, error) {
 }
 
 func (s *triaseService) CheckIfNoRegistrasiExists(noRegistrasi string) error {
-    var triase Triase
-    return s.db.Table("erm.triase").Where("no_registrasi = ?", noRegistrasi).First(&triase).Error
+	var triase Triase
+	return s.db.Table("erm.triase").Where("no_registrasi = ?", noRegistrasi).First(&triase).Error
 }
 
 func (service *triaseService) Create(triase Triase) (string, error) {
@@ -96,7 +113,7 @@ func (service *triaseService) Create(triase Triase) (string, error) {
 	timestamp := time.Now().Format("20060102150405")
 	randomNumber := rand.Intn(1000)
 	triase.NomorTriase = fmt.Sprintf("TR-%s-%03d", timestamp, randomNumber)
-	triase.CreatedAt = time.Now()	
+	triase.CreatedAt = time.Now()
 
 	if triase.FotoTriase != "" {
 		url, err := helper.GetMinioURL(triase.FotoTriase, helper.TRIASE)
@@ -166,9 +183,12 @@ func (service *triaseService) Update(triase Triase) (Triase, error) {
 		"diagnosa":                       triase.Diagnosa,
 		"jenis_kasus":                    triase.JenisKasus,
 		"jenis_layanan":                  triase.JenisLayanan,
+		"tensi_darah":                    triase.TensiDarah,
+		"suhu_tubuh":                     triase.SuhuTubuh,
+		"frekuensi_pernapasan":           triase.FrekuensiPernapasan,
+		"denyut_jantung":                 triase.DenyutJantung,
 		"foto_triase":                    triase.FotoTriase,
 		"foto_url_triase":                triase.FotoURLTriase,
-		"updated_at":                     triase.UpdatedAt,
 	}
 
 	err = service.db.Model(&Triase{}).
@@ -328,7 +348,7 @@ func (s *triaseService) PublishDataTriaseByNomorTriase(nomorTriase string) error
 	// Publish data ke NATS
 	_, err_req := s.nc.Request("pendaftaran-igd-triase", dataJson, 500*time.Millisecond)
 	if err_req != nil {
-		log.Printf("Error publishing data to NATS for nomor triase: %s, error: %v", nomorTriase, err)
+		log.Printf("Error publishing data to NATS for nomor triase: %s, error: %v", nomorTriase, err_req)
 		return fmt.Errorf("gagal publish data ke NATS: %v", err_req)
 	}
 
@@ -412,10 +432,10 @@ func (s *triaseService) PublishDataTriaseWithNoRegistrasi(nomorTriase string) er
 
 func (service *triaseService) CheckDuplicateNomorIdentitas(nomorIdentitas string, tanggalRegistrasi string) bool {
 	var existingData Triase
-	
+
 	tanggalRegistrasi = time.Now().Format("02-01-2006")
 	query := service.db.Where("nik = ? AND tanggal_registrasi = ?", nomorIdentitas, tanggalRegistrasi)
-	
+
 	result := query.First(&existingData)
 	return result.Error == nil
 }
