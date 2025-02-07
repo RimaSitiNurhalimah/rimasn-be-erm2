@@ -136,6 +136,7 @@ func (s *pengkajianAnakService) Create(input *PengkajianAnakCreate) (*Pengkajian
 		Direview:                            input.Direview,
 		KDDokter:                            input.KDDokter,
 		NamaDokter:                          input.NamaDokter,
+		RiwayatAlergi:                       input.RiwayatAlergi,
 	}
 
 	if err := s.db.Create(pengkajianAnak).Error; err != nil {
@@ -260,6 +261,7 @@ func (s *pengkajianAnakService) Update(id string, input *PengkajianAnakUpdate) (
 	pengkajianAnak.Direview = input.Direview
 	pengkajianAnak.KDDokter = input.KDDokter
 	pengkajianAnak.NamaDokter = input.NamaDokter
+	pengkajianAnak.RiwayatAlergi = input.RiwayatAlergi
 
 	if err := s.db.Save(&pengkajianAnak).Error; err != nil {
 		return nil, fmt.Errorf("gagal menyimpan perubahan untuk ID %s: %w", id, err)
