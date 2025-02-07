@@ -20,6 +20,7 @@ type Cppt struct {
 	Assesment                string `json:"assesment" gorm:"type:varchar(255)"`
 	KDDiagnosaPrimer         string `json:"kd_diagnosa_primer" gorm:"type:varchar(25)"`
 	DiagnosaPrimer           string `json:"diagnosa_primer" gorm:"type:text"`
+	DiagnosaPrimerTeks       string `json:"diagnosa_primer_teks" gorm:"type:text"`
 	KDDiagnosaSekunder       string `json:"kd_diagnosa_sekunder" gorm:"type:varchar(10)"`
 	DiagnosaSekunder         string `json:"diagnosa_sekunder" gorm:"type:text"`
 	DiagnosaSekunderTeks     string `json:"diagnosa_sekunder_teks" gorm:"type:text"`
@@ -61,6 +62,7 @@ type CpptCreate struct {
 	Objective                string `json:"objective"`
 	Assesment                string `json:"assesment"`
 	KDDiagnosaPrimer         string `json:"kd_diagnosa_primer"`
+	DiagnosaPrimerTeks       string `json:"diagnosa_primer_teks" gorm:"type:text"`
 	DiagnosaPrimer           string `json:"diagnosa_primer"`
 	KDDiagnosaSekunder       string `json:"kd_diagnosa_sekunder"`
 	DiagnosaSekunder         string `json:"diagnosa_sekunder"`
@@ -79,11 +81,9 @@ type CpptCreate struct {
 	DiagnosaSekunderTeks5    string `json:"diagnosa_sekunder_teks5"`
 	Planning                 string `json:"planning"`
 	InstruksiTenagaKesehatan string `json:"instruksi_tenaga_kesehatan"`
-	Evaluasi                 string `json:"evaluasi"`
 	TanggalCppt              string `json:"tanggal_cppt"`
 	WaktuCppt                string `json:"waktu_cppt"`
 }
-
 
 type CpptUpdate struct {
 	ID                       string `json:"id"`
@@ -102,6 +102,7 @@ type CpptUpdate struct {
 	Objective                string `json:"objective"`
 	Assesment                string `json:"assesment"`
 	KDDiagnosaPrimer         string `json:"kd_diagnosa_primer"`
+	DiagnosaPrimerTeks       string `json:"diagnosa_primer_teks" gorm:"type:text"`
 	DiagnosaPrimer           string `json:"diagnosa_primer"`
 	KDDiagnosaSekunder       string `json:"kd_diagnosa_sekunder"`
 	DiagnosaSekunder         string `json:"diagnosa_sekunder"`
@@ -120,11 +121,14 @@ type CpptUpdate struct {
 	DiagnosaSekunderTeks5    string `json:"diagnosa_sekunder_teks5"`
 	Planning                 string `json:"planning"`
 	InstruksiTenagaKesehatan string `json:"instruksi_tenaga_kesehatan"`
-	Evaluasi                 string `json:"evaluasi"`
 	TanggalCppt              string `json:"tanggal_cppt"`
 	WaktuCppt                string `json:"waktu_cppt"`
 }
 
+type CpptEvaluasi struct {
+	ID       string `json:"id"`
+	Evaluasi string `json:"evaluasi"`
+}
 
 // func AutoMigrate(db *gorm.DB) error {
 // 	db.Exec(`DO $$

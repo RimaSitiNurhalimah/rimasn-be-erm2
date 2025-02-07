@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
-	"regexp"
 	"time"
 
 	"github.com/nats-io/nats.go"
@@ -19,6 +18,7 @@ type CpptService interface {
 	Delete(id string) error
 	SendToRmById(string) (*Cppt, error)
 	RiwayatCppt(noRegistrasi string) ([]Cppt, error)
+	UpdateEvaluasi(input *CpptEvaluasi) (*Cppt, error)
 }
 
 type cpptService struct {
@@ -39,9 +39,6 @@ type ListResponse struct {
 }
 
 func (s *cpptService) Create(input *CpptCreate) (*Cppt, error) {
-	if input.NIKPetugasMedis != "" && !regexp.MustCompile(`^\d{16}$`).MatchString(input.NIKPetugasMedis) {
-		return nil, fmt.Errorf("NIK harus 16 digit angka")
-	}
 
 	now := time.Now()
 	cppt := &Cppt{
@@ -62,6 +59,7 @@ func (s *cpptService) Create(input *CpptCreate) (*Cppt, error) {
 		Assesment:                input.Assesment,
 		KDDiagnosaPrimer:         input.KDDiagnosaPrimer,
 		DiagnosaPrimer:           input.DiagnosaPrimer,
+		DiagnosaPrimerTeks:       input.DiagnosaPrimerTeks,
 		KDDiagnosaSekunder:       input.KDDiagnosaSekunder,
 		DiagnosaSekunder:         input.DiagnosaSekunder,
 		DiagnosaSekunderTeks:     input.DiagnosaSekunderTeks,
@@ -81,7 +79,6 @@ func (s *cpptService) Create(input *CpptCreate) (*Cppt, error) {
 		WaktuCppt:                input.WaktuCppt,
 		Planning:                 input.Planning,
 		InstruksiTenagaKesehatan: input.InstruksiTenagaKesehatan,
-		Evaluasi:                 input.Evaluasi,
 		TglCreated:               now.Format("02-01-2006"),
 		TglLatestModified:        now.Format("02-01-2006"),
 	}
@@ -94,12 +91,6 @@ func (s *cpptService) Create(input *CpptCreate) (*Cppt, error) {
 }
 
 func (s *cpptService) Update(input *CpptUpdate) (*Cppt, error) {
-	if input.NIKPetugasMedis != "" && !regexp.MustCompile(`^\d{16}$`).MatchString(input.NIKPetugasMedis) {
-		return nil, fmt.Errorf("NIK harus 16 digit angka")
-	}
-	// if input.NoRegistrasi != "" && !regexp.MustCompile(`^\d{18}$`).MatchString(input.NoRegistrasi) {
-	// 	return nil, fmt.Errorf("no registrasi harus 18 digit angka")
-	// }
 
 	updates := map[string]interface{}{
 		"id":                         input.ID,
@@ -119,6 +110,7 @@ func (s *cpptService) Update(input *CpptUpdate) (*Cppt, error) {
 		"assesment":                  input.Assesment,
 		"kd_diagnosa_primer":         input.KDDiagnosaPrimer,
 		"diagnosa_primer":            input.DiagnosaPrimer,
+		"diagnosa_primer_teks":       input.DiagnosaPrimerTeks,
 		"kd_diagnosa_sekunder":       input.KDDiagnosaSekunder,
 		"diagnosa_sekunder":          input.DiagnosaSekunder,
 		"diagnosa_sekunder_teks":     input.DiagnosaSekunderTeks,
@@ -138,8 +130,23 @@ func (s *cpptService) Update(input *CpptUpdate) (*Cppt, error) {
 		"waktu_cppt":                 input.WaktuCppt,
 		"planning":                   input.Planning,
 		"instruksi_tenaga_kesehatan": input.InstruksiTenagaKesehatan,
-		"evaluasi":                   input.Evaluasi,
 		"tgl_latest_modified":        time.Now().Format("02-01-2006"),
+	}
+
+	var cppt Cppt
+	if err := s.db.Model(&Cppt{}).Where("id = ?", input.ID).Updates(updates).First(&cppt).Error; err != nil {
+		return nil, err
+	}
+
+	return &cppt, nil
+}
+
+func (s *cpptService) UpdateEvaluasi(input *CpptEvaluasi) (*Cppt, error) {
+
+	updates := map[string]interface{}{
+		"id":                  input.ID,
+		"evaluasi":            input.Evaluasi,
+		"tgl_latest_modified": time.Now().Format("02-01-2006"),
 	}
 
 	var cppt Cppt
