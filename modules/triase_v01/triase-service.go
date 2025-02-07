@@ -41,26 +41,9 @@ func NewTriaseService(db *gorm.DB, nc *nats.Conn) TriaseService {
 	}
 
 	if configEnv.IsMigrate == "Y" {
-		log.Println("Starting database migration...")
-		
-		// Coba tambahkan kolom jika belum ada
-		if db.Migrator().HasTable(&Triase{}) {
-			if !db.Migrator().HasColumn(&Triase{}, "tensi_darah") {
-				log.Println("Adding tensi_darah column...")
-				err := db.Exec("ALTER TABLE erm.triase ADD COLUMN IF NOT EXISTS tensi_darah varchar(255)").Error
-				if err != nil {
-					log.Printf("Error adding tensi_darah column: %v", err)
-				} else {
-					log.Println("Successfully added tensi_darah column")
-				}
-			}
-		}
-
 		err := db.AutoMigrate(&Triase{})
 		if err != nil {
 			log.Printf("Failed to auto migrate Triase: %v", err)
-		} else {
-			log.Println("Database migration completed successfully")
 		}
 	}
 
@@ -189,6 +172,94 @@ func (service *triaseService) Update(triase Triase) (Triase, error) {
 		"denyut_jantung":                 triase.DenyutJantung,
 		"foto_triase":                    triase.FotoTriase,
 		"foto_url_triase":                triase.FotoURLTriase,
+		"published":                      time.Now().Format("02-01-2006 15:04:05"),
+	}
+
+	// Jika field kosong, gunakan nilai yang ada di existingTriase
+	if triase.NamaAlias == "" {
+		updateData["nama_alias"] = existingTriase.NamaAlias
+	}
+	if triase.NIK == "" {
+		updateData["nik"] = existingTriase.NIK
+	}
+	if triase.Alamat == "" {
+		updateData["alamat"] = existingTriase.Alamat
+	}
+	if triase.KdJenisKelamin == 0 {
+		updateData["kd_jenis_kelamin"] = existingTriase.KdJenisKelamin
+	}
+	if triase.JenisKelamin == "" {
+		updateData["jenis_kelamin"] = existingTriase.JenisKelamin
+	}
+	if triase.NoRm == "" {
+		updateData["no_rm"] = existingTriase.NoRm
+	}
+	if triase.KdDokter == 0 {
+		updateData["kd_dokter"] = existingTriase.KdDokter
+	}
+	if triase.NamaDokter == "" {
+		updateData["nama_dokter"] = existingTriase.NamaDokter
+	}
+	if triase.TanggalMasuk == "" {
+		updateData["tanggal_masuk"] = existingTriase.TanggalMasuk
+	}
+	if triase.JamMasuk == "" {
+		updateData["jam_masuk"] = existingTriase.JamMasuk
+	}
+	if triase.SaranaTransportasiKedatangan == "" {
+		updateData["sarana_transportasi_kedatangan"] = existingTriase.SaranaTransportasiKedatangan
+	}
+	if triase.DikirimOleh == "" {
+		updateData["dikirim_oleh"] = existingTriase.DikirimOleh
+	}
+	if triase.DiantarOleh == "" {
+		updateData["diantar_oleh"] = existingTriase.DiantarOleh
+	}
+	if triase.SaatDatang == "" {
+		updateData["saat_datang"] = existingTriase.SaatDatang
+	}
+	if triase.KategoriTriase == "" {
+		updateData["kategori_triase"] = existingTriase.KategoriTriase
+	}
+	if triase.SkalaNyeri == 0 {
+		updateData["skala_nyeri"] = existingTriase.SkalaNyeri
+	}
+	if triase.LevelKesadaranE == "" {
+		updateData["level_kesadaran_e"] = existingTriase.LevelKesadaranE
+	}
+	if triase.LevelKesadaranV == "" {
+		updateData["level_kesadaran_v"] = existingTriase.LevelKesadaranV
+	}
+	if triase.LevelKesadaranM == "" {
+		updateData["level_kesadaran_m"] = existingTriase.LevelKesadaranM
+	}
+	if triase.Anamnesa == "" {
+		updateData["anamnesa"] = existingTriase.Anamnesa
+	}
+	if triase.Diagnosa == "" {
+		updateData["diagnosa"] = existingTriase.Diagnosa
+	}
+	if triase.JenisKasus == "" {
+		updateData["jenis_kasus"] = existingTriase.JenisKasus
+	}
+	if triase.JenisLayanan == "" {
+		updateData["jenis_layanan"] = existingTriase.JenisLayanan
+	}
+	if triase.TensiDarah == "" {
+		updateData["tensi_darah"] = existingTriase.TensiDarah
+	}
+	if triase.SuhuTubuh == "" {
+		updateData["suhu_tubuh"] = existingTriase.SuhuTubuh
+	}
+	if triase.FrekuensiPernapasan == "" {
+		updateData["frekuensi_pernapasan"] = existingTriase.FrekuensiPernapasan
+	}
+	if triase.DenyutJantung == "" {
+		updateData["denyut_jantung"] = existingTriase.DenyutJantung
+	}
+	if triase.FotoTriase == "" {
+		updateData["foto_triase"] = existingTriase.FotoTriase
+		updateData["foto_url_triase"] = existingTriase.FotoURLTriase
 	}
 
 	err = service.db.Model(&Triase{}).
@@ -348,7 +419,7 @@ func (s *triaseService) PublishDataTriaseByNomorTriase(nomorTriase string) error
 	// Publish data ke NATS
 	_, err_req := s.nc.Request("pendaftaran-igd-triase", dataJson, 500*time.Millisecond)
 	if err_req != nil {
-		log.Printf("Error publishing data to NATS for nomor triase: %s, error: %v", nomorTriase, err_req)
+		log.Printf("Error publishing data to NATS for nomor triase: %s, error: %v", nomorTriase, err)
 		return fmt.Errorf("gagal publish data ke NATS: %v", err_req)
 	}
 

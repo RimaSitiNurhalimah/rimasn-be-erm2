@@ -12,12 +12,12 @@ type Triase struct {
 	NIK                          string    `json:"nik" gorm:"type:varchar(255)"`
 	Alamat                       string    `json:"alamat" gorm:"type:varchar(255)"`
 	KdJenisKelamin               int64     `json:"kd_jenis_kelamin" gorm:"type:int;;"`
-	JenisKelamin                 string    `json:"jenis_kelamin" gorm:"type:varchar(30);"`
+	JenisKelamin                 string    `json:"jenis_kelamin" gorm:"type:varchar(255);"`
 	NoRm                         string    `json:"no_rm" gorm:"type:varchar(255)"`
 	KdDokter                     int       `json:"kd_dokter" gorm:"type:int"`
 	NamaDokter                   string    `json:"nama_dokter" gorm:"type:varchar(255)"`
-	TanggalMasuk                 string    `json:"tanggal_masuk" gorm:"type:varchar(10)"`
-	JamMasuk                     string    `json:"jam_masuk" gorm:"type:varchar(10)"`
+	TanggalMasuk                 string    `json:"tanggal_masuk" gorm:"type:varchar(255)"`
+	JamMasuk                     string    `json:"jam_masuk" gorm:"type:varchar(255)"`
 	SaranaTransportasiKedatangan string    `json:"sarana_transportasi_kedatangan" gorm:"type:varchar(255)"`
 	DikirimOleh                  string    `json:"dikirim_oleh" gorm:"type:varchar(255)"`
 	DiantarOleh                  string    `json:"diantar_oleh" gorm:"type:varchar(255)"`
@@ -36,8 +36,8 @@ type Triase struct {
 	JenisKasus                   string    `json:"jenis_kasus" gorm:"type:varchar(255)"`
 	JenisLayanan                 string    `json:"jenis_layanan" gorm:"type:varchar(255)"`
 	FotoTriase                   string    `json:"foto_triase" gorm:"type:varchar(255)"`
-	FotoURLTriase                string    `json:"foto_url_triase" gorm:"type:varchar(5100)"`
-	Published                    string    `json:"published" gorm:"column:published;type:varchar(10)"`
+	FotoURLTriase                string    `json:"foto_url_triase" gorm:"type:varchar(52550)"`
+	Published                    string    `json:"published" gorm:"column:published;type:varchar(255)"`
 	CreatedAt                    time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt                    time.Time `json:"-" gorm:"column:updated_at;autoUpdateTime"`
 }
@@ -119,8 +119,4 @@ type PayloadTriase struct {
 	NIK               string `json:"nik"`
 	KdJenisKelamin    int64  `json:"kd_jenis_kelamin"`
 	JenisKelamin      string `json:"jenis_kelamin"`
-}
-
-func (Triase) TableName() string {
-	return "erm.triase"
 }
