@@ -44,6 +44,11 @@ type Cppt struct {
 	RmPublished              string `json:"rm_published" gorm:"column:rm_published;type:varchar(10)"`
 	TglCreated               string `json:"tgl_created" gorm:"type:varchar(10)"`
 	TglLatestModified        string `json:"tgl_latest_modified" gorm:"type:varchar(10)"`
+	ObjectiveSuhuTubuh       string `json:"objective_suhu_tubuh" gorm:"type:varchar(50)"`
+	ObjectiveFrekuensiNapas  string `json:"objective_frekuensi_napas" gorm:"type:varchar(50)"`
+	ObjectiveDenyutJantung   string `json:"objective_denyut_jantung" gorm:"type:varchar(50)"`
+	ObjectiveTekananDarah    string `json:"objective_tekanan_darah" gorm:"type:varchar(50)"`
+	ObjectiveFreeText        string `json:"objective_free_text" gorm:"type:text"`
 }
 
 type CpptCreate struct {
@@ -83,6 +88,11 @@ type CpptCreate struct {
 	InstruksiTenagaKesehatan string `json:"instruksi_tenaga_kesehatan"`
 	TanggalCppt              string `json:"tanggal_cppt"`
 	WaktuCppt                string `json:"waktu_cppt"`
+	ObjectiveSuhuTubuh       string `json:"objective_suhu_tubuh"`
+	ObjectiveFrekuensiNapas  string `json:"objective_frekuensi_napas"`
+	ObjectiveDenyutJantung   string `json:"objective_denyut_jantung"`
+	ObjectiveTekananDarah    string `json:"objective_tekanan_darah"`
+	ObjectiveFreeText        string `json:"objective_free_text"`
 }
 
 type CpptUpdate struct {
@@ -123,6 +133,11 @@ type CpptUpdate struct {
 	InstruksiTenagaKesehatan string `json:"instruksi_tenaga_kesehatan"`
 	TanggalCppt              string `json:"tanggal_cppt"`
 	WaktuCppt                string `json:"waktu_cppt"`
+	ObjectiveSuhuTubuh       string `json:"objective_suhu_tubuh"`
+	ObjectiveFrekuensiNapas  string `json:"objective_frekuensi_napas"`
+	ObjectiveDenyutJantung   string `json:"objective_denyut_jantung"`
+	ObjectiveTekananDarah    string `json:"objective_tekanan_darah"`
+	ObjectiveFreeText        string `json:"objective_free_text"`
 }
 
 type CpptEvaluasi struct {
