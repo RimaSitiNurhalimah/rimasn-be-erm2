@@ -33,7 +33,8 @@ func (db *OrderAmbulanceController) CreateOrder(c *gin.Context) {
 
 func (db *OrderAmbulanceController) GetListOrderByNoRegistrasi(c *gin.Context) {
 	noRegistrasi := c.Param("no_registrasi")
-
+	statusOrder := c.Query("status_order")
+	statusKirim := c.Query("status_kirim")
 	limitStr := c.Query("limit")
 	offsetStr := c.Query("offset")
 	pageStr := c.Query("page")
@@ -64,7 +65,7 @@ func (db *OrderAmbulanceController) GetListOrderByNoRegistrasi(c *gin.Context) {
 		}
 	}
 
-	list, totalRow, err := db.service.GetListOrderAmbulance(noRegistrasi, limit, offset, page, search)
+	list, totalRow, err := db.service.GetListOrderAmbulance(noRegistrasi, limit, offset, page, search, statusOrder, statusKirim)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
@@ -97,9 +98,6 @@ func (c *OrderAmbulanceController) UpdateOrder(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, orderObat)
 }
 
-
-
-
 func (db *OrderAmbulanceController) PublishOrder(c *gin.Context) {
 	nomorOrder := c.Param("nomor_order")
 	if nomorOrder == "" {
@@ -113,7 +111,7 @@ func (db *OrderAmbulanceController) PublishOrder(c *gin.Context) {
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"message": "Publish berhasil"})
+	c.JSON(http.StatusOK, gin.H{"message": "Order ambulance berhasil dikirim"})
 }
 
 func (c *OrderAmbulanceController) DeleteOrder(ctx *gin.Context) {

@@ -37,17 +37,18 @@ func (s *CpptServer) Init() {
 			log.Printf("Failed to auto migrate PasienHemodialisa: %v", err)
 		}
 	}
-	cpptService := NewCpptService(s.db, s.nc)        // Menyediakan service yang diperlukan
-	cpptController := NewCpptController(cpptService) // Menyediakan controller yang diperlukan
+	cpptService := NewCpptService(s.db, s.nc)
+	cpptController := NewCpptController(cpptService)
 
-	// Menginisialisasi grup route untuk CPPT
 	cpptRouter := s.router.Group(s.version + "/cppt")
 	{
-		cpptRouter.GET("/get-list-all", cpptController.GetListAll)       // Get list semua CPPT
-		cpptRouter.GET("/get-list-by", cpptController.GetListBy)         // Get CPPT berdasarkan parameter
-		cpptRouter.POST("/create", cpptController.Create)                // Create CPPT baru
-		cpptRouter.PUT("/update", cpptController.Update)                 // Update CPPT
-		cpptRouter.DELETE("/deletebyid/:id_cppt", cpptController.Delete) // Delete CPPT berdasarkan ID
-		cpptRouter.PUT("/sendtormbyid", cpptController.SendToRmById)     // Send CPPT ke RM berdasarkan ID
+		cpptRouter.GET("/get-list-all", cpptController.GetListAll)
+		cpptRouter.GET("/get-list-by", cpptController.GetListBy)
+		cpptRouter.POST("/create", cpptController.Create)
+		cpptRouter.PUT("/update", cpptController.Update)
+		cpptRouter.PUT("/update-evaluasi", cpptController.UpdateEvaluasi)
+		cpptRouter.DELETE("/deletebyid/:id_cppt", cpptController.Delete)
+		cpptRouter.PUT("/sendtormbyid", cpptController.SendToRmById)
+		cpptRouter.GET("/riwayat-cppt/:no_registrasi", cpptController.RiwayatCppt)
 	}
 }

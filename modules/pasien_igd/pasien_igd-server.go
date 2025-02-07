@@ -2,21 +2,26 @@ package pasienigd
 
 import (
 	"be-erm/helper"
+	"be-erm/modules/tindakan"
 	"log"
+
 	"github.com/gin-gonic/gin"
+	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
 )
 
 type PasienIGDServer struct {
 	router  *gin.RouterGroup
 	db      *gorm.DB
+	nc      *nats.Conn
 	version string
 }
 
-func NewPasienIGDServer(router *gin.RouterGroup, db *gorm.DB) *PasienIGDServer {
+func NewPasienIGDServer(router *gin.RouterGroup, db *gorm.DB, nc *nats.Conn) *PasienIGDServer {
 	return &PasienIGDServer{
 		router:  router,
 		db:      db,
+		nc:      nc,
 		version: "/v1.0",
 	}
 }
@@ -34,14 +39,16 @@ func (s *PasienIGDServer) Init() {
 			log.Printf("Failed to auto migrate PasienIGD: %v", err)
 		}
 	}
-	pasienIGDService := NewPasienIGDService(s.db)
-	pasienIGDController := NewPasienIGDController(pasienIGDService)
+
+	pasienIGDService := NewPasienIGDService(s.db, s.nc)
+	tindakanService := tindakan.NewTindakanService(s.db, s.nc)
+	pasienIGDController := NewPasienIGDController(pasienIGDService, tindakanService)
 
 	pasienIGDRouter := s.router.Group(s.version + "/pasienigd")
 	{
 		pasienIGDRouter.GET("/getlist/pasienigd", pasienIGDController.GetList)
 		pasienIGDRouter.GET("/getlist/pasienselesai", pasienIGDController.GetListPasienSelesai)
 		pasienIGDRouter.PUT("/update/status/:no_registrasi", pasienIGDController.UpdateStatus)
-		pasienIGDRouter.GET("/getlist/by-no-registrasi/:no_registrasi",pasienIGDController.GetPasienByNoRegistrasiHandler)
+		pasienIGDRouter.GET("/getlist/by-no-registrasi/:no_registrasi", pasienIGDController.GetPasienByNoRegistrasiHandler)
 	}
 }

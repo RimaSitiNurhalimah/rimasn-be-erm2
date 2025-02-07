@@ -7,6 +7,7 @@ import (
 type OrderLabMi struct {
 	NomorOrder            string    `json:"nomor_order" grom:"column:nomor_order;primaryKey"`
 	NoRegistrasi          string    `json:"no_registrasi" gorm:"column:no_registrasi;type:varchar(255);"`
+	NoRm                  string    `json:"no_rm" gorm:"column:no_rm;type:varchar(255);"`
 	CaraBayar             string    `json:"cara_bayar" gorm:"type:varchar(20)"`
 	StandarPelayanan      string    `json:"standar_pelayanan"`
 	Kelas                 string    `json:"kelas"`
@@ -28,12 +29,14 @@ type OrderLabMi struct {
 	Ruangan               string    `json:"ruangan" gorm:"ruangan"`
 	Selesai               string    `json:"selesai" gorm:"column:selesai;type:varchar(225);"`
 	Diterima              string    `json:"diterima" gorm:"column:diterima;type:varchar(225);"`
+	StatusOrder           string    `json:"status_order" gorm:"column:status_order;type:varchar(225);"`
 	CreatedAt             time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt             time.Time `json:"-" gorm:"autoUpdateTime"`
 }
 
 type OrderLabMiCreate struct {
 	NoRegistrasi          string `json:"no_registrasi" gorm:"column:no_registrasi;type:varchar(255);"`
+	NoRm                  string `json:"no_rm" gorm:"column:no_rm;type:varchar(255);"`
 	CaraBayar             string `json:"cara_bayar" gorm:"type:varchar(20)"`
 	StandarPelayanan      string `json:"standar_pelayanan"`
 	Kelas                 string `json:"kelas"`
@@ -79,7 +82,7 @@ type OrderLabMiItemsCreate struct {
 }
 
 type PayloadTindakanLab struct {
-	OrderLab            OrderLabMi        `json:"order_lab_pa"`
+	OrderLab            OrderLabMi        `json:"order_lab_mi"`
 	ListOrderLabMiItems []OrderLabMiItems `json:"list_order_lab_items_mi"`
 }
 

@@ -1,6 +1,7 @@
 package pasienrehabilitasimedis
 
 import (
+	"be-erm/modules/tindakan"
 	"log"
 	"net/http"
 	"strconv"
@@ -8,47 +9,58 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-type PasienRehabilitasiMedisController struct {
-	service PasienRehabilitasiMedisService
+type PasienRehabilitasiMedisController interface {
+	GetList(ctx *gin.Context)
+	UpdateStatus(ctx *gin.Context)
+	GetListSelesaiLayanan(ctx *gin.Context)
+	GetByNoRegistrasi(ctx *gin.Context)
 }
 
-func NewPasienRehabilitasiMedisController(service PasienRehabilitasiMedisService) *PasienRehabilitasiMedisController {
-	return &PasienRehabilitasiMedisController{
-		service: service,
+type pasienRehabilitasiMedisController struct {
+	service         PasienRehabilitasiMedisService
+	tindakanService tindakan.TindakanService
+}
+
+func NewPasienRehabilitasiMedisController(service PasienRehabilitasiMedisService, tindakanService tindakan.TindakanService) PasienRehabilitasiMedisController {
+	return &pasienRehabilitasiMedisController{
+		service:         service,
+		tindakanService: tindakanService,
 	}
 }
 
-func (c *PasienRehabilitasiMedisController) GetList(ctx *gin.Context) {
-    limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
-    offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
-    page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
-    kdDokter, _ := strconv.ParseInt(ctx.DefaultQuery("kd_dokter", "0"), 10, 64)
-    dokter := ctx.DefaultQuery("dokter", "")
-    kdDokterBpjs := ctx.DefaultQuery("kd_dokter_bpjs", "")
-    search := ctx.DefaultQuery("search", "")
+func (c *pasienRehabilitasiMedisController) GetList(ctx *gin.Context) {
+	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
+	offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
+	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
+	kdDokter, _ := strconv.ParseInt(ctx.DefaultQuery("kd_dokter", "0"), 10, 64)
+	dokter := ctx.DefaultQuery("dokter", "")
+	kdDokterBpjs := ctx.DefaultQuery("kd_dokter_bpjs", "")
+	search := ctx.DefaultQuery("search", "")
+	kdUnitLayanan := ctx.DefaultQuery("kd_unit_layanan", "")
+	kdInstalasi := ctx.DefaultQuery("kd_instalasi", "")
 
-    result, totalRow, err := c.service.GetList(limit, offset, page, kdDokter, dokter, kdDokterBpjs, search)
-    if err != nil {
-        ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-        return
-    }
-    log.Printf("%d", len(result))
+	result, totalRow, err := c.service.GetList(limit, offset, page, kdDokter, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	log.Printf("%d", len(result))
 
-    if len(result) == 0 {
-        ctx.JSON(http.StatusOK, gin.H{
-            "data":      []PasienRehabilitasiMedis{},
-            "total_row": totalRow,
-        })
-        return
-    }
+	if len(result) == 0 {
+		ctx.JSON(http.StatusOK, gin.H{
+			"data":      []PasienRehabilitasiMedis{},
+			"total_row": totalRow,
+		})
+		return
+	}
 
-    ctx.JSON(http.StatusOK, gin.H{
-        "data":      result,
-        "total_row": totalRow,
-    })
+	ctx.JSON(http.StatusOK, gin.H{
+		"data":      result,
+		"total_row": totalRow,
+	})
 }
 
-func (c *PasienRehabilitasiMedisController) UpdateStatus(ctx *gin.Context) {
+func (c *pasienRehabilitasiMedisController) UpdateStatus(ctx *gin.Context) {
 	noRegistrasi := ctx.Param("no_registrasi")
 
 	if noRegistrasi == "" {
@@ -62,40 +74,46 @@ func (c *PasienRehabilitasiMedisController) UpdateStatus(ctx *gin.Context) {
 		return
 	}
 
-	ctx.JSON(http.StatusOK, gin.H{"message": "Status berhasil diperbarui"})
+	c.tindakanService.SendByNoReg(noRegistrasi)
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"message": "Status berhasil diperbarui",
+	})
 }
 
-func (c *PasienRehabilitasiMedisController) GetListSelesaiLayanan(ctx *gin.Context) {
-    limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
-    offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
-    page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
-    kdDokter, _ := strconv.ParseInt(ctx.DefaultQuery("kd_dokter", "0"), 10, 64)
-    dokter := ctx.DefaultQuery("dokter", "")
-    kdDokterBpjs := ctx.DefaultQuery("kd_dokter_bpjs", "")
-    search := ctx.DefaultQuery("search", "")
+func (c *pasienRehabilitasiMedisController) GetListSelesaiLayanan(ctx *gin.Context) {
+	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
+	offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
+	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
+	kdDokter, _ := strconv.ParseInt(ctx.DefaultQuery("kd_dokter", "0"), 10, 64)
+	dokter := ctx.DefaultQuery("dokter", "")
+	kdDokterBpjs := ctx.DefaultQuery("kd_dokter_bpjs", "")
+	search := ctx.DefaultQuery("search", "")
+	kdUnitLayanan := ctx.DefaultQuery("kd_unit_layanan", "")
+	kdInstalasi := ctx.DefaultQuery("kd_instalasi", "")
 
-    result, totalRow, err := c.service.GetListSelesaiLayanan(limit, offset, page, kdDokter, dokter, kdDokterBpjs, search)
-    if err != nil {
-        ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-        return
-    }
-    log.Printf("%d", len(result))
+	result, totalRow, err := c.service.GetListSelesaiLayanan(limit, offset, page, kdDokter, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+	log.Printf("%d", len(result))
 
-    if len(result) == 0 {
-        ctx.JSON(http.StatusOK, gin.H{
-            "data":      []PasienRehabilitasiMedis{},
-            "total_row": totalRow,
-        })
-        return
-    }
+	if len(result) == 0 {
+		ctx.JSON(http.StatusOK, gin.H{
+			"data":      []PasienRehabilitasiMedis{},
+			"total_row": totalRow,
+		})
+		return
+	}
 
-    ctx.JSON(http.StatusOK, gin.H{
-        "data":      result,
-        "total_row": totalRow,
-    })
+	ctx.JSON(http.StatusOK, gin.H{
+		"data":      result,
+		"total_row": totalRow,
+	})
 }
 
-func (c *PasienRehabilitasiMedisController) GetByNoRegistrasi(ctx *gin.Context) {
+func (c *pasienRehabilitasiMedisController) GetByNoRegistrasi(ctx *gin.Context) {
 	noRegistrasi := ctx.Param("no_registrasi")
 
 	if noRegistrasi == "" {

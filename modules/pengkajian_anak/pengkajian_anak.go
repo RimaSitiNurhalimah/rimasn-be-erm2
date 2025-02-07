@@ -47,6 +47,7 @@ type PengkajianAnak struct {
 	Respirasi                           string  `json:"respirasi" gorm:"type:text"`
 	Tipe                                string  `json:"tipe" gorm:"type:text"`
 	SaturasiOksigen                     float64 `json:"saturasi_oksigen"`
+	SaturasiOksigenCheckbox             string  `json:"saturasi_oksigen_checkbox" gorm:"type:text"`
 	SaturasiOksigenLainnya              string  `json:"saturasi_oksigen_lainnya" gorm:"type:text"`
 	Kepala                              string  `json:"kepala" gorm:"type:text"`
 	KepalaLain                          string  `json:"kepala_lain" gorm:"type:text"`
@@ -63,11 +64,13 @@ type PengkajianAnak struct {
 	Faring                              string  `json:"faring" gorm:"type:text"`
 	JVP                                 string  `json:"jvp" gorm:"type:text"`
 	PembesaranKelenjar                  string  `json:"pembesaran_kelenjar" gorm:"type:text"`
-	Ukuran                              string  `json:"ukuran" gorm:"type:text"`
+	Ukuran                              float64 `json:"ukuran"`
+	UkuranCheckbox                      string  `json:"ukuran_checkbox" gorm:"type:text"`
 	KakuKuduk                           string  `json:"kaku_kuduk" gorm:"type:text"`
 	LeherLainnya                        string  `json:"leher_lainnya" gorm:"type:text"`
 	Thoraks                             string  `json:"thoraks" gorm:"type:text"`
 	S1S2                                string  `json:"s1_s2" gorm:"type:text"`
+	S1S2Checkbox                        string  `json:"s1_s2_checkbox" gorm:"type:text"`
 	Murmur                              string  `json:"murmur" gorm:"type:text"`
 	CorLainnya                          string  `json:"cor_lainnya" gorm:"type:text"`
 	SuaraNafas                          string  `json:"suara_nafas" gorm:"type:text"`
@@ -102,11 +105,13 @@ type PengkajianAnak struct {
 	Terapi                              string  `json:"terapi" gorm:"type:text"`
 	DisposisiJamKeluar                  string  `json:"disposisi_jam_keluar" gorm:"type:text"`
 	DisposisiTanggal                    string  `json:"disposisi_tanggal" gorm:"type:text"`
-	KontrolPolitikTanggal               string  `json:"kontrol_politik_tanggal" gorm:"type:text"`
+	KontrolPoliKlinikTanggal            string  `json:"kontrol_poliklinik_tanggal" gorm:"type:text"`
+	Ruang                               string  `json:"ruang" gorm:"type:text"`
 	RuangLain                           string  `json:"ruang_lain" gorm:"type:text"`
 	Direview                            string  `json:"direview" gorm:"type:text"`
 	KDDokter                            int     `json:"kd_dokter" gorm:"type:int"`
 	NamaDokter                          string  `json:"nama_dokter" gorm:"type:text"`
+	RiwayatAlergi                       string  `json:"riwayat_alergi"`
 }
 
 type PengkajianAnakCreate struct {
@@ -156,6 +161,7 @@ type PengkajianAnakCreate struct {
 	Respirasi                           string  `json:"respirasi"`
 	Tipe                                string  `json:"tipe"`
 	SaturasiOksigen                     float64 `json:"saturasi_oksigen"`
+	SaturasiOksigenCheckbox             string  `json:"saturasi_oksigen_checkbox"`
 	SaturasiOksigenLainnya              string  `json:"saturasi_oksigen_lainnya"`
 	Kepala                              string  `json:"kepala"`
 	KepalaLain                          string  `json:"kepala_lain"`
@@ -172,11 +178,13 @@ type PengkajianAnakCreate struct {
 	Faring                              string  `json:"faring"`
 	JVP                                 string  `json:"jvp"`
 	PembesaranKelenjar                  string  `json:"pembesaran_kelenjar"`
-	Ukuran                              string  `json:"ukuran"`
+	Ukuran                              float64 `json:"ukuran"`
+	UkuranCheckbox                      string  `json:"ukuran_checkbox"`
 	KakuKuduk                           string  `json:"kaku_kuduk"`
 	LeherLainnya                        string  `json:"leher_lainnya"`
 	Thoraks                             string  `json:"thoraks"`
 	S1S2                                string  `json:"s1_s2"`
+	S1S2Checkbox                        string  `json:"s1_s2_checkbox"`
 	Murmur                              string  `json:"murmur"`
 	CorLainnya                          string  `json:"cor_lainnya"`
 	SuaraNafas                          string  `json:"suara_nafas"`
@@ -211,11 +219,13 @@ type PengkajianAnakCreate struct {
 	Terapi                              string  `json:"terapi"`
 	DisposisiJamKeluar                  string  `json:"disposisi_jam_keluar"`
 	DisposisiTanggal                    string  `json:"disposisi_tanggal"`
-	KontrolPolitikTanggal               string  `json:"kontrol_politik_tanggal"`
+	KontrolPoliKlinikTanggal            string  `json:"kontrol_poliklinik_tanggal"`
+	Ruang                               string  `json:"ruang"`
 	RuangLain                           string  `json:"ruang_lain"`
 	Direview                            string  `json:"direview"`
 	KDDokter                            int     `json:"kd_dokter"`
 	NamaDokter                          string  `json:"nama_dokter"`
+	RiwayatAlergi                       string  `json:"riwayat_alergi"`
 }
 
 type PengkajianAnakUpdate struct {
@@ -266,6 +276,7 @@ type PengkajianAnakUpdate struct {
 	Respirasi                           string  `json:"respirasi"`
 	Tipe                                string  `json:"tipe"`
 	SaturasiOksigen                     float64 `json:"saturasi_oksigen"`
+	SaturasiOksigenCheckbox             string  `json:"saturasi_oksigen_checkbox"`
 	SaturasiOksigenLainnya              string  `json:"saturasi_oksigen_lainnya"`
 	Kepala                              string  `json:"kepala"`
 	KepalaLain                          string  `json:"kepala_lain"`
@@ -282,11 +293,13 @@ type PengkajianAnakUpdate struct {
 	Faring                              string  `json:"faring"`
 	JVP                                 string  `json:"jvp"`
 	PembesaranKelenjar                  string  `json:"pembesaran_kelenjar"`
-	Ukuran                              string  `json:"ukuran"`
+	Ukuran                              float64 `json:"ukuran"`
+	UkuranCheckbox                      string  `json:"ukuran_checkbox"`
 	KakuKuduk                           string  `json:"kaku_kuduk"`
 	LeherLainnya                        string  `json:"leher_lainnya"`
 	Thoraks                             string  `json:"thoraks"`
 	S1S2                                string  `json:"s1_s2"`
+	S1S2Checkbox                        string  `json:"s1_s2_checkbox"`
 	Murmur                              string  `json:"murmur"`
 	CorLainnya                          string  `json:"cor_lainnya"`
 	SuaraNafas                          string  `json:"suara_nafas"`
@@ -321,9 +334,10 @@ type PengkajianAnakUpdate struct {
 	Terapi                              string  `json:"terapi"`
 	DisposisiJamKeluar                  string  `json:"disposisi_jam_keluar"`
 	DisposisiTanggal                    string  `json:"disposisi_tanggal"`
-	KontrolPolitikTanggal               string  `json:"kontrol_politik_tanggal"`
+	KontrolPoliKlinikTanggal            string  `json:"kontrol_poliklinik_tanggal"`
 	RuangLain                           string  `json:"ruang_lain"`
 	Direview                            string  `json:"direview"`
 	KDDokter                            int     `json:"kd_dokter"`
 	NamaDokter                          string  `json:"nama_dokter"`
+	RiwayatAlergi                       string  `json:"riwayat_alergi"`
 }

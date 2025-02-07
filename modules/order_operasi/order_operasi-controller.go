@@ -33,6 +33,7 @@ func (db *OrderOperasiController) CreateOrder(c *gin.Context) {
 
 func (db *OrderOperasiController) GetListOrderByNoRegistrasi(c *gin.Context) {
 	noRegistrasi := c.Param("no_registrasi")
+	statusOrder := c.Query("status_order")
 
 	limitStr := c.Query("limit")
 	offsetStr := c.Query("offset")
@@ -64,7 +65,7 @@ func (db *OrderOperasiController) GetListOrderByNoRegistrasi(c *gin.Context) {
 		}
 	}
 
-	list, totalRow, err := db.service.GetListOrderOperasi(noRegistrasi, limit, offset, page, search)
+	list, totalRow, err := db.service.GetListOrderOperasi(noRegistrasi, limit, offset, page, search, statusOrder)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return

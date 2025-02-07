@@ -1,6 +1,7 @@
 package pasienradioterapi
 
 import (
+	"be-erm/modules/tindakan"
 	"log"
 	"net/http"
 	"strconv"
@@ -8,17 +9,26 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-type PasienRadioterapiController struct {
-	service PasienRadioterapiService
+type PasienRadioterapiController interface {
+	GetList(ctx *gin.Context)
+	UpdateStatus(ctx *gin.Context)
+	GetListSelesaiLayanan(ctx *gin.Context)
+	GetByNoRegistrasi(ctx *gin.Context)
 }
 
-func NewPasienRadioterapiController(service PasienRadioterapiService) *PasienRadioterapiController {
-	return &PasienRadioterapiController{
-		service: service,
+type pasienRadioterapiController struct {
+	service         PasienRadioterapiService
+	tindakanService tindakan.TindakanService
+}
+
+func NewPasienRadioterapiController(service PasienRadioterapiService, tindakanService tindakan.TindakanService) PasienRadioterapiController {
+	return &pasienRadioterapiController{
+		service:         service,
+		tindakanService: tindakanService,
 	}
 }
 
-func (c *PasienRadioterapiController) GetList(ctx *gin.Context) {
+func (c *pasienRadioterapiController) GetList(ctx *gin.Context) {
 	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
 	offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
 	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
@@ -26,8 +36,10 @@ func (c *PasienRadioterapiController) GetList(ctx *gin.Context) {
 	dokter := ctx.DefaultQuery("dokter", "")
 	kdDokterBpjs := ctx.DefaultQuery("kd_dokter_bpjs", "")
 	search := ctx.DefaultQuery("search", "")
+	kdUnitLayanan := ctx.DefaultQuery("kd_unit_layanan", "")
+	kdInstalasi := ctx.DefaultQuery("kd_instalasi", "")
 
-	result, totalRow, err := c.service.GetList(limit, offset, page, kdDokter, dokter, kdDokterBpjs, search)
+	result, totalRow, err := c.service.GetList(limit, offset, page, kdDokter, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -47,7 +59,7 @@ func (c *PasienRadioterapiController) GetList(ctx *gin.Context) {
 	})
 }
 
-func (c *PasienRadioterapiController) UpdateStatus(ctx *gin.Context) {
+func (c *pasienRadioterapiController) UpdateStatus(ctx *gin.Context) {
 	noRegistrasi := ctx.Param("no_registrasi")
 
 	if noRegistrasi == "" {
@@ -61,10 +73,15 @@ func (c *PasienRadioterapiController) UpdateStatus(ctx *gin.Context) {
 		return
 	}
 
-	ctx.JSON(http.StatusOK, gin.H{"message": "Status berhasil diperbarui"})
+	tindakan := c.tindakanService.SendByNoReg(noRegistrasi)
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"message":  "Status berhasil diperbarui",
+		"tindakan": tindakan,
+	})
 }
 
-func (c *PasienRadioterapiController) GetListSelesaiLayanan(ctx *gin.Context) {
+func (c *pasienRadioterapiController) GetListSelesaiLayanan(ctx *gin.Context) {
 	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
 	offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
 	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
@@ -72,8 +89,10 @@ func (c *PasienRadioterapiController) GetListSelesaiLayanan(ctx *gin.Context) {
 	dokter := ctx.DefaultQuery("dokter", "")
 	kdDokterBpjs := ctx.DefaultQuery("kd_dokter_bpjs", "")
 	search := ctx.DefaultQuery("search", "")
+	kdUnitLayanan := ctx.DefaultQuery("kd_unit_layanan", "")
+	kdInstalasi := ctx.DefaultQuery("kd_instalasi", "")
 
-	result, totalRow, err := c.service.GetListSelesaiLayanan(limit, offset, page, kdDokter, dokter, kdDokterBpjs, search)
+	result, totalRow, err := c.service.GetListSelesaiLayanan(limit, offset, page, kdDokter, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -94,7 +113,7 @@ func (c *PasienRadioterapiController) GetListSelesaiLayanan(ctx *gin.Context) {
 	})
 }
 
-func (c *PasienRadioterapiController) GetByNoRegistrasi(ctx *gin.Context) {
+func (c *pasienRadioterapiController) GetByNoRegistrasi(ctx *gin.Context) {
 	noRegistrasi := ctx.Param("no_registrasi")
 
 	if noRegistrasi == "" {

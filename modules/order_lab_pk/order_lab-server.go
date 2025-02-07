@@ -1,4 +1,4 @@
-package order_lab_pk
+package order_lab
 
 import (
 	"be-erm/helper"
@@ -31,23 +31,24 @@ func (s *OrderLabServer) Init() {
 		log.Fatal("Cannot load config:", err)
 	}
 	if configEnv.IsMigrate == "Y" {
-
-		err_1 := s.database.AutoMigrate(&OrderLabPk{})
-		err_2 := s.database.AutoMigrate(&TindakanLabPk{})
-		if err_1 != nil || err_2 != nil {
-			log.Printf("Failed to auto migrate Order Radiologi: %v", err)
+		err := s.database.AutoMigrate(&OrderLab{}, &OrderLabItems{})
+		if err != nil {
+			log.Printf("Failed to auto migrate Order Lab: %v", err)
 		}
 	}
-	service2 := NewOrderLabService(s.database, s.nc)
-	controller := NewOrderLabController(service2)
-	orderObatNonlist := s.apiRoutes.Group("/v1.0/order-lab-pk")
+
+	service := NewOrderLabService(s.database, s.nc)
+	controller := NewOrderLabController(service)
+
+	orderLab := s.apiRoutes.Group("/v1.0/order-lab")
 	{
-		orderObatNonlist.POST("/create-order", controller.Create)
-		orderObatNonlist.POST("/create-order-lab-items", controller.CreateOrderLabPkItems)
-		orderObatNonlist.GET("/getlist-by-no-registrasi/:no_registrasi", controller.GetListByNoRegistrasi)
-		orderObatNonlist.GET("/getlist-by-nomor-order/:nomor_order", controller.GetListOrderLabPkItems)
-		orderObatNonlist.POST("/send/:nomor_order", controller.Publish)
-		orderObatNonlist.DELETE("/delete/:id", controller.DeleteOrderLabPkItems)
-		orderObatNonlist.PUT("/update-order", controller.Update)
+		orderLab.POST("/create-order", controller.Create)
+		orderLab.POST("/create-order-lab-items", controller.CreateOrderLabItems)
+		orderLab.GET("/getlist-by-no-registrasi/:no_registrasi", controller.GetListByNoRegistrasi)
+		orderLab.GET("/getlist-by-nomor-order/:nomor_order", controller.GetListOrderLabItems)
+		orderLab.POST("/send/:nomor_order", controller.Publish)
+		orderLab.DELETE("/delete/:id", controller.DeleteOrderLabItems)
+		orderLab.PUT("/update-order", controller.Update)
+		orderLab.GET("/get-items-by-id/:id", controller.GetOrderLabItemByID)
 	}
 }

@@ -12,7 +12,7 @@ import (
 
 type OrderAmbulanceService interface {
 	CreateOrderAmbulance(input *OrderAmbulanceCreate) (*OrderAmbulance, error)
-	GetListOrderAmbulance(noReg string, limit, offset, page int, search string) ([]OrderAmbulance, int64, error)
+	GetListOrderAmbulance(noReg string, limit, offset, page int, search string, statusOrder string, statusKirim string) ([]OrderAmbulance, int64, error)
 	UpdateOrder(input *OrderAmbulanceUpdate) (*OrderAmbulance, error)
 	PublishOrder(nomorOrder string) error
 	DeleteOrder(nomorOrder string) error
@@ -44,8 +44,8 @@ func (s *orderAmbulanceService) CreateOrderAmbulance(input *OrderAmbulanceCreate
 		Tanggal:           input.Tanggal,
 		Jam:               input.Jam,
 		Alamat:            input.Alamat,
-		Draf:              now.Format("01-02-2006 12:29:01"),
-		TanggalOrder:      now.Format("01-02-2006 15:04:05"),
+		Draf:              now.Format("02-01-2006 12:29:01"),
+		TanggalOrder:      now.Format("02-01-2006 12:29:01"),
 	}
 
 	if err := s.database.Table("erm.order_ambulance").Create(&orderAmbulance).Error; err != nil {
@@ -55,12 +55,29 @@ func (s *orderAmbulanceService) CreateOrderAmbulance(input *OrderAmbulanceCreate
 	return &orderAmbulance, nil
 }
 
-func (s *orderAmbulanceService) GetListOrderAmbulance(noReg string, limit, offset, page int, search string) ([]OrderAmbulance, int64, error) {
+func (s *orderAmbulanceService) GetListOrderAmbulance(noReg string, limit, offset, page int, search string, statusOrder string, statusKirim string) ([]OrderAmbulance, int64, error) {
 	var orders []OrderAmbulance
 	var totalRow int64
 
 	query := s.database.Table("erm.order_ambulance").Model(&OrderAmbulance{})
 	query = query.Where("no_registrasi = ?", noReg)
+
+	if statusOrder != "" {
+		query = query.Where("status_order = ?", statusOrder)
+	}
+
+	if statusKirim != "" {
+		switch statusKirim {
+		case "belum_dikirim":
+			query = query.Where("kirim_ke_ambulance IS NULL OR kirim_ke_ambulance = ''")
+		case "terkirim":
+			query = query.Where("kirim_ke_ambulance IS NOT NULL AND kirim_ke_ambulance != ''")
+		}
+	}
+
+	if search != "" {
+		query = query.Where("nomor_order LIKE ?", "%"+search+"%")
+	}
 
 	if err := query.Count(&totalRow).Error; err != nil {
 		return nil, 0, err

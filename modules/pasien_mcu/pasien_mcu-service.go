@@ -2,6 +2,7 @@ package pasienmcu
 
 import (
 	"fmt"
+	"time"
 
 	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
@@ -30,13 +31,6 @@ func (s *pasienMCUService) GetList(limit, offset, page int, kdDokter int64, dokt
 	var pasienMCU []PasienMCU
 	var totalRow int64
 
-	err := s.db.Model(&PasienMCU{}).
-		Where("status_selesai_layanan = ?", false).
-		Count(&totalRow).Error
-	if err != nil {
-		return nil, 0, err
-	}
-
 	if page > 0 {
 		offset = (page - 1) * limit
 	}
@@ -54,16 +48,21 @@ func (s *pasienMCUService) GetList(limit, offset, page int, kdDokter int64, dokt
 		query = query.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
 	}
 	if search != "" {
-		query = query.Where("no_registrasi ILIKE ? OR nama_pasien ILIKE ? OR no_rm ILIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+		query = query.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
 
-	query = query.Order("no_registrasi asc")
+	// Count total rows with applied filters
+	err := query.Count(&totalRow).Error
+	if err != nil {
+		return nil, 0, err
+	}
 
+	// Execute query with limit and offset
 	if limit > 0 {
 		query = query.Limit(limit).Offset(offset)
 	}
 
-	err = query.Find(&pasienMCU).Error
+	err = query.Order("no_registrasi asc").Find(&pasienMCU).Error
 	if err != nil {
 		return nil, 0, err
 	}
@@ -75,17 +74,11 @@ func (s *pasienMCUService) GetListSelesaiLayanan(limit, offset, page int, kdDokt
 	var pasienMCU []PasienMCU
 	var totalRow int64
 
-	err := s.db.Model(&PasienMCU{}).
-		Where("status_selesai_layanan = ?", true).
-		Count(&totalRow).Error
-	if err != nil {
-		return nil, 0, err
-	}
-
 	if page > 0 {
 		offset = (page - 1) * limit
 	}
 
+	// Build base query with all filters
 	query := s.db.Model(&PasienMCU{}).
 		Where("status_selesai_layanan = ?", true)
 
@@ -99,16 +92,21 @@ func (s *pasienMCUService) GetListSelesaiLayanan(limit, offset, page int, kdDokt
 		query = query.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
 	}
 	if search != "" {
-		query = query.Where("no_registrasi ILIKE ? OR nama_pasien ILIKE ? OR no_rm ILIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+		query = query.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
 
-	query = query.Order("no_registrasi asc")
+	// Count total rows with applied filters
+	err := query.Count(&totalRow).Error
+	if err != nil {
+		return nil, 0, err
+	}
 
+	// Execute query with limit and offset
 	if limit > 0 {
 		query = query.Limit(limit).Offset(offset)
 	}
 
-	err = query.Find(&pasienMCU).Error
+	err = query.Order("no_registrasi asc").Find(&pasienMCU).Error
 	if err != nil {
 		return nil, 0, err
 	}
@@ -123,7 +121,8 @@ func (s *pasienMCUService) UpdateStatus(noRegistrasi string) error {
 
 	result := s.db.Model(&PasienMCU{}).
 		Where("no_registrasi = ?", noRegistrasi).
-		Update("status_selesai_layanan", true)
+		Update("status_selesai_layanan", true).
+		Update("waktu_selesai_layanan", time.Now().Format("2006-01-02 15:04:05"))
 
 	if result.Error != nil {
 		return fmt.Errorf("gagal mengupdate status: %v", result.Error)

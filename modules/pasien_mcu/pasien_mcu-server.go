@@ -2,6 +2,7 @@ package pasienmcu
 
 import (
 	"be-erm/helper"
+	"be-erm/modules/tindakan"
 	"log"
 
 	"github.com/gin-gonic/gin"
@@ -36,8 +37,10 @@ func (s *PasienMCUServer) Init() {
 			log.Printf("Failed to auto migrate PasienMCU: %v", err)
 		}
 	}
+
 	pasienMCUService := NewPasienMCUService(s.db, s.nc)
-	pasienMCUController := NewPasienMCUController(pasienMCUService)
+	tindakanService := tindakan.NewTindakanService(s.db, s.nc)
+	pasienMCUController := NewPasienMCUController(pasienMCUService, tindakanService)
 
 	pasienMCURouter := s.router.Group(s.version + "/pasien-mcu")
 	{

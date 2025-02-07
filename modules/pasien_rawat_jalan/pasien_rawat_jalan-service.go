@@ -1,7 +1,10 @@
 package pasien_rawat_jalan
 
 import (
+	"encoding/json"
 	"fmt"
+	"time"
+
 	// "log"
 
 	"github.com/nats-io/nats.go"
@@ -9,11 +12,13 @@ import (
 )
 
 type PasienRawatJalanService interface {
-	GetList(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string) ([]PasienRawatJalan, int64, error)
-	GetListSelesaiLayanan(limit, offset, page int, search string) ([]PasienRawatJalan, int64, error)
+	GetList(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string) ([]PasienRawatJalan, int64, error)
+	GetListSelesaiLayanan(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string) ([]PasienRawatJalan, int64, error)
 	UpdateStatus(noRegistrasi string) error
 	GetByNoRegistrasi(noRegistrasi string) (PasienRawatJalan, error)
+	SendStatus(noRegistrasi string) error
 }
+
 
 type pasienRawatJalanService struct {
 	db *gorm.DB
@@ -27,73 +32,95 @@ func NewPasienRawatJalanService(db *gorm.DB, nc *nats.Conn) PasienRawatJalanServ
 	}
 }
 
-func (s *pasienRawatJalanService) GetList(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string) ([]PasienRawatJalan, int64, error) {
+func (s *pasienRawatJalanService) GetList(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string) ([]PasienRawatJalan, int64, error) {
 	var admLayanans []PasienRawatJalan
 	var totalRow int64
-
-	err := s.db.Model(&PasienRawatJalan{}).
-		Where("status_selesai_layanan = ?", false).Error
-	if err != nil {
-		return nil, 0, err
-	}
-
-	baseQuery := s.db.Session(&gorm.Session{NewDB: true}).Table("erm.pasien_rawat_jalan").Model(&PasienRawatJalan{})
-	if err := baseQuery.Count(&totalRow).Error; err != nil {
-		return nil, 0, err
-	}
-
-	query1 := s.db.Session(&gorm.Session{NewDB: true}).Table("erm.pasien_rawat_jalan").Model(&PasienRawatJalan{})
-
-	if search != "" {
-		query1 = query1.Where("no_registrasi LIKE ? OR nama_pasien LIKE ?", "%"+search+"%", "%"+search+"%")
-	}
-
-	if KDDokter != 0 {
-		query1 = query1.Where("kd_dokter = ?", KDDokter)
-	}
-	if Dokter != "" {
-		query1 = query1.Where("dokter LIKE ?", "%"+Dokter+"%")
-	}
-	if KDDokterBpjs != "" {
-		query1 = query1.Where("kd_dokter_bpjs = ?", KDDokterBpjs)
-	}
 
 	if page > 0 {
 		offset = (page - 1) * limit
 	}
 
-	if err := query1.Limit(limit).Offset(offset).Find(&admLayanans).Error; err != nil {
+	query := s.db.Model(&PasienRawatJalan{}).
+		Where("status_selesai_layanan = ? AND status_kedatangan = ?", false, true)
+
+	if search != "" {
+		query = query.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+	}
+	if KDDokter != 0 {
+		query = query.Where("kd_dokter = ?", KDDokter)
+	}
+	if Dokter != "" {
+		query = query.Where("dokter ILIKE ?", "%"+Dokter+"%")
+	}
+	if KDDokterBpjs != "" {
+		query = query.Where("kd_dokter_bpjs = ?", KDDokterBpjs)
+	}
+	if KDUnitLayanan != "" {
+		query = query.Where("kd_unit_layanan = ?", KDUnitLayanan)
+	}
+	if KDInstansi != "" {
+		query = query.Where("kd_instalasi = ?", KDInstansi)
+	}
+
+	err := query.Count(&totalRow).Error
+	if err != nil {
+		return nil, 0, err
+	}
+
+	if limit > 0 {
+		query = query.Limit(limit).Offset(offset)
+	}
+
+	err = query.Order("no_registrasi asc").Find(&admLayanans).Error
+	if err != nil {
 		return nil, 0, err
 	}
 
 	return admLayanans, totalRow, nil
 }
 
-func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int, search string) ([]PasienRawatJalan, int64, error) {
+func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string) ([]PasienRawatJalan, int64, error) {
 	var admLayanans []PasienRawatJalan
 	var totalRow int64
-
-	err := s.db.Model(&PasienRawatJalan{}).
-		Where("status_selesai_layanan = ?", true).Error
-	if err != nil {
-		return nil, 0, err
-	}
-
-	baseQuery := s.db.Session(&gorm.Session{NewDB: true}).Table("erm.pasien_rawat_jalan").Model(&PasienRawatJalan{})
-	if err := baseQuery.Count(&totalRow).Error; err != nil {
-		return nil, 0, err
-	}
-
-	query1 := s.db.Session(&gorm.Session{NewDB: true}).Table("erm.pasien_rawat_jalan").Model(&PasienRawatJalan{})
-	if search != "" {
-		query1 = query1.Where("no_registrasi LIKE ? OR nama_pasien LIKE ?", "%"+search+"%", "%"+search+"%")
-	}
 
 	if page > 0 {
 		offset = (page - 1) * limit
 	}
 
-	if err := query1.Where("status_selesai_layanan = ?", true).Limit(limit).Offset(offset).Find(&admLayanans).Error; err != nil {
+	query := s.db.Model(&PasienRawatJalan{}).
+		Where("status_selesai_layanan = ?", true)
+
+	if search != "" {
+		query = query.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+	}
+
+	if KDDokter != 0 {
+		query = query.Where("kd_dokter = ?", KDDokter)
+	}
+	if Dokter != "" {
+		query = query.Where("dokter ILIKE ?", "%"+Dokter+"%")
+	}
+	if KDDokterBpjs != "" {
+		query = query.Where("kd_dokter_bpjs = ?", KDDokterBpjs)
+	}
+	if KDUnitLayanan != "" {
+		query = query.Where("kd_unit_layanan = ?", KDUnitLayanan)
+	}
+	if KDInstansi != "" {
+		query = query.Where("kd_instansi = ?", KDInstansi)
+	}
+
+	err := query.Count(&totalRow).Error
+	if err != nil {
+		return nil, 0, err
+	}
+
+	if limit > 0 {
+		query = query.Limit(limit).Offset(offset)
+	}
+
+	err = query.Order("no_registrasi asc").Find(&admLayanans).Error
+	if err != nil {
 		return nil, 0, err
 	}
 
@@ -107,7 +134,8 @@ func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string) error {
 
 	result := s.db.Model(&PasienRawatJalan{}).
 		Where("no_registrasi = ?", noRegistrasi).
-		Update("status_selesai_layanan", "true")
+		Update("status_selesai_layanan", "true").
+		Update("waktu_selesai_layanan", time.Now().Format("2006-01-02 15:04:05"))
 
 	if result.Error != nil {
 		return fmt.Errorf("gagal mengupdate status: %v", result.Error)
@@ -136,4 +164,32 @@ func (s *pasienRawatJalanService) GetByNoRegistrasi(noRegistrasi string) (Pasien
 	}
 
 	return pasien, nil
+}
+
+func (s *pasienRawatJalanService) SendStatus(noRegistrasi string) error {
+	if noRegistrasi == "" {
+		return fmt.Errorf("no_registrasi tidak boleh kosong")
+	}
+
+	var pasien PasienRawatJalan
+	if err := s.db.Where("no_registrasi = ?", noRegistrasi).First(&pasien).Error; err != nil {
+		return fmt.Errorf("gagal mendapatkan data pasien: %v", err)
+	}
+
+	payload := PasienRawatJalanStatus{
+		NoRegistrasi:   pasien.NoRegistrasi,
+		StatusSelesaiLayanan: pasien.StatusSelesaiLayanan,
+	}
+
+	dataJson, err := json.Marshal(payload)
+	if err != nil {
+		return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err)
+	}
+
+	_, err = s.nc.Request("rawat.jalan.status", dataJson, 500*time.Millisecond)
+	if err != nil {
+		return fmt.Errorf("gagal mengirim status ke rawat.jalan.status: %v", err)
+	}
+
+	return nil
 }

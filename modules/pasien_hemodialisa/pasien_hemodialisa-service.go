@@ -2,14 +2,16 @@ package pasienhemodialisa
 
 import (
 	"fmt"
+	"time"
+
 	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
 )
 
 type PasienHemodialisaService interface {
-	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string) ([]PasienHemodialisa, int64, error)
+	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi string) ([]PasienHemodialisa, int64, error)
 	UpdateStatus(noRegistrasi string) error
-	GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string) ([]PasienHemodialisa, int64, error)
+	GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi string) ([]PasienHemodialisa, int64, error)
 	GetByNoRegistrasi(noRegistrasi string) (*PasienHemodialisa, error)
 }
 
@@ -25,23 +27,17 @@ func NewPasienHemodialisaService(db *gorm.DB, nc *nats.Conn) PasienHemodialisaSe
 	}
 }
 
-func (s *pasienHemodialisaService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string) ([]PasienHemodialisa, int64, error) {
+func (s *pasienHemodialisaService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi string) ([]PasienHemodialisa, int64, error) {
 	var pasienHemodialisa []PasienHemodialisa
 	var totalRow int64
-
-	err := s.db.Model(&PasienHemodialisa{}).
-		Where("status_selesai_layanan = ?", false).
-		Count(&totalRow).Error
-	if err != nil {
-		return nil, 0, err
-	}
 
 	if page > 0 {
 		offset = (page - 1) * limit
 	}
 
+	// Build base query with all filters
 	query := s.db.Model(&PasienHemodialisa{}).
-		Where("status_selesai_layanan = ?", false)
+		Where("status_selesai_layanan = ? AND status_kedatangan = ?", false, true)
 
 	if kdDokter > 0 {
 		query = query.Where("kd_dokter = ?", kdDokter)
@@ -53,7 +49,18 @@ func (s *pasienHemodialisaService) GetList(limit, offset, page int, kdDokter int
 		query = query.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
 	}
 	if search != "" {
-		query = query.Where("no_registrasi ILIKE ? OR nama_pasien ILIKE ? OR no_rm ILIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+		query = query.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+	}
+	if kdUnitLayanan != "" {
+		query = query.Where("kd_unit_layanan = ?", kdUnitLayanan)
+	}
+	if kdInstalasi != "" {
+		query = query.Where("kd_instalasi = ?", kdInstalasi)
+	}
+
+	err := query.Count(&totalRow).Error
+	if err != nil {
+		return nil, 0, err
 	}
 
 	if limit > 0 {
@@ -68,21 +75,15 @@ func (s *pasienHemodialisaService) GetList(limit, offset, page int, kdDokter int
 	return pasienHemodialisa, totalRow, nil
 }
 
-func (s *pasienHemodialisaService) GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string) ([]PasienHemodialisa, int64, error) {
+func (s *pasienHemodialisaService) GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi string) ([]PasienHemodialisa, int64, error) {
 	var pasienHemodialisa []PasienHemodialisa
 	var totalRow int64
-
-	err := s.db.Model(&PasienHemodialisa{}).
-		Where("status_selesai_layanan = ?", true).
-		Count(&totalRow).Error
-	if err != nil {
-		return nil, 0, err
-	}
 
 	if page > 0 {
 		offset = (page - 1) * limit
 	}
 
+	// Build base query with all filters
 	query := s.db.Model(&PasienHemodialisa{}).
 		Where("status_selesai_layanan = ?", true)
 
@@ -96,16 +97,27 @@ func (s *pasienHemodialisaService) GetListSelesaiLayanan(limit, offset, page int
 		query = query.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
 	}
 	if search != "" {
-		query = query.Where("no_registrasi ILIKE ? OR nama_pasien ILIKE ? OR no_rm ILIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+		query = query.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+	}
+	if kdUnitLayanan != "" {
+		query = query.Where("kd_unit_layanan = ?", kdUnitLayanan)
+	}
+	if kdInstalasi != "" {
+		query = query.Where("kd_instalasi = ?", kdInstalasi)
 	}
 
-	query = query.Order("no_registrasi asc")
+	// Count total rows with applied filters
+	err := query.Count(&totalRow).Error
+	if err != nil {
+		return nil, 0, err
+	}
 
+	// Execute query with limit and offset
 	if limit > 0 {
 		query = query.Limit(limit).Offset(offset)
 	}
 
-	err = query.Find(&pasienHemodialisa).Error
+	err = query.Order("no_registrasi asc").Find(&pasienHemodialisa).Error
 	if err != nil {
 		return nil, 0, err
 	}
@@ -120,7 +132,8 @@ func (s *pasienHemodialisaService) UpdateStatus(noRegistrasi string) error {
 
 	result := s.db.Model(&PasienHemodialisa{}).
 		Where("no_registrasi = ?", noRegistrasi).
-		Update("status_selesai_layanan", true)
+		Update("status_selesai_layanan", true).
+		Update("waktu_selesai_layanan", time.Now().Format("2006-01-02 15:04:05"))
 
 	if result.Error != nil {
 		return fmt.Errorf("gagal mengupdate status: %v", result.Error)

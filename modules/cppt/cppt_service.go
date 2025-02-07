@@ -4,7 +4,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
-	"regexp"
 	"time"
 
 	"github.com/nats-io/nats.go"
@@ -18,6 +17,8 @@ type CpptService interface {
 	Update(data *CpptUpdate) (*Cppt, error)
 	Delete(id string) error
 	SendToRmById(string) (*Cppt, error)
+	RiwayatCppt(noRegistrasi string) ([]Cppt, error)
+	UpdateEvaluasi(input *CpptEvaluasi) (*Cppt, error)
 }
 
 type cpptService struct {
@@ -38,12 +39,6 @@ type ListResponse struct {
 }
 
 func (s *cpptService) Create(input *CpptCreate) (*Cppt, error) {
-	if input.NIKPetugasMedis != "" && !regexp.MustCompile(`^\d{16}$`).MatchString(input.NIKPetugasMedis) {
-		return nil, fmt.Errorf("NIK harus 16 digit angka")
-	}
-	// if input.NoRegistrasi != "" && !regexp.MustCompile(`^\d{18}$`).MatchString(input.NoRegistrasi) {
-	// 	return nil, fmt.Errorf("no registrasi harus 18 digit angka")
-	// }
 
 	now := time.Now()
 	cppt := &Cppt{
@@ -64,13 +59,26 @@ func (s *cpptService) Create(input *CpptCreate) (*Cppt, error) {
 		Assesment:                input.Assesment,
 		KDDiagnosaPrimer:         input.KDDiagnosaPrimer,
 		DiagnosaPrimer:           input.DiagnosaPrimer,
-		KDDiagnosaKomplikasi:     input.KDDiagnosaKomplikasi,
-		DiagnosaKomplikasi:       input.DiagnosaKomplikasi,
+		DiagnosaPrimerTeks:       input.DiagnosaPrimerTeks,
 		KDDiagnosaSekunder:       input.KDDiagnosaSekunder,
 		DiagnosaSekunder:         input.DiagnosaSekunder,
+		DiagnosaSekunderTeks:     input.DiagnosaSekunderTeks,
+		KDDiagnosaSekunder2:      input.KDDiagnosaSekunder2,
+		DiagnosaSekunder2:        input.DiagnosaSekunder2,
+		DiagnosaSekunderTeks2:    input.DiagnosaSekunderTeks2,
+		KDDiagnosaSekunder3:      input.KDDiagnosaSekunder3,
+		DiagnosaSekunder3:        input.DiagnosaSekunder3,
+		DiagnosaSekunderTeks3:    input.DiagnosaSekunderTeks3,
+		KDDiagnosaSekunder4:      input.KDDiagnosaSekunder4,
+		DiagnosaSekunder4:        input.DiagnosaSekunder4,
+		DiagnosaSekunderTeks4:    input.DiagnosaSekunderTeks4,
+		KDDiagnosaSekunder5:      input.KDDiagnosaSekunder5,
+		DiagnosaSekunder5:        input.DiagnosaSekunder5,
+		DiagnosaSekunderTeks5:    input.DiagnosaSekunderTeks5,
+		TanggalCppt:              input.TanggalCppt,
+		WaktuCppt:                input.WaktuCppt,
 		Planning:                 input.Planning,
 		InstruksiTenagaKesehatan: input.InstruksiTenagaKesehatan,
-		Evaluasi:                 input.Evaluasi,
 		TglCreated:               now.Format("02-01-2006"),
 		TglLatestModified:        now.Format("02-01-2006"),
 	}
@@ -83,12 +91,6 @@ func (s *cpptService) Create(input *CpptCreate) (*Cppt, error) {
 }
 
 func (s *cpptService) Update(input *CpptUpdate) (*Cppt, error) {
-	if input.NIKPetugasMedis != "" && !regexp.MustCompile(`^\d{16}$`).MatchString(input.NIKPetugasMedis) {
-		return nil, fmt.Errorf("NIK harus 16 digit angka")
-	}
-	// if input.NoRegistrasi != "" && !regexp.MustCompile(`^\d{18}$`).MatchString(input.NoRegistrasi) {
-	// 	return nil, fmt.Errorf("no registrasi harus 18 digit angka")
-	// }
 
 	updates := map[string]interface{}{
 		"id":                         input.ID,
@@ -108,14 +110,43 @@ func (s *cpptService) Update(input *CpptUpdate) (*Cppt, error) {
 		"assesment":                  input.Assesment,
 		"kd_diagnosa_primer":         input.KDDiagnosaPrimer,
 		"diagnosa_primer":            input.DiagnosaPrimer,
-		"kd_diagnosa_komplikasi":     input.KDDiagnosaKomplikasi,
-		"diagnosa_komplikasi":        input.DiagnosaKomplikasi,
+		"diagnosa_primer_teks":       input.DiagnosaPrimerTeks,
 		"kd_diagnosa_sekunder":       input.KDDiagnosaSekunder,
 		"diagnosa_sekunder":          input.DiagnosaSekunder,
+		"diagnosa_sekunder_teks":     input.DiagnosaSekunderTeks,
+		"kd_diagnosa_sekunder2":      input.KDDiagnosaSekunder2,
+		"diagnosa_sekunder2":         input.DiagnosaSekunder2,
+		"diagnosa_sekunder_teks2":    input.DiagnosaSekunderTeks2,
+		"kd_diagnosa_sekunder3":      input.KDDiagnosaSekunder3,
+		"diagnosa_sekunder3":         input.DiagnosaSekunder3,
+		"diagnosa_sekunder_teks3":    input.DiagnosaSekunderTeks3,
+		"kd_diagnosa_sekunder4":      input.KDDiagnosaSekunder4,
+		"diagnosa_sekunder4":         input.DiagnosaSekunder4,
+		"diagnosa_sekunder_teks4":    input.DiagnosaSekunderTeks4,
+		"kd_diagnosa_sekunder5":      input.KDDiagnosaSekunder5,
+		"diagnosa_sekunder5":         input.DiagnosaSekunder5,
+		"diagnosa_sekunder_teks5":    input.DiagnosaSekunderTeks5,
+		"tanggal_cppt":               input.TanggalCppt,
+		"waktu_cppt":                 input.WaktuCppt,
 		"planning":                   input.Planning,
 		"instruksi_tenaga_kesehatan": input.InstruksiTenagaKesehatan,
-		"evaluasi":                   input.Evaluasi,
 		"tgl_latest_modified":        time.Now().Format("02-01-2006"),
+	}
+
+	var cppt Cppt
+	if err := s.db.Model(&Cppt{}).Where("id = ?", input.ID).Updates(updates).First(&cppt).Error; err != nil {
+		return nil, err
+	}
+
+	return &cppt, nil
+}
+
+func (s *cpptService) UpdateEvaluasi(input *CpptEvaluasi) (*Cppt, error) {
+
+	updates := map[string]interface{}{
+		"id":                  input.ID,
+		"evaluasi":            input.Evaluasi,
+		"tgl_latest_modified": time.Now().Format("02-01-2006"),
 	}
 
 	var cppt Cppt
@@ -226,13 +257,26 @@ func (s *cpptService) SendToRmById(id string) (*Cppt, error) {
 		"assesment":                  cppt.Assesment,
 		"kd_diagnosa_primer":         cppt.KDDiagnosaPrimer,
 		"diagnosa_primer":            cppt.DiagnosaPrimer,
-		"kd_diagnosa_komplikasi":     cppt.KDDiagnosaKomplikasi,
-		"diagnosa_komplikasi":        cppt.DiagnosaKomplikasi,
 		"kd_diagnosa_sekunder":       cppt.KDDiagnosaSekunder,
 		"diagnosa_sekunder":          cppt.DiagnosaSekunder,
+		"diagnosa_sekunder_teks":     cppt.DiagnosaSekunderTeks,
+		"kd_diagnosa_sekunder2":      cppt.KDDiagnosaSekunder2,
+		"diagnosa_sekunder2":         cppt.DiagnosaSekunder2,
+		"diagnosa_sekunder_teks2":    cppt.DiagnosaSekunderTeks2,
+		"kd_diagnosa_sekunder3":      cppt.KDDiagnosaSekunder3,
+		"diagnosa_sekunder3":         cppt.DiagnosaSekunder3,
+		"diagnosa_sekunder_teks3":    cppt.DiagnosaSekunderTeks3,
+		"kd_diagnosa_sekunder4":      cppt.KDDiagnosaSekunder4,
+		"diagnosa_sekunder4":         cppt.DiagnosaSekunder4,
+		"diagnosa_sekunder_teks4":    cppt.DiagnosaSekunderTeks4,
+		"kd_diagnosa_sekunder5":      cppt.KDDiagnosaSekunder5,
+		"diagnosa_sekunder5":         cppt.DiagnosaSekunder5,
+		"diagnosa_sekunder_teks5":    cppt.DiagnosaSekunderTeks5,
 		"planning":                   cppt.Planning,
 		"instruksi_tenaga_kesehatan": cppt.InstruksiTenagaKesehatan,
 		"evaluasi":                   cppt.Evaluasi,
+		"tanggal_cppt":               cppt.TanggalCppt,
+		"waktu_cppt":                 cppt.WaktuCppt,
 	}
 
 	dataJson, err := json.Marshal(payload)
@@ -259,4 +303,21 @@ func (s *cpptService) SendToRmById(id string) (*Cppt, error) {
 
 	log.Printf("Berhasil publish cppt untuk ID: %s", id)
 	return &cppt, nil
+}
+
+func (s *cpptService) RiwayatCppt(noRegistrasi string) ([]Cppt, error) {
+	var cppt Cppt
+	var cppts []Cppt
+
+	if err := s.db.Where("no_registrasi = ?", noRegistrasi).First(&cppt).Error; err != nil {
+		return nil, fmt.Errorf("no_registrasi tidak ditemukan: %v", err)
+	}
+
+	if err := s.db.Where("no_rm = ? AND no_registrasi <> ?", cppt.NoRm, noRegistrasi).
+		Order("tanggal_cppt DESC, waktu_cppt DESC").
+		Find(&cppts).Error; err != nil {
+		return nil, err
+	}
+
+	return cppts, nil
 }

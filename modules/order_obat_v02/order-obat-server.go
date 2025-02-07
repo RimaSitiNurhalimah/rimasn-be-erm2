@@ -55,7 +55,7 @@ func (s *orderObatServer) Init() {
 		orderRadiologi.POST("/create-order-obat-non-racikan", controller.CreateOrderObatNonRacikan)
 		orderRadiologi.POST("/create-order-obat-non-list", controller.CreateOrderObatNonList)
 		orderRadiologi.POST("/create-tindakan-lab-racikan", controller.CreateTindakanLabRacikan)
-		orderRadiologi.GET("/getlist-order-obat-by-no-registrasi/:no_registrasi", controller.GetListOrderObatByNoRegistrasi)
+		orderRadiologi.GET("/getlist-order-obat-by-no-registrasi/:no_registrasi", controller.GetListByNoRegistrasi)
 		orderRadiologi.GET("/getlist-non-racikan-by-nomor-resep/:nomor_resep", controller.GetListOrderObatNonRacikanByNoResep)
 		orderRadiologi.GET("/getlist-non-list-by-nomor-resep/:nomor_resep", controller.GetListOrderObatNonListByNoResep)
 		orderRadiologi.GET("/getlist-racikan-by-nomor-resep/:nomor_resep", controller.GetListOrderObatRacikanByNoResep)
@@ -68,6 +68,6 @@ func (s *orderObatServer) Init() {
 		orderRadiologi.PUT("/update-non-racikan-by-id-non-racikan", controller.UpdateNonRacikan)
 		orderRadiologi.PUT("/update-non-list-by-id-non-list", controller.UpdateNonList)
 		orderRadiologi.POST("/send-order-obat-by-nomor-resep/:nomor_resep", controller.PublishOrderObat)
-
+		orderRadiologi.POST("/create-array-tindakan-lab-racikan", controller.CreateBulkTindakanLabRacikan)
 	}
 }

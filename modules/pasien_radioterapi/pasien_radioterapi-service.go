@@ -2,14 +2,16 @@ package pasienradioterapi
 
 import (
 	"fmt"
+	"time"
+
 	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
 )
 
 type PasienRadioterapiService interface {
-	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string) ([]PasienRadioterapi, int64, error)
+	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi string) ([]PasienRadioterapi, int64, error)
 	UpdateStatus(noRegistrasi string) error
-	GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string) ([]PasienRadioterapi, int64, error)
+	GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi string) ([]PasienRadioterapi, int64, error)
 	GetByNoRegistrasi(noRegistrasi string) (*PasienRadioterapi, error)
 }
 
@@ -25,86 +27,104 @@ func NewPasienRadioterapiService(db *gorm.DB, nc *nats.Conn) PasienRadioterapiSe
 	}
 }
 
-func (s *pasienRadioterapiService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string) ([]PasienRadioterapi, int64, error) {
-    var pasienRadioterapi []PasienRadioterapi
-    var totalRow int64
+func (s *pasienRadioterapiService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi string) ([]PasienRadioterapi, int64, error) {
+	var pasienRadioterapi []PasienRadioterapi
+	var totalRow int64
 
-    if page > 0 {
-        offset = (page - 1) * limit
-    }
+	if page > 0 {
+		offset = (page - 1) * limit
+	}
 
-    query := s.db.Model(&PasienRadioterapi{}).
-        Where("status_selesai_layanan = ?", false)
+	// Build base query with all filters
+	query := s.db.Model(&PasienRadioterapi{}).
+		Where("status_selesai_layanan = ? AND status_kedatangan = ?", false, true)
 
-    if kdDokter > 0 {
-        query = query.Where("kd_dokter = ?", kdDokter)
-    }
-    if dokter != "" {
-        query = query.Where("dokter = ?", dokter)
-    }
-    if kdDokterBpjs != "" {
-        query = query.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
-    }
-    if search != "" {
-        query = query.Where("no_registrasi ILIKE ? OR nama_pasien ILIKE ? OR no_rm ILIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
-    }
+	if kdDokter > 0 {
+		query = query.Where("kd_dokter = ?", kdDokter)
+	}
+	if dokter != "" {
+		query = query.Where("dokter = ?", dokter)
+	}
+	if kdDokterBpjs != "" {
+		query = query.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
+	}
+	if search != "" {
+		query = query.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+	}
+	if kdUnitLayanan != "" {
+		query = query.Where("kd_unit_layanan = ?", kdUnitLayanan)
+	}
+	if kdInstalasi != "" {
+		query = query.Where("kd_instalasi = ?", kdInstalasi)
+	}
 
-    err := query.Count(&totalRow).Error
-    if err != nil {
-        return nil, 0, err
-    }
+	// Count total rows with applied filters
+	err := query.Count(&totalRow).Error
+	if err != nil {
+		return nil, 0, err
+	}
 
-    if limit > 0 {
-        query = query.Limit(limit).Offset(offset)
-    }
+	// Execute query with limit and offset
+	if limit > 0 {
+		query = query.Limit(limit).Offset(offset)
+	}
 
-    err = query.Order("no_registrasi asc").Find(&pasienRadioterapi).Error
-    if err != nil {
-        return nil, 0, err
-    }
+	err = query.Order("no_registrasi asc").Find(&pasienRadioterapi).Error
+	if err != nil {
+		return nil, 0, err
+	}
 
-    return pasienRadioterapi, totalRow, nil
+	return pasienRadioterapi, totalRow, nil
 }
 
-func (s *pasienRadioterapiService) GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string) ([]PasienRadioterapi, int64, error) {
-    var pasienRadioterapi []PasienRadioterapi
-    var totalRow int64
+func (s *pasienRadioterapiService) GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi string) ([]PasienRadioterapi, int64, error) {
+	var pasienRadioterapi []PasienRadioterapi
+	var totalRow int64
 
-    if page > 0 {
-        offset = (page - 1) * limit
-    }
+	if page > 0 {
+		offset = (page - 1) * limit
+	}
 
-    query := s.db.Model(&PasienRadioterapi{}).
-        Where("status_selesai_layanan = ?", true)
+	// Build base query with all filters
+	query := s.db.Model(&PasienRadioterapi{}).
+		Where("status_selesai_layanan = ?", true)
 
-    if kdDokter > 0 {
-        query = query.Where("kd_dokter = ?", kdDokter)
-    }
-    if dokter != "" {
-        query = query.Where("dokter = ?", dokter)
-    }
-    if kdDokterBpjs != "" {
-        query = query.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
-    }
-    if search != "" {
-        query = query.Where("no_registrasi ILIKE ? OR nama_pasien ILIKE ? OR no_rm ILIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
-    }
+	if kdDokter > 0 {
+		query = query.Where("kd_dokter = ?", kdDokter)
+	}
+	if dokter != "" {
+		query = query.Where("dokter = ?", dokter)
+	}
+	if kdDokterBpjs != "" {
+		query = query.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
+	}
+	if search != "" {
+		query = query.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+	}
+	if kdUnitLayanan != "" {
+		query = query.Where("kd_unit_layanan = ?", kdUnitLayanan)
+	}
+	if kdInstalasi != "" {
+		query = query.Where("kd_instalasi = ?", kdInstalasi)
+	}
 
-    err := query.Count(&totalRow).Error
-    if err != nil {
-        return nil, 0, err
-    }
+	// Count total rows with applied filters
+	err := query.Count(&totalRow).Error
+	if err != nil {
+		return nil, 0, err
+	}
 
-    if limit > 0 {
-        query = query.Limit(limit).Offset(offset)
-    }
+	// Execute query with limit and offset
+	if limit > 0 {
+		query = query.Limit(limit).Offset(offset)
+	}
 
-    err = query.Order("no_registrasi asc").Find(&pasienRadioterapi).Error
-    if err != nil {
-        return nil, 0, err
-    }
+	err = query.Order("no_registrasi asc").Find(&pasienRadioterapi).Error
+	if err != nil {
+		return nil, 0, err
+	}
 
-    return pasienRadioterapi, totalRow, nil
+	return pasienRadioterapi, totalRow, nil
 }
 
 func (s *pasienRadioterapiService) UpdateStatus(noRegistrasi string) error {
@@ -114,7 +134,8 @@ func (s *pasienRadioterapiService) UpdateStatus(noRegistrasi string) error {
 
 	result := s.db.Model(&PasienRadioterapi{}).
 		Where("no_registrasi = ?", noRegistrasi).
-		Update("status_selesai_layanan", true)
+		Update("status_selesai_layanan", true).
+		Update("waktu_selesai_layanan", time.Now().Format("2006-01-02 15:04:05"))
 
 	if result.Error != nil {
 		return fmt.Errorf("gagal mengupdate status: %v", result.Error)

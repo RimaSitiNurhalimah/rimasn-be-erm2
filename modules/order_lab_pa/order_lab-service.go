@@ -13,7 +13,7 @@ import (
 type OrderLabService interface {
 	CreateOrderLab(input *OrderLabPaCreate) (*OrderLabPa, error)
 	CreateOrderLabPaItems(input *OrderLabPaItemsCreate) (*OrderLabPaItems, error)
-	GetListOrderLab(noReg string, limit, offset, page int, search string) ([]OrderLabPa, int64, error)
+	GetListOrderLab(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderLabPa, int64, error)
 	GetListOrderLabPaItems(noOrderLab string, limit, offset, page int, search string) ([]OrderLabPaItems, int64, error)
 	Publish(nomorOrderLab string) error
 	Update(nomorOrderLab string, input *OrderLabPaUpdate) (*OrderLabPa, error)
@@ -37,6 +37,7 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabPaCreate) (*OrderLabPa, 
 	orderLab := OrderLabPa{
 		NomorOrder:            now.Format("20060102150405"),
 		NoRegistrasi:          input.NoRegistrasi,
+		NoRm:                  input.NoRm,
 		CaraBayar:             input.CaraBayar,
 		StandarPelayanan:      input.StandarPelayanan,
 		Kelas:                 input.Kelas,
@@ -51,6 +52,8 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabPaCreate) (*OrderLabPa, 
 		TanggalRencanaPeriksa: input.TanggalRencanaPeriksa,
 		JenisPemeriksaan:      input.JenisPemeriksaan,
 		StatusPemeriksaan:     input.StatusPemeriksaan,
+		KDRuangan:             input.KDRuangan,
+		Ruangan:               input.Ruangan,
 		Draf:                  now.Format("02-01-2006 15:04:05"),
 		TanggalOrder:          now.Format("01-02-2006 15:04:05"),
 	}
@@ -99,6 +102,7 @@ func (s *orderLabService) Publish(nomorOrderLab string) error {
 		OrderLab: OrderLabPa{
 			NomorOrder:            orderObat.NomorOrder,
 			NoRegistrasi:          orderObat.NoRegistrasi,
+			NoRm:                  orderObat.NoRm,
 			CaraBayar:             orderObat.CaraBayar,
 			StandarPelayanan:      orderObat.StandarPelayanan,
 			Kelas:                 orderObat.Kelas,
@@ -113,6 +117,8 @@ func (s *orderLabService) Publish(nomorOrderLab string) error {
 			Diagnosa:              orderObat.Diagnosa,
 			JenisPemeriksaan:      orderObat.JenisPemeriksaan,
 			TanggalOrder:          orderObat.TanggalOrder,
+			KDRuangan:             orderObat.KDRuangan,
+			Ruangan:               orderObat.Ruangan,
 		},
 		ListOrderLabPaItems: listOrderLabPaItems,
 	}
@@ -188,12 +194,16 @@ func (s *orderLabService) DeleteOrderLabPaItems(ID string) error {
 	return nil
 }
 
-func (s *orderLabService) GetListOrderLab(noReg string, limit, offset, page int, search string) ([]OrderLabPa, int64, error) {
+func (s *orderLabService) GetListOrderLab(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderLabPa, int64, error) {
 	var orders []OrderLabPa
 	var totalRow int64
 
 	query := s.database.Table("erm.order_lab_pa").Model(&OrderLabPa{})
 	query = query.Where("no_registrasi = ?", noReg)
+
+	if statusOrder != "" {
+		query = query.Where("status_order = ?", statusOrder)
+	}
 
 	if err := query.Count(&totalRow).Error; err != nil {
 		return nil, 0, err

@@ -63,6 +63,7 @@ func (db *OrderLabController) GetListByNoRegistrasi(c *gin.Context) {
 	offsetStr := c.Query("offset")
 	pageStr := c.Query("page")
 	search := c.Query("search")
+	statusOrder := c.Query("status_order")
 
 	limit := 10
 	offset := 0
@@ -89,7 +90,7 @@ func (db *OrderLabController) GetListByNoRegistrasi(c *gin.Context) {
 		}
 	}
 
-	nonlist, totalRow, err := db.service.GetListOrderLab(noRegistrasi, limit, offset, page, search)
+	nonlist, totalRow, err := db.service.GetListOrderLab(noRegistrasi, limit, offset, page, search, statusOrder)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
@@ -145,7 +146,7 @@ func (db *OrderLabController) GetListOrderLabMiItems(c *gin.Context) {
 	}
 
 	response := struct {
-		TotalRow int64           `json:"total_row"`
+		TotalRow int64             `json:"total_row"`
 		Data     []OrderLabMiItems `json:"data"`
 	}{
 		TotalRow: totalRow,

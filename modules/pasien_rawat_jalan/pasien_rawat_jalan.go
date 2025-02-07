@@ -4,11 +4,18 @@ import "time"
 
 type PasienRawatJalan struct {
 	NoRegistrasi         string    `json:"no_registrasi" gorm:"primary_key;type:varchar(30);"`
+	NoReferensi          string    `json:"no_referensi" gorm:"type:varchar(30)"`
+	Referensi           string    `json:"referensi" gorm:"type:varchar(30)"`
+	TanggalRegistrasi    string    `json:"tanggal_registrasi" gorm:"type:varchar(30)"`
+	JamMasuk             string    `json:"jam_masuk" gorm:"type:varchar(20)"`
+	NoPesertaBpjs        string    `json:"no_peserta_bpjs" gorm:"type:varchar(30)"`
 	NoRm                 string    `json:"no_rm" binding:"required" gorm:"type:varchar(30);"`
 	NoSep                string    `json:"no_sep" gorm:"type:varchar(255)"`
 	NamaPasien           string    `json:"nama_pasien" binding:"required" gorm:"type:varchar(50);"`
 	KdUnitLayanan        int64     `json:"kd_unit_layanan" gorm:"type:int8"`
+	UnitLayanan          string    `json:"unit_layanan" gorm:"type:varchar(255)"`
 	KdInstalasi          int64     `json:"kd_instalasi" gorm:"type:int8"`
+	NamaInstalasi        string    `json:"nama_instalasi" gorm:"type:varchar(255)"`
 	CaraBayar            string    `json:"cara_bayar" gorm:"type:varchar(20)"`
 	Kelas                string    `json:"kelas" gorm:"type:varchar(225)"`
 	KdUnitBpjs           string    `json:"kd_unit_bpjs" gorm:"type:varchar(20)"`
@@ -21,6 +28,13 @@ type PasienRawatJalan struct {
 	Dokter               string    `json:"dokter"`
 	KDDokterBpjs         string    `json:"kd_dokter_bpjs"`
 	StatusSelesaiLayanan bool      `json:"status_selesai_layanan" gorm:"type:boolean;default:false"`
+	WaktuSelesaiLayanan  string    `json:"waktu_selesai_layanan"`
+	StatusKedatangan     bool      `json:"status_kedatangan" gorm:"type:boolean;default:false"`
 	CreatedAt            time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt            time.Time `json:"-" gorm:"autoUpdateTime"`
+}
+
+type PasienRawatJalanStatus struct {
+	NoRegistrasi    string `json:"no_registrasi"`
+	StatusSelesaiLayanan bool      `json:"status_selesai_layanan"`
 }

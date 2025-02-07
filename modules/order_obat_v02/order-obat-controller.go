@@ -97,13 +97,14 @@ func (db *OrderObatController) CreateTindakanLabRacikan(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"data": orderObat})
 }
 
-func (db *OrderObatController) GetListOrderObatByNoRegistrasi(c *gin.Context) {
+func (db *OrderObatController) GetListByNoRegistrasi(c *gin.Context) {
 	noRegistrasi := c.Param("no_registrasi")
-
 	limitStr := c.Query("limit")
 	offsetStr := c.Query("offset")
 	pageStr := c.Query("page")
-	search := c.Query("search")
+	search := c.Query("nomor_resep")
+	statusOrder := c.Query("status_order")
+	search = c.Query("search")
 
 	limit := 10
 	offset := 0
@@ -130,7 +131,7 @@ func (db *OrderObatController) GetListOrderObatByNoRegistrasi(c *gin.Context) {
 		}
 	}
 
-	list, totalRow, err := db.service.GetListOrderObat(noRegistrasi, limit, offset, page, search)
+	orders, totalRow, err := db.service.GetListOrderObat(noRegistrasi, limit, offset, page, search, statusOrder)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
@@ -141,7 +142,7 @@ func (db *OrderObatController) GetListOrderObatByNoRegistrasi(c *gin.Context) {
 		Data     []OrderObat `json:"data"`
 	}{
 		TotalRow: totalRow,
-		Data:     list,
+		Data:     orders,
 	}
 
 	c.JSON(http.StatusOK, response)
@@ -449,4 +450,20 @@ func (db *OrderObatController) PublishOrderObat(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{"message": "Publish berhasil"})
+}
+
+func (db *OrderObatController) CreateBulkTindakanLabRacikan(c *gin.Context) {
+	var inputs []TindakanLabRacikanCreate
+	if err := c.ShouldBindJSON(&inputs); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	results, err := db.service.CreateBulkTindakanLabRacikan(inputs)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"data": results})
 }

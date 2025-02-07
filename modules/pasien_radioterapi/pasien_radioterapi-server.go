@@ -2,8 +2,8 @@ package pasienradioterapi
 
 import (
 	"be-erm/helper"
+	"be-erm/modules/tindakan"
 	"log"
-
 	"github.com/gin-gonic/gin"
 	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
@@ -36,8 +36,10 @@ func (s *PasienRadioterapiServer) Init() {
 			log.Printf("Failed to auto migrate PasienRadioterapi: %v", err)
 		}
 	}
+
 	pasienRadioterapiService := NewPasienRadioterapiService(s.db, s.nc)
-	pasienRadioterapiController := NewPasienRadioterapiController(pasienRadioterapiService)
+	tindakanService := tindakan.NewTindakanService(s.db, s.nc)
+	pasienRadioterapiController := NewPasienRadioterapiController(pasienRadioterapiService, tindakanService)
 
 	pasienRadioterapiRouter := s.router.Group(s.version + "/pasien-radioterapi")
 	{

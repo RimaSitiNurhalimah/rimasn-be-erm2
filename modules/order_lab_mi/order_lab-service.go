@@ -13,7 +13,7 @@ import (
 type OrderLabService interface {
 	CreateOrderLab(input *OrderLabMiCreate) (*OrderLabMi, error)
 	CreateOrderLabMiItems(input *OrderLabMiItemsCreate) (*OrderLabMiItems, error)
-	GetListOrderLab(noReg string, limit, offset, page int, search string) ([]OrderLabMi, int64, error)
+	GetListOrderLab(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderLabMi, int64, error)
 	GetListOrderLabMiItems(noOrderLab string, limit, offset, page int, search string) ([]OrderLabMiItems, int64, error)
 	Publish(nomorOrderLab string) error
 	Update(nomorOrderLab string, input *OrderLabMiUpdate) (*OrderLabMi, error)
@@ -37,6 +37,7 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabMiCreate) (*OrderLabMi, 
 	orderLab := OrderLabMi{
 		NomorOrder:            now.Format("20060102150405"),
 		NoRegistrasi:          input.NoRegistrasi,
+		NoRm:                  input.NoRm,
 		CaraBayar:             input.CaraBayar,
 		KdInstalasi:           input.KdInstalasi,
 		NamaInstalasi:         input.NamaInstalasi,
@@ -102,6 +103,7 @@ func (s *orderLabService) Publish(nomorOrderLab string) error {
 		OrderLab: OrderLabMi{
 			NomorOrder:            orderObat.NomorOrder,
 			NoRegistrasi:          orderObat.NoRegistrasi,
+			NoRm:                  orderObat.NoRm,
 			CaraBayar:             orderObat.CaraBayar,
 			KdInstalasi:           orderObat.KdInstalasi,
 			NamaInstalasi:         orderObat.NamaInstalasi,
@@ -154,7 +156,7 @@ func (s *orderLabService) Update(nomorOrderLab string, input *OrderLabMiUpdate) 
 		}
 		return nil, fmt.Errorf("gagal menemukan data: %v", err)
 	}
-
+    
 	orderLab.Diagnosa = input.Diagnosa
 	orderLab.RencanaPeriksa = input.RencanaPeriksa
 	orderLab.TanggalRencanaPeriksa = input.TanggalRencanaPeriksa
@@ -191,12 +193,16 @@ func (s *orderLabService) DeleteOrderLabMiItems(ID string) error {
 	return nil
 }
 
-func (s *orderLabService) GetListOrderLab(noReg string, limit, offset, page int, search string) ([]OrderLabMi, int64, error) {
+func (s *orderLabService) GetListOrderLab(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderLabMi, int64, error) {
 	var orders []OrderLabMi
 	var totalRow int64
 
 	query := s.database.Table("erm.order_lab_mi").Model(&OrderLabMi{})
 	query = query.Where("no_registrasi = ?", noReg)
+
+	if statusOrder != "" {
+		query = query.Where("status_order = ?", statusOrder)
+	}
 
 	if err := query.Count(&totalRow).Error; err != nil {
 		return nil, 0, err

@@ -7,6 +7,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
+	"be-erm/modules/tindakan"
 )
 
 type PasienKemoterapiServer struct {
@@ -37,7 +38,8 @@ func (s *PasienKemoterapiServer) Init() {
 		}
 	}
 	pasienKemoterapiService := NewPasienKemoterapiService(s.db, s.nc)
-	pasienKemoterapiController := NewPasienKemoterapiController(pasienKemoterapiService)
+	tindakanService := tindakan.NewTindakanService(s.db, s.nc)
+	pasienKemoterapiController := NewPasienKemoterapiController(pasienKemoterapiService, tindakanService)
 
 	pasienKemoterapiRouter := s.router.Group(s.version + "/pasien-kemoterapi")
 	{

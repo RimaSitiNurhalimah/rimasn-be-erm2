@@ -21,7 +21,7 @@ type OrderObatService interface {
 	CreateOrderObatNonList(input *OrderObatNonListCreate) (*OrderObatNonList, error)
 	CreateOrderObatRacikan(input *OrderObatRacikanCreate) (*OrderObatRacikan, error)
 	CreateTindakanLabRacikan(input *TindakanLabRacikanCreate) (*TindakanLabRacikan, error)
-	GetListOrderObat(noReg string, limit, offset, page int, search string) ([]OrderObat, int64, error)
+	GetListOrderObat(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderObat, int64, error)
 	GetListOrderObatNonRacikan(noOrder string, limit, offset, page int, search string) ([]OrderObatNonRacikan, int64, error)
 	GetListOrderObatNonList(noOrder string, limit, offset, page int, search string) ([]OrderObatNonList, int64, error)
 	GetListTindakanLabRacikan(idRacikan string, limit, offset, page int, search string) ([]TindakanLabRacikan, int64, error)
@@ -30,6 +30,7 @@ type OrderObatService interface {
 	UpdateNonRacikan(input *OrderObatNonRacikanUpdate) (*OrderObatNonRacikan, error)
 	UpdateNonList(input *OrderObatNonListUpdate) (*OrderObatNonList, error)
 	PublishOrderObat(nomorResep string) error
+	CreateBulkTindakanLabRacikan(inputs []TindakanLabRacikanCreate) ([]TindakanLabRacikan, error)
 }
 
 type orderObatService struct {
@@ -60,6 +61,11 @@ func (s *orderObatService) UpdateRacikan(input *OrderObatRacikanUpdate) (*OrderO
 	orderracikan.FrekuensiX = input.FrekuensiX
 	orderracikan.FrekuensiHari = input.FrekuensiHari
 	orderracikan.Catatan = input.Catatan
+	orderracikan.TotalHariKonsumsi = input.TotalHariKonsumsi
+	orderracikan.KdSatuanKonsumsi = input.KdSatuanKonsumsi
+	orderracikan.SatuanKonsumsi = input.SatuanKonsumsi
+	orderracikan.KdAturanPakai = input.KdAturanPakai
+	orderracikan.AturanPakai = input.AturanPakai
 
 	if err := s.database.Table("erm.order_obat_racikan").
 		Where("id_racikan = ?", input.IDRacikan).
@@ -71,6 +77,10 @@ func (s *orderObatService) UpdateRacikan(input *OrderObatRacikanUpdate) (*OrderO
 }
 
 func (s *orderObatService) UpdateNonRacikan(input *OrderObatNonRacikanUpdate) (*OrderObatNonRacikan, error) {
+	if input.Qty <= 0 {
+		return nil, fmt.Errorf("qty tidak boleh 0 atau kurang dari 0")
+	}
+
 	var ordernonracikan OrderObatNonRacikan
 
 	if err := s.database.Table("erm.order_obat_non_racikan").
@@ -92,6 +102,10 @@ func (s *orderObatService) UpdateNonRacikan(input *OrderObatNonRacikanUpdate) (*
 	ordernonracikan.KdSatuanObat = input.KdSatuanObat
 	ordernonracikan.SatuanObat = input.SatuanObat
 	ordernonracikan.Catatan = input.Catatan
+	ordernonracikan.HargaJual = input.HargaJual
+	ordernonracikan.KdSatuanKonsumsi = input.KdSatuanKonsumsi
+	ordernonracikan.SatuanKonsumsi = input.SatuanKonsumsi
+	ordernonracikan.TotalHariKonsumsi = input.TotalHariKonsumsi
 
 	if err := s.database.Table("erm.order_obat_non_racikan").
 		Where("id_non_racikan = ?", input.IDNonRacikan).
@@ -103,6 +117,10 @@ func (s *orderObatService) UpdateNonRacikan(input *OrderObatNonRacikanUpdate) (*
 }
 
 func (s *orderObatService) UpdateNonList(input *OrderObatNonListUpdate) (*OrderObatNonList, error) {
+	if input.Qty <= 0 {
+		return nil, fmt.Errorf("qty tidak boleh 0 atau kurang dari 0")
+	}
+
 	var orderobatnonlist OrderObatNonList
 
 	if err := s.database.Table("erm.order_obat_non_list").
@@ -138,6 +156,7 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 	orderObat := OrderObat{
 		NomorResep:        now.Format("20060102150405"),
 		NoRegistrasi:      input.NoRegistrasi,
+		NamaPasien:        input.NamaPasien,
 		CaraBayar:         input.CaraBayar,
 		KdInstalasi:       input.KdInstalasi,
 		NamaInstalasi:     input.NamaInstalasi,
@@ -146,9 +165,21 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 		TipePetugasMedis:  input.TipePetugasMedis,
 		KdPetugasMedis:    input.KdPetugasMedis,
 		NamaPetugasMedis:  input.NamaPetugasMedis,
-		TanggalResep:      input.TanggalResep,
+		KdTujuanOrder:     input.KdTujuanOrder,
 		TujuanOrder:       input.TujuanOrder,
-		Draf:              now.Format("01-02-2006 12:29:01"),
+		KDGedung:          input.KDGedung,
+		Gedung:            input.Gedung,
+		KDRuangan:         input.KDRuangan,
+		Ruangan:           input.Ruangan,
+		KDKamar:           input.KDKamar,
+		Kamar:             input.Kamar,
+		KDKategoriKamar:   input.KDKategoriKamar,
+		KategoriKamar:     input.KategoriKamar,
+		KDBed:             input.KDBed,
+		Bed:               input.Bed,
+		WaktuOrder:        now.Format("15:04:05"),
+		TanggalResep:      now.Format("02-01-2006 15:04:05"),
+		Draf:              now.Format("02-01-2006 15:04:05"),
 		CreatedAt:         time.Now(),
 	}
 
@@ -160,23 +191,30 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 }
 
 func (s *orderObatService) CreateOrderObatNonRacikan(input *OrderObatNonRacikanCreate) (*OrderObatNonRacikan, error) {
+	if input.Qty <= 0 {
+		return nil, fmt.Errorf("qty tidak boleh 0 atau kurang dari 0")
+	}
 
 	now := time.Now()
 	orderObat := OrderObatNonRacikan{
-		IDNonRacikan:  now.Format("20060102150405"),
-		NomorResep:    input.NomorResep,
-		KodeObat:      input.KodeObat,
-		NamaObat:      input.NamaObat,
-		JumlahObat:    input.JumlahObat,
-		Qty:           input.Qty,
-		FrekuensiX:    input.FrekuensiX,
-		FrekuensiHari: input.FrekuensiHari,
-		KdAturanPakai: input.KdAturanPakai,
-		AturanPakai:   input.AturanPakai,
-		KdSatuanObat:  input.KdSatuanObat,
-		SatuanObat:    input.SatuanObat,
-		Catatan:       input.Catatan,
-		CreatedAt:     time.Now(),
+		IDNonRacikan:      now.Format("20060102150405"),
+		NomorResep:        input.NomorResep,
+		KodeObat:          input.KodeObat,
+		NamaObat:          input.NamaObat,
+		JumlahObat:        input.JumlahObat,
+		Qty:               input.Qty,
+		FrekuensiX:        input.FrekuensiX,
+		FrekuensiHari:     input.FrekuensiHari,
+		KdAturanPakai:     input.KdAturanPakai,
+		AturanPakai:       input.AturanPakai,
+		KdSatuanObat:      input.KdSatuanObat,
+		SatuanObat:        input.SatuanObat,
+		Catatan:           input.Catatan,
+		HargaJual:         input.HargaJual,
+		KdSatuanKonsumsi:  input.KdSatuanKonsumsi,
+		SatuanKonsumsi:    input.SatuanKonsumsi,
+		TotalHariKonsumsi: input.TotalHariKonsumsi,
+		CreatedAt:         time.Now(),
 	}
 
 	if err := s.database.Table("erm.order_obat_non_racikan").Create(&orderObat).Error; err != nil {
@@ -187,6 +225,9 @@ func (s *orderObatService) CreateOrderObatNonRacikan(input *OrderObatNonRacikanC
 }
 
 func (s *orderObatService) CreateOrderObatNonList(input *OrderObatNonListCreate) (*OrderObatNonList, error) {
+	if input.Qty <= 0 {
+		return nil, fmt.Errorf("qty tidak boleh 0 atau kurang dari 0")
+	}
 
 	now := time.Now()
 	orderObat := OrderObatNonList{
@@ -216,13 +257,18 @@ func (s *orderObatService) CreateOrderObatRacikan(input *OrderObatRacikanCreate)
 
 	now := time.Now()
 	orderObat := OrderObatRacikan{
-		IDRacikan:     now.Format("20060102150405"),
-		NomorResep:    input.NomorResep,
-		NamaRacikan:   input.NamaRacikan,
-		FrekuensiX:    input.FrekuensiX,
-		FrekuensiHari: input.FrekuensiHari,
-		Catatan:       input.Catatan,
-		CreatedAt:     time.Now(),
+		IDRacikan:         now.Format("20060102150405"),
+		NomorResep:        input.NomorResep,
+		NamaRacikan:       input.NamaRacikan,
+		FrekuensiX:        input.FrekuensiX,
+		FrekuensiHari:     input.FrekuensiHari,
+		Catatan:           input.Catatan,
+		TotalHariKonsumsi: input.TotalHariKonsumsi,
+		KdSatuanKonsumsi:  input.KdSatuanKonsumsi,
+		SatuanKonsumsi:    input.SatuanKonsumsi,
+		KdAturanPakai:     input.KdAturanPakai,
+		AturanPakai:       input.AturanPakai,
+		CreatedAt:         time.Now(),
 	}
 
 	if err := s.database.Table("erm.order_obat_racikan").Create(&orderObat).Error; err != nil {
@@ -233,6 +279,9 @@ func (s *orderObatService) CreateOrderObatRacikan(input *OrderObatRacikanCreate)
 }
 
 func (s *orderObatService) CreateTindakanLabRacikan(input *TindakanLabRacikanCreate) (*TindakanLabRacikan, error) {
+	if input.Qty <= 0 {
+		return nil, fmt.Errorf("qty tidak boleh 0 atau kurang dari 0")
+	}
 
 	now := time.Now()
 	orderObat := TindakanLabRacikan{
@@ -244,6 +293,7 @@ func (s *orderObatService) CreateTindakanLabRacikan(input *TindakanLabRacikanCre
 		Qty:          input.Qty,
 		KdSatuanObat: input.KdSatuanObat,
 		SatuanObat:   input.SatuanObat,
+		HargaJual:    input.HargaJual,
 		CreatedAt:    time.Now(),
 	}
 
@@ -254,12 +304,64 @@ func (s *orderObatService) CreateTindakanLabRacikan(input *TindakanLabRacikanCre
 	return &orderObat, nil
 }
 
-func (s *orderObatService) GetListOrderObat(noReg string, limit, offset, page int, search string) ([]OrderObat, int64, error) {
+func (s *orderObatService) CreateBulkTindakanLabRacikan(inputs []TindakanLabRacikanCreate) ([]TindakanLabRacikan, error) {
+	var results []TindakanLabRacikan
+
+	tx := s.database.Begin()
+
+	for _, input := range inputs {
+		if input.Qty <= 0 {
+			tx.Rollback()
+			return nil, fmt.Errorf("qty tidak boleh 0 atau kurang dari 0")
+		}
+
+		now := time.Now()
+		tindakan := TindakanLabRacikan{
+			IDLabRacikan: now.Format("20060102150405"),
+			IDRacikan:    input.IDRacikan,
+			NomorResep:   input.NomorResep,
+			KodeObat:     input.KodeObat,
+			NamaObat:     input.NamaObat,
+			Qty:          input.Qty,
+			KdSatuanObat: input.KdSatuanObat,
+			SatuanObat:   input.SatuanObat,
+			HargaJual:    input.HargaJual,
+			CreatedAt:    now,
+		}
+
+		if err := tx.Table("erm.tindakan_lab_racikan").Create(&tindakan).Error; err != nil {
+			tx.Rollback()
+			return nil, fmt.Errorf("gagal menyimpan tindakan: %v", err)
+		}
+
+		results = append(results, tindakan)
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		return nil, fmt.Errorf("gagal commit transaction: %v", err)
+	}
+
+	return results, nil
+}
+
+func (s *orderObatService) GetListOrderObat(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderObat, int64, error) {
 	var orders []OrderObat
 	var totalRow int64
 
 	query := s.database.Table("erm.order_obat").Model(&OrderObat{})
-	query = query.Where("no_registrasi = ?", noReg)
+
+	if noReg != "" {
+		query = query.Where("no_registrasi = ?", noReg)
+	}
+	if statusOrder != "" {
+		query = query.Where("status_order = ?", statusOrder)
+	} else {
+		// Jika status_order tidak diberikan, abaikan status "selesai"
+		query = query.Where("status_order != ?", "selesai")
+	}
+	if search != "" {
+		query = query.Where("nomor_resep ILIKE ?", "%"+search+"%")
+	}
 
 	if err := query.Count(&totalRow).Error; err != nil {
 		return nil, 0, err
@@ -397,6 +499,7 @@ func (s *orderObatService) PublishOrderObat(nomorResep string) error {
 		OrderObat: OrderObat{
 			NomorResep:        orderObat.NomorResep,
 			NoRegistrasi:      orderObat.NoRegistrasi,
+			NamaPasien:        orderObat.NamaPasien,
 			CaraBayar:         orderObat.CaraBayar,
 			KdInstalasi:       orderObat.KdInstalasi,
 			NamaInstalasi:     orderObat.NamaInstalasi,
@@ -407,6 +510,17 @@ func (s *orderObatService) PublishOrderObat(nomorResep string) error {
 			NamaPetugasMedis:  orderObat.NamaPetugasMedis,
 			TanggalResep:      orderObat.TanggalResep,
 			TujuanOrder:       orderObat.TujuanOrder,
+			WaktuOrder:        orderObat.WaktuOrder,
+			KDGedung:          orderObat.KDGedung,
+			Gedung:            orderObat.Gedung,
+			KDRuangan:         orderObat.KDRuangan,
+			Ruangan:           orderObat.Ruangan,
+			KDKategoriKamar:   orderObat.KDKategoriKamar,
+			KategoriKamar:     orderObat.KategoriKamar,
+			KDKamar:           orderObat.KDKamar,
+			Kamar:             orderObat.Kamar,
+			KDBed:             orderObat.KDBed,
+			Bed:               orderObat.Bed,
 		},
 		OrderObatRacikanList:    listOrderObatRacikan,
 		OrderObatNonRacikanList: listOrderObatNonRacikan,
@@ -426,10 +540,11 @@ func (s *orderObatService) PublishOrderObat(nomorResep string) error {
 
 	queryU := `UPDATE erm.order_obat
           SET kirim_ke_farmasi = ?
+		  ,status_order = ?
           WHERE nomor_resep = ?`
 
 	formattedTime := time.Now().Format("02-01-2006 15:04:05")
-	if err := s.database.Exec(queryU, formattedTime, nomorResep).Error; err != nil {
+	if err := s.database.Exec(queryU, formattedTime, "Terkirim ke farmasi", nomorResep).Error; err != nil {
 		return fmt.Errorf("gagal update status KirimKeFarmasi order obat: %v", err)
 	}
 
