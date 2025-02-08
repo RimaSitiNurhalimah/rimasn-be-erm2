@@ -33,6 +33,7 @@ type Triase struct {
 	SuhuTubuh                    string    `json:"suhu_tubuh" gorm:"type:varchar(255)"`
 	FrekuensiPernapasan          string    `json:"frekuensi_pernapasan" gorm:"type:varchar(255)"`
 	DenyutJantung                string    `json:"denyut_jantung" gorm:"type:varchar(255)"`
+	Saturasi                     string    `json:"saturasi" gorm:"type:varchar(255)"`
 	JenisKasus                   string    `json:"jenis_kasus" gorm:"type:varchar(255)"`
 	JenisLayanan                 string    `json:"jenis_layanan" gorm:"type:varchar(255)"`
 	FotoTriase                   string    `json:"foto_triase" gorm:"type:varchar(255)"`
@@ -73,6 +74,7 @@ type TriaseCreate struct {
 	SuhuTubuh                    string `json:"suhu_tubuh"`
 	FrekuensiPernapasan          string `json:"frekuensi_pernapasan"`
 	DenyutJantung                string `json:"denyut_jantung"`
+	Saturasi                     string `json:"saturasi"`
 	FotoTriase                   string `json:"foto_triase"`
 	FotoURLTriase                string `json:"foto_url_triase"`
 }
@@ -107,6 +109,7 @@ type TriaseEdit struct {
 	SuhuTubuh                    string `json:"suhu_tubuh"`
 	FrekuensiPernapasan          string `json:"frekuensi_pernapasan"`
 	DenyutJantung                string `json:"denyut_jantung"`
+	Saturasi                     string `json:"saturasi"`
 	FotoTriase                   string `json:"foto_triase"`
 	FotoURLTriase                string `json:"foto_url_triase"`
 }
