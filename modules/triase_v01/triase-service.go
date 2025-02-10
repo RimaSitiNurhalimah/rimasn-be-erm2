@@ -170,6 +170,7 @@ func (service *triaseService) Update(triase Triase) (Triase, error) {
 		"suhu_tubuh":                     triase.SuhuTubuh,
 		"frekuensi_pernapasan":           triase.FrekuensiPernapasan,
 		"denyut_jantung":                 triase.DenyutJantung,
+		"saturasi":                       triase.Saturasi,
 		"foto_triase":                    triase.FotoTriase,
 		"foto_url_triase":                triase.FotoURLTriase,
 		"published":                      time.Now().Format("02-01-2006 15:04:05"),
@@ -256,6 +257,9 @@ func (service *triaseService) Update(triase Triase) (Triase, error) {
 	}
 	if triase.DenyutJantung == "" {
 		updateData["denyut_jantung"] = existingTriase.DenyutJantung
+	}
+	if triase.Saturasi == "" {
+		updateData["saturasi"] = existingTriase.Saturasi
 	}
 	if triase.FotoTriase == "" {
 		updateData["foto_triase"] = existingTriase.FotoTriase
