@@ -26,10 +26,10 @@ func (c *SpriController) Create(ctx *gin.Context) {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format JSON tidak valid"})
 		return
 	}
-	if input.KategoriPasien != "umum" && input.KategoriPasien != "bpjs" {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Jenis pelayanan harus 'umum' atau 'bpjs'"})
-		return
-	}
+	// if input.KategoriPasien != "umum" && input.KategoriPasien != "bpjs" {
+	// 	ctx.JSON(http.StatusBadRequest, gin.H{"error": "Jenis pelayanan harus 'umum' atau 'bpjs'"})
+	// 	return
+	// }
 
 	newspri := &Spri{
 		NoRegistrasi:      input.NoRegistrasi,
@@ -49,10 +49,11 @@ func (c *SpriController) Create(ctx *gin.Context) {
 		Keterangan:        input.Keterangan,
 	}
 
-	if input.KategoriPasien == "umum" {
+	if input.KategoriPasien != "bpjs" {
 		dokterStr := fmt.Sprintf("%03d", input.KdDokter)
 		unitStr := fmt.Sprintf("%03s", input.KdUnitLayanan)
 		currentDate := time.Now().Format("060102")
+
 
 		lastSpri, err := c.service.GetLastSpri(dokterStr + unitStr + currentDate)
 		if err != nil {
