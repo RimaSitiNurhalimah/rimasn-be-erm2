@@ -33,6 +33,7 @@ import (
 	suratkontrol "be-erm/modules/surat_kontrol"
 	"be-erm/modules/tindakan"
 	triase_v01 "be-erm/modules/triase_v01"
+	tindakan_perawat_v01 "be-erm/modules/tindakan_perawat_v01"
 
 	"github.com/gin-gonic/gin"
 	"github.com/nats-io/nats.go"
@@ -68,6 +69,7 @@ func (m *modules) Init() {
 	cppt.NewCpptServer(api, m.db, m.nc).Init()
 	adime.NewAdimeServer(api, m.db, m.nc).Init()
 	tindakan.NewTindakanServer(api, m.db, m.nc).Init()
+	tindakan_perawat_v01.NewTindakanPerawatServer(api, m.db, m.nc, m.version).Init()
 	spri.NewSpriServer(api, m.db, m.nc).Init()
 	suratkontrol.NewSuratKontrolServer(api, m.db, m.nc).Init()
 	triase_v01.NewTriaseServer(api, m.db, m.nc, m.version).Init()
