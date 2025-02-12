@@ -88,7 +88,7 @@ type PasienKonsulUpdate struct {
 }
 
 type PasienKonsulResponse struct {
-	ID                 string    `json:"id"`
+	ID                 string `json:"id"`
 	KeteranganResponse string `json:"keterangan_response"`
 }
 
@@ -128,4 +128,9 @@ type Pasien struct {
 	KdDokter          int    `json:"kd_dokter"`
 	KdDokterBpjs      string `json:"kd_dokter_bpjs"`
 	Dokter            string `json:"dokter"`
+}
+
+type PasienKonsulStatus struct {
+	NoRegistrasi         string `json:"no_registrasi"`
+	StatusSelesaiLayanan bool   `json:"status_selesai_layanan"`
 }
