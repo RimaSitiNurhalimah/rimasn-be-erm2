@@ -19,6 +19,10 @@ type PasienKonsulService interface {
 	UpdatePasienKonsulPengirim(input *PasienKonsulUpdate) (*PasienKonsul, error)
 	SendPasienKonsul(id string) error
 	DeletePasienKonsul(id string) error
+	UpdateStatusSelesaiLayanan(noRegistrasi string) error
+	GetPasienKonsulById(id string) (*PasienKonsul, error)
+	GetPasienKonsulByNoRegistrasi(noRegistrasi string) (*PasienKonsul, error)
+	SendStatus(noRegistrasi string) error
 }
 
 type ListPasienKonsulParams struct {
@@ -149,7 +153,7 @@ func (s *pasienKonsulService) GetListPasienKonsulPengirim(params ListPasienKonsu
 	var pasienKonsuls []PasienKonsul
 	var total int64
 
-	query := s.database.Table("erm.pasien_konsul")
+	query := s.database.Table("erm.pasien_konsul").Where("status_selesai_layanan = ?", false)
 
 	if params.NoRegistrasi != "" {
 		query = query.Where("no_registrasi = ?", params.NoRegistrasi)
@@ -205,7 +209,7 @@ func (s *pasienKonsulService) GetListPasienKonsulPenerima(params ListPasienKonsu
 	var pasienKonsuls []PasienKonsul
 	var total int64
 
-	query := s.database.Table("erm.pasien_konsul").Where("status_kedatangan = ?", true)
+	query := s.database.Table("erm.pasien_konsul").Where("status_kedatangan = ?", true).Where("status_selesai_layanan = ?", false)
 
 	if params.NoRegistrasi != "" {
 		query = query.Where("no_registrasi = ?", params.NoRegistrasi)
@@ -397,6 +401,89 @@ func (s *pasienKonsulService) DeletePasienKonsul(id string) error {
 		Where("id = ?", id).
 		Delete(&PasienKonsul{}).Error; err != nil {
 		return fmt.Errorf("gagal menghapus data konsul: %v", err)
+	}
+
+	return nil
+}
+
+func (s *pasienKonsulService) UpdateStatusSelesaiLayanan(noRegistrasi string) error {
+	if noRegistrasi == "" {
+		return fmt.Errorf("no_registrasi tidak boleh kosong")
+	}
+
+	result := s.database.Model(&PasienKonsul{}).
+		Where("no_registrasi = ?", noRegistrasi).
+		Updates(map[string]interface{}{
+			"status_selesai_layanan": true,
+			"waktu_selesai_layanan":  time.Now().Format("2006-01-02 15:04:05"),
+		})
+
+	if result.Error != nil {
+		return fmt.Errorf("gagal mengupdate status: %v", result.Error)
+	}
+
+	if result.RowsAffected == 0 {
+		return fmt.Errorf("data konsul dengan no_registrasi %s tidak ditemukan", noRegistrasi)
+	}
+
+	return nil
+}
+
+func (s *pasienKonsulService) GetPasienKonsulById(id string) (*PasienKonsul, error) {
+	var pasienKonsul PasienKonsul
+
+	if err := s.database.Table("erm.pasien_konsul").
+		Where("id = ?", id).
+		First(&pasienKonsul).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, fmt.Errorf("data konsul dengan id %s tidak ditemukan", id)
+		}
+		return nil, fmt.Errorf("gagal mengambil data konsul: %v", err)
+	}
+
+	return &pasienKonsul, nil
+}
+
+func (s *pasienKonsulService) GetPasienKonsulByNoRegistrasi(noRegistrasi string) (*PasienKonsul, error) {
+	var pasienKonsul PasienKonsul
+
+	if err := s.database.Table("erm.pasien_konsul").
+		Where("no_registrasi = ?", noRegistrasi).
+		First(&pasienKonsul).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, fmt.Errorf("data konsul dengan no_registrasi %s tidak ditemukan", noRegistrasi)
+		}
+		return nil, fmt.Errorf("gagal mengambil data konsul: %v", err)
+	}
+
+	return &pasienKonsul, nil
+}
+
+func (s *pasienKonsulService) SendStatus(noRegistrasi string) error {
+	if noRegistrasi == "" {
+		return fmt.Errorf("no_registrasi tidak boleh kosong")
+	}
+
+	var pasienKonsul PasienKonsul
+	if err := s.database.Table("erm.pasien_konsul").
+		Where("no_registrasi = ?", noRegistrasi).
+		First(&pasienKonsul).Error; err != nil {
+		return fmt.Errorf("gagal mendapatkan data pasien konsul: %v", err)
+	}
+
+	payload := PasienKonsulStatus{
+		NoRegistrasi:         pasienKonsul.NoRegistrasi,
+		StatusSelesaiLayanan: pasienKonsul.StatusSelesaiLayanan,
+	}
+
+	dataJson, err := json.Marshal(payload)
+	if err != nil {
+		return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err)
+	}
+
+	_, err = s.nc.Request("konsul.status", dataJson, 500*time.Millisecond)
+	if err != nil {
+		return fmt.Errorf("gagal mengirim status ke konsul.status: %v", err)
 	}
 
 	return nil

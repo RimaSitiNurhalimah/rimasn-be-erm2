@@ -1,6 +1,8 @@
 package pasienkonsul
 
 import (
+	"be-erm/modules/tindakan"
+
 	"github.com/gin-gonic/gin"
 	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
@@ -33,7 +35,8 @@ func (s *pasienKonsulServer) Init() {
 	// }
 
 	service := NewPasienKonsulService(s.database, s.nc)
-	controller := NewPasienKonsulController(service)
+	tindakanService := tindakan.NewTindakanService(s.database, s.nc)
+	controller := NewPasienKonsulController(service, tindakanService)
 
 	pasienKonsul := s.apiRoutes.Group("/v1.0/pasien-konsul")
 	{
@@ -44,5 +47,6 @@ func (s *pasienKonsulServer) Init() {
 		pasienKonsul.PUT("/update-data-konsul", controller.UpdatePasienKonsulPengirim)
 		pasienKonsul.POST("/send/:id", controller.SendPasienKonsul)
 		pasienKonsul.DELETE("/delete-pasien-konsul/:id", controller.DeletePasienKonsul)
+		pasienKonsul.PUT("/update-status-selesai-layanan/:no_registrasi", controller.UpdateStatusSelesaiLayanan)
 	}
 }

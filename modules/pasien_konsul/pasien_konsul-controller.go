@@ -1,6 +1,7 @@
 package pasienkonsul
 
 import (
+	"be-erm/modules/tindakan"
 	"net/http"
 	"strconv"
 
@@ -8,12 +9,14 @@ import (
 )
 
 type PasienKonsulController struct {
-	service PasienKonsulService
+	service         PasienKonsulService
+	tindakanService tindakan.TindakanService
 }
 
-func NewPasienKonsulController(service PasienKonsulService) *PasienKonsulController {
+func NewPasienKonsulController(service PasienKonsulService, tindakanService tindakan.TindakanService) *PasienKonsulController {
 	return &PasienKonsulController{
-		service: service,
+		service:         service,
+		tindakanService: tindakanService,
 	}
 }
 
@@ -172,4 +175,39 @@ func (c *PasienKonsulController) DeletePasienKonsul(ctx *gin.Context) {
 	}
 
 	ctx.JSON(http.StatusOK, gin.H{"message": "Pasien konsul berhasil dihapus"})
+}
+
+func (c *PasienKonsulController) UpdateStatusSelesaiLayanan(ctx *gin.Context) {
+	noRegistrasi := ctx.Param("no_registrasi")
+
+	if noRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
+		return
+	}
+
+	err := c.service.UpdateStatusSelesaiLayanan(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	err = c.service.SendStatus(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	tindakan := c.tindakanService.SendByNoReg(noRegistrasi)
+
+	pasienKonsul, err := c.service.GetPasienKonsulByNoRegistrasi(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"message":  "Status selesai layanan berhasil diperbarui",
+		"tindakan": tindakan,
+		"data":     pasienKonsul,
+	})
 }
