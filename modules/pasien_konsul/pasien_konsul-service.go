@@ -1,0 +1,403 @@
+package pasienkonsul
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"strings"
+	"time"
+
+	"github.com/nats-io/nats.go"
+	"gorm.io/gorm"
+)
+
+type PasienKonsulService interface {
+	CreatePasienKonsul(input *PasienKonsulCreate) (*PasienKonsul, error)
+	GetListPasienKonsulPengirim(params ListPasienKonsulParams) ([]PasienKonsul, int64, error)
+	GetListPasienKonsulPenerima(params ListPasienKonsulParams) ([]PasienKonsul, int64, error)
+	UpdatePasienKonsulResponse(input *PasienKonsulResponse) (*PasienKonsul, error)
+	UpdatePasienKonsulPengirim(input *PasienKonsulUpdate) (*PasienKonsul, error)
+	SendPasienKonsul(id string) error
+	DeletePasienKonsul(id string) error
+}
+
+type ListPasienKonsulParams struct {
+	NoRegistrasi        string
+	TanggalRegistrasi   string
+	KdInstalasi         int
+	KdUnitLayanan       int
+	KdDokter            int
+	KdDokterBpjs        string
+	KdUnitBpjs          string
+	KdUnitBpjsTujuan    string
+	KdUnitLayananTujuan int
+	KdInstalasiTujuan   int
+	KdDokterTujuan      int
+	KdDokterBpjsTujuan  string
+	KdRuangan           int
+	Limit               int
+	Offset              int
+	Page                int
+	Search              string
+}
+
+type pasienKonsulService struct {
+	database *gorm.DB
+	nc       *nats.Conn
+}
+
+func NewPasienKonsulService(database *gorm.DB, nc *nats.Conn) PasienKonsulService {
+	return &pasienKonsulService{
+		database: database,
+		nc:       nc,
+	}
+}
+
+func (s *pasienKonsulService) CreatePasienKonsul(input *PasienKonsulCreate) (*PasienKonsul, error) {
+	if input.NoRegistrasi == "" {
+		return nil, fmt.Errorf("no_registrasi tidak boleh kosong")
+	}
+
+	if input.KategoriPasien == "" {
+		return nil, fmt.Errorf("kategori_pasien tidak boleh kosong")
+	}
+
+	var tableName string
+	kategori := strings.ToLower(input.KategoriPasien)
+
+	switch kategori {
+	case "rawat jalan":
+		tableName = "erm.pasien_rawat_jalan"
+	case "rawat inap":
+		tableName = "erm.pasien_rawat_inap"
+	case "igd":
+		tableName = "erm.pasien_igd"
+	default:
+		return nil, fmt.Errorf("kategori pasien tidak valid: %s kategori harus rawat jalan, rawat inap atau igd", input.KategoriPasien)
+	}
+
+	var pasienData Pasien
+	if err := s.database.Table(tableName).
+		Where("no_registrasi = ?", input.NoRegistrasi).
+		First(&pasienData).Error; err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return nil, fmt.Errorf("data pasien dengan no_registrasi %s tidak ditemukan di %s", input.NoRegistrasi, tableName)
+		}
+		return nil, fmt.Errorf("gagal mengambil data pasien: %v", err)
+	}
+
+	now := time.Now()
+	pasienKonsul := PasienKonsul{
+		ID:                   now.Format("20060102150405"),
+		NoRegistrasi:         input.NoRegistrasi,
+		KategoriPasien:       input.KategoriPasien,
+		NoRm:                 pasienData.NoRm,
+		NamaPasien:           pasienData.NamaPasien,
+		JenisKelamin:         pasienData.JenisKelamin,
+		StandarPelayanan:     pasienData.StandarPelayanan,
+		Kelas:                pasienData.Kelas,
+		CaraBayar:            pasienData.CaraBayar,
+		NoSep:                pasienData.NoSep,
+		FotoUrlPasien:        pasienData.FotoUrlPasien,
+		FotoUrlIdentitas:     pasienData.FotoUrlIdentitas,
+		FotoPasien:           pasienData.FotoPasien,
+		FotoIdentitas:        pasienData.FotoIdentitas,
+		NoPesertaBpjs:        pasienData.NoPesertaBpjs,
+		TanggalRegistrasi:    pasienData.TanggalRegistrasi,
+		JamMasuk:             pasienData.JamMasuk,
+		NoReferensi:          pasienData.NoReferensi,
+		Referensi:            pasienData.Referensi,
+		KdGedung:             pasienData.KdGedung,
+		Gedung:               pasienData.Gedung,
+		KdRuangan:            pasienData.KdRuangan,
+		Ruangan:              pasienData.Ruangan,
+		KdKategoriKamar:      pasienData.KdKategoriKamar,
+		KategoriKamar:        pasienData.KategoriKamar,
+		KdKamar:              pasienData.KdKamar,
+		Kamar:                pasienData.Kamar,
+		KdBed:                pasienData.KdBed,
+		Bed:                  pasienData.Bed,
+		KdInstalasi:          pasienData.KdInstalasi,
+		NamaInstalasi:        pasienData.NamaInstalasi,
+		KdUnitBpjs:           pasienData.KdUnitBpjs,
+		KdUnitLayanan:        pasienData.KdUnitLayanan,
+		UnitLayanan:          pasienData.UnitLayanan,
+		KdDokter:             pasienData.KdDokter,
+		KdDokterBpjs:         pasienData.KdDokterBpjs,
+		Dokter:               pasienData.Dokter,
+		KdInstalasiTujuan:    input.KdInstalasiTujuan,
+		NamaInstalasiTujuan:  input.NamaInstalasiTujuan,
+		KdUnitBpjsTujuan:     input.KdUnitBpjsTujuan,
+		KdUnitLayananTujuan:  input.KdUnitLayananTujuan,
+		UnitLayananTujuan:    input.UnitLayananTujuan,
+		KdDokterTujuan:       input.KdDokterTujuan,
+		KdDokterBpjsTujuan:   input.KdDokterBpjsTujuan,
+		DokterTujuan:         input.DokterTujuan,
+		KeteranganRequest:    input.KeteranganRequest,
+		StatusKedatangan:     false,
+		StatusSelesaiLayanan: false,
+	}
+
+	if err := s.database.Table("erm.pasien_konsul").Create(&pasienKonsul).Error; err != nil {
+		return nil, fmt.Errorf("gagal menyimpan data pasien konsul: %v", err)
+	}
+
+	return &pasienKonsul, nil
+}
+
+func (s *pasienKonsulService) GetListPasienKonsulPengirim(params ListPasienKonsulParams) ([]PasienKonsul, int64, error) {
+	var pasienKonsuls []PasienKonsul
+	var total int64
+
+	query := s.database.Table("erm.pasien_konsul")
+
+	if params.NoRegistrasi != "" {
+		query = query.Where("no_registrasi = ?", params.NoRegistrasi)
+	}
+
+	if params.TanggalRegistrasi != "" {
+		query = query.Where("tanggal_registrasi = ?", params.TanggalRegistrasi)
+	}
+
+	if params.KdInstalasi != 0 {
+		query = query.Where("kd_instalasi = ?", params.KdInstalasi)
+	}
+
+	if params.KdUnitLayanan != 0 {
+		query = query.Where("kd_unit_layanan = ?", params.KdUnitLayanan)
+	}
+
+	if params.KdDokter != 0 {
+		query = query.Where("kd_dokter = ?", params.KdDokter)
+	}
+
+	if params.KdDokterBpjs != "" {
+		query = query.Where("kd_dokter_bpjs = ?", params.KdDokterBpjs)
+	}
+
+	if params.KdUnitBpjs != "" {
+		query = query.Where("kd_unit_bpjs = ?", params.KdUnitBpjs)
+	}
+
+	if params.KdRuangan != 0 {
+		query = query.Where("kd_ruangan = ?", params.KdRuangan)
+	}
+
+	if params.Search != "" {
+		query = query.Where("nama_pasien ILIKE ? OR no_rm ILIKE ? OR no_registrasi ILIKE ?",
+			"%"+params.Search+"%", "%"+params.Search+"%", "%"+params.Search+"%")
+	}
+
+	if err := query.Count(&total).Error; err != nil {
+		return nil, 0, fmt.Errorf("gagal menghitung total data: %v", err)
+	}
+
+	if err := query.Limit(params.Limit).Offset(params.Offset).
+		Order("created_at DESC").
+		Find(&pasienKonsuls).Error; err != nil {
+		return nil, 0, fmt.Errorf("gagal mengambil data: %v", err)
+	}
+
+	return pasienKonsuls, total, nil
+}
+
+func (s *pasienKonsulService) GetListPasienKonsulPenerima(params ListPasienKonsulParams) ([]PasienKonsul, int64, error) {
+	var pasienKonsuls []PasienKonsul
+	var total int64
+
+	query := s.database.Table("erm.pasien_konsul").Where("status_kedatangan = ?", true)
+
+	if params.NoRegistrasi != "" {
+		query = query.Where("no_registrasi = ?", params.NoRegistrasi)
+	}
+
+	if params.TanggalRegistrasi != "" {
+		query = query.Where("tanggal_registrasi = ?", params.TanggalRegistrasi)
+	}
+
+	if params.KdInstalasi != 0 {
+		query = query.Where("kd_instalasi_tujuan = ?", params.KdInstalasi)
+	}
+
+	if params.KdUnitLayanan != 0 {
+		query = query.Where("kd_unit_layanan_tujuan = ?", params.KdUnitLayanan)
+	}
+
+	if params.KdDokter != 0 {
+		query = query.Where("kd_dokter_tujuan = ?", params.KdDokter)
+	}
+
+	if params.KdDokterBpjs != "" {
+		query = query.Where("kd_dokter_bpjs_tujuan = ?", params.KdDokterBpjs)
+	}
+
+	if params.KdUnitBpjs != "" {
+		query = query.Where("kd_unit_bpjs_tujuan = ?", params.KdUnitBpjs)
+	}
+
+	if params.KdRuangan != 0 {
+		query = query.Where("kd_ruangan = ?", params.KdRuangan)
+	}
+
+	if params.Search != "" {
+		query = query.Where("nama_pasien ILIKE ? OR no_rm ILIKE ? OR no_registrasi ILIKE ?",
+			"%"+params.Search+"%", "%"+params.Search+"%", "%"+params.Search+"%")
+	}
+
+	if err := query.Count(&total).Error; err != nil {
+		return nil, 0, fmt.Errorf("gagal menghitung total data: %v", err)
+	}
+
+	if err := query.Limit(params.Limit).Offset(params.Offset).
+		Order("created_at DESC").
+		Find(&pasienKonsuls).Error; err != nil {
+		return nil, 0, fmt.Errorf("gagal mengambil data: %v", err)
+	}
+
+	return pasienKonsuls, total, nil
+}
+
+func (s *pasienKonsulService) UpdatePasienKonsulResponse(input *PasienKonsulResponse) (*PasienKonsul, error) {
+	var pasienKonsul PasienKonsul
+
+	if err := s.database.Table("erm.pasien_konsul").
+		Where("id = ?", input.ID).
+		First(&pasienKonsul).Error; err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return nil, fmt.Errorf("data pasien konsul dengan id %d tidak ditemukan", input.ID)
+		}
+		return nil, fmt.Errorf("gagal mengambil data pasien konsul: %v", err)
+	}
+
+	pasienKonsul.KeteranganResponse = input.KeteranganResponse
+
+	if err := s.database.Table("erm.pasien_konsul").Save(&pasienKonsul).Error; err != nil {
+		return nil, fmt.Errorf("gagal memperbarui keterangan_response: %v", err)
+	}
+
+	return &pasienKonsul, nil
+}
+
+func (s *pasienKonsulService) UpdatePasienKonsulPengirim(input *PasienKonsulUpdate) (*PasienKonsul, error) {
+	var pasienKonsul PasienKonsul
+
+	if err := s.database.Table("erm.pasien_konsul").
+		Where("id = ?", input.ID).
+		First(&pasienKonsul).Error; err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return nil, fmt.Errorf("data pasien konsul dengan id %d tidak ditemukan", input.ID)
+		}
+		return nil, fmt.Errorf("gagal mengambil data pasien konsul: %v", err)
+	}
+
+	pasienKonsul.NoRegistrasi = input.NoRegistrasi
+	pasienKonsul.KategoriPasien = input.KategoriPasien
+	pasienKonsul.KdInstalasiTujuan = input.KdInstalasiTujuan
+	pasienKonsul.NamaInstalasiTujuan = input.NamaInstalasiTujuan
+	pasienKonsul.KdUnitBpjsTujuan = input.KdUnitBpjsTujuan
+	pasienKonsul.KdUnitLayananTujuan = input.KdUnitLayananTujuan
+	pasienKonsul.UnitLayananTujuan = input.UnitLayananTujuan
+	pasienKonsul.KdDokterTujuan = input.KdDokterTujuan
+	pasienKonsul.KdDokterBpjsTujuan = input.KdDokterBpjsTujuan
+	pasienKonsul.DokterTujuan = input.DokterTujuan
+	pasienKonsul.KeteranganRequest = input.KeteranganRequest
+
+	if err := s.database.Table("erm.pasien_konsul").Save(&pasienKonsul).Error; err != nil {
+		return nil, fmt.Errorf("gagal memperbarui data pasien konsul: %v", err)
+	}
+
+	return &pasienKonsul, nil
+}
+
+func (s *pasienKonsulService) SendPasienKonsul(id string) error {
+	var pasienKonsul PasienKonsul
+
+	if err := s.database.Table("erm.pasien_konsul").
+		Where("id = ?", id).
+		First(&pasienKonsul).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return fmt.Errorf("data konsul dengan id %d tidak ditemukan", id)
+		}
+		return fmt.Errorf("gagal mencari data konsul: %v", err)
+	}
+
+	payload := map[string]interface{}{
+		"id":                     pasienKonsul.ID,
+		"no_registrasi":          pasienKonsul.NoRegistrasi,
+		"kategori_pasien":        pasienKonsul.KategoriPasien,
+		"no_rm":                  pasienKonsul.NoRm,
+		"nama_pasien":            pasienKonsul.NamaPasien,
+		"jenis_kelamin":          pasienKonsul.JenisKelamin,
+		"standar_pelayanan":      pasienKonsul.StandarPelayanan,
+		"kelas":                  pasienKonsul.Kelas,
+		"cara_bayar":             pasienKonsul.CaraBayar,
+		"no_sep":                 pasienKonsul.NoSep,
+		"no_peserta_bpjs":        pasienKonsul.NoPesertaBpjs,
+		"tanggal_registrasi":     pasienKonsul.TanggalRegistrasi,
+		"jam_masuk":              pasienKonsul.JamMasuk,
+		"kd_instalasi":           pasienKonsul.KdInstalasi,
+		"nama_instalasi":         pasienKonsul.NamaInstalasi,
+		"kd_unit_layanan":        pasienKonsul.KdUnitLayanan,
+		"unit_layanan":           pasienKonsul.UnitLayanan,
+		"kd_dokter":              pasienKonsul.KdDokter,
+		"dokter":                 pasienKonsul.Dokter,
+		"kd_instalasi_tujuan":    pasienKonsul.KdInstalasiTujuan,
+		"nama_instalasi_tujuan":  pasienKonsul.NamaInstalasiTujuan,
+		"kd_unit_layanan_tujuan": pasienKonsul.KdUnitLayananTujuan,
+		"unit_layanan_tujuan":    pasienKonsul.UnitLayananTujuan,
+		"kd_dokter_tujuan":       pasienKonsul.KdDokterTujuan,
+		"dokter_tujuan":          pasienKonsul.DokterTujuan,
+		"keterangan_request":     pasienKonsul.KeteranganRequest,
+		"keterangan_response":    pasienKonsul.KeteranganResponse,
+		"status_kedatangan":      pasienKonsul.StatusKedatangan,
+		"status_selesai_layanan": pasienKonsul.StatusSelesaiLayanan,
+		"waktu_konsul_terkirim":  time.Now().Format("02-01-2006 15:04:05"),
+	}
+
+	dataJson, err := json.Marshal(payload)
+	if err != nil {
+		return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err)
+	}
+
+	if _, err := s.nc.Request("terima.pasien.konsul", dataJson, 500*time.Millisecond); err != nil {
+		return fmt.Errorf("gagal publish ke NATS: %v", err)
+	}
+
+	updates := map[string]interface{}{
+		"status_konsul":         "terkirim",
+		"waktu_konsul_terkirim": time.Now().Format("02-01-2006 15:04:05"),
+	}
+
+	if err := s.database.Table("erm.pasien_konsul").
+		Where("id = ?", id).
+		Updates(updates).Error; err != nil {
+		return fmt.Errorf("gagal update status konsul: %v", err)
+	}
+
+	return nil
+}
+
+func (s *pasienKonsulService) DeletePasienKonsul(id string) error {
+	var pasienKonsul PasienKonsul
+
+	if err := s.database.Table("erm.pasien_konsul").
+		Where("id = ?", id).
+		First(&pasienKonsul).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return fmt.Errorf("data konsul dengan id %d tidak ditemukan", id)
+		}
+		return fmt.Errorf("gagal mencari data konsul: %v", err)
+	}
+
+	if pasienKonsul.StatusKonsul == "terkirim" {
+		return fmt.Errorf("tidak dapat menghapus data konsul yang sudah terkirim")
+	}
+
+	if err := s.database.Table("erm.pasien_konsul").
+		Where("id = ?", id).
+		Delete(&PasienKonsul{}).Error; err != nil {
+		return fmt.Errorf("gagal menghapus data konsul: %v", err)
+	}
+
+	return nil
+}
