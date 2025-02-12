@@ -8,6 +8,7 @@ import (
 	"be-erm/modules/cppt"
 	"be-erm/modules/order_ambulance"
 	order_lab "be-erm/modules/order_lab_pk"
+	pasienkonsul "be-erm/modules/pasien_konsul"
 	"log"
 
 	// "be-erm/modules/order_lab_mi"
@@ -92,6 +93,7 @@ func (m *modules) Init() {
 	pasienigd.NewPasienIGDServer(api, m.db,m.nc).Init()
 	billingbarang.NewBillingBarangServer(api, m.db).Init()
 	billingsarana.NewBillingSaranaServer(api, m.db).Init()
+	pasienkonsul.NewPasienKonsulServer(api, m.db, m.version, m.nc).Init()
 }
 
 type Version interface {
