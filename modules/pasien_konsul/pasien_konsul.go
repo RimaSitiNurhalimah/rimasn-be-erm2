@@ -123,7 +123,6 @@ type Pasien struct {
 	Kamar             string `json:"kamar"`
 	KdBed             int    `json:"kd_bed"`
 	Bed               string `json:"bed"`
-	KdInstalasi       int    `json:"kd_instalasi"`
 	NamaInstalasi     string `json:"nama_instalasi"`
 	KdUnitBpjs        string `json:"kd_unit_bpjs"`
 	KdUnitLayanan     int    `json:"kd_unit_layanan"`
