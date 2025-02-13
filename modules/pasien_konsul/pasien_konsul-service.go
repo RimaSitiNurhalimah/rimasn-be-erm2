@@ -68,19 +68,25 @@ func (s *pasienKonsulService) CreatePasienKonsul(input *PasienKonsulCreate) (*Pa
 
 	var tableName string
 	kategori := strings.ToLower(input.KategoriPasien)
+	var pasienData Pasien
+
+	var KdInstalasi int
 
 	switch kategori {
 	case "rawat jalan":
 		tableName = "erm.pasien_rawat_jalan"
+		KdInstalasi = 1
 	case "rawat inap":
 		tableName = "erm.pasien_rawat_inap"
+		KdInstalasi = 2
 	case "igd":
 		tableName = "erm.pasien_igd"
+		KdInstalasi = 3
 	default:
 		return nil, fmt.Errorf("kategori pasien tidak valid: %s kategori harus rawat jalan, rawat inap atau igd", input.KategoriPasien)
 	}
 
-	var pasienData Pasien
+
 	if err := s.database.Table(tableName).
 		Where("no_registrasi = ?", input.NoRegistrasi).
 		First(&pasienData).Error; err != nil {
@@ -122,7 +128,7 @@ func (s *pasienKonsulService) CreatePasienKonsul(input *PasienKonsulCreate) (*Pa
 		Kamar:                pasienData.Kamar,
 		KdBed:                pasienData.KdBed,
 		Bed:                  pasienData.Bed,
-		KdInstalasi:          pasienData.KdInstalasi,
+		KdInstalasi:          KdInstalasi,
 		NamaInstalasi:        pasienData.NamaInstalasi,
 		KdUnitBpjs:           pasienData.KdUnitBpjs,
 		KdUnitLayanan:        pasienData.KdUnitLayanan,
