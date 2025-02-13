@@ -2,6 +2,7 @@ package pasienkonsul
 
 type PasienKonsul struct {
 	ID                   string `json:"id" gorm:"primary_key;"`
+	Diagnosa             string `json:"diagnosa" gorm:"type:text"`
 	NoRegistrasi         string `json:"no_registrasi" gorm:"primary_key;type:varchar(30)"`
 	KategoriPasien       string `json:"kategori_pasien" gorm:"type:varchar(100)"`
 	NoRm                 string `json:"no_rm" gorm:"type:varchar(30)"`
@@ -57,6 +58,7 @@ type PasienKonsul struct {
 
 type PasienKonsulCreate struct {
 	NoRegistrasi        string `json:"no_registrasi"`
+	Diagnosa            string `json:"diagnosa"`
 	KategoriPasien      string `json:"kategori_pasien"`
 	KdInstalasiTujuan   int    `json:"kd_instalasi_tujuan"`
 	NamaInstalasiTujuan string `json:"nama_instalasi_tujuan"`
@@ -71,6 +73,7 @@ type PasienKonsulCreate struct {
 
 type PasienKonsulUpdate struct {
 	ID                   string `json:"id" binding:"required"`
+	Diagnosa             string `json:"diagnosa"`
 	NoRegistrasi         string `json:"no_registrasi" binding:"required"`
 	KategoriPasien       string `json:"kategori_pasien"`
 	KdInstalasiTujuan    int    `json:"kd_instalasi_tujuan"`

@@ -94,6 +94,7 @@ func (s *pasienKonsulService) CreatePasienKonsul(input *PasienKonsulCreate) (*Pa
 	pasienKonsul := PasienKonsul{
 		ID:                   now.Format("20060102150405"),
 		NoRegistrasi:         input.NoRegistrasi,
+		Diagnosa:             input.Diagnosa,
 		KategoriPasien:       input.KategoriPasien,
 		NoRm:                 pasienData.NoRm,
 		NamaPasien:           pasienData.NamaPasien,
@@ -293,8 +294,9 @@ func (s *pasienKonsulService) UpdatePasienKonsulPengirim(input *PasienKonsulUpda
 		}
 		return nil, fmt.Errorf("gagal mengambil data pasien konsul: %v", err)
 	}
-
+    
 	pasienKonsul.NoRegistrasi = input.NoRegistrasi
+	pasienKonsul.Diagnosa = input.Diagnosa
 	pasienKonsul.KategoriPasien = input.KategoriPasien
 	pasienKonsul.KdInstalasiTujuan = input.KdInstalasiTujuan
 	pasienKonsul.NamaInstalasiTujuan = input.NamaInstalasiTujuan
@@ -328,6 +330,7 @@ func (s *pasienKonsulService) SendPasienKonsul(id string) error {
 	payload := map[string]interface{}{
 		"id":                     pasienKonsul.ID,
 		"no_registrasi":          pasienKonsul.NoRegistrasi,
+		"diagnosa":               pasienKonsul.Diagnosa,
 		"kategori_pasien":        pasienKonsul.KategoriPasien,
 		"no_rm":                  pasienKonsul.NoRm,
 		"nama_pasien":            pasienKonsul.NamaPasien,
