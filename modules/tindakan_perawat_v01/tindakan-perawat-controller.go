@@ -15,7 +15,7 @@ type TindakanPerawatController interface {
 	Create(ctx *gin.Context) (TindakanPerawat, error)
 	Update(ctx *gin.Context) (TindakanPerawat, error)
 	Delete(ctx *gin.Context) error
-	GetByNoRegistrasi(ctx *gin.Context) ([]TindakanPerawat, error)
+	GetByNoRegistrasi(ctx *gin.Context) (ListResponse, error)
 }
 
 type tindakanPerawatController struct {
@@ -153,16 +153,19 @@ func (c *tindakanPerawatController) Delete(ctx *gin.Context) error {
 	return nil
 }
 
-func (c *tindakanPerawatController) GetByNoRegistrasi(ctx *gin.Context) ([]TindakanPerawat, error) {
+func (c *tindakanPerawatController) GetByNoRegistrasi(ctx *gin.Context) (ListResponse, error) {
 	noRegistrasi := ctx.Param("no_registrasi")
 	if noRegistrasi == "" {
-		return []TindakanPerawat{}, errors.New("Parameter no_registrasi tidak valid")
+		return ListResponse{}, errors.New("Parameter no_registrasi tidak valid")
 	}
 
-	result, err := c.service.GetByNoRegistrasi(noRegistrasi)
+	data, totalData, err := c.service.GetByNoRegistrasi(noRegistrasi)
 	if err != nil {
-		return []TindakanPerawat{}, err
+		return ListResponse{}, err
 	}
 
-	return result, nil
+	return ListResponse{
+		TotalRows: totalData,
+		Data:      data,
+	}, nil
 }

@@ -18,7 +18,7 @@ type TindakanPerawatService interface {
 	Delete(TindakanPerawat) error
 	GetList(limit int64, offset int64, page int64, sort string, order string, search string, noRegistrasi string, noRm string, tanggalPeriksa string, jamPeriksa string, status string) ([]TindakanPerawat, int64)
 	GetByID(id string) (TindakanPerawat, error)
-	GetByNoRegistrasi(noRegistrasi string) ([]TindakanPerawat, error)
+	GetByNoRegistrasi(noRegistrasi string) ([]TindakanPerawat, int64, error)
 }
 
 type tindakanPerawatService struct {
@@ -252,8 +252,17 @@ func (service *tindakanPerawatService) GetByID(id string) (TindakanPerawat, erro
 	return tindakanPerawat, nil
 }
 
-func (service *tindakanPerawatService) GetByNoRegistrasi(noRegistrasi string) ([]TindakanPerawat, error) {
+func (service *tindakanPerawatService) GetByNoRegistrasi(noRegistrasi string) ([]TindakanPerawat, int64, error) {
 	var tindakanPerawat []TindakanPerawat
+	var totalData int64
+
+	err := service.db.Model(&TindakanPerawat{}).
+		Where("no_registrasi = ?", noRegistrasi).
+		Count(&totalData).Error
+
+	if err != nil {
+		return nil, 0, errors.New("Terjadi kesalahan saat menghitung total data")
+	}
 
 	result := service.db.Table("erm.tindakan_perawat").
 		Where("no_registrasi = ?", noRegistrasi).
@@ -261,15 +270,12 @@ func (service *tindakanPerawatService) GetByNoRegistrasi(noRegistrasi string) ([
 		Find(&tindakanPerawat)
 
 	if result.Error != nil {
-		if result.Error == gorm.ErrRecordNotFound {
-			return []TindakanPerawat{}, errors.New("Data tindakan perawat dengan nomor registrasi " + noRegistrasi + " tidak ditemukan")
-		}
-		return []TindakanPerawat{}, errors.New("Terjadi kesalahan saat mengambil data tindakan perawat")
+		return nil, 0, errors.New("Terjadi kesalahan saat mengambil data tindakan perawat")
 	}
 
 	if len(tindakanPerawat) == 0 {
-		return []TindakanPerawat{}, nil
+		return []TindakanPerawat{}, 0, nil
 	}
 
-	return tindakanPerawat, nil
+	return tindakanPerawat, totalData, nil
 }
