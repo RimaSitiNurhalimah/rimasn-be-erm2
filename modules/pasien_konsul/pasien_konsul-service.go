@@ -220,7 +220,7 @@ func (s *pasienKonsulService) GetListPasienKonsulPenerima(params ListPasienKonsu
 		return nil, 0, fmt.Errorf("parameter kd_unit_layanan_tujuan and kd_dokter_bpjs_tujuan harus diisi")
 	}
 
-	query := s.database.Table("erm.pasien_konsul").Where("status_kedatangan = ?", true).Where("status_selesai_layanan = ?", false)
+	query := s.database.Table("erm.pasien_konsul").Where("status_kedatangan = ?", true).Where("status_selesai_layanan = ?", false).Where("status_konsul = ?", "terkirim")
 
 	if params.NoRegistrasi != "" {
 		query = query.Where("no_registrasi = ?", params.NoRegistrasi)
