@@ -212,7 +212,7 @@ func (service *tindakanPerawatService) GetList(limit int64, offset int64, page i
 		return []TindakanPerawat{}, totalData
 	}
 
-	if sort != "" {
+	if sort != "" && noRegistrasi == "" {
 		allowedFields := map[string]bool{
 			"no_registrasi": true, "no_rm": true, "nama_pasien": true, "tanggal_periksa": true,
 			"nama_petugas_medis": true, "status": true,
