@@ -43,6 +43,7 @@ func (s *pasienKonsulServer) Init() {
 		pasienKonsul.POST("/create-konsul", controller.CreatePasienKonsul)
 		pasienKonsul.GET("/getlist-dokter-pengirim", controller.GetListPasienKonsulPengirim)
 		pasienKonsul.GET("/getlist-dokter-penerima", controller.GetListPasienKonsulPenerima)
+		pasienKonsul.GET("/get-by-id/:id", controller.GetPasienKonsulById)
 		pasienKonsul.PUT("/update-jawaban-konsul", controller.UpdatePasienKonsulResponse)
 		pasienKonsul.PUT("/update-data-konsul", controller.UpdatePasienKonsulPengirim)
 		pasienKonsul.POST("/send/:id", controller.SendPasienKonsul)

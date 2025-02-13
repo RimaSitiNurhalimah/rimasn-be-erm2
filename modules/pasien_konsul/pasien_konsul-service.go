@@ -23,6 +23,7 @@ type PasienKonsulService interface {
 	GetPasienKonsulById(id string) (*PasienKonsul, error)
 	GetPasienKonsulByNoRegistrasi(noRegistrasi string) (*PasienKonsul, error)
 	SendStatus(noRegistrasi string) error
+	GetPasienKonsulByID(id string) (*PasienKonsul, error)
 }
 
 type ListPasienKonsulParams struct {
@@ -85,7 +86,6 @@ func (s *pasienKonsulService) CreatePasienKonsul(input *PasienKonsulCreate) (*Pa
 	default:
 		return nil, fmt.Errorf("kategori pasien tidak valid: %s kategori harus rawat jalan, rawat inap atau igd", input.KategoriPasien)
 	}
-
 
 	if err := s.database.Table(tableName).
 		Where("no_registrasi = ?", input.NoRegistrasi).
@@ -216,6 +216,10 @@ func (s *pasienKonsulService) GetListPasienKonsulPenerima(params ListPasienKonsu
 	var pasienKonsuls []PasienKonsul
 	var total int64
 
+	if params.KdUnitLayanan == 0 || params.KdDokterBpjs == "" {
+		return nil, 0, fmt.Errorf("parameter kd_unit_layanan_tujuan and kd_dokter_bpjs_tujuan harus diisi")
+	}
+
 	query := s.database.Table("erm.pasien_konsul").Where("status_kedatangan = ?", true).Where("status_selesai_layanan = ?", false)
 
 	if params.NoRegistrasi != "" {
@@ -230,17 +234,8 @@ func (s *pasienKonsulService) GetListPasienKonsulPenerima(params ListPasienKonsu
 		query = query.Where("kd_instalasi_tujuan = ?", params.KdInstalasi)
 	}
 
-	if params.KdUnitLayanan != 0 {
-		query = query.Where("kd_unit_layanan_tujuan = ?", params.KdUnitLayanan)
-	}
-
-	if params.KdDokter != 0 {
-		query = query.Where("kd_dokter_tujuan = ?", params.KdDokter)
-	}
-
-	if params.KdDokterBpjs != "" {
-		query = query.Where("kd_dokter_bpjs_tujuan = ?", params.KdDokterBpjs)
-	}
+	query = query.Where("kd_unit_layanan_tujuan = ?", params.KdUnitLayanan)
+	query = query.Where("kd_dokter_bpjs_tujuan = ?", params.KdDokterBpjs)
 
 	if params.KdUnitBpjs != "" {
 		query = query.Where("kd_unit_bpjs_tujuan = ?", params.KdUnitBpjs)
@@ -300,7 +295,7 @@ func (s *pasienKonsulService) UpdatePasienKonsulPengirim(input *PasienKonsulUpda
 		}
 		return nil, fmt.Errorf("gagal mengambil data pasien konsul: %v", err)
 	}
-    
+
 	pasienKonsul.NoRegistrasi = input.NoRegistrasi
 	pasienKonsul.Diagnosa = input.Diagnosa
 	pasienKonsul.KategoriPasien = input.KategoriPasien
@@ -496,4 +491,19 @@ func (s *pasienKonsulService) SendStatus(noRegistrasi string) error {
 	}
 
 	return nil
+}
+
+func (s *pasienKonsulService) GetPasienKonsulByID(id string) (*PasienKonsul, error) {
+	var pasienKonsul PasienKonsul
+
+	if err := s.database.Table("erm.pasien_konsul").
+		Where("id = ?", id).
+		First(&pasienKonsul).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, fmt.Errorf("data konsul dengan id %s tidak ditemukan", id)
+		}
+		return nil, fmt.Errorf("gagal mengambil data konsul: %v", err)
+	}
+
+	return &pasienKonsul, nil
 }
