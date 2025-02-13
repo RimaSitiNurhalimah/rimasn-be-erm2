@@ -187,6 +187,7 @@ func (service *tindakanPerawatService) GetList(limit int64, offset int64, page i
 
 	if noRegistrasi != "" {
 		query = query.Where("no_registrasi = ?", noRegistrasi)
+		query = query.Order("tanggal_periksa DESC, jam_periksa DESC")
 	}
 
 	if noRm != "" {
@@ -202,7 +203,7 @@ func (service *tindakanPerawatService) GetList(limit int64, offset int64, page i
 	}
 
 	if status != "" {
-		query = query.Where("LOWER(status) = ?", status)
+		query = query.Where("LOWER(status) = ?", strings.ToLower(status))
 	}
 
 	query.Count(&totalData)
