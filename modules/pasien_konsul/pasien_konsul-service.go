@@ -220,7 +220,7 @@ func (s *pasienKonsulService) GetListPasienKonsulPenerima(params ListPasienKonsu
 		return nil, 0, fmt.Errorf("parameter kd_unit_layanan_tujuan and kd_dokter_bpjs_tujuan harus diisi")
 	}
 
-	query := s.database.Table("erm.pasien_konsul").Where("status_kedatangan = ?", true).Where("status_selesai_layanan = ?", false).Where("status_konsul = ?", "terkirim")
+	query := s.database.Table("erm.pasien_konsul").Where("status_kedatangan = ?", true).Where("status_selesai_layanan = ?", false).Where("status_konsul = ?", "terkirim").Where("status_konsul = ?", "selesai")
 
 	if params.NoRegistrasi != "" {
 		query = query.Where("no_registrasi = ?", params.NoRegistrasi)
@@ -276,6 +276,7 @@ func (s *pasienKonsulService) UpdatePasienKonsulResponse(input *PasienKonsulResp
 	}
 
 	pasienKonsul.KeteranganResponse = input.KeteranganResponse
+	pasienKonsul.StatusKonsul = "selesai"
 
 	if err := s.database.Table("erm.pasien_konsul").Save(&pasienKonsul).Error; err != nil {
 		return nil, fmt.Errorf("gagal memperbarui keterangan_response: %v", err)
