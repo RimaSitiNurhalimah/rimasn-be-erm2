@@ -211,3 +211,20 @@ func (c *PasienKonsulController) UpdateStatusSelesaiLayanan(ctx *gin.Context) {
 		"data":     pasienKonsul,
 	})
 }
+
+func (c *PasienKonsulController) GetPasienKonsulById(ctx *gin.Context) {
+	id := ctx.Param("id")
+
+	if id == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "id tidak boleh kosong"})
+		return
+	}
+
+	pasienKonsul, err := c.service.GetPasienKonsulByID(id)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"data": pasienKonsul})
+}
