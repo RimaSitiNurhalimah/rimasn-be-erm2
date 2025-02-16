@@ -19,10 +19,10 @@ type PasienKonsulService interface {
 	UpdatePasienKonsulPengirim(input *PasienKonsulUpdate) (*PasienKonsul, error)
 	SendPasienKonsul(id string) error
 	DeletePasienKonsul(id string) error
-	UpdateStatusSelesaiLayanan(noRegistrasi string) error
+	UpdateStatusSelesaiLayanan(id string) error
 	GetPasienKonsulById(id string) (*PasienKonsul, error)
 	GetPasienKonsulByNoRegistrasi(noRegistrasi string) (*PasienKonsul, error)
-	SendStatus(noRegistrasi string) error
+	SendStatus(id string) error
 	GetPasienKonsulByID(id string) (*PasienKonsul, error)
 }
 
@@ -221,7 +221,6 @@ func (s *pasienKonsulService) GetListPasienKonsulPenerima(params ListPasienKonsu
 	}
 
 	query := s.database.Table("erm.pasien_konsul").
-		Where("status_kedatangan = ?", true).
 		Where("status_selesai_layanan = ?", false).
 		Where("status_konsul IN (?)", []string{"terkirim", "selesai"})
 
@@ -426,13 +425,13 @@ func (s *pasienKonsulService) DeletePasienKonsul(id string) error {
 	return nil
 }
 
-func (s *pasienKonsulService) UpdateStatusSelesaiLayanan(noRegistrasi string) error {
-	if noRegistrasi == "" {
-		return fmt.Errorf("no_registrasi tidak boleh kosong")
+func (s *pasienKonsulService) UpdateStatusSelesaiLayanan(id string) error {
+	if id == "" {
+		return fmt.Errorf("id tidak boleh kosong")
 	}
 
 	result := s.database.Model(&PasienKonsul{}).
-		Where("no_registrasi = ?", noRegistrasi).
+		Where("id = ?", id).
 		Updates(map[string]interface{}{
 			"status_selesai_layanan": true,
 			"waktu_selesai_layanan":  time.Now().Format("2006-01-02 15:04:05"),
@@ -443,7 +442,7 @@ func (s *pasienKonsulService) UpdateStatusSelesaiLayanan(noRegistrasi string) er
 	}
 
 	if result.RowsAffected == 0 {
-		return fmt.Errorf("data konsul dengan no_registrasi %s tidak ditemukan", noRegistrasi)
+		return fmt.Errorf("data konsul dengan id %s tidak ditemukan", id)
 	}
 
 	return nil
@@ -479,14 +478,14 @@ func (s *pasienKonsulService) GetPasienKonsulByNoRegistrasi(noRegistrasi string)
 	return &pasienKonsul, nil
 }
 
-func (s *pasienKonsulService) SendStatus(noRegistrasi string) error {
-	if noRegistrasi == "" {
-		return fmt.Errorf("no_registrasi tidak boleh kosong")
+func (s *pasienKonsulService) SendStatus(id string) error {
+	if id == "" {
+		return fmt.Errorf("id tidak boleh kosong")
 	}
 
 	var pasienKonsul PasienKonsul
 	if err := s.database.Table("erm.pasien_konsul").
-		Where("no_registrasi = ?", noRegistrasi).
+		Where("id = ?", id).
 		First(&pasienKonsul).Error; err != nil {
 		return fmt.Errorf("gagal mendapatkan data pasien konsul: %v", err)
 	}

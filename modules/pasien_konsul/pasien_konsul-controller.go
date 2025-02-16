@@ -178,20 +178,20 @@ func (c *PasienKonsulController) DeletePasienKonsul(ctx *gin.Context) {
 }
 
 func (c *PasienKonsulController) UpdateStatusSelesaiLayanan(ctx *gin.Context) {
-	noRegistrasi := ctx.Param("no_registrasi")
+	id := ctx.Param("id")
 
-	if noRegistrasi == "" {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
+	if id == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "id tidak boleh kosong"})
 		return
 	}
 
-	err := c.service.UpdateStatusSelesaiLayanan(noRegistrasi)
+	err := c.service.UpdateStatusSelesaiLayanan(id)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
 
-	err = c.service.SendStatus(noRegistrasi)
+	err = c.service.SendStatus(id)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -199,16 +199,16 @@ func (c *PasienKonsulController) UpdateStatusSelesaiLayanan(ctx *gin.Context) {
 
 	// tindakan := c.tindakanService.SendByNoReg(noRegistrasi)
 
-	pasienKonsul, err := c.service.GetPasienKonsulByNoRegistrasi(noRegistrasi)
+	pasienKonsul, err := c.service.GetPasienKonsulByID(id)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
 
 	ctx.JSON(http.StatusOK, gin.H{
-		"message":  "Status selesai layanan berhasil diperbarui",
+		"message": "Status selesai layanan berhasil diperbarui",
 		// "tindakan": tindakan,
-		"data":     pasienKonsul,
+		"data": pasienKonsul,
 	})
 }
 

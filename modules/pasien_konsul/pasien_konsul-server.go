@@ -48,6 +48,6 @@ func (s *pasienKonsulServer) Init() {
 		pasienKonsul.PUT("/update-data-konsul", controller.UpdatePasienKonsulPengirim)
 		pasienKonsul.POST("/send/:id", controller.SendPasienKonsul)
 		pasienKonsul.DELETE("/delete-pasien-konsul/:id", controller.DeletePasienKonsul)
-		pasienKonsul.PUT("/update-status-selesai-layanan/:no_registrasi", controller.UpdateStatusSelesaiLayanan)
+		pasienKonsul.PUT("/update-status-selesai-layanan/:id", controller.UpdateStatusSelesaiLayanan)
 	}
 }
