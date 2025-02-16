@@ -160,7 +160,7 @@ func (s *pasienKonsulService) GetListPasienKonsulPengirim(params ListPasienKonsu
 	var pasienKonsuls []PasienKonsul
 	var total int64
 
-	query := s.database.Table("erm.pasien_konsul").Where("status_selesai_layanan = ?", false)
+	query := s.database.Table("erm.pasien_konsul")
 
 	if params.NoRegistrasi != "" {
 		query = query.Where("no_registrasi = ?", params.NoRegistrasi)
