@@ -76,6 +76,12 @@ func (c *pasienRehabilitasiMedisController) UpdateStatus(ctx *gin.Context) {
 
 	c.tindakanService.SendByNoReg(noRegistrasi)
 
+	err = c.service.SendStatus(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
 	ctx.JSON(http.StatusOK, gin.H{
 		"message": "Status berhasil diperbarui",
 	})

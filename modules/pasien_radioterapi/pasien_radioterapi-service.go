@@ -1,6 +1,7 @@
 package pasienradioterapi
 
 import (
+	"encoding/json"
 	"fmt"
 	"time"
 
@@ -13,6 +14,7 @@ type PasienRadioterapiService interface {
 	UpdateStatus(noRegistrasi string) error
 	GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi string) ([]PasienRadioterapi, int64, error)
 	GetByNoRegistrasi(noRegistrasi string) (*PasienRadioterapi, error)
+	SendStatus(noRegistrasi string) error
 }
 
 type pasienRadioterapiService struct {
@@ -165,4 +167,32 @@ func (s *pasienRadioterapiService) GetByNoRegistrasi(noRegistrasi string) (*Pasi
 	}
 
 	return &pasien, nil
+}
+
+func (s *pasienRadioterapiService) SendStatus(noRegistrasi string) error {
+	if noRegistrasi == "" {
+		return fmt.Errorf("no_registrasi tidak boleh kosong")
+	}
+
+	var pasien PasienRadioterapi
+	if err := s.db.Where("no_registrasi = ?", noRegistrasi).First(&pasien).Error; err != nil {
+		return fmt.Errorf("gagal mendapatkan data pasien: %v", err)
+	}
+
+	payload := PasienRadioterapiStatus{
+		NoRegistrasi:   pasien.NoRegistrasi,
+		StatusSelesaiLayanan: pasien.StatusSelesaiLayanan,
+	}
+
+	dataJson, err := json.Marshal(payload)
+	if err != nil {
+		return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err)
+	}
+
+	_, err = s.nc.Request("pasien.radioterapi.status", dataJson, 500*time.Millisecond)
+	if err != nil {
+		return fmt.Errorf("gagal mengirim status ke pasien.radioterapi.status: %v", err)
+	}
+
+	return nil
 }

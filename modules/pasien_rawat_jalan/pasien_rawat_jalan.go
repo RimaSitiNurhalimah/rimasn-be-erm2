@@ -15,7 +15,6 @@ type PasienRawatJalan struct {
 	JenisKelamin         string    `json:"jenis_kelamin" gorm:"type:varchar(50)"`
 	KdUnitLayanan        int64     `json:"kd_unit_layanan" gorm:"type:int8"`
 	UnitLayanan          string    `json:"unit_layanan" gorm:"type:varchar(255)"`
-	
 	KdInstalasi          int64     `json:"kd_instalasi" gorm:"type:int8"`
 	NamaInstalasi        string    `json:"nama_instalasi" gorm:"type:varchar(255)"`
 	CaraBayar            string    `json:"cara_bayar" gorm:"type:varchar(20)"`

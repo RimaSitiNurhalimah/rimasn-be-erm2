@@ -35,3 +35,9 @@ type PasienKemoterapi struct {
 	StatusKedatangan     bool      `json:"status_kedatangan" gorm:"type:boolean;default:false"`
 }
 
+type PasienKemoterapiStatus struct {
+	NoRegistrasi         string `json:"no_registrasi"`
+	StatusSelesaiLayanan bool   `json:"status_selesai_layanan"`
+}
+
+
