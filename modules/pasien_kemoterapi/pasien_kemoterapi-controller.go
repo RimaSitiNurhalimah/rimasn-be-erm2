@@ -74,7 +74,7 @@ func (c *pasienKemoterapiController) UpdateStatusKemoterapi(ctx *gin.Context) {
 		return
 	}
 
-	tindakan := c.tindakanService.SendByNoReg(noRegistrasi)
+	// tindakan := c.tindakanService.SendByNoReg(noRegistrasi)
 
 	err = c.service.SendStatus(noRegistrasi)
 	if err != nil {
@@ -84,7 +84,7 @@ func (c *pasienKemoterapiController) UpdateStatusKemoterapi(ctx *gin.Context) {
 
 	ctx.JSON(http.StatusOK, gin.H{
 		"message":  "Status berhasil diperbarui",
-		"tindakan": tindakan,
+		// "tindakan": tindakan,
 	})
 }
 

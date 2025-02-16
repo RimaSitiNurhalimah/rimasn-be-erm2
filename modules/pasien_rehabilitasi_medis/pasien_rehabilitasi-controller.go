@@ -74,7 +74,7 @@ func (c *pasienRehabilitasiMedisController) UpdateStatus(ctx *gin.Context) {
 		return
 	}
 
-	c.tindakanService.SendByNoReg(noRegistrasi)
+	// c.tindakanService.SendByNoReg(noRegistrasi)
 
 	err = c.service.SendStatus(noRegistrasi)
 	if err != nil {

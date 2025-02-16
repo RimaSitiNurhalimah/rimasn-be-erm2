@@ -108,9 +108,9 @@ func (controller *pasienIGDController) UpdateStatus(c *gin.Context) {
 		return
 	}
 
-	tindakan := controller.tindakanService.SendByNoReg(no_registrasi)
+	// tindakan := controller.tindakanService.SendByNoReg(no_registrasi)
 
-	c.JSON(http.StatusOK, gin.H{"message": "Status berhasil diperbarui", "tindakan": tindakan})
+	c.JSON(http.StatusOK, gin.H{"message": "Status berhasil diperbarui"})
 }
 
 func (controller *pasienIGDController) GetPasienByNoRegistrasiHandler(ctx *gin.Context) {
