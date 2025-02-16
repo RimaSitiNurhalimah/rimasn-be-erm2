@@ -80,11 +80,11 @@ func (c *pasienRadiologiController) UpdateStatus(ctx *gin.Context) {
 		return
 	}
 
-	tindakan := c.tindakanService.SendByNoReg(noRegistrasi)
+	// tindakan := c.tindakanService.SendByNoReg(noRegistrasi)
 
 	ctx.JSON(http.StatusOK, gin.H{
 		"message":  "Status berhasil diperbarui",
-		"tindakan": tindakan,
+		// "tindakan": tindakan,
 	})
 }
 
