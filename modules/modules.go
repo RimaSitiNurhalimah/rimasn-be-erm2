@@ -8,6 +8,8 @@ import (
 	"be-erm/modules/cppt"
 	"be-erm/modules/order_ambulance"
 	order_lab "be-erm/modules/order_lab_pk"
+	pasienkonsul "be-erm/modules/pasien_konsul"
+	pasienrawatbersama "be-erm/modules/pasien_rawat_bersama"
 	"log"
 
 	// "be-erm/modules/order_lab_mi"
@@ -32,6 +34,7 @@ import (
 	suratkontrol "be-erm/modules/surat_kontrol"
 	"be-erm/modules/tindakan"
 	triase_v01 "be-erm/modules/triase_v01"
+	tindakan_perawat_v01 "be-erm/modules/tindakan_perawat_v01"
 
 	"github.com/gin-gonic/gin"
 	"github.com/nats-io/nats.go"
@@ -67,6 +70,7 @@ func (m *modules) Init() {
 	cppt.NewCpptServer(api, m.db, m.nc).Init()
 	adime.NewAdimeServer(api, m.db, m.nc).Init()
 	tindakan.NewTindakanServer(api, m.db, m.nc).Init()
+	tindakan_perawat_v01.NewTindakanPerawatServer(api, m.db, m.nc, m.version).Init()
 	spri.NewSpriServer(api, m.db, m.nc).Init()
 	suratkontrol.NewSuratKontrolServer(api, m.db, m.nc).Init()
 	triase_v01.NewTriaseServer(api, m.db, m.nc, m.version).Init()
@@ -92,6 +96,9 @@ func (m *modules) Init() {
 	pasienigd.NewPasienIGDServer(api, m.db,m.nc).Init()
 	billingbarang.NewBillingBarangServer(api, m.db).Init()
 	billingsarana.NewBillingSaranaServer(api, m.db).Init()
+	pasienkonsul.NewPasienKonsulServer(api, m.db, m.version, m.nc).Init()
+	pasienrawatbersama.NewPasienRawatBersamaServer(api, m.db, m.version, m.nc).Init()
+	
 }
 
 type Version interface {
