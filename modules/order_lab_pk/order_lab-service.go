@@ -68,7 +68,7 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, erro
 		Bed:                   input.Bed,
 		WaktuOrder:            now.Format("15:04:05"),
 		Draf:                  now.Format("02-01-2006 15:04:05"),
-		TanggalOrder:          now.Format("02-01-2006 15:04:05"),
+		TanggalOrder:          now.Format("02-01-2006"),
 	}
 
 	if err := s.database.Table("erm.order_lab").Create(&orderLab).Error; err != nil {

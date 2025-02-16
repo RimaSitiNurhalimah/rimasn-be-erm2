@@ -9,6 +9,7 @@ import (
 	"be-erm/modules/order_ambulance"
 	order_lab "be-erm/modules/order_lab_pk"
 	pasienkonsul "be-erm/modules/pasien_konsul"
+	pasienrawatbersama "be-erm/modules/pasien_rawat_bersama"
 	"log"
 
 	// "be-erm/modules/order_lab_mi"
@@ -96,6 +97,8 @@ func (m *modules) Init() {
 	billingbarang.NewBillingBarangServer(api, m.db).Init()
 	billingsarana.NewBillingSaranaServer(api, m.db).Init()
 	pasienkonsul.NewPasienKonsulServer(api, m.db, m.version, m.nc).Init()
+	pasienrawatbersama.NewPasienRawatBersamaServer(api, m.db, m.version, m.nc).Init()
+	
 }
 
 type Version interface {
