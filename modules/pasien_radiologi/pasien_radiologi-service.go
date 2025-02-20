@@ -10,9 +10,9 @@ import (
 )
 
 type PasienRadiologiService interface {
-	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi string) ([]PasienRadiologi, int64, error)
+	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string) ([]PasienRadiologi, int64, error)
 	UpdateStatus(noRegistrasi string) error
-	GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi string) ([]PasienRadiologi, int64, error)
+	GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string) ([]PasienRadiologi, int64, error)
 	GetByNoRegistrasi(noRegistrasi string) (*PasienRadiologi, error)
 	SendStatus(noRegistrasi string) error
 }
@@ -29,7 +29,7 @@ func NewPasienRadiologiService(db *gorm.DB, nc *nats.Conn) PasienRadiologiServic
 	}
 }
 
-func (s *pasienRadiologiService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi string) ([]PasienRadiologi, int64, error) {
+func (s *pasienRadiologiService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string) ([]PasienRadiologi, int64, error) {
 	var pasienRadiologi []PasienRadiologi
 	var totalRow int64
 
@@ -58,6 +58,9 @@ func (s *pasienRadiologiService) GetList(limit, offset, page int, kdDokter int64
 	if kdInstalasi != "" {
 		query = query.Where("kd_instalasi = ?", kdInstalasi)
 	}
+	if tanggalRegistrasi != "" {
+		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
+	}
 
 	// Count total rows with applied filters
 	err := query.Count(&totalRow).Error
@@ -78,7 +81,7 @@ func (s *pasienRadiologiService) GetList(limit, offset, page int, kdDokter int64
 	return pasienRadiologi, totalRow, nil
 }
 
-func (s *pasienRadiologiService) GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi string) ([]PasienRadiologi, int64, error) {
+func (s *pasienRadiologiService) GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string) ([]PasienRadiologi, int64, error) {
 	var pasienRadiologi []PasienRadiologi
 	var totalRow int64
 
@@ -107,6 +110,9 @@ func (s *pasienRadiologiService) GetListSelesaiLayanan(limit, offset, page int, 
 	}
 	if kdInstalasi != "" {
 		query = query.Where("kd_instalasi = ?", kdInstalasi)
+	}
+	if tanggalRegistrasi != "" {
+		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
 	}
 
 	// Count total rows with applied filters
@@ -179,10 +185,10 @@ func (s *pasienRadiologiService) SendStatus(noRegistrasi string) error {
 	}
 
 	payload := PasienRadiologiStatus{
-		NoRegistrasi:   pasien.NoRegistrasi,
+		NoRegistrasi:         pasien.NoRegistrasi,
 		StatusSelesaiLayanan: pasien.StatusSelesaiLayanan,
 	}
-	
+
 	dataJson, err := json.Marshal(payload)
 	if err != nil {
 		return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err)
@@ -195,4 +201,3 @@ func (s *pasienRadiologiService) SendStatus(noRegistrasi string) error {
 
 	return nil
 }
-
