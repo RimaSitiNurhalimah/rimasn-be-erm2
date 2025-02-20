@@ -25,6 +25,7 @@ type PasienRehabilitasiMedis struct {
 	FotoIdentitas        string    `json:"foto_identitas" gorm:"type:text"`
 	KDDokter             int64     `json:"kd_dokter"`
 	Dokter               string    `json:"dokter"`
+	TanggalLahir         string    `json:"tanggal_lahir" gorm:"type:varchar(100)"`
 	KDDokterBpjs         string    `json:"kd_dokter_bpjs"`
 	CreatedAt            time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt            time.Time `json:"-" gorm:"autoUpdateTime"`
@@ -37,4 +38,3 @@ type PasienRehabilitasiMedisStatus struct {
 	NoRegistrasi         string `json:"no_registrasi"`
 	StatusSelesaiLayanan bool   `json:"status_selesai_layanan"`
 }
-

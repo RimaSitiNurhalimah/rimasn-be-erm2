@@ -33,6 +33,7 @@ type PasienRadioterapi struct {
 	StatusSelesaiLayanan bool      `json:"status_selesai_layanan" gorm:"type:boolean;default:false"`
 	WaktuSelesaiLayanan  string    `json:"waktu_selesai_layanan"`
 	StatusKedatangan     bool      `json:"status_kedatangan" gorm:"type:boolean;default:false"`
+	TanggalLahir         string    `json:"tanggal_lahir" gorm:"type:varchar(100)"`
 }
 
 type PasienRadioterapiStatus struct {
