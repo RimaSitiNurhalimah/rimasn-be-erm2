@@ -18,6 +18,10 @@ type OrderRadiologiService interface {
 	CreateOrderRadiologiItems(input *OrderRadiologiItemsCreate) (*OrderRadiologiItems, error)
 	DeleteOrderRadiologiItems(id string) error
 	PublishOrder(nomorOrder string) error
+	CreateTindakanOrderRadiologi(input *TindakanOrderRadiologiCreate) (*TindakanOrderRadiologi, error)
+	DeleteTindakanOrderRadiologi(id string) error
+	GetListTindakanOrderRadiologi(nomorOrder string, limit, offset, page int) ([]TindakanOrderRadiologi, int64, error)
+	PublishBillingRadiologi(nomorOrder string) error
 }
 
 type orderRadiologiService struct {
@@ -248,10 +252,31 @@ func (s *orderRadiologiService) PublishOrder(nomorOrder string) error {
 		ListOrderRadiologiItems: orderRadiologiItems,
 	}
 
+	logData := fmt.Sprintf(`
+	=== PUBLISH ORDER RADIOLOGI LOG ===
+	Nomor Order: %s
+	No Registrasi: %s
+	Nama Pasien: %s
+	Dokter: %s
+	Tanggal Order: %s
+	Jumlah Item: %d
+	===========================
+	`,
+		payload.OrderRadiologi.NomorOrder,
+		payload.OrderRadiologi.NoRegistrasi,
+		payload.OrderRadiologi.NamaPasien,
+		payload.OrderRadiologi.NamaDokter,
+		payload.OrderRadiologi.TanggalOrder,
+		len(payload.ListOrderRadiologiItems),
+	)
+	fmt.Println(logData)
+
 	dataJson, err_mars := json.Marshal(payload)
 	if err_mars != nil {
 		return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err_mars)
 	}
+
+	fmt.Printf("Data JSON yang dikirim ke NATS:\n%s\n", string(dataJson))
 
 	topic := "terima.order.radiologi"
 	if _, err_req := s.nc.Request(topic, dataJson, 500*time.Millisecond); err_req != nil {
@@ -266,6 +291,186 @@ func (s *orderRadiologiService) PublishOrder(nomorOrder string) error {
 
 	if err := s.database.Exec(queryU, formattedTime, nomorOrder).Error; err != nil {
 		return fmt.Errorf("gagal update status KirimKeFarmasi order obat: %v", err)
+	}
+
+	return nil
+}
+
+func (s *orderRadiologiService) CreateTindakanOrderRadiologi(input *TindakanOrderRadiologiCreate) (*TindakanOrderRadiologi, error) {
+	now := time.Now()
+	tindakan := TindakanOrderRadiologi{
+		IdTindakan:   now.Format("20060102150405"),
+		NomorOrder:   input.NomorOrder,
+		KodeTindakan: input.KodeTindakan,
+		NamaTindakan: input.NamaTindakan,
+		Biaya:        input.Biaya,
+	}
+
+	if err := s.database.Table("erm.tindakan_order_radiologi").Create(&tindakan).Error; err != nil {
+		return nil, fmt.Errorf("gagal membuat tindakan radiologi: %v", err)
+	}
+
+	return &tindakan, nil
+}
+
+func (s *orderRadiologiService) DeleteTindakanOrderRadiologi(id string) error {
+	var tindakan TindakanOrderRadiologi
+
+	if err := s.database.Table("erm.tindakan_order_radiologi").
+		Where("id_tindakan = ?", id).
+		First(&tindakan).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return fmt.Errorf("tindakan radiologi dengan id %s tidak ditemukan", id)
+		}
+		return fmt.Errorf("gagal mencari tindakan radiologi: %v", err)
+	}
+
+	if err := s.database.Table("erm.tindakan_order_radiologi").
+		Where("id_tindakan = ?", id).
+		Delete(nil).Error; err != nil {
+		return fmt.Errorf("gagal menghapus tindakan radiologi: %v", err)
+	}
+
+	return nil
+}
+
+func (s *orderRadiologiService) GetListTindakanOrderRadiologi(nomorOrder string, limit, offset, page int) ([]TindakanOrderRadiologi, int64, error) {
+	var tindakans []TindakanOrderRadiologi
+	var totalRow int64
+
+	query := s.database.Table("erm.tindakan_order_radiologi").Model(&TindakanOrderRadiologi{})
+	query = query.Where("nomor_order = ?", nomorOrder)
+
+	if err := query.Count(&totalRow).Error; err != nil {
+		return nil, 0, fmt.Errorf("gagal menghitung total data: %v", err)
+	}
+
+	if page > 0 {
+		offset = (page - 1) * limit
+	}
+
+	if err := query.Limit(limit).Offset(offset).Find(&tindakans).Error; err != nil {
+		return nil, 0, fmt.Errorf("gagal mengambil data tindakan radiologi: %v", err)
+	}
+
+	return tindakans, totalRow, nil
+}
+
+func (s *orderRadiologiService) PublishBillingRadiologi(nomorOrder string) error {
+	var orderRadiologi OrderRadiologi
+	var orderRadiologiItems []OrderRadiologiItems
+	var tindakanRadiologi []TindakanOrderRadiologi
+
+	if err := s.database.Table("erm.order_radiologi").Where("nomor_order = ?", nomorOrder).First(&orderRadiologi).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return fmt.Errorf("nomor order radiologi tidak ditemukan: %s", nomorOrder)
+		}
+		return fmt.Errorf("gagal mencari data di database: %v", err)
+	}
+
+	// Get tindakan radiologi
+	queryTindakan := s.database.Table("erm.tindakan_order_radiologi")
+	queryTindakan = queryTindakan.Where("nomor_order = ?", nomorOrder)
+	if err := queryTindakan.Find(&tindakanRadiologi).Error; err != nil {
+		return fmt.Errorf("gagal mencari data tindakan radiologi: %v", err)
+	}
+
+	// Get order items
+	queryItems := s.database.Table("erm.order_radiologi_items")
+	queryItems = queryItems.Where("nomor_order = ?", nomorOrder)
+	if err := queryItems.Find(&orderRadiologiItems).Error; err != nil {
+		return fmt.Errorf("gagal mencari data order items: %v", err)
+	}
+
+	now := time.Now()
+
+	payload := PayloadTindakanOrderRadiologi{
+		OrderRadiologi: OrderRadiologi{
+			NomorOrder:            orderRadiologi.NomorOrder,
+			NoRegistrasi:          orderRadiologi.NoRegistrasi,
+			NamaPasien:            orderRadiologi.NamaPasien,
+			CaraBayar:             orderRadiologi.CaraBayar,
+			KdInstalasi:           orderRadiologi.KdInstalasi,
+			NamaInstalasi:         orderRadiologi.NamaInstalasi,
+			KdUnitPelayanan:       orderRadiologi.KdUnitPelayanan,
+			NamaUnitPelayanan:     orderRadiologi.NamaUnitPelayanan,
+			TipePetugasMedis:      orderRadiologi.TipePetugasMedis,
+			KdDokter:              orderRadiologi.KdDokter,
+			NamaDokter:            orderRadiologi.NamaDokter,
+			RencanaPeriksa:        orderRadiologi.RencanaPeriksa,
+			TanggalRencanaPeriksa: orderRadiologi.TanggalRencanaPeriksa,
+			StatusPemeriksaan:     orderRadiologi.StatusPemeriksaan,
+			Diagnosa:              orderRadiologi.Diagnosa,
+			TanggalOrder:          orderRadiologi.TanggalOrder,
+			StandarPelayanan:      orderRadiologi.StandarPelayanan,
+			Kelas:                 orderRadiologi.Kelas,
+			WaktuOrder:            orderRadiologi.WaktuOrder,
+			KDGedung:              orderRadiologi.KDGedung,
+			Gedung:                orderRadiologi.Gedung,
+			KDRuangan:             orderRadiologi.KDRuangan,
+			Ruangan:               orderRadiologi.Ruangan,
+			KDKategoriKamar:       orderRadiologi.KDKategoriKamar,
+			KategoriKamar:         orderRadiologi.KategoriKamar,
+			KDKamar:               orderRadiologi.KDKamar,
+			Kamar:                 orderRadiologi.Kamar,
+			KDBed:                 orderRadiologi.KDBed,
+			Bed:                   orderRadiologi.Bed,
+			KirimKeRadiologi:      now.Format("02-01-2006 15:04:05"),
+			Diterima:              now.Format("15:04:05"),
+			Selesai:               now.Format("15:04:05"),
+		},
+		ListOrderRadiologiItems: orderRadiologiItems,
+		ListTindakanRadiologi:   tindakanRadiologi,
+	}
+
+	// Add logging before publishing
+	logData := fmt.Sprintf(`
+=== PUBLISH BILLING RADIOLOGI LOG ===
+Nomor Order: %s
+No Registrasi: %s
+Nama Pasien: %s
+Dokter: %s
+Tanggal Order: %s
+Jumlah Item Radiologi: %d
+Jumlah Tindakan: %d
+===========================
+`,
+		payload.OrderRadiologi.NomorOrder,
+		payload.OrderRadiologi.NoRegistrasi,
+		payload.OrderRadiologi.NamaPasien,
+		payload.OrderRadiologi.NamaDokter,
+		payload.OrderRadiologi.TanggalOrder,
+		len(payload.ListOrderRadiologiItems),
+		len(payload.ListTindakanRadiologi),
+	)
+	fmt.Println(logData)
+
+	dataJson, err := json.Marshal(payload)
+	if err != nil {
+		return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err)
+	}
+
+	// Log the actual JSON being sent
+	fmt.Printf("Data JSON yang dikirim ke NATS:\n%s\n", string(dataJson))
+
+	topic := "terima.tindakan.billing.radiologi"
+	if _, err_req := s.nc.Request(topic, dataJson, 2*time.Second); err_req != nil {
+		return fmt.Errorf("gagal publish ke NATS: %v", err_req)
+	}
+
+	updateQuery := `UPDATE erm.order_radiologi
+                   SET kirim_ke_radiologi = ?,
+                       status_order = 'selesai',
+                       diterima = ?,
+                       selesai = ?
+                   WHERE nomor_order = ?`
+
+	if err := s.database.Exec(updateQuery,
+		now.Format("15:04:05"),
+		now.Format("15:04:05"),
+		now.Format("15:04:05"),
+		nomorOrder).Error; err != nil {
+		return fmt.Errorf("gagal update status KirimKeRadiologi: %v", err)
 	}
 
 	return nil
