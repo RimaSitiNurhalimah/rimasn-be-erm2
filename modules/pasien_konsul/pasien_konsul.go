@@ -54,6 +54,7 @@ type PasienKonsul struct {
 	WaktuSelesaiLayanan  string `json:"waktu_selesai_layanan" gorm:"type:varchar(50)"`
 	StatusKonsul         string `json:"status_konsul" gorm:"type:varchar(255)"`
 	WaktuKonsulTerkirim  string `json:"waktu_konsul_terkirim" gorm:"type:varchar(50)"`
+	TanggalLahir         string `json:"tanggal_lahir" gorm:"type:varchar(100)"`
 }
 
 type PasienKonsulCreate struct {
@@ -130,6 +131,7 @@ type Pasien struct {
 	KdDokter          int    `json:"kd_dokter"`
 	KdDokterBpjs      string `json:"kd_dokter_bpjs"`
 	Dokter            string `json:"dokter"`
+	TanggalLahir      string `json:"tanggal_lahir"`
 }
 
 type PasienKonsulStatus struct {

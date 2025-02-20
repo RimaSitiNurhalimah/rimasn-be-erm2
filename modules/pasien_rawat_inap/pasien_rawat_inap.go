@@ -38,6 +38,7 @@ type PasienRawatInap struct {
 	Kamar                       string    `json:"kamar" gorm:"column:kamar"`
 	KdBed                       int64     `json:"kd_bed" gorm:"column:kd_bed"`
 	Bed                         string    `json:"bed" gorm:"column:bed"`
+	TanggalLahir                string    `json:"tanggal_lahir" gorm:"type:varchar(100)"`
 	CreatedAt                   time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt                   time.Time `json:"-" gorm:"autoUpdateTime"`
 	StatusSelesaiLayanan        bool      `json:"status_selesai_layanan" gorm:"type:boolean;default:false"`
