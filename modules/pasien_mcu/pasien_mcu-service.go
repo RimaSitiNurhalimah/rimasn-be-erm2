@@ -9,9 +9,9 @@ import (
 )
 
 type PasienMCUService interface {
-	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string) ([]PasienMCU, int64, error)
+	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, tanggalRegistrasi string) ([]PasienMCU, int64, error)
 	UpdateStatus(noRegistrasi string) error
-	GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string) ([]PasienMCU, int64, error)
+	GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, tanggalRegistrasi string) ([]PasienMCU, int64, error)
 	GetByNoRegistrasi(noRegistrasi string) (*PasienMCU, error)
 }
 
@@ -27,7 +27,7 @@ func NewPasienMCUService(db *gorm.DB, nc *nats.Conn) PasienMCUService {
 	}
 }
 
-func (s *pasienMCUService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string) ([]PasienMCU, int64, error) {
+func (s *pasienMCUService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, tanggalRegistrasi string) ([]PasienMCU, int64, error) {
 	var pasienMCU []PasienMCU
 	var totalRow int64
 
@@ -50,6 +50,9 @@ func (s *pasienMCUService) GetList(limit, offset, page int, kdDokter int64, dokt
 	if search != "" {
 		query = query.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
+	if tanggalRegistrasi != "" {
+		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
+	}
 
 	// Count total rows with applied filters
 	err := query.Count(&totalRow).Error
@@ -70,7 +73,7 @@ func (s *pasienMCUService) GetList(limit, offset, page int, kdDokter int64, dokt
 	return pasienMCU, totalRow, nil
 }
 
-func (s *pasienMCUService) GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string) ([]PasienMCU, int64, error) {
+func (s *pasienMCUService) GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, tanggalRegistrasi string) ([]PasienMCU, int64, error) {
 	var pasienMCU []PasienMCU
 	var totalRow int64
 
@@ -93,6 +96,9 @@ func (s *pasienMCUService) GetListSelesaiLayanan(limit, offset, page int, kdDokt
 	}
 	if search != "" {
 		query = query.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+	}
+	if tanggalRegistrasi != "" {
+		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
 	}
 
 	// Count total rows with applied filters

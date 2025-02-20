@@ -10,9 +10,9 @@ import (
 )
 
 type PasienKemoterapiService interface {
-	GetListKemoterapi(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi string) ([]PasienKemoterapi, int64, error)
+	GetListKemoterapi(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string) ([]PasienKemoterapi, int64, error)
 	UpdateStatusKemoterapi(noRegistrasi string) error
-	GetListSelesaiKemoterapi(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi string) ([]PasienKemoterapi, int64, error)
+	GetListSelesaiKemoterapi(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string) ([]PasienKemoterapi, int64, error)
 	GetByNoRegistrasiKemoterapi(noRegistrasi string) (*PasienKemoterapi, error)
 	SendStatus(noRegistrasi string) error
 }
@@ -29,7 +29,7 @@ func NewPasienKemoterapiService(db *gorm.DB, nc *nats.Conn) PasienKemoterapiServ
 	}
 }
 
-func (s *pasienKemoterapiService) GetListKemoterapi(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi string) ([]PasienKemoterapi, int64, error) {
+func (s *pasienKemoterapiService) GetListKemoterapi(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string) ([]PasienKemoterapi, int64, error) {
 	var pasienKemoterapi []PasienKemoterapi
 	var totalRow int64
 
@@ -59,6 +59,9 @@ func (s *pasienKemoterapiService) GetListKemoterapi(limit, offset, page int, kdD
 	if kdInstalasi != "" {
 		query = query.Where("kd_instalasi = ?", kdInstalasi)
 	}
+	if tanggalRegistrasi != "" {
+		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
+	}
 
 	err := query.Count(&totalRow).Error
 	if err != nil {
@@ -77,7 +80,7 @@ func (s *pasienKemoterapiService) GetListKemoterapi(limit, offset, page int, kdD
 	return pasienKemoterapi, totalRow, nil
 }
 
-func (s *pasienKemoterapiService) GetListSelesaiKemoterapi(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi string) ([]PasienKemoterapi, int64, error) {
+func (s *pasienKemoterapiService) GetListSelesaiKemoterapi(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string) ([]PasienKemoterapi, int64, error) {
 	var pasienKemoterapi []PasienKemoterapi
 	var totalRow int64
 
@@ -105,6 +108,9 @@ func (s *pasienKemoterapiService) GetListSelesaiKemoterapi(limit, offset, page i
 	}
 	if kdInstalasi != "" {
 		query = query.Where("kd_instalasi = ?", kdInstalasi)
+	}
+	if tanggalRegistrasi != "" {
+		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
 	}
 
 	err := query.Count(&totalRow).Error
@@ -175,10 +181,10 @@ func (s *pasienKemoterapiService) SendStatus(noRegistrasi string) error {
 	}
 
 	payload := PasienKemoterapiStatus{
-		NoRegistrasi:   pasien.NoRegistrasi,
+		NoRegistrasi:         pasien.NoRegistrasi,
 		StatusSelesaiLayanan: pasien.StatusSelesaiLayanan,
 	}
-	
+
 	dataJson, err := json.Marshal(payload)
 	if err != nil {
 		return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err)
@@ -191,4 +197,3 @@ func (s *pasienKemoterapiService) SendStatus(noRegistrasi string) error {
 
 	return nil
 }
-

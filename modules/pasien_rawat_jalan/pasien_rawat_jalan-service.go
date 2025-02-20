@@ -12,13 +12,12 @@ import (
 )
 
 type PasienRawatJalanService interface {
-	GetList(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string) ([]PasienRawatJalan, int64, error)
+	GetList(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalRegistrasi string) ([]PasienRawatJalan, int64, error)
 	GetListSelesaiLayanan(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string) ([]PasienRawatJalan, int64, error)
 	UpdateStatus(noRegistrasi string) error
 	GetByNoRegistrasi(noRegistrasi string) (PasienRawatJalan, error)
 	SendStatus(noRegistrasi string) error
 }
-
 
 type pasienRawatJalanService struct {
 	db *gorm.DB
@@ -32,7 +31,7 @@ func NewPasienRawatJalanService(db *gorm.DB, nc *nats.Conn) PasienRawatJalanServ
 	}
 }
 
-func (s *pasienRawatJalanService) GetList(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string) ([]PasienRawatJalan, int64, error) {
+func (s *pasienRawatJalanService) GetList(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalRegistrasi string) ([]PasienRawatJalan, int64, error) {
 	var admLayanans []PasienRawatJalan
 	var totalRow int64
 
@@ -60,6 +59,9 @@ func (s *pasienRawatJalanService) GetList(limit, offset, page int, search string
 	}
 	if KDInstansi != "" {
 		query = query.Where("kd_instalasi = ?", KDInstansi)
+	}
+	if tanggalRegistrasi != "" {
+		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
 	}
 
 	err := query.Count(&totalRow).Error
@@ -177,7 +179,7 @@ func (s *pasienRawatJalanService) SendStatus(noRegistrasi string) error {
 	}
 
 	payload := PasienRawatJalanStatus{
-		NoRegistrasi:   pasien.NoRegistrasi,
+		NoRegistrasi:         pasien.NoRegistrasi,
 		StatusSelesaiLayanan: pasien.StatusSelesaiLayanan,
 	}
 
