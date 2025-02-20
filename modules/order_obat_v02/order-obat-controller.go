@@ -452,6 +452,21 @@ func (db *OrderObatController) PublishOrderObat(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "Publish berhasil"})
 }
 
+func (db *OrderObatController) PublishOrderObatBilling(c *gin.Context) {
+	nomorResep := c.Param("nomor_resep")
+	if nomorResep == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "nomor resep tidak boleh kosong"})
+		return
+	}
+	err := db.service.PublishOrderObatBilling(nomorResep)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	c.JSON(http.StatusOK, gin.H{"message": "Publish berhasil"})
+	
+}
+
 func (db *OrderObatController) CreateBulkTindakanLabRacikan(c *gin.Context) {
 	var inputs []TindakanLabRacikanCreate
 	if err := c.ShouldBindJSON(&inputs); err != nil {
