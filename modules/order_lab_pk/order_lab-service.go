@@ -171,10 +171,35 @@ func (s *orderLabService) Publish(nomorOrderLab string) error {
 		ListOrderLabItems: listOrderLabItems,
 	}
 
+	// Add logging before publishing
+	logData := fmt.Sprintf(`
+=== PUBLISH ORDER LAB LOG ===
+Nomor Order: %s
+No Registrasi: %s
+Nama Pasien: %s
+Tipe Lab: %s
+Dokter: %s
+Tanggal Order: %s
+Jumlah Item: %d
+===========================
+`,
+		payload.OrderLab.NomorOrder,
+		payload.OrderLab.NoRegistrasi,
+		payload.OrderLab.NamaPasien,
+		payload.OrderLab.TipeLab,
+		payload.OrderLab.NamaDokter,
+		payload.OrderLab.TanggalOrder,
+		len(payload.ListOrderLabItems),
+	)
+	fmt.Println(logData)
+
 	dataJson, err := json.Marshal(payload)
 	if err != nil {
 		return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err)
 	}
+
+	// Log the actual JSON being sent
+	fmt.Printf("Data JSON yang dikirim ke NATS:\n%s\n", string(dataJson))
 
 	if _, err_req := s.nc.Request(topic, dataJson, 2*time.Second); err_req != nil {
 		return fmt.Errorf("gagal publish ke NATS dengan topic %s: %v", topic, err_req)
@@ -353,6 +378,7 @@ func (s *orderLabService) PublishTindakanLab(nomorOrderLab string) error {
 		return fmt.Errorf("gagal mencari data tindakan lab: %v", err)
 	}
 
+	now := time.Now()
 	payload := PayloadTindakanLab{
 		OrderLab: OrderLab{
 			NomorOrder:            orderObat.NomorOrder,
@@ -387,15 +413,44 @@ func (s *orderLabService) PublishTindakanLab(nomorOrderLab string) error {
 			Kamar:                 orderObat.Kamar,
 			KDBed:                 orderObat.KDBed,
 			Bed:                   orderObat.Bed,
+			KirimKeLab:            now.Format("02-01-2006 15:04:05"),
+			Diterima:              now.Format("15:04:05"),
+			Selesai:               now.Format("15:04:05"),
 		},
 		ListTindakanLab:   listTindakanLab,
 		ListOrderLabItems: listOrderLabItems,
 	}
 
+	logData := fmt.Sprintf(`
+	=== PUBLISH TINDAKAN LAB LOG ===
+	Nomor Order: %s
+	No Registrasi: %s
+	Nama Pasien: %s
+	Tipe Lab: %s
+	Dokter: %s
+	Tanggal Order: %s
+	Jumlah Item Lab: %d
+	Jumlah Tindakan: %d
+	===========================
+	`,
+		payload.OrderLab.NomorOrder,
+		payload.OrderLab.NoRegistrasi,
+		payload.OrderLab.NamaPasien,
+		payload.OrderLab.TipeLab,
+		payload.OrderLab.NamaDokter,
+		payload.OrderLab.TanggalOrder,
+		len(payload.ListOrderLabItems),
+		len(payload.ListTindakanLab),
+	)
+	fmt.Println(logData)
+
 	dataJson, err := json.Marshal(payload)
 	if err != nil {
 		return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err)
 	}
+
+	// Log the actual JSON being sent
+	fmt.Printf("Data JSON yang dikirim ke NATS:\n%s\n", string(dataJson))
 
 	if _, err_req := s.nc.Request(topic, dataJson, 2*time.Second); err_req != nil {
 		return fmt.Errorf("gagal publish ke NATS dengan topic %s: %v", topic, err_req)
