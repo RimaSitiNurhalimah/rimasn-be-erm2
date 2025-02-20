@@ -52,6 +52,7 @@ type PasienRawatBersama struct {
 	WaktuSelesaiLayanan  string `json:"waktu_selesai_layanan" gorm:"type:varchar(50)"`
 	StatusInvite         string `json:"status_invite" gorm:"type:varchar(255)"`
 	WaktuInviteTerkirim  string `json:"waktu_invite_terkirim" gorm:"type:varchar(50)"`
+	TanggalLahir         string `json:"tanggal_lahir" gorm:"type:varchar(100)"`
 }
 
 type PasienRawatBersamaCreate struct {
@@ -142,4 +143,5 @@ type PasienRawatInap struct {
 	WaktuSelesaiLayanan  string `json:"waktu_selesai_layanan" gorm:"type:varchar(50)"`
 	StatusInvite         string `json:"status_invite" gorm:"type:varchar(255)"`
 	WaktuInviteTerkirim  string `json:"waktu_invite_terkirim" gorm:"type:varchar(50)"`
+	TanggalLahir         string `json:"tanggal_lahir" gorm:"type:varchar(100)"`
 }

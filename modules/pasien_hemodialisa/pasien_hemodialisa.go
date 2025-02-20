@@ -5,7 +5,7 @@ import "time"
 type PasienHemodialisa struct {
 	NoRegistrasi         string    `json:"no_registrasi" gorm:"primaryKey;type:varchar(30);"`
 	NoReferensi          string    `json:"no_referensi" gorm:"type:varchar(30)"`
-	Referensi           string    `json:"referensi" gorm:"type:varchar(30)"`
+	Referensi            string    `json:"referensi" gorm:"type:varchar(30)"`
 	TanggalRegistrasi    string    `json:"tanggal_registrasi" gorm:"type:varchar(30)"`
 	JamMasuk             string    `json:"jam_masuk" gorm:"type:varchar(20)"`
 	NoPesertaBpjs        string    `json:"no_peserta_bpjs" gorm:"type:varchar(30);"`
@@ -25,6 +25,7 @@ type PasienHemodialisa struct {
 	FotoURLIdentitas     string    `json:"foto_url_identitas" gorm:"type:text"`
 	FotoPasien           string    `json:"foto_pasien" gorm:"type:text"`
 	FotoIdentitas        string    `json:"foto_identitas" gorm:"type:text"`
+	TanggalLahir         string    `json:"tanggal_lahir" gorm:"type:varchar(100)"`
 	CreatedAt            time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt            time.Time `json:"-" gorm:"autoUpdateTime"`
 	KDDokter             int64     `json:"kd_dokter"`
@@ -39,5 +40,3 @@ type PasienHemodialisaStatus struct {
 	NoRegistrasi         string `json:"no_registrasi"`
 	StatusSelesaiLayanan bool   `json:"status_selesai_layanan"`
 }
-
-
