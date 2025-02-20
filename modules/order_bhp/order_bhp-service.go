@@ -1,0 +1,248 @@
+package orderbhp
+
+import (
+	"errors"
+	"fmt"
+	"time"
+
+	"github.com/nats-io/nats.go"
+	"gorm.io/gorm"
+)
+
+type OrderBhpService interface {
+	CreateOrderBhp(input *OrderBhpCreate) (*OrderBhp, error)
+	CreateOrderBarangBhp(input *OrderBarangBhpCreate) (*OrderBarangBhp, error)
+	UpdateOrderBhp(input *OrderBhpUpdate) (*OrderBhp, error)
+	UpdateOrderBarangBhp(input *OrderBarangBhpUpdate) (*OrderBarangBhp, error)
+	DeleteOrderBarangBhp(input *OrderBarangBhp) (*OrderBarangBhp, error)
+	GetOrderBhpBarangBhpByNomorOrder(nomorOrder string, limit, offset, page int, search string) ([]OrderBhp, int64, error)
+	GetListOrderBhpBarangBhp(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderBhp, int64, error)
+}
+
+type orderBhpService struct {
+	db *gorm.DB
+	nc *nats.Conn
+}
+
+func NewOrderBhpService(db *gorm.DB, nc *nats.Conn) OrderBhpService {
+	return &orderBhpService{
+		db: db,
+		nc: nc,
+	}
+}
+
+func (s *orderBhpService) CreateOrderBhp(input *OrderBhpCreate) (*OrderBhp, error) {
+	now := time.Now()
+	orderBhp := OrderBhp{
+		NomorOrder:        now.Format("20060102150405"),
+		NoRegistrasi:      input.NoRegistrasi,
+		NamaPasien:        input.NamaPasien,
+		CaraBayar:         input.CaraBayar,
+		KdInstalasi:       input.KdInstalasi,
+		NamaInstalasi:     input.NamaInstalasi,
+		KdUnitPelayanan:   input.KdUnitPelayanan,
+		NamaUnitPelayanan: input.NamaUnitPelayanan,
+		TipePetugasMedis:  input.TipePetugasMedis,
+		KdPetugasMedis:    input.KdPetugasMedis,
+		KdTujuanOrder:     input.KdTujuanOrder,
+		TujuanOrder:       input.TujuanOrder,
+		KDGedung:          input.KDGedung,
+		Gedung:            input.Gedung,
+		KDRuangan:         input.KDRuangan,
+		Ruangan:           input.Ruangan,
+		KDKamar:           input.KDKamar,
+		Kamar:             input.Kamar,
+		KDKategoriKamar:   input.KDKategoriKamar,
+		KategoriKamar:     input.KategoriKamar,
+		KDBed:             input.KDBed,
+		Bed:               input.Bed,
+		TanggalOrder:      now.Format("02-01-2006"),
+		WaktuOrder:        now.Format("15:04:05"),
+		CreatedAt:         now,
+	}
+
+	if err := s.db.Create(&orderBhp).Error; err != nil {
+		return nil, err
+	}
+
+	return &orderBhp, nil
+}
+
+func (s *orderBhpService) CreateOrderBarangBhp(input *OrderBarangBhpCreate) (*OrderBarangBhp, error) {
+	now := time.Now()
+	orderBarangBhp := OrderBarangBhp{
+		IDBarangBhp:   now.Format("20060102150405"),
+		NomorOrder:    input.NomorOrder,
+		KodeBarang:    input.KodeBarang,
+		NamaBarang:    input.NamaBarang,
+		JumlahBarang:  input.JumlahBarang,
+		HargaJual:     input.HargaJual,
+		FrekuensiHari: input.FrekuensiHari,
+		KdAturanPakai: input.KdAturanPakai,
+		AturanPakai:   input.AturanPakai,
+		KdSatuan:      input.KdSatuan,
+		Satuan:        input.Satuan,
+		Catatan:       input.Catatan,
+		CreatedAt:     now,
+		UpdatedAt:     now,
+	}
+
+	if err := s.db.Create(&orderBarangBhp).Error; err != nil {
+		return nil, err
+	}
+
+	return &orderBarangBhp, nil
+}
+
+func (s *orderBhpService) UpdateOrderBhp(input *OrderBhpUpdate) (*OrderBhp, error) {
+	var orderBhp OrderBhp
+
+	if err := s.db.Table("erm.order_bhp").
+		Where("nomor_order = ?", input.NomorOrder).
+		First(&orderBhp).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, fmt.Errorf("data dengan nomor order %s tidak ditemukan", input.NomorOrder)
+		}
+		return nil, fmt.Errorf("gagal menemukan data: %v", err)
+	}
+
+	orderBhp.NoRegistrasi = input.NoRegistrasi
+	orderBhp.NamaPasien = input.NamaPasien
+	orderBhp.CaraBayar = input.CaraBayar
+	orderBhp.KdInstalasi = input.KdInstalasi
+	orderBhp.NamaInstalasi = input.NamaInstalasi
+	orderBhp.KdUnitPelayanan = input.KdUnitPelayanan
+	orderBhp.NamaUnitPelayanan = input.NamaUnitPelayanan
+	orderBhp.TipePetugasMedis = input.TipePetugasMedis
+	orderBhp.KdPetugasMedis = input.KdPetugasMedis
+	orderBhp.KdTujuanOrder = input.KdTujuanOrder
+	orderBhp.TujuanOrder = input.TujuanOrder
+	orderBhp.KDGedung = input.KDGedung
+	orderBhp.Gedung = input.Gedung
+	orderBhp.KDRuangan = input.KDRuangan
+	orderBhp.Ruangan = input.Ruangan
+	orderBhp.KDKamar = input.KDKamar
+	orderBhp.Kamar = input.Kamar
+	orderBhp.KDKategoriKamar = input.KDKategoriKamar
+	orderBhp.KategoriKamar = input.KategoriKamar
+	orderBhp.KDBed = input.KDBed
+	orderBhp.Bed = input.Bed
+	orderBhp.UpdatedAt = time.Now()
+
+	if err := s.db.Save(&orderBhp).Error; err != nil {
+		return nil, err
+	}
+
+	return &orderBhp, nil
+}
+
+func (s *orderBhpService) UpdateOrderBarangBhp(input *OrderBarangBhpUpdate) (*OrderBarangBhp, error) {
+	var orderBarangBhp OrderBarangBhp
+
+	if err := s.db.Table("erm.order_barang_bhp").
+		Where("id_barang_bhp = ?", input.IDBarangBhp).
+		First(&orderBarangBhp).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, fmt.Errorf("data dengan id barang bhp %s tidak ditemukan", input.IDBarangBhp)
+		}
+		return nil, fmt.Errorf("gagal menemukan data: %v", err)
+	}
+
+	orderBarangBhp.NomorOrder = input.NomorOrder
+	orderBarangBhp.KodeBarang = input.KodeBarang
+	orderBarangBhp.NamaBarang = input.NamaBarang
+	orderBarangBhp.JumlahBarang = input.JumlahBarang
+	orderBarangBhp.HargaJual = input.HargaJual
+	orderBarangBhp.FrekuensiHari = input.FrekuensiHari
+	orderBarangBhp.KdAturanPakai = input.KdAturanPakai
+	orderBarangBhp.AturanPakai = input.AturanPakai
+	orderBarangBhp.KdSatuan = input.KdSatuan
+	orderBarangBhp.Satuan = input.Satuan
+	orderBarangBhp.Catatan = input.Catatan
+	orderBarangBhp.UpdatedAt = time.Now()
+
+	if err := s.db.Save(&orderBarangBhp).Error; err != nil {
+		return nil, err
+	}
+
+	return &orderBarangBhp, nil
+
+}
+
+func (s *orderBhpService) DeleteOrderBarangBhp(input *OrderBarangBhp) (*OrderBarangBhp, error) {
+	var orderBarangBhp OrderBarangBhp
+
+	if err := s.db.Table("erm.order_barang_bhp").
+		Where("id_barang_bhp = ?", input.IDBarangBhp).
+		First(&orderBarangBhp).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, fmt.Errorf("data dengan id barang bhp %s tidak ditemukan", input.IDBarangBhp)
+		}
+		return nil, fmt.Errorf("gagal mencari data dengan id barang bhp %s: %v", input.IDBarangBhp, err)
+	}
+
+	if err := s.db.Table("erm.order_barang_bhp").
+		Where("id_barang_bhp = ?", input.IDBarangBhp).
+		Delete(nil).Error; err != nil {
+		return nil, fmt.Errorf("gagal menghapus data dengan barang bhp %s: %v", input.IDBarangBhp, err)
+	}
+
+	return &orderBarangBhp, nil
+}
+
+func (s *orderBhpService) GetOrderBhpBarangBhpByNomorOrder(nomorOrder string, limit, offset, page int, search string) ([]OrderBhp, int64, error) {
+	var orders []OrderBhp
+	var totalRow int64
+
+	query := s.db.Table("erm.order_bhp").Model(&OrderBhp{})
+	query = query.Where("nomor_order = ?", nomorOrder)
+
+	if err := query.Count(&totalRow).Error; err != nil {
+		return nil, 0, err
+	}
+
+	if page > 0 {
+		offset = (page - 1) * limit
+	}
+
+	if err := query.Limit(limit).Offset(offset).Find(&orders).Error; err != nil {
+		return nil, 0, err
+	}
+
+	return orders, totalRow, nil
+}
+
+func (s *orderBhpService) GetListOrderBhpBarangBhp(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderBhp, int64, error) {
+	var orders []OrderBhp
+	var totalRow int64
+
+	query := s.db.Table("erm.order_bhp").Model(&OrderBhp{})
+
+	if noReg != "" {
+		query = query.Where("no_registrasi = ?", noReg)
+	}
+
+	if statusOrder != "" {
+		query = query.Where("status_order = ?", statusOrder)
+	} else {
+		query = query.Where("status_order != ?", "selesai")
+	}
+
+	if search != "" {
+		query = query.Where("nomor_order ILIKE ?", "%"+search+"%")
+	}
+
+	if err := query.Count(&totalRow).Error; err != nil {
+		return nil, 0, err
+	}
+
+	if page > 0 {
+		offset = (page - 1) * limit
+	}
+
+	if err := query.Limit(limit).Offset(offset).Find(&orders).Error; err != nil {
+		return nil, 0, err
+	}
+
+	return orders, totalRow, nil
+}

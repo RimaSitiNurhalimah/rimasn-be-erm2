@@ -199,3 +199,90 @@ func (c *OrderLabController) GetOrderLabItemByID(ctx *gin.Context) {
 
 	ctx.JSON(http.StatusOK, gin.H{"data": orderLabItem})
 }
+
+func (c *OrderLabController) CreateTindakanLab(ctx *gin.Context) {
+	var input TindakanLabCreate
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	tindakanLab, err := c.service.CreateTindakanLab(&input)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"data": tindakanLab})
+}
+
+func (c *OrderLabController) DeleteTindakanLab(ctx *gin.Context) {
+	id := ctx.Param("id")
+
+	if err := c.service.DeleteTindakanLab(id); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"message": "Tindakan lab berhasil dihapus"})
+}
+
+func (c *OrderLabController) GetListTindakanLab(ctx *gin.Context) {
+	nomorOrder := ctx.Param("nomor_order")
+	limitStr := ctx.Query("limit")
+	offsetStr := ctx.Query("offset")
+	pageStr := ctx.Query("page")
+
+	limit := 10
+	offset := 0
+	page := 0
+
+	if limitStr != "" {
+		l, err := strconv.Atoi(limitStr)
+		if err == nil {
+			limit = l
+		}
+	}
+
+	if offsetStr != "" {
+		o, err := strconv.Atoi(offsetStr)
+		if err == nil {
+			offset = o
+		}
+	}
+
+	if pageStr != "" {
+		p, err := strconv.Atoi(pageStr)
+		if err == nil {
+			page = p
+		}
+	}
+
+	tindakans, totalRow, err := c.service.GetListTindakanLab(nomorOrder, limit, offset, page)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	response := struct {
+		TotalRow int64         `json:"total_row"`
+		Data     []TindakanLab `json:"data"`
+	}{
+		TotalRow: totalRow,
+		Data:     tindakans,
+	}
+
+	ctx.JSON(http.StatusOK, response)
+}
+
+func (c *OrderLabController) SendToLab(ctx *gin.Context) {
+	nomorOrder := ctx.Param("nomor_order")
+
+	err := c.service.PublishTindakanLab(nomorOrder)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"message": "Kirim ke lab berhasil"})
+}

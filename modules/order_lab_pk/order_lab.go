@@ -92,9 +92,10 @@ type OrderLabUpdate struct {
 	TanggalOrder          string `json:"tanggal_order" gorm:"column:tanggal_order"`
 }
 
-type PayloadTindakanLab struct {
+type PayloadOrderLab struct {
 	OrderLab          OrderLab        `json:"order_lab"`
 	ListOrderLabItems []OrderLabItems `json:"list_order_lab_items"`
+	ListTindakanLab   []TindakanLab   `json:"list_tindakan_lab"`
 }
 
 type OrderLabItems struct {
