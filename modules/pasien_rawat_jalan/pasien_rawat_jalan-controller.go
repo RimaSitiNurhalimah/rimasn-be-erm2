@@ -56,9 +56,9 @@ func (c *PasienRawatJalanController) UpdateStatus(ctx *gin.Context) {
 	}
 
 	ctx.JSON(http.StatusOK, gin.H{
-		"message":  "Status berhasil diperbarui",
+		"message": "Status berhasil diperbarui",
 		// "tindakan": tindakan,
-		"pasien":   pasien,
+		"pasien": pasien,
 	})
 }
 
@@ -72,6 +72,7 @@ func (db *PasienRawatJalanController) GetList(ctx *gin.Context) {
 	kdDokterBpjs := ctx.Query("kd_dokter_bpjs")
 	kdUnitLayanan := ctx.Query("kd_unit_layanan")
 	kdInstansi := ctx.Query("kd_instalasi")
+	tanggalRegistrasi := ctx.Query("tanggal_registrasi")
 
 	limit := 10
 	offset := 0
@@ -106,7 +107,7 @@ func (db *PasienRawatJalanController) GetList(ctx *gin.Context) {
 		}
 	}
 
-	rawatjalan, totalRow, err := db.service.GetList(limit, offset, page, search, kdDokter, dokter, kdDokterBpjs, kdUnitLayanan, kdInstansi)
+	rawatjalan, totalRow, err := db.service.GetList(limit, offset, page, search, kdDokter, dokter, kdDokterBpjs, kdUnitLayanan, kdInstansi, tanggalRegistrasi)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return

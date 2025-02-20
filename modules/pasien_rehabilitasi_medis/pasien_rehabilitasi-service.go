@@ -10,7 +10,7 @@ import (
 )
 
 type PasienRehabilitasiMedisService interface {
-	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi string) ([]PasienRehabilitasiMedis, int64, error)
+	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string) ([]PasienRehabilitasiMedis, int64, error)
 	UpdateStatus(noRegistrasi string) error
 	GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi string) ([]PasienRehabilitasiMedis, int64, error)
 	GetByNoRegistrasi(noRegistrasi string) (*PasienRehabilitasiMedis, error)
@@ -29,7 +29,7 @@ func NewPasienRehabilitasiMedisService(db *gorm.DB, nc *nats.Conn) PasienRehabil
 	}
 }
 
-func (s *pasienRehabilitasiMedisService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi string) ([]PasienRehabilitasiMedis, int64, error) {
+func (s *pasienRehabilitasiMedisService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string) ([]PasienRehabilitasiMedis, int64, error) {
 	var pasienRehabilitasiMedis []PasienRehabilitasiMedis
 	var totalRow int64
 
@@ -57,6 +57,9 @@ func (s *pasienRehabilitasiMedisService) GetList(limit, offset, page int, kdDokt
 	}
 	if kdInstalasi != "" {
 		query = query.Where("kd_instalasi = ?", kdInstalasi)
+	}
+	if tanggalRegistrasi != "" {
+		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
 	}
 
 	err := query.Count(&totalRow).Error
@@ -177,10 +180,10 @@ func (s *pasienRehabilitasiMedisService) SendStatus(noRegistrasi string) error {
 	}
 
 	payload := PasienRehabilitasiMedisStatus{
-		NoRegistrasi:   pasien.NoRegistrasi,
+		NoRegistrasi:         pasien.NoRegistrasi,
 		StatusSelesaiLayanan: pasien.StatusSelesaiLayanan,
 	}
-	
+
 	dataJson, err := json.Marshal(payload)
 	if err != nil {
 		return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err)
@@ -193,4 +196,3 @@ func (s *pasienRehabilitasiMedisService) SendStatus(noRegistrasi string) error {
 
 	return nil
 }
-

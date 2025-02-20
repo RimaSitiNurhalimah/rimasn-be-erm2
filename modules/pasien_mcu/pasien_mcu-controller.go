@@ -36,8 +36,9 @@ func (c *pasienMCUController) GetList(ctx *gin.Context) {
 	dokter := ctx.DefaultQuery("dokter", "")
 	kdDokterBpjs := ctx.DefaultQuery("kd_dokter_bpjs", "")
 	search := ctx.DefaultQuery("search", "")
+	tanggalRegistrasi := ctx.DefaultQuery("tanggal_registrasi", "")
 
-	result, totalRow, err := c.service.GetList(limit, offset, page, kdDokter, dokter, kdDokterBpjs, search)
+	result, totalRow, err := c.service.GetList(limit, offset, page, kdDokter, dokter, kdDokterBpjs, search, tanggalRegistrasi)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -88,8 +89,9 @@ func (c *pasienMCUController) GetListSelesaiLayanan(ctx *gin.Context) {
 	dokter := ctx.DefaultQuery("dokter", "")
 	kdDokterBpjs := ctx.DefaultQuery("kd_dokter_bpjs", "")
 	search := ctx.DefaultQuery("search", "")
+	tanggalRegistrasi := ctx.DefaultQuery("tanggal_registrasi", "")
 
-	result, totalRow, err := c.service.GetListSelesaiLayanan(limit, offset, page, kdDokter, dokter, kdDokterBpjs, search)
+	result, totalRow, err := c.service.GetListSelesaiLayanan(limit, offset, page, kdDokter, dokter, kdDokterBpjs, search, tanggalRegistrasi)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
