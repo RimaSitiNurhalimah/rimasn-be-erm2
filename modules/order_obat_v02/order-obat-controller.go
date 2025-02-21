@@ -483,3 +483,48 @@ func (db *OrderObatController) CreateBulkTindakanLabRacikan(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{"data": results})
 }
+
+func (db *OrderObatController) GetListDetail(c *gin.Context) {
+	noRegistrasi := c.Param("no_registrasi")
+
+	// Get query parameters for pagination
+	limitStr := c.Query("limit")
+	offsetStr := c.Query("offset")
+	pageStr := c.Query("page")
+	search := c.Query("search")
+	statusOrder := c.Query("status_order")
+	idBilling := c.Query("id_billing")
+
+	limit := 10
+	offset := 0
+	page := 0
+
+	if limitStr != "" {
+		l, err := strconv.Atoi(limitStr)
+		if err == nil {
+			limit = l
+		}
+	}
+
+	if offsetStr != "" {
+		o, err := strconv.Atoi(offsetStr)
+		if err == nil {
+			offset = o
+		}
+	}
+
+	if pageStr != "" {
+		p, err := strconv.Atoi(pageStr)
+		if err == nil {
+			page = p
+		}
+	}
+
+	details, err := db.service.GetListDetail(noRegistrasi, limit, offset, page, search, statusOrder, idBilling)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, details)
+}
