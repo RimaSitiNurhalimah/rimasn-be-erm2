@@ -1,6 +1,7 @@
 package orderbhp
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
@@ -17,6 +18,7 @@ type OrderBhpService interface {
 	DeleteOrderBarangBhp(input *OrderBarangBhp) (*OrderBarangBhp, error)
 	GetOrderBhpBarangBhpByNomorOrder(nomorOrder string, limit, offset, page int, search string) ([]OrderBhp, int64, error)
 	GetListOrderBhpBarangBhp(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderBhp, int64, error)
+	SendOrderBhp(nomorOrder string) error
 }
 
 type orderBhpService struct {
@@ -245,4 +247,74 @@ func (s *orderBhpService) GetListOrderBhpBarangBhp(noReg string, limit, offset, 
 	}
 
 	return orders, totalRow, nil
+}
+
+func (s *orderBhpService) SendOrderBhp(nomorOrder string) error {
+	var orderBhp OrderBhp
+	var listOrderBarangBhp []OrderBarangBhp
+
+	if err := s.db.Table("erm.order_bhp").Where("nomor_order = ?", nomorOrder).First(&orderBhp).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return fmt.Errorf("nomor order bhp tidak ditemukan: %s", nomorOrder)
+		}
+		return fmt.Errorf("gagal mencari data di database: %v", err)
+	}
+
+	query := s.db.Table("erm.order_barang_bhp").Model(&OrderBarangBhp{})
+	query = query.Where("nomor_order = ?", nomorOrder)
+	if err := query.Find(&listOrderBarangBhp).Error; err != nil {
+		return fmt.Errorf("gagal mencari data di database: %v", err)
+	}
+
+	payload := PayloadOrderBhp{
+		OrderBhp: OrderBhp{
+			NomorOrder:        orderBhp.NomorOrder,
+			NoRegistrasi:      orderBhp.NoRegistrasi,
+			NamaPasien:        orderBhp.NamaPasien,
+			CaraBayar:         orderBhp.CaraBayar,
+			KdInstalasi:       orderBhp.KdInstalasi,
+			NamaInstalasi:     orderBhp.NamaInstalasi,
+			KdUnitPelayanan:   orderBhp.KdUnitPelayanan,
+			NamaUnitPelayanan: orderBhp.NamaUnitPelayanan,
+			TipePetugasMedis:  orderBhp.TipePetugasMedis,
+			KdPetugasMedis:    orderBhp.KdPetugasMedis,
+			KdTujuanOrder:     orderBhp.KdTujuanOrder,
+			TujuanOrder:       orderBhp.TujuanOrder,
+			TanggalOrder:      orderBhp.TanggalOrder,
+			WaktuOrder:        orderBhp.WaktuOrder,
+			KDGedung:          orderBhp.KDGedung,
+			Gedung:            orderBhp.Gedung,
+			KDRuangan:         orderBhp.KDRuangan,
+			Ruangan:           orderBhp.Ruangan,
+			KDKamar:           orderBhp.KDKamar,
+			Kamar:             orderBhp.Kamar,
+			KDKategoriKamar:   orderBhp.KDKategoriKamar,
+			KategoriKamar:     orderBhp.KategoriKamar,
+			KDBed:             orderBhp.KDBed,
+			Bed:               orderBhp.Bed,
+		},
+		OrderBarangBhpList: listOrderBarangBhp,
+	}
+
+	dataJson, err := json.Marshal(payload)
+	if err != nil {
+		return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err)
+	}
+
+	topic := "terima.order.bhp"
+	if _, err_req := s.nc.Request(topic, dataJson, 500*time.Millisecond); err_req != nil {
+		return fmt.Errorf("gagal publish ke NATS: %v", err_req)
+	}
+
+	query2 := `UPDATE erm.order_bhp
+		  SET status_order = 'dikirim',
+			  kirim_ke_farmasi = ? 
+		  WHERE nomor_order = ?`
+	formattedTime := time.Now().Format("02-01-2006 15:04:05")
+
+	if err := s.db.Exec(query2, formattedTime, nomorOrder).Error; err != nil {
+		return fmt.Errorf("gagal update status kirim ke farmasi: %v", err)
+	}
+
+	return nil
 }

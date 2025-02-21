@@ -66,8 +66,8 @@ func (db *OrderBhpController) GetListByNoRegistrasi(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"data":  orders,
-		"total": total,
+		"data":      orders,
+		"total_row": total,
 	})
 }
 
@@ -87,8 +87,8 @@ func (db *OrderBhpController) GetListByNomorOrder(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"data":  orders,
-		"total": total,
+		"data":      orders,
+		"total_row": total,
 	})
 }
 
@@ -99,11 +99,23 @@ func (db *OrderBhpController) DeleteOrderBhpById(c *gin.Context) {
 		IDBarangBhp: id,
 	}
 
-	result, err := db.service.DeleteOrderBarangBhp(orderBhp)
+	_, err := db.service.DeleteOrderBarangBhp(orderBhp)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"data": result})
+	c.JSON(http.StatusOK, gin.H{"message": "Data berhasil dihapus"})
+}
+
+func (db *OrderBhpController) SendOrderBhp(c *gin.Context) {
+	nomorOrder := c.Param("nomor_order")
+
+	err := db.service.SendOrderBhp(nomorOrder)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"message": "Order BHP berhasil dikirim"})
 }

@@ -144,3 +144,4 @@ type PayloadOrderBhp struct {
 	OrderBhp           OrderBhp         `json:"order_bhp" bson:"order_bhp"`
 	OrderBarangBhpList []OrderBarangBhp `json:"list_barang_bhp" bson:"list_barang_bhp"`
 }
+
