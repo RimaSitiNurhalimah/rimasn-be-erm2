@@ -23,6 +23,7 @@ type OrderLabService interface {
 	CreateTindakanLab(input *TindakanLabCreate) (*TindakanLab, error)
 	DeleteTindakanLab(id string) error
 	GetListTindakanLab(nomorOrder string, limit, offset, page int) ([]TindakanLab, int64, error)
+	DeleteOrderLab(nomorOrder string) error
 }
 
 type orderLabService struct {
@@ -532,4 +533,44 @@ type PayloadTindakanLab struct {
 	OrderLab          OrderLab        `json:"order_lab"`
 	ListTindakanLab   []TindakanLab   `json:"list_tindakan_lab"`
 	ListOrderLabItems []OrderLabItems `json:"list_order_lab_items"`
+}
+
+func (s *orderLabService) DeleteOrderLab(nomorOrder string) error {    var orderLab OrderLab
+    if err := s.database.Table("erm.order_lab").
+        Where("nomor_order = ?", nomorOrder).
+        First(&orderLab).Error; err != nil {
+        if errors.Is(err, gorm.ErrRecordNotFound) {
+            return fmt.Errorf("order lab dengan nomor %s tidak ditemukan", nomorOrder)
+        }
+        return fmt.Errorf("gagal mencari order lab: %v", err)
+    }
+
+    tx := s.database.Begin()
+
+    if err := tx.Table("erm.order_lab_items").
+        Where("nomor_order = ?", nomorOrder).
+        Delete(nil).Error; err != nil {
+        tx.Rollback()
+        return fmt.Errorf("gagal menghapus order lab items: %v", err)
+    }
+
+    if err := tx.Table("erm.tindakan_lab").
+        Where("nomor_order = ?", nomorOrder).
+        Delete(nil).Error; err != nil {
+        tx.Rollback()
+        return fmt.Errorf("gagal menghapus tindakan lab: %v", err)
+    }
+
+    if err := tx.Table("erm.order_lab").
+        Where("nomor_order = ?", nomorOrder).
+        Delete(nil).Error; err != nil {
+        tx.Rollback()
+        return fmt.Errorf("gagal menghapus order lab: %v", err)
+    }
+
+    if err := tx.Commit().Error; err != nil {
+        return fmt.Errorf("gagal menyimpan perubahan: %v", err)
+    }
+
+    return nil
 }

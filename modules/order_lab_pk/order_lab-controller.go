@@ -286,3 +286,18 @@ func (c *OrderLabController) SendToLab(ctx *gin.Context) {
 
 	ctx.JSON(http.StatusOK, gin.H{"message": "Kirim ke lab berhasil"})
 }
+
+func (c *OrderLabController) DeleteOrderLab(ctx *gin.Context) {
+	nomorOrder := ctx.Param("nomor_order")
+	if nomorOrder == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nomor order tidak boleh kosong"})
+		return
+	}
+
+	if err := c.service.DeleteOrderLab(nomorOrder); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"message": "Order lab berhasil dihapus"})
+}

@@ -22,6 +22,7 @@ type OrderRadiologiService interface {
 	DeleteTindakanOrderRadiologi(id string) error
 	GetListTindakanOrderRadiologi(nomorOrder string, limit, offset, page int) ([]TindakanOrderRadiologi, int64, error)
 	PublishBillingRadiologi(nomorOrder string) error
+	DeleteOrderRadiologi(nomorOrder string) error
 }
 
 type orderRadiologiService struct {
@@ -471,6 +472,53 @@ Jumlah Tindakan: %d
 		now.Format("15:04:05"),
 		nomorOrder).Error; err != nil {
 		return fmt.Errorf("gagal update status KirimKeRadiologi: %v", err)
+	}
+
+	return nil
+}
+
+func (s *orderRadiologiService) DeleteOrderRadiologi(nomorOrder string) error {
+	// First check if the order exists
+	var orderRadiologi OrderRadiologi
+	if err := s.database.Table("erm.order_radiologi").
+		Where("nomor_order = ?", nomorOrder).
+		First(&orderRadiologi).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return fmt.Errorf("order radiologi dengan nomor %s tidak ditemukan", nomorOrder)
+		}
+		return fmt.Errorf("gagal mencari order radiologi: %v", err)
+	}
+
+	// Begin transaction
+	tx := s.database.Begin()
+
+	// Delete related order radiologi items
+	if err := tx.Table("erm.order_radiologi_items").
+		Where("nomor_order = ?", nomorOrder).
+		Delete(nil).Error; err != nil {
+		tx.Rollback()
+		return fmt.Errorf("gagal menghapus order radiologi items: %v", err)
+	}
+
+	// Delete related tindakan order radiologi
+	if err := tx.Table("erm.tindakan_order_radiologi").
+		Where("nomor_order = ?", nomorOrder).
+		Delete(nil).Error; err != nil {
+		tx.Rollback()
+		return fmt.Errorf("gagal menghapus tindakan order radiologi: %v", err)
+	}
+
+	// Delete the order radiologi
+	if err := tx.Table("erm.order_radiologi").
+		Where("nomor_order = ?", nomorOrder).
+		Delete(nil).Error; err != nil {
+		tx.Rollback()
+		return fmt.Errorf("gagal menghapus order radiologi: %v", err)
+	}
+
+	// Commit transaction
+	if err := tx.Commit().Error; err != nil {
+		return fmt.Errorf("gagal menyimpan perubahan: %v", err)
 	}
 
 	return nil
