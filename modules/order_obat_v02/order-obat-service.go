@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log"
 	"time"
+
 	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
 )
@@ -20,7 +21,7 @@ type OrderObatService interface {
 	CreateOrderObatNonList(input *OrderObatNonListCreate) (*OrderObatNonList, error)
 	CreateOrderObatRacikan(input *OrderObatRacikanCreate) (*OrderObatRacikan, error)
 	CreateTindakanLabRacikan(input *TindakanLabRacikanCreate) (*TindakanLabRacikan, error)
-	GetListOrderObat(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderObat, int64, error)
+	GetListOrderObat(noReg string, limit, offset, page int, search string, statusOrder string, idBilling string) ([]OrderObat, int64, error)
 	GetListOrderObatNonRacikan(noOrder string, limit, offset, page int, search string) ([]OrderObatNonRacikan, int64, error)
 	GetListOrderObatNonList(noOrder string, limit, offset, page int, search string) ([]OrderObatNonList, int64, error)
 	GetListTindakanLabRacikan(idRacikan string, limit, offset, page int, search string) ([]TindakanLabRacikan, int64, error)
@@ -155,6 +156,7 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 	now := time.Now()
 	orderObat := OrderObat{
 		NomorResep:        now.Format("20060102150405"),
+		IDBilling:         input.IDBilling,
 		NoRegistrasi:      input.NoRegistrasi,
 		NamaPasien:        input.NamaPasien,
 		CaraBayar:         input.CaraBayar,
@@ -476,7 +478,7 @@ func (s *orderObatService) CreateBulkTindakanLabRacikan(inputs []TindakanLabRaci
 	return results, nil
 }
 
-func (s *orderObatService) GetListOrderObat(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderObat, int64, error) {
+func (s *orderObatService) GetListOrderObat(noReg string, limit, offset, page int, search string, statusOrder string, idBilling string) ([]OrderObat, int64, error) {
 	var orders []OrderObat
 	var totalRow int64
 
@@ -493,6 +495,9 @@ func (s *orderObatService) GetListOrderObat(noReg string, limit, offset, page in
 	}
 	if search != "" {
 		query = query.Where("nomor_resep ILIKE ?", "%"+search+"%")
+	}
+	if idBilling != "" {
+		query = query.Where("id_billing = ?", idBilling)
 	}
 
 	if err := query.Count(&totalRow).Error; err != nil {

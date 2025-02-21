@@ -105,6 +105,7 @@ func (db *OrderObatController) GetListByNoRegistrasi(c *gin.Context) {
 	search := c.Query("nomor_resep")
 	statusOrder := c.Query("status_order")
 	search = c.Query("search")
+	idBilling := c.Query("id_billing")
 
 	limit := 10
 	offset := 0
@@ -131,7 +132,7 @@ func (db *OrderObatController) GetListByNoRegistrasi(c *gin.Context) {
 		}
 	}
 
-	orders, totalRow, err := db.service.GetListOrderObat(noRegistrasi, limit, offset, page, search, statusOrder)
+	orders, totalRow, err := db.service.GetListOrderObat(noRegistrasi, limit, offset, page, search, statusOrder, idBilling)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
@@ -464,7 +465,7 @@ func (db *OrderObatController) PublishOrderObatBilling(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"message": "Publish berhasil"})
-	
+
 }
 
 func (db *OrderObatController) CreateBulkTindakanLabRacikan(c *gin.Context) {
