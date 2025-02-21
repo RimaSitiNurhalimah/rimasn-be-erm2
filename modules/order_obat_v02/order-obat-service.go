@@ -32,6 +32,7 @@ type OrderObatService interface {
 	PublishOrderObat(nomorResep string) error
 	PublishOrderObatBilling(nomorResep string) error
 	CreateBulkTindakanLabRacikan(inputs []TindakanLabRacikanCreate) ([]TindakanLabRacikan, error)
+	GetListDetail(noReg string, limit, offset, page int, search string, statusOrder string, idBilling string) (map[string]interface{}, error)
 }
 
 type orderObatService struct {
@@ -646,6 +647,7 @@ func (s *orderObatService) PublishOrderObat(nomorResep string) error {
 			KdPetugasMedis:    orderObat.KdPetugasMedis,
 			NamaPetugasMedis:  orderObat.NamaPetugasMedis,
 			TanggalResep:      orderObat.TanggalResep,
+			KdTujuanOrder:     orderObat.KdTujuanOrder,
 			TujuanOrder:       orderObat.TujuanOrder,
 			WaktuOrder:        orderObat.WaktuOrder,
 			KDGedung:          orderObat.KDGedung,
@@ -875,4 +877,58 @@ func (s *orderObatService) DeleteTindakanLabRacikan(idLabRacikan string) error {
 	}
 
 	return nil
+}
+
+func (s *orderObatService) GetListDetail(noReg string, limit, offset, page int, search string, statusOrder string, idBilling string) (map[string]interface{}, error) {
+	orders, totalRow, err := s.GetListOrderObat(noReg, limit, offset, page, search, statusOrder, idBilling)
+	if err != nil {
+		return nil, fmt.Errorf("failed to get order obat: %v", err)
+	}
+
+	var allDetails []map[string]interface{}
+
+	for _, order := range orders {
+		nomorResep := order.NomorResep
+
+		nonRacikan, _, err := s.GetListOrderObatNonRacikan(nomorResep, 100, 0, 0, "")
+		if err != nil {
+			return nil, fmt.Errorf("failed to get non-racikan orders: %v", err)
+		}
+
+		racikan, _, err := s.GetListOrderObatRacikan(nomorResep, 100, 0, 0, "")
+		if err != nil {
+			return nil, fmt.Errorf("failed to get racikan orders: %v", err)
+		}
+
+		nonList, _, err := s.GetListOrderObatNonList(nomorResep, 100, 0, 0, "")
+		if err != nil {
+			return nil, fmt.Errorf("failed to get non-list orders: %v", err)
+		}
+
+		var allLabRacikan []TindakanLabRacikan
+		for _, r := range racikan {
+			labRacikan, _, err := s.GetListTindakanLabRacikan(r.IDRacikan, 100, 0, 0, "")
+			if err != nil {
+				return nil, fmt.Errorf("failed to get lab racikan: %v", err)
+			}
+			allLabRacikan = append(allLabRacikan, labRacikan...)
+		}
+
+		orderDetail := map[string]interface{}{
+			"order_obat":                order,
+			"list_obat_non_racikan":     nonRacikan,
+			"list_obat_racikan":         racikan,
+			"list_obat_non_list":        nonList,
+			"list_tindakan_lab_racikan": allLabRacikan,
+		}
+
+		allDetails = append(allDetails, orderDetail)
+	}
+
+	result := map[string]interface{}{
+		"total_row": totalRow,
+		"data":      allDetails,
+	}
+
+	return result, nil
 }
