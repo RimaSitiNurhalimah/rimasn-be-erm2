@@ -53,5 +53,6 @@ func (s *OrderRadiologiServer) Init() {
 		orderRadiologi.DELETE("/delete-tindakan/:id", controller.DeleteTindakanOrderRadiologi)
 		orderRadiologi.GET("/get-list-tindakan/:nomor_order", controller.GetListTindakanOrderRadiologi)
 		orderRadiologi.POST("/send-billing-radiologi/:nomor_order", controller.SendBillingRadiologi)
+		orderRadiologi.DELETE("/delete-order/:nomor_order", controller.DeleteOrderRadiologi)
 	}
 }

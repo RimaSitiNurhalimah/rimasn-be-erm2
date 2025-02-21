@@ -276,3 +276,18 @@ func (c *OrderRadiologiController) SendBillingRadiologi(ctx *gin.Context) {
 
 	ctx.JSON(http.StatusOK, gin.H{"message": "Kirim ke billing radiologi berhasil"})
 }
+
+func (c *OrderRadiologiController) DeleteOrderRadiologi(ctx *gin.Context) {
+	nomorOrder := ctx.Param("nomor_order")
+	if nomorOrder == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nomor order tidak boleh kosong"})
+		return
+	}
+
+	if err := c.service.DeleteOrderRadiologi(nomorOrder); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"message": "Order radiologi berhasil dihapus"})
+}
