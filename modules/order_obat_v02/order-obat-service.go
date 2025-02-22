@@ -825,18 +825,7 @@ func (s *orderObatService) DeleteNonList(idNonList string) error {
 }
 
 func (s *orderObatService) DeleteRacikan(idRacikan string) error {
-	var exists bool
-	if err := s.database.Table("erm.tindakan_lab_racikan").
-		Select("1").
-		Where("id_racikan = ?", idRacikan).
-		Scan(&exists).Error; err != nil {
-		return fmt.Errorf("gagal memeriksa tabel tindakan_lab untuk id racikan %s: %v", idRacikan, err)
-	}
-
-	if exists {
-		return fmt.Errorf("data racikan tidak bisa dihapus karena masih mempunyai tindakan_lab, harap hapus tindakan lab terlebih dahulu")
-	}
-
+	// First check if the racikan exists
 	var existsCheck int64
 	if err := s.database.Table("erm.order_obat_racikan").
 		Where("id_racikan = ?", idRacikan).
@@ -847,6 +836,14 @@ func (s *orderObatService) DeleteRacikan(idRacikan string) error {
 	if existsCheck == 0 {
 		return fmt.Errorf("data dengan id racikan %s tidak ditemukan", idRacikan)
 	}
+
+	result := s.database.Table("erm.tindakan_lab_racikan").
+		Where("id_racikan = ?", idRacikan).
+		Delete(nil)
+	if result.Error != nil {
+		return fmt.Errorf("gagal menghapus data tindakan lab dengan id racikan %s: %v", idRacikan, result.Error)
+	}
+	log.Printf("Berhasil menghapus %d data tindakan lab untuk id racikan %s", result.RowsAffected, idRacikan)
 
 	if err := s.database.Table("erm.order_obat_racikan").
 		Where("id_racikan = ?", idRacikan).
