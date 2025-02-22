@@ -103,7 +103,7 @@ func (s *billingBarangService) CreateBillingBarang(input BillingBarangCreate) (*
 		NoRegistrasi:     input.NoRegistrasi,
 		NamaPasien:       input.NamaPasien,
 		TanggalBilling:   input.TanggalBilling,
-		JamLayanan:        input.JamLayanan,
+		JamLayanan:       input.JamLayanan,
 		TglCreated:       now.Format("02-01-2006"),
 		TglModified:      now.Format("02-01-2006"),
 	}
