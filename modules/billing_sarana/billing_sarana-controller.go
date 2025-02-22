@@ -13,6 +13,7 @@ type BillingSaranaController interface {
 	CreateBillingSarana(ctx *gin.Context)
 	UpdateBillingSarana(ctx *gin.Context)
 	DeleteBillingSarana(ctx *gin.Context)
+	GetBillingSaranaByIdBilling(ctx *gin.Context)
 }
 
 type billingSaranaController struct {
@@ -148,4 +149,41 @@ func (c *billingSaranaController) DeleteBillingSarana(ctx *gin.Context) {
 	}
 
 	ctx.JSON(http.StatusOK, gin.H{"message": "Billing sarana berhasil dihapus"})
+}
+
+func (c *billingSaranaController) GetBillingSaranaByIdBilling(ctx *gin.Context) {
+	idBilling := ctx.Param("id_billing")
+
+	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
+	offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
+	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "0"))
+
+	if limit < 1 {
+		limit = 10
+	}
+	if offset < 0 {
+		offset = 0
+	}
+	if page < 0 {
+		page = 0
+	}
+
+	result, totalRow, err := c.service.GetBillingSaranaByIdBilling(idBilling, limit, offset, page)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	if len(result) == 0 {
+		ctx.JSON(http.StatusOK, gin.H{
+			"data":      []BillingSarana{},
+			"total_row": totalRow,
+		})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"data":      result,
+		"total_row": totalRow,
+	})
 }
