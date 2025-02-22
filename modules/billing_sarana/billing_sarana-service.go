@@ -13,6 +13,7 @@ type BillingSaranaService interface {
 	CreateBillingSarana(input BillingSaranaCreate) (*BillingSarana, error)
 	UpdateBillingSarana(id string, input *BillingSaranaEdit) (*BillingSarana, error)
 	DeleteBillingSarana(id string) error
+	GetBillingSaranaByIdBilling(idBilling string, limit, offset, page int) ([]BillingSarana, int64, error)
 }
 
 type billingSaranaService struct {
@@ -88,6 +89,7 @@ func (s *billingSaranaService) CreateBillingSarana(input BillingSaranaCreate) (*
 	now := time.Now()
 	billingSarana := &BillingSarana{
 		ID:                now.Format("20060102150405"),
+		IDBilling:         input.IDBilling,
 		KdInstalasi:       input.KdInstalasi,
 		NamaInstalasi:     input.NamaInstalasi,
 		KodeTindakan:      input.KodeTindakan,
@@ -116,6 +118,7 @@ func (s *billingSaranaService) UpdateBillingSarana(id string, input *BillingSara
 	}
 
 	billingSarana.KdInstalasi = input.KdInstalasi
+	billingSarana.IDBilling = input.IDBilling
 	billingSarana.NamaInstalasi = input.NamaInstalasi
 	billingSarana.KodeTindakan = input.KodeTindakan
 	billingSarana.DeskripsiTindakan = input.DeskripsiTindakan
@@ -135,4 +138,36 @@ func (s *billingSaranaService) UpdateBillingSarana(id string, input *BillingSara
 
 func (s *billingSaranaService) DeleteBillingSarana(id string) error {
 	return s.db.Delete(&BillingSarana{}, "id = ?", id).Error
+}
+
+func (s *billingSaranaService) GetBillingSaranaByIdBilling(idBilling string, limit, offset, page int) ([]BillingSarana, int64, error) {
+	var billingSaranas []BillingSarana
+	var totalRow int64
+
+	if limit <= 0 {
+		limit = 10
+	}
+	if page > 0 {
+		offset = (page-1)*limit + offset
+	}
+
+	query := s.db.Model(&BillingSarana{})
+	if idBilling != "" {
+		query = query.Where("id_billing = ?", idBilling)
+	}
+
+	if err := query.Count(&totalRow).Error; err != nil {
+		return nil, 0, err
+	}
+
+	err := query.Order("id desc").
+		Limit(limit).
+		Offset(offset).
+		Find(&billingSaranas).Error
+
+	if err != nil {
+		return nil, 0, err
+	}
+
+	return billingSaranas, totalRow, nil
 }
