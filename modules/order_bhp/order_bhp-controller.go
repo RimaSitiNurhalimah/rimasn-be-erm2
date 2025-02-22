@@ -119,3 +119,15 @@ func (db *OrderBhpController) SendOrderBhp(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{"message": "Order BHP berhasil dikirim"})
 }
+
+func (db *OrderBhpController) SendBillingBhp(c *gin.Context) {
+	nomorOrder := c.Param("nomor_order")
+
+	err := db.service.SendBillingBhp(nomorOrder)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"message": "Billing BHP berhasil dikirim"})
+}

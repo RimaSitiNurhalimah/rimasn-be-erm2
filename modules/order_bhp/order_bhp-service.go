@@ -17,8 +17,9 @@ type OrderBhpService interface {
 	UpdateOrderBarangBhp(input *OrderBarangBhpUpdate) (*OrderBarangBhp, error)
 	DeleteOrderBarangBhp(input *OrderBarangBhp) (*OrderBarangBhp, error)
 	GetOrderBhpBarangBhpByNomorOrder(nomorOrder string, limit, offset, page int, search string) ([]OrderBhp, int64, error)
-	GetListOrderBhpBarangBhp(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderBhp, int64, error)
+	GetListOrderBhpBarangBhp(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderBhpWithBarangResponse, int64, error)
 	SendOrderBhp(nomorOrder string) error
+	SendBillingBhp(nomorOrder string) error
 }
 
 type orderBhpService struct {
@@ -73,20 +74,23 @@ func (s *orderBhpService) CreateOrderBhp(input *OrderBhpCreate) (*OrderBhp, erro
 func (s *orderBhpService) CreateOrderBarangBhp(input *OrderBarangBhpCreate) (*OrderBarangBhp, error) {
 	now := time.Now()
 	orderBarangBhp := OrderBarangBhp{
-		IDBarangBhp:   now.Format("20060102150405"),
-		NomorOrder:    input.NomorOrder,
-		KodeBarang:    input.KodeBarang,
-		NamaBarang:    input.NamaBarang,
-		JumlahBarang:  input.JumlahBarang,
-		HargaJual:     input.HargaJual,
-		FrekuensiHari: input.FrekuensiHari,
-		KdAturanPakai: input.KdAturanPakai,
-		AturanPakai:   input.AturanPakai,
-		KdSatuan:      input.KdSatuan,
-		Satuan:        input.Satuan,
-		Catatan:       input.Catatan,
-		CreatedAt:     now,
-		UpdatedAt:     now,
+		IDBarangBhp:          now.Format("20060102150405"),
+		NomorOrder:           input.NomorOrder,
+		KodeBarang:           input.KodeBarang,
+		NamaBarang:           input.NamaBarang,
+		KodeBarangPengganti:  input.KodeBarangPengganti,
+		NamaBarangPengganti:  input.NamaBarangPengganti,
+		JumlahBarang:         input.JumlahBarang,
+		JumlahBarangDipenuhi: input.JumlahBarangDipenuhi,
+		HargaJual:            input.HargaJual,
+		FrekuensiHari:        input.FrekuensiHari,
+		KdAturanPakai:        input.KdAturanPakai,
+		AturanPakai:          input.AturanPakai,
+		KdSatuan:             input.KdSatuan,
+		Satuan:               input.Satuan,
+		Catatan:              input.Catatan,
+		CreatedAt:            now,
+		UpdatedAt:            now,
 	}
 
 	if err := s.db.Create(&orderBarangBhp).Error; err != nil {
@@ -153,7 +157,10 @@ func (s *orderBhpService) UpdateOrderBarangBhp(input *OrderBarangBhpUpdate) (*Or
 	orderBarangBhp.NomorOrder = input.NomorOrder
 	orderBarangBhp.KodeBarang = input.KodeBarang
 	orderBarangBhp.NamaBarang = input.NamaBarang
+	orderBarangBhp.KodeBarangPengganti = input.KodeBarangPengganti
+	orderBarangBhp.NamaBarangPengganti = input.NamaBarangPengganti
 	orderBarangBhp.JumlahBarang = input.JumlahBarang
+	orderBarangBhp.JumlahBarangDipenuhi = input.JumlahBarangDipenuhi
 	orderBarangBhp.HargaJual = input.HargaJual
 	orderBarangBhp.FrekuensiHari = input.FrekuensiHari
 	orderBarangBhp.KdAturanPakai = input.KdAturanPakai
@@ -214,9 +221,10 @@ func (s *orderBhpService) GetOrderBhpBarangBhpByNomorOrder(nomorOrder string, li
 	return orders, totalRow, nil
 }
 
-func (s *orderBhpService) GetListOrderBhpBarangBhp(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderBhp, int64, error) {
+func (s *orderBhpService) GetListOrderBhpBarangBhp(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderBhpWithBarangResponse, int64, error) {
 	var orders []OrderBhp
 	var totalRow int64
+	var result []OrderBhpWithBarangResponse
 
 	query := s.db.Table("erm.order_bhp").Model(&OrderBhp{})
 
@@ -246,7 +254,22 @@ func (s *orderBhpService) GetListOrderBhpBarangBhp(noReg string, limit, offset, 
 		return nil, 0, err
 	}
 
-	return orders, totalRow, nil
+	for _, order := range orders {
+		var barangList []OrderBarangBhp
+		if err := s.db.Table("erm.order_barang_bhp").
+			Where("nomor_order = ?", order.NomorOrder).
+			Find(&barangList).Error; err != nil {
+			return nil, 0, err
+		}
+
+		orderWithBarang := OrderBhpWithBarangResponse{
+			OrderBhp:      order,
+			ListBarangBhp: barangList,
+		}
+		result = append(result, orderWithBarang)
+	}
+
+	return result, totalRow, nil
 }
 
 func (s *orderBhpService) SendOrderBhp(nomorOrder string) error {
@@ -316,5 +339,81 @@ func (s *orderBhpService) SendOrderBhp(nomorOrder string) error {
 		return fmt.Errorf("gagal update status kirim ke farmasi: %v", err)
 	}
 
+	return nil
+}
+
+func (s *orderBhpService) SendBillingBhp(nomorOrder string) error {
+	var orderBhp OrderBhp
+	var listOrderBarangBhp []OrderBarangBhp
+
+	if err := s.db.Table("erm.order_bhp").Where("nomor_order = ?", nomorOrder).First(&orderBhp).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return fmt.Errorf("nomor order bhp tidak ditemukan: %s", nomorOrder)
+		}
+		return fmt.Errorf("gagal mencari data di database: %v", err)
+	}
+
+	query := s.db.Table("erm.order_barang_bhp").Model(&OrderBarangBhp{})
+	query = query.Where("nomor_order = ?", nomorOrder)
+	if err := query.Find(&listOrderBarangBhp).Error; err != nil {
+		return fmt.Errorf("gagal mencari data di database: %v", err)
+	}
+	now := time.Now()
+
+	payload := PayloadOrderBhp{
+		OrderBhp: OrderBhp{
+			NomorOrder:        orderBhp.NomorOrder,
+			NoRegistrasi:      orderBhp.NoRegistrasi,
+			NamaPasien:        orderBhp.NamaPasien,
+			CaraBayar:         orderBhp.CaraBayar,
+			KdInstalasi:       orderBhp.KdInstalasi,
+			NamaInstalasi:     orderBhp.NamaInstalasi,
+			KdUnitPelayanan:   orderBhp.KdUnitPelayanan,
+			NamaUnitPelayanan: orderBhp.NamaUnitPelayanan,
+			TipePetugasMedis:  orderBhp.TipePetugasMedis,
+			KdPetugasMedis:    orderBhp.KdPetugasMedis,
+			KdTujuanOrder:     orderBhp.KdTujuanOrder,
+			TujuanOrder:       orderBhp.TujuanOrder,
+			TanggalOrder:      orderBhp.TanggalOrder,
+			WaktuOrder:        orderBhp.WaktuOrder,
+			KDGedung:          orderBhp.KDGedung,
+			Gedung:            orderBhp.Gedung,
+			KDRuangan:         orderBhp.KDRuangan,
+			Ruangan:           orderBhp.Ruangan,
+			KDKamar:           orderBhp.KDKamar,
+			Kamar:             orderBhp.Kamar,
+			KDKategoriKamar:   orderBhp.KDKategoriKamar,
+			KategoriKamar:     orderBhp.KategoriKamar,
+			KDBed:             orderBhp.KDBed,
+			Bed:               orderBhp.Bed,
+			Diterima:          now.Format("15:04:05"),
+			Selesai:           now.Format("15:04:05"),
+			KirimKeFarmasi:    now.Format("02-01-2006 15:04:05"),
+		},
+		OrderBarangBhpList: listOrderBarangBhp,
+	}
+
+	dataJson, err := json.Marshal(payload)
+	if err != nil {
+		return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err)
+	}
+
+	topic := "terima.order.billing.bhp"
+	if _, err_req := s.nc.Request(topic, dataJson, 500*time.Millisecond); err_req != nil {
+		return fmt.Errorf("gagal publish ke NATS: %v", err_req)
+	}
+
+	query2 := `UPDATE erm.order_bhp
+		  SET status_order = 'selesai',
+			  kirim_ke_farmasi = ?,
+			  diterima = ?,
+			  selesai = ?
+		  WHERE nomor_order = ?`
+	formattedTime := time.Now().Format("02-01-2006 15:04:05")
+	formattedTimeShort := time.Now().Format("15:04:05")
+
+	if err := s.db.Exec(query2, formattedTime, formattedTimeShort, formattedTimeShort, nomorOrder).Error; err != nil {
+		return fmt.Errorf("gagal update status selesai: %v", err)
+	}
 	return nil
 }
