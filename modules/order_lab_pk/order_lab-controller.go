@@ -64,6 +64,7 @@ func (db *OrderLabController) GetListByNoRegistrasi(c *gin.Context) {
 	pageStr := c.Query("page")
 	search := c.Query("search")
 	statusOrder := c.Query("status_order")
+	tipeLab := c.Query("tipe_lab")
 
 	limit := 10
 	offset := 0
@@ -90,7 +91,7 @@ func (db *OrderLabController) GetListByNoRegistrasi(c *gin.Context) {
 		}
 	}
 
-	nonlist, totalRow, err := db.service.GetListOrderLab(noRegistrasi, limit, offset, page, search, statusOrder)
+	nonlist, totalRow, err := db.service.GetListOrderLab(noRegistrasi, limit, offset, page, search, statusOrder, tipeLab)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
