@@ -51,5 +51,6 @@ func (s *orderAmhpServer) Init() {
 		orderAmhp.GET("/getlist-order-barang-amhp-by-nomor-order/:nomor_order", controller.GetListByNomorOrder)
 		orderAmhp.DELETE("/delete-order-barang-amhp-by-id/:id", controller.DeleteOrderBhpById)
 		orderAmhp.POST("/send-order-amhp/:nomor_order", controller.SendOrderAmhp)
+		orderAmhp.POST("/send-billing-amhp/:nomor_order", controller.SendBillingAmhp)
 	}
 }
