@@ -214,67 +214,68 @@ func (s *pasienRawatJalanService) GetAllPatientsCount(kdUnitBpjs, kdDokterBpjs, 
 		"erm.pasien_radioterapi",
 	}
 
-	// Find next patient to be served (earliest created_at with status_selesai_layanan = false)
-	var earliestTime time.Time
+	var earliestTime *time.Time
+
 	for _, table := range tables {
-		var patient struct {
-			NoRegistrasi string    `gorm:"column:no_registrasi"`
-			CreatedAt    time.Time `gorm:"column:created_at"`
-		}
-
-		query := s.db.Table(table).
-			Where("status_selesai_layanan = ? AND status_kedatangan = ?", false, true)
-
-		if kdUnitBpjs != "" {
-			query = query.Where("kd_unit_bpjs = ?", kdUnitBpjs)
-		}
-		if kdDokterBpjs != "" {
-			query = query.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
-		}
-		if tanggalRegistrasi != "" {
-			query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
-		}
-
-		err := query.Order("created_at asc").First(&patient).Error
-		if err == nil {
-			if nextPatient == "" || patient.CreatedAt.Before(earliestTime) {
-				nextPatient = patient.NoRegistrasi
-				earliestTime = patient.CreatedAt
-			}
-		}
-
-		// Count total patients
 		var selesai, belumSelesai int64
 
-		countQuery := s.db.Table(table).
-			Where("1 = 1")
-
-		if kdUnitBpjs != "" {
-			countQuery = countQuery.Where("kd_unit_bpjs = ?", kdUnitBpjs)
+		err := s.db.Table(table).
+			Where("status_selesai_layanan = ?", true).
+			Scopes(filterByParams(kdUnitBpjs, kdDokterBpjs, tanggalRegistrasi)).
+			Count(&selesai).Error
+		if err != nil {
+			return nil, fmt.Errorf("Gagal menghitung pasien selesai di tabel %s: %v", table, err)
 		}
-		if kdDokterBpjs != "" {
-			countQuery = countQuery.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
-		}
-		if tanggalRegistrasi != "" {
-			countQuery = countQuery.Where("tanggal_registrasi = ?", tanggalRegistrasi)
-		}
-
-		if err := countQuery.Where("status_selesai_layanan = ?", true).Count(&selesai).Error; err != nil {
-			return nil, fmt.Errorf("error counting completed patients in %s: %v", table, err)
-		}
-
-		if err := countQuery.Where("status_selesai_layanan = ?", false).Count(&belumSelesai).Error; err != nil {
-			return nil, fmt.Errorf("error counting incomplete patients in %s: %v", table, err)
-		}
-
 		totalSelesai += selesai
+
+		err = s.db.Table(table).
+			Where("status_selesai_layanan = ?", false).
+			Scopes(filterByParams(kdUnitBpjs, kdDokterBpjs, tanggalRegistrasi)).
+			Count(&belumSelesai).Error
+		if err != nil {
+			return nil, fmt.Errorf("Gagal menghitung pasien belum selesai di tabel %s: %v", table, err)
+		}
 		totalBelumSelesai += belumSelesai
+
+		var patient PasienRawatJalan
+		err = s.db.Table(table).
+			Where("status_selesai_layanan = ? AND status_kedatangan = ?", false, true).
+			Scopes(filterByParams(kdUnitBpjs, kdDokterBpjs, tanggalRegistrasi)).
+			Order("created_at ASC").
+			First(&patient).Error
+		if err == nil {
+			if earliestTime == nil || patient.CreatedAt.Before(*earliestTime) {
+				nextPatient = patient.NoRegistrasi
+				earliestTime = &patient.CreatedAt
+			}
+		}
+	}
+
+	var antreanPanggil string
+	if len(nextPatient) >= 3 {
+		antreanPanggil = nextPatient[len(nextPatient)-3:]
 	}
 
 	return map[string]interface{}{
-		"sisaantrean":    totalSelesai,
-		"totalantrean":   totalBelumSelesai,
-		"total seluruh":  totalSelesai + totalBelumSelesai,
-		"antreanpanggil": nextPatient,
+		"totalantrean":   totalSelesai,
+		"no_registrasi":  nextPatient,
+		"sisaantrean":    totalBelumSelesai,
+		"total_seluruh":  totalSelesai + totalBelumSelesai,
+		"antreanpanggil": antreanPanggil,
 	}, nil
+}
+
+func filterByParams(kdUnitBpjs, kdDokterBpjs, tanggalRegistrasi string) func(db *gorm.DB) *gorm.DB {
+	return func(db *gorm.DB) *gorm.DB {
+		if kdUnitBpjs != "" {
+			db = db.Where("kd_unit_bpjs = ?", kdUnitBpjs)
+		}
+		if kdDokterBpjs != "" {
+			db = db.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
+		}
+		if tanggalRegistrasi != "" {
+			db = db.Where("tanggal_registrasi = ?", tanggalRegistrasi)
+		}
+		return db
+	}
 }
