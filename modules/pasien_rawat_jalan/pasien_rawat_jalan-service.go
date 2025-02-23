@@ -257,11 +257,11 @@ func (s *pasienRawatJalanService) GetAllPatientsCount(kdUnitBpjs, kdDokterBpjs, 
 	}
 
 	return map[string]interface{}{
-		"totalantrean":   totalSelesai,
-		"no_registrasi":  nextPatient,
-		"sisaantrean":    totalBelumSelesai,
-		"total_seluruh":  totalSelesai + totalBelumSelesai,
-		"antreanpanggil": antreanPanggil,
+		"totalantrean":    totalSelesai + totalBelumSelesai,
+		"no_registrasi":   nextPatient,
+		"sisaantrean":     totalBelumSelesai,
+		"antrian_selesai": totalSelesai,
+		"antreanpanggil":  antreanPanggil,
 	}, nil
 }
 
