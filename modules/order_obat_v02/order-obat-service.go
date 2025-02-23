@@ -877,15 +877,44 @@ func (s *orderObatService) DeleteTindakanLabRacikan(idLabRacikan string) error {
 }
 
 func (s *orderObatService) GetListDetail(noReg string, limit, offset, page int, search string, statusOrder string, idBilling string) (map[string]interface{}, error) {
-	orders, totalRow, err := s.GetListOrderObat(noReg, limit, offset, page, search, statusOrder, idBilling)
-	if err != nil {
-		return nil, fmt.Errorf("failed to get order obat: %v", err)
+	var orders []OrderObat
+	var totalRow int64
+
+	query := s.database.Table("erm.order_obat").Model(&OrderObat{})
+
+	log.Printf("GetListDetail params - noReg: %s, search: %s", noReg, search)
+
+	if noReg != "" {
+		query = query.Where("no_registrasi = ?", noReg)
 	}
+
+	if search != "" {
+		query = query.Where("nomor_resep LIKE ?", "%"+search+"%")
+	}
+
+	if idBilling != "" {
+		query = query.Where("id_billing = ?", idBilling)
+	}
+
+	if err := query.Count(&totalRow).Error; err != nil {
+		return nil, fmt.Errorf("failed to count orders: %v", err)
+	}
+
+	if page > 0 {
+		offset = (page - 1) * limit
+	}
+
+	if err := query.Limit(limit).Offset(offset).Find(&orders).Error; err != nil {
+		return nil, fmt.Errorf("failed to get orders: %v", err)
+	}
+
+	log.Printf("Found %d orders", len(orders))
 
 	var allDetails []map[string]interface{}
 
 	for _, order := range orders {
 		nomorResep := order.NomorResep
+		log.Printf("Processing nomor resep: %s", nomorResep)
 
 		nonRacikan, _, err := s.GetListOrderObatNonRacikan(nomorResep, 100, 0, 0, "")
 		if err != nil {
@@ -926,6 +955,8 @@ func (s *orderObatService) GetListDetail(noReg string, limit, offset, page int, 
 		"total_row": totalRow,
 		"data":      allDetails,
 	}
+
+	log.Printf("Returning %d total details", len(allDetails))
 
 	return result, nil
 }
