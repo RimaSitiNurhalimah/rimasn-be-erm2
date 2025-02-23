@@ -825,7 +825,6 @@ func (s *orderObatService) DeleteNonList(idNonList string) error {
 }
 
 func (s *orderObatService) DeleteRacikan(idRacikan string) error {
-	// First check if the racikan exists
 	var existsCheck int64
 	if err := s.database.Table("erm.order_obat_racikan").
 		Where("id_racikan = ?", idRacikan).

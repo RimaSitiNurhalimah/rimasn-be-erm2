@@ -234,8 +234,6 @@ func (s *orderBhpService) GetListOrderBhpBarangBhp(noReg string, limit, offset, 
 
 	if statusOrder != "" {
 		query = query.Where("status_order = ?", statusOrder)
-	} else {
-		query = query.Where("status_order != ?", "selesai")
 	}
 
 	if search != "" {
