@@ -49,7 +49,7 @@ func (s *orderAmhpServer) Init() {
 		orderAmhp.POST("/create-order-barang-amhp", controller.CreateOrderBarangAmhp)
 		orderAmhp.GET("/getlist-order-amhp-by-no-registrasi/:no_registrasi", controller.GetListByNoRegistrasi)
 		orderAmhp.GET("/getlist-order-barang-amhp-by-nomor-order/:nomor_order", controller.GetListByNomorOrder)
-		orderAmhp.DELETE("/delete-order-barang-amhp-by-id/:id", controller.DeleteOrderBhpById)
+		orderAmhp.DELETE("/delete-order-amhp-by-id/:id", controller.DeleteOrderBhpById)
 		orderAmhp.POST("/send-order-amhp/:nomor_order", controller.SendOrderAmhp)
 		orderAmhp.POST("/send-billing-amhp/:nomor_order", controller.SendBillingAmhp)
 	}

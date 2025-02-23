@@ -17,6 +17,7 @@ type PasienRawatJalanService interface {
 	UpdateStatus(noRegistrasi string) error
 	GetByNoRegistrasi(noRegistrasi string) (PasienRawatJalan, error)
 	SendStatus(noRegistrasi string) error
+	GetAllPatientsCount(kdUnitBpjs, kdDokterBpjs, tanggalRegistrasi string) (map[string]interface{}, error)
 }
 
 type pasienRawatJalanService struct {
@@ -194,4 +195,86 @@ func (s *pasienRawatJalanService) SendStatus(noRegistrasi string) error {
 	}
 
 	return nil
+}
+
+func (s *pasienRawatJalanService) GetAllPatientsCount(kdUnitBpjs, kdDokterBpjs, tanggalRegistrasi string) (map[string]interface{}, error) {
+	totalSelesai := int64(0)
+	totalBelumSelesai := int64(0)
+	var nextPatient string
+
+	tables := []string{
+		"erm.pasien_rawat_jalan",
+		"erm.pasien_rawat_inap",
+		"erm.pasien_igd",
+		"erm.pasien_hemodialisa",
+		"erm.pasien_kemoterapi",
+		"erm.pasien_rehabilitasi_medis",
+		"erm.pasien_mcu",
+		"erm.pasien_radiologi",
+		"erm.pasien_radioterapi",
+	}
+
+	// Find next patient to be served (earliest created_at with status_selesai_layanan = false)
+	var earliestTime time.Time
+	for _, table := range tables {
+		var patient struct {
+			NoRegistrasi string    `gorm:"column:no_registrasi"`
+			CreatedAt    time.Time `gorm:"column:created_at"`
+		}
+
+		query := s.db.Table(table).
+			Where("status_selesai_layanan = ? AND status_kedatangan = ?", false, true)
+
+		if kdUnitBpjs != "" {
+			query = query.Where("kd_unit_bpjs = ?", kdUnitBpjs)
+		}
+		if kdDokterBpjs != "" {
+			query = query.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
+		}
+		if tanggalRegistrasi != "" {
+			query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
+		}
+
+		err := query.Order("created_at asc").First(&patient).Error
+		if err == nil {
+			if nextPatient == "" || patient.CreatedAt.Before(earliestTime) {
+				nextPatient = patient.NoRegistrasi
+				earliestTime = patient.CreatedAt
+			}
+		}
+
+		// Count total patients
+		var selesai, belumSelesai int64
+
+		countQuery := s.db.Table(table).
+			Where("1 = 1")
+
+		if kdUnitBpjs != "" {
+			countQuery = countQuery.Where("kd_unit_bpjs = ?", kdUnitBpjs)
+		}
+		if kdDokterBpjs != "" {
+			countQuery = countQuery.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
+		}
+		if tanggalRegistrasi != "" {
+			countQuery = countQuery.Where("tanggal_registrasi = ?", tanggalRegistrasi)
+		}
+
+		if err := countQuery.Where("status_selesai_layanan = ?", true).Count(&selesai).Error; err != nil {
+			return nil, fmt.Errorf("error counting completed patients in %s: %v", table, err)
+		}
+
+		if err := countQuery.Where("status_selesai_layanan = ?", false).Count(&belumSelesai).Error; err != nil {
+			return nil, fmt.Errorf("error counting incomplete patients in %s: %v", table, err)
+		}
+
+		totalSelesai += selesai
+		totalBelumSelesai += belumSelesai
+	}
+
+	return map[string]interface{}{
+		"sisaantrean":    totalSelesai,
+		"totalantrean":   totalBelumSelesai,
+		"total seluruh":  totalSelesai + totalBelumSelesai,
+		"antreanpanggil": nextPatient,
+	}, nil
 }
