@@ -20,6 +20,7 @@ type OrderAmhpService interface {
 	GetListOrderAmhpBarangAmhp(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderAmhpWithBarangResponse, int64, error)
 	SendOrderAmhp(nomorOrder string) error
 	SendBillingAmhp(nomorOrder string) error
+	DeleteOrderAmhp(nomorOrder string) error
 }
 
 type orderAmhpService struct {
@@ -390,3 +391,35 @@ func (s *orderAmhpService) SendBillingAmhp(nomorOrder string) error {
 	}
 	return nil
 }
+
+func (s *orderAmhpService) DeleteOrderAmhp(nomorOrder string) error {
+	var orderAmhp OrderAmhp
+
+	if err := s.db.Table("erm.order_amhp").
+		Where("nomor_order = ?", nomorOrder).
+		First(&orderAmhp).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return fmt.Errorf("data dengan nomor order %s tidak ditemukan", nomorOrder)
+		}
+		return fmt.Errorf("gagal mencari data dengan nomor order %s: %v", nomorOrder, err)
+	}
+
+	if err := s.db.Table("erm.order_barang_amhp").
+		Where("nomor_order = ?", nomorOrder).
+		Delete(nil).Error; err != nil {
+		return fmt.Errorf("gagal menghapus data dengan nomor order %s: %v", nomorOrder, err)
+	}
+
+
+	if err := s.db.Table("erm.order_amhp").
+		Where("nomor_order = ?", nomorOrder).
+		Delete(nil).Error; err != nil {
+		return fmt.Errorf("gagal menghapus data dengan nomor order %s: %v", nomorOrder, err)
+	}
+
+	return nil
+}
+
+
+
+

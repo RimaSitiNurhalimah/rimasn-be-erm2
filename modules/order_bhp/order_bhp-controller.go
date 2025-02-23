@@ -131,3 +131,21 @@ func (db *OrderBhpController) SendBillingBhp(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{"message": "Billing BHP berhasil dikirim"})
 }
+
+func (db *OrderBhpController) DeleteOrderBhp(c *gin.Context) {
+	nomorOrder := c.Param("nomor_order")
+	if nomorOrder == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "nomor order tidak boleh kosong"})
+		return
+
+	}
+
+	err := db.service.DeleteOrderBhp(nomorOrder)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"message": "Data berhasil dihapus"})
+}
+

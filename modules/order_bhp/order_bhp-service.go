@@ -20,6 +20,7 @@ type OrderBhpService interface {
 	GetListOrderBhpBarangBhp(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderBhpWithBarangResponse, int64, error)
 	SendOrderBhp(nomorOrder string) error
 	SendBillingBhp(nomorOrder string) error
+	DeleteOrderBhp(nomorOrder string) error
 }
 
 type orderBhpService struct {
@@ -413,5 +414,32 @@ func (s *orderBhpService) SendBillingBhp(nomorOrder string) error {
 	if err := s.db.Exec(query2, formattedTime, formattedTimeShort, formattedTimeShort, nomorOrder).Error; err != nil {
 		return fmt.Errorf("gagal update status selesai: %v", err)
 	}
+	return nil
+}
+
+func (s *orderBhpService) DeleteOrderBhp(nomorOrder string) error {
+	var orderBhp OrderBhp
+
+	if err := s.db.Table("erm.order_bhp").
+		Where("nomor_order = ?", nomorOrder).
+		First(&orderBhp).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return fmt.Errorf("data dengan nomor order %s tidak ditemukan", nomorOrder)
+		}
+		return fmt.Errorf("gagal mencari data dengan nomor order %s: %v", nomorOrder, err)
+	}
+
+	if err := s.db.Table("erm.order_barang_bhp").
+		Where("nomor_order = ?", nomorOrder).
+		Delete(nil).Error; err != nil {
+		return fmt.Errorf("gagal menghapus data dengan nomor order %s: %v", nomorOrder, err)
+	}
+
+	if err := s.db.Table("erm.order_bhp").
+		Where("nomor_order = ?", nomorOrder).
+		Delete(nil).Error; err != nil {
+		return fmt.Errorf("gagal menghapus data dengan nomor order %s: %v", nomorOrder, err)
+	}
+
 	return nil
 }
