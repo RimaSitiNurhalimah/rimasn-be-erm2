@@ -21,7 +21,7 @@ type OrderRadiologiService interface {
 	CreateTindakanOrderRadiologi(input *TindakanOrderRadiologiCreate) (*TindakanOrderRadiologi, error)
 	DeleteTindakanOrderRadiologi(id string) error
 	GetListTindakanOrderRadiologi(nomorOrder string, limit, offset, page int) ([]TindakanOrderRadiologi, int64, error)
-	PublishBillingRadiologi(nomorOrder string) error
+	PublishBillingRadiologi(nomorOrderOrNoRegistrasi string) error
 	DeleteOrderRadiologi(nomorOrder string) error
 }
 
@@ -357,121 +357,126 @@ func (s *orderRadiologiService) GetListTindakanOrderRadiologi(nomorOrder string,
 	return tindakans, totalRow, nil
 }
 
-func (s *orderRadiologiService) PublishBillingRadiologi(nomorOrder string) error {
-	var orderRadiologi OrderRadiologi
-	var orderRadiologiItems []OrderRadiologiItems
-	var tindakanRadiologi []TindakanOrderRadiologi
+func (s *orderRadiologiService) PublishBillingRadiologi(nomorOrderOrNoRegistrasi string) error {
+	var orderRadiologis []OrderRadiologi
+	if err := s.database.Table("erm.order_radiologi").
+		Where("no_registrasi = ?", nomorOrderOrNoRegistrasi).
+		Find(&orderRadiologis).Error; err != nil {
+		return fmt.Errorf("gagal mencari data: %v", err)
+	}
 
-	if err := s.database.Table("erm.order_radiologi").Where("nomor_order = ?", nomorOrder).First(&orderRadiologi).Error; err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return fmt.Errorf("nomor order radiologi tidak ditemukan: %s", nomorOrder)
+	if len(orderRadiologis) == 0 {
+		if err := s.database.Table("erm.order_radiologi").
+			Where("nomor_order = ?", nomorOrderOrNoRegistrasi).
+			Find(&orderRadiologis).Error; err != nil {
+			return fmt.Errorf("gagal mencari data: %v", err)
 		}
-		return fmt.Errorf("gagal mencari data di database: %v", err)
 	}
 
-	// Get tindakan radiologi
-	queryTindakan := s.database.Table("erm.tindakan_order_radiologi")
-	queryTindakan = queryTindakan.Where("nomor_order = ?", nomorOrder)
-	if err := queryTindakan.Find(&tindakanRadiologi).Error; err != nil {
-		return fmt.Errorf("gagal mencari data tindakan radiologi: %v", err)
+	if len(orderRadiologis) == 0 {
+		return fmt.Errorf("tidak ditemukan order radiologi dengan nomor %s", nomorOrderOrNoRegistrasi)
 	}
 
-	// Get order items
-	queryItems := s.database.Table("erm.order_radiologi_items")
-	queryItems = queryItems.Where("nomor_order = ?", nomorOrder)
-	if err := queryItems.Find(&orderRadiologiItems).Error; err != nil {
-		return fmt.Errorf("gagal mencari data order items: %v", err)
-	}
+	for _, orderRadiologi := range orderRadiologis {
+		var listTindakanRadiologi []TindakanOrderRadiologi
+		var listOrderRadiologiItems []OrderRadiologiItems
 
-	now := time.Now()
+		if err := s.database.Table("erm.tindakan_order_radiologi").
+			Where("nomor_order = ?", orderRadiologi.NomorOrder).
+			Find(&listTindakanRadiologi).Error; err != nil {
+			return fmt.Errorf("gagal mencari data tindakan radiologi: %v", err)
+		}
 
-	payload := PayloadTindakanOrderRadiologi{
-		OrderRadiologi: OrderRadiologi{
-			NomorOrder:            orderRadiologi.NomorOrder,
-			NoRegistrasi:          orderRadiologi.NoRegistrasi,
-			NamaPasien:            orderRadiologi.NamaPasien,
-			CaraBayar:             orderRadiologi.CaraBayar,
-			KdInstalasi:           orderRadiologi.KdInstalasi,
-			NamaInstalasi:         orderRadiologi.NamaInstalasi,
-			KdUnitPelayanan:       orderRadiologi.KdUnitPelayanan,
-			NamaUnitPelayanan:     orderRadiologi.NamaUnitPelayanan,
-			TipePetugasMedis:      orderRadiologi.TipePetugasMedis,
-			KdDokter:              orderRadiologi.KdDokter,
-			NamaDokter:            orderRadiologi.NamaDokter,
-			RencanaPeriksa:        orderRadiologi.RencanaPeriksa,
-			TanggalRencanaPeriksa: orderRadiologi.TanggalRencanaPeriksa,
-			StatusPemeriksaan:     orderRadiologi.StatusPemeriksaan,
-			Diagnosa:              orderRadiologi.Diagnosa,
-			TanggalOrder:          orderRadiologi.TanggalOrder,
-			StandarPelayanan:      orderRadiologi.StandarPelayanan,
-			Kelas:                 orderRadiologi.Kelas,
-			WaktuOrder:            orderRadiologi.WaktuOrder,
-			KDGedung:              orderRadiologi.KDGedung,
-			Gedung:                orderRadiologi.Gedung,
-			KDRuangan:             orderRadiologi.KDRuangan,
-			Ruangan:               orderRadiologi.Ruangan,
-			KDKategoriKamar:       orderRadiologi.KDKategoriKamar,
-			KategoriKamar:         orderRadiologi.KategoriKamar,
-			KDKamar:               orderRadiologi.KDKamar,
-			Kamar:                 orderRadiologi.Kamar,
-			KDBed:                 orderRadiologi.KDBed,
-			Bed:                   orderRadiologi.Bed,
-			KirimKeRadiologi:      now.Format("02-01-2006 15:04:05"),
-			Diterima:              now.Format("15:04:05"),
-			Selesai:               now.Format("15:04:05"),
-		},
-		ListOrderRadiologiItems: orderRadiologiItems,
-		ListTindakanRadiologi:   tindakanRadiologi,
-	}
+		if err := s.database.Table("erm.order_radiologi_items").
+			Where("nomor_order = ?", orderRadiologi.NomorOrder).
+			Find(&listOrderRadiologiItems).Error; err != nil {
+			return fmt.Errorf("gagal mencari data order radiologi items: %v", err)
+		}
 
-	// Add logging before publishing
-	logData := fmt.Sprintf(`
-=== PUBLISH BILLING RADIOLOGI LOG ===
-Nomor Order: %s
-No Registrasi: %s
-Nama Pasien: %s
-Dokter: %s
-Tanggal Order: %s
-Jumlah Item Radiologi: %d
-Jumlah Tindakan: %d
-===========================
-`,
-		payload.OrderRadiologi.NomorOrder,
-		payload.OrderRadiologi.NoRegistrasi,
-		payload.OrderRadiologi.NamaPasien,
-		payload.OrderRadiologi.NamaDokter,
-		payload.OrderRadiologi.TanggalOrder,
-		len(payload.ListOrderRadiologiItems),
-		len(payload.ListTindakanRadiologi),
-	)
-	fmt.Println(logData)
+		now := time.Now()
+		payload := PayloadTindakanOrderRadiologi{
+			OrderRadiologi: OrderRadiologi{
+				NomorOrder:            orderRadiologi.NomorOrder,
+				NoRegistrasi:          orderRadiologi.NoRegistrasi,
+				NamaPasien:            orderRadiologi.NamaPasien,
+				CaraBayar:             orderRadiologi.CaraBayar,
+				KdInstalasi:           orderRadiologi.KdInstalasi,
+				NamaInstalasi:         orderRadiologi.NamaInstalasi,
+				KdUnitPelayanan:       orderRadiologi.KdUnitPelayanan,
+				NamaUnitPelayanan:     orderRadiologi.NamaUnitPelayanan,
+				TipePetugasMedis:      orderRadiologi.TipePetugasMedis,
+				KdDokter:              orderRadiologi.KdDokter,
+				NamaDokter:            orderRadiologi.NamaDokter,
+				RencanaPeriksa:        orderRadiologi.RencanaPeriksa,
+				TanggalRencanaPeriksa: orderRadiologi.TanggalRencanaPeriksa,
+				StatusPemeriksaan:     orderRadiologi.StatusPemeriksaan,
+				Diagnosa:              orderRadiologi.Diagnosa,
+				TanggalOrder:          orderRadiologi.TanggalOrder,
+				StandarPelayanan:      orderRadiologi.StandarPelayanan,
+				Kelas:                 orderRadiologi.Kelas,
+				WaktuOrder:            orderRadiologi.WaktuOrder,
+				KDGedung:              orderRadiologi.KDGedung,
+				Gedung:                orderRadiologi.Gedung,
+				KDRuangan:             orderRadiologi.KDRuangan,
+				Ruangan:               orderRadiologi.Ruangan,
+				KDKategoriKamar:       orderRadiologi.KDKategoriKamar,
+				KategoriKamar:         orderRadiologi.KategoriKamar,
+				KDKamar:               orderRadiologi.KDKamar,
+				Kamar:                 orderRadiologi.Kamar,
+				KDBed:                 orderRadiologi.KDBed,
+				Bed:                   orderRadiologi.Bed,
+				KirimKeRadiologi:      now.Format("02-01-2006 15:04:05"),
+				Diterima:              now.Format("15:04:05"),
+				Selesai:               now.Format("15:04:05"),
+			},
+			ListTindakanRadiologi:   listTindakanRadiologi,
+			ListOrderRadiologiItems: listOrderRadiologiItems,
+		}
 
-	dataJson, err := json.Marshal(payload)
-	if err != nil {
-		return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err)
-	}
+		logData := fmt.Sprintf(`
+		=== PUBLISH BILLING RADIOLOGI LOG ===
+		Nomor Order: %s
+		No Registrasi: %s
+		Nama Pasien: %s
+		Dokter: %s
+		Tanggal Order: %s
+		Jumlah Item Radiologi: %d
+		Jumlah Tindakan: %d
+		===========================
+		`,
+			payload.OrderRadiologi.NomorOrder,
+			payload.OrderRadiologi.NoRegistrasi,
+			payload.OrderRadiologi.NamaPasien,
+			payload.OrderRadiologi.NamaDokter,
+			payload.OrderRadiologi.TanggalOrder,
+			len(payload.ListOrderRadiologiItems),
+			len(payload.ListTindakanRadiologi),
+		)
+		fmt.Println(logData)
 
-	// Log the actual JSON being sent
-	fmt.Printf("Data JSON yang dikirim ke NATS:\n%s\n", string(dataJson))
+		dataJson, err := json.Marshal(payload)
+		if err != nil {
+			return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err)
+		}
 
-	topic := "terima.tindakan.billing.radiologi"
-	if _, err_req := s.nc.Request(topic, dataJson, 2*time.Second); err_req != nil {
-		return fmt.Errorf("gagal publish ke NATS: %v", err_req)
-	}
+		fmt.Printf("Data JSON yang dikirim ke NATS:\n%s\n", string(dataJson))
 
-	updateQuery := `UPDATE erm.order_radiologi
-                   SET kirim_ke_radiologi = ?,
-                       status_order = 'selesai',
-                       diterima = ?,
-                       selesai = ?
-                   WHERE nomor_order = ?`
+		topic := "terima.tindakan.billing.radiologi"
+		if _, err_req := s.nc.Request(topic, dataJson, 100*time.Second); err_req != nil {
+			return fmt.Errorf("gagal publish ke NATS: %v", err_req)
+		}
 
-	if err := s.database.Exec(updateQuery,
-		now.Format("15:04:05"),
-		now.Format("15:04:05"),
-		now.Format("15:04:05"),
-		nomorOrder).Error; err != nil {
-		return fmt.Errorf("gagal update status KirimKeRadiologi: %v", err)
+		formattedTime := now.Format("02-01-2006 15:04:05")
+		updateQuery := `UPDATE erm.order_radiologi
+					   SET kirim_ke_radiologi = ?,
+					   status_order = 'selesai',
+					   diterima = ?,
+					   selesai = ?
+					   WHERE nomor_order = ?`
+
+		if err := s.database.Exec(updateQuery, formattedTime, now.Format("15:04:05"), now.Format("15:04:05"), orderRadiologi.NomorOrder).Error; err != nil {
+			return fmt.Errorf("gagal update status untuk order %s: %v", orderRadiologi.NomorOrder, err)
+		}
 	}
 
 	return nil

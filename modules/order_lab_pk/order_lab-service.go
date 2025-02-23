@@ -347,127 +347,148 @@ func (s *orderLabService) GetOrderLabItemByID(id string) (*OrderLabItems, error)
 	return &orderLabItem, nil
 }
 
-func (s *orderLabService) PublishTindakanLab(nomorOrderLab string) error {
-	var orderObat OrderLab
-	var listTindakanLab []TindakanLab
-	var listOrderLabItems []OrderLabItems
+func (s *orderLabService) PublishTindakanLab(nomorOrderOrNoRegistrasi string) error {
+	// Check if input is a registration number
+	var orderLabs []OrderLab
+	if err := s.database.Table("erm.order_lab").
+		Where("no_registrasi = ?", nomorOrderOrNoRegistrasi).
+		Find(&orderLabs).Error; err != nil {
+		return fmt.Errorf("gagal mencari data: %v", err)
+	}
 
-	if err := s.database.Table("erm.order_lab").Where("nomor_order = ?", nomorOrderLab).First(&orderObat).Error; err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return fmt.Errorf("nomor order lab tidak ditemukan: %s", nomorOrderLab)
+	// If no orders found with registration number, try as order number
+	if len(orderLabs) == 0 {
+		if err := s.database.Table("erm.order_lab").
+			Where("nomor_order = ?", nomorOrderOrNoRegistrasi).
+			Find(&orderLabs).Error; err != nil {
+			return fmt.Errorf("gagal mencari data: %v", err)
 		}
-		return fmt.Errorf("gagal mencari data di database: %v", err)
 	}
 
-	var topic string
-	switch orderObat.TipeLab {
-	case "lab_pk":
-		topic = "terima.tindakan.billing.lab.pk"
-	case "lab_mi":
-		topic = "terima.tindakan.billing.lab.mi"
-	case "lab_pa":
-		topic = "terima.tindakan.billing.lab.pa"
-	default:
-		return fmt.Errorf("tipe lab tidak valid: %s", orderObat.TipeLab)
+	if len(orderLabs) == 0 {
+		return fmt.Errorf("tidak ditemukan order lab dengan nomor %s", nomorOrderOrNoRegistrasi)
 	}
 
-	query := s.database.Table("erm.tindakan_lab")
-	query = query.Where("nomor_order = ?", nomorOrderLab)
-	if err := query.Find(&listTindakanLab).Error; err != nil {
-		return fmt.Errorf("gagal mencari data tindakan lab: %v", err)
-	}
+	// Process each order
+	for _, orderLab := range orderLabs {
+		var listTindakanLab []TindakanLab
+		var listOrderLabItems []OrderLabItems
 
-	query2 := s.database.Table("erm.order_lab_items")
-	query2 = query2.Where("nomor_order = ?", nomorOrderLab)
-	if err := query2.Find(&listOrderLabItems).Error; err != nil {
-		return fmt.Errorf("gagal mencari data tindakan lab: %v", err)
-	}
+		// Get tindakan lab
+		if err := s.database.Table("erm.tindakan_lab").
+			Where("nomor_order = ?", orderLab.NomorOrder).
+			Find(&listTindakanLab).Error; err != nil {
+			return fmt.Errorf("gagal mencari data tindakan lab: %v", err)
+		}
 
-	now := time.Now()
-	payload := PayloadTindakanLab{
-		OrderLab: OrderLab{
-			NomorOrder:            orderObat.NomorOrder,
-			NoRegistrasi:          orderObat.NoRegistrasi,
-			NamaPasien:            orderObat.NamaPasien,
-			TipeLab:               orderObat.TipeLab,
-			NoRm:                  orderObat.NoRm,
-			CaraBayar:             orderObat.CaraBayar,
-			StandarPelayanan:      orderObat.StandarPelayanan,
-			Kelas:                 orderObat.Kelas,
-			KdInstalasi:           orderObat.KdInstalasi,
-			NamaInstalasi:         orderObat.NamaInstalasi,
-			KdUnitPelayanan:       orderObat.KdUnitPelayanan,
-			NamaUnitPelayanan:     orderObat.NamaUnitPelayanan,
-			TipePetugasMedis:      orderObat.TipePetugasMedis,
-			KdDokter:              orderObat.KdDokter,
-			NamaDokter:            orderObat.NamaDokter,
-			RencanaPeriksa:        orderObat.RencanaPeriksa,
-			TanggalRencanaPeriksa: orderObat.TanggalRencanaPeriksa,
-			Diagnosa:              orderObat.Diagnosa,
-			JenisPemeriksaan:      orderObat.JenisPemeriksaan,
-			StatusPemeriksaan:     orderObat.StatusPemeriksaan,
-			TanggalOrder:          orderObat.TanggalOrder,
-			WaktuOrder:            orderObat.WaktuOrder,
-			KDGedung:              orderObat.KDGedung,
-			Gedung:                orderObat.Gedung,
-			KDRuangan:             orderObat.KDRuangan,
-			Ruangan:               orderObat.Ruangan,
-			KDKategoriKamar:       orderObat.KDKategoriKamar,
-			KategoriKamar:         orderObat.KategoriKamar,
-			KDKamar:               orderObat.KDKamar,
-			Kamar:                 orderObat.Kamar,
-			KDBed:                 orderObat.KDBed,
-			Bed:                   orderObat.Bed,
-			KirimKeLab:            now.Format("02-01-2006 15:04:05"),
-			Diterima:              now.Format("15:04:05"),
-			Selesai:               now.Format("15:04:05"),
-		},
-		ListTindakanLab:   listTindakanLab,
-		ListOrderLabItems: listOrderLabItems,
-	}
+		// Get order lab items
+		if err := s.database.Table("erm.order_lab_items").
+			Where("nomor_order = ?", orderLab.NomorOrder).
+			Find(&listOrderLabItems).Error; err != nil {
+			return fmt.Errorf("gagal mencari data order lab items: %v", err)
+		}
 
-	logData := fmt.Sprintf(`
-	=== PUBLISH TINDAKAN LAB LOG ===
-	Nomor Order: %s
-	No Registrasi: %s
-	Nama Pasien: %s
-	Tipe Lab: %s
-	Dokter: %s
-	Tanggal Order: %s
-	Jumlah Item Lab: %d
-	Jumlah Tindakan: %d
-	===========================
-	`,
-		payload.OrderLab.NomorOrder,
-		payload.OrderLab.NoRegistrasi,
-		payload.OrderLab.NamaPasien,
-		payload.OrderLab.TipeLab,
-		payload.OrderLab.NamaDokter,
-		payload.OrderLab.TanggalOrder,
-		len(payload.ListOrderLabItems),
-		len(payload.ListTindakanLab),
-	)
-	fmt.Println(logData)
+		var topic string
+		switch orderLab.TipeLab {
+		case "lab_pk":
+			topic = "terima.tindakan.billing.lab.pk"
+		case "lab_mi":
+			topic = "terima.tindakan.billing.lab.mi"
+		case "lab_pa":
+			topic = "terima.tindakan.billing.lab.pa"
+		default:
+			return fmt.Errorf("tipe lab tidak valid: %s", orderLab.TipeLab)
+		}
 
-	dataJson, err := json.Marshal(payload)
-	if err != nil {
-		return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err)
-	}
+		now := time.Now()
+		payload := PayloadTindakanLab{
+			OrderLab: OrderLab{
+				NomorOrder:            orderLab.NomorOrder,
+				NoRegistrasi:          orderLab.NoRegistrasi,
+				NamaPasien:            orderLab.NamaPasien,
+				TipeLab:               orderLab.TipeLab,
+				NoRm:                  orderLab.NoRm,
+				CaraBayar:             orderLab.CaraBayar,
+				StandarPelayanan:      orderLab.StandarPelayanan,
+				Kelas:                 orderLab.Kelas,
+				KdInstalasi:           orderLab.KdInstalasi,
+				NamaInstalasi:         orderLab.NamaInstalasi,
+				KdUnitPelayanan:       orderLab.KdUnitPelayanan,
+				NamaUnitPelayanan:     orderLab.NamaUnitPelayanan,
+				TipePetugasMedis:      orderLab.TipePetugasMedis,
+				KdDokter:              orderLab.KdDokter,
+				NamaDokter:            orderLab.NamaDokter,
+				RencanaPeriksa:        orderLab.RencanaPeriksa,
+				TanggalRencanaPeriksa: orderLab.TanggalRencanaPeriksa,
+				Diagnosa:              orderLab.Diagnosa,
+				JenisPemeriksaan:      orderLab.JenisPemeriksaan,
+				StatusPemeriksaan:     orderLab.StatusPemeriksaan,
+				TanggalOrder:          orderLab.TanggalOrder,
+				WaktuOrder:            orderLab.WaktuOrder,
+				KDGedung:              orderLab.KDGedung,
+				Gedung:                orderLab.Gedung,
+				KDRuangan:             orderLab.KDRuangan,
+				Ruangan:               orderLab.Ruangan,
+				KDKategoriKamar:       orderLab.KDKategoriKamar,
+				KategoriKamar:         orderLab.KategoriKamar,
+				KDKamar:               orderLab.KDKamar,
+				Kamar:                 orderLab.Kamar,
+				KDBed:                 orderLab.KDBed,
+				Bed:                   orderLab.Bed,
+				KirimKeLab:            now.Format("02-01-2006 15:04:05	"),
+				Diterima:              now.Format("15:04:05"),
+				Selesai:               now.Format("15:04:05"),
+			},
+			ListTindakanLab:   listTindakanLab,
+			ListOrderLabItems: listOrderLabItems,
+		}
 
-	// Log the actual JSON being sent
-	fmt.Printf("Data JSON yang dikirim ke NATS:\n%s\n", string(dataJson))
+		logData := fmt.Sprintf(`
+		=== PUBLISH TINDAKAN LAB LOG ===
+		Nomor Order: %s
+		No Registrasi: %s
+		Nama Pasien: %s
+		Tipe Lab: %s
+		Dokter: %s
+		Tanggal Order: %s
+		Jumlah Item Lab: %d
+		Jumlah Tindakan: %d
+		===========================
+		`,
+			payload.OrderLab.NomorOrder,
+			payload.OrderLab.NoRegistrasi,
+			payload.OrderLab.NamaPasien,
+			payload.OrderLab.TipeLab,
+			payload.OrderLab.NamaDokter,
+			payload.OrderLab.TanggalOrder,
+			len(payload.ListOrderLabItems),
+			len(payload.ListTindakanLab),
+		)
+		fmt.Println(logData)
 
-	if _, err_req := s.nc.Request(topic, dataJson, 2*time.Second); err_req != nil {
-		return fmt.Errorf("gagal publish ke NATS dengan topic %s: %v", topic, err_req)
-	}
+		dataJson, err := json.Marshal(payload)
+		if err != nil {
+			return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err)
+		}
 
-	formattedTime := time.Now().Format("02-01-2006 15:04:05")
-	updateLabQuery := `UPDATE erm.order_lab
-			   SET kirim_ke_lab = ? 
-			   WHERE nomor_order = ?`
+		fmt.Printf("Data JSON yang dikirim ke NATS:\n%s\n", string(dataJson))
 
-	if err := s.database.Exec(updateLabQuery, formattedTime, nomorOrderLab).Error; err != nil {
-		return fmt.Errorf("gagal update status KirimKeLab: %v", err)
+		if _, err_req := s.nc.Request(topic, dataJson, 100*time.Second); err_req != nil {
+			return fmt.Errorf("gagal publish ke NATS dengan topic %s: %v", topic, err_req)
+		}
+
+		// Update status for this order
+		formattedTime := time.Now().Format("02-01-2006 15:04:05")
+		updateLabQuery := `UPDATE erm.order_lab
+						  SET kirim_ke_lab = ?,
+						  status_order = 'selesai',
+						  diterima = ?,
+						  selesai = ?
+						  WHERE nomor_order = ?`
+
+		if err := s.database.Exec(updateLabQuery, formattedTime, now.Format("15:04:05"), now.Format("15:04:05"), orderLab.NomorOrder).Error; err != nil {
+			return fmt.Errorf("gagal update status KirimKeLab untuk order %s: %v", orderLab.NomorOrder, err)
+		}
 	}
 
 	return nil
@@ -539,42 +560,43 @@ type PayloadTindakanLab struct {
 	ListOrderLabItems []OrderLabItems `json:"list_order_lab_items"`
 }
 
-func (s *orderLabService) DeleteOrderLab(nomorOrder string) error {    var orderLab OrderLab
-    if err := s.database.Table("erm.order_lab").
-        Where("nomor_order = ?", nomorOrder).
-        First(&orderLab).Error; err != nil {
-        if errors.Is(err, gorm.ErrRecordNotFound) {
-            return fmt.Errorf("order lab dengan nomor %s tidak ditemukan", nomorOrder)
-        }
-        return fmt.Errorf("gagal mencari order lab: %v", err)
-    }
+func (s *orderLabService) DeleteOrderLab(nomorOrder string) error {
+	var orderLab OrderLab
+	if err := s.database.Table("erm.order_lab").
+		Where("nomor_order = ?", nomorOrder).
+		First(&orderLab).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return fmt.Errorf("order lab dengan nomor %s tidak ditemukan", nomorOrder)
+		}
+		return fmt.Errorf("gagal mencari order lab: %v", err)
+	}
 
-    tx := s.database.Begin()
+	tx := s.database.Begin()
 
-    if err := tx.Table("erm.order_lab_items").
-        Where("nomor_order = ?", nomorOrder).
-        Delete(nil).Error; err != nil {
-        tx.Rollback()
-        return fmt.Errorf("gagal menghapus order lab items: %v", err)
-    }
+	if err := tx.Table("erm.order_lab_items").
+		Where("nomor_order = ?", nomorOrder).
+		Delete(nil).Error; err != nil {
+		tx.Rollback()
+		return fmt.Errorf("gagal menghapus order lab items: %v", err)
+	}
 
-    if err := tx.Table("erm.tindakan_lab").
-        Where("nomor_order = ?", nomorOrder).
-        Delete(nil).Error; err != nil {
-        tx.Rollback()
-        return fmt.Errorf("gagal menghapus tindakan lab: %v", err)
-    }
+	if err := tx.Table("erm.tindakan_lab").
+		Where("nomor_order = ?", nomorOrder).
+		Delete(nil).Error; err != nil {
+		tx.Rollback()
+		return fmt.Errorf("gagal menghapus tindakan lab: %v", err)
+	}
 
-    if err := tx.Table("erm.order_lab").
-        Where("nomor_order = ?", nomorOrder).
-        Delete(nil).Error; err != nil {
-        tx.Rollback()
-        return fmt.Errorf("gagal menghapus order lab: %v", err)
-    }
+	if err := tx.Table("erm.order_lab").
+		Where("nomor_order = ?", nomorOrder).
+		Delete(nil).Error; err != nil {
+		tx.Rollback()
+		return fmt.Errorf("gagal menghapus order lab: %v", err)
+	}
 
-    if err := tx.Commit().Error; err != nil {
-        return fmt.Errorf("gagal menyimpan perubahan: %v", err)
-    }
+	if err := tx.Commit().Error; err != nil {
+		return fmt.Errorf("gagal menyimpan perubahan: %v", err)
+	}
 
-    return nil
+	return nil
 }
