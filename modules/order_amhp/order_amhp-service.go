@@ -234,9 +234,7 @@ func (s *orderAmhpService) GetListOrderAmhpBarangAmhp(noReg string, limit, offse
 
 	if statusOrder != "" {
 		query = query.Where("status_order = ?", statusOrder)
-	} else {
-		query = query.Where("status_order != ?", "selesai")
-	}
+	} 
 
 	if search != "" {
 		query = query.Where("nomor_order ILIKE ?", "%"+search+"%")
