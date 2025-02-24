@@ -61,9 +61,19 @@ func (s *orderBhpService) CreateOrderBhp(input *OrderBhpCreate) (*OrderBhp, erro
 		KategoriKamar:     input.KategoriKamar,
 		KDBed:             input.KDBed,
 		Bed:               input.Bed,
-		TanggalOrder:      now.Format("02-01-2006"),
-		WaktuOrder:        now.Format("15:04:05"),
 		CreatedAt:         now,
+	}
+
+	if input.WaktuOrder == "" {
+		orderBhp.WaktuOrder = now.Format("15:04:05")
+	} else {
+		orderBhp.WaktuOrder = input.WaktuOrder
+	}
+
+	if input.TanggalOrder == "" {
+		orderBhp.TanggalOrder = now.Format("02-01-2006 15:04:05")
+	} else {
+		orderBhp.TanggalOrder = input.TanggalOrder
 	}
 
 	if err := s.db.Create(&orderBhp).Error; err != nil {
