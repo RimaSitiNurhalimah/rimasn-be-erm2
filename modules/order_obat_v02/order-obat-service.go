@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log"
 	"time"
+
 	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
 )
@@ -20,7 +21,7 @@ type OrderObatService interface {
 	CreateOrderObatNonList(input *OrderObatNonListCreate) (*OrderObatNonList, error)
 	CreateOrderObatRacikan(input *OrderObatRacikanCreate) (*OrderObatRacikan, error)
 	CreateTindakanLabRacikan(input *TindakanLabRacikanCreate) (*TindakanLabRacikan, error)
-	GetListOrderObat(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderObat, int64, error)
+	GetListOrderObat(noReg string, limit, offset, page int, search string, statusOrder string, idBilling string) ([]OrderObat, int64, error)
 	GetListOrderObatNonRacikan(noOrder string, limit, offset, page int, search string) ([]OrderObatNonRacikan, int64, error)
 	GetListOrderObatNonList(noOrder string, limit, offset, page int, search string) ([]OrderObatNonList, int64, error)
 	GetListTindakanLabRacikan(idRacikan string, limit, offset, page int, search string) ([]TindakanLabRacikan, int64, error)
@@ -31,6 +32,8 @@ type OrderObatService interface {
 	PublishOrderObat(nomorResep string) error
 	PublishOrderObatBilling(nomorResep string) error
 	CreateBulkTindakanLabRacikan(inputs []TindakanLabRacikanCreate) ([]TindakanLabRacikan, error)
+	GetListDetail(noReg string, limit, offset, page int, search string, statusOrder string, idBilling string) (map[string]interface{}, error)
+	DeleteOrderObat(nomorResep string) error
 }
 
 type orderObatService struct {
@@ -155,6 +158,7 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 	now := time.Now()
 	orderObat := OrderObat{
 		NomorResep:        now.Format("20060102150405"),
+		IDBilling:         input.IDBilling,
 		NoRegistrasi:      input.NoRegistrasi,
 		NamaPasien:        input.NamaPasien,
 		CaraBayar:         input.CaraBayar,
@@ -476,7 +480,7 @@ func (s *orderObatService) CreateBulkTindakanLabRacikan(inputs []TindakanLabRaci
 	return results, nil
 }
 
-func (s *orderObatService) GetListOrderObat(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderObat, int64, error) {
+func (s *orderObatService) GetListOrderObat(noReg string, limit, offset, page int, search string, statusOrder string, idBilling string) ([]OrderObat, int64, error) {
 	var orders []OrderObat
 	var totalRow int64
 
@@ -493,6 +497,9 @@ func (s *orderObatService) GetListOrderObat(noReg string, limit, offset, page in
 	}
 	if search != "" {
 		query = query.Where("nomor_resep ILIKE ?", "%"+search+"%")
+	}
+	if idBilling != "" {
+		query = query.Where("id_billing = ?", idBilling)
 	}
 
 	if err := query.Count(&totalRow).Error; err != nil {
@@ -641,6 +648,7 @@ func (s *orderObatService) PublishOrderObat(nomorResep string) error {
 			KdPetugasMedis:    orderObat.KdPetugasMedis,
 			NamaPetugasMedis:  orderObat.NamaPetugasMedis,
 			TanggalResep:      orderObat.TanggalResep,
+			KdTujuanOrder:     orderObat.KdTujuanOrder,
 			TujuanOrder:       orderObat.TujuanOrder,
 			WaktuOrder:        orderObat.WaktuOrder,
 			KDGedung:          orderObat.KDGedung,
@@ -818,18 +826,6 @@ func (s *orderObatService) DeleteNonList(idNonList string) error {
 }
 
 func (s *orderObatService) DeleteRacikan(idRacikan string) error {
-	var exists bool
-	if err := s.database.Table("erm.tindakan_lab_racikan").
-		Select("1").
-		Where("id_racikan = ?", idRacikan).
-		Scan(&exists).Error; err != nil {
-		return fmt.Errorf("gagal memeriksa tabel tindakan_lab untuk id racikan %s: %v", idRacikan, err)
-	}
-
-	if exists {
-		return fmt.Errorf("data racikan tidak bisa dihapus karena masih mempunyai tindakan_lab, harap hapus tindakan lab terlebih dahulu")
-	}
-
 	var existsCheck int64
 	if err := s.database.Table("erm.order_obat_racikan").
 		Where("id_racikan = ?", idRacikan).
@@ -840,6 +836,14 @@ func (s *orderObatService) DeleteRacikan(idRacikan string) error {
 	if existsCheck == 0 {
 		return fmt.Errorf("data dengan id racikan %s tidak ditemukan", idRacikan)
 	}
+
+	result := s.database.Table("erm.tindakan_lab_racikan").
+		Where("id_racikan = ?", idRacikan).
+		Delete(nil)
+	if result.Error != nil {
+		return fmt.Errorf("gagal menghapus data tindakan lab dengan id racikan %s: %v", idRacikan, result.Error)
+	}
+	log.Printf("Berhasil menghapus %d data tindakan lab untuk id racikan %s", result.RowsAffected, idRacikan)
 
 	if err := s.database.Table("erm.order_obat_racikan").
 		Where("id_racikan = ?", idRacikan).
@@ -868,6 +872,130 @@ func (s *orderObatService) DeleteTindakanLabRacikan(idLabRacikan string) error {
 		Delete(nil).Error; err != nil {
 		return fmt.Errorf("gagal menghapus data dengan tindakan %s: %v", idLabRacikan, err)
 	}
+
+	return nil
+}
+
+func (s *orderObatService) GetListDetail(noReg string, limit, offset, page int, search string, statusOrder string, idBilling string) (map[string]interface{}, error) {
+	var orders []OrderObat
+	var totalRow int64
+
+	query := s.database.Table("erm.order_obat").Model(&OrderObat{})
+
+	log.Printf("GetListDetail params - noReg: %s, search: %s", noReg, search)
+
+	if noReg != "" {
+		query = query.Where("no_registrasi = ?", noReg)
+	}
+
+	if search != "" {
+		query = query.Where("nomor_resep LIKE ?", "%"+search+"%")
+	}
+
+	if idBilling != "" {
+		query = query.Where("id_billing = ?", idBilling)
+	}
+
+	if err := query.Count(&totalRow).Error; err != nil {
+		return nil, fmt.Errorf("failed to count orders: %v", err)
+	}
+
+	if page > 0 {
+		offset = (page - 1) * limit
+	}
+
+	if err := query.Limit(limit).Offset(offset).Find(&orders).Error; err != nil {
+		return nil, fmt.Errorf("failed to get orders: %v", err)
+	}
+
+	log.Printf("Found %d orders", len(orders))
+
+	var allDetails []map[string]interface{}
+
+	for _, order := range orders {
+		nomorResep := order.NomorResep
+		log.Printf("Processing nomor resep: %s", nomorResep)
+
+		nonRacikan, _, err := s.GetListOrderObatNonRacikan(nomorResep, 100, 0, 0, "")
+		if err != nil {
+			return nil, fmt.Errorf("failed to get non-racikan orders: %v", err)
+		}
+
+		racikan, _, err := s.GetListOrderObatRacikan(nomorResep, 100, 0, 0, "")
+		if err != nil {
+			return nil, fmt.Errorf("failed to get racikan orders: %v", err)
+		}
+
+		nonList, _, err := s.GetListOrderObatNonList(nomorResep, 100, 0, 0, "")
+		if err != nil {
+			return nil, fmt.Errorf("failed to get non-list orders: %v", err)
+		}
+
+		var allLabRacikan []TindakanLabRacikan
+		for _, r := range racikan {
+			labRacikan, _, err := s.GetListTindakanLabRacikan(r.IDRacikan, 100, 0, 0, "")
+			if err != nil {
+				return nil, fmt.Errorf("failed to get lab racikan: %v", err)
+			}
+			allLabRacikan = append(allLabRacikan, labRacikan...)
+		}
+
+		orderDetail := map[string]interface{}{
+			"order_obat":                order,
+			"list_obat_non_racikan":     nonRacikan,
+			"list_obat_racikan":         racikan,
+			"list_obat_non_list":        nonList,
+			"list_tindakan_lab_racikan": allLabRacikan,
+		}
+
+		allDetails = append(allDetails, orderDetail)
+	}
+
+	result := map[string]interface{}{
+		"total_row": totalRow,
+		"data":      allDetails,
+	}
+
+	log.Printf("Returning %d total details", len(allDetails))
+
+	return result, nil
+}
+
+func (s *orderObatService) DeleteOrderObat(nomorResep string) error {
+	var orderObat OrderObat
+
+	if err := s.database.Table("erm.order_obat").
+		Where("nomor_resep = ?", nomorResep).
+		First(&orderObat).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return fmt.Errorf("data dengan nomor resep %s tidak ditemukan", nomorResep)
+		}
+		return fmt.Errorf("gagal mencari data dengan nomor resep %s: %v", nomorResep, err)
+	}
+
+	if err := s.database.Table("erm.order_obat").
+		Where("nomor_resep = ?", nomorResep).
+		Delete(nil).Error; err != nil {
+		return fmt.Errorf("gagal menghapus data dengan nomor resep %s: %v", nomorResep, err)
+	}
+
+	if err := s.database.Table("erm.order_obat_racikan").
+		Where("nomor_resep = ?", nomorResep).
+		Delete(nil).Error; err != nil {
+		return fmt.Errorf("gagal menghapus data dengan nomor resep %s: %v", nomorResep, err)
+	}
+
+	if err := s.database.Table("erm.order_obat_non_racikan").
+		Where("nomor_resep = ?", nomorResep).
+		Delete(nil).Error; err != nil {
+		return fmt.Errorf("gagal menghapus data dengan nomor resep %s: %v", nomorResep, err)
+	}
+
+	if err := s.database.Table("erm.tindakan_lab_racikan").
+		Where("nomor_resep = ?", nomorResep).
+		Delete(nil).Error; err != nil {
+		return fmt.Errorf("gagal menghapus data dengan nomor resep %s: %v", nomorResep, err)
+	}	
 
 	return nil
 }

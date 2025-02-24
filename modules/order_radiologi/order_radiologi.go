@@ -44,8 +44,9 @@ type OrderRadiologi struct {
 }
 
 type PayloadTindakanOrderRadiologi struct {
-	OrderRadiologi          OrderRadiologi        `json:"order_radiologi"`
-	ListOrderRadiologiItems []OrderRadiologiItems `json:"list_radiologi_items"`
+	OrderRadiologi          OrderRadiologi           `json:"order_radiologi"`
+	ListOrderRadiologiItems []OrderRadiologiItems    `json:"list_radiologi_items"`
+	ListTindakanRadiologi   []TindakanOrderRadiologi `json:"list_tindakan_radiologi"`
 }
 
 type OrderRadiologiItems struct {
@@ -104,8 +105,15 @@ type OrderRadiologiUpdate struct {
 
 type TindakanOrderRadiologi struct {
 	IdTindakan   string `json:"id_tindakan" grom:"column:id_tindakan;primaryKey"`
-	NomorOrder   string `json:"nomor_order" grom:"column:nomor_order;primaryKey"`
+	NomorOrder   string `json:"nomor_order" grom:"column:nomor_order;"`
 	KodeTindakan int64  `json:"kode_tindakan"  gorm:"column:kode_tindakan;type:int;"`
 	NamaTindakan string `json:"nama_tindakan" gorm:"column:nama_tindakan;type:varchar(255);"`
+	Biaya        int64  `json:"biaya"`
+}
+
+type TindakanOrderRadiologiCreate struct {
+	NomorOrder   string `json:"nomor_order"`
+	KodeTindakan int64  `json:"kode_tindakan"`
+	NamaTindakan string `json:"nama_tindakan"`
 	Biaya        int64  `json:"biaya"`
 }

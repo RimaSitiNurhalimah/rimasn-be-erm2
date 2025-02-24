@@ -40,6 +40,7 @@ func (s *BillingSaranaServer) Init() {
 	billingSaranaRouter := s.router.Group(s.version + "/billing-sarana")
 	{
 		billingSaranaRouter.GET("/getlist", billingSaranaController.GetAllBillingSarana)
+		billingSaranaRouter.GET("/getlist-by-id-billing/:id_billing", billingSaranaController.GetBillingSaranaByIdBilling)
 		billingSaranaRouter.GET("/getlist-by-no-registrasi/:no_registrasi", billingSaranaController.GetBillingSaranaBy)
 		billingSaranaRouter.POST("/create", billingSaranaController.CreateBillingSarana)
 		billingSaranaRouter.PUT("/update", billingSaranaController.UpdateBillingSarana)

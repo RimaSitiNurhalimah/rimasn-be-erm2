@@ -189,3 +189,105 @@ func (db *OrderRadiologiController) PublishOrder(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{"message": "Publish berhasil"})
 }
+
+func (c *OrderRadiologiController) CreateTindakanOrderRadiologi(ctx *gin.Context) {
+	var input TindakanOrderRadiologiCreate
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	tindakan, err := c.service.CreateTindakanOrderRadiologi(&input)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"data": tindakan})
+}
+
+func (c *OrderRadiologiController) DeleteTindakanOrderRadiologi(ctx *gin.Context) {
+	id := ctx.Param("id")
+
+	if err := c.service.DeleteTindakanOrderRadiologi(id); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"message": "Tindakan radiologi berhasil dihapus"})
+}
+
+func (c *OrderRadiologiController) GetListTindakanOrderRadiologi(ctx *gin.Context) {
+	nomorOrder := ctx.Param("nomor_order")
+	limitStr := ctx.Query("limit")
+	offsetStr := ctx.Query("offset")
+	pageStr := ctx.Query("page")
+
+	limit := 10
+	offset := 0
+	page := 0
+
+	if limitStr != "" {
+		l, err := strconv.Atoi(limitStr)
+		if err == nil {
+			limit = l
+		}
+	}
+
+	if offsetStr != "" {
+		o, err := strconv.Atoi(offsetStr)
+		if err == nil {
+			offset = o
+		}
+	}
+
+	if pageStr != "" {
+		p, err := strconv.Atoi(pageStr)
+		if err == nil {
+			page = p
+		}
+	}
+
+	tindakans, totalRow, err := c.service.GetListTindakanOrderRadiologi(nomorOrder, limit, offset, page)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	response := struct {
+		TotalRow int64                    `json:"total_row"`
+		Data     []TindakanOrderRadiologi `json:"data"`
+	}{
+		TotalRow: totalRow,
+		Data:     tindakans,
+	}
+
+	ctx.JSON(http.StatusOK, response)
+}
+
+func (c *OrderRadiologiController) SendBillingRadiologi(ctx *gin.Context) {
+	nomorOrder := ctx.Param("nomor_order")
+
+	err := c.service.PublishBillingRadiologi(nomorOrder)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"message": "Kirim ke billing radiologi berhasil"})
+}
+
+func (c *OrderRadiologiController) DeleteOrderRadiologi(ctx *gin.Context) {
+	nomorOrder := ctx.Param("nomor_order")
+	if nomorOrder == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nomor order tidak boleh kosong"})
+		return
+	}
+
+	if err := c.service.DeleteOrderRadiologi(nomorOrder); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"message": "Order radiologi berhasil dihapus"})
+}

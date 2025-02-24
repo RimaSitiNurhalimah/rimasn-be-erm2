@@ -7,6 +7,8 @@ import (
 	billingsarana "be-erm/modules/billing_sarana"
 	"be-erm/modules/cppt"
 	"be-erm/modules/order_ambulance"
+	orderamhp "be-erm/modules/order_amhp"
+	orderbhp "be-erm/modules/order_bhp"
 	order_lab "be-erm/modules/order_lab_pk"
 	pasienkonsul "be-erm/modules/pasien_konsul"
 	pasienrawatbersama "be-erm/modules/pasien_rawat_bersama"
@@ -93,12 +95,13 @@ func (m *modules) Init() {
 	pasienradioterapi.NewPasienRadioterapiServer(api, m.db, m.nc).Init()
 	pasienkemoterapi.NewPasienKemoterapiServer(api, m.db, m.nc).Init()
 	pasienhemodialisa.NewPasienHemodialisaServer(api, m.db, m.nc).Init()
-	pasienigd.NewPasienIGDServer(api, m.db,m.nc).Init()
+	pasienigd.NewPasienIGDServer(api, m.db, m.nc).Init()
 	billingbarang.NewBillingBarangServer(api, m.db).Init()
 	billingsarana.NewBillingSaranaServer(api, m.db).Init()
 	pasienkonsul.NewPasienKonsulServer(api, m.db, m.version, m.nc).Init()
 	pasienrawatbersama.NewPasienRawatBersamaServer(api, m.db, m.version, m.nc).Init()
-	
+	orderbhp.NewOrderBhpServer(api, m.db, m.nc, m.version).Init()
+	orderamhp.NewOrderAmhpServer(api, m.db, m.nc, m.version).Init()
 }
 
 type Version interface {

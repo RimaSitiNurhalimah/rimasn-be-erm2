@@ -5,6 +5,7 @@ import (
 )
 
 type OrderObat struct {
+	IDBilling         string    `json:"id_billing" gorm:"primary key;column:id_billing;type:varchar(14);"`
 	NomorResep        string    `json:"nomor_resep" gorm:"column:nomor_resep;type:varchar(255);"`
 	NoRegistrasi      string    `json:"no_registrasi" gorm:"primary key;column:no_registrasi;type:varchar(255);"`
 	NamaPasien        string    `json:"nama_pasien"`
@@ -40,6 +41,7 @@ type OrderObat struct {
 }
 
 type OrderObatCreate struct {
+	IDBilling         string `json:"id_billing" gorm:"primary key;column:id_billing;type:varchar(14);"`
 	NoRegistrasi      string `json:"no_registrasi" gorm:"primary key;column:no_registrasi;type:varchar(255);"`
 	NamaPasien        string `json:"nama_pasien"`
 	CaraBayar         string `json:"cara_bayar" gorm:"type:varchar(20)"`

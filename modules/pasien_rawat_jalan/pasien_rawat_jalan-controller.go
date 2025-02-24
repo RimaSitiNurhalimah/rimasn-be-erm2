@@ -13,6 +13,7 @@ type PasienRawatJalanControllerInterface interface {
 	GetList(ctx *gin.Context)
 	GetListSelesaiLayanan(ctx *gin.Context)
 	GetByNoRegistrasi(ctx *gin.Context)
+	GetAllPatientsCount(ctx *gin.Context)
 }
 
 type PasienRawatJalanController struct {
@@ -201,5 +202,21 @@ func (c *PasienRawatJalanController) GetByNoRegistrasi(ctx *gin.Context) {
 
 	ctx.JSON(http.StatusOK, gin.H{
 		"data": pasien,
+	})
+}
+
+func (c *PasienRawatJalanController) GetAllPatientsCount(ctx *gin.Context) {
+	kdUnitBpjs := ctx.Query("kd_unit_bpjs")
+	kdDokterBpjs := ctx.Query("kd_dokter_bpjs")
+	tanggalRegistrasi := ctx.Query("tanggal_registrasi")
+
+	result, err := c.service.GetAllPatientsCount(kdUnitBpjs, kdDokterBpjs, tanggalRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"data": result,
 	})
 }
