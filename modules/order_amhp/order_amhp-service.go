@@ -18,6 +18,7 @@ type OrderAmhpService interface {
 	DeleteOrderBarangAmhp(input *OrderBarangAmhp) (*OrderBarangAmhp, error)
 	GetOrderAmhpBarangAmhpByNomorOrder(nomorOrder string, limit, offset, page int, search string) ([]OrderBarangAmhp, int64, error)
 	GetListOrderAmhpBarangAmhp(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderAmhpWithBarangResponse, int64, error)
+	GetListOrderAmhpBarangAmhpStatus(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderAmhpWithBarangResponse, int64, error)
 	SendOrderAmhp(nomorOrder string) error
 	SendBillingAmhp(nomorOrder string) error
 	DeleteOrderAmhp(nomorOrder string) error
@@ -228,6 +229,55 @@ func (s *orderAmhpService) GetListOrderAmhpBarangAmhp(noReg string, limit, offse
 	var result []OrderAmhpWithBarangResponse
 
 	query := s.db.Table("erm.order_amhp").Model(&OrderAmhp{})
+
+	if noReg != "" {
+		query = query.Where("no_registrasi = ?", noReg)
+	}
+
+	if statusOrder != "" {
+		query = query.Where("status_order = ?", statusOrder)
+	}
+
+	if search != "" {
+		query = query.Where("nomor_order ILIKE ?", "%"+search+"%")
+	}
+
+	if err := query.Count(&totalRow).Error; err != nil {
+		return nil, 0, err
+	}
+
+	if page > 0 {
+		offset = (page - 1) * limit
+	}
+
+	if err := query.Limit(limit).Offset(offset).Find(&orders).Error; err != nil {
+		return nil, 0, err
+	}
+
+	for _, order := range orders {
+		var barangList []OrderBarangAmhp
+		if err := s.db.Table("erm.order_barang_amhp").
+			Where("nomor_order = ?", order.NomorOrder).
+			Find(&barangList).Error; err != nil {
+			return nil, 0, err
+		}
+
+		orderWithBarang := OrderAmhpWithBarangResponse{
+			OrderAmhp:      order,
+			ListBarangAmhp: barangList,
+		}
+		result = append(result, orderWithBarang)
+	}
+
+	return result, totalRow, nil
+}
+
+func (s *orderAmhpService) GetListOrderAmhpBarangAmhpStatus(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderAmhpWithBarangResponse, int64, error) {
+	var orders []OrderAmhp
+	var totalRow int64
+	var result []OrderAmhpWithBarangResponse
+
+	query := s.db.Table("erm.order_amhp").Model(&OrderAmhp{}).Where("status_order != ?", "selesai")
 
 	if noReg != "" {
 		query = query.Where("no_registrasi = ?", noReg)

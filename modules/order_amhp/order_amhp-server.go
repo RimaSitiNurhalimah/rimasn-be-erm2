@@ -54,5 +54,6 @@ func (s *orderAmhpServer) Init() {
 		orderAmhp.PUT("/update-order-barang-amhp", controller.UpdateOrderBarangAmhp)
 		orderAmhp.POST("/send-order-amhp/:nomor_order", controller.SendOrderAmhp)
 		orderAmhp.POST("/send-billing-amhp/:nomor_order", controller.SendBillingAmhp)
+		orderAmhp.GET("/getlist-order-amhp-barang-amhp/:no_registrasi", controller.GetListOrderAmhpBarangAmhpStatus)
 	}
 }
