@@ -227,7 +227,7 @@ func (s *orderAmhpService) GetListOrderAmhpBarangAmhp(noReg string, limit, offse
 	var totalRow int64
 	var result []OrderAmhpWithBarangResponse
 
-	query := s.db.Table("erm.order_amhp").Model(&OrderAmhp{})
+	query := s.db.Table("erm.order_barang_amhp").Model(&OrderAmhp{})
 
 	if noReg != "" {
 		query = query.Where("no_registrasi = ?", noReg)
@@ -235,7 +235,7 @@ func (s *orderAmhpService) GetListOrderAmhpBarangAmhp(noReg string, limit, offse
 
 	if statusOrder != "" {
 		query = query.Where("status_order = ?", statusOrder)
-	} 
+	}
 
 	if search != "" {
 		query = query.Where("nomor_order ILIKE ?", "%"+search+"%")
@@ -410,7 +410,6 @@ func (s *orderAmhpService) DeleteOrderAmhp(nomorOrder string) error {
 		return fmt.Errorf("gagal menghapus data dengan nomor order %s: %v", nomorOrder, err)
 	}
 
-
 	if err := s.db.Table("erm.order_amhp").
 		Where("nomor_order = ?", nomorOrder).
 		Delete(nil).Error; err != nil {
@@ -419,7 +418,3 @@ func (s *orderAmhpService) DeleteOrderAmhp(nomorOrder string) error {
 
 	return nil
 }
-
-
-
-

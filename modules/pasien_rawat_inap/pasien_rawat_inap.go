@@ -46,6 +46,8 @@ type PasienRawatInap struct {
 	StatusKedatangan            bool      `json:"status_kedatangan" gorm:"type:boolean;default:false"`
 	NoRegistrasiPenanggungJawab string    `json:"no_registrasi_penanggung_jawab" gorm:"type:varchar(255)"`
 	RawatGabung                 string    `json:"rawat_gabung" gorm:"type:varchar(255)"`
+	NomorAntrianPoli            string    `json:"nomor_antrian_poli" gorm:"column:nomor_antrian_poli;type:varchar(255);"`
+	KodeBooking                 string    `json:"kode_booking" gorm:"type:varchar(255);"`
 }
 
 type PasienRawatInapStatus struct {

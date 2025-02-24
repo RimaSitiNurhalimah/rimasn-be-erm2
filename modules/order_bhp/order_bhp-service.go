@@ -204,7 +204,7 @@ func (s *orderBhpService) GetOrderBhpBarangBhpByNomorOrder(nomorOrder string, li
 	var orders []OrderBhp
 	var totalRow int64
 
-	query := s.db.Table("erm.order_bhp").Model(&OrderBhp{})
+	query := s.db.Table("erm.order_barang_bhp").Model(&OrderBhp{})
 	query = query.Where("nomor_order = ?", nomorOrder)
 
 	if err := query.Count(&totalRow).Error; err != nil {
