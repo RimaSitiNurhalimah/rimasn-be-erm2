@@ -64,6 +64,9 @@ type OrderObatCreate struct {
 	Kamar             string `json:"kamar" gorm:"type:varchar(100)"`
 	KDBed             int64  `json:"kd_bed" gorm:"type:int"`
 	Bed               string `json:"bed" gorm:"type:varchar(100)"`
+	WaktuOrder        string `json:"waktu_order"`
+	TanggalResep      string `json:"tanggal_resep"`
+	Draf              string `json:"draf"`
 }
 
 type PayloadOrderObat struct {

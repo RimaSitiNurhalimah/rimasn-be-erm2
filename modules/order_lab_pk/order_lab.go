@@ -77,6 +77,8 @@ type OrderLabCreate struct {
 	Bed                   string `json:"bed" gorm:"type:varchar(100)"`
 	JenisPemeriksaan      string `json:"jenis_pemeriksaan" grom:"column:jenis_pemeriksaan"`
 	TanggalOrder          string `json:"tanggal_order" gorm:"column:tanggal_order"`
+	WaktuOrder            string `json:"waktu_order"`
+	Draf                  string `json:"draf"`
 }
 
 type OrderLabUpdate struct {

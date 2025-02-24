@@ -91,6 +91,9 @@ type OrderRadiologiCreate struct {
 	Kamar                 string `json:"kamar" gorm:"type:varchar(100)"`
 	KDBed                 int64  `json:"kd_bed" gorm:"type:int"`
 	Bed                   string `json:"bed" gorm:"type:varchar(100)"`
+	WaktuOrder            string `json:"waktu_order"`
+	Draf                  string `json:"draf"`
+	TanggalOrder          string `json:"tanggal_order"`
 }
 
 type OrderRadiologiUpdate struct {

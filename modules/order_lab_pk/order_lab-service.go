@@ -76,6 +76,24 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, erro
 		TanggalOrder:          now.Format("02-01-2006"),
 	}
 
+	if input.WaktuOrder == "" {
+		orderLab.WaktuOrder = now.Format("15:04:05")
+	} else {
+		orderLab.WaktuOrder = input.WaktuOrder
+	}
+
+	if input.TanggalOrder == "" {
+		orderLab.TanggalOrder = now.Format("02-01-2006")
+	} else {
+		orderLab.TanggalOrder = input.TanggalOrder
+	}
+
+	if input.Draf == "" {
+		orderLab.Draf = now.Format("02-01-2006")
+	} else {
+		orderLab.Draf = input.Draf
+	}
+
 	if err := s.database.Table("erm.order_lab").Create(&orderLab).Error; err != nil {
 		return nil, err
 	}
