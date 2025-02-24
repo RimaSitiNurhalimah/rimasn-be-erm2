@@ -201,6 +201,7 @@ func (s *pasienRawatJalanService) GetAllPatientsCount(kdUnitBpjs, kdDokterBpjs, 
 	totalSelesai := int64(0)
 	totalBelumSelesai := int64(0)
 	var nextPatient string
+	var antreanPanggil string
 
 	tables := []string{
 		"erm.pasien_rawat_jalan",
@@ -246,14 +247,10 @@ func (s *pasienRawatJalanService) GetAllPatientsCount(kdUnitBpjs, kdDokterBpjs, 
 		if err == nil {
 			if earliestTime == nil || patient.CreatedAt.Before(*earliestTime) {
 				nextPatient = patient.NoRegistrasi
+				antreanPanggil = patient.NomorAntrianPoli
 				earliestTime = &patient.CreatedAt
 			}
 		}
-	}
-
-	var antreanPanggil string
-	if len(nextPatient) >= 3 {
-		antreanPanggil = nextPatient[len(nextPatient)-3:]
 	}
 
 	return map[string]interface{}{

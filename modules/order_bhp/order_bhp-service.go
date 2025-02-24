@@ -16,7 +16,7 @@ type OrderBhpService interface {
 	UpdateOrderBhp(input *OrderBhpUpdate) (*OrderBhp, error)
 	UpdateOrderBarangBhp(input *OrderBarangBhpUpdate) (*OrderBarangBhp, error)
 	DeleteOrderBarangBhp(input *OrderBarangBhp) (*OrderBarangBhp, error)
-	GetOrderBhpBarangBhpByNomorOrder(nomorOrder string, limit, offset, page int, search string) ([]OrderBhp, int64, error)
+	GetOrderBhpBarangBhpByNomorOrder(nomorOrder string, limit, offset, page int, search string) ([]OrderBarangBhp, int64, error)
 	GetListOrderBhpBarangBhp(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderBhpWithBarangResponse, int64, error)
 	SendOrderBhp(nomorOrder string) error
 	SendBillingBhp(nomorOrder string) error
@@ -200,11 +200,11 @@ func (s *orderBhpService) DeleteOrderBarangBhp(input *OrderBarangBhp) (*OrderBar
 	return &orderBarangBhp, nil
 }
 
-func (s *orderBhpService) GetOrderBhpBarangBhpByNomorOrder(nomorOrder string, limit, offset, page int, search string) ([]OrderBhp, int64, error) {
-	var orders []OrderBhp
+func (s *orderBhpService) GetOrderBhpBarangBhpByNomorOrder(nomorOrder string, limit, offset, page int, search string) ([]OrderBarangBhp, int64, error) {
+	var orders []OrderBarangBhp
 	var totalRow int64
 
-	query := s.db.Table("erm.order_barang_bhp").Model(&OrderBhp{})
+	query := s.db.Table("erm.order_barang_bhp").Model(&OrderBarangBhp{})
 	query = query.Where("nomor_order = ?", nomorOrder)
 
 	if err := query.Count(&totalRow).Error; err != nil {

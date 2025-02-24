@@ -149,3 +149,18 @@ func (db *OrderBhpController) DeleteOrderBhp(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "Data berhasil dihapus"})
 }
 
+func (db *OrderBhpController) UpdateOrderBarangBhp(c *gin.Context) {
+	var input OrderBarangBhpUpdate
+	if err := c.ShouldBindJSON(&input); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	orderBarangBhp, err := db.service.UpdateOrderBarangBhp(&input)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"data": orderBarangBhp})
+}
