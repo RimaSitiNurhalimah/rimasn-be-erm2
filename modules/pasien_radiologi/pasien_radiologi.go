@@ -5,7 +5,7 @@ import "time"
 type PasienRadiologi struct {
 	NoRegistrasi         string    `json:"no_registrasi" gorm:"primary_key;type:varchar(30);"`
 	NoReferensi          string    `json:"no_referensi" gorm:"type:varchar(30)"`
-	Referensi           string    `json:"referensi" gorm:"type:varchar(30)"`
+	Referensi            string    `json:"referensi" gorm:"type:varchar(30)"`
 	TanggalRegistrasi    string    `json:"tanggal_registrasi" gorm:"type:varchar(30)"`
 	JamMasuk             string    `json:"jam_masuk" gorm:"type:varchar(20)"`
 	NamaInstalasi        string    `json:"nama_instalasi" gorm:"type:varchar(225)"`
@@ -34,12 +34,11 @@ type PasienRadiologi struct {
 	StatusSelesaiLayanan bool      `json:"status_selesai_layanan" gorm:"type:boolean;default:false"`
 	WaktuSelesaiLayanan  string    `json:"waktu_selesai_layanan"`
 	StatusKedatangan     bool      `json:"status_kedatangan" gorm:"type:boolean;default:false"`
+	NomorAntrianPoli     string    `json:"nomor_antrian_poli" gorm:"column:nomor_antrian_poli;type:varchar(255);"`
+	KodeBooking          string    `json:"kode_booking" gorm:"type:varchar(255);"`
 }
 
 type PasienRadiologiStatus struct {
 	NoRegistrasi         string `json:"no_registrasi"`
 	StatusSelesaiLayanan bool   `json:"status_selesai_layanan"`
 }
-
-
-
