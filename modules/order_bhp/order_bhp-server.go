@@ -52,6 +52,8 @@ func (s *orderBhpServer) Init() {
 		orderBhp.DELETE("/delete-order-bhp-by-id/:id", controller.DeleteOrderBhpById)
 		orderBhp.DELETE("/delete-order-bhp/:nomor_order", controller.DeleteOrderBhp)
 		orderBhp.POST("/send-order-bhp/:nomor_order", controller.SendOrderBhp)
+		orderBhp.GET("/getlist-order-bhp-barang-bhp/:no_registrasi", controller.GetListOrderBhpBarangBhpStatus)
+		orderBhp.PUT("/update-order-barang-bhp", controller.UpdateOrderBarangBhp)
 		orderBhp.POST("/send-billing-bhp/:nomor_order", controller.SendBillingBhp)
 	}
 }

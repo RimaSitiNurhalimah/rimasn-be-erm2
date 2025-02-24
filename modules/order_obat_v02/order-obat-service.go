@@ -181,10 +181,25 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 		KategoriKamar:     input.KategoriKamar,
 		KDBed:             input.KDBed,
 		Bed:               input.Bed,
-		WaktuOrder:        now.Format("15:04:05"),
-		TanggalResep:      now.Format("02-01-2006 15:04:05"),
-		Draf:              now.Format("02-01-2006 15:04:05"),
 		CreatedAt:         time.Now(),
+	}
+
+	if input.WaktuOrder == "" {
+		orderObat.WaktuOrder = now.Format("15:04:05")
+	} else {
+		orderObat.WaktuOrder = input.WaktuOrder
+	}
+
+	if input.TanggalResep == "" {
+		orderObat.TanggalResep = now.Format("02-01-2006 15:04:05")
+	} else {
+		orderObat.TanggalResep = input.TanggalResep
+	}
+
+	if input.Draf == "" {
+		orderObat.Draf = now.Format("02-01-2006 15:04:05")
+	} else {
+		orderObat.Draf = input.Draf
 	}
 
 	if err := s.database.Table("erm.order_obat").Create(&orderObat).Error; err != nil {
@@ -995,7 +1010,7 @@ func (s *orderObatService) DeleteOrderObat(nomorResep string) error {
 		Where("nomor_resep = ?", nomorResep).
 		Delete(nil).Error; err != nil {
 		return fmt.Errorf("gagal menghapus data dengan nomor resep %s: %v", nomorResep, err)
-	}	
+	}
 
 	return nil
 }

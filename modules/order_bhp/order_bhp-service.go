@@ -16,7 +16,8 @@ type OrderBhpService interface {
 	UpdateOrderBhp(input *OrderBhpUpdate) (*OrderBhp, error)
 	UpdateOrderBarangBhp(input *OrderBarangBhpUpdate) (*OrderBarangBhp, error)
 	DeleteOrderBarangBhp(input *OrderBarangBhp) (*OrderBarangBhp, error)
-	GetOrderBhpBarangBhpByNomorOrder(nomorOrder string, limit, offset, page int, search string) ([]OrderBhp, int64, error)
+	GetOrderBhpBarangBhpByNomorOrder(nomorOrder string, limit, offset, page int, search string) ([]OrderBarangBhp, int64, error)
+	GetListOrderBhpBarangBhpStatus(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderBhpWithBarangResponse, int64, error)
 	GetListOrderBhpBarangBhp(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderBhpWithBarangResponse, int64, error)
 	SendOrderBhp(nomorOrder string) error
 	SendBillingBhp(nomorOrder string) error
@@ -200,11 +201,11 @@ func (s *orderBhpService) DeleteOrderBarangBhp(input *OrderBarangBhp) (*OrderBar
 	return &orderBarangBhp, nil
 }
 
-func (s *orderBhpService) GetOrderBhpBarangBhpByNomorOrder(nomorOrder string, limit, offset, page int, search string) ([]OrderBhp, int64, error) {
-	var orders []OrderBhp
+func (s *orderBhpService) GetOrderBhpBarangBhpByNomorOrder(nomorOrder string, limit, offset, page int, search string) ([]OrderBarangBhp, int64, error) {
+	var orders []OrderBarangBhp
 	var totalRow int64
 
-	query := s.db.Table("erm.order_barang_bhp").Model(&OrderBhp{})
+	query := s.db.Table("erm.order_barang_bhp").Model(&OrderBarangBhp{})
 	query = query.Where("nomor_order = ?", nomorOrder)
 
 	if err := query.Count(&totalRow).Error; err != nil {
@@ -228,6 +229,55 @@ func (s *orderBhpService) GetListOrderBhpBarangBhp(noReg string, limit, offset, 
 	var result []OrderBhpWithBarangResponse
 
 	query := s.db.Table("erm.order_bhp").Model(&OrderBhp{})
+
+	if noReg != "" {
+		query = query.Where("no_registrasi = ?", noReg)
+	}
+
+	if statusOrder != "" {
+		query = query.Where("status_order = ?", statusOrder)
+	}
+
+	if search != "" {
+		query = query.Where("nomor_order ILIKE ?", "%"+search+"%")
+	}
+
+	if err := query.Count(&totalRow).Error; err != nil {
+		return nil, 0, err
+	}
+
+	if page > 0 {
+		offset = (page - 1) * limit
+	}
+
+	if err := query.Limit(limit).Offset(offset).Find(&orders).Error; err != nil {
+		return nil, 0, err
+	}
+
+	for _, order := range orders {
+		var barangList []OrderBarangBhp
+		if err := s.db.Table("erm.order_barang_bhp").
+			Where("nomor_order = ?", order.NomorOrder).
+			Find(&barangList).Error; err != nil {
+			return nil, 0, err
+		}
+
+		orderWithBarang := OrderBhpWithBarangResponse{
+			OrderBhp:      order,
+			ListBarangBhp: barangList,
+		}
+		result = append(result, orderWithBarang)
+	}
+
+	return result, totalRow, nil
+}
+
+func (s *orderBhpService) GetListOrderBhpBarangBhpStatus(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderBhpWithBarangResponse, int64, error) {
+	var orders []OrderBhp
+	var totalRow int64
+	var result []OrderBhpWithBarangResponse
+
+	query := s.db.Table("erm.order_bhp").Model(&OrderBhp{}).Where("status_order != ?", "selesai")
 
 	if noReg != "" {
 		query = query.Where("no_registrasi = ?", noReg)
