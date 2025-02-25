@@ -38,7 +38,7 @@ type OrderLab struct {
 	KDKamar               int64     `json:"kd_kamar" gorm:"type:int"`
 	Kamar                 string    `json:"kamar" gorm:"type:varchar(100)"`
 	KDBed                 int64     `json:"kd_bed" gorm:"type:int"`
-	CaraPengembalianBahan string    `json:"cara_pengembalian_bahan" gorm:"column:cara_pengembalian_bahan;type:varchar(225);"`
+	CaraPengambilanBahan  string    `json:"cara_pengambilan_bahan" gorm:"column:cara_pengambilan_bahan;type:varchar(225);"`
 	Lokasi                string    `json:"lokasi" gorm:"column:lokasi;type:varchar(225);"`
 	Bed                   string    `json:"bed" gorm:"type:varchar(100)"`
 	KirimKeLab            string    `json:"kirim_ke_lab" gorm:"column:kirim_ke_lab;type:varchar(225);"`
@@ -81,7 +81,7 @@ type OrderLabCreate struct {
 	Kamar                 string `json:"kamar" gorm:"type:varchar(100)"`
 	KDBed                 int64  `json:"kd_bed" gorm:"type:int"`
 	Bed                   string `json:"bed" gorm:"type:varchar(100)"`
-	CaraPengembalianBahan string `json:"cara_pengembalian_bahan" gorm:"column:cara_pengembalian_bahan;type:varchar(225);"`
+	CaraPengambilanBahan  string `json:"cara_pengambilan_bahan" gorm:"column:cara_pengambilan_bahan;type:varchar(225);"`
 	Lokasi                string `json:"lokasi" gorm:"column:lokasi;type:varchar(225);"`
 	JenisPemeriksaan      string `json:"jenis_pemeriksaan" grom:"column:jenis_pemeriksaan"`
 	TanggalOrder          string `json:"tanggal_order" gorm:"column:tanggal_order"`
@@ -125,6 +125,11 @@ type OrderLabItems struct {
 	HasilFoto                  string `json:"hasil_foto"`
 	FotoHasilTindakan          string `json:"foto_hasil_tindakan"`
 	FotoUrlHasilTindakan       string `json:"foto_url_hasil_tindakan"`
+	IDItemDisesuaikan          int64  `json:"id_item_disesuaikan"  gorm:"column:id_item_disesuaikan;type:int;"`
+	NamaItemDisesuaikan        string `json:"nama_item_disesuaikan" gorm:"column:nama_item_disesuaikan;type:varchar(255);"`
+	KategoriItemDisesuaikan    string `json:"kategori_item_disesuaikan" gorm:"column:kategori_item_disesuaikan;type:varchar(255);"`
+	SatuanDisesuaikan          string `json:"satuan_disesuaikan" gorm:"column:satuan_disesuaikan;type:varchar(255);"`
+	NilaiRujukanDisesuaikan    string `json:"nilai_rujukan_disesuaikan" gorm:"column:nilai_rujukan_disesuaikan;type:varchar(255);"`
 }
 
 type OrderLabItemsCreate struct {
@@ -133,6 +138,8 @@ type OrderLabItemsCreate struct {
 	TipeLab      string `json:"tipe_lab" grom:"column:tipe_lab;type:varchar(255);"`
 	NamaItem     string `json:"nama_item"`
 	KategoriItem string `json:"kategori_item"`
+	Satuan       string `json:"satuan"`
+	NilaiRujukan string `json:"nilai_rujukan"`
 }
 
 type OrderLabItemsUpdate struct {
@@ -160,19 +167,19 @@ type TindakanLabCreate struct {
 }
 
 type SampleLabMk struct {
-	ID                      string `json:"id"`
-	NomorOrder              string `json:"nomor_order"`
-	IDSample                int64  `json:"id_sample" gorm:"primary_key;type:int"`
-	Nama                    string `json:"nama" gorm:"type:varchar(255)"`
-	Specimen                string `json:"specimen" gorm:"type:varchar(255)"`
-	WaktuPengembalianSample string `json:"waktu_pengembalian_sample"`
+	ID                     string `json:"id"`
+	NomorOrder             string `json:"nomor_order"`
+	IDSample               int64  `json:"id_sample" gorm:"primary_key;type:int"`
+	Nama                   string `json:"nama" gorm:"type:varchar(255)"`
+	Specimen               string `json:"specimen" gorm:"type:varchar(255)"`
+	WaktuPengambilanSample string `json:"waktu_pengambilan_sample"`
 }
 
 type SampleCreate struct {
-	ID                      string `json:"id"`
-	IDSample                int64  `json:"id_sample"`
-	NomorOrder              string `json:"nomor_order"`
-	Nama                    string `json:"nama"`
-	Specimen                string `json:"specimen"`
-	WaktuPengembalianSample string `json:"waktu_pengembalian_sample"`
+	ID                     string `json:"id"`
+	IDSample               int64  `json:"id_sample"`
+	NomorOrder             string `json:"nomor_order"`
+	Nama                   string `json:"nama"`
+	Specimen               string `json:"specimen"`
+	WaktuPengambilanSample string `json:"waktu_pengambilan_sample"`
 }
