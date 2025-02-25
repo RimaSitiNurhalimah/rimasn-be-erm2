@@ -21,7 +21,7 @@ type OrderObatService interface {
 	CreateOrderObatNonList(input *OrderObatNonListCreate) (*OrderObatNonList, error)
 	CreateOrderObatRacikan(input *OrderObatRacikanCreate) (*OrderObatRacikan, error)
 	CreateTindakanLabRacikan(input *TindakanLabRacikanCreate) (*TindakanLabRacikan, error)
-	GetListOrderObat(noReg string, limit, offset, page int, search string, statusOrder string, idBilling string) ([]OrderObat, int64, error)
+	GetListOrderObat(noReg string, limit, offset, page int, search string, statusOrder string, idBilling string, noRm string) ([]OrderObat, int64, error)
 	GetListOrderObatNonRacikan(noOrder string, limit, offset, page int, search string) ([]OrderObatNonRacikan, int64, error)
 	GetListOrderObatNonList(noOrder string, limit, offset, page int, search string) ([]OrderObatNonList, int64, error)
 	GetListTindakanLabRacikan(idRacikan string, limit, offset, page int, search string) ([]TindakanLabRacikan, int64, error)
@@ -157,31 +157,34 @@ func (s *orderObatService) UpdateNonList(input *OrderObatNonListUpdate) (*OrderO
 func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, error) {
 	now := time.Now()
 	orderObat := OrderObat{
-		NomorResep:        now.Format("20060102150405"),
-		IDBilling:         input.IDBilling,
-		NoRegistrasi:      input.NoRegistrasi,
-		NamaPasien:        input.NamaPasien,
-		CaraBayar:         input.CaraBayar,
-		KdInstalasi:       input.KdInstalasi,
-		NamaInstalasi:     input.NamaInstalasi,
-		KdUnitPelayanan:   input.KdUnitPelayanan,
-		NamaUnitPelayanan: input.NamaUnitPelayanan,
-		TipePetugasMedis:  input.TipePetugasMedis,
-		KdPetugasMedis:    input.KdPetugasMedis,
-		NamaPetugasMedis:  input.NamaPetugasMedis,
-		KdTujuanOrder:     input.KdTujuanOrder,
-		TujuanOrder:       input.TujuanOrder,
-		KDGedung:          input.KDGedung,
-		Gedung:            input.Gedung,
-		KDRuangan:         input.KDRuangan,
-		Ruangan:           input.Ruangan,
-		KDKamar:           input.KDKamar,
-		Kamar:             input.Kamar,
-		KDKategoriKamar:   input.KDKategoriKamar,
-		KategoriKamar:     input.KategoriKamar,
-		KDBed:             input.KDBed,
-		Bed:               input.Bed,
-		CreatedAt:         time.Now(),
+		NomorResep:          now.Format("20060102150405"),
+		IDBilling:           input.IDBilling,
+		NoRegistrasi:        input.NoRegistrasi,
+		NoRm:                input.NoRm,
+		NamaPasien:          input.NamaPasien,
+		CaraBayar:           input.CaraBayar,
+		KdInstalasi:         input.KdInstalasi,
+		NamaInstalasi:       input.NamaInstalasi,
+		KdUnitPelayanan:     input.KdUnitPelayanan,
+		NamaUnitPelayanan:   input.NamaUnitPelayanan,
+		TipePetugasMedis:    input.TipePetugasMedis,
+		KdPetugasMedis:      input.KdPetugasMedis,
+		NamaPetugasMedis:    input.NamaPetugasMedis,
+		KdTujuanOrder:       input.KdTujuanOrder,
+		TujuanOrder:         input.TujuanOrder,
+		KDGedung:            input.KDGedung,
+		Gedung:              input.Gedung,
+		KDRuangan:           input.KDRuangan,
+		Ruangan:             input.Ruangan,
+		KDKamar:             input.KDKamar,
+		Kamar:               input.Kamar,
+		KDKategoriKamar:     input.KDKategoriKamar,
+		KategoriKamar:       input.KategoriKamar,
+		KDBed:               input.KDBed,
+		Bed:                 input.Bed,
+		KdPetugasApoteker:   input.KdPetugasApoteker,
+		NamaPetugasApoteker: input.NamaPetugasApoteker,
+		CreatedAt:           time.Now(),
 	}
 
 	if input.WaktuOrder == "" {
@@ -212,33 +215,35 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 func (s *orderObatService) CreateBilling(input *OrderObatCreate) (*OrderObat, error) {
 	now := time.Now()
 	orderObat := OrderObat{
-		NomorResep:        now.Format("20060102150405"),
-		NoRegistrasi:      input.NoRegistrasi,
-		NamaPasien:        input.NamaPasien,
-		CaraBayar:         input.CaraBayar,
-		KdInstalasi:       input.KdInstalasi,
-		NamaInstalasi:     input.NamaInstalasi,
-		KdUnitPelayanan:   input.KdUnitPelayanan,
-		NamaUnitPelayanan: input.NamaUnitPelayanan,
-		TipePetugasMedis:  input.TipePetugasMedis,
-		KdPetugasMedis:    input.KdPetugasMedis,
-		NamaPetugasMedis:  input.NamaPetugasMedis,
-		KdTujuanOrder:     input.KdTujuanOrder,
-		TujuanOrder:       input.TujuanOrder,
-		KDGedung:          input.KDGedung,
-		Gedung:            input.Gedung,
-		KDRuangan:         input.KDRuangan,
-		Ruangan:           input.Ruangan,
-		KDKamar:           input.KDKamar,
-		Kamar:             input.Kamar,
-		KDKategoriKamar:   input.KDKategoriKamar,
-		KategoriKamar:     input.KategoriKamar,
-		KDBed:             input.KDBed,
-		Bed:               input.Bed,
-		WaktuOrder:        now.Format("15:04:05"),
-		TanggalResep:      now.Format("02-01-2006"),
-		Draf:              now.Format("02-01-2006 15:04:05"),
-		CreatedAt:         time.Now(),
+		NomorResep:          now.Format("20060102150405"),
+		NoRegistrasi:        input.NoRegistrasi,
+		NamaPasien:          input.NamaPasien,
+		CaraBayar:           input.CaraBayar,
+		KdInstalasi:         input.KdInstalasi,
+		NamaInstalasi:       input.NamaInstalasi,
+		KdUnitPelayanan:     input.KdUnitPelayanan,
+		NamaUnitPelayanan:   input.NamaUnitPelayanan,
+		TipePetugasMedis:    input.TipePetugasMedis,
+		KdPetugasMedis:      input.KdPetugasMedis,
+		NamaPetugasMedis:    input.NamaPetugasMedis,
+		KdTujuanOrder:       input.KdTujuanOrder,
+		TujuanOrder:         input.TujuanOrder,
+		KDGedung:            input.KDGedung,
+		Gedung:              input.Gedung,
+		KDRuangan:           input.KDRuangan,
+		Ruangan:             input.Ruangan,
+		KDKamar:             input.KDKamar,
+		Kamar:               input.Kamar,
+		KDKategoriKamar:     input.KDKategoriKamar,
+		KategoriKamar:       input.KategoriKamar,
+		KDBed:               input.KDBed,
+		Bed:                 input.Bed,
+		KdPetugasApoteker:   input.KdPetugasApoteker,
+		NamaPetugasApoteker: input.NamaPetugasApoteker,
+		WaktuOrder:          now.Format("15:04:05"),
+		TanggalResep:        now.Format("02-01-2006"),
+		Draf:                now.Format("02-01-2006 15:04:05"),
+		CreatedAt:           time.Now(),
 	}
 
 	if err := s.database.Table("erm.order_obat").Create(&orderObat).Error; err != nil {
@@ -495,26 +500,28 @@ func (s *orderObatService) CreateBulkTindakanLabRacikan(inputs []TindakanLabRaci
 	return results, nil
 }
 
-func (s *orderObatService) GetListOrderObat(noReg string, limit, offset, page int, search string, statusOrder string, idBilling string) ([]OrderObat, int64, error) {
+func (s *orderObatService) GetListOrderObat(noReg string, limit, offset, page int, search string, statusOrder string, idBilling string, noRm string) ([]OrderObat, int64, error) {
 	var orders []OrderObat
 	var totalRow int64
 
 	query := s.database.Table("erm.order_obat").Model(&OrderObat{})
 
-	if noReg != "" {
+	if noRm != "" {
+		query = query.Where("no_rm = ? AND no_registrasi != ? AND status_order = ?", noRm, noReg, "selesai")
+	} else {
 		query = query.Where("no_registrasi = ?", noReg)
 	}
+
 	if statusOrder != "" {
 		query = query.Where("status_order = ?", statusOrder)
-	} else {
-		// Jika status_order tidak diberikan, abaikan status "selesai"
-		query = query.Where("status_order != ?", "selesai")
 	}
-	if search != "" {
-		query = query.Where("nomor_resep ILIKE ?", "%"+search+"%")
-	}
+
 	if idBilling != "" {
 		query = query.Where("id_billing = ?", idBilling)
+	}
+
+	if search != "" {
+		query = query.Where("nomor_resep ILIKE ?", "%"+search+"%")
 	}
 
 	if err := query.Count(&totalRow).Error; err != nil {
@@ -653,6 +660,7 @@ func (s *orderObatService) PublishOrderObat(nomorResep string) error {
 		OrderObat: OrderObat{
 			NomorResep:        orderObat.NomorResep,
 			NoRegistrasi:      orderObat.NoRegistrasi,
+			NoRm:              orderObat.NoRm,
 			NamaPasien:        orderObat.NamaPasien,
 			CaraBayar:         orderObat.CaraBayar,
 			KdInstalasi:       orderObat.KdInstalasi,
@@ -737,32 +745,35 @@ func (s *orderObatService) PublishOrderObatBilling(nomorResep string) error {
 
 	payload := PayloadOrderObat{
 		OrderObat: OrderObat{
-			NomorResep:        orderObat.NomorResep,
-			NoRegistrasi:      orderObat.NoRegistrasi,
-			NamaPasien:        orderObat.NamaPasien,
-			CaraBayar:         orderObat.CaraBayar,
-			KdInstalasi:       orderObat.KdInstalasi,
-			NamaInstalasi:     orderObat.NamaInstalasi,
-			KdUnitPelayanan:   orderObat.KdUnitPelayanan,
-			NamaUnitPelayanan: orderObat.NamaUnitPelayanan,
-			TipePetugasMedis:  orderObat.TipePetugasMedis,
-			KdPetugasMedis:    orderObat.KdPetugasMedis,
-			NamaPetugasMedis:  orderObat.NamaPetugasMedis,
-			TanggalResep:      orderObat.TanggalResep,
-			TujuanOrder:       orderObat.TujuanOrder,
-			WaktuOrder:        orderObat.WaktuOrder,
-			KDGedung:          orderObat.KDGedung,
-			Gedung:            orderObat.Gedung,
-			KDRuangan:         orderObat.KDRuangan,
-			Ruangan:           orderObat.Ruangan,
-			KDKategoriKamar:   orderObat.KDKategoriKamar,
-			KategoriKamar:     orderObat.KategoriKamar,
-			KDKamar:           orderObat.KDKamar,
-			Kamar:             orderObat.Kamar,
-			KDBed:             orderObat.KDBed,
-			Bed:               orderObat.Bed,
-			Selesai:           now.Format("15:04:05"),
-			Diterima:          now.Format("15:04:05"),
+			NomorResep:          orderObat.NomorResep,
+			NoRegistrasi:        orderObat.NoRegistrasi,
+			NoRm:                orderObat.NoRm,
+			NamaPasien:          orderObat.NamaPasien,
+			CaraBayar:           orderObat.CaraBayar,
+			KdInstalasi:         orderObat.KdInstalasi,
+			NamaInstalasi:       orderObat.NamaInstalasi,
+			KdUnitPelayanan:     orderObat.KdUnitPelayanan,
+			NamaUnitPelayanan:   orderObat.NamaUnitPelayanan,
+			TipePetugasMedis:    orderObat.TipePetugasMedis,
+			KdPetugasMedis:      orderObat.KdPetugasMedis,
+			NamaPetugasMedis:    orderObat.NamaPetugasMedis,
+			TanggalResep:        orderObat.TanggalResep,
+			TujuanOrder:         orderObat.TujuanOrder,
+			WaktuOrder:          orderObat.WaktuOrder,
+			KDGedung:            orderObat.KDGedung,
+			Gedung:              orderObat.Gedung,
+			KDRuangan:           orderObat.KDRuangan,
+			Ruangan:             orderObat.Ruangan,
+			KDKategoriKamar:     orderObat.KDKategoriKamar,
+			KategoriKamar:       orderObat.KategoriKamar,
+			KDKamar:             orderObat.KDKamar,
+			Kamar:               orderObat.Kamar,
+			KDBed:               orderObat.KDBed,
+			Bed:                 orderObat.Bed,
+			KdPetugasApoteker:   orderObat.KdPetugasApoteker,
+			NamaPetugasApoteker: orderObat.NamaPetugasApoteker,
+			Selesai:             now.Format("15:04:05"),
+			Diterima:            now.Format("15:04:05"),
 		},
 		OrderObatRacikanList:    listOrderObatRacikan,
 		OrderObatNonRacikanList: listOrderObatNonRacikan,
