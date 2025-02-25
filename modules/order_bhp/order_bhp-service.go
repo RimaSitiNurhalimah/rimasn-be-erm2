@@ -17,7 +17,7 @@ type OrderBhpService interface {
 	UpdateOrderBarangBhp(input *OrderBarangBhpUpdate) (*OrderBarangBhp, error)
 	DeleteOrderBarangBhp(input *OrderBarangBhp) (*OrderBarangBhp, error)
 	GetOrderBhpBarangBhpByNomorOrder(nomorOrder string, limit, offset, page int, search string) ([]OrderBarangBhp, int64, error)
-	GetListOrderBhpBarangBhpStatus(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderBhpWithBarangResponse, int64, error)
+	GetListOrderBhpBarangBhpStatus(noReg string, limit, offset, page int, search string, statusOrder string, noRm string) ([]OrderBhpWithBarangResponse, int64, error)
 	GetListOrderBhpBarangBhp(noReg string, limit, offset, page int, search string, statusOrder string, noRm string) ([]OrderBhpWithBarangResponse, int64, error)
 	SendOrderBhp(nomorOrder string) error
 	SendBillingBhp(nomorOrder string) error
@@ -245,9 +245,7 @@ func (s *orderBhpService) GetListOrderBhpBarangBhp(noReg string, limit, offset, 
 
 	query = query.Where("no_registrasi = ?", noReg)
 
-	if noRm != "" {
-		query = query.Or("no_registrasi != ? AND no_rm = ? AND status_order = ?", noReg, noRm, "selesai")
-	}
+
 
 	if statusOrder != "" {
 		query = query.Where("status_order = ?", statusOrder)
@@ -287,14 +285,17 @@ func (s *orderBhpService) GetListOrderBhpBarangBhp(noReg string, limit, offset, 
 	return result, totalRow, nil
 }
 
-func (s *orderBhpService) GetListOrderBhpBarangBhpStatus(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderBhpWithBarangResponse, int64, error) {
+func (s *orderBhpService) GetListOrderBhpBarangBhpStatus(noReg string, limit, offset, page int, search string, statusOrder string, noRm string) ([]OrderBhpWithBarangResponse, int64, error) {
 	var orders []OrderBhp
 	var totalRow int64
 	var result []OrderBhpWithBarangResponse
 
 	query := s.db.Table("erm.order_bhp").Model(&OrderBhp{})
 
-	if noReg != "" {
+
+	if noRm != "" {
+		query = query.Where("no_rm = ? AND no_registrasi != ? AND status_order = ?", noRm, noReg, "selesai")
+	} else {
 		query = query.Where("no_registrasi = ?", noReg)
 	}
 

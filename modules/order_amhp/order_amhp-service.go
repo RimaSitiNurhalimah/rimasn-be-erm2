@@ -18,7 +18,7 @@ type OrderAmhpService interface {
 	DeleteOrderBarangAmhp(input *OrderBarangAmhp) (*OrderBarangAmhp, error)
 	GetOrderAmhpBarangAmhpByNomorOrder(nomorOrder string, limit, offset, page int, search string) ([]OrderBarangAmhp, int64, error)
 	GetListOrderAmhpBarangAmhp(noReg string, limit, offset, page int, search string, statusOrder string, noRm string) ([]OrderAmhpWithBarangResponse, int64, error)
-	GetListOrderAmhpBarangAmhpStatus(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderAmhpWithBarangResponse, int64, error)
+	GetListOrderAmhpBarangAmhpStatus(noReg string, limit, offset, page int, search string, statusOrder string, noRm string) ([]OrderAmhpWithBarangResponse, int64, error)
 	SendOrderAmhp(nomorOrder string) error
 	SendBillingAmhp(nomorOrder string) error
 	DeleteOrderAmhp(nomorOrder string) error
@@ -289,14 +289,16 @@ func (s *orderAmhpService) GetListOrderAmhpBarangAmhp(noReg string, limit, offse
 	return result, totalRow, nil
 }
 
-func (s *orderAmhpService) GetListOrderAmhpBarangAmhpStatus(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderAmhpWithBarangResponse, int64, error) {
+func (s *orderAmhpService) GetListOrderAmhpBarangAmhpStatus(noReg string, limit, offset, page int, search string, statusOrder string, noRm string) ([]OrderAmhpWithBarangResponse, int64, error) {
 	var orders []OrderAmhp
 	var totalRow int64
 	var result []OrderAmhpWithBarangResponse
 
 	query := s.db.Table("erm.order_amhp").Model(&OrderAmhp{})
 
-	if noReg != "" {
+	if noRm != "" {
+		query = query.Where("no_rm = ? AND no_registrasi != ? AND status_order = ?", noRm, noReg, "selesai")
+	} else {
 		query = query.Where("no_registrasi = ?", noReg)
 	}
 

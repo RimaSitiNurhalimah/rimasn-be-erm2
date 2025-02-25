@@ -506,10 +506,10 @@ func (s *orderObatService) GetListOrderObat(noReg string, limit, offset, page in
 
 	query := s.database.Table("erm.order_obat").Model(&OrderObat{})
 
-	query = query.Where("no_registrasi = ?", noReg)
-
 	if noRm != "" {
-		query = query.Or("no_rm = ? AND no_registrasi != ? AND status_order = ?", noRm, noReg, "selesai")
+		query = query.Where("no_rm = ? AND no_registrasi != ? AND status_order = ?", noRm, noReg, "selesai")
+	} else {
+		query = query.Where("no_registrasi = ?", noReg)
 	}
 
 	if statusOrder != "" {

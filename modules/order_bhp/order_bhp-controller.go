@@ -172,11 +172,11 @@ func (db *OrderBhpController) GetListOrderBhpBarangBhpStatus(c *gin.Context) {
 	page := c.DefaultQuery("page", "1")
 	search := c.DefaultQuery("search", "")
 	statusOrder := c.DefaultQuery("status_order", "")
-
+	noRm := c.DefaultQuery("no_rm", "")
 	limitInt, _ := strconv.Atoi(limit)
 	pageInt, _ := strconv.Atoi(page)
 
-	orders, total, err := db.service.GetListOrderBhpBarangBhpStatus(noRegistrasi, limitInt, 0, pageInt, search, statusOrder)
+	orders, total, err := db.service.GetListOrderBhpBarangBhpStatus(noRegistrasi, limitInt, 0, pageInt, search, statusOrder, noRm)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return

@@ -105,14 +105,15 @@ func (s *orderRadiologiService) GetListOrderRadiologi(noReg string, limit, offse
 	var totalRow int64
 
 	query := s.database.Table("erm.order_radiologi").Model(&OrderRadiologi{})
-	query = query.Where("no_registrasi = ?", noReg)
 
 	if statusOrder != "" {
 		query = query.Where("status_order = ?", statusOrder)
 	}
 
 	if noRm != "" {
-		query = query.Or("no_registrasi != ? AND no_rm = ? AND status_order = ?", noReg, noRm, "selesai")
+		query = query.Where("no_rm = ? AND no_registrasi != ? AND status_order = ?", noRm, noReg, "selesai")
+	} else {
+		query = query.Where("no_registrasi = ?", noReg)
 	}
 
 	if search != "" {
