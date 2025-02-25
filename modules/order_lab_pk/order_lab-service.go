@@ -119,7 +119,6 @@ func (s *orderLabService) CreateOrderLabItems(input *OrderLabItemsCreate) (*Orde
 		KategoriItem: input.KategoriItem,
 		Satuan:       input.Satuan,
 		NilaiRujukan: input.NilaiRujukan,
-
 	}
 
 	if err := s.database.Table("erm.order_lab_items").Create(&tindakan).Error; err != nil {
@@ -198,6 +197,8 @@ func (s *orderLabService) Publish(nomorOrderLab string) error {
 			Kamar:                 orderObat.Kamar,
 			KDBed:                 orderObat.KDBed,
 			Bed:                   orderObat.Bed,
+			CaraPengambilanBahan:  orderObat.CaraPengambilanBahan,
+			Lokasi:                orderObat.Lokasi,
 			KirimKeLab:            now.Format("02-01-2006 15:04:05"),
 			Diterima:              now.Format("15:04:05"),
 			Selesai:               now.Format("15:04:05"),
@@ -483,6 +484,8 @@ func (s *orderLabService) PublishTindakanLab(nomorOrderOrNoRegistrasi string) er
 				Kamar:                 orderLab.Kamar,
 				KDBed:                 orderLab.KDBed,
 				Bed:                   orderLab.Bed,
+				CaraPengambilanBahan:  orderLab.CaraPengambilanBahan,
+				Lokasi:                orderLab.Lokasi,
 				KdDokterLab:           orderLab.KdDokterLab,
 				NamaDokterLab:         orderLab.NamaDokterLab,
 				KirimKeLab:            now.Format("02-01-2006 15:04:05	"),

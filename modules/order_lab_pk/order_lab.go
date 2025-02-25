@@ -125,6 +125,11 @@ type OrderLabItems struct {
 	HasilFoto                  string `json:"hasil_foto"`
 	FotoHasilTindakan          string `json:"foto_hasil_tindakan"`
 	FotoUrlHasilTindakan       string `json:"foto_url_hasil_tindakan"`
+	IDItemDisesuaikan          int64  `json:"id_item_disesuaikan"  gorm:"column:id_item_disesuaikan;type:int;"`
+	NamaItemDisesuaikan        string `json:"nama_item_disesuaikan" gorm:"column:nama_item_disesuaikan;type:varchar(255);"`
+	KategoriItemDisesuaikan    string `json:"kategori_item_disesuaikan" gorm:"column:kategori_item_disesuaikan;type:varchar(255);"`
+	SatuanDisesuaikan          string `json:"satuan_disesuaikan" gorm:"column:satuan_disesuaikan;type:varchar(255);"`
+	NilaiRujukanDisesuaikan    string `json:"nilai_rujukan_disesuaikan" gorm:"column:nilai_rujukan_disesuaikan;type:varchar(255);"`
 }
 
 type OrderLabItemsCreate struct {
