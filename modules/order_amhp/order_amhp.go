@@ -7,7 +7,6 @@ import (
 type OrderAmhp struct {
 	NomorOrder          string    `json:"nomor_order" gorm:"primaryKey;column:nomor_order;type:varchar(255);"`
 	NoRegistrasi        string    `json:"no_registrasi" gorm:"column:no_registrasi;type:varchar(255);"`
-	NoRm                string    `json:"no_rm" gorm:"column:no_rm;type:varchar(255);"`
 	NamaPasien          string    `json:"nama_pasien" gorm:"column:nama_pasien;type:varchar(255);"`
 	KdInstalasi         int64     `json:"kd_instalasi" gorm:"column:kd_instalasi;type:int8;"`
 	NamaInstalasi       string    `json:"nama_instalasi" gorm:"column:nama_instalasi;type:varchar(255);"`
@@ -17,6 +16,7 @@ type OrderAmhp struct {
 	KdPetugasMedis      int64     `json:"kd_petugas_medis" gorm:"column:kd_petugas_medis;type:int;"`
 	NamaPetugasMedis    string    `json:"nama_petugas_medis" gorm:"column:nama_petugas_medis;type:varchar(255);"`
 	TanggalOrder        string    `json:"tanggal_order" gorm:"column:tanggal_order;type:varchar(255);"`
+	NoRm                string    `json:"no_rm" gorm:"column:no_rm;type:varchar(255);"`
 	KdPetugasApoteker   int64     `json:"kd_petugas_apoteker" gorm:"column:kd_petugas_apoteker;type:int;"`
 	NamaPetugasApoteker string    `json:"nama_petugas_apoteker" gorm:"column:nama_petugas_apoteker;type:varchar(255);"`
 	WaktuOrder          string    `json:"waktu_order" gorm:"column:waktu_order;type:varchar(255);"`

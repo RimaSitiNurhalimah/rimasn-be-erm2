@@ -9,7 +9,6 @@ type OrderLab struct {
 	NamaPasien            string    `json:"nama_pasien"`
 	TipeLab               string    `json:"tipe_lab" grom:"column:tipe_lab;type:varchar(255);"`
 	NoRegistrasi          string    `json:"no_registrasi" gorm:"column:no_registrasi;type:varchar(255);"`
-	NoRm                  string    `json:"no_rm" gorm:"column:no_rm;type:varchar(255);"`
 	CaraBayar             string    `json:"cara_bayar" gorm:"type:varchar(20)"`
 	StandarPelayanan      string    `json:"standar_pelayanan"`
 	Kelas                 string    `json:"kelas"`
@@ -20,6 +19,7 @@ type OrderLab struct {
 	TipePetugasMedis      string    `json:"tipe_petugas_medis"`
 	KdDokter              int64     `json:"kd_dokter" grom:"column:kd_dokter"`
 	NamaDokter            string    `json:"nama_dokter" grom:"column:nama_dokter"`
+	NoRm                  string    `json:"no_rm" gorm:"column:no_rm;type:varchar(255);"`
 	KdDokterLab           int64     `json:"kd_dokter_lab" grom:"column:kd_dokter_lab"`
 	NamaDokterLab         string    `json:"nama_dokter_lab" grom:"column:nama_dokter_lab"`
 	RencanaPeriksa        string    `json:"rencana_periksa" grom:"column:rencana_periksa"`
@@ -38,6 +38,8 @@ type OrderLab struct {
 	KDKamar               int64     `json:"kd_kamar" gorm:"type:int"`
 	Kamar                 string    `json:"kamar" gorm:"type:varchar(100)"`
 	KDBed                 int64     `json:"kd_bed" gorm:"type:int"`
+	CaraPengembalianBahan string    `json:"cara_pengembalian_bahan" gorm:"column:cara_pengembalian_bahan;type:varchar(225);"`
+	Lokasi                string    `json:"lokasi" gorm:"column:lokasi;type:varchar(225);"`
 	Bed                   string    `json:"bed" gorm:"type:varchar(100)"`
 	KirimKeLab            string    `json:"kirim_ke_lab" gorm:"column:kirim_ke_lab;type:varchar(225);"`
 	Draf                  string    `json:"draf" gorm:"column:draf;type:varchar(225);"`
@@ -79,6 +81,8 @@ type OrderLabCreate struct {
 	Kamar                 string `json:"kamar" gorm:"type:varchar(100)"`
 	KDBed                 int64  `json:"kd_bed" gorm:"type:int"`
 	Bed                   string `json:"bed" gorm:"type:varchar(100)"`
+	CaraPengembalianBahan string `json:"cara_pengembalian_bahan" gorm:"column:cara_pengembalian_bahan;type:varchar(225);"`
+	Lokasi                string `json:"lokasi" gorm:"column:lokasi;type:varchar(225);"`
 	JenisPemeriksaan      string `json:"jenis_pemeriksaan" grom:"column:jenis_pemeriksaan"`
 	TanggalOrder          string `json:"tanggal_order" gorm:"column:tanggal_order"`
 	WaktuOrder            string `json:"waktu_order"`
@@ -102,6 +106,7 @@ type PayloadOrderLab struct {
 	OrderLab          OrderLab        `json:"order_lab"`
 	ListOrderLabItems []OrderLabItems `json:"list_order_lab_items"`
 	ListTindakanLab   []TindakanLab   `json:"list_tindakan_lab"`
+	ListSampleLabMk   []SampleLabMk   `json:"list_sample_lab_mk"`
 }
 
 type OrderLabItems struct {
@@ -152,4 +157,22 @@ type TindakanLabCreate struct {
 	KodeTindakan int64  `json:"kode_tindakan"`
 	NamaTindakan string `json:"nama_tindakan"`
 	Biaya        int64  `json:"biaya"`
+}
+
+type SampleLabMk struct {
+	ID                      string `json:"id"`
+	NomorOrder              string `json:"nomor_order"`
+	IDSample                int64  `json:"id_sample" gorm:"primary_key;type:int"`
+	Nama                    string `json:"nama" gorm:"type:varchar(255)"`
+	Specimen                string `json:"specimen" gorm:"type:varchar(255)"`
+	WaktuPengembalianSample string `json:"waktu_pengembalian_sample"`
+}
+
+type SampleCreate struct {
+	ID                      string `json:"id"`
+	IDSample                int64  `json:"id_sample"`
+	NomorOrder              string `json:"nomor_order"`
+	Nama                    string `json:"nama"`
+	Specimen                string `json:"specimen"`
+	WaktuPengembalianSample string `json:"waktu_pengembalian_sample"`
 }
