@@ -303,3 +303,79 @@ func (c *OrderLabController) DeleteOrderLab(ctx *gin.Context) {
 
 	ctx.JSON(http.StatusOK, gin.H{"message": "Order lab berhasil dihapus"})
 }
+
+func (c *OrderLabController) CreateSample(ctx *gin.Context) {
+	var input SampleCreate
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	sample, err := c.service.CreateSample(&input)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"data": sample})
+}
+
+func (c *OrderLabController) DeleteSample(ctx *gin.Context) {
+	id := ctx.Param("id")
+
+	if err := c.service.DeleteSample(id); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"message": "Sample berhasil dihapus"})
+}
+
+func (c *OrderLabController) GetListSample(ctx *gin.Context) {
+	nomorOrder := ctx.Param("nomor_order")
+	limitStr := ctx.Query("limit")
+	offsetStr := ctx.Query("offset")
+	pageStr := ctx.Query("page")
+
+	limit := 10
+	offset := 0
+	page := 0
+
+	if limitStr != "" {
+		l, err := strconv.Atoi(limitStr)
+		if err == nil {
+			limit = l
+		}
+	}
+
+	if offsetStr != "" {
+		o, err := strconv.Atoi(offsetStr)
+		if err == nil {
+			offset = o
+		}
+	}
+
+	if pageStr != "" {
+		p, err := strconv.Atoi(pageStr)
+		if err == nil {
+			page = p
+		}
+	}
+
+	samples, totalRow, err := c.service.GetListSample(nomorOrder, limit, offset, page)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	response := struct {
+		TotalRow int64         `json:"total_row"`
+		Data     []SampleLabMk `json:"data"`
+	}{
+		TotalRow: totalRow,
+		Data:     samples,
+	}
+
+	ctx.JSON(http.StatusOK, response)
+
+}

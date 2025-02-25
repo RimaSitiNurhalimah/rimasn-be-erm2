@@ -24,6 +24,9 @@ type OrderLabService interface {
 	DeleteTindakanLab(id string) error
 	GetListTindakanLab(nomorOrder string, limit, offset, page int) ([]TindakanLab, int64, error)
 	DeleteOrderLab(nomorOrder string) error
+	CreateSample(input *SampleCreate) (*SampleLabMk, error)
+	DeleteSample(id string) error
+	GetListSample(nomorOrder string, limit, offset, page int) ([]SampleLabMk, int64, error)
 }
 
 type orderLabService struct {
@@ -73,6 +76,8 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, erro
 		KategoriKamar:         input.KategoriKamar,
 		KDBed:                 input.KDBed,
 		Bed:                   input.Bed,
+		CaraPengembalianBahan: input.CaraPengembalianBahan,
+		Lokasi:                input.Lokasi,
 		WaktuOrder:            now.Format("15:04:05"),
 		Draf:                  now.Format("02-01-2006 15:04:05"),
 		TanggalOrder:          now.Format("02-01-2006"),
@@ -123,6 +128,7 @@ func (s *orderLabService) CreateOrderLabItems(input *OrderLabItemsCreate) (*Orde
 
 func (s *orderLabService) Publish(nomorOrderLab string) error {
 	var orderObat OrderLab
+	var listSampleLabMk []SampleLabMk
 	var listOrderLabItems []OrderLabItems
 
 	if err := s.database.Table("erm.order_lab").Where("nomor_order = ?", nomorOrderLab).First(&orderObat).Error; err != nil {
@@ -130,6 +136,10 @@ func (s *orderLabService) Publish(nomorOrderLab string) error {
 			return fmt.Errorf("nomor order lab tidak ditemukan: %s", nomorOrderLab)
 		}
 		return fmt.Errorf("gagal mencari data di database: %v", err)
+	}
+
+	if err := s.database.Table("erm.sample_lab_mk").Where("nomor_order = ?", nomorOrderLab).Find(&listSampleLabMk).Error; err != nil {
+		return fmt.Errorf("gagal mencari data sample lab mk: %v", err)
 	}
 
 	var topic string
@@ -190,6 +200,7 @@ func (s *orderLabService) Publish(nomorOrderLab string) error {
 			Selesai:               now.Format("15:04:05"),
 		},
 		ListOrderLabItems: listOrderLabItems,
+		ListSampleLabMk:   listSampleLabMk,
 	}
 
 	// Add logging before publishing
@@ -202,6 +213,7 @@ Tipe Lab: %s
 Dokter: %s
 Tanggal Order: %s
 Jumlah Item: %d
+Jumlah Sample: %d
 ===========================
 `,
 		payload.OrderLab.NomorOrder,
@@ -211,6 +223,7 @@ Jumlah Item: %d
 		payload.OrderLab.NamaDokter,
 		payload.OrderLab.TanggalOrder,
 		len(payload.ListOrderLabItems),
+		len(payload.ListSampleLabMk),
 	)
 	fmt.Println(logData)
 
@@ -398,6 +411,7 @@ func (s *orderLabService) PublishTindakanLab(nomorOrderOrNoRegistrasi string) er
 	for _, orderLab := range orderLabs {
 		var listTindakanLab []TindakanLab
 		var listOrderLabItems []OrderLabItems
+		var listSampleLabMk []SampleLabMk
 
 		// Get tindakan lab
 		if err := s.database.Table("erm.tindakan_lab").
@@ -413,6 +427,12 @@ func (s *orderLabService) PublishTindakanLab(nomorOrderOrNoRegistrasi string) er
 			return fmt.Errorf("gagal mencari data order lab items: %v", err)
 		}
 
+		// Get sample lab mk
+		if err := s.database.Table("erm.sample_lab_mk").
+			Where("nomor_order = ?", orderLab.NomorOrder).
+			Find(&listSampleLabMk).Error; err != nil {
+			return fmt.Errorf("gagal mencari data sample lab mk: %v", err)
+		}
 		var topic string
 		switch orderLab.TipeLab {
 		case "lab_pk":
@@ -468,6 +488,7 @@ func (s *orderLabService) PublishTindakanLab(nomorOrderOrNoRegistrasi string) er
 			},
 			ListTindakanLab:   listTindakanLab,
 			ListOrderLabItems: listOrderLabItems,
+			ListSampleLabMk:   listSampleLabMk,
 		}
 
 		logData := fmt.Sprintf(`
@@ -490,6 +511,7 @@ func (s *orderLabService) PublishTindakanLab(nomorOrderOrNoRegistrasi string) er
 			payload.OrderLab.TanggalOrder,
 			len(payload.ListOrderLabItems),
 			len(payload.ListTindakanLab),
+			len(payload.ListSampleLabMk),
 		)
 		fmt.Println(logData)
 
@@ -585,6 +607,7 @@ type PayloadTindakanLab struct {
 	OrderLab          OrderLab        `json:"order_lab"`
 	ListTindakanLab   []TindakanLab   `json:"list_tindakan_lab"`
 	ListOrderLabItems []OrderLabItems `json:"list_order_lab_items"`
+	ListSampleLabMk   []SampleLabMk   `json:"list_sample_lab_mk"`
 }
 
 func (s *orderLabService) DeleteOrderLab(nomorOrder string) error {
@@ -626,4 +649,64 @@ func (s *orderLabService) DeleteOrderLab(nomorOrder string) error {
 	}
 
 	return nil
+}
+
+func (s *orderLabService) CreateSample(input *SampleCreate) (*SampleLabMk, error) {
+	now := time.Now()
+	sample := SampleLabMk{
+		ID:                      now.Format("20060102150405"),
+		NomorOrder:              input.NomorOrder,
+		IDSample:                input.IDSample,
+		Nama:                    input.Nama,
+		Specimen:                input.Specimen,
+		WaktuPengembalianSample: input.WaktuPengembalianSample,
+	}
+
+	if err := s.database.Table("erm.sample_lab_mk").Create(&sample).Error; err != nil {
+		return nil, fmt.Errorf("gagal membuat sample lab mk: %v", err)
+	}
+
+	return &sample, nil
+}
+
+func (s *orderLabService) DeleteSample(id string) error {
+	var sample SampleLabMk
+	if err := s.database.Table("erm.sample_lab_mk").
+		Where("id = ?", id).
+		First(&sample).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return fmt.Errorf("sample lab mk dengan id %s tidak ditemukan", id)
+		}
+		return fmt.Errorf("gagal mencari sample lab mk: %v", err)
+	}
+
+	if err := s.database.Table("erm.sample_lab_mk").
+		Where("id = ?", id).
+		Delete(nil).Error; err != nil {
+		return fmt.Errorf("gagal menghapus sample lab mk: %v", err)
+	}
+
+	return nil
+}
+
+func (s *orderLabService) GetListSample(nomorOrder string, limit, offset, page int) ([]SampleLabMk, int64, error) {
+	var samples []SampleLabMk
+	var totalRow int64
+
+	query := s.database.Table("erm.sample_lab_mk").Model(&SampleLabMk{})
+	query = query.Where("nomor_order = ?", nomorOrder)
+
+	if err := query.Count(&totalRow).Error; err != nil {
+		return nil, 0, fmt.Errorf("gagal menghitung total data: %v", err)
+	}
+
+	if page > 0 {
+		offset = (page - 1) * limit
+	}
+
+	if err := query.Limit(limit).Offset(offset).Find(&samples).Error; err != nil {
+		return nil, 0, fmt.Errorf("gagal mengambil data sample lab mk: %v", err)
+	}
+
+	return samples, totalRow, nil
 }
