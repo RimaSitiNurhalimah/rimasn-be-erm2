@@ -49,6 +49,6 @@ func (s *CpptServer) Init() {
 		cpptRouter.PUT("/update-evaluasi", cpptController.UpdateEvaluasi)
 		cpptRouter.DELETE("/deletebyid/:id_cppt", cpptController.Delete)
 		cpptRouter.PUT("/sendtormbyid", cpptController.SendToRmById)
-		cpptRouter.GET("/riwayat-cppt/:no_registrasi", cpptController.RiwayatCppt)
+		cpptRouter.GET("/riwayat-cppt/:no_registrasi/:no_rm", cpptController.RiwayatCppt)
 	}
 }

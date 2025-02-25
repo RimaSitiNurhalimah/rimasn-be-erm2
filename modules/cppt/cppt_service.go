@@ -17,7 +17,7 @@ type CpptService interface {
 	Update(data *CpptUpdate) (*Cppt, error)
 	Delete(id string) error
 	SendToRmById(string) (*Cppt, error)
-	RiwayatCppt(noRegistrasi string) ([]Cppt, error)
+	RiwayatCppt(noRegistrasi, noRm string) ([]Cppt, error)
 	UpdateEvaluasi(input *CpptEvaluasi) (*Cppt, error)
 }
 
@@ -320,18 +320,32 @@ func (s *cpptService) SendToRmById(id string) (*Cppt, error) {
 	return &cppt, nil
 }
 
-func (s *cpptService) RiwayatCppt(noRegistrasi string) ([]Cppt, error) {
-	var cppt Cppt
+func (s *cpptService) RiwayatCppt(noRegistrasi, noRm string) ([]Cppt, error) {
 	var cppts []Cppt
 
-	if err := s.db.Where("no_registrasi = ?", noRegistrasi).First(&cppt).Error; err != nil {
-		return nil, fmt.Errorf("no_registrasi tidak ditemukan: %v", err)
+	// Cek apakah no_registrasi ada di database
+	var exists bool
+	if err := s.db.Model(&Cppt{}).
+		Select("count(*) > 0").
+		Where("no_registrasi = ?", noRegistrasi).
+		Find(&exists).Error; err != nil {
+		return []Cppt{}, nil // Return array kosong jika terjadi error
 	}
 
-	if err := s.db.Where("no_rm = ? AND no_registrasi <> ?", cppt.NoRm, noRegistrasi).
-		Order("tanggal_cppt DESC, waktu_cppt DESC").
-		Find(&cppts).Error; err != nil {
-		return nil, err
+	if exists {
+		// Jika no_registrasi ditemukan, ambil data dengan no_rm yang sama kecuali no_registrasi ini
+		if err := s.db.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi).
+			Order("tanggal_cppt DESC, waktu_cppt DESC").
+			Find(&cppts).Error; err != nil {
+			return []Cppt{}, nil // Return array kosong jika terjadi error
+		}
+	} else {
+		// Jika no_registrasi tidak ditemukan, ambil semua data dengan no_rm tersebut
+		if err := s.db.Where("no_rm = ?", noRm).
+			Order("tanggal_cppt DESC, waktu_cppt DESC").
+			Find(&cppts).Error; err != nil {
+			return []Cppt{}, nil // Return array kosong jika terjadi error
+		}
 	}
 
 	return cppts, nil
