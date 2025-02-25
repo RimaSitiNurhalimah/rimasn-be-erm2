@@ -20,6 +20,8 @@ type OrderLab struct {
 	TipePetugasMedis      string    `json:"tipe_petugas_medis"`
 	KdDokter              int64     `json:"kd_dokter" grom:"column:kd_dokter"`
 	NamaDokter            string    `json:"nama_dokter" grom:"column:nama_dokter"`
+	KdDokterLab           int64     `json:"kd_dokter_lab" grom:"column:kd_dokter_lab"`
+	NamaDokterLab         string    `json:"nama_dokter_lab" grom:"column:nama_dokter_lab"`
 	RencanaPeriksa        string    `json:"rencana_periksa" grom:"column:rencana_periksa"`
 	TanggalRencanaPeriksa string    `json:"tanggal_rencana_periksa" grom:"column:tanggal_rencana_periksa"`
 	StatusPemeriksaan     string    `json:"status_pemeriksaan" grom:"column:status_pemeriksaan"`
@@ -61,6 +63,8 @@ type OrderLabCreate struct {
 	TipePetugasMedis      string `json:"tipe_petugas_medis"`
 	KdDokter              int64  `json:"kd_dokter" grom:"column:kd_dokter"`
 	NamaDokter            string `json:"nama_dokter" grom:"column:nama_dokter"`
+	KdDokterLab           int64  `json:"kd_dokter_lab" grom:"column:kd_dokter_lab"`
+	NamaDokterLab         string `json:"nama_dokter_lab" grom:"column:nama_dokter_lab"`
 	RencanaPeriksa        string `json:"rencana_periksa" grom:"column:rencana_periksa"`
 	TanggalRencanaPeriksa string `json:"tanggal_rencana_periksa" grom:"column:tanggal_rencana_periksa"`
 	StatusPemeriksaan     string `json:"status_pemeriksaan" grom:"column:status_pemeriksaan"`

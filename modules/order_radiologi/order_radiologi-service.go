@@ -12,7 +12,7 @@ import (
 
 type OrderRadiologiService interface {
 	CreateOrderRadiologi(input *OrderRadiologiCreate) (*OrderRadiologi, error)
-	GetListOrderRadiologi(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderRadiologi, int64, error)
+	GetListOrderRadiologi(noReg string, limit, offset, page int, search string, statusOrder string, noRm string) ([]OrderRadiologi, int64, error)
 	UpdateOrder(input *OrderRadiologiUpdate) (*OrderRadiologi, error)
 	GetListOrderRadiologiItems(noOrder string, limit, offset, page int, search string) ([]OrderRadiologiItems, int64, error)
 	CreateOrderRadiologiItems(input *OrderRadiologiItemsCreate) (*OrderRadiologiItems, error)
@@ -69,6 +69,8 @@ func (s *orderRadiologiService) CreateOrderRadiologi(input *OrderRadiologiCreate
 		KDBed:                 input.KDBed,
 		Bed:                   input.Bed,
 		WaktuOrder:            input.WaktuOrder,
+		KdDokterRadiologi:     input.KdDokterRadiologi,
+		NamaDokterRadiologi:   input.NamaDokterRadiologi,
 		Draf:                  input.Draf,
 		TanggalOrder:          input.TanggalOrder,
 	}
@@ -98,15 +100,20 @@ func (s *orderRadiologiService) CreateOrderRadiologi(input *OrderRadiologiCreate
 	return &orderRadiologi, nil
 }
 
-func (s *orderRadiologiService) GetListOrderRadiologi(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderRadiologi, int64, error) {
+func (s *orderRadiologiService) GetListOrderRadiologi(noReg string, limit, offset, page int, search string, statusOrder string, noRm string) ([]OrderRadiologi, int64, error) {
 	var orders []OrderRadiologi
 	var totalRow int64
 
 	query := s.database.Table("erm.order_radiologi").Model(&OrderRadiologi{})
-	query = query.Where("no_registrasi = ?", noReg)
 
 	if statusOrder != "" {
 		query = query.Where("status_order = ?", statusOrder)
+	}
+
+	if noRm != "" {
+		query = query.Where("no_rm = ? AND no_registrasi != ? AND status_order = ?", noRm, noReg, "selesai")
+	} else {
+		query = query.Where("no_registrasi = ?", noReg)
 	}
 
 	if search != "" {
@@ -240,6 +247,7 @@ func (s *orderRadiologiService) PublishOrder(nomorOrder string) error {
 		OrderRadiologi: OrderRadiologi{
 			NomorOrder:            orderRadiologi.NomorOrder,
 			NoRegistrasi:          orderRadiologi.NoRegistrasi,
+			NoRm:                  orderRadiologi.NoRm,
 			NamaPasien:            orderRadiologi.NamaPasien,
 			CaraBayar:             orderRadiologi.CaraBayar,
 			KdInstalasi:           orderRadiologi.KdInstalasi,
@@ -416,6 +424,7 @@ func (s *orderRadiologiService) PublishBillingRadiologi(nomorOrderOrNoRegistrasi
 			OrderRadiologi: OrderRadiologi{
 				NomorOrder:            orderRadiologi.NomorOrder,
 				NoRegistrasi:          orderRadiologi.NoRegistrasi,
+				NoRm:                  orderRadiologi.NoRm,
 				NamaPasien:            orderRadiologi.NamaPasien,
 				CaraBayar:             orderRadiologi.CaraBayar,
 				KdInstalasi:           orderRadiologi.KdInstalasi,
@@ -443,6 +452,8 @@ func (s *orderRadiologiService) PublishBillingRadiologi(nomorOrderOrNoRegistrasi
 				Kamar:                 orderRadiologi.Kamar,
 				KDBed:                 orderRadiologi.KDBed,
 				Bed:                   orderRadiologi.Bed,
+				KdDokterRadiologi:     orderRadiologi.KdDokterRadiologi,
+				NamaDokterRadiologi:   orderRadiologi.NamaDokterRadiologi,
 				KirimKeRadiologi:      now.Format("02-01-2006 15:04:05"),
 				Diterima:              now.Format("15:04:05"),
 				Selesai:               now.Format("15:04:05"),

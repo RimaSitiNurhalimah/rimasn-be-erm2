@@ -17,8 +17,8 @@ type OrderAmhpService interface {
 	UpdateOrderBarangAmhp(input *OrderBarangAmhpUpdate) (*OrderBarangAmhp, error)
 	DeleteOrderBarangAmhp(input *OrderBarangAmhp) (*OrderBarangAmhp, error)
 	GetOrderAmhpBarangAmhpByNomorOrder(nomorOrder string, limit, offset, page int, search string) ([]OrderBarangAmhp, int64, error)
-	GetListOrderAmhpBarangAmhp(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderAmhpWithBarangResponse, int64, error)
-	GetListOrderAmhpBarangAmhpStatus(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderAmhpWithBarangResponse, int64, error)
+	GetListOrderAmhpBarangAmhp(noReg string, limit, offset, page int, search string, statusOrder string, noRm string) ([]OrderAmhpWithBarangResponse, int64, error)
+	GetListOrderAmhpBarangAmhpStatus(noReg string, limit, offset, page int, search string, statusOrder string, noRm string) ([]OrderAmhpWithBarangResponse, int64, error)
 	SendOrderAmhp(nomorOrder string) error
 	SendBillingAmhp(nomorOrder string) error
 	DeleteOrderAmhp(nomorOrder string) error
@@ -39,29 +39,32 @@ func NewOrderAmhpService(db *gorm.DB, nc *nats.Conn) OrderAmhpService {
 func (s *orderAmhpService) CreateOrderAmhp(input *OrderAmhpCreate) (*OrderAmhp, error) {
 	now := time.Now()
 	orderAmhp := OrderAmhp{
-		NomorOrder:        now.Format("20060102150405"),
-		NoRegistrasi:      input.NoRegistrasi,
-		NamaPasien:        input.NamaPasien,
-		CaraBayar:         input.CaraBayar,
-		KdInstalasi:       input.KdInstalasi,
-		NamaInstalasi:     input.NamaInstalasi,
-		KdUnitPelayanan:   input.KdUnitPelayanan,
-		NamaUnitPelayanan: input.NamaUnitPelayanan,
-		TipePetugasMedis:  input.TipePetugasMedis,
-		KdPetugasMedis:    input.KdPetugasMedis,
-		KdTujuanOrder:     input.KdTujuanOrder,
-		TujuanOrder:       input.TujuanOrder,
-		KDGedung:          input.KDGedung,
-		Gedung:            input.Gedung,
-		KDRuangan:         input.KDRuangan,
-		Ruangan:           input.Ruangan,
-		KDKamar:           input.KDKamar,
-		Kamar:             input.Kamar,
-		KDKategoriKamar:   input.KDKategoriKamar,
-		KategoriKamar:     input.KategoriKamar,
-		KDBed:             input.KDBed,
-		Bed:               input.Bed,
-		CreatedAt:         now,
+		NomorOrder:          now.Format("20060102150405"),
+		NoRegistrasi:        input.NoRegistrasi,
+		NoRm:                input.NoRm,
+		NamaPasien:          input.NamaPasien,
+		CaraBayar:           input.CaraBayar,
+		KdInstalasi:         input.KdInstalasi,
+		NamaInstalasi:       input.NamaInstalasi,
+		KdUnitPelayanan:     input.KdUnitPelayanan,
+		NamaUnitPelayanan:   input.NamaUnitPelayanan,
+		TipePetugasMedis:    input.TipePetugasMedis,
+		KdPetugasMedis:      input.KdPetugasMedis,
+		KdTujuanOrder:       input.KdTujuanOrder,
+		TujuanOrder:         input.TujuanOrder,
+		KDGedung:            input.KDGedung,
+		Gedung:              input.Gedung,
+		KDRuangan:           input.KDRuangan,
+		Ruangan:             input.Ruangan,
+		KDKamar:             input.KDKamar,
+		Kamar:               input.Kamar,
+		KDKategoriKamar:     input.KDKategoriKamar,
+		KategoriKamar:       input.KategoriKamar,
+		KDBed:               input.KDBed,
+		Bed:                 input.Bed,
+		KdPetugasApoteker:   input.KdPetugasApoteker,
+		NamaPetugasApoteker: input.NamaPetugasApoteker,
+		CreatedAt:           now,
 	}
 
 	if input.WaktuOrder == "" {
@@ -233,7 +236,7 @@ func (s *orderAmhpService) GetOrderAmhpBarangAmhpByNomorOrder(nomorOrder string,
 	return orders, totalRow, nil
 }
 
-func (s *orderAmhpService) GetListOrderAmhpBarangAmhp(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderAmhpWithBarangResponse, int64, error) {
+func (s *orderAmhpService) GetListOrderAmhpBarangAmhp(noReg string, limit, offset, page int, search string, statusOrder string, noRm string) ([]OrderAmhpWithBarangResponse, int64, error) {
 	var orders []OrderAmhp
 	var totalRow int64
 	var result []OrderAmhpWithBarangResponse
@@ -242,6 +245,10 @@ func (s *orderAmhpService) GetListOrderAmhpBarangAmhp(noReg string, limit, offse
 
 	if noReg != "" {
 		query = query.Where("no_registrasi = ?", noReg)
+	}
+
+	if noRm != "" {
+		query = query.Or("no_registrasi != ? AND no_rm = ? AND status_order = ?", noReg, noRm, "selesai")
 	}
 
 	if statusOrder != "" {
@@ -282,19 +289,23 @@ func (s *orderAmhpService) GetListOrderAmhpBarangAmhp(noReg string, limit, offse
 	return result, totalRow, nil
 }
 
-func (s *orderAmhpService) GetListOrderAmhpBarangAmhpStatus(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderAmhpWithBarangResponse, int64, error) {
+func (s *orderAmhpService) GetListOrderAmhpBarangAmhpStatus(noReg string, limit, offset, page int, search string, statusOrder string, noRm string) ([]OrderAmhpWithBarangResponse, int64, error) {
 	var orders []OrderAmhp
 	var totalRow int64
 	var result []OrderAmhpWithBarangResponse
 
-	query := s.db.Table("erm.order_amhp").Model(&OrderAmhp{}).Where("status_order != ?", "selesai")
+	query := s.db.Table("erm.order_amhp").Model(&OrderAmhp{})
 
-	if noReg != "" {
+	if noRm != "" {
+		query = query.Where("no_rm = ? AND no_registrasi != ? AND status_order = ?", noRm, noReg, "selesai")
+	} else {
 		query = query.Where("no_registrasi = ?", noReg)
 	}
 
 	if statusOrder != "" {
 		query = query.Where("status_order = ?", statusOrder)
+	} else {
+		query = query.Where("status_order != ?", "selesai")
 	}
 
 	if search != "" {
@@ -396,33 +407,36 @@ func (s *orderAmhpService) SendBillingAmhp(nomorOrder string) error {
 
 	payload := PayloadOrderAmhp{
 		OrderAmhp: OrderAmhp{
-			NomorOrder:        orderAmhp.NomorOrder,
-			NoRegistrasi:      orderAmhp.NoRegistrasi,
-			NamaPasien:        orderAmhp.NamaPasien,
-			CaraBayar:         orderAmhp.CaraBayar,
-			KdInstalasi:       orderAmhp.KdInstalasi,
-			NamaInstalasi:     orderAmhp.NamaInstalasi,
-			KdUnitPelayanan:   orderAmhp.KdUnitPelayanan,
-			NamaUnitPelayanan: orderAmhp.NamaUnitPelayanan,
-			TipePetugasMedis:  orderAmhp.TipePetugasMedis,
-			KdPetugasMedis:    orderAmhp.KdPetugasMedis,
-			KdTujuanOrder:     orderAmhp.KdTujuanOrder,
-			TujuanOrder:       orderAmhp.TujuanOrder,
-			TanggalOrder:      orderAmhp.TanggalOrder,
-			WaktuOrder:        orderAmhp.WaktuOrder,
-			KDGedung:          orderAmhp.KDGedung,
-			Gedung:            orderAmhp.Gedung,
-			KDRuangan:         orderAmhp.KDRuangan,
-			Ruangan:           orderAmhp.Ruangan,
-			KDKamar:           orderAmhp.KDKamar,
-			Kamar:             orderAmhp.Kamar,
-			KDKategoriKamar:   orderAmhp.KDKategoriKamar,
-			KategoriKamar:     orderAmhp.KategoriKamar,
-			KDBed:             orderAmhp.KDBed,
-			Bed:               orderAmhp.Bed,
-			Diterima:          now.Format("15:04:05"),
-			Selesai:           now.Format("15:04:05"),
-			KirimKeFarmasi:    now.Format("02-01-2006 15:04:05"),
+			NomorOrder:          orderAmhp.NomorOrder,
+			NoRegistrasi:        orderAmhp.NoRegistrasi,
+			NamaPasien:          orderAmhp.NamaPasien,
+			CaraBayar:           orderAmhp.CaraBayar,
+			KdInstalasi:         orderAmhp.KdInstalasi,
+			NamaInstalasi:       orderAmhp.NamaInstalasi,
+			KdUnitPelayanan:     orderAmhp.KdUnitPelayanan,
+			NamaUnitPelayanan:   orderAmhp.NamaUnitPelayanan,
+			TipePetugasMedis:    orderAmhp.TipePetugasMedis,
+			KdPetugasMedis:      orderAmhp.KdPetugasMedis,
+			KdTujuanOrder:       orderAmhp.KdTujuanOrder,
+			TujuanOrder:         orderAmhp.TujuanOrder,
+			TanggalOrder:        orderAmhp.TanggalOrder,
+			WaktuOrder:          orderAmhp.WaktuOrder,
+			KDGedung:            orderAmhp.KDGedung,
+			Gedung:              orderAmhp.Gedung,
+			KDRuangan:           orderAmhp.KDRuangan,
+			Ruangan:             orderAmhp.Ruangan,
+			KDKamar:             orderAmhp.KDKamar,
+			Kamar:               orderAmhp.Kamar,
+			KDKategoriKamar:     orderAmhp.KDKategoriKamar,
+			KategoriKamar:       orderAmhp.KategoriKamar,
+			KDBed:               orderAmhp.KDBed,
+			Bed:                 orderAmhp.Bed,
+			KdPetugasApoteker:   orderAmhp.KdPetugasApoteker,
+			NamaPetugasApoteker: orderAmhp.NamaPetugasApoteker,
+			NoRm:                orderAmhp.NoRm,
+			Diterima:            now.Format("15:04:05"),
+			Selesai:             now.Format("15:04:05"),
+			KirimKeFarmasi:      now.Format("02-01-2006 15:04:05"),
 		},
 		OrderBarangAmhpList: listOrderBarangAmhp,
 	}
@@ -477,4 +491,57 @@ func (s *orderAmhpService) DeleteOrderAmhp(nomorOrder string) error {
 	}
 
 	return nil
+}
+
+func (s *orderAmhpService) GetListOrderAmhpBarangBhp(noReg string, limit, offset, page int, search string, statusOrder string, noRm string) ([]OrderAmhpWithBarangResponse, int64, error) {
+	var orders []OrderAmhp
+	var totalRow int64
+	var result []OrderAmhpWithBarangResponse
+
+	query := s.db.Table("erm.order_amhp").Model(&OrderAmhp{})
+
+	// noReg is mandatory
+	query = query.Where("no_registrasi = ?", noReg)
+
+	// If noRm is provided, get additional orders with same noRm
+	if noRm != "" {
+		query = query.Or("no_registrasi != ? AND no_rm = ? AND status_order != ?", noReg, noRm, "selesai")
+	}
+
+	if statusOrder != "" {
+		query = query.Where("status_order = ?", statusOrder)
+	}
+
+	if search != "" {
+		query = query.Where("nomor_order ILIKE ?", "%"+search+"%")
+	}
+
+	if err := query.Count(&totalRow).Error; err != nil {
+		return nil, 0, err
+	}
+
+	if page > 0 {
+		offset = (page - 1) * limit
+	}
+
+	if err := query.Limit(limit).Offset(offset).Find(&orders).Error; err != nil {
+		return nil, 0, err
+	}
+
+	for _, order := range orders {
+		var barangList []OrderBarangAmhp
+		if err := s.db.Table("erm.order_barang_amhp").
+			Where("nomor_order = ?", order.NomorOrder).
+			Find(&barangList).Error; err != nil {
+			return nil, 0, err
+		}
+
+		orderWithBarang := OrderAmhpWithBarangResponse{
+			OrderAmhp:      order,
+			ListBarangAmhp: barangList,
+		}
+		result = append(result, orderWithBarang)
+	}
+
+	return result, totalRow, nil
 }

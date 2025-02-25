@@ -13,7 +13,7 @@ import (
 type OrderLabService interface {
 	CreateOrderLab(input *OrderLabCreate) (*OrderLab, error)
 	CreateOrderLabItems(input *OrderLabItemsCreate) (*OrderLabItems, error)
-	GetListOrderLab(noReg string, limit, offset, page int, search string, statusOrder string, tipeLab string) ([]OrderLab, int64, error)
+	GetListOrderLab(noReg string, limit, offset, page int, search string, statusOrder string, tipeLab string, noRm string) ([]OrderLab, int64, error)
 	GetListOrderLabItems(noOrderLab string, limit, offset, page int, tipeLab string) ([]OrderLabItems, int64, error)
 	Publish(nomorOrderLab string) error
 	Update(nomorOrderLab string, input *OrderLabUpdate) (*OrderLab, error)
@@ -56,6 +56,8 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, erro
 		TipePetugasMedis:      input.TipePetugasMedis,
 		KdDokter:              input.KdDokter,
 		NamaDokter:            input.NamaDokter,
+		KdDokterLab:           input.KdDokterLab,
+		NamaDokterLab:         input.NamaDokterLab,
 		Diagnosa:              input.Diagnosa,
 		RencanaPeriksa:        input.RencanaPeriksa,
 		TanggalRencanaPeriksa: input.TanggalRencanaPeriksa,
@@ -292,15 +294,20 @@ func (s *orderLabService) DeleteOrderLabItems(ID string) error {
 	return nil
 }
 
-func (s *orderLabService) GetListOrderLab(noReg string, limit, offset, page int, search string, statusOrder string, tipeLab string) ([]OrderLab, int64, error) {
+func (s *orderLabService) GetListOrderLab(noReg string, limit, offset, page int, search string, statusOrder string, tipeLab string, noRm string) ([]OrderLab, int64, error) {
 	var orders []OrderLab
 	var totalRow int64
 
 	query := s.database.Table("erm.order_lab").Model(&OrderLab{})
-	query = query.Where("no_registrasi = ?", noReg)
 
 	if statusOrder != "" {
 		query = query.Where("status_order = ?", statusOrder)
+	}
+
+	if noRm != "" {
+		query = query.Where("no_registrasi != ? AND no_rm = ? AND status_order = ?", noReg, noRm, "selesai")
+	} else {
+		query = query.Where("no_registrasi = ?", noReg)
 	}
 
 	if tipeLab != "" {
@@ -453,6 +460,8 @@ func (s *orderLabService) PublishTindakanLab(nomorOrderOrNoRegistrasi string) er
 				Kamar:                 orderLab.Kamar,
 				KDBed:                 orderLab.KDBed,
 				Bed:                   orderLab.Bed,
+				KdDokterLab:           orderLab.KdDokterLab,
+				NamaDokterLab:         orderLab.NamaDokterLab,
 				KirimKeLab:            now.Format("02-01-2006 15:04:05	"),
 				Diterima:              now.Format("15:04:05"),
 				Selesai:               now.Format("15:04:05"),

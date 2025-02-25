@@ -39,6 +39,7 @@ func (db *OrderRadiologiController) GetListOrderByNoRegistrasi(c *gin.Context) {
 	pageStr := c.Query("page")
 	search := c.Query("search")
 	statusOrder := c.Query("status_order")
+	noRm := c.Query("no_rm")
 
 	limit := 10
 	offset := 0
@@ -65,7 +66,7 @@ func (db *OrderRadiologiController) GetListOrderByNoRegistrasi(c *gin.Context) {
 		}
 	}
 
-	list, totalRow, err := db.service.GetListOrderRadiologi(noRegistrasi, limit, offset, page, search, statusOrder)
+	list, totalRow, err := db.service.GetListOrderRadiologi(noRegistrasi, limit, offset, page, search, statusOrder, noRm)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
