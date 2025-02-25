@@ -68,9 +68,27 @@ func (s *orderRadiologiService) CreateOrderRadiologi(input *OrderRadiologiCreate
 		KategoriKamar:         input.KategoriKamar,
 		KDBed:                 input.KDBed,
 		Bed:                   input.Bed,
-		WaktuOrder:            now.Format("15:04:05"),
-		Draf:                  now.Format("02-01-2006 15:04:05"),
-		TanggalOrder:          now.Format("02-01-2006"),
+		WaktuOrder:            input.WaktuOrder,
+		Draf:                  input.Draf,
+		TanggalOrder:          input.TanggalOrder,
+	}
+
+	if input.WaktuOrder == "" {
+		orderRadiologi.WaktuOrder = now.Format("15:04:05")
+	} else {
+		orderRadiologi.WaktuOrder = input.WaktuOrder
+	}
+
+	if input.TanggalOrder == "" {
+		orderRadiologi.TanggalOrder = now.Format("02-01-2006")
+	} else {
+		orderRadiologi.TanggalOrder = input.TanggalOrder
+	}
+
+	if input.Draf == "" {
+		orderRadiologi.Draf = now.Format("02-01-2006")
+	} else {
+		orderRadiologi.Draf = input.Draf
 	}
 
 	if err := s.database.Table("erm.order_radiologi").Create(&orderRadiologi).Error; err != nil {

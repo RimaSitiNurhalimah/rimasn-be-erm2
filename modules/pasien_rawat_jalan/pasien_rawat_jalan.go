@@ -32,6 +32,8 @@ type PasienRawatJalan struct {
 	StatusSelesaiLayanan bool      `json:"status_selesai_layanan" gorm:"type:boolean;default:false"`
 	WaktuSelesaiLayanan  string    `json:"waktu_selesai_layanan"`
 	StatusKedatangan     bool      `json:"status_kedatangan" gorm:"type:boolean;default:false"`
+	NomorAntrianPoli     string    `json:"nomor_antrian_poli" gorm:"column:nomor_antrian_poli;type:varchar(255);"`
+	KodeBooking          string    `json:"kode_booking" gorm:"type:varchar(255);"`
 	CreatedAt            time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt            time.Time `json:"-" gorm:"autoUpdateTime"`
 }

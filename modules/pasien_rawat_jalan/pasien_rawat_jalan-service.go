@@ -44,7 +44,7 @@ func (s *pasienRawatJalanService) GetList(limit, offset, page int, search string
 		Where("status_selesai_layanan = ? AND status_kedatangan = ?", false, true)
 
 	if search != "" {
-		query = query.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+		query = query.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ? OR kode_booking LIKE ? OR LOWER(nomor_antrian_poli) LIKE LOWER(?)", "%"+search+"%", "%"+search+"%", "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
 	if KDDokter != 0 {
 		query = query.Where("kd_dokter = ?", KDDokter)
@@ -201,6 +201,7 @@ func (s *pasienRawatJalanService) GetAllPatientsCount(kdUnitBpjs, kdDokterBpjs, 
 	totalSelesai := int64(0)
 	totalBelumSelesai := int64(0)
 	var nextPatient string
+	var antreanPanggil string
 
 	tables := []string{
 		"erm.pasien_rawat_jalan",
@@ -246,14 +247,10 @@ func (s *pasienRawatJalanService) GetAllPatientsCount(kdUnitBpjs, kdDokterBpjs, 
 		if err == nil {
 			if earliestTime == nil || patient.CreatedAt.Before(*earliestTime) {
 				nextPatient = patient.NoRegistrasi
+				antreanPanggil = patient.NomorAntrianPoli
 				earliestTime = &patient.CreatedAt
 			}
 		}
-	}
-
-	var antreanPanggil string
-	if len(nextPatient) >= 3 {
-		antreanPanggil = nextPatient[len(nextPatient)-3:]
 	}
 
 	return map[string]interface{}{
