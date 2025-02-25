@@ -175,20 +175,20 @@ func (c *CpptController) SendToRmById(ctx *gin.Context) {
 
 func (c *CpptController) RiwayatCppt(ctx *gin.Context) {
 	noRegistrasi := ctx.Param("no_registrasi")
-	if noRegistrasi == "" {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
+	noRm := ctx.Param("no_rm")
+
+	if noRm == "" {
+		ctx.JSON(http.StatusOK, gin.H{
+			"message": "Nomor rekam medis harus diisi",
+			"data":    []Cppt{},
+		})
 		return
 	}
 
-	result, err := c.service.RiwayatCppt(noRegistrasi)
-	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-
+	result, _ := c.service.RiwayatCppt(noRegistrasi, noRm)
 	if len(result) == 0 {
 		ctx.JSON(http.StatusOK, gin.H{
-			"message": "Tidak ada riwayat CPPT",
+			"message": "Tidak ditemukan riwayat CPPT",
 			"data":    []Cppt{},
 		})
 		return
