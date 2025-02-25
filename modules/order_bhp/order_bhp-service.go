@@ -287,7 +287,7 @@ func (s *orderBhpService) GetListOrderBhpBarangBhpStatus(noReg string, limit, of
 	var totalRow int64
 	var result []OrderBhpWithBarangResponse
 
-	query := s.db.Table("erm.order_bhp").Model(&OrderBhp{}).Where("status_order != ?", "selesai")
+	query := s.db.Table("erm.order_bhp").Model(&OrderBhp{})
 
 	if noReg != "" {
 		query = query.Where("no_registrasi = ?", noReg)
@@ -295,6 +295,8 @@ func (s *orderBhpService) GetListOrderBhpBarangBhpStatus(noReg string, limit, of
 
 	if statusOrder != "" {
 		query = query.Where("status_order = ?", statusOrder)
+	} else {
+		query = query.Where("status_order != ?", "selesai")
 	}
 
 	if search != "" {

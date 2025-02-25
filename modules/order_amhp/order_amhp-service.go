@@ -287,7 +287,7 @@ func (s *orderAmhpService) GetListOrderAmhpBarangAmhpStatus(noReg string, limit,
 	var totalRow int64
 	var result []OrderAmhpWithBarangResponse
 
-	query := s.db.Table("erm.order_amhp").Model(&OrderAmhp{}).Where("status_order != ?", "selesai")
+	query := s.db.Table("erm.order_amhp").Model(&OrderAmhp{})
 
 	if noReg != "" {
 		query = query.Where("no_registrasi = ?", noReg)
@@ -295,6 +295,8 @@ func (s *orderAmhpService) GetListOrderAmhpBarangAmhpStatus(noReg string, limit,
 
 	if statusOrder != "" {
 		query = query.Where("status_order = ?", statusOrder)
+	} else {
+		query = query.Where("status_order != ?", "selesai")
 	}
 
 	if search != "" {
