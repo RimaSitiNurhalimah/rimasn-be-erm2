@@ -13,7 +13,7 @@ import (
 type OrderLabService interface {
 	CreateOrderLab(input *OrderLabCreate) (*OrderLab, error)
 	CreateOrderLabItems(input *OrderLabItemsCreate) (*OrderLabItems, error)
-	GetListOrderLab(noReg string, limit, offset, page int, search string, statusOrder string, tipeLab string) ([]OrderLab, int64, error)
+	GetListOrderLab(noReg string, limit, offset, page int, search string, statusOrder string, tipeLab string, noRm string) ([]OrderLab, int64, error)
 	GetListOrderLabItems(noOrderLab string, limit, offset, page int, tipeLab string) ([]OrderLabItems, int64, error)
 	Publish(nomorOrderLab string) error
 	Update(nomorOrderLab string, input *OrderLabUpdate) (*OrderLab, error)
@@ -54,7 +54,6 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, erro
 		KdUnitPelayanan:       input.KdUnitPelayanan,
 		NamaUnitPelayanan:     input.NamaUnitPelayanan,
 		TipePetugasMedis:      input.TipePetugasMedis,
-		TipePetugasMedisLab:   input.TipePetugasMedisLab,
 		KdDokter:              input.KdDokter,
 		NamaDokter:            input.NamaDokter,
 		KdDokterLab:           input.KdDokterLab,
@@ -295,7 +294,7 @@ func (s *orderLabService) DeleteOrderLabItems(ID string) error {
 	return nil
 }
 
-func (s *orderLabService) GetListOrderLab(noReg string, limit, offset, page int, search string, statusOrder string, tipeLab string) ([]OrderLab, int64, error) {
+func (s *orderLabService) GetListOrderLab(noReg string, limit, offset, page int, search string, statusOrder string, tipeLab string, noRm string) ([]OrderLab, int64, error) {
 	var orders []OrderLab
 	var totalRow int64
 
@@ -304,6 +303,10 @@ func (s *orderLabService) GetListOrderLab(noReg string, limit, offset, page int,
 
 	if statusOrder != "" {
 		query = query.Where("status_order = ?", statusOrder)
+	}
+
+	if noRm != "" {
+		query = query.Or("no_registrasi != ? AND no_rm = ? AND status_order = ?", noReg, noRm, "selesai")
 	}
 
 	if tipeLab != "" {
@@ -456,7 +459,6 @@ func (s *orderLabService) PublishTindakanLab(nomorOrderOrNoRegistrasi string) er
 				Kamar:                 orderLab.Kamar,
 				KDBed:                 orderLab.KDBed,
 				Bed:                   orderLab.Bed,
-				TipePetugasMedisLab:   orderLab.TipePetugasMedisLab,
 				KdDokterLab:           orderLab.KdDokterLab,
 				NamaDokterLab:         orderLab.NamaDokterLab,
 				KirimKeLab:            now.Format("02-01-2006 15:04:05	"),

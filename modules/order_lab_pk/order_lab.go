@@ -18,7 +18,6 @@ type OrderLab struct {
 	KdUnitPelayanan       int64     `json:"kd_unit_pelayanan" grom:"column:kd_unit_pelayanan"`
 	NamaUnitPelayanan     string    `json:"nama_unit_pelayanan" grom:"column:nama_unit_pelayanan"`
 	TipePetugasMedis      string    `json:"tipe_petugas_medis"`
-	TipePetugasMedisLab   string    `json:"tipe_petugas_medis_lab"`
 	KdDokter              int64     `json:"kd_dokter" grom:"column:kd_dokter"`
 	NamaDokter            string    `json:"nama_dokter" grom:"column:nama_dokter"`
 	KdDokterLab           int64     `json:"kd_dokter_lab" grom:"column:kd_dokter_lab"`
@@ -62,7 +61,6 @@ type OrderLabCreate struct {
 	KdUnitPelayanan       int64  `json:"kd_unit_pelayanan" grom:"column:kd_unit_pelayanan"`
 	NamaUnitPelayanan     string `json:"nama_unit_pelayanan" grom:"column:nama_unit_pelayanan"`
 	TipePetugasMedis      string `json:"tipe_petugas_medis"`
-	TipePetugasMedisLab   string `json:"tipe_petugas_medis_lab"`
 	KdDokter              int64  `json:"kd_dokter" grom:"column:kd_dokter"`
 	NamaDokter            string `json:"nama_dokter" grom:"column:nama_dokter"`
 	KdDokterLab           int64  `json:"kd_dokter_lab" grom:"column:kd_dokter_lab"`
