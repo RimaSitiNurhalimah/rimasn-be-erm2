@@ -76,7 +76,7 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, erro
 		KategoriKamar:         input.KategoriKamar,
 		KDBed:                 input.KDBed,
 		Bed:                   input.Bed,
-		CaraPengembalianBahan: input.CaraPengembalianBahan,
+		CaraPengambilanBahan:  input.CaraPengambilanBahan,
 		Lokasi:                input.Lokasi,
 		WaktuOrder:            now.Format("15:04:05"),
 		Draf:                  now.Format("02-01-2006 15:04:05"),
@@ -117,6 +117,9 @@ func (s *orderLabService) CreateOrderLabItems(input *OrderLabItemsCreate) (*Orde
 		NomorOrder:   input.NomorOrder,
 		NamaItem:     input.NamaItem,
 		KategoriItem: input.KategoriItem,
+		Satuan:       input.Satuan,
+		NilaiRujukan: input.NilaiRujukan,
+
 	}
 
 	if err := s.database.Table("erm.order_lab_items").Create(&tindakan).Error; err != nil {
@@ -654,12 +657,12 @@ func (s *orderLabService) DeleteOrderLab(nomorOrder string) error {
 func (s *orderLabService) CreateSample(input *SampleCreate) (*SampleLabMk, error) {
 	now := time.Now()
 	sample := SampleLabMk{
-		ID:                      now.Format("20060102150405"),
-		NomorOrder:              input.NomorOrder,
-		IDSample:                input.IDSample,
-		Nama:                    input.Nama,
-		Specimen:                input.Specimen,
-		WaktuPengembalianSample: input.WaktuPengembalianSample,
+		ID:                     now.Format("20060102150405"),
+		NomorOrder:             input.NomorOrder,
+		IDSample:               input.IDSample,
+		Nama:                   input.Nama,
+		Specimen:               input.Specimen,
+		WaktuPengambilanSample: input.WaktuPengambilanSample,
 	}
 
 	if err := s.database.Table("erm.sample_lab_mk").Create(&sample).Error; err != nil {
