@@ -18,8 +18,6 @@ type OrderOperasi struct {
 	NamaUnitLayanan               string    `json:"nama_unit_layanan" grom:"column:nama_unit_layanan;type:varchar(255);"`
 	KdUnitLayananDokterOperator   int64     `json:"kd_unit_layanan_dokter_operator" grom:"column:kd_unit_layanan_dokter_operator;type:int;"`
 	NamaUnitLayananDokterOperator string    `json:"nama_unit_layanan_dokter_operator" grom:"column:nama_unit_layanan_dokter_operator;type:varchar(255);"`
-	KdUnitLayananAnestesi         int64     `json:"kd_unit_layanan_anestesi" grom:"column:kd_unit_layanan_anestesi;type:int;"`
-	NamaUnitLayananAnestesi       string    `json:"nama_unit_layanan_anestesi" grom:"column:nama_unit_layanan_anestesi;type:varchar(255);"`
 	KdDokterPengirim              int64     `json:"kd_dokter_pengirim" grom:"column:kd_dokter_pengirim;type:int;"`
 	NamaDokterPengirim            string    `json:"nama_dokter_pengirim" grom:"column:nama_dokter_pengirim;type:varchar(255);"`
 	KdDokterOperator              int64     `json:"kd_dokter_operator" grom:"column:kd_dokter_operator;type:int;"`
@@ -29,16 +27,19 @@ type OrderOperasi struct {
 	JamMulaiPengganti             string    `json:"jam_mulai_pengganti" grom:"column:jam_mulai_pengganti;type:varchar(40);default:null"`
 	JamSelesai                    string    `json:"jam_selesai" grom:"column:jam_selesai;type:varchar(40);"`
 	JamSelesaiPengganti           string    `json:"jam_selesai_pengganti" grom:"column:jam_selesai_pengganti;type:varchar(40);default:null"`
-	Diganosa                      string    `json:"diganosa" grom:"column:diganosa;type:varchar(255);default:null"` // tambahan payload
+	DiganosaPraBedah              string    `json:"diganosa_pra_bedah" grom:"column:diganosa_pra_bedah;type:varchar(255);default:null"`
+	GolonganOperasi               string    `json:"golongan_operasi" grom:"column:golongan_operasi;type:varchar(255);default:null"`
+	MacamOperasi                  string    `json:"macam_operasi" grom:"column:macam_operasi;type:varchar(255);default:null"`
+	UrgensiOperasi                string    `json:"urgensi_operasi" grom:"column:urgensi_operasi;type:varchar(255);default:null"`
 	KdGedung                      int64     `json:"kd_gedung"`
 	Gedung                        string    `json:"gedung"`
 	KdRuangan                     int64     `json:"kd_ruangan"`
 	Ruangan                       string    `json:"ruangan"`
 	KdKamar                       int64     `json:"kd_kamar"`
 	Kamar                         string    `json:"kamar"`
+	Diajukan                      string    `json:"diajukan" grom:"column:diajukan;type:varchar(255);default:null"`
 	TanggalOrder                  string    `json:"tanggal_order" gorm:"column:tanggal_order"`
-	KirimKeOperasi                string    `json:"kirim_ke_operasi" gorm:"column:kirim_ke_operasi;type:varchar(30);default:null"`
-	JadwalDiterima                string    `json:"jadwal_diterima" gorm:"column:jadwal_diterima;type:varchar(30);default:null"`
+	Diterima                      string    `json:"diterima" gorm:"column:diterima;type:varchar(30);default:null"`
 	Selesai                       string    `json:"selesai" gorm:"column:selesai;type:varchar(30);default:null"`
 	StatusOrder                   string    `json:"status_order" gorm:"column:status_order;type:varchar(225);"`
 	CreatedAt                     time.Time `json:"-" gorm:"autoCreateTime"`
@@ -59,19 +60,29 @@ type PayloadTindakanOrderOperasi struct {
 }
 
 type OrderOperasiCreate struct {
-	NoRegistrasi       string `json:"no_registrasi"`
-	CaraBayar          string `json:"cara_bayar" gorm:"type:varchar(20)"`
-	KdInstalasi        int64  `json:"kd_instalasi"`
-	NamaInstalasi      string `json:"nama_instalasi"`
-	KdUnitPelayanan    int64  `json:"kd_unit_pelayanan"`
-	NamaUnitPelayanan  string `json:"nama_unit_pelayanan"`
-	KdDokterPengirim   int64  `json:"kd_dokter_pengirim"`
-	NamaDokterPengirim string `json:"nama_dokter_pengirim"`
-	KdDokterOperator   int64  `json:"kd_dokter_operator"`
-	NamaDokterOperator string `json:"nama_dokter_operator"`
-	TanggalOperasi     string `json:"tanggal_operasi"`
-	JamMulai           string `json:"jam_mulai" grom:"column:jam_mulai;type:varchar(40);"`
-	JamSelesai         string `json:"jam_selesai" grom:"column:jam_selesai;type:varchar(40);"`
+	NoRegistrasi                  string `json:"no_registrasi"`
+	NoRm                          string `json:"no_rm"`
+	NamaPasien                    string `json:"nama_pasien"`
+	CaraBayar                     string `json:"cara_bayar" gorm:"type:varchar(20)"`
+	JenisKelamin                  string `json:"jenis_kelamin" gorm:"type:varchar(20)"`
+	TanggalLahir                  string `json:"tanggal_lahir" gorm:"type:varchar(20)"`
+	KdInstalasi                   int64  `json:"kd_instalasi"`
+	NamaInstalasi                 string `json:"nama_instalasi"`
+	KdUnitLayanan                 int64  `json:"kd_unit_layanan"`
+	NamaUnitLayanan               string `json:"nama_unit_layanan"`
+	KdUnitLayananDokterOperator   int64  `json:"kd_unit_layanan_dokter_operator"`
+	NamaUnitLayananDokterOperator string `json:"nama_unit_layanan_dokter_operator"`
+	KdDokterPengirim              int64  `json:"kd_dokter_pengirim"`
+	NamaDokterPengirim            string `json:"nama_dokter_pengirim"`
+	KdDokterOperator              int64  `json:"kd_dokter_operator"`
+	NamaDokterOperator            string `json:"nama_dokter_operator"`
+	TanggalOperasi                string `json:"tanggal_operasi"`
+	JamMulai                      string `json:"jam_mulai" grom:"column:jam_mulai;type:varchar(40);"`
+	JamSelesai                    string `json:"jam_selesai" grom:"column:jam_selesai;type:varchar(40);"`
+	DiganosaPraBedah              string `json:"diganosa_pra_bedah"`
+	GolonganOperasi               string `json:"golongan_operasi"`
+	MacamOperasi                  string `json:"macam_operasi"`
+	UrgensiOperasi                string `json:"urgensi_operasi"`
 }
 
 type OrderOperasiUpdate struct {
