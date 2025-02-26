@@ -24,9 +24,12 @@ type OrderLab struct {
 	NamaDokterLab         string    `json:"nama_dokter_lab" grom:"column:nama_dokter_lab"`
 	RencanaPeriksa        string    `json:"rencana_periksa" grom:"column:rencana_periksa"`
 	TanggalRencanaPeriksa string    `json:"tanggal_rencana_periksa" grom:"column:tanggal_rencana_periksa"`
+	WaktuRencanaPeriksa   string    `json:"waktu_rencana_periksa" grom:"column:waktu_rencana_periksa"`
 	StatusPemeriksaan     string    `json:"status_pemeriksaan" grom:"column:status_pemeriksaan"`
 	Diagnosa              string    `json:"diagnosa" gorm:"column:diagnosa;type:varchar(255);"`
 	JenisPemeriksaan      string    `json:"jenis_pemeriksaan" grom:"column:jenis_pemeriksaan"`
+	TanggalHasil          string    `json:"tanggal_hasil" grom:"column:tanggal_hasil"`
+	WaktuHasil            string    `json:"waktu_hasil" grom:"column:waktu_hasil"`
 	TanggalOrder          string    `json:"tanggal_order" gorm:"column:tanggal_order"`
 	WaktuOrder            string    `json:"waktu_order"`
 	KDGedung              int64     `json:"kd_gedung" gorm:"type:int"`
@@ -69,6 +72,7 @@ type OrderLabCreate struct {
 	NamaDokterLab         string `json:"nama_dokter_lab" grom:"column:nama_dokter_lab"`
 	RencanaPeriksa        string `json:"rencana_periksa" grom:"column:rencana_periksa"`
 	TanggalRencanaPeriksa string `json:"tanggal_rencana_periksa" grom:"column:tanggal_rencana_periksa"`
+	WaktuRencanaPeriksa   string `json:"waktu_rencana_periksa" grom:"column:waktu_rencana_periksa"`
 	StatusPemeriksaan     string `json:"status_pemeriksaan" grom:"column:status_pemeriksaan"`
 	Diagnosa              string `json:"diagnosa" gorm:"column:diagnosa;type:varchar(255);"`
 	KDGedung              int64  `json:"kd_gedung" gorm:"type:int"`
@@ -85,6 +89,8 @@ type OrderLabCreate struct {
 	Lokasi                string `json:"lokasi" gorm:"column:lokasi;type:varchar(225);"`
 	JenisPemeriksaan      string `json:"jenis_pemeriksaan" grom:"column:jenis_pemeriksaan"`
 	TanggalOrder          string `json:"tanggal_order" gorm:"column:tanggal_order"`
+	TanggalHasil          string `json:"tanggal_hasil" grom:"column:tanggal_hasil"`
+	WaktuHasil            string `json:"waktu_hasil" grom:"column:waktu_hasil"`
 	WaktuOrder            string `json:"waktu_order"`
 	Draf                  string `json:"draf"`
 }
