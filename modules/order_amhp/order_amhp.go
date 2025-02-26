@@ -37,6 +37,10 @@ type OrderAmhp struct {
 	Selesai             string    `json:"selesai" gorm:"column:selesai;type:varchar(255);"`
 	StatusOrder         string    `json:"status_order" gorm:"column:status_order;type:varchar(255);"`
 	KirimKeFarmasi      string    `json:"kirim_ke_farmasi" gorm:"column:kirim_ke_farmasi;type:varchar(255);"`
+	TanggalPelaksanaan  string    `json:"tanggal_pelaksanaan" gorm:"column:tanggal_pelaksanaan;type:varchar(255);"`
+	WaktuPelaksanaan    string    `json:"waktu_pelaksanaan" gorm:"column:waktu_pelaksanaan;type:varchar(255);"`
+	TanggalPengambilan  string    `json:"tanggal_pengambilan" gorm:"column:tanggal_pengambilan;type:varchar(255);"`
+	WaktuPengambilan    string    `json:"waktu_pengambilan" gorm:"column:waktu_pengambilan;type:varchar(255);"`
 	CreatedAt           time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt           time.Time `json:"-" gorm:"autoCreateTime"`
 }
@@ -69,6 +73,10 @@ type OrderAmhpCreate struct {
 	Kamar               string `json:"kamar" gorm:"type:varchar(100)"`
 	KDBed               int64  `json:"kd_bed" gorm:"type:int"`
 	Bed                 string `json:"bed" gorm:"type:varchar(100)"`
+	TanggalPelaksanaan  string `json:"tanggal_pelaksanaan" gorm:"column:tanggal_pelaksanaan;type:varchar(255);"`
+	WaktuPelaksanaan    string `json:"waktu_pelaksanaan" gorm:"column:waktu_pelaksanaan;type:varchar(255);"`
+	TanggalPengambilan  string `json:"tanggal_pengambilan" gorm:"column:tanggal_pengambilan;type:varchar(255);"`
+	WaktuPengambilan    string `json:"waktu_pengambilan" gorm:"column:waktu_pengambilan;type:varchar(255);"`
 }
 
 type OrderAmhpUpdate struct {

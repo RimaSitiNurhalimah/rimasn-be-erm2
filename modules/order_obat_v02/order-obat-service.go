@@ -34,6 +34,7 @@ type OrderObatService interface {
 	CreateBulkTindakanLabRacikan(inputs []TindakanLabRacikanCreate) ([]TindakanLabRacikan, error)
 	GetListDetail(noReg string, limit, offset, page int, search string, statusOrder string, idBilling string) (map[string]interface{}, error)
 	DeleteOrderObat(nomorResep string) error
+	GetListResepRacikanFavorite(kdPetugasMedis string) ([]OrderObatRacikan, error)
 }
 
 type orderObatService struct {
@@ -184,6 +185,10 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 		Bed:                 input.Bed,
 		KdPetugasApoteker:   input.KdPetugasApoteker,
 		NamaPetugasApoteker: input.NamaPetugasApoteker,
+		TanggalPelaksanaan:  input.TanggalPelaksanaan,
+		WaktuPelaksanaan:    input.WaktuPelaksanaan,
+		TanggalPengambilan:  input.TanggalPengambilan,
+		WaktuPengambilan:    input.WaktuPengambilan,
 		CreatedAt:           time.Now(),
 	}
 
@@ -658,32 +663,36 @@ func (s *orderObatService) PublishOrderObat(nomorResep string) error {
 
 	payload := PayloadOrderObat{
 		OrderObat: OrderObat{
-			NomorResep:        orderObat.NomorResep,
-			NoRegistrasi:      orderObat.NoRegistrasi,
-			NoRm:              orderObat.NoRm,
-			NamaPasien:        orderObat.NamaPasien,
-			CaraBayar:         orderObat.CaraBayar,
-			KdInstalasi:       orderObat.KdInstalasi,
-			NamaInstalasi:     orderObat.NamaInstalasi,
-			KdUnitPelayanan:   orderObat.KdUnitPelayanan,
-			NamaUnitPelayanan: orderObat.NamaUnitPelayanan,
-			TipePetugasMedis:  orderObat.TipePetugasMedis,
-			KdPetugasMedis:    orderObat.KdPetugasMedis,
-			NamaPetugasMedis:  orderObat.NamaPetugasMedis,
-			TanggalResep:      orderObat.TanggalResep,
-			KdTujuanOrder:     orderObat.KdTujuanOrder,
-			TujuanOrder:       orderObat.TujuanOrder,
-			WaktuOrder:        orderObat.WaktuOrder,
-			KDGedung:          orderObat.KDGedung,
-			Gedung:            orderObat.Gedung,
-			KDRuangan:         orderObat.KDRuangan,
-			Ruangan:           orderObat.Ruangan,
-			KDKategoriKamar:   orderObat.KDKategoriKamar,
-			KategoriKamar:     orderObat.KategoriKamar,
-			KDKamar:           orderObat.KDKamar,
-			Kamar:             orderObat.Kamar,
-			KDBed:             orderObat.KDBed,
-			Bed:               orderObat.Bed,
+			NomorResep:         orderObat.NomorResep,
+			NoRegistrasi:       orderObat.NoRegistrasi,
+			NoRm:               orderObat.NoRm,
+			NamaPasien:         orderObat.NamaPasien,
+			CaraBayar:          orderObat.CaraBayar,
+			KdInstalasi:        orderObat.KdInstalasi,
+			NamaInstalasi:      orderObat.NamaInstalasi,
+			KdUnitPelayanan:    orderObat.KdUnitPelayanan,
+			NamaUnitPelayanan:  orderObat.NamaUnitPelayanan,
+			TipePetugasMedis:   orderObat.TipePetugasMedis,
+			KdPetugasMedis:     orderObat.KdPetugasMedis,
+			NamaPetugasMedis:   orderObat.NamaPetugasMedis,
+			TanggalResep:       orderObat.TanggalResep,
+			KdTujuanOrder:      orderObat.KdTujuanOrder,
+			TujuanOrder:        orderObat.TujuanOrder,
+			WaktuOrder:         orderObat.WaktuOrder,
+			KDGedung:           orderObat.KDGedung,
+			Gedung:             orderObat.Gedung,
+			KDRuangan:          orderObat.KDRuangan,
+			Ruangan:            orderObat.Ruangan,
+			KDKategoriKamar:    orderObat.KDKategoriKamar,
+			KategoriKamar:      orderObat.KategoriKamar,
+			KDKamar:            orderObat.KDKamar,
+			Kamar:              orderObat.Kamar,
+			KDBed:              orderObat.KDBed,
+			Bed:                orderObat.Bed,
+			TanggalPelaksanaan: orderObat.TanggalPelaksanaan,
+			WaktuPelaksanaan:   orderObat.WaktuPelaksanaan,
+			TanggalPengambilan: orderObat.TanggalPengambilan,
+			WaktuPengambilan:   orderObat.WaktuPengambilan,
 		},
 		OrderObatRacikanList:    listOrderObatRacikan,
 		OrderObatNonRacikanList: listOrderObatNonRacikan,
@@ -772,6 +781,10 @@ func (s *orderObatService) PublishOrderObatBilling(nomorResep string) error {
 			Bed:                 orderObat.Bed,
 			KdPetugasApoteker:   orderObat.KdPetugasApoteker,
 			NamaPetugasApoteker: orderObat.NamaPetugasApoteker,
+			TanggalPelaksanaan:  orderObat.TanggalPelaksanaan,
+			WaktuPelaksanaan:    orderObat.WaktuPelaksanaan,
+			TanggalPengambilan:  orderObat.TanggalPengambilan,
+			WaktuPengambilan:    orderObat.WaktuPengambilan,
 			Selesai:             now.Format("15:04:05"),
 			Diterima:            now.Format("15:04:05"),
 		},
@@ -1024,4 +1037,32 @@ func (s *orderObatService) DeleteOrderObat(nomorResep string) error {
 	}
 
 	return nil
+}
+
+func (s *orderObatService) GetListResepRacikanFavorite(kdPetugasMedis string) ([]OrderObatRacikan, error) {
+	var racikanList []OrderObatRacikan
+
+	var nomorResepList []string
+	if err := s.database.Table("erm.order_obat").
+		Where("kd_petugas_medis = ?", kdPetugasMedis).
+		Pluck("nomor_resep", &nomorResepList).Error; err != nil {
+		return nil, fmt.Errorf("terjadi kesalahan saat mengambil nomor resep: %v", err)
+	}
+
+	if len(nomorResepList) == 0 {
+		return []OrderObatRacikan{}, nil
+	}
+
+	if err := s.database.Table("erm.order_obat_racikan").
+		Select("MIN(id_racikan) as id_racikan, nama_racikan, frekuensi_x, frekuensi_hari, catatan, "+
+			"total_hari_konsumsi, kd_satuan_konsumsi, satuan_konsumsi, kd_aturan_pakai, aturan_pakai, "+
+			"MIN(nomor_resep) as nomor_resep").
+		Where("nomor_resep IN ?", nomorResepList).
+		Group("nama_racikan, frekuensi_x, frekuensi_hari, catatan, total_hari_konsumsi, " +
+			"kd_satuan_konsumsi, satuan_konsumsi, kd_aturan_pakai, aturan_pakai").
+		Find(&racikanList).Error; err != nil {
+		return nil, fmt.Errorf("terjadi kesalahan saat mengambil data resep racikan: %v", err)
+	}
+
+	return racikanList, nil
 }

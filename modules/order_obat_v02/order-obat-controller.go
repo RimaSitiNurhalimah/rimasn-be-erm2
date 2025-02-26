@@ -544,3 +544,15 @@ func (db *OrderObatController) DeleteOrderObat(c *gin.Context) {
 	}
 	c.JSON(http.StatusOK, gin.H{"message": "Data berhasil dihapus"})
 }
+
+func (db *OrderObatController) GetListResepRacikanFavorite(c *gin.Context) {
+	kdPetugasMedis := c.Param("kd_petugas_medis")
+
+	list, err := db.service.GetListResepRacikanFavorite(kdPetugasMedis)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"data": list})
+}

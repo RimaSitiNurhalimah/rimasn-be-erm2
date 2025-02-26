@@ -23,6 +23,10 @@ type OrderBhp struct {
 	KdTujuanOrder       int64     `json:"kd_tujuan_order" gorm:"column:kd_tujuan_order;type:int8;"`
 	TujuanOrder         string    `json:"tujuan_order" gorm:"column:tujuan_order;type:varchar(255);"`
 	CaraBayar           string    `json:"cara_bayar" gorm:"column:cara_bayar;type:varchar(255);"`
+	TanggalPelaksanaan  string    `json:"tanggal_pelaksanaan" gorm:"column:tanggal_pelaksanaan;type:varchar(255);"`
+	WaktuPelaksanaan    string    `json:"waktu_pelaksanaan" gorm:"column:waktu_pelaksanaan;type:varchar(255);"`
+	TanggalPengambilan  string    `json:"tanggal_pengambilan" gorm:"column:tanggal_pengambilan;type:varchar(255);"`
+	WaktuPengambilan    string    `json:"waktu_pengambilan" gorm:"column:waktu_pengambilan;type:varchar(255);"`
 	KDGedung            int64     `json:"kd_gedung" gorm:"type:int"`
 	Gedung              string    `json:"gedung" gorm:"type:varchar(100)"`
 	KDRuangan           int64     `json:"kd_ruangan" gorm:"type:int"`
@@ -69,6 +73,10 @@ type OrderBhpCreate struct {
 	Bed                 string `json:"bed" gorm:"type:varchar(100)"`
 	KdPetugasApoteker   int64  `json:"kd_petugas_apoteker" gorm:"column:kd_petugas_apoteker;type:int;"`
 	NamaPetugasApoteker string `json:"nama_petugas_apoteker" gorm:"column:nama_petugas_apoteker;type:varchar(255);"`
+	TanggalPelaksanaan  string `json:"tanggal_pelaksanaan" gorm:"column:tanggal_pelaksanaan;type:varchar(255);"`
+	WaktuPelaksanaan    string `json:"waktu_pelaksanaan" gorm:"column:waktu_pelaksanaan;type:varchar(255);"`
+	TanggalPengambilan  string `json:"tanggal_pengambilan" gorm:"column:tanggal_pengambilan;type:varchar(255);"`
+	WaktuPengambilan    string `json:"waktu_pengambilan" gorm:"column:waktu_pengambilan;type:varchar(255);"`
 }
 
 type OrderBhpUpdate struct {
