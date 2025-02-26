@@ -248,7 +248,7 @@ Jumlah Sample: %d
 	}
 	formattedTime := time.Now().Format("02-01-2006 15:04:05")
 	updateQuery := `UPDATE erm.order_lab
-          SET kirim_ke_lab = ?,
+          SET kirim_ke_lab = ?
           WHERE nomor_order = ?`
 
 	if err := s.database.Exec(updateQuery,
