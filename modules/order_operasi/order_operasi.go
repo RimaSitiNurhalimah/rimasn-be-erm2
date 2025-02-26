@@ -21,6 +21,7 @@ type OrderOperasi struct {
 	JamMulaiPengganti   string    `json:"jam_mulai_pengganti" grom:"column:jam_mulai_pengganti;type:varchar(40);default:null"`
 	JamSelesai          string    `json:"jam_selesai" grom:"column:jam_selesai;type:varchar(40);"`
 	JamSelesaiPengganti string    `json:"jam_selesai_pengganti" grom:"column:jam_selesai_pengganti;type:varchar(40);default:null"`
+	Diganosa            string    `json:"diganosa" grom:"column:diganosa;type:varchar(255);default:null"` // tambahan payload 
 	KdGedung            int64     `json:"kd_gedung"`
 	Gedung              string    `json:"gedung"`
 	KdRuangan           int64     `json:"kd_ruangan"`

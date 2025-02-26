@@ -22,6 +22,10 @@ type OrderObat struct {
 	NamaPetugasApoteker string    `json:"nama_petugas_apoteker" gorm:"column:nama_petugas_apoteker;type:varchar(255);"`
 	TanggalResep        string    `json:"tanggal_resep" gorm:"column:tanggal_resep;type:varchar(255);"`
 	WaktuOrder          string    `json:"waktu_order"`
+	TanggalPelaksanaan  string    `json:"tanggal_pelaksanaan" gorm:"column:tanggal_pelaksanaan;type:varchar(255);"`
+	WaktuPelaksanaan    string    `json:"waktu_pelaksanaan" gorm:"column:waktu_pelaksanaan;type:varchar(255);"`
+	TanggalPengambilan  string    `json:"tanggal_pengambilan" gorm:"column:tanggal_pengambilan;type:varchar(255);"`
+	WaktuPengambilan    string    `json:"waktu_pengambilan" gorm:"column:waktu_pengambilan;type:varchar(255);"`
 	KdTujuanOrder       int64     `json:"kd_tujuan_order" gorm:"column:kd_tujuan_order;type:int8;"`
 	TujuanOrder         string    `json:"tujuan_order" gorm:"column:tujuan_order;type:varchar(255)"`
 	KirimKeFarmasi      string    `json:"kirim_ke_farmasi" gorm:"column:kirim_ke_farmasi;type:varchar(225);"`
@@ -60,6 +64,10 @@ type OrderObatCreate struct {
 	TujuanOrder         string `json:"tujuan_order" gorm:"column:tujuan_order;type:varchar(255)"`
 	KdPetugasApoteker   int64  `json:"kd_petugas_apoteker" gorm:"column:kd_petugas_apoteker;type:int;"`
 	NamaPetugasApoteker string `json:"nama_petugas_apoteker" gorm:"column:nama_petugas_apoteker;type:varchar(255);"`
+	TanggalPelaksanaan  string `json:"tanggal_pelaksanaan" gorm:"column:tanggal_pelaksanaan;type:varchar(255);"`
+	WaktuPelaksanaan    string `json:"waktu_pelaksanaan" gorm:"column:waktu_pelaksanaan;type:varchar(255);"`
+	TanggalPengambilan  string `json:"tanggal_pengambilan" gorm:"column:tanggal_pengambilan;type:varchar(255);"`
+	WaktuPengambilan    string `json:"waktu_pengambilan" gorm:"column:waktu_pengambilan;type:varchar(255);"`
 	KDGedung            int64  `json:"kd_gedung" gorm:"type:int"`
 	Gedung              string `json:"gedung" gorm:"type:varchar(100)"`
 	KDRuangan           int64  `json:"kd_ruangan" gorm:"type:int"`

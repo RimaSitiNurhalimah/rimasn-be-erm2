@@ -64,6 +64,10 @@ func (s *orderBhpService) CreateOrderBhp(input *OrderBhpCreate) (*OrderBhp, erro
 		Bed:                 input.Bed,
 		KdPetugasApoteker:   input.KdPetugasApoteker,
 		NamaPetugasApoteker: input.NamaPetugasApoteker,
+		TanggalPelaksanaan:  input.TanggalPelaksanaan,
+		WaktuPelaksanaan:    input.WaktuPelaksanaan,
+		TanggalPengambilan:  input.TanggalPengambilan,
+		WaktuPengambilan:    input.WaktuPengambilan,
 		CreatedAt:           now,
 	}
 
@@ -245,8 +249,6 @@ func (s *orderBhpService) GetListOrderBhpBarangBhp(noReg string, limit, offset, 
 
 	query = query.Where("no_registrasi = ?", noReg)
 
-
-
 	if statusOrder != "" {
 		query = query.Where("status_order = ?", statusOrder)
 	}
@@ -291,7 +293,6 @@ func (s *orderBhpService) GetListOrderBhpBarangBhpStatus(noReg string, limit, of
 	var result []OrderBhpWithBarangResponse
 
 	query := s.db.Table("erm.order_bhp").Model(&OrderBhp{})
-
 
 	if noRm != "" {
 		query = query.Where("no_rm = ? AND no_registrasi != ? AND status_order = ?", noRm, noReg, "selesai")
@@ -358,31 +359,35 @@ func (s *orderBhpService) SendOrderBhp(nomorOrder string) error {
 
 	payload := PayloadOrderBhp{
 		OrderBhp: OrderBhp{
-			NomorOrder:        orderBhp.NomorOrder,
-			NoRegistrasi:      orderBhp.NoRegistrasi,
-			NamaPasien:        orderBhp.NamaPasien,
-			CaraBayar:         orderBhp.CaraBayar,
-			KdInstalasi:       orderBhp.KdInstalasi,
-			NamaInstalasi:     orderBhp.NamaInstalasi,
-			KdUnitPelayanan:   orderBhp.KdUnitPelayanan,
-			NamaUnitPelayanan: orderBhp.NamaUnitPelayanan,
-			TipePetugasMedis:  orderBhp.TipePetugasMedis,
-			KdPetugasMedis:    orderBhp.KdPetugasMedis,
-			KdTujuanOrder:     orderBhp.KdTujuanOrder,
-			TujuanOrder:       orderBhp.TujuanOrder,
-			TanggalOrder:      orderBhp.TanggalOrder,
-			WaktuOrder:        orderBhp.WaktuOrder,
-			KDGedung:          orderBhp.KDGedung,
-			Gedung:            orderBhp.Gedung,
-			KDRuangan:         orderBhp.KDRuangan,
-			Ruangan:           orderBhp.Ruangan,
-			KDKamar:           orderBhp.KDKamar,
-			Kamar:             orderBhp.Kamar,
-			KDKategoriKamar:   orderBhp.KDKategoriKamar,
-			KategoriKamar:     orderBhp.KategoriKamar,
-			KDBed:             orderBhp.KDBed,
-			Bed:               orderBhp.Bed,
-			NoRm:              orderBhp.NoRm,
+			NomorOrder:         orderBhp.NomorOrder,
+			NoRegistrasi:       orderBhp.NoRegistrasi,
+			NamaPasien:         orderBhp.NamaPasien,
+			CaraBayar:          orderBhp.CaraBayar,
+			KdInstalasi:        orderBhp.KdInstalasi,
+			NamaInstalasi:      orderBhp.NamaInstalasi,
+			KdUnitPelayanan:    orderBhp.KdUnitPelayanan,
+			NamaUnitPelayanan:  orderBhp.NamaUnitPelayanan,
+			TipePetugasMedis:   orderBhp.TipePetugasMedis,
+			KdPetugasMedis:     orderBhp.KdPetugasMedis,
+			KdTujuanOrder:      orderBhp.KdTujuanOrder,
+			TujuanOrder:        orderBhp.TujuanOrder,
+			TanggalOrder:       orderBhp.TanggalOrder,
+			WaktuOrder:         orderBhp.WaktuOrder,
+			KDGedung:           orderBhp.KDGedung,
+			Gedung:             orderBhp.Gedung,
+			KDRuangan:          orderBhp.KDRuangan,
+			Ruangan:            orderBhp.Ruangan,
+			KDKamar:            orderBhp.KDKamar,
+			Kamar:              orderBhp.Kamar,
+			KDKategoriKamar:    orderBhp.KDKategoriKamar,
+			KategoriKamar:      orderBhp.KategoriKamar,
+			KDBed:              orderBhp.KDBed,
+			Bed:                orderBhp.Bed,
+			NoRm:               orderBhp.NoRm,
+			TanggalPelaksanaan: orderBhp.TanggalPelaksanaan,
+			WaktuPelaksanaan:   orderBhp.WaktuPelaksanaan,
+			TanggalPengambilan: orderBhp.TanggalPengambilan,
+			WaktuPengambilan:   orderBhp.WaktuPengambilan,
 		},
 		OrderBarangBhpList: listOrderBarangBhp,
 	}
@@ -432,7 +437,6 @@ func (s *orderBhpService) SendBillingBhp(nomorOrder string) error {
 		OrderBhp: OrderBhp{
 			NomorOrder:          orderBhp.NomorOrder,
 			NoRegistrasi:        orderBhp.NoRegistrasi,
-			
 			NamaPasien:          orderBhp.NamaPasien,
 			CaraBayar:           orderBhp.CaraBayar,
 			KdInstalasi:         orderBhp.KdInstalasi,
@@ -458,6 +462,10 @@ func (s *orderBhpService) SendBillingBhp(nomorOrder string) error {
 			KdPetugasApoteker:   orderBhp.KdPetugasApoteker,
 			NamaPetugasApoteker: orderBhp.NamaPetugasApoteker,
 			NoRm:                orderBhp.NoRm,
+			TanggalPelaksanaan:  orderBhp.TanggalPelaksanaan,
+			WaktuPelaksanaan:    orderBhp.WaktuPelaksanaan,
+			TanggalPengambilan:  orderBhp.TanggalPengambilan,
+			WaktuPengambilan:    orderBhp.WaktuPengambilan,
 			Diterima:            now.Format("15:04:05"),
 			Selesai:             now.Format("15:04:05"),
 			KirimKeFarmasi:      now.Format("02-01-2006 15:04:05"),
