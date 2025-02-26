@@ -38,6 +38,7 @@ func (db *OrderOperasiController) GetListOrderByNoRegistrasi(c *gin.Context) {
 	limitStr := c.Query("limit")
 	offsetStr := c.Query("offset")
 	pageStr := c.Query("page")
+	kdDokterPengirim := c.Query("kd_dokter_pengirim")
 	search := c.Query("search")
 
 	limit := 10
@@ -49,6 +50,12 @@ func (db *OrderOperasiController) GetListOrderByNoRegistrasi(c *gin.Context) {
 		if err == nil {
 			limit = l
 		}
+	}
+
+	kdDokterPengirimInt, err := strconv.ParseInt(kdDokterPengirim, 10, 64)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
+		return
 	}
 
 	if offsetStr != "" {
@@ -65,7 +72,8 @@ func (db *OrderOperasiController) GetListOrderByNoRegistrasi(c *gin.Context) {
 		}
 	}
 
-	list, totalRow, err := db.service.GetListOrderOperasi(noRegistrasi, limit, offset, page, search, statusOrder)
+
+	list, totalRow, err := db.service.GetListOrderOperasi(noRegistrasi, limit, offset, page, search, statusOrder, kdDokterPengirimInt)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
@@ -98,81 +106,6 @@ func (c *OrderOperasiController) UpdateOrder(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, orderOperasi)
 }
 
-func (db *OrderOperasiController) GetListTindakanByNoOrder(c *gin.Context) {
-	noOrder := c.Param("no_order")
-
-	limitStr := c.Query("limit")
-	offsetStr := c.Query("offset")
-	pageStr := c.Query("page")
-	search := c.Query("search")
-
-	limit := 10
-	offset := 0
-	page := 0
-
-	if limitStr != "" {
-		l, err := strconv.Atoi(limitStr)
-		if err == nil {
-			limit = l
-		}
-	}
-
-	if offsetStr != "" {
-		o, err := strconv.Atoi(offsetStr)
-		if err == nil {
-			offset = o
-		}
-	}
-
-	if pageStr != "" {
-		p, err := strconv.Atoi(pageStr)
-		if err == nil {
-			page = p
-		}
-	}
-
-	list, totalRow, err := db.service.GetListTindakanOperasi(noOrder, limit, offset, page, search)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return
-	}
-
-	response := struct {
-		TotalRow int64                  `json:"total_row"`
-		Data     []TindakanOrderOperasi `json:"data"`
-	}{
-		TotalRow: totalRow,
-		Data:     list,
-	}
-
-	c.JSON(http.StatusOK, response)
-}
-
-func (db *OrderOperasiController) CreateTindakanOperasi(c *gin.Context) {
-	var input TindakanOrderOperasiCreate
-	if err := c.ShouldBindJSON(&input); err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return
-	}
-
-	orderObat, err := db.service.CreateTindakanOperasi(&input)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return
-	}
-
-	c.JSON(http.StatusOK, gin.H{"data": orderObat})
-}
-
-func (c *OrderOperasiController) DeleteTindakan(ctx *gin.Context) {
-	id := ctx.Param("id_tindakan")
-
-	if err := c.service.DeleteTindakan(id); err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return
-	}
-	ctx.JSON(http.StatusOK, gin.H{"message": "Data berhasil dihapus"})
-}
 
 func (db *OrderOperasiController) PublishOrder(c *gin.Context) {
 	nomorOrder := c.Param("nomor_order")
