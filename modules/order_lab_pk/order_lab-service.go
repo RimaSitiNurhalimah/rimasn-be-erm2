@@ -206,8 +206,6 @@ func (s *orderLabService) Publish(nomorOrderLab string) error {
 			TanggalHasil:          orderObat.TanggalHasil,
 			WaktuHasil:            orderObat.WaktuHasil,
 			KirimKeLab:            now.Format("02-01-2006 15:04:05"),
-			Diterima:              now.Format("15:04:05"),
-			Selesai:               now.Format("15:04:05"),
 		},
 		ListOrderLabItems: listOrderLabItems,
 		ListSampleLabMk:   listSampleLabMk,
@@ -251,15 +249,10 @@ Jumlah Sample: %d
 	formattedTime := time.Now().Format("02-01-2006 15:04:05")
 	updateQuery := `UPDATE erm.order_lab
           SET kirim_ke_lab = ?,
-              status_order = 'selesai',
-              diterima = ?,
-              selesai = ?
           WHERE nomor_order = ?`
 
 	if err := s.database.Exec(updateQuery,
 		formattedTime,
-		now.Format("15:04:05"),
-		now.Format("15:04:05"),
 		nomorOrderLab).Error; err != nil {
 		return fmt.Errorf("gagal update status KirimKeLab: %v", err)
 	}
