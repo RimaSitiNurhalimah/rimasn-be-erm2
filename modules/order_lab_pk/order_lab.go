@@ -24,7 +24,7 @@ type OrderLab struct {
 	NamaDokterLab         string    `json:"nama_dokter_lab" grom:"column:nama_dokter_lab"`
 	RencanaPeriksa        string    `json:"rencana_periksa" grom:"column:rencana_periksa"`
 	TanggalRencanaPeriksa string    `json:"tanggal_rencana_periksa" grom:"column:tanggal_rencana_periksa"`
-	WaktuRencanaPeriksa   string    `json:"waktu_rencana_periksa" grom:"column:waktu_rencana_periksa"`
+	WaktuPemeriksaan      string    `json:"waktu_pemeriksaan" grom:"column:waktu_pemeriksaan"`
 	StatusPemeriksaan     string    `json:"status_pemeriksaan" grom:"column:status_pemeriksaan"`
 	Diagnosa              string    `json:"diagnosa" gorm:"column:diagnosa;type:varchar(255);"`
 	JenisPemeriksaan      string    `json:"jenis_pemeriksaan" grom:"column:jenis_pemeriksaan"`
@@ -72,7 +72,7 @@ type OrderLabCreate struct {
 	NamaDokterLab         string `json:"nama_dokter_lab" grom:"column:nama_dokter_lab"`
 	RencanaPeriksa        string `json:"rencana_periksa" grom:"column:rencana_periksa"`
 	TanggalRencanaPeriksa string `json:"tanggal_rencana_periksa" grom:"column:tanggal_rencana_periksa"`
-	WaktuRencanaPeriksa   string `json:"waktu_rencana_periksa" grom:"column:waktu_rencana_periksa"`
+	WaktuPemeriksaan      string `json:"waktu_pemeriksaan" grom:"column:waktu_pemeriksaan"`
 	StatusPemeriksaan     string `json:"status_pemeriksaan" grom:"column:status_pemeriksaan"`
 	Diagnosa              string `json:"diagnosa" gorm:"column:diagnosa;type:varchar(255);"`
 	KDGedung              int64  `json:"kd_gedung" gorm:"type:int"`

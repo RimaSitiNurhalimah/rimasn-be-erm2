@@ -46,18 +46,6 @@ type OrderOperasi struct {
 	UpdatedAt                     time.Time `json:"-" gorm:"autoUpdateTime"`
 }
 
-type TindakanOrderOperasi struct {
-	IdTindakan   string `json:"id_tindakan" grom:"column:id_tindakan;primaryKey"`
-	NomorOrder   string `json:"nomor_order" grom:"column:nomor_order;primaryKey"`
-	KodeTindakan int64  `json:"kode_tindakan"  gorm:"column:kode_tindakan;type:int;"`
-	NamaTindakan string `json:"nama_tindakan" gorm:"column:nama_tindakan;type:varchar(255);"`
-	Biaya        int64  `json:"biaya"`
-}
-
-type PayloadTindakanOrderOperasi struct {
-	OrderOperasi             OrderOperasi           `json:"order_operasi"`
-	TindakanOrderOperasiList []TindakanOrderOperasi `json:"list_tindakan"`
-}
 
 type OrderOperasiCreate struct {
 	NoRegistrasi                  string `json:"no_registrasi"`
@@ -100,9 +88,3 @@ type OrderOperasiUpdate struct {
 	JamSelesai         string `json:"jam_selesai" grom:"column:jam_selesai;type:varchar(40);"`
 }
 
-type TindakanOrderOperasiCreate struct {
-	NomorOrder   string `json:"nomor_order"`
-	KodeTindakan int64  `json:"kode_tindakan"`
-	NamaTindakan string `json:"nama_tindakan"`
-	Biaya        int64  `json:"biaya"`
-}
