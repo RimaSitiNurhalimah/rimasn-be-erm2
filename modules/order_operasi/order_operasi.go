@@ -83,6 +83,12 @@ type OrderOperasiCreate struct {
 	GolonganOperasi               string `json:"golongan_operasi"`
 	MacamOperasi                  string `json:"macam_operasi"`
 	UrgensiOperasi                string `json:"urgensi_operasi"`
+	KdGedung                      int64  `json:"kd_gedung"`
+	Gedung                        string `json:"gedung"`
+	KdRuangan                     int64  `json:"kd_ruangan"`
+	Ruangan                       string `json:"ruangan"`
+	KdKamar                       int64  `json:"kd_kamar"`
+	Kamar                         string `json:"kamar"`
 }
 
 type OrderOperasiUpdate struct {
