@@ -23,6 +23,9 @@ type OrderRadiologi struct {
 	NamaDokter            string    `json:"nama_dokter" grom:"column:nama_dokter"`
 	RencanaPeriksa        string    `json:"rencana_periksa" grom:"column:rencana_periksa"`
 	TanggalRencanaPeriksa string    `json:"tanggal_rencana_periksa" grom:"column:tanggal_rencana_periksa"`
+	WaktuRencanaPeriksa   string    `json:"waktu_rencana_periksa" grom:"column:waktu_rencana_periksa"`
+	TanggalHasil          string    `json:"tanggal_hasil" grom:"column:tanggal_hasil"`
+	WaktuHasil            string    `json:"waktu_hasil" grom:"column:waktu_hasil"`
 	StatusPemeriksaan     string    `json:"status_pemeriksaan" grom:"column:status_pemeriksaan"`
 	Diagnosa              string    `json:"diagnosa" grom:"column:diagnosa"`
 	TanggalOrder          string    `json:"tanggal_order" gorm:"column:tanggal_order"`
@@ -103,6 +106,9 @@ type OrderRadiologiCreate struct {
 	WaktuOrder            string `json:"waktu_order"`
 	Draf                  string `json:"draf"`
 	TanggalOrder          string `json:"tanggal_order"`
+	WaktuRencanaPeriksa   string `json:"waktu_rencana_periksa"`
+	TanggalHasil          string `json:"tanggal_hasil"`
+	WaktuHasil            string `json:"waktu_hasil"`
 }
 
 type OrderRadiologiUpdate struct {

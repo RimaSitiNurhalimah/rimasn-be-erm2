@@ -3,6 +3,7 @@ package order_obat_v02
 import (
 	"net/http"
 	"strconv"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 )
@@ -547,11 +548,28 @@ func (db *OrderObatController) DeleteOrderObat(c *gin.Context) {
 
 func (db *OrderObatController) GetListResepRacikanFavorite(c *gin.Context) {
 	kdPetugasMedis := c.Param("kd_petugas_medis")
+	search := c.Query("search")
+
+	if kdPetugasMedis == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "kd_petugas_medis tidak boleh kosong"})
+		return
+	}
 
 	list, err := db.service.GetListResepRacikanFavorite(kdPetugasMedis)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
+	}
+
+	if search != "" {
+		var filteredList []RacikanWithTindakan
+		searchLower := strings.ToLower(search)
+		for _, racikan := range list {
+			if strings.Contains(strings.ToLower(racikan.NamaRacikan), searchLower) {
+				filteredList = append(filteredList, racikan)
+			}
+		}
+		list = filteredList
 	}
 
 	c.JSON(http.StatusOK, gin.H{"data": list})

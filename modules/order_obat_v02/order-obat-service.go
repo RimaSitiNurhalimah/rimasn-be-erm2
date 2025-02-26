@@ -34,7 +34,7 @@ type OrderObatService interface {
 	CreateBulkTindakanLabRacikan(inputs []TindakanLabRacikanCreate) ([]TindakanLabRacikan, error)
 	GetListDetail(noReg string, limit, offset, page int, search string, statusOrder string, idBilling string) (map[string]interface{}, error)
 	DeleteOrderObat(nomorResep string) error
-	GetListResepRacikanFavorite(kdPetugasMedis string) ([]OrderObatRacikan, error)
+	GetListResepRacikanFavorite(kdPetugasMedis string) ([]RacikanWithTindakan, error)
 }
 
 type orderObatService struct {
@@ -1039,30 +1039,62 @@ func (s *orderObatService) DeleteOrderObat(nomorResep string) error {
 	return nil
 }
 
-func (s *orderObatService) GetListResepRacikanFavorite(kdPetugasMedis string) ([]OrderObatRacikan, error) {
+type RacikanWithTindakan struct {
+	OrderObatRacikan
+	TindakanLab []TindakanLabRacikan `json:"tindakan_lab_racikan"`
+}
+
+func (s *orderObatService) GetListResepRacikanFavorite(kdPetugasMedis string) ([]RacikanWithTindakan, error) {
 	var racikanList []OrderObatRacikan
+	var result []RacikanWithTindakan
 
-	var nomorResepList []string
-	if err := s.database.Table("erm.order_obat").
-		Where("kd_petugas_medis = ?", kdPetugasMedis).
-		Pluck("nomor_resep", &nomorResepList).Error; err != nil {
-		return nil, fmt.Errorf("terjadi kesalahan saat mengambil nomor resep: %v", err)
+	log.Printf("Mencari resep racikan untuk petugas medis: %s", kdPetugasMedis)
+
+	query := s.database.Table("erm.order_obat_racikan as r")
+	query = query.Select(`DISTINCT ON (r.nama_racikan) 
+		r.*, 
+		o.kd_petugas_medis,
+		o.nama_petugas_medis`)
+	query = query.Joins("JOIN erm.order_obat o ON o.nomor_resep = r.nomor_resep")
+	query = query.Where("o.kd_petugas_medis = ?", kdPetugasMedis)
+	query = query.Order("r.nama_racikan, r.created_at DESC")
+
+	if err := query.Find(&racikanList).Error; err != nil {
+		log.Printf("Error saat mengambil data racikan: %v", err)
+		return nil, fmt.Errorf("gagal mendapatkan data resep racikan: %v", err)
 	}
 
-	if len(nomorResepList) == 0 {
-		return []OrderObatRacikan{}, nil
+	log.Printf("Ditemukan %d resep racikan", len(racikanList))
+
+	for _, racikan := range racikanList {
+		var tindakanList []TindakanLabRacikan
+
+		log.Printf("Mencari tindakan untuk racikan: %s (ID: %s)",
+			racikan.NamaRacikan, racikan.IDRacikan)
+
+		if err := s.database.Table("erm.tindakan_lab_racikan").
+			Select(`
+				tindakan_lab_racikan.*,
+				COALESCE(tindakan_lab_racikan.harga_jual, 0) as harga_jual
+			`).
+			Where("id_racikan = ?", racikan.IDRacikan).
+			Find(&tindakanList).Error; err != nil {
+			log.Printf("Error saat mengambil tindakan lab: %v", err)
+			return nil, fmt.Errorf("gagal mendapatkan data tindakan lab untuk racikan %s: %v",
+				racikan.NamaRacikan, err)
+		}
+
+		log.Printf("Ditemukan %d tindakan untuk racikan %s",
+			len(tindakanList), racikan.NamaRacikan)
+
+		racikanWithTindakan := RacikanWithTindakan{
+			OrderObatRacikan: racikan,
+			TindakanLab:      tindakanList,
+		}
+
+		result = append(result, racikanWithTindakan)
 	}
 
-	if err := s.database.Table("erm.order_obat_racikan").
-		Select("MIN(id_racikan) as id_racikan, nama_racikan, frekuensi_x, frekuensi_hari, catatan, "+
-			"total_hari_konsumsi, kd_satuan_konsumsi, satuan_konsumsi, kd_aturan_pakai, aturan_pakai, "+
-			"MIN(nomor_resep) as nomor_resep").
-		Where("nomor_resep IN ?", nomorResepList).
-		Group("nama_racikan, frekuensi_x, frekuensi_hari, catatan, total_hari_konsumsi, " +
-			"kd_satuan_konsumsi, satuan_konsumsi, kd_aturan_pakai, aturan_pakai").
-		Find(&racikanList).Error; err != nil {
-		return nil, fmt.Errorf("terjadi kesalahan saat mengambil data resep racikan: %v", err)
-	}
-
-	return racikanList, nil
+	log.Printf("Total hasil akhir: %d racikan dengan tindakannya", len(result))
+	return result, nil
 }
