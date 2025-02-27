@@ -190,6 +190,7 @@ func (s *orderOperasiService) PublishOrder(nomorOrder string) error {
 		return fmt.Errorf("gagal mencari data di database: %v", err)
 	}
 
+	now := time.Now()
 	payload := OrderOperasi{
 		NomorOrder:                    orderOperasi.NomorOrder,
 		KodeBooking:                   orderOperasi.KodeBooking,
@@ -222,7 +223,9 @@ func (s *orderOperasiService) PublishOrder(nomorOrder string) error {
 		Ruangan:                       orderOperasi.Ruangan,
 		KdKamar:                       orderOperasi.KdKamar,
 		Kamar:                         orderOperasi.Kamar,
+		TanggalOrder:                  orderOperasi.TanggalOrder,
 		StatusOrder:                   "diajukan",
+		Diajukan:                      now.Format("02-01-2006 15:04:05"),
 	}
 
 	dataJson, err := json.Marshal(payload)
