@@ -1,7 +1,9 @@
 package order_operasi
 
 import (
+	"log"
 	"net/http"
+	"os"
 	"strconv"
 
 	"github.com/gin-gonic/gin"
@@ -9,10 +11,14 @@ import (
 
 type OrderOperasiController struct {
 	service OrderOperasiService
+	logger  *log.Logger
 }
 
 func NewOrderOperasiController(service OrderOperasiService) *OrderOperasiController {
-	return &OrderOperasiController{service: service}
+	return &OrderOperasiController{
+		service: service,
+		logger:  log.New(os.Stdout, "[ORDER-OPERASI-CONTROLLER] ", log.LstdFlags),
+	}
 }
 
 func (db *OrderOperasiController) CreateOrder(c *gin.Context) {
@@ -32,18 +38,22 @@ func (db *OrderOperasiController) CreateOrder(c *gin.Context) {
 }
 
 func (db *OrderOperasiController) GetListOrderByNoRegistrasi(c *gin.Context) {
+	db.logger.Printf("Menerima request GET list order operasi")
 	noRegistrasi := c.Param("no_registrasi")
 	statusOrder := c.Query("status_order")
-
 	limitStr := c.Query("limit")
 	offsetStr := c.Query("offset")
 	pageStr := c.Query("page")
 	kdDokterPengirim := c.Query("kd_dokter_pengirim")
 	search := c.Query("search")
 
+	db.logger.Printf("Parameter request - NoReg: %s, Status: %s, KdDokter: %s",
+		noRegistrasi, statusOrder, kdDokterPengirim)
+
 	limit := 10
 	offset := 0
 	page := 0
+	var kdDokterPengirimInt int64 = 0
 
 	if limitStr != "" {
 		l, err := strconv.Atoi(limitStr)
@@ -52,10 +62,14 @@ func (db *OrderOperasiController) GetListOrderByNoRegistrasi(c *gin.Context) {
 		}
 	}
 
-	kdDokterPengirimInt, err := strconv.ParseInt(kdDokterPengirim, 10, 64)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
-		return
+	if kdDokterPengirim != "" {
+		var err error
+		kdDokterPengirimInt, err = strconv.ParseInt(kdDokterPengirim, 10, 64)
+		if err != nil {
+			db.logger.Printf("Error konversi kd_dokter_pengirim: %v", err)
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Format kd_dokter_pengirim tidak valid"})
+			return
+		}
 	}
 
 	if offsetStr != "" {
@@ -72,12 +86,17 @@ func (db *OrderOperasiController) GetListOrderByNoRegistrasi(c *gin.Context) {
 		}
 	}
 
+	db.logger.Printf("Memanggil service dengan parameter - Limit: %d, Offset: %d, Page: %d",
+		limit, offset, page)
 
 	list, totalRow, err := db.service.GetListOrderOperasi(noRegistrasi, limit, offset, page, search, statusOrder, kdDokterPengirimInt)
 	if err != nil {
+		db.logger.Printf("Error dari service: %v", err)
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
+
+	db.logger.Printf("Berhasil mendapatkan %d data dari total %d", len(list), totalRow)
 
 	response := struct {
 		TotalRow int64          `json:"total_row"`
@@ -106,7 +125,6 @@ func (c *OrderOperasiController) UpdateOrder(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, orderOperasi)
 }
 
-
 func (db *OrderOperasiController) PublishOrder(c *gin.Context) {
 	nomorOrder := c.Param("nomor_order")
 	if nomorOrder == "" {
@@ -121,4 +139,20 @@ func (db *OrderOperasiController) PublishOrder(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{"message": "Publish berhasil"})
+}
+
+func (db *OrderOperasiController) DeleteOrder(c *gin.Context) {
+	nomorOrder := c.Param("nomor_order")
+	if nomorOrder == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "kode order tidak boleh kosong"})
+		return
+	}
+
+	err := db.service.DeleteOrder(nomorOrder)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"message": "Delete berhasil"})
 }

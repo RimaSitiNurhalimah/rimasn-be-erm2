@@ -574,3 +574,48 @@ func (db *OrderObatController) GetListResepRacikanFavorite(c *gin.Context) {
 
 	c.JSON(http.StatusOK, gin.H{"data": list})
 }
+
+func (db *OrderObatController) GetListByKodeBooking(c *gin.Context) {
+	kodeBooking := c.Param("kode_booking")
+
+	// Get query parameters for pagination
+	limitStr := c.Query("limit")
+	offsetStr := c.Query("offset")
+	pageStr := c.Query("page")
+	search := c.Query("search")
+	statusOrder := c.Query("status_order")
+	idBilling := c.Query("id_billing")
+
+	limit := 10
+	offset := 0
+	page := 0
+
+	if limitStr != "" {
+		l, err := strconv.Atoi(limitStr)
+		if err == nil {
+			limit = l
+		}
+	}
+
+	if offsetStr != "" {
+		o, err := strconv.Atoi(offsetStr)
+		if err == nil {
+			offset = o
+		}
+	}
+
+	if pageStr != "" {
+		p, err := strconv.Atoi(pageStr)
+		if err == nil {
+			page = p
+		}
+	}
+
+	result, err := db.service.GetListByKodeBooking(kodeBooking, limit, offset, page, search, statusOrder, idBilling)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, result)
+}

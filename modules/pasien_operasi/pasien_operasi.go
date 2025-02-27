@@ -1,0 +1,120 @@
+package pasien_operasi
+
+import (
+	"time"
+)
+
+type PasienOperasi struct {
+	NomorOrder                    string `json:"nomor_order" grom:"column:nomor_order;primaryKey"`
+	KodeBooking                   string `json:"kode_booking" gorm:"column:kode_booking;type:varchar(255);"`
+	NoRegistrasi                  string `json:"no_registrasi" gorm:"column:no_registrasi;type:varchar(255);"`
+	NoRm                          string `json:"no_rm" gorm:"column:no_rm;type:varchar(255);"`
+	NamaPasien                    string `json:"nama_pasien" gorm:"column:nama_pasien;type:varchar(255);"`
+	CaraBayar                     string `json:"cara_bayar" gorm:"type:varchar(20)"`
+	JenisKelamin                  string `json:"jenis_kelamin" gorm:"type:varchar(20)"`
+	TanggalLahir                  string `json:"tanggal_lahir" gorm:"type:varchar(20)"`
+	KdInstalasi                   int64  `json:"kd_instalasi" grom:"column:kd_instalasi;type:int;"`
+	NamaInstalasi                 string `json:"nama_instalasi" grom:"column:nama_instalasi;type:varchar(255);"`
+	KdUnitLayanan                 int64  `json:"kd_unit_layanan" grom:"column:kd_unit_layanan;type:int;"`
+	NamaUnitLayanan               string `json:"nama_unit_layanan" grom:"column:nama_unit_layanan;type:varchar(255);"`
+	KdUnitLayananDokterOperator   int64  `json:"kd_unit_layanan_dokter_operator" grom:"column:kd_unit_layanan_dokter_operator;type:int;"`
+	NamaUnitLayananDokterOperator string `json:"nama_unit_layanan_dokter_operator" grom:"column:nama_unit_layanan_dokter_operator;type:varchar(255);"`
+	KdDokterPengirim              int64  `json:"kd_dokter_pengirim" grom:"column:kd_dokter_pengirim;type:int;"`
+	NamaDokterPengirim            string `json:"nama_dokter_pengirim" grom:"column:nama_dokter_pengirim;type:varchar(255);"`
+	KdDokterOperator              int64  `json:"kd_dokter_operator" grom:"column:kd_dokter_operator;type:int;"`
+	NamaDokterOperator            string `json:"nama_dokter_operator" grom:"column:nama_dokter_operator;type:varchar(255);"`
+	TanggalOperasi                string `json:"tanggal_operasi" grom:"column:tanggal_operasi;type:varchar(20);"`
+	JamMulai                      string `json:"jam_mulai" grom:"column:jam_mulai;type:varchar(40);"`
+	JamMulaiDisetujui             string `json:"jam_mulai_disetujui" grom:"column:jam_mulai_disetujui;type:varchar(40);default:null"`
+	JamSelesai                    string `json:"jam_selesai" grom:"column:jam_selesai;type:varchar(40);"`
+	JamSelesaiDisetujui           string `json:"jam_selesai_disetujui" grom:"column:jam_selesai_disetujui;type:varchar(40);default:null"`
+	DiganosaPraBedah              string `json:"diganosa_pra_bedah" grom:"column:diganosa_pra_bedah;type:varchar(255);default:null"`
+	GolonganOperasi               string `json:"golongan_operasi" grom:"column:golongan_operasi;type:varchar(255);default:null"`
+	MacamOperasi                  string `json:"macam_operasi" grom:"column:macam_operasi;type:varchar(255);default:null"`
+	UrgensiOperasi                string `json:"urgensi_operasi" grom:"column:urgensi_operasi;type:varchar(255);default:null"`
+	KdGedung                      int64  `json:"kd_gedung"`
+	Gedung                        string `json:"gedung"`
+	KdRuangan                     int64  `json:"kd_ruangan"`
+	Ruangan                       string `json:"ruangan"`
+	KdKamar                       int64  `json:"kd_kamar"`
+	Kamar                         string `json:"kamar"`
+	Diajukan                      string `json:"diajukan" grom:"column:diajukan;type:varchar(255);default:null"`
+	TanggalOrder                  string `json:"tanggal_order" gorm:"column:tanggal_order"`
+	Diterima                      string `json:"diterima" gorm:"column:diterima;type:varchar(30);default:null"`
+	Selesai                       string `json:"selesai" gorm:"column:selesai;type:varchar(30);default:null"`
+	KdPerawatAsisten              int64  `json:"kd_perawat_asisten" gorm:"column:kd_perawat_asisten;type:int;"`
+	NamaPerawatAsisten            string `json:"nama_perawat_asisten" gorm:"column:nama_perawat_asisten;type:varchar(255);"`
+	KdPerawatIntrumen             int64  `json:"kd_perawat_intrumen" gorm:"column:kd_perawat_intrumen;type:int;"`
+	NamaPerawatIntrumen           string `json:"nama_perawat_intrumen" gorm:"column:nama_perawat_intrumen;type:varchar(255);"`
+	KdPetugasSirkolator           int64  `json:"kd_petugas_sirkolator" gorm:"column:kd_petugas_sirkolator;type:int;"`
+	NamaPetugasSirkolator         string `json:"nama_petugas_sirkolator" gorm:"column:nama_petugas_sirkolator;type:varchar(255);"`
+	KdDokterAnestesi              int64  `json:"kd_dokter_anestesi" gorm:"column:kd_dokter_anestesi;type:int;"`
+	NamaDokterAnestesi            string `json:"nama_dokter_anestesi" gorm:"column:nama_dokter_anestesi;type:varchar(255);"`
+	TanggalOperasiDisetujui       string `json:"tanggal_operasi_disetujui" gorm:"column:tanggal_operasi_disetujui;type:varchar(255);"`
+	StatusOrder                   string `json:"status_order" gorm:"column:status_order;type:varchar(225);"`
+	KamarOperasi                  string `json:"kamar_operasi" gorm:"column:kamar_operasi;type:varchar(255);"`
+	OperasiKe                     int64  `json:"operasi_ke" gorm:"column:operasi_ke;type:int;"`
+
+	// payload buat catatan dokter operat
+	SignIn                       string `json:"sign_in" gorm:"column:sign_in;type:varchar(255);"`
+	SignOut                      string `json:"sign_out" gorm:"column:sign_out;type:varchar(255);"`
+	TimeOut                      string `json:"time_out" gorm:"column:time_out;type:varchar(255);"`
+	SelesaiOperasi               string `json:"selesai_operasi" gorm:"column:selesai_operasi;type:varchar(255);"`
+	DiagnosaPascaBedah           string `json:"diagnosa_pasca_bedah" gorm:"column:diagnosa_pasca_bedah;type:varchar(255);"`
+	Induksi                      string `json:"induksi" gorm:"column:induksi;type:varchar(255);"`
+	Extubasi                     string `json:"extubasi" gorm:"column:extubasi;type:varchar(255);"`
+	PosisiPasien                 string `json:"posisi_pasien" gorm:"column:posisi_pasien;type:varchar(255);"`
+	JumlahPendarahanDanTransfusi string `json:"jumlah_pendarahan_dan_transfusi" gorm:"column:jumlah_pendarahan_dan_transfusi;type:varchar(255);"`
+	UraianPembedahan             string `json:"uraian_pembedahan" gorm:"column:uraian_pembedahan;type:varchar(255);"`
+	InstruksiPostOperasi         string `json:"instruksi_post_operasi" gorm:"column:instruksi_post_operasi;type:varchar(255);"`
+
+	// payload buat catatan dokter anastesi
+	AnestesiPremedikasi string `json:"anestesi_premedikasi" gorm:"column:anestesi_premedikasi;type:varchar(255);"`
+	AnestesiJenis       string `json:"anestesi_jenis" gorm:"column:anestesi_jenis;type:varchar(255);"`
+	AnestesiBahan       string `json:"anestesi_bahan" gorm:"column:anestesi_bahan;type:varchar(255);"`
+
+	CreatedAt time.Time `json:"-" gorm:"autoCreateTime"`
+	UpdatedAt time.Time `json:"-" gorm:"autoUpdateTime"`
+}
+
+type UpdateDokterOperator struct {
+	NomorOrder                   string `json:"nomor_order" gorm:"column:nomor_order;type:varchar(255);"`
+	SignIn                       string `json:"sign_in" gorm:"column:sign_in;type:varchar(255);"`
+	SignOut                      string `json:"sign_out" gorm:"column:sign_out;type:varchar(255);"`
+	TimeOut                      string `json:"time_out" gorm:"column:time_out;type:varchar(255);"`
+	SelesaiOperasi               string `json:"selesai_operasi" gorm:"column:selesai_operasi;type:varchar(255);"`
+	DiagnosaPascaBedah           string `json:"diagnosa_pasca_bedah" gorm:"column:diagnosa_pasca_bedah;type:varchar(255);"`
+	Induksi                      string `json:"induksi" gorm:"column:induksi;type:varchar(255);"`
+	Extubasi                     string `json:"extubasi" gorm:"column:extubasi;type:varchar(255);"`
+	PosisiPasien                 string `json:"posisi_pasien" gorm:"column:posisi_pasien;type:varchar(255);"`
+	JumlahPendarahanDanTransfusi string `json:"jumlah_pendarahan_dan_transfusi" gorm:"column:jumlah_pendarahan_dan_transfusi;type:varchar(255);"`
+	UraianPembedahan             string `json:"uraian_pembedahan" gorm:"column:uraian_pembedahan;type:varchar(255);"`
+	InstruksiPostOperasi         string `json:"instruksi_post_operasi" gorm:"column:instruksi_post_operasi;type:varchar(255);"`
+}
+
+type UpdateDokterAnestesi struct {
+	NomorOrder          string `json:"nomor_order" gorm:"column:nomor_order;type:varchar(255);"`
+	AnestesiPremedikasi string `json:"anestesi_premedikasi" gorm:"column:anestesi_premedikasi;type:varchar(255);"`
+	AnestesiJenis       string `json:"anestesi_jenis" gorm:"column:anestesi_jenis;type:varchar(255);"`
+	AnestesiBahan       string `json:"anestesi_bahan" gorm:"column:anestesi_bahan;type:varchar(255);"`
+}
+
+type UpdateOperasi struct {
+	NomorOrder                   string `json:"nomor_order" gorm:"column:nomor_order;type:varchar(255);"`
+	SignIn                       string `json:"sign_in" gorm:"column:sign_in;type:varchar(255);"`
+	SignOut                      string `json:"sign_out" gorm:"column:sign_out;type:varchar(255);"`
+	TimeOut                      string `json:"time_out" gorm:"column:time_out;type:varchar(255);"`
+	SelesaiOperasi               string `json:"selesai_operasi" gorm:"column:selesai_operasi;type:varchar(255);"`
+	DiagnosaPascaBedah           string `json:"diagnosa_pasca_bedah" gorm:"column:diagnosa_pasca_bedah;type:varchar(255);"`
+	Induksi                      string `json:"induksi" gorm:"column:induksi;type:varchar(255);"`
+	Extubasi                     string `json:"extubasi" gorm:"column:extubasi;type:varchar(255);"`
+	PosisiPasien                 string `json:"posisi_pasien" gorm:"column:posisi_pasien;type:varchar(255);"`
+	JumlahPendarahanDanTransfusi string `json:"jumlah_pendarahan_dan_transfusi" gorm:"column:jumlah_pendarahan_dan_transfusi;type:varchar(255);"`
+	UraianPembedahan             string `json:"uraian_pembedahan" gorm:"column:uraian_pembedahan;type:varchar(255);"`
+	InstruksiPostOperasi         string `json:"instruksi_post_operasi" gorm:"column:instruksi_post_operasi;type:varchar(255);"`
+
+	// payload buat catatan dokter anastesi
+	AnestesiPremedikasi string `json:"anestesi_premedikasi" gorm:"column:anestesi_premedikasi;type:varchar(255);"`
+	AnestesiJenis       string `json:"anestesi_jenis" gorm:"column:anestesi_jenis;type:varchar(255);"`
+	AnestesiBahan       string `json:"anestesi_bahan" gorm:"column:anestesi_bahan;type:varchar(255);"`
+}

@@ -23,7 +23,7 @@ type OrderLab struct {
 	KdDokterLab           int64     `json:"kd_dokter_lab" grom:"column:kd_dokter_lab"`
 	NamaDokterLab         string    `json:"nama_dokter_lab" grom:"column:nama_dokter_lab"`
 	RencanaPeriksa        string    `json:"rencana_periksa" grom:"column:rencana_periksa"`
-	TanggalRencanaPeriksa string    `json:"tanggal_rencana_periksa" grom:"column:tanggal_rencana_periksa"`
+	TanggalPemeriksaan    string    `json:"tanggal_pemeriksaan" grom:"column:tanggal_pemeriksaan"`
 	WaktuPemeriksaan      string    `json:"waktu_pemeriksaan" grom:"column:waktu_pemeriksaan"`
 	StatusPemeriksaan     string    `json:"status_pemeriksaan" grom:"column:status_pemeriksaan"`
 	Diagnosa              string    `json:"diagnosa" gorm:"column:diagnosa;type:varchar(255);"`
@@ -71,7 +71,7 @@ type OrderLabCreate struct {
 	KdDokterLab           int64  `json:"kd_dokter_lab" grom:"column:kd_dokter_lab"`
 	NamaDokterLab         string `json:"nama_dokter_lab" grom:"column:nama_dokter_lab"`
 	RencanaPeriksa        string `json:"rencana_periksa" grom:"column:rencana_periksa"`
-	TanggalRencanaPeriksa string `json:"tanggal_rencana_periksa" grom:"column:tanggal_rencana_periksa"`
+	TanggalPemeriksaan    string `json:"tanggal_pemeriksaan" grom:"column:tanggal_pemeriksaan"`
 	WaktuPemeriksaan      string `json:"waktu_pemeriksaan" grom:"column:waktu_pemeriksaan"`
 	StatusPemeriksaan     string `json:"status_pemeriksaan" grom:"column:status_pemeriksaan"`
 	Diagnosa              string `json:"diagnosa" gorm:"column:diagnosa;type:varchar(255);"`
@@ -99,7 +99,7 @@ type OrderLabUpdate struct {
 	NomorOrder            string `json:"nomor_order" grom:"column:nomor_order;primaryKey"`
 	TipeLab               string `json:"tipe_lab" grom:"column:tipe_lab;type:varchar(255);"`
 	RencanaPeriksa        string `json:"rencana_periksa" grom:"column:rencana_periksa"`
-	TanggalRencanaPeriksa string `json:"tanggal_rencana_periksa" grom:"column:tanggal_rencana_periksa"`
+	TanggalPemeriksaan    string `json:"tanggal_pemeriksaan" grom:"column:tanggal_pemeriksaan"`
 	StatusPemeriksaan     string `json:"status_pemeriksaan" grom:"column:status_pemeriksaan"`
 	Diagnosa              string `json:"diagnosa" gorm:"column:diagnosa;type:varchar(255);"`
 	JenisPemeriksaan      string `json:"jenis_pemeriksaan" grom:"column:jenis_pemeriksaan"`

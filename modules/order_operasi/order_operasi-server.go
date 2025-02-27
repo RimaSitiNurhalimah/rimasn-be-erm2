@@ -45,5 +45,6 @@ func (s *OrderOperasiServer) Init() {
 		orderRadiologi.GET("/getlist-order-by-no-registrasi/:no_registrasi", controller.GetListOrderByNoRegistrasi)
 		orderRadiologi.PUT("/update-order", controller.UpdateOrder)
 		orderRadiologi.POST("/send-order/:nomor_order", controller.PublishOrder)
+		orderRadiologi.DELETE("/delete-order/:nomor_order", controller.DeleteOrder)
 	}
 }

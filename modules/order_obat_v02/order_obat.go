@@ -9,6 +9,7 @@ type OrderObat struct {
 	NomorResep          string    `json:"nomor_resep" gorm:"column:nomor_resep;type:varchar(255);"`
 	NoRegistrasi        string    `json:"no_registrasi" gorm:"primary key;column:no_registrasi;type:varchar(255);"`
 	NoRm                string    `json:"no_rm" gorm:"column:no_rm;type:varchar(255);"`
+	KodeBooking         string    `json:"kode_booking" gorm:"column:kode_booking;type:varchar(255);"`
 	NamaPasien          string    `json:"nama_pasien"`
 	CaraBayar           string    `json:"cara_bayar" gorm:"type:varchar(20)"`
 	KdInstalasi         int64     `json:"kd_instalasi" gorm:"column:kd_instalasi;type:int8;"`
@@ -43,6 +44,7 @@ type OrderObat struct {
 	Selesai             string    `json:"selesai" gorm:"column:selesai;type:varchar(225);"`
 	Diterima            string    `json:"diterima" gorm:"column:diterima;type:varchar(225);"`
 	StatusOrder         string    `json:"status_order" gorm:"column:status_order;type:varchar(225);"`
+	NomorAntrianFarmasi string    `json:"nomor_antrian_farmasi" gorm:"column:nomor_antrian_farmasi;type:varchar(225);"`
 	CreatedAt           time.Time `json:"-"`
 	UpdatedAt           time.Time `json:"-"`
 }
@@ -50,6 +52,7 @@ type OrderObat struct {
 type OrderObatCreate struct {
 	IDBilling           string `json:"id_billing" gorm:"primary key;column:id_billing;type:varchar(14);"`
 	NoRegistrasi        string `json:"no_registrasi" gorm:"primary key;column:no_registrasi;type:varchar(255);"`
+	KodeBooking         string `json:"kode_booking" gorm:"column:kode_booking;type:varchar(255);"`
 	NoRm                string `json:"no_rm" gorm:"column:no_rm;type:varchar(255);"`
 	NamaPasien          string `json:"nama_pasien"`
 	CaraBayar           string `json:"cara_bayar" gorm:"type:varchar(20)"`
