@@ -1,4 +1,4 @@
-package order_operasi
+package pasien_operasi
 
 import (
 	"be-erm/helper"
@@ -9,15 +9,15 @@ import (
 	"gorm.io/gorm"
 )
 
-type OrderOperasiServer struct {
+type PasienOperasiServer struct {
 	apiRoutes *gin.RouterGroup
 	database  *gorm.DB
 	nc        *nats.Conn
 	version   string
 }
 
-func NewOrderOperasiServer(apiR *gin.RouterGroup, db *gorm.DB, nc *nats.Conn, ver string) *OrderOperasiServer {
-	return &OrderOperasiServer{
+func NewPasienOperasiServer(apiR *gin.RouterGroup, db *gorm.DB, nc *nats.Conn, ver string) *PasienOperasiServer {
+	return &PasienOperasiServer{
 		apiRoutes: apiR,
 		database:  db,
 		nc:        nc,
@@ -25,7 +25,7 @@ func NewOrderOperasiServer(apiR *gin.RouterGroup, db *gorm.DB, nc *nats.Conn, ve
 	}
 }
 
-func (s *OrderOperasiServer) Init() {
+func (s *PasienOperasiServer) Init() {
 	configEnv, err := helper.LoadConfig(".")
 	if err != nil {
 		log.Fatal("Cannot load config:", err)
@@ -34,19 +34,19 @@ func (s *OrderOperasiServer) Init() {
 
 		err_1 := s.database.AutoMigrate(&PasienOperasi{})
 		if err_1 != nil {
-			log.Printf("Failed to auto migrate Order Operasi: %v", err)
+			log.Printf("Failed to auto migrate Pasien Operasi: %v", err)
 		}
 	}
-	service2 := NewOrderOperasiService(s.database, s.nc)
-	controller := NewOrderOperasiController(service2)
-	orderRadiologi := s.apiRoutes.Group("/v1.0/order-operasi")
+	service2 := NewPasienOperasiService(s.database, s.nc)
+	controller := NewPasienOperasiController(service2)
+	orderRadiologi := s.apiRoutes.Group("/v1.0/pasien-operasi")
 	{
 		orderRadiologi.GET("/get-by-no-registrasi/:no_registrasi", controller.GetByNoRegistrasi)
-		orderRadiologi.GET("/getlist-order-by-no-registrasi/:no_registrasi", controller.GetListOrderByNoRegistrasi)
+		orderRadiologi.GET("/getlist-pasien-by-no-registrasi/:no_registrasi", controller.GetListOrderByNoRegistrasi)
 		orderRadiologi.DELETE("/delete-order/:nomor_order", controller.DeleteOrder)
 		orderRadiologi.GET("/getlist", controller.GetList)
-		orderRadiologi.PUT("/update-operasi/:nomor_order", controller.UpdateOperasi)
-		orderRadiologi.PUT("/update-dokter-operator/:nomor_order", controller.UpdateDokterOperator)
-		orderRadiologi.PUT("/update-anestesi/:nomor_order", controller.UpdateAnestesi)
+		orderRadiologi.PUT("/update-operasi", controller.UpdateOperasi)
+		orderRadiologi.PUT("/update-dokter-operator", controller.UpdateDokterOperator)
+		orderRadiologi.PUT("/update-anestesi", controller.UpdateAnestesi)
 	}
 }

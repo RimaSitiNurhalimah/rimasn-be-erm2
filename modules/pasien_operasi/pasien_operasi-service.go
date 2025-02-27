@@ -1,4 +1,4 @@
-package order_operasi
+package pasien_operasi
 
 import (
 	"encoding/json"
@@ -13,32 +13,32 @@ import (
 	"gorm.io/gorm"
 )
 
-type OrderOperasiService interface {
+type PasienOperasiService interface {
 	PublishOrder(nomorOrder string) error
 	DeleteOrder(nomorOrder string) error
 	GetList(limit, offset, page int, search, noRegistrasi, statusOrder string, kdDokterOperator, kdDokterPengirim, kdUnitLayananDokterOperator, kdUnitLayanan, kdDokterAnestesi, kdRuangan int64) ([]PasienOperasi, int64, error)
 	GetListOrderOperasi(noReg string, limit, offset, page int, search string, statusOrder string, kdDokterPengirim int64) ([]PasienOperasi, int64, error)
-	UpdateDokterOperator(nomorOrder string, input *UpdateDokterOperator) error
-	UpdateOperasi(nomorOrder string, input *UpdateOperasi) error
-	UpdateAnestesi(nomorOrder string, input *UpdateDokterAnestesi) error
+	UpdateDokterOperator(nomorOrder string, input *UpdateDokterOperator) (*PasienOperasi, error)
+	UpdateOperasi(nomorOrder string, input *UpdateOperasi) (*PasienOperasi, error)
+	UpdateAnestesi(nomorOrder string, input *UpdateDokterAnestesi) (*PasienOperasi, error)
 	GetByNoRegistrasi(noReg string) ([]OperasiResponse, error)
 }
 
-type orderOperasiService struct {
+type pasienOperasiService struct {
 	database *gorm.DB
 	nc       *nats.Conn
 	logger   *log.Logger
 }
 
-func NewOrderOperasiService(db *gorm.DB, nc *nats.Conn) OrderOperasiService {
-	return &orderOperasiService{
+func NewPasienOperasiService(db *gorm.DB, nc *nats.Conn) PasienOperasiService {
+	return &pasienOperasiService{
 		database: db,
 		nc:       nc,
-		logger:   log.New(os.Stdout, "ORDER-OPERASI-SERVICE: ", log.LstdFlags),
+		logger:   log.New(os.Stdout, "PASIEN-OPERASI-SERVICE: ", log.LstdFlags),
 	}
 }
 
-func (s *orderOperasiService) GetListOrderOperasi(noReg string, limit, offset, page int, search string, statusOrder string, kdDokterPengirim int64) ([]PasienOperasi, int64, error) {
+func (s *pasienOperasiService) GetListOrderOperasi(noReg string, limit, offset, page int, search string, statusOrder string, kdDokterPengirim int64) ([]PasienOperasi, int64, error) {
 	s.logger.Printf("Memulai pencarian daftar order operasi...")
 	s.logger.Printf("Parameter pencarian: NoReg=%s, Limit=%d, Page=%d, Status=%s, KdDokterPengirim=%d, Search=%s",
 		noReg, limit, page, statusOrder, kdDokterPengirim, search)
@@ -46,7 +46,7 @@ func (s *orderOperasiService) GetListOrderOperasi(noReg string, limit, offset, p
 	var orders []PasienOperasi
 	var totalRow int64
 
-	query := s.database.Table("erm.order_operasi").Model(&PasienOperasi{})
+	query := s.database.Table("erm.pasien_operasi").Model(&PasienOperasi{})
 	query = query.Where("no_registrasi = ?", noReg)
 
 	if statusOrder != "" {
@@ -119,7 +119,7 @@ func (s *orderOperasiService) GetListOrderOperasi(noReg string, limit, offset, p
 // 	return &orderOperasi, nil
 // }
 
-func (s *orderOperasiService) PublishOrder(nomorOrder string) error {
+func (s *pasienOperasiService) PublishOrder(nomorOrder string) error {
 	s.logger.Printf("Memulai proses publish order operasi dengan Nomor Order: %s", nomorOrder)
 	var orderOperasi PasienOperasi
 
@@ -176,7 +176,7 @@ func (s *orderOperasiService) PublishOrder(nomorOrder string) error {
 		return fmt.Errorf("gagal publish ke NATS: %v", err_req)
 	}
 
-	queryU := `UPDATE erm.order_operasi 
+	queryU := `UPDATE erm.pasien_operasi 
           SET status_order = 'diajukan', diajukan = ? 
           WHERE nomor_order = ?`
 
@@ -191,10 +191,10 @@ func (s *orderOperasiService) PublishOrder(nomorOrder string) error {
 	return nil
 }
 
-func (s *orderOperasiService) DeleteOrder(nomorOrder string) error {
+func (s *pasienOperasiService) DeleteOrder(nomorOrder string) error {
 	s.logger.Printf("Memulai proses penghapusan order operasi dengan Nomor Order: %s", nomorOrder)
 
-	if err := s.database.Table("erm.order_operasi").Where("nomor_order = ?", nomorOrder).Delete(&PasienOperasi{}).Error; err != nil {
+	if err := s.database.Table("erm.pasien_operasi").Where("nomor_order = ?", nomorOrder).Delete(&PasienOperasi{}).Error; err != nil {
 		s.logger.Printf("Gagal menghapus data order operasi: %v", err)
 		return fmt.Errorf("gagal menghapus data order operasi: %v", err)
 	}
@@ -203,7 +203,7 @@ func (s *orderOperasiService) DeleteOrder(nomorOrder string) error {
 	return nil
 }
 
-func (s *orderOperasiService) GetList(limit, offset, page int, search, noRegistrasi, statusOrder string,
+func (s *pasienOperasiService) GetList(limit, offset, page int, search, noRegistrasi, statusOrder string,
 	kdDokterOperator, kdDokterPengirim, kdUnitLayananDokterOperator, kdUnitLayanan int64, kdDokterAnestesi, kdRuangan int64) ([]PasienOperasi, int64, error) {
 	s.logger.Printf("Memulai pencarian daftar pasien operasi...")
 	s.logger.Printf("Parameter pencarian: Limit=%d, Page=%d, Search=%s, NoReg=%s, Status=%s, KdDokterOperator=%d, KdDokterPengirim=%d, KdUnitLayananDokterOperator=%d, KdUnitLayanan=%d, KdDokterAnestesi=%d, KdRuangan=%d",
@@ -272,20 +272,21 @@ func (s *orderOperasiService) GetList(limit, offset, page int, search, noRegistr
 	return orders, totalRow, nil
 }
 
-func (s *orderOperasiService) UpdateOperasi(nomorOrder string, input *UpdateOperasi) error {
+func (s *pasienOperasiService) UpdateOperasi(nomorOrder string, input *UpdateOperasi) (*PasienOperasi, error) {
 	s.logger.Printf("Memulai update operasi dengan Nomor Order: %s", nomorOrder)
 	var orderOperasi PasienOperasi
 
-	if err := s.database.Table("erm.order_operasi").
+	if err := s.database.Table("erm.pasien_operasi").
 		Where("nomor_order = ?", nomorOrder).
 		First(&orderOperasi).Error; err != nil {
 		s.logger.Printf("Gagal menemukan order operasi: %v", err)
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return fmt.Errorf("data dengan kode order %s tidak ditemukan", nomorOrder)
+			return nil, fmt.Errorf("data dengan kode order %s tidak ditemukan", nomorOrder)
 		}
-		return fmt.Errorf("gagal menemukan data: %v", err)
+		return nil, fmt.Errorf("gagal menemukan data: %v", err)
 	}
 
+	// Update fields
 	orderOperasi.SignIn = input.SignIn
 	orderOperasi.SignOut = input.SignOut
 	orderOperasi.TimeOut = input.TimeOut
@@ -301,30 +302,39 @@ func (s *orderOperasiService) UpdateOperasi(nomorOrder string, input *UpdateOper
 	orderOperasi.AnestesiJenis = input.AnestesiJenis
 	orderOperasi.AnestesiBahan = input.AnestesiBahan
 
-	if err := s.database.Table("erm.order_operasi").
+	if err := s.database.Table("erm.pasien_operasi").
 		Where("nomor_order = ?", nomorOrder).
 		Updates(&orderOperasi).Error; err != nil {
 		s.logger.Printf("Gagal menyimpan perubahan order operasi: %v", err)
-		return fmt.Errorf("gagal menyimpan perubahan untuk kode order %s: %v", nomorOrder, err)
+		return nil, fmt.Errorf("gagal menyimpan perubahan untuk kode order %s: %v", nomorOrder, err)
 	}
+
+	// Get updated data
+	if err := s.database.Table("erm.pasien_operasi").
+		Where("nomor_order = ?", nomorOrder).
+		First(&orderOperasi).Error; err != nil {
+		return nil, fmt.Errorf("gagal mengambil data yang telah diupdate: %v", err)
+	}
+
 	s.logger.Printf("Berhasil mengupdate order operasi dengan Nomor Order: %s", nomorOrder)
-	return nil
+	return &orderOperasi, nil
 }
 
-func (s *orderOperasiService) UpdateDokterOperator(nomorOrder string, input *UpdateDokterOperator) error {
+func (s *pasienOperasiService) UpdateDokterOperator(nomorOrder string, input *UpdateDokterOperator) (*PasienOperasi, error) {
 	s.logger.Printf("Memulai update dokter operator dengan Nomor Order: %s", nomorOrder)
 	var orderOperasi PasienOperasi
 
-	if err := s.database.Table("erm.order_operasi").
+	if err := s.database.Table("erm.pasien_operasi").
 		Where("nomor_order = ?", nomorOrder).
 		First(&orderOperasi).Error; err != nil {
 		s.logger.Printf("Gagal menemukan order operasi: %v", err)
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return fmt.Errorf("data dengan kode order %s tidak ditemukan", nomorOrder)
+			return nil, fmt.Errorf("data dengan kode order %s tidak ditemukan", nomorOrder)
 		}
-		return fmt.Errorf("gagal menemukan data: %v", err)
+		return nil, fmt.Errorf("gagal menemukan data: %v", err)
 	}
 
+	// Update fields
 	orderOperasi.SignIn = input.SignIn
 	orderOperasi.SignOut = input.SignOut
 	orderOperasi.TimeOut = input.TimeOut
@@ -337,42 +347,59 @@ func (s *orderOperasiService) UpdateDokterOperator(nomorOrder string, input *Upd
 	orderOperasi.UraianPembedahan = input.UraianPembedahan
 	orderOperasi.InstruksiPostOperasi = input.InstruksiPostOperasi
 
-	if err := s.database.Table("erm.order_operasi").
+	if err := s.database.Table("erm.pasien_operasi").
 		Where("nomor_order = ?", nomorOrder).
 		Updates(&orderOperasi).Error; err != nil {
 		s.logger.Printf("Gagal menyimpan perubahan dokter operator: %v", err)
-		return fmt.Errorf("gagal menyimpan perubahan untuk kode order %s: %v", nomorOrder, err)
+		return nil, fmt.Errorf("gagal menyimpan perubahan untuk kode order %s: %v", nomorOrder, err)
 	}
+
+	// Get updated data
+	if err := s.database.Table("erm.pasien_operasi").
+		Where("nomor_order = ?", nomorOrder).
+		First(&orderOperasi).Error; err != nil {
+		return nil, fmt.Errorf("gagal mengambil data yang telah diupdate: %v", err)
+	}
+
 	s.logger.Printf("Berhasil mengupdate dokter operator dengan Nomor Order: %s", nomorOrder)
-	return nil
+	return &orderOperasi, nil
 }
 
-func (s *orderOperasiService) UpdateAnestesi(nomorOrder string, input *UpdateDokterAnestesi) error {
+func (s *pasienOperasiService) UpdateAnestesi(nomorOrder string, input *UpdateDokterAnestesi) (*PasienOperasi, error) {
 	s.logger.Printf("Memulai update anestesi dengan Nomor Order: %s", nomorOrder)
 	var orderOperasi PasienOperasi
 
-	if err := s.database.Table("erm.order_operasi").
+	if err := s.database.Table("erm.pasien_operasi").
 		Where("nomor_order = ?", nomorOrder).
 		First(&orderOperasi).Error; err != nil {
 		s.logger.Printf("Gagal menemukan order operasi: %v", err)
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return fmt.Errorf("data dengan kode order %s tidak ditemukan", nomorOrder)
+			return nil, fmt.Errorf("data dengan kode order %s tidak ditemukan", nomorOrder)
 		}
-		return fmt.Errorf("gagal menemukan data: %v", err)
+		return nil, fmt.Errorf("gagal menemukan data: %v", err)
 	}
 
+	// Update fields
 	orderOperasi.AnestesiPremedikasi = input.AnestesiPremedikasi
 	orderOperasi.AnestesiJenis = input.AnestesiJenis
 	orderOperasi.AnestesiBahan = input.AnestesiBahan
 
-	if err := s.database.Table("erm.order_operasi").
+	if err := s.database.Table("erm.pasien_operasi").
 		Where("nomor_order = ?", nomorOrder).
 		Updates(&orderOperasi).Error; err != nil {
 		s.logger.Printf("Gagal menyimpan perubahan anestesi: %v", err)
-		return fmt.Errorf("gagal menyimpan perubahan untuk kode order %s: %v", nomorOrder, err)
+		return nil, fmt.Errorf("gagal menyimpan perubahan untuk kode order %s: %v", nomorOrder, err)
 	}
+
+	// Get updated data
+	if err := s.database.Table("erm.pasien_operasi").
+		Where("nomor_order = ?", nomorOrder).
+		First(&orderOperasi).Error; err != nil {
+		return nil, fmt.Errorf("gagal mengambil data yang telah diupdate: %v", err)
+	}
+
 	s.logger.Printf("Berhasil mengupdate anestesi dengan Nomor Order: %s", nomorOrder)
-	return nil
+	return &orderOperasi, nil
 }
 
 type OperasiResponse struct {
@@ -382,27 +409,18 @@ type OperasiResponse struct {
 	KodePoli       string `json:"kodepoli"`
 	NamaPoli       string `json:"namapoli"`
 	Terlaksana     int    `json:"terlaksana"`
-	PasienOperasi
+	StatusOrder    string `json:"statusorder"`
 }
 
-func (s *orderOperasiService) GetByNoRegistrasi(noReg string) ([]OperasiResponse, error) {
+func (s *pasienOperasiService) GetByNoRegistrasi(noReg string) ([]OperasiResponse, error) {
 	s.logger.Printf("Mencari data pasien operasi dengan No Registrasi: %s", noReg)
 
 	var pasienOperasiList []PasienOperasi
-	if err := s.database.Table("erm.order_operasi").
+	if err := s.database.Table("erm.pasien_operasi").
 		Where("no_registrasi = ?", noReg).
 		Find(&pasienOperasiList).Error; err != nil {
 		s.logger.Printf("Error saat mencari data: %v", err)
 		return nil, fmt.Errorf("gagal mendapatkan data: %v", err)
-	}
-
-	// Hitung jumlah operasi yang sudah selesai
-	var terlaksana int64
-	if err := s.database.Table("erm.order_operasi").
-		Where("no_registrasi = ? AND status_order = 'selesai'", noReg).
-		Count(&terlaksana).Error; err != nil {
-		s.logger.Printf("Error menghitung operasi terlaksana: %v", err)
-		return nil, fmt.Errorf("gagal menghitung operasi terlaksana: %v", err)
 	}
 
 	var response []OperasiResponse
@@ -413,9 +431,14 @@ func (s *orderOperasiService) GetByNoRegistrasi(noReg string) ([]OperasiResponse
 			JenisTindakan:  pasienOperasi.DiganosaPraBedah,
 			KodePoli:       strconv.FormatInt(pasienOperasi.KdUnitLayanan, 10),
 			NamaPoli:       pasienOperasi.NamaUnitLayanan,
-			Terlaksana:     int(terlaksana),
-			PasienOperasi:  pasienOperasi,
+			Terlaksana:     0,
+			StatusOrder:    pasienOperasi.StatusOrder,
 		}
+
+		if pasienOperasi.StatusOrder == "selesai" {
+			operasiResp.Terlaksana = 1
+		}
+
 		response = append(response, operasiResp)
 	}
 

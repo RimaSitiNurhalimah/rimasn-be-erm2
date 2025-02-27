@@ -1,4 +1,4 @@
-package order_operasi
+package pasien_operasi
 
 import (
 	"time"

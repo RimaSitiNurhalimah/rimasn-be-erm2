@@ -11,12 +11,14 @@ import (
 	orderbhp "be-erm/modules/order_bhp"
 	order_lab "be-erm/modules/order_lab_pk"
 	pasienkonsul "be-erm/modules/pasien_konsul"
+	"be-erm/modules/pasien_operasi"
 	pasienrawatbersama "be-erm/modules/pasien_rawat_bersama"
 	"log"
+
 	// "be-erm/modules/order_lab_mi"
 	// "be-erm/modules/order_lab_pa"
 	order_obat_v02 "be-erm/modules/order_obat_v02"
-	// "be-erm/modules/order_operasi"
+	"be-erm/modules/order_operasi"
 	order_radiologi "be-erm/modules/order_radiologi"
 	pasienhemodialisa "be-erm/modules/pasien_hemodialisa"
 	pasienigd "be-erm/modules/pasien_igd"
@@ -79,7 +81,7 @@ func (m *modules) Init() {
 	pengkajianbedah.NewPengkajianBedahServer(api, m.db).Init()
 	order_radiologi.NewOrderRadiologiServer(api, m.db, m.nc, m.version).Init()
 	order_obat_v02.NewOrderObatServer(api, m.db, m.nc, m.version).Init()
-	// order_operasi.NewOrderOperasiServer(api, m.db, m.nc, m.version).Init()
+	order_operasi.NewOrderOperasiServer(api, m.db, m.nc, m.version).Init()
 	// order_lab_mi.NewOrderLabMiServer(api, m.db, m.nc, m.version).Init()
 	// order_lab_pa.NewOrderLabPaServer(api, m.db, m.nc, m.version).Init()
 	order_lab.NewOrderLabPkServer(api, m.db, m.nc, m.version).Init()
@@ -99,6 +101,7 @@ func (m *modules) Init() {
 	pasienrawatbersama.NewPasienRawatBersamaServer(api, m.db, m.version, m.nc).Init()
 	orderbhp.NewOrderBhpServer(api, m.db, m.nc, m.version).Init()
 	orderamhp.NewOrderAmhpServer(api, m.db, m.nc, m.version).Init()
+	pasien_operasi.NewPasienOperasiServer(api, m.db, m.nc, m.version).Init()
 }
 
 type Version interface {

@@ -1,4 +1,4 @@
-package order_operasi
+package pasien_operasi
 
 import (
 	"log"
@@ -9,19 +9,19 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-type OrderOperasiController struct {
-	service OrderOperasiService
+type PasienOperasiController struct {
+	service PasienOperasiService
 	logger  *log.Logger
 }
 
-func NewOrderOperasiController(service OrderOperasiService) *OrderOperasiController {
-	return &OrderOperasiController{
+func NewPasienOperasiController(service PasienOperasiService) *PasienOperasiController {
+	return &PasienOperasiController{
 		service: service,
-		logger:  log.New(os.Stdout, "[ORDER-OPERASI-CONTROLLER] ", log.LstdFlags),
+		logger:  log.New(os.Stdout, "[PASIEN-OPERASI-CONTROLLER] ", log.LstdFlags),
 	}
 }
 
-func (db *OrderOperasiController) GetListOrderByNoRegistrasi(c *gin.Context) {
+func (db *PasienOperasiController) GetListOrderByNoRegistrasi(c *gin.Context) {
 	db.logger.Printf("Menerima request GET list order operasi")
 	noRegistrasi := c.Param("no_registrasi")
 	statusOrder := c.Query("status_order")
@@ -93,7 +93,7 @@ func (db *OrderOperasiController) GetListOrderByNoRegistrasi(c *gin.Context) {
 	c.JSON(http.StatusOK, response)
 }
 
-func (db *OrderOperasiController) DeleteOrder(c *gin.Context) {
+func (db *PasienOperasiController) DeleteOrder(c *gin.Context) {
 	nomorOrder := c.Param("nomor_order")
 	if nomorOrder == "" {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "kode order tidak boleh kosong"})
@@ -109,7 +109,7 @@ func (db *OrderOperasiController) DeleteOrder(c *gin.Context) {
 	c.JSON(http.StatusOK, gin.H{"message": "Delete berhasil"})
 }
 
-func (c *OrderOperasiController) GetList(ctx *gin.Context) {
+func (c *PasienOperasiController) GetList(ctx *gin.Context) {
 	limitStr := ctx.Query("limit")
 	offsetStr := ctx.Query("offset")
 	pageStr := ctx.Query("page")
@@ -206,70 +206,70 @@ func (c *OrderOperasiController) GetList(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, response)
 }
 
-func (c *OrderOperasiController) UpdateOperasi(ctx *gin.Context) {
-	nomorOrder := ctx.Param("nomor_order")
-	if nomorOrder == "" {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nomor order is required"})
-		return
-	}
-
+func (c *PasienOperasiController) UpdateOperasi(ctx *gin.Context) {
 	var input UpdateOperasi
 	if err := ctx.ShouldBindJSON(&input); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	if err := c.service.UpdateOperasi(nomorOrder, &input); err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return
-	}
-
-	ctx.JSON(http.StatusOK, gin.H{"message": "Operasi berhasil diupdate"})
-}
-
-func (c *OrderOperasiController) UpdateDokterOperator(ctx *gin.Context) {
-	nomorOrder := ctx.Param("nomor_order")
-	if nomorOrder == "" {
+	if input.NomorOrder == "" {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nomor order is required"})
 		return
 	}
 
+	data, err := c.service.UpdateOperasi(input.NomorOrder, &input)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return 
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"data": data})
+}
+
+func (c *PasienOperasiController) UpdateDokterOperator(ctx *gin.Context) {
 	var input UpdateDokterOperator
 	if err := ctx.ShouldBindJSON(&input); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	if err := c.service.UpdateDokterOperator(nomorOrder, &input); err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return
-	}
-
-	ctx.JSON(http.StatusOK, gin.H{"message": "Dokter operator berhasil diupdate"})
-}
-
-func (c *OrderOperasiController) UpdateAnestesi(ctx *gin.Context) {
-	nomorOrder := ctx.Param("nomor_order")
-	if nomorOrder == "" {
+	if input.NomorOrder == "" {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nomor order is required"})
 		return
 	}
 
+	data, err := c.service.UpdateDokterOperator(input.NomorOrder, &input)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"data": data})
+}
+
+func (c *PasienOperasiController) UpdateAnestesi(ctx *gin.Context) {
 	var input UpdateDokterAnestesi
 	if err := ctx.ShouldBindJSON(&input); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	if err := c.service.UpdateAnestesi(nomorOrder, &input); err != nil {
+	if input.NomorOrder == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nomor order is required"})
+		return
+	}
+
+	data, err := c.service.UpdateAnestesi(input.NomorOrder, &input)
+	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	ctx.JSON(http.StatusOK, gin.H{"message": "Anestesi berhasil diupdate"})
+	ctx.JSON(http.StatusOK, gin.H{"data": data})
 }
 
-func (c *OrderOperasiController) GetByNoRegistrasi(ctx *gin.Context) {
+func (c *PasienOperasiController) GetByNoRegistrasi(ctx *gin.Context) {
 	noRegistrasi := ctx.Param("no_registrasi")
 	if noRegistrasi == "" {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi is required"})
