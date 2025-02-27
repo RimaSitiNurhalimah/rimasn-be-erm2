@@ -7,6 +7,7 @@ import (
 type OrderOperasi struct {
 	NomorOrder                    string    `json:"nomor_order" gorm:"column:nomor_order;primaryKey"`
 	NoRegistrasi                  string    `json:"no_registrasi" gorm:"column:no_registrasi;type:varchar(255);"`
+	KodeBooking                   string    `json:"kode_booking" gorm:"column:kode_booking;type:varchar(255);"`
 	NoRm                          string    `json:"no_rm" gorm:"column:no_rm;type:varchar(255);"`
 	NamaPasien                    string    `json:"nama_pasien" gorm:"column:nama_pasien;type:varchar(255);"`
 	CaraBayar                     string    `json:"cara_bayar" gorm:"type:varchar(20)"`
@@ -24,13 +25,14 @@ type OrderOperasi struct {
 	NamaDokterOperator            string    `json:"nama_dokter_operator" gorm:"column:nama_dokter_operator;type:varchar(255);"`
 	TanggalOperasi                string    `json:"tanggal_operasi" gorm:"column:tanggal_operasi;type:varchar(20);"`
 	JamMulai                      string    `json:"jam_mulai" gorm:"column:jam_mulai;type:varchar(40);"`
-	JamMulaiPengganti             string    `json:"jam_mulai_pengganti" gorm:"column:jam_mulai_pengganti;type:varchar(40);default:null"`
+	JamMulaiDisetujui             string    `json:"jam_mulai_disetujui" gorm:"column:jam_mulai_disetujui;type:varchar(40);default:null"`
 	JamSelesai                    string    `json:"jam_selesai" gorm:"column:jam_selesai;type:varchar(40);"`
-	JamSelesaiPengganti           string    `json:"jam_selesai_pengganti" gorm:"column:jam_selesai_pengganti;type:varchar(40);default:null"`
+	JamSelesaiDisetujui           string    `json:"jam_selesai_disetujui" gorm:"column:jam_selesai_disetujui;type:varchar(40);default:null"`
 	DiganosaPraBedah              string    `json:"diganosa_pra_bedah" gorm:"column:diganosa_pra_bedah;type:varchar(255);default:null"`
 	GolonganOperasi               string    `json:"golongan_operasi" gorm:"column:golongan_operasi;type:varchar(255);default:null"`
 	MacamOperasi                  string    `json:"macam_operasi" gorm:"column:macam_operasi;type:varchar(255);default:null"`
 	UrgensiOperasi                string    `json:"urgensi_operasi" gorm:"column:urgensi_operasi;type:varchar(255);default:null"`
+	OperasiKe                     int64     `json:"operasi_ke" gorm:"column:operasi_ke;type:int;default:null"`
 	KdGedung                      int64     `json:"kd_gedung"`
 	Gedung                        string    `json:"gedung"`
 	KdRuangan                     int64     `json:"kd_ruangan"`
@@ -49,6 +51,7 @@ type OrderOperasi struct {
 type OrderOperasiCreate struct {
 	NoRegistrasi                  string `json:"no_registrasi"`
 	NoRm                          string `json:"no_rm"`
+	KodeBooking                   string `json:"kode_booking"`
 	NamaPasien                    string `json:"nama_pasien"`
 	CaraBayar                     string `json:"cara_bayar" gorm:"type:varchar(20)"`
 	JenisKelamin                  string `json:"jenis_kelamin" gorm:"type:varchar(20)"`
@@ -79,10 +82,16 @@ type OrderOperasiCreate struct {
 }
 
 type OrderOperasiUpdate struct {
-	NomorOrder         string `json:"nomor_order"`
-	KdDokterOperator   int64  `json:"kd_dokter_operator"`
-	NamaDokterOperator string `json:"nama_dokter_operator"`
-	TanggalOperasi     string `json:"tanggal_operasi"`
-	JamMulai           string `json:"jam_mulai" gorm:"column:jam_mulai;type:varchar(40);"`
-	JamSelesai         string `json:"jam_selesai" gorm:"column:jam_selesai;type:varchar(40);"`
+	KdUnitLayananDokterOperator   int64  `json:"kd_unit_layanan_dokter_operator"`
+	NamaUnitLayananDokterOperator string `json:"nama_unit_layanan_dokter_operator"`
+	NomorOrder                    string `json:"nomor_order"`
+	KdDokterOperator              int64  `json:"kd_dokter_operator"`
+	NamaDokterOperator            string `json:"nama_dokter_operator"`
+	TanggalOperasi                string `json:"tanggal_operasi"`
+	JamMulai                      string `json:"jam_mulai" gorm:"column:jam_mulai;type:varchar(40);"`
+	JamSelesai                    string `json:"jam_selesai" gorm:"column:jam_selesai;type:varchar(40);"`
+	DiganosaPraBedah              string `json:"diganosa_pra_bedah"`
+	GolonganOperasi               string `json:"golongan_operasi"`
+	MacamOperasi                  string `json:"macam_operasi"`
+	UrgensiOperasi                string `json:"urgensi_operasi"`
 }

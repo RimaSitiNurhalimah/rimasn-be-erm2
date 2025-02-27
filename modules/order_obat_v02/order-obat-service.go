@@ -35,6 +35,7 @@ type OrderObatService interface {
 	GetListDetail(noReg string, limit, offset, page int, search string, statusOrder string, idBilling string) (map[string]interface{}, error)
 	DeleteOrderObat(nomorResep string) error
 	GetListResepRacikanFavorite(kdPetugasMedis string) ([]RacikanWithTindakan, error)
+	GetListByKodeBooking(kodeBooking string, limit, offset, page int, search, statusOrder, idBilling string) (map[string]interface{}, error)
 }
 
 type orderObatService struct {
@@ -1096,5 +1097,44 @@ func (s *orderObatService) GetListResepRacikanFavorite(kdPetugasMedis string) ([
 	}
 
 	log.Printf("Total hasil akhir: %d racikan dengan tindakannya", len(result))
+	return result, nil
+}
+
+func (s *orderObatService) GetListByKodeBooking(kodeBooking string, limit, offset, page int, search, statusOrder, idBilling string) (map[string]interface{}, error) {
+	var order OrderObat
+
+	if err := s.database.Table("erm.order_obat").
+		Where("kode_booking = ?", kodeBooking).
+		First(&order).Error; err != nil {
+		return nil, fmt.Errorf("failed to get order: %v", err)
+	}
+
+	// Check if non-racikan exists
+	var nonRacikanCount int64
+	if err := s.database.Table("erm.order_obat_non_racikan").
+		Where("nomor_resep = ?", order.NomorResep).
+		Count(&nonRacikanCount).Error; err != nil {
+		return nil, fmt.Errorf("failed to check non-racikan: %v", err)
+	}
+
+	// Check if racikan exists
+	var racikanCount int64
+	if err := s.database.Table("erm.order_obat_racikan").
+		Where("nomor_resep = ?", order.NomorResep).
+		Count(&racikanCount).Error; err != nil {
+		return nil, fmt.Errorf("failed to check racikan: %v", err)
+	}
+
+	result := map[string]interface{}{
+		"kode_booking":          order.KodeBooking,
+		"tanggal_resep":         order.TanggalResep,
+		"waktu_order":           order.WaktuOrder,
+		"nomor_resep":           order.NomorResep,
+		"no_registrasi":         order.NoRegistrasi,
+		"nomor_antrian_farmasi": order.NomorAntrianFarmasi,
+		"racikan":               racikanCount > 0,
+		"non_racikan":           nonRacikanCount > 0,
+	}
+
 	return result, nil
 }
