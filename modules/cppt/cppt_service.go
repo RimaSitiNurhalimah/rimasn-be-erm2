@@ -437,16 +437,39 @@ func (s *cpptService) DeleteTindakanCpptPerawat(id string) error {
 func (s *cpptService) GetListDiagnosaAndTindakanDokter(noRegistrasi string) (map[string]interface{}, error) {
 	var diagnosa []DiagnosaSekunder
 	var tindakan []TindakanCpptDokter
+	var cppt Cppt
 
+	// Get CPPT data
+	if err := s.db.Where("no_registrasi = ?", noRegistrasi).First(&cppt).Error; err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return map[string]interface{}{
+				"diagnosa_primer":   nil,
+				"diagnosa_sekunder": []DiagnosaSekunder{},
+				"tindakan":          []TindakanCpptDokter{},
+			}, nil
+		}
+		return nil, err
+	}
+
+	// Get diagnosa sekunder
 	if err := s.db.Where("noregistrasi = ?", noRegistrasi).Find(&diagnosa).Error; err != nil {
 		return nil, err
 	}
 
+	// Get tindakan
 	if err := s.db.Where("noregistrasi = ?", noRegistrasi).Find(&tindakan).Error; err != nil {
 		return nil, err
 	}
 
+	// Prepare diagnosa primer response
+	diagnosaPrimer := map[string]interface{}{
+		"kd_diagnosa_primer":   cppt.KDDiagnosaPrimer,
+		"diagnosa_primer":      cppt.DiagnosaPrimer,
+		"diagnosa_primer_teks": cppt.DiagnosaPrimerTeks,
+	}
+
 	return map[string]interface{}{
+		"diagnosa_primer":   diagnosaPrimer,
 		"diagnosa_sekunder": diagnosa,
 		"tindakan":          tindakan,
 	}, nil
@@ -455,16 +478,39 @@ func (s *cpptService) GetListDiagnosaAndTindakanDokter(noRegistrasi string) (map
 func (s *cpptService) GetListDiagnosaAndTindakanPerawat(noRegistrasi string) (map[string]interface{}, error) {
 	var diagnosa []DiagnosaSekunderPerawat
 	var tindakan []TindakanCpptPerawat
+	var cppt Cppt
 
+	// Get CPPT data
+	if err := s.db.Where("no_registrasi = ?", noRegistrasi).First(&cppt).Error; err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return map[string]interface{}{
+				"diagnosa_primer":   nil,
+				"diagnosa_sekunder": []DiagnosaSekunderPerawat{},
+				"tindakan":          []TindakanCpptPerawat{},
+			}, nil
+		}
+		return nil, err
+	}
+
+	// Get diagnosa sekunder
 	if err := s.db.Where("noregistrasi = ?", noRegistrasi).Find(&diagnosa).Error; err != nil {
 		return nil, err
 	}
 
+	// Get tindakan
 	if err := s.db.Where("noregistrasi = ?", noRegistrasi).Find(&tindakan).Error; err != nil {
 		return nil, err
 	}
 
+	// Prepare diagnosa primer response
+	diagnosaPrimer := map[string]interface{}{
+		"kd_diagnosa_primer":   cppt.KDDiagnosaPrimer,
+		"diagnosa_primer":      cppt.DiagnosaPrimer,
+		"diagnosa_primer_teks": cppt.DiagnosaPrimerTeks,
+	}
+
 	return map[string]interface{}{
+		"diagnosa_primer":   diagnosaPrimer,
 		"diagnosa_sekunder": diagnosa,
 		"tindakan":          tindakan,
 	}, nil

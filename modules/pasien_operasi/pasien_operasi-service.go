@@ -24,6 +24,8 @@ type PasienOperasiService interface {
 	GetByNoRegistrasi(noReg string) ([]OperasiResponse, error)
 	UpdateSelesai(nomorOrder string) (*PasienOperasi, error)
 	GetRange(tglOperasiAwal, tglOperasiAkhir string) ([]PasienOperasi, error)
+	GetOperasiByTahunBulan(tahun string, bulan string) ([]DateCount, error)
+	GetOperasiByTanggal(tanggal string) ([]PasienOperasiByTanggal, error)
 }
 
 type pasienOperasiService struct {
@@ -509,4 +511,65 @@ func (s *pasienOperasiService) GetRange(tglOperasiAwal, tglOperasiAkhir string) 
 
 	s.logger.Printf("Berhasil mendapatkan %d data operasi", len(operasi))
 	return operasi, nil
+}
+
+func (s *pasienOperasiService) GetOperasiByTahunBulan(tahun string, bulan string) ([]DateCount, error) {
+	s.logger.Printf("Mencari data operasi untuk tahun %s bulan %s", tahun, bulan)
+
+	var results []DateCount
+
+	query := `
+		SELECT 
+			tanggal_operasi_disetujui as date,
+			COUNT(*) as total_operasi
+		FROM erm.pasien_operasi
+		WHERE tanggal_operasi_disetujui LIKE $1
+		GROUP BY tanggal_operasi_disetujui
+		ORDER BY tanggal_operasi_disetujui ASC
+	`
+
+	searchPattern := tahun + "-" + bulan + "-%"
+
+	if err := s.database.Raw(query, searchPattern).Scan(&results).Error; err != nil {
+		s.logger.Printf("Error saat mengambil data: %v", err)
+		return nil, fmt.Errorf("error getting operasi by tahun bulan: %v", err)
+	}
+
+	if len(results) == 0 {
+		return []DateCount{{
+			Date:         "",
+			TotalOperasi: 0,
+		}}, nil
+	}
+
+	s.logger.Printf("Berhasil mendapatkan data operasi: %d records", len(results))
+	return results, nil
+}
+
+func (s *pasienOperasiService) GetOperasiByTanggal(tanggal string) ([]PasienOperasiByTanggal, error) {
+	s.logger.Printf("Mencari data operasi untuk tanggal %s", tanggal)
+
+	var results []PasienOperasiByTanggal
+
+	query := `
+		SELECT 
+			tanggal_operasi,
+			tanggal_operasi_disetujui,
+			status_order,
+			jam_mulai,
+			jam_selesai,
+			jam_mulai_disetujui,
+			jam_selesai_disetujui
+		FROM erm.pasien_operasi
+		WHERE tanggal_operasi_disetujui = $1
+		ORDER BY tanggal_operasi_disetujui ASC
+	`
+
+	if err := s.database.Raw(query, tanggal).Scan(&results).Error; err != nil {
+		s.logger.Printf("Error saat mengambil data: %v", err)
+		return nil, fmt.Errorf("error getting operasi by tanggal: %v", err)
+	}
+
+	s.logger.Printf("Berhasil mendapatkan data operasi: %d records", len(results))
+	return results, nil
 }

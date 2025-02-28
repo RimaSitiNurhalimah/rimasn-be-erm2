@@ -343,3 +343,69 @@ func (c *PasienOperasiController) GetRange(ctx *gin.Context) {
 		"data": result,
 	})
 }
+
+func (c *PasienOperasiController) GetOperasiByTahunBulan(ctx *gin.Context) {
+	tahun := ctx.Param("tahun")
+	bulan := ctx.Param("bulan")
+
+	c.logger.Printf("Menerima request GET operasi untuk tahun %s bulan %s", tahun, bulan)
+
+	if tahun == "" || bulan == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{
+			"error": "Parameter tahun dan bulan tidak boleh kosong",
+		})
+		return
+	}
+
+	// Perbaiki validasi - tahun harus 4 digit, bulan harus 2 digit
+	if len(tahun) != 4 || len(bulan) != 2 {
+		ctx.JSON(http.StatusBadRequest, gin.H{
+			"error": "Format tahun harus yyyy dan bulan harus mm",
+		})
+		return
+	}
+
+	// Tambahkan validasi range bulan
+	bulanInt, err := strconv.Atoi(bulan)
+	if err != nil || bulanInt < 1 || bulanInt > 12 {
+		ctx.JSON(http.StatusBadRequest, gin.H{
+			"error": "Format bulan tidak valid (harus 01-12)",
+		})
+		return
+	}
+
+	result, err := c.service.GetOperasiByTahunBulan(tahun, bulan)
+	if err != nil {
+		c.logger.Printf("Error dari service: %v", err)
+		ctx.JSON(http.StatusBadRequest, gin.H{
+			"error": "Terjadi kesalahan saat mendapatkan data operasi",
+		})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"data": result,
+	})
+}
+
+func (c *PasienOperasiController) GetOperasiByTanggal(ctx *gin.Context) {
+	tanggal := ctx.Param("tanggal")
+
+	c.logger.Printf("Menerima request GET operasi untuk tanggal %s", tanggal)
+
+	if tanggal == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Tanggal tidak boleh kosong"})
+		return
+	}
+
+	result, err := c.service.GetOperasiByTanggal(tanggal)
+	if err != nil {
+		c.logger.Printf("Error dari service: %v", err)
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"data": result,
+	})
+}
