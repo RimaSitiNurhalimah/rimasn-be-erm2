@@ -221,7 +221,7 @@ func (c *PasienOperasiController) UpdateOperasi(ctx *gin.Context) {
 	data, err := c.service.UpdateOperasi(input.NomorOrder, &input)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return 
+		return
 	}
 
 	ctx.JSON(http.StatusOK, gin.H{"data": data})
@@ -279,6 +279,60 @@ func (c *PasienOperasiController) GetByNoRegistrasi(ctx *gin.Context) {
 	c.logger.Printf("Menerima request GET pasien operasi dengan No Registrasi: %s", noRegistrasi)
 
 	result, err := c.service.GetByNoRegistrasi(noRegistrasi)
+	if err != nil {
+		c.logger.Printf("Error dari service: %v", err)
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"data": result,
+	})
+}
+
+func (c *PasienOperasiController) UpdateSelesai(ctx *gin.Context) {
+	nomorOrder := ctx.Param("nomor_order")
+	if nomorOrder == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nomor order tidak boleh kosong"})
+		return
+	}
+
+	c.logger.Printf("Menerima request update status selesai untuk nomor order: %s", nomorOrder)
+
+	result, err := c.service.UpdateSelesai(nomorOrder)
+	if err != nil {
+		c.logger.Printf("Error saat update status: %v", err)
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"data":    result,
+		"message": "Berhasil mengupdate status menjadi selesai",
+	})
+}
+
+type RangeRequest struct {
+	TglOperasiAwal  string `json:"tgl_operasi_awal"`
+	TglOperasiAkhir string `json:"tgl_operasi_akhir"`
+}
+
+func (c *PasienOperasiController) GetRange(ctx *gin.Context) {
+	var input RangeRequest
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format request tidak valid"})
+		return
+	}
+
+	if input.TglOperasiAwal == "" || input.TglOperasiAkhir == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Tanggal awal dan akhir harus diisi"})
+		return
+	}
+
+	c.logger.Printf("Menerima request GET range operasi dari %s sampai %s",
+		input.TglOperasiAwal, input.TglOperasiAkhir)
+
+	result, err := c.service.GetRange(input.TglOperasiAwal, input.TglOperasiAkhir)
 	if err != nil {
 		c.logger.Printf("Error dari service: %v", err)
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})

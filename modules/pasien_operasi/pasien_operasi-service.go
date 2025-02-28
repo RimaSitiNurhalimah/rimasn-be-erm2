@@ -22,6 +22,8 @@ type PasienOperasiService interface {
 	UpdateOperasi(nomorOrder string, input *UpdateOperasi) (*PasienOperasi, error)
 	UpdateAnestesi(nomorOrder string, input *UpdateDokterAnestesi) (*PasienOperasi, error)
 	GetByNoRegistrasi(noReg string) ([]OperasiResponse, error)
+	UpdateSelesai(nomorOrder string) (*PasienOperasi, error)
+	GetRange(tglOperasiAwal, tglOperasiAkhir string) ([]PasienOperasi, error)
 }
 
 type pasienOperasiService struct {
@@ -443,4 +445,68 @@ func (s *pasienOperasiService) GetByNoRegistrasi(noReg string) ([]OperasiRespons
 	}
 
 	return response, nil
+}
+
+func (s *pasienOperasiService) UpdateSelesai(nomorOrder string) (*PasienOperasi, error) {
+	s.logger.Printf("Memulai update status selesai untuk nomor order: %s", nomorOrder)
+
+	tx := s.database.Begin()
+
+	var pasienOperasi PasienOperasi
+	if err := tx.Where("nomor_order = ?", nomorOrder).First(&pasienOperasi).Error; err != nil {
+		tx.Rollback()
+		s.logger.Printf("Error saat mencari pasien operasi: %v", err)
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, fmt.Errorf("pasien operasi dengan nomor %s tidak ditemukan", nomorOrder)
+		}
+		return nil, err
+	}
+
+	now := time.Now()
+	updates := map[string]interface{}{
+		"status_order": "selesai",
+		"selesai":      now.Format("15:04:05"),
+	}
+
+	if err := tx.Model(&pasienOperasi).Where("nomor_order = ?", nomorOrder).Updates(updates).Error; err != nil {
+		tx.Rollback()
+		s.logger.Printf("Error saat update status pasien operasi: %v", err)
+		return nil, fmt.Errorf("gagal mengupdate status pasien operasi: %v", err)
+	}
+
+	if err := tx.Table("erm.order_operasi").Where("nomor_order = ?", nomorOrder).Updates(updates).Error; err != nil {
+		tx.Rollback()
+		s.logger.Printf("Error saat update status order operasi: %v", err)
+		return nil, fmt.Errorf("gagal mengupdate status order operasi: %v", err)
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		tx.Rollback()
+		s.logger.Printf("Error saat commit transaction: %v", err)
+		return nil, fmt.Errorf("gagal menyimpan perubahan: %v", err)
+	}
+
+	if err := s.database.Where("nomor_order = ?", nomorOrder).First(&pasienOperasi).Error; err != nil {
+		return nil, fmt.Errorf("gagal mengambil data yang telah diupdate: %v", err)
+	}
+
+	s.logger.Printf("Berhasil update status selesai untuk nomor order: %s di kedua tabel", nomorOrder)
+	return &pasienOperasi, nil
+}
+
+func (s *pasienOperasiService) GetRange(tglOperasiAwal, tglOperasiAkhir string) ([]PasienOperasi, error) {
+	s.logger.Printf("Mencari data operasi dari tanggal %s sampai %s", tglOperasiAwal, tglOperasiAkhir)
+
+	var operasi []PasienOperasi
+
+	query := s.database.Table("erm.pasien_operasi")
+	query = query.Where("tanggal_operasi BETWEEN ? AND ?", tglOperasiAwal, tglOperasiAkhir)
+
+	if err := query.Find(&operasi).Error; err != nil {
+		s.logger.Printf("Error saat mencari data: %v", err)
+		return nil, fmt.Errorf("gagal mendapatkan data: %v", err)
+	}
+
+	s.logger.Printf("Berhasil mendapatkan %d data operasi", len(operasi))
+	return operasi, nil
 }
