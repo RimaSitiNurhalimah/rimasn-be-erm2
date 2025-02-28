@@ -55,5 +55,8 @@ func (s *OrderLabServer) Init() {
 		orderLab.GET("/get-list-tindakan-lab/:nomor_order", controller.GetListTindakanLab)
 		orderLab.POST("/send-billing-lab/:nomor_order", controller.SendToLab)
 		orderLab.DELETE("/delete-order/:nomor_order", controller.DeleteOrderLab)
+		orderLab.POST("/create-sample", controller.CreateSample)
+		orderLab.DELETE("/delete-sample/:id", controller.DeleteSample)
+		orderLab.GET("/get-list-sample/:nomor_order", controller.GetListSample)
 	}
 }

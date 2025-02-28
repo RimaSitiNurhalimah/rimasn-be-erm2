@@ -15,10 +15,21 @@ type CpptService interface {
 	GetListBy(NoRegistrasi, NIKPetugasMedis, NoRm, KDInstalasi, KDUnitLayanan, TglCreated string, limit, offset, page int) ([]Cppt, int64, error)
 	Create(data *CpptCreate) (*Cppt, error)
 	Update(data *CpptUpdate) (*Cppt, error)
+	UpdateDiagnosaPrimer(input *CpptEdit) (*Cppt, error)
 	Delete(id string) error
 	SendToRmById(string) (*Cppt, error)
 	RiwayatCppt(noRegistrasi, noRm string) ([]Cppt, error)
 	UpdateEvaluasi(input *CpptEvaluasi) (*Cppt, error)
+	CreateDiagnosaSekunder(input *DiagnosaSekunderCreate) (*DiagnosaSekunder, error)
+	CreateTindakanCpptDokter(input *TindakanCpptDokterCreate) (*TindakanCpptDokter, error)
+	CreateDiagnosaSekunderPerawat(input *DiagnosaSekunderPerawatCreate) (*DiagnosaSekunderPerawat, error)
+	CreateTindakanCpptPerawat(input *TindakanCpptPerawatCreate) (*TindakanCpptPerawat, error)
+	DeleteDiagnosaSekunder(id string) error
+	DeleteTindakanCpptDokter(id string) error
+	DeleteDiagnosaSekunderPerawat(id string) error
+	DeleteTindakanCpptPerawat(id string) error
+	GetListDiagnosaAndTindakanDokter(noRegistrasi string) (map[string]interface{}, error)
+	GetListDiagnosaAndTindakanPerawat(noRegistrasi string) (map[string]interface{}, error)
 }
 
 type cpptService struct {
@@ -57,24 +68,6 @@ func (s *cpptService) Create(input *CpptCreate) (*Cppt, error) {
 		Subjective:               input.Subjective,
 		Objective:                input.Objective,
 		Assesment:                input.Assesment,
-		KDDiagnosaPrimer:         input.KDDiagnosaPrimer,
-		DiagnosaPrimer:           input.DiagnosaPrimer,
-		DiagnosaPrimerTeks:       input.DiagnosaPrimerTeks,
-		KDDiagnosaSekunder:       input.KDDiagnosaSekunder,
-		DiagnosaSekunder:         input.DiagnosaSekunder,
-		DiagnosaSekunderTeks:     input.DiagnosaSekunderTeks,
-		KDDiagnosaSekunder2:      input.KDDiagnosaSekunder2,
-		DiagnosaSekunder2:        input.DiagnosaSekunder2,
-		DiagnosaSekunderTeks2:    input.DiagnosaSekunderTeks2,
-		KDDiagnosaSekunder3:      input.KDDiagnosaSekunder3,
-		DiagnosaSekunder3:        input.DiagnosaSekunder3,
-		DiagnosaSekunderTeks3:    input.DiagnosaSekunderTeks3,
-		KDDiagnosaSekunder4:      input.KDDiagnosaSekunder4,
-		DiagnosaSekunder4:        input.DiagnosaSekunder4,
-		DiagnosaSekunderTeks4:    input.DiagnosaSekunderTeks4,
-		KDDiagnosaSekunder5:      input.KDDiagnosaSekunder5,
-		DiagnosaSekunder5:        input.DiagnosaSekunder5,
-		DiagnosaSekunderTeks5:    input.DiagnosaSekunderTeks5,
 		TanggalCppt:              input.TanggalCppt,
 		WaktuCppt:                input.WaktuCppt,
 		Planning:                 input.Planning,
@@ -113,24 +106,6 @@ func (s *cpptService) Update(input *CpptUpdate) (*Cppt, error) {
 		"subjective":                 input.Subjective,
 		"objective":                  input.Objective,
 		"assesment":                  input.Assesment,
-		"kd_diagnosa_primer":         input.KDDiagnosaPrimer,
-		"diagnosa_primer":            input.DiagnosaPrimer,
-		"diagnosa_primer_teks":       input.DiagnosaPrimerTeks,
-		"kd_diagnosa_sekunder":       input.KDDiagnosaSekunder,
-		"diagnosa_sekunder":          input.DiagnosaSekunder,
-		"diagnosa_sekunder_teks":     input.DiagnosaSekunderTeks,
-		"kd_diagnosa_sekunder2":      input.KDDiagnosaSekunder2,
-		"diagnosa_sekunder2":         input.DiagnosaSekunder2,
-		"diagnosa_sekunder_teks2":    input.DiagnosaSekunderTeks2,
-		"kd_diagnosa_sekunder3":      input.KDDiagnosaSekunder3,
-		"diagnosa_sekunder3":         input.DiagnosaSekunder3,
-		"diagnosa_sekunder_teks3":    input.DiagnosaSekunderTeks3,
-		"kd_diagnosa_sekunder4":      input.KDDiagnosaSekunder4,
-		"diagnosa_sekunder4":         input.DiagnosaSekunder4,
-		"diagnosa_sekunder_teks4":    input.DiagnosaSekunderTeks4,
-		"kd_diagnosa_sekunder5":      input.KDDiagnosaSekunder5,
-		"diagnosa_sekunder5":         input.DiagnosaSekunder5,
-		"diagnosa_sekunder_teks5":    input.DiagnosaSekunderTeks5,
 		"tanggal_cppt":               input.TanggalCppt,
 		"waktu_cppt":                 input.WaktuCppt,
 		"planning":                   input.Planning,
@@ -151,8 +126,23 @@ func (s *cpptService) Update(input *CpptUpdate) (*Cppt, error) {
 	return &cppt, nil
 }
 
-func (s *cpptService) UpdateEvaluasi(input *CpptEvaluasi) (*Cppt, error) {
+func (s *cpptService) UpdateDiagnosaPrimer(input *CpptEdit) (*Cppt, error) {
+	updates := map[string]interface{}{
+		"no_registrasi":        input.NoRegistrasi,
+		"kd_diagnosa_primer":   input.KDDiagnosaPrimer,
+		"diagnosa_primer":      input.DiagnosaPrimer,
+		"diagnosa_primer_teks": input.DiagnosaPrimerTeks,
+	}
 
+	var cppt Cppt
+	if err := s.db.Model(&Cppt{}).Where("no_registrasi = ?", input.NoRegistrasi).Updates(updates).First(&cppt).Error; err != nil {
+		return nil, err
+	}
+
+	return &cppt, nil
+}
+
+func (s *cpptService) UpdateEvaluasi(input *CpptEvaluasi) (*Cppt, error) {
 	updates := map[string]interface{}{
 		"id":                  input.ID,
 		"evaluasi":            input.Evaluasi,
@@ -267,21 +257,6 @@ func (s *cpptService) SendToRmById(id string) (*Cppt, error) {
 		"assesment":                  cppt.Assesment,
 		"kd_diagnosa_primer":         cppt.KDDiagnosaPrimer,
 		"diagnosa_primer":            cppt.DiagnosaPrimer,
-		"kd_diagnosa_sekunder":       cppt.KDDiagnosaSekunder,
-		"diagnosa_sekunder":          cppt.DiagnosaSekunder,
-		"diagnosa_sekunder_teks":     cppt.DiagnosaSekunderTeks,
-		"kd_diagnosa_sekunder2":      cppt.KDDiagnosaSekunder2,
-		"diagnosa_sekunder2":         cppt.DiagnosaSekunder2,
-		"diagnosa_sekunder_teks2":    cppt.DiagnosaSekunderTeks2,
-		"kd_diagnosa_sekunder3":      cppt.KDDiagnosaSekunder3,
-		"diagnosa_sekunder3":         cppt.DiagnosaSekunder3,
-		"diagnosa_sekunder_teks3":    cppt.DiagnosaSekunderTeks3,
-		"kd_diagnosa_sekunder4":      cppt.KDDiagnosaSekunder4,
-		"diagnosa_sekunder4":         cppt.DiagnosaSekunder4,
-		"diagnosa_sekunder_teks4":    cppt.DiagnosaSekunderTeks4,
-		"kd_diagnosa_sekunder5":      cppt.KDDiagnosaSekunder5,
-		"diagnosa_sekunder5":         cppt.DiagnosaSekunder5,
-		"diagnosa_sekunder_teks5":    cppt.DiagnosaSekunderTeks5,
 		"planning":                   cppt.Planning,
 		"instruksi_tenaga_kesehatan": cppt.InstruksiTenagaKesehatan,
 		"evaluasi":                   cppt.Evaluasi,
@@ -349,4 +324,194 @@ func (s *cpptService) RiwayatCppt(noRegistrasi, noRm string) ([]Cppt, error) {
 	}
 
 	return cppts, nil
+}
+
+func (s *cpptService) CreateDiagnosaSekunder(input *DiagnosaSekunderCreate) (*DiagnosaSekunder, error) {
+	now := time.Now()
+	diagnosaSekunder := &DiagnosaSekunder{
+		Id:           now.Format("20060102150405"),
+		Noregistrasi: input.Noregistrasi,
+		KdICD_10:     input.KdICD_10,
+		NamaICD_10:   input.NamaICD_10,
+	}
+
+	if err := s.db.Create(diagnosaSekunder).Error; err != nil {
+		return nil, err
+	}
+
+	return diagnosaSekunder, nil
+}
+
+func (s *cpptService) CreateTindakanCpptDokter(input *TindakanCpptDokterCreate) (*TindakanCpptDokter, error) {
+	now := time.Now()
+	tindakan := &TindakanCpptDokter{
+		Id:           now.Format("20060102150405"),
+		Noregistrasi: input.Noregistrasi,
+		KdICD_9:      input.KdICD_9,
+		NamaICD_9:    input.NamaICD_9,
+	}
+
+	if err := s.db.Create(tindakan).Error; err != nil {
+		return nil, err
+	}
+
+	return tindakan, nil
+}
+
+func (s *cpptService) CreateDiagnosaSekunderPerawat(input *DiagnosaSekunderPerawatCreate) (*DiagnosaSekunderPerawat, error) {
+	now := time.Now()
+	diagnosaSekunderPerawat := &DiagnosaSekunderPerawat{
+		Id:           now.Format("20060102150405"),
+		Noregistrasi: input.Noregistrasi,
+		KdSkdi:       input.KdSkdi,
+		NamaSkdi:     input.NamaSkdi,
+	}
+
+	if err := s.db.Create(diagnosaSekunderPerawat).Error; err != nil {
+		return nil, err
+	}
+
+	return diagnosaSekunderPerawat, nil
+}
+
+func (s *cpptService) CreateTindakanCpptPerawat(input *TindakanCpptPerawatCreate) (*TindakanCpptPerawat, error) {
+	now := time.Now()
+	tindakanPerawat := &TindakanCpptPerawat{
+		Id:           now.Format("20060102150405"),
+		Noregistrasi: input.Noregistrasi,
+		KdSkdi:       input.KdSkdi,
+		NamaSkdi:     input.NamaSkdi,
+	}
+
+	if err := s.db.Create(tindakanPerawat).Error; err != nil {
+		return nil, err
+	}
+
+	return tindakanPerawat, nil
+}
+
+func (s *cpptService) DeleteDiagnosaSekunder(id string) error {
+	result := s.db.Exec("DELETE FROM erm.diagnosa_sekunder WHERE id = ?", id)
+	if result.Error != nil {
+		return result.Error
+	}
+	if result.RowsAffected == 0 {
+		return fmt.Errorf("no record found with id: %s", id)
+	}
+	return nil
+}
+
+func (s *cpptService) DeleteTindakanCpptDokter(id string) error {
+	result := s.db.Exec("DELETE FROM erm.tindakan_cppt_dokter WHERE id = ?", id)
+	if result.Error != nil {
+		return result.Error
+	}
+	if result.RowsAffected == 0 {
+		return fmt.Errorf("no record found with id: %s", id)
+	}
+	return nil
+}
+
+func (s *cpptService) DeleteDiagnosaSekunderPerawat(id string) error {
+	result := s.db.Exec("DELETE FROM erm.diagnosa_sekunder_perawat WHERE id = ?", id)
+	if result.Error != nil {
+		return result.Error
+	}
+	if result.RowsAffected == 0 {
+		return fmt.Errorf("no record found with id: %s", id)
+	}
+	return nil
+}
+
+func (s *cpptService) DeleteTindakanCpptPerawat(id string) error {
+	result := s.db.Exec("DELETE FROM erm.tindakan_cppt_perawat WHERE id = ?", id)
+	if result.Error != nil {
+		return result.Error
+	}
+	if result.RowsAffected == 0 {
+		return fmt.Errorf("no record found with id: %s", id)
+	}
+	return nil
+}
+
+func (s *cpptService) GetListDiagnosaAndTindakanDokter(noRegistrasi string) (map[string]interface{}, error) {
+	var diagnosa []DiagnosaSekunder
+	var tindakan []TindakanCpptDokter
+	var cppt Cppt
+
+	// Get CPPT data
+	if err := s.db.Where("no_registrasi = ?", noRegistrasi).First(&cppt).Error; err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return map[string]interface{}{
+				"diagnosa_primer":   nil,
+				"diagnosa_sekunder": []DiagnosaSekunder{},
+				"tindakan":          []TindakanCpptDokter{},
+			}, nil
+		}
+		return nil, err
+	}
+
+	// Get diagnosa sekunder
+	if err := s.db.Where("noregistrasi = ?", noRegistrasi).Find(&diagnosa).Error; err != nil {
+		return nil, err
+	}
+
+	// Get tindakan
+	if err := s.db.Where("noregistrasi = ?", noRegistrasi).Find(&tindakan).Error; err != nil {
+		return nil, err
+	}
+
+	// Prepare diagnosa primer response
+	diagnosaPrimer := map[string]interface{}{
+		"kd_diagnosa_primer":   cppt.KDDiagnosaPrimer,
+		"diagnosa_primer":      cppt.DiagnosaPrimer,
+		"diagnosa_primer_teks": cppt.DiagnosaPrimerTeks,
+	}
+
+	return map[string]interface{}{
+		"diagnosa_primer":   diagnosaPrimer,
+		"diagnosa_sekunder": diagnosa,
+		"tindakan":          tindakan,
+	}, nil
+}
+
+func (s *cpptService) GetListDiagnosaAndTindakanPerawat(noRegistrasi string) (map[string]interface{}, error) {
+	var diagnosa []DiagnosaSekunderPerawat
+	var tindakan []TindakanCpptPerawat
+	var cppt Cppt
+
+	// Get CPPT data
+	if err := s.db.Where("no_registrasi = ?", noRegistrasi).First(&cppt).Error; err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return map[string]interface{}{
+				"diagnosa_primer":   nil,
+				"diagnosa_sekunder": []DiagnosaSekunderPerawat{},
+				"tindakan":          []TindakanCpptPerawat{},
+			}, nil
+		}
+		return nil, err
+	}
+
+	// Get diagnosa sekunder
+	if err := s.db.Where("noregistrasi = ?", noRegistrasi).Find(&diagnosa).Error; err != nil {
+		return nil, err
+	}
+
+	// Get tindakan
+	if err := s.db.Where("noregistrasi = ?", noRegistrasi).Find(&tindakan).Error; err != nil {
+		return nil, err
+	}
+
+	// Prepare diagnosa primer response
+	diagnosaPrimer := map[string]interface{}{
+		"kd_diagnosa_primer":   cppt.KDDiagnosaPrimer,
+		"diagnosa_primer":      cppt.DiagnosaPrimer,
+		"diagnosa_primer_teks": cppt.DiagnosaPrimerTeks,
+	}
+
+	return map[string]interface{}{
+		"diagnosa_primer":   diagnosaPrimer,
+		"diagnosa_sekunder": diagnosa,
+		"tindakan":          tindakan,
+	}, nil
 }

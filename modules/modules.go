@@ -11,6 +11,7 @@ import (
 	orderbhp "be-erm/modules/order_bhp"
 	order_lab "be-erm/modules/order_lab_pk"
 	pasienkonsul "be-erm/modules/pasien_konsul"
+	"be-erm/modules/pasien_operasi"
 	pasienrawatbersama "be-erm/modules/pasien_rawat_bersama"
 	"log"
 
@@ -102,6 +103,7 @@ func (m *modules) Init() {
 	pasienrawatbersama.NewPasienRawatBersamaServer(api, m.db, m.version, m.nc).Init()
 	orderbhp.NewOrderBhpServer(api, m.db, m.nc, m.version).Init()
 	orderamhp.NewOrderAmhpServer(api, m.db, m.nc, m.version).Init()
+	pasien_operasi.NewPasienOperasiServer(api, m.db, m.nc, m.version).Init()
 }
 
 type Version interface {

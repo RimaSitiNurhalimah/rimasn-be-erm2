@@ -21,21 +21,6 @@ type Cppt struct {
 	KDDiagnosaPrimer         string `json:"kd_diagnosa_primer" gorm:"type:varchar(25)"`
 	DiagnosaPrimer           string `json:"diagnosa_primer" gorm:"type:text"`
 	DiagnosaPrimerTeks       string `json:"diagnosa_primer_teks" gorm:"type:text"`
-	KDDiagnosaSekunder       string `json:"kd_diagnosa_sekunder" gorm:"type:varchar(10)"`
-	DiagnosaSekunder         string `json:"diagnosa_sekunder" gorm:"type:text"`
-	DiagnosaSekunderTeks     string `json:"diagnosa_sekunder_teks" gorm:"type:text"`
-	KDDiagnosaSekunder2      string `json:"kd_diagnosa_sekunder2" gorm:"type:varchar(10)"`
-	DiagnosaSekunder2        string `json:"diagnosa_sekunder2" gorm:"type:text"`
-	DiagnosaSekunderTeks2    string `json:"diagnosa_sekunder_teks2" gorm:"type:text"`
-	DiagnosaSekunder3        string `json:"diagnosa_sekunder3" gorm:"type:text"`
-	KDDiagnosaSekunder3      string `json:"kd_diagnosa_sekunder3" gorm:"type:varchar(10)"`
-	DiagnosaSekunderTeks3    string `json:"diagnosa_sekunder_teks3" gorm:"type:text"`
-	DiagnosaSekunder4        string `json:"diagnosa_sekunder4" gorm:"type:text"`
-	KDDiagnosaSekunder4      string `json:"kd_diagnosa_sekunder4" gorm:"type:varchar(10)"`
-	DiagnosaSekunderTeks4    string `json:"diagnosa_sekunder_teks4" gorm:"type:text"`
-	DiagnosaSekunder5        string `json:"diagnosa_sekunder5" gorm:"type:text"`
-	KDDiagnosaSekunder5      string `json:"kd_diagnosa_sekunder5" gorm:"type:varchar(10)"`
-	DiagnosaSekunderTeks5    string `json:"diagnosa_sekunder_teks5" gorm:"type:text"`
 	TanggalCppt              string `json:"tanggal_cppt" gorm:"type:varchar(30)"`
 	WaktuCppt                string `json:"waktu_cppt" gorm:"type:varchar(30)"`
 	Planning                 string `json:"planning" gorm:"type:text"`
@@ -49,6 +34,58 @@ type Cppt struct {
 	ObjectiveDenyutJantung   string `json:"objective_denyut_jantung" gorm:"type:varchar(50)"`
 	ObjectiveTekananDarah    string `json:"objective_tekanan_darah" gorm:"type:varchar(50)"`
 	ObjectiveFreeText        string `json:"objective_free_text" gorm:"type:text"`
+}
+
+type DiagnosaSekunder struct {
+	Id           string `json:"id"`
+	Noregistrasi string `json:"no_registrasi"`
+	KdICD_10     string `json:"kd_icd_10"`
+	NamaICD_10   string `json:"nama_icd_10"`
+}
+
+type DiagnosaSekunderCreate struct {
+	Noregistrasi string `json:"no_registrasi"`
+	KdICD_10     string `json:"kd_icd_10"`
+	NamaICD_10   string `json:"nama_icd_10"`
+}
+
+type TindakanCpptDokter struct {
+	Id           string `json:"id"`
+	Noregistrasi string `json:"no_registrasi"`
+	KdICD_9      string `json:"kd_icd_9"`
+	NamaICD_9    string `json:"nama_icd_9"`
+}
+
+type TindakanCpptDokterCreate struct {
+	Noregistrasi string `json:"no_registrasi"`
+	KdICD_9      string `json:"kd_icd_9"`
+	NamaICD_9    string `json:"nama_icd_9"`
+}
+
+type DiagnosaSekunderPerawat struct {
+	Id           string `json:"id"`
+	Noregistrasi string `json:"no_registrasi"`
+	KdSkdi       string `json:"kd_skdi"`
+	NamaSkdi     string `json:"nama_skdi"`
+}
+
+type TindakanCpptPerawatCreate struct {
+	Noregistrasi string `json:"no_registrasi"`
+	KdSkdi       string `json:"kd_skdi"`
+	NamaSkdi     string `json:"nama_skdi"`
+}
+
+type TindakanCpptPerawat struct {
+	Id           string `json:"id"`
+	Noregistrasi string `json:"no_registrasi"`
+	KdSkdi       string `json:"kd_skdi"`
+	NamaSkdi     string `json:"nama_skdi"`
+}
+
+type DiagnosaSekunderPerawatCreate struct {
+	Noregistrasi string `json:"no_registrasi"`
+	KdSkdi       string `json:"kd_skdi"`
+	NamaSkdi     string `json:"nama_skdi"`
 }
 
 type CpptCreate struct {
@@ -66,24 +103,6 @@ type CpptCreate struct {
 	Subjective               string `json:"subjective"`
 	Objective                string `json:"objective"`
 	Assesment                string `json:"assesment"`
-	KDDiagnosaPrimer         string `json:"kd_diagnosa_primer"`
-	DiagnosaPrimerTeks       string `json:"diagnosa_primer_teks" gorm:"type:text"`
-	DiagnosaPrimer           string `json:"diagnosa_primer"`
-	KDDiagnosaSekunder       string `json:"kd_diagnosa_sekunder"`
-	DiagnosaSekunder         string `json:"diagnosa_sekunder"`
-	DiagnosaSekunderTeks     string `json:"diagnosa_sekunder_teks"`
-	KDDiagnosaSekunder2      string `json:"kd_diagnosa_sekunder2"`
-	DiagnosaSekunder2        string `json:"diagnosa_sekunder2"`
-	DiagnosaSekunderTeks2    string `json:"diagnosa_sekunder_teks2"`
-	KDDiagnosaSekunder3      string `json:"kd_diagnosa_sekunder3"`
-	DiagnosaSekunder3        string `json:"diagnosa_sekunder3"`
-	DiagnosaSekunderTeks3    string `json:"diagnosa_sekunder_teks3"`
-	KDDiagnosaSekunder4      string `json:"kd_diagnosa_sekunder4"`
-	DiagnosaSekunder4        string `json:"diagnosa_sekunder4"`
-	DiagnosaSekunderTeks4    string `json:"diagnosa_sekunder_teks4"`
-	KDDiagnosaSekunder5      string `json:"kd_diagnosa_sekunder5"`
-	DiagnosaSekunder5        string `json:"diagnosa_sekunder5"`
-	DiagnosaSekunderTeks5    string `json:"diagnosa_sekunder_teks5"`
 	Planning                 string `json:"planning"`
 	InstruksiTenagaKesehatan string `json:"instruksi_tenaga_kesehatan"`
 	TanggalCppt              string `json:"tanggal_cppt"`
@@ -111,24 +130,6 @@ type CpptUpdate struct {
 	Subjective               string `json:"subjective"`
 	Objective                string `json:"objective"`
 	Assesment                string `json:"assesment"`
-	KDDiagnosaPrimer         string `json:"kd_diagnosa_primer"`
-	DiagnosaPrimerTeks       string `json:"diagnosa_primer_teks" gorm:"type:text"`
-	DiagnosaPrimer           string `json:"diagnosa_primer"`
-	KDDiagnosaSekunder       string `json:"kd_diagnosa_sekunder"`
-	DiagnosaSekunder         string `json:"diagnosa_sekunder"`
-	DiagnosaSekunderTeks     string `json:"diagnosa_sekunder_teks"`
-	KDDiagnosaSekunder2      string `json:"kd_diagnosa_sekunder2"`
-	DiagnosaSekunder2        string `json:"diagnosa_sekunder2"`
-	DiagnosaSekunderTeks2    string `json:"diagnosa_sekunder_teks2"`
-	KDDiagnosaSekunder3      string `json:"kd_diagnosa_sekunder3"`
-	DiagnosaSekunder3        string `json:"diagnosa_sekunder3"`
-	DiagnosaSekunderTeks3    string `json:"diagnosa_sekunder_teks3"`
-	KDDiagnosaSekunder4      string `json:"kd_diagnosa_sekunder4"`
-	DiagnosaSekunder4        string `json:"diagnosa_sekunder4"`
-	DiagnosaSekunderTeks4    string `json:"diagnosa_sekunder_teks4"`
-	KDDiagnosaSekunder5      string `json:"kd_diagnosa_sekunder5"`
-	DiagnosaSekunder5        string `json:"diagnosa_sekunder5"`
-	DiagnosaSekunderTeks5    string `json:"diagnosa_sekunder_teks5"`
 	Planning                 string `json:"planning"`
 	InstruksiTenagaKesehatan string `json:"instruksi_tenaga_kesehatan"`
 	TanggalCppt              string `json:"tanggal_cppt"`
@@ -140,23 +141,34 @@ type CpptUpdate struct {
 	ObjectiveFreeText        string `json:"objective_free_text"`
 }
 
+type CpptEdit struct {
+	NoRegistrasi       string `json:"no_registrasi"`
+	KDDiagnosaPrimer   string `json:"kd_diagnosa_primer"`
+	DiagnosaPrimerTeks string `json:"diagnosa_primer_teks" gorm:"type:text"`
+	DiagnosaPrimer     string `json:"diagnosa_primer"`
+}
+
 type CpptEvaluasi struct {
 	ID       string `json:"id"`
 	Evaluasi string `json:"evaluasi"`
 }
 
-// func AutoMigrate(db *gorm.DB) error {
-// 	db.Exec(`DO $$
-// 	BEGIN
-// 		IF NOT EXISTS (SELECT 1 FROM pg_type WHERE typname = 'petugas_medis') THEN
-// 			CREATE TYPE petugas_medis AS ENUM ('perawat', 'bidan', 'spesialis', 'gigi', 'umum');
-// 		END IF;
-// 	END
-// 	$$;`)
-
-// 	return db.AutoMigrate(&Cppt{})
-// }
-
 func (Cppt) TableName() string {
 	return "erm.cppt"
+}
+
+func (DiagnosaSekunder) TableName() string {
+	return "erm.diagnosa_sekunder"
+}
+
+func (TindakanCpptDokter) TableName() string {
+	return "erm.tindakan_cppt_dokter"
+}
+
+func (DiagnosaSekunderPerawat) TableName() string {
+	return "erm.diagnosa_sekunder_perawat"
+}
+
+func (TindakanCpptPerawat) TableName() string {
+	return "erm.tindakan_cppt_perawat"
 }

@@ -4,6 +4,8 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"log"
+	"os"
 	"time"
 
 	"github.com/nats-io/nats.go"
@@ -12,87 +14,142 @@ import (
 
 type OrderOperasiService interface {
 	CreateOrderOperasi(input *OrderOperasiCreate) (*OrderOperasi, error)
-	GetListOrderOperasi(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderOperasi, int64, error)
+	GetListOrderOperasi(noReg string, limit, offset, page int, search string, statusOrder string, kdDokterPengirim int64) ([]OrderOperasi, int64, error)
 	UpdateOrder(input *OrderOperasiUpdate) (*OrderOperasi, error)
-	GetListTindakanOperasi(noOrder string, limit, offset, page int, search string) ([]TindakanOrderOperasi, int64, error)
-	CreateTindakanOperasi(input *TindakanOrderOperasiCreate) (*TindakanOrderOperasi, error)
-	DeleteTindakan(idTindakan string) error
 	PublishOrder(nomorOrder string) error
+	DeleteOrder(nomorOrder string) error
 }
 
 type orderOperasiService struct {
 	database *gorm.DB
 	nc       *nats.Conn
+	logger   *log.Logger
 }
 
 func NewOrderOperasiService(database *gorm.DB, nc *nats.Conn) OrderOperasiService {
 	return &orderOperasiService{
 		database: database,
 		nc:       nc,
+		logger:   log.New(os.Stdout, "[ORDER-OPERASI] ", log.LstdFlags),
 	}
 }
 
 func (s *orderOperasiService) CreateOrderOperasi(input *OrderOperasiCreate) (*OrderOperasi, error) {
+	s.logger.Printf("Memulai pembuatan order operasi untuk Pasien NoRM: %s, NoRegistrasi: %s", input.NoRm, input.NoRegistrasi)
+
+	// Hitung jumlah operasi yang sudah selesai untuk NoRm ini
+	var completedOperationsCount int64
+	if err := s.database.Table("erm.order_operasi").
+		Where("no_rm = ? AND status_order = 'selesai'", input.NoRm).
+		Count(&completedOperationsCount).Error; err != nil {
+		s.logger.Printf("Gagal menghitung operasi yang selesai: %v", err)
+		return nil, err
+	}
+
+	// Tambahkan 1 untuk operasi yang baru
+	operasiKe := completedOperationsCount + 1
+
 	now := time.Now()
 
 	orderOperasi := OrderOperasi{
-		NomorOrder:         now.Format("20060102150405"),
-		NoRegistrasi:       input.NoRegistrasi,
-		CaraBayar:          input.CaraBayar,
-		KdInstalasi:        input.KdInstalasi,
-		NamaInstalasi:      input.NamaInstalasi,
-		KdUnitPelayanan:    input.KdUnitPelayanan,
-		NamaUnitPelayanan:  input.NamaUnitPelayanan,
-		KdDokterPengirim:   input.KdDokterPengirim,
-		NamaDokterPengirim: input.NamaDokterPengirim,
-		KdDokterOperator:   input.KdDokterOperator,
-		NamaDokterOperator: input.NamaDokterOperator,
-		TanggalOperasi:     input.TanggalOperasi,
-		JamMulai:           input.JamMulai,
-		JamSelesai:         input.JamSelesai,
-		TanggalOrder:       now.Format("02-01-2006 12:29:01"),
+		NomorOrder:                    now.Format("20060102150405"),
+		NoRegistrasi:                  input.NoRegistrasi,
+		KodeBooking:                   input.KodeBooking,
+		NoRm:                          input.NoRm,
+		NamaPasien:                    input.NamaPasien,
+		OperasiKe:                     operasiKe,
+		CaraBayar:                     input.CaraBayar,
+		JenisKelamin:                  input.JenisKelamin,
+		TanggalLahir:                  input.TanggalLahir,
+		KdInstalasi:                   input.KdInstalasi,
+		NamaInstalasi:                 input.NamaInstalasi,
+		KdUnitLayanan:                 input.KdUnitLayanan,
+		NamaUnitLayanan:               input.NamaUnitLayanan,
+		KdUnitLayananDokterOperator:   input.KdUnitLayananDokterOperator,
+		NamaUnitLayananDokterOperator: input.NamaUnitLayananDokterOperator,
+		KdDokterPengirim:              input.KdDokterPengirim,
+		NamaDokterPengirim:            input.NamaDokterPengirim,
+		KdDokterOperator:              input.KdDokterOperator,
+		NamaDokterOperator:            input.NamaDokterOperator,
+		TanggalOperasi:                input.TanggalOperasi,
+		JamMulai:                      input.JamMulai,
+		JamSelesai:                    input.JamSelesai,
+		DiganosaPraBedah:              input.DiganosaPraBedah,
+		GolonganOperasi:               input.GolonganOperasi,
+		MacamOperasi:                  input.MacamOperasi,
+		UrgensiOperasi:                input.UrgensiOperasi,
+		KdGedung:                      input.KdGedung,
+		Gedung:                        input.Gedung,
+		KdRuangan:                     input.KdRuangan,
+		Ruangan:                       input.Ruangan,
+		KdKamar:                       input.KdKamar,
+		Kamar:                         input.Kamar,
+		TanggalOrder:                  now.Format("02-01-2006 12:29:01"),
 	}
 
 	fmt.Printf("Order Operasi: %+v\n", orderOperasi)
 
 	if err := s.database.Table("erm.order_operasi").Create(&orderOperasi).Error; err != nil {
+		s.logger.Printf("Gagal membuat order operasi: %v", err)
 		return nil, err
 	}
+	s.logger.Printf("Berhasil membuat order operasi dengan Nomor Order: %s", orderOperasi.NomorOrder)
 	return &orderOperasi, nil
 }
 
-func (s *orderOperasiService) GetListOrderOperasi(noReg string, limit, offset, page int, search string, statusOrder string) ([]OrderOperasi, int64, error) {
+func (s *orderOperasiService) GetListOrderOperasi(noReg string, limit, offset, page int, search string, statusOrder string, kdDokterPengirim int64) ([]OrderOperasi, int64, error) {
+	s.logger.Printf("Memulai pencarian daftar order operasi...")
+	s.logger.Printf("Parameter pencarian: NoReg=%s, Limit=%d, Page=%d, Status=%s, KdDokterPengirim=%d, Search=%s",
+		noReg, limit, page, statusOrder, kdDokterPengirim, search)
+
 	var orders []OrderOperasi
 	var totalRow int64
 
-	query := s.database.Table("erm.order_operasi").Model(&OrderOperasi{})
+	query := s.database.Table("erm.order_operasi").Model(&OrderOperasi{}).Order("tanggal_operasi DESC")
 	query = query.Where("no_registrasi = ?", noReg)
 
 	if statusOrder != "" {
+		s.logger.Printf("Menerapkan filter status order: %s", statusOrder)
 		query = query.Where("status_order = ?", statusOrder)
 	}
 
+	if kdDokterPengirim > 0 {
+		s.logger.Printf("Menerapkan filter dokter pengirim: %d", kdDokterPengirim)
+		query = query.Where("kd_dokter_pengirim = ?", kdDokterPengirim)
+	}
+
 	if err := query.Count(&totalRow).Error; err != nil {
+		s.logger.Printf("Gagal menghitung total data: %v", err)
 		return nil, 0, err
 	}
+	s.logger.Printf("Total data ditemukan: %d", totalRow)
 
 	if page > 0 {
 		offset = (page - 1) * limit
+		s.logger.Printf("Menggunakan paginasi: page=%d, offset=%d, limit=%d", page, offset, limit)
 	}
 
 	if err := query.Limit(limit).Offset(offset).Find(&orders).Error; err != nil {
+		s.logger.Printf("Gagal mengambil data order operasi: %v", err)
 		return nil, 0, err
+	}
+
+	s.logger.Printf("Berhasil mengambil data: %d records dari total %d data", len(orders), totalRow)
+	if len(orders) == 0 {
+		s.logger.Print("Tidak ada data yang ditemukan untuk kriteria tersebut")
 	}
 
 	return orders, totalRow, nil
 }
 
 func (s *orderOperasiService) UpdateOrder(input *OrderOperasiUpdate) (*OrderOperasi, error) {
+	s.logger.Printf("Memulai update order operasi dengan Nomor Order: %s", input.NomorOrder)
 	var orderOperasi OrderOperasi
 
 	if err := s.database.Table("erm.order_operasi").
 		Where("nomor_order = ?", input.NomorOrder).
 		First(&orderOperasi).Error; err != nil {
+		s.logger.Printf("Gagal menemukan order operasi: %v", err)
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return nil, fmt.Errorf("data dengan kode order %s tidak ditemukan", input.NomorOrder)
 		}
@@ -104,135 +161,107 @@ func (s *orderOperasiService) UpdateOrder(input *OrderOperasiUpdate) (*OrderOper
 	orderOperasi.TanggalOperasi = input.TanggalOperasi
 	orderOperasi.JamMulai = input.JamMulai
 	orderOperasi.JamSelesai = input.JamSelesai
+	orderOperasi.DiganosaPraBedah = input.DiganosaPraBedah
+	orderOperasi.GolonganOperasi = input.GolonganOperasi
+	orderOperasi.MacamOperasi = input.MacamOperasi
+	orderOperasi.UrgensiOperasi = input.UrgensiOperasi
+	orderOperasi.KdUnitLayananDokterOperator = input.KdUnitLayananDokterOperator
+	orderOperasi.NamaUnitLayananDokterOperator = input.NamaUnitLayananDokterOperator
 
 	if err := s.database.Table("erm.order_operasi").
 		Where("nomor_order = ?", input.NomorOrder).
 		Updates(&orderOperasi).Error; err != nil {
+		s.logger.Printf("Gagal menyimpan perubahan order operasi: %v", err)
 		return nil, fmt.Errorf("gagal menyimpan perubahan untuk kode order %s: %v", input.NomorOrder, err)
 	}
-
+	s.logger.Printf("Berhasil mengupdate order operasi dengan Nomor Order: %s", input.NomorOrder)
 	return &orderOperasi, nil
 }
 
-func (s *orderOperasiService) GetListTindakanOperasi(noOrder string, limit, offset, page int, search string) ([]TindakanOrderOperasi, int64, error) {
-	var tindakan_orders []TindakanOrderOperasi
-	var totalRow int64
-
-	query := s.database.Table("erm.tindakan_order_operasi").Model(&TindakanOrderOperasi{})
-	query = query.Where("nomor_order = ?", noOrder)
-
-	if err := query.Count(&totalRow).Error; err != nil {
-		return nil, 0, err
-	}
-
-	if page > 0 {
-		offset = (page - 1) * limit
-	}
-
-	if err := query.Limit(limit).Offset(offset).Find(&tindakan_orders).Error; err != nil {
-		return nil, 0, err
-	}
-
-	return tindakan_orders, totalRow, nil
-}
-
-func (s *orderOperasiService) CreateTindakanOperasi(input *TindakanOrderOperasiCreate) (*TindakanOrderOperasi, error) {
-
-	now := time.Now()
-	tindakanOrderOperasi := TindakanOrderOperasi{
-		IdTindakan:   now.Format("20060102150405"),
-		NomorOrder:   input.NomorOrder,
-		KodeTindakan: input.KodeTindakan,
-		NamaTindakan: input.NamaTindakan,
-		Biaya:        input.Biaya,
-	}
-
-	if err := s.database.Table("erm.tindakan_order_operasi").Create(&tindakanOrderOperasi).Error; err != nil {
-		return nil, err
-	}
-
-	return &tindakanOrderOperasi, nil
-}
-
-func (s *orderOperasiService) DeleteTindakan(idTindakan string) error {
-	var tindakanOrderOperasi TindakanOrderOperasi
-
-	if err := s.database.Table("erm.tindakan_order_operasi").
-		Where("id_tindakan = ?", idTindakan).
-		First(&tindakanOrderOperasi).Error; err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return fmt.Errorf("data dengan id tindakan %s tidak ditemukan", idTindakan)
-		}
-		return fmt.Errorf("gagal mencari data dengan kode order %s: %v", idTindakan, err)
-	}
-
-	if err := s.database.Table("erm.tindakan_order_operasi").
-		Where("id_tindakan = ?", idTindakan).
-		Delete(nil).Error; err != nil {
-		return fmt.Errorf("gagal menghapus data dengan kode order %s: %v", idTindakan, err)
-	}
-
-	return nil
-}
-
 func (s *orderOperasiService) PublishOrder(nomorOrder string) error {
-
+	s.logger.Printf("Memulai proses publish order operasi dengan Nomor Order: %s", nomorOrder)
 	var orderOperasi OrderOperasi
-	var listTindakanOrderOperasi []TindakanOrderOperasi
 
 	if err := s.database.Table("erm.order_operasi").Where("nomor_order = ?", nomorOrder).First(&orderOperasi).Error; err != nil {
+		s.logger.Printf("Gagal mencari data order operasi: %v", err)
 		if errors.Is(err, gorm.ErrRecordNotFound) {
 			return fmt.Errorf("kode order tidak ditemukan: %s", nomorOrder)
 		}
 		return fmt.Errorf("gagal mencari data di database: %v", err)
 	}
 
-	query := s.database.Table("erm.tindakan_order_operasi").Model(&TindakanOrderOperasi{})
-	query = query.Where("nomor_order = ?", nomorOrder)
-	if err2 := query.Find(&listTindakanOrderOperasi).Error; err2 != nil {
-		return fmt.Errorf("gagal mencari data di database: %v", err2)
+	now := time.Now()
+	payload := OrderOperasi{
+		NomorOrder:                    orderOperasi.NomorOrder,
+		KodeBooking:                   orderOperasi.KodeBooking,
+		NoRm:                          orderOperasi.NoRm,
+		NamaPasien:                    orderOperasi.NamaPasien,
+		NoRegistrasi:                  orderOperasi.NoRegistrasi,
+		CaraBayar:                     orderOperasi.CaraBayar,
+		JenisKelamin:                  orderOperasi.JenisKelamin,
+		TanggalLahir:                  orderOperasi.TanggalLahir,
+		KdInstalasi:                   orderOperasi.KdInstalasi,
+		NamaInstalasi:                 orderOperasi.NamaInstalasi,
+		KdUnitLayanan:                 orderOperasi.KdUnitLayanan,
+		NamaUnitLayanan:               orderOperasi.NamaUnitLayanan,
+		KdUnitLayananDokterOperator:   orderOperasi.KdUnitLayananDokterOperator,
+		NamaUnitLayananDokterOperator: orderOperasi.NamaUnitLayananDokterOperator,
+		KdDokterPengirim:              orderOperasi.KdDokterPengirim,
+		NamaDokterPengirim:            orderOperasi.NamaDokterPengirim,
+		KdDokterOperator:              orderOperasi.KdDokterOperator,
+		NamaDokterOperator:            orderOperasi.NamaDokterOperator,
+		TanggalOperasi:                orderOperasi.TanggalOperasi,
+		JamMulai:                      orderOperasi.JamMulai,
+		JamSelesai:                    orderOperasi.JamSelesai,
+		DiganosaPraBedah:              orderOperasi.DiganosaPraBedah,
+		GolonganOperasi:               orderOperasi.GolonganOperasi,
+		MacamOperasi:                  orderOperasi.MacamOperasi,
+		UrgensiOperasi:                orderOperasi.UrgensiOperasi,
+		KdGedung:                      orderOperasi.KdGedung,
+		Gedung:                        orderOperasi.Gedung,
+		KdRuangan:                     orderOperasi.KdRuangan,
+		Ruangan:                       orderOperasi.Ruangan,
+		KdKamar:                       orderOperasi.KdKamar,
+		Kamar:                         orderOperasi.Kamar,
+		TanggalOrder:                  orderOperasi.TanggalOrder,
+		StatusOrder:                   "diajukan",
+		Diajukan:                      now.Format("02-01-2006 15:04:05"),
 	}
 
-	payload := PayloadTindakanOrderOperasi{
-		OrderOperasi: OrderOperasi{
-			NomorOrder:         orderOperasi.NomorOrder,
-			NoRegistrasi:       orderOperasi.NoRegistrasi,
-			CaraBayar:          orderOperasi.CaraBayar,
-			KdInstalasi:        orderOperasi.KdInstalasi,
-			NamaInstalasi:      orderOperasi.NamaInstalasi,
-			KdUnitPelayanan:    orderOperasi.KdUnitPelayanan,
-			NamaUnitPelayanan:  orderOperasi.NamaUnitPelayanan,
-			KdDokterPengirim:   orderOperasi.KdDokterPengirim,
-			NamaDokterPengirim: orderOperasi.NamaDokterPengirim,
-			KdDokterOperator:   orderOperasi.KdDokterOperator,
-			NamaDokterOperator: orderOperasi.NamaDokterOperator,
-			TanggalOperasi:     orderOperasi.TanggalOperasi,
-			TanggalOrder:       orderOperasi.TanggalOrder,
-			JamMulai:           orderOperasi.JamMulai,
-			JamSelesai:         orderOperasi.JamSelesai,
-		},
-		TindakanOrderOperasiList: listTindakanOrderOperasi,
-	}
-
-	dataJson, err_mars := json.Marshal(payload)
-	if err_mars != nil {
-		return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err_mars)
+	dataJson, err := json.Marshal(payload)
+	if err != nil {
+		return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err)
 	}
 
 	topic := "terima.order.operasi"
 	if _, err_req := s.nc.Request(topic, dataJson, 500*time.Millisecond); err_req != nil {
+		s.logger.Printf("Gagal publish ke NATS: %v", err_req)
 		return fmt.Errorf("gagal publish ke NATS: %v", err_req)
 	}
 
-	queryU := `UPDATE erm.order_operasi
-          SET kirim_ke_operasi = ?
+	queryU := `UPDATE erm.order_operasi 
+          SET status_order = 'diajukan', diajukan = ? 
           WHERE nomor_order = ?`
 
 	formattedTime := time.Now().Format("02-01-2006 15:04:05")
 
 	if err := s.database.Exec(queryU, formattedTime, nomorOrder).Error; err != nil {
+		s.logger.Printf("Gagal mengupdate status Kirim Ke Operasi: %v", err)
 		return fmt.Errorf("gagal update status Kirim Ke Operasi: %v", err)
 	}
 
+	s.logger.Printf("Berhasil publish order operasi dengan Nomor Order: %s", nomorOrder)
+	return nil
+}
+
+func (s *orderOperasiService) DeleteOrder(nomorOrder string) error {
+	s.logger.Printf("Memulai proses penghapusan order operasi dengan Nomor Order: %s", nomorOrder)
+
+	if err := s.database.Table("erm.order_operasi").Where("nomor_order = ?", nomorOrder).Delete(&OrderOperasi{}).Error; err != nil {
+		s.logger.Printf("Gagal menghapus data order operasi: %v", err)
+		return fmt.Errorf("gagal menghapus data order operasi: %v", err)
+	}
+
+	s.logger.Printf("Berhasil menghapus data order operasi dengan Nomor Order: %s", nomorOrder)
 	return nil
 }

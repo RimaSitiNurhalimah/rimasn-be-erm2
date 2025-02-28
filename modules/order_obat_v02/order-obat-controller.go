@@ -3,6 +3,7 @@ package order_obat_v02
 import (
 	"net/http"
 	"strconv"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 )
@@ -445,13 +446,23 @@ func (db *OrderObatController) PublishOrderObat(c *gin.Context) {
 		return
 	}
 
-	err := db.service.PublishOrderObat(nomorResep)
+	// Publish order and get the queue number
+	if err := db.service.PublishOrderObat(nomorResep); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	// Get the order data including queue number
+	orderObat, err := db.service.GetOrderObatByNomorResep(nomorResep)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"message": "Publish berhasil"})
+	c.JSON(http.StatusOK, gin.H{
+		"message":               "Publish berhasil",
+		"nomor_antrian_farmasi": orderObat.NomorAntrianFarmasi,
+	})
 }
 
 func (db *OrderObatController) PublishOrderObatBilling(c *gin.Context) {
@@ -543,4 +554,78 @@ func (db *OrderObatController) DeleteOrderObat(c *gin.Context) {
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"message": "Data berhasil dihapus"})
+}
+
+func (db *OrderObatController) GetListResepRacikanFavorite(c *gin.Context) {
+	kdPetugasMedis := c.Param("kd_petugas_medis")
+	search := c.Query("search")
+
+	if kdPetugasMedis == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "kd_petugas_medis tidak boleh kosong"})
+		return
+	}
+
+	list, err := db.service.GetListResepRacikanFavorite(kdPetugasMedis)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	if search != "" {
+		var filteredList []RacikanWithTindakan
+		searchLower := strings.ToLower(search)
+		for _, racikan := range list {
+			if strings.Contains(strings.ToLower(racikan.NamaRacikan), searchLower) {
+				filteredList = append(filteredList, racikan)
+			}
+		}
+		list = filteredList
+	}
+
+	c.JSON(http.StatusOK, gin.H{"data": list})
+}
+
+func (db *OrderObatController) GetListByKodeBooking(c *gin.Context) {
+	kodeBooking := c.Param("kode_booking")
+
+	// Get query parameters for pagination
+	limitStr := c.Query("limit")
+	offsetStr := c.Query("offset")
+	pageStr := c.Query("page")
+	search := c.Query("search")
+	statusOrder := c.Query("status_order")
+	idBilling := c.Query("id_billing")
+
+	limit := 10
+	offset := 0
+	page := 0
+
+	if limitStr != "" {
+		l, err := strconv.Atoi(limitStr)
+		if err == nil {
+			limit = l
+		}
+	}
+
+	if offsetStr != "" {
+		o, err := strconv.Atoi(offsetStr)
+		if err == nil {
+			offset = o
+		}
+	}
+
+	if pageStr != "" {
+		p, err := strconv.Atoi(pageStr)
+		if err == nil {
+			page = p
+		}
+	}
+
+	result, err := db.service.GetListByKodeBooking(kodeBooking, limit, offset, page, search, statusOrder, idBilling)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, result)
 }

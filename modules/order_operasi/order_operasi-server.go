@@ -33,8 +33,7 @@ func (s *OrderOperasiServer) Init() {
 	if configEnv.IsMigrate == "Y" {
 
 		err_1 := s.database.AutoMigrate(&OrderOperasi{})
-		err_2 := s.database.AutoMigrate(&TindakanOrderOperasi{})
-		if err_1 != nil || err_2 != nil {
+		if err_1 != nil {
 			log.Printf("Failed to auto migrate Order Operasi: %v", err)
 		}
 	}
@@ -45,9 +44,7 @@ func (s *OrderOperasiServer) Init() {
 		orderRadiologi.POST("/create-order", controller.CreateOrder)
 		orderRadiologi.GET("/getlist-order-by-no-registrasi/:no_registrasi", controller.GetListOrderByNoRegistrasi)
 		orderRadiologi.PUT("/update-order", controller.UpdateOrder)
-		orderRadiologi.GET("/getlist-tindakan-by-no-order/:no_order", controller.GetListTindakanByNoOrder)
-		orderRadiologi.POST("/create-tindakan", controller.CreateTindakanOperasi)
-		orderRadiologi.DELETE("/delete-tindakan/:id_tindakan", controller.DeleteTindakan)
 		orderRadiologi.POST("/send-order/:nomor_order", controller.PublishOrder)
+		orderRadiologi.DELETE("/delete-order/:nomor_order", controller.DeleteOrder)
 	}
 }

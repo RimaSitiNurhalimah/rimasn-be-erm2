@@ -61,6 +61,8 @@ func (s *orderObatServer) Init() {
 		orderRadiologi.GET("/getlist-racikan-by-nomor-resep/:nomor_resep", controller.GetListOrderObatRacikanByNoResep)
 		orderRadiologi.GET("/getlist-tindakan-lab-racikan-by-id-racikan/:id_racikan", controller.GetListOrderObatLabRacikanByIdTindakan)
 		orderRadiologi.GET("/getlist-detail/:no_registrasi", controller.GetListDetail)
+		orderRadiologi.GET("/getlist-by-booking/:kode_booking", controller.GetListByKodeBooking)
+		orderRadiologi.GET("/getlist-resep-racikan-favorite/:kd_petugas_medis", controller.GetListResepRacikanFavorite)
 		orderRadiologi.DELETE("/delete-tindakan-lab-racikan-by-id-lab-racikan/:id_lab_racikan", controller.DeleteTindakan)
 		orderRadiologi.DELETE("/delete-order-racikan-by-id-racikan/:id_racikan", controller.DeleteRacikan)
 		orderRadiologi.DELETE("/delete-order-obat/:nomor_resep", controller.DeleteOrderObat)
