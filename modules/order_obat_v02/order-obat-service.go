@@ -662,6 +662,7 @@ func (s *orderObatService) PublishOrderObat(nomorResep string) error {
 		return fmt.Errorf("gagal mencari data di database: %v", err5)
 	}
 
+	now := time.Now()
 	payload := PayloadOrderObat{
 		OrderObat: OrderObat{
 			NomorResep:         orderObat.NomorResep,
@@ -694,6 +695,7 @@ func (s *orderObatService) PublishOrderObat(nomorResep string) error {
 			WaktuPelaksanaan:   orderObat.WaktuPelaksanaan,
 			TanggalPengambilan: orderObat.TanggalPengambilan,
 			WaktuPengambilan:   orderObat.WaktuPengambilan,
+			KirimKeFarmasi:     now.Format("02-01-2006 15:04:05"),
 		},
 		OrderObatRacikanList:    listOrderObatRacikan,
 		OrderObatNonRacikanList: listOrderObatNonRacikan,
