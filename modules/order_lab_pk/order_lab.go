@@ -136,6 +136,13 @@ type OrderLabItems struct {
 	KategoriItemDisesuaikan    string `json:"kategori_item_disesuaikan" gorm:"column:kategori_item_disesuaikan;type:varchar(255);"`
 	SatuanDisesuaikan          string `json:"satuan_disesuaikan" gorm:"column:satuan_disesuaikan;type:varchar(255);"`
 	NilaiRujukanDisesuaikan    string `json:"nilai_rujukan_disesuaikan" gorm:"column:nilai_rujukan_disesuaikan;type:varchar(255);"`
+	NilaiRujukanMax			   string  `json:"nilai_rujukan_max" gorm:"column:nilai_rujukan_max;type:varchar(255);"`
+	NilaiRujukanMin			   string  `json:"nilai_rujukan_min" gorm:"column:nilai_rujukan_min;type:varchar(255);"`
+	KeteranganKurang		   string  `json:"keterangan_kurang" gorm:"column:keterangan_kurang;type:varchar(255);"`
+	KeteranganNormal		   string  `json:"keterangan_normal" gorm:"column:keterangan_normal;type:varchar(255);"`
+	KeteranganMax			   string  `json:"keterangan_max" gorm:"column:keterangan_max;type:varchar(255);"`
+	KeteranganLebih			   string  `json:"keterangan_lebih" gorm:"column:keterangan_lebih;type:varchar(255);"`
+
 }
 
 type OrderLabItemsCreate struct {
@@ -146,6 +153,12 @@ type OrderLabItemsCreate struct {
 	KategoriItem string `json:"kategori_item"`
 	Satuan       string `json:"satuan"`
 	NilaiRujukan string `json:"nilai_rujukan"`
+	NilaiRujukanMax string `json:"nilai_rujukan_max"`
+	NilaiRujukanMin string `json:"nilai_rujukan_min"`
+	KeteranganKurang string `json:"keterangan_kurang"`
+	KeteranganNormal string `json:"keterangan_normal"`
+	KeteranganMax string `json:"keterangan_max"`
+	KeteranganLebih string `json:"keterangan_lebih"`
 }
 
 type OrderLabItemsUpdate struct {
@@ -155,6 +168,12 @@ type OrderLabItemsUpdate struct {
 	IDItem       int64  `json:"id_item"`
 	NamaItem     string `json:"nama_item"`
 	KategoriItem string `json:"kategori_item"`
+	Satuan       string `json:"satuan"`
+	NilaiRujukan string `json:"nilai_rujukan"`
+	NilaiRujukanMax string `json:"nilai_rujukan_max"`
+	NilaiRujukanMin string `json:"nilai_rujukan_min"`
+	KeteranganKurang string `json:"keterangan_kurang"`
+	KeteranganNormal string `json:"keterangan_normal"`
 }
 
 type TindakanLab struct {
