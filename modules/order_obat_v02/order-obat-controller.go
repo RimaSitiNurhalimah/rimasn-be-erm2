@@ -460,8 +460,8 @@ func (db *OrderObatController) PublishOrderObat(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"message":       "Publish berhasil",
-		"nomor_antrian": orderObat.NomorAntrianFarmasi,
+		"message":               "Publish berhasil",
+		"nomor_antrian_farmasi": orderObat.NomorAntrianFarmasi,
 	})
 }
 

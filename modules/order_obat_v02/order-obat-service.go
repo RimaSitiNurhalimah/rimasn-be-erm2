@@ -162,6 +162,7 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 	now := time.Now()
 	orderObat := OrderObat{
 		NomorResep:          now.Format("20060102150405"),
+		KodeBooking:         input.KodeBooking,
 		IDBilling:           input.IDBilling,
 		NoRegistrasi:        input.NoRegistrasi,
 		NoRm:                input.NoRm,
