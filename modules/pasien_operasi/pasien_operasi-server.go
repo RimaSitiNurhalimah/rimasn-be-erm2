@@ -49,6 +49,8 @@ func (s *PasienOperasiServer) Init() {
 		orderRadiologi.PUT("/update-dokter-operator", controller.UpdateDokterOperator)
 		orderRadiologi.PUT("/update-anestesi", controller.UpdateAnestesi)
 		orderRadiologi.PUT("/update-selesai/:nomor_order", controller.UpdateSelesai)
-		orderRadiologi.POST("/get-range",controller.GetRange)
+		orderRadiologi.POST("/get-range", controller.GetRange)
+		orderRadiologi.GET("/get-operasi-by-tahun-bulan/:tahun/:bulan", controller.GetOperasiByTahunBulan)
+		orderRadiologi.GET("/get-operasi-by-tanggal/:tanggal", controller.GetOperasiByTanggal)
 	}
 }

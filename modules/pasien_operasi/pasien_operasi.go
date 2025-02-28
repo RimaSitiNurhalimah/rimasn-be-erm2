@@ -118,3 +118,18 @@ type UpdateOperasi struct {
 	AnestesiJenis       string `json:"anestesi_jenis" gorm:"column:anestesi_jenis;type:varchar(255);"`
 	AnestesiBahan       string `json:"anestesi_bahan" gorm:"column:anestesi_bahan;type:varchar(255);"`
 }
+
+type DateCount struct {
+	Date         string `json:"date"`
+	TotalOperasi int    `json:"total_operasi"`
+}
+
+type PasienOperasiByTanggal struct {
+	TanggalOperasi          string `json:"tanggal_operasi"`
+	TanggalOperasiDisetujui string `json:"tanggal_operasi_disetujui"`
+	JamMulai                string `json:"jam_mulai"`
+	JamSelesai              string `json:"jam_selesai"`
+	JamMulaiDisetujui       string `json:"jam_mulai_disetujui"`
+	JamSelesaiDisetujui     string `json:"jam_selesai_disetujui"`
+	StatusOrder             string `json:"status_order"`
+}

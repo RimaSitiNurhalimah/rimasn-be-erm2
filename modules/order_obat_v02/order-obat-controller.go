@@ -446,13 +446,23 @@ func (db *OrderObatController) PublishOrderObat(c *gin.Context) {
 		return
 	}
 
-	err := db.service.PublishOrderObat(nomorResep)
+	// Publish order and get the queue number
+	if err := db.service.PublishOrderObat(nomorResep); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	// Get the order data including queue number
+	orderObat, err := db.service.GetOrderObatByNomorResep(nomorResep)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{"message": "Publish berhasil"})
+	c.JSON(http.StatusOK, gin.H{
+		"message":       "Publish berhasil",
+		"nomor_antrian": orderObat.NomorAntrianFarmasi,
+	})
 }
 
 func (db *OrderObatController) PublishOrderObatBilling(c *gin.Context) {
