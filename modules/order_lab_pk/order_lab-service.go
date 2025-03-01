@@ -114,14 +114,20 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, erro
 func (s *orderLabService) CreateOrderLabItems(input *OrderLabItemsCreate) (*OrderLabItems, error) {
 	now := time.Now()
 	tindakan := OrderLabItems{
-		ID:           now.Format("20060102150405"),
-		IDItem:       input.IDItem,
-		TipeLab:      input.TipeLab,
-		NomorOrder:   input.NomorOrder,
-		NamaItem:     input.NamaItem,
-		KategoriItem: input.KategoriItem,
-		Satuan:       input.Satuan,
-		NilaiRujukan: input.NilaiRujukan,
+		ID:               now.Format("20060102150405"),
+		IDItem:           input.IDItem,
+		TipeLab:          input.TipeLab,
+		NomorOrder:       input.NomorOrder,
+		NamaItem:         input.NamaItem,
+		KategoriItem:     input.KategoriItem,
+		Satuan:           input.Satuan,
+		NilaiRujukan:     input.NilaiRujukan,
+		NilaiRujukanMax:  input.NilaiRujukanMax,
+		NilaiRujukanMin:  input.NilaiRujukanMin,
+		KeteranganKurang: input.KeteranganKurang,
+		KeteranganNormal: input.KeteranganNormal,
+		KeteranganMax:    input.KeteranganMax,
+		KeteranganLebih:  input.KeteranganLebih,
 	}
 
 	if err := s.database.Table("erm.order_lab_items").Create(&tindakan).Error; err != nil {
