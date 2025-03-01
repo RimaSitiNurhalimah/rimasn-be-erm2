@@ -121,6 +121,7 @@ func (s *orderLabService) CreateOrderLabItems(input *OrderLabItemsCreate) (*Orde
 		NamaItem:         input.NamaItem,
 		KategoriItem:     input.KategoriItem,
 		Satuan:           input.Satuan,
+		Metode:           input.Metode,
 		NilaiRujukan:     input.NilaiRujukan,
 		NilaiRujukanMax:  input.NilaiRujukanMax,
 		NilaiRujukanMin:  input.NilaiRujukanMin,
