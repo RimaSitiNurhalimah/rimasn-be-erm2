@@ -87,42 +87,6 @@ func (s *pasienOperasiService) GetListOrderOperasi(noReg string, limit, offset, 
 	return orders, totalRow, nil
 }
 
-// func (s *orderOperasiService) UpdateOrder(input *OrderOperasiUpdate) (*OrderOperasi, error) {
-// 	s.logger.Printf("Memulai update order operasi dengan Nomor Order: %s", input.NomorOrder)
-// 	var orderOperasi OrderOperasi
-
-// 	if err := s.database.Table("erm.order_operasi").
-// 		Where("nomor_order = ?", input.NomorOrder).
-// 		First(&orderOperasi).Error; err != nil {
-// 		s.logger.Printf("Gagal menemukan order operasi: %v", err)
-// 		if errors.Is(err, gorm.ErrRecordNotFound) {
-// 			return nil, fmt.Errorf("data dengan kode order %s tidak ditemukan", input.NomorOrder)
-// 		}
-// 		return nil, fmt.Errorf("gagal menemukan data: %v", err)
-// 	}
-
-// 	orderOperasi.KdDokterOperator = input.KdDokterOperator
-// 	orderOperasi.NamaDokterOperator = input.NamaDokterOperator
-// 	orderOperasi.TanggalOperasi = input.TanggalOperasi
-// 	orderOperasi.JamMulai = input.JamMulai
-// 	orderOperasi.JamSelesai = input.JamSelesai
-// 	orderOperasi.DiganosaPraBedah = input.DiganosaPraBedah
-// 	orderOperasi.GolonganOperasi = input.GolonganOperasi
-// 	orderOperasi.MacamOperasi = input.MacamOperasi
-// 	orderOperasi.UrgensiOperasi = input.UrgensiOperasi
-// 	orderOperasi.KdUnitLayananDokterOperator = input.KdUnitLayananDokterOperator
-// 	orderOperasi.NamaUnitLayananDokterOperator = input.NamaUnitLayananDokterOperator
-
-// 	if err := s.database.Table("erm.order_operasi").
-// 		Where("nomor_order = ?", input.NomorOrder).
-// 		Updates(&orderOperasi).Error; err != nil {
-// 		s.logger.Printf("Gagal menyimpan perubahan order operasi: %v", err)
-// 		return nil, fmt.Errorf("gagal menyimpan perubahan untuk kode order %s: %v", input.NomorOrder, err)
-// 	}
-// 	s.logger.Printf("Berhasil mengupdate order operasi dengan Nomor Order: %s", input.NomorOrder)
-// 	return &orderOperasi, nil
-// }
-
 func (s *pasienOperasiService) PublishOrder(nomorOrder string) error {
 	s.logger.Printf("Memulai proses publish order operasi dengan Nomor Order: %s", nomorOrder)
 	var orderOperasi PasienOperasi

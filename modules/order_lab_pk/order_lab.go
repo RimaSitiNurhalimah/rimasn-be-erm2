@@ -156,6 +156,7 @@ type OrderLabItemsCreate struct {
 	NamaItem         string `json:"nama_item"`
 	KategoriItem     string `json:"kategori_item"`
 	Satuan           string `json:"satuan"`
+	Metode           string `json:"metode"`
 	NilaiRujukan     string `json:"nilai_rujukan"`
 	NilaiRujukanMax  string `json:"nilai_rujukan_max"`
 	NilaiRujukanMin  string `json:"nilai_rujukan_min"`

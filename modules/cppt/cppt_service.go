@@ -79,6 +79,7 @@ func (s *cpptService) Create(input *CpptCreate) (*Cppt, error) {
 		ObjectiveDenyutJantung:   input.ObjectiveDenyutJantung,
 		ObjectiveTekananDarah:    input.ObjectiveTekananDarah,
 		ObjectiveFreeText:        input.ObjectiveFreeText,
+		TanggalPemeriksaan:       input.TanggalPemeriksaan,
 	}
 
 	if err := s.db.Create(cppt).Error; err != nil {
@@ -116,6 +117,7 @@ func (s *cpptService) Update(input *CpptUpdate) (*Cppt, error) {
 		"objective_denyut_jantung":   input.ObjectiveDenyutJantung,
 		"objective_tekanan_darah":    input.ObjectiveTekananDarah,
 		"objective_free_text":        input.ObjectiveFreeText,
+		"tanggal_pemeriksaan":        input.TanggalPemeriksaan,
 	}
 
 	var cppt Cppt

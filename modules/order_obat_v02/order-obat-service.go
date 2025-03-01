@@ -1065,44 +1065,33 @@ func (s *orderObatService) GetListResepRacikanFavorite(kdPetugasMedis string) ([
 	var racikanList []OrderObatRacikan
 	var result []RacikanWithTindakan
 
-	log.Printf("Mencari resep racikan untuk petugas medis: %s", kdPetugasMedis)
+	log.Printf("Mencari resep racikan favorit untuk petugas medis: %s", kdPetugasMedis)
 
+	// Query untuk mendapatkan racikan terbaru untuk setiap nama racikan yang unik
 	query := s.database.Table("erm.order_obat_racikan as r")
-	query = query.Select(`DISTINCT ON (r.nama_racikan) 
-		r.*, 
-		o.kd_petugas_medis,
-		o.nama_petugas_medis`)
+	query = query.Select(`DISTINCT ON (r.nama_racikan) r.*`)
 	query = query.Joins("JOIN erm.order_obat o ON o.nomor_resep = r.nomor_resep")
 	query = query.Where("o.kd_petugas_medis = ?", kdPetugasMedis)
 	query = query.Order("r.nama_racikan, r.created_at DESC")
 
 	if err := query.Find(&racikanList).Error; err != nil {
-		log.Printf("Error saat mengambil data racikan: %v", err)
+		log.Printf("Terjadi kesalahan saat mengambil data racikan: %v", err)
 		return nil, fmt.Errorf("gagal mendapatkan data resep racikan: %v", err)
 	}
 
-	log.Printf("Ditemukan %d resep racikan", len(racikanList))
+	log.Printf("Ditemukan %d resep racikan favorit", len(racikanList))
 
 	for _, racikan := range racikanList {
 		var tindakanList []TindakanLabRacikan
 
-		log.Printf("Mencari tindakan untuk racikan: %s (ID: %s)",
-			racikan.NamaRacikan, racikan.IDRacikan)
-
+		// Mengambil data tindakan lab yang terkait
 		if err := s.database.Table("erm.tindakan_lab_racikan").
-			Select(`
-				tindakan_lab_racikan.*,
-				COALESCE(tindakan_lab_racikan.harga_jual, 0) as harga_jual
-			`).
 			Where("id_racikan = ?", racikan.IDRacikan).
 			Find(&tindakanList).Error; err != nil {
-			log.Printf("Error saat mengambil tindakan lab: %v", err)
-			return nil, fmt.Errorf("gagal mendapatkan data tindakan lab untuk racikan %s: %v",
-				racikan.NamaRacikan, err)
+			log.Printf("Terjadi kesalahan saat mengambil tindakan lab untuk racikan %s: %v",
+				racikan.IDRacikan, err)
+			continue // Lanjutkan ke racikan berikutnya jika terjadi error
 		}
-
-		log.Printf("Ditemukan %d tindakan untuk racikan %s",
-			len(tindakanList), racikan.NamaRacikan)
 
 		racikanWithTindakan := RacikanWithTindakan{
 			OrderObatRacikan: racikan,
@@ -1112,7 +1101,6 @@ func (s *orderObatService) GetListResepRacikanFavorite(kdPetugasMedis string) ([
 		result = append(result, racikanWithTindakan)
 	}
 
-	log.Printf("Total hasil akhir: %d racikan dengan tindakannya", len(result))
 	return result, nil
 }
 
