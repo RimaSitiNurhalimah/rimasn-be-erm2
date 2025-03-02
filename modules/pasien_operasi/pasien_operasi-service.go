@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"log"
 	"os"
-	"strconv"
 	"time"
 
 	"github.com/nats-io/nats.go"
@@ -411,7 +410,7 @@ func (s *pasienOperasiService) GetByNoRegistrasi(noReg string) ([]OperasiRespons
 			NoPesertaBpjs:  pasienOperasi.NoPesertaBpjs,
 			TanggalOperasi: pasienOperasi.TanggalOperasi,
 			JenisTindakan:  pasienOperasi.MacamOperasi,
-			KodePoli:       strconv.FormatInt(pasienOperasi.KdUnitLayanan, 10),
+			KodePoli:       pasienOperasi.KDUnitBpjs,
 			NamaPoli:       pasienOperasi.NamaUnitLayanan,
 			Terlaksana:     totalTerlaksana,
 			StatusOrder:    pasienOperasi.StatusOrder,

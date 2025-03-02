@@ -53,6 +53,7 @@ func (s *orderOperasiService) CreateOrderOperasi(input *OrderOperasiCreate) (*Or
 
 	orderOperasi := OrderOperasi{
 		NomorOrder:                    now.Format("20060102150405"),
+		KDUnitBpjs:                    input.KDUnitBpjs,
 		NoRegistrasi:                  input.NoRegistrasi,
 		NoPesertaBpjs:                 input.NoPesertaBpjs,
 		KodeBooking:                   input.KodeBooking,
