@@ -49,11 +49,6 @@ type OrderLab struct {
 	Selesai              string    `json:"selesai" gorm:"column:selesai;type:varchar(225);"`
 	Diterima             string    `json:"diterima" gorm:"column:diterima;type:varchar(225);"`
 	StatusOrder          string    `json:"status_order" gorm:"column:status_order;type:varchar(225);"`
-	Makroskopis          string    `json:"makroskopis" grom:"column:makroskopis;type:varchar(255);"`
-	Microskopis          string    `json:"microskopis" grom:"column:microskopis;type:varchar(255);"`
-	Catatan              string    `json:"catatan"`
-	Saran                string    `json:"saran"`
-	Kesimpulan           string    `json:"kesimpulan"`
 	CreatedAt            time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt            time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -147,6 +142,11 @@ type OrderLabItems struct {
 	KeteranganNormal           string `json:"keterangan_normal" gorm:"column:keterangan_normal;type:varchar(255);"`
 	KeteranganMax              string `json:"keterangan_max" gorm:"column:keterangan_max;type:varchar(255);"`
 	KeteranganLebih            string `json:"keterangan_lebih" gorm:"column:keterangan_lebih;type:varchar(255);"`
+	Makroskopis                string `json:"makroskopis" grom:"column:makroskopis;type:varchar(255);"`
+	Microskopis                string `json:"microskopis" grom:"column:microskopis;type:varchar(255);"`
+	Catatan                    string `json:"catatan"`
+	Saran                      string `json:"saran"`
+	Kesimpulan                 string `json:"kesimpulan"`
 }
 
 type OrderLabItemsCreate struct {

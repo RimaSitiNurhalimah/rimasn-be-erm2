@@ -55,8 +55,8 @@ type DiagnosaSekunderCreate struct {
 }
 
 type TindakanCpptDokter struct {
-	Id           string `json:"id"`
-	Noregistrasi string `json:"no_registrasi"`
+	Id           string    `json:"id"`
+	Noregistrasi string    `json:"no_registrasi"`
 	KdICD_9      string    `json:"kd_icd_9"`
 	NamaICD_9    string    `json:"nama_icd_9"`
 	Deskripsi    string    `json:"deskripsi"`
@@ -71,9 +71,9 @@ type TindakanCpptDokterCreate struct {
 }
 
 type DiagnosaSekunderPerawat struct {
-	Id           string `json:"id"`
-	Noregistrasi string `json:"no_registrasi"`
-	KdSkdi       string `json:"kd_skdi"`
+	Id           string    `json:"id"`
+	Noregistrasi string    `json:"no_registrasi"`
+	KdSkdi       string    `json:"kd_skdi"`
 	NamaSkdi     string    `json:"nama_skdi"`
 	Deskripsi    string    `json:"deskripsi"`
 	Kategori     string    `json:"kategori"`
@@ -88,8 +88,8 @@ type TindakanCpptPerawatCreate struct {
 }
 
 type TindakanCpptPerawat struct {
-	Id           string `json:"id"`
-	Noregistrasi string `json:"no_registrasi"`
+	Id           string    `json:"id"`
+	Noregistrasi string    `json:"no_registrasi"`
 	KdSkdi       string    `json:"kd_skdi"`
 	NamaSkdi     string    `json:"nama_skdi"`
 	Deskripsi    string    `json:"deskripsi"`
@@ -169,6 +169,34 @@ type CpptEdit struct {
 type CpptEvaluasi struct {
 	ID       string `json:"id"`
 	Evaluasi string `json:"evaluasi"`
+}
+
+type DiagnosaSekunderUpdate struct {
+	Id         string `json:"id"`
+	KdICD_10   string `json:"kd_icd_10"`
+	NamaICD_10 string `json:"nama_icd_10"`
+	Deskripsi  string `json:"deskripsi"`
+}
+
+type TindakanCpptDokterUpdate struct {
+	Id        string `json:"id"`
+	KdICD_9   string `json:"kd_icd_9"`
+	NamaICD_9 string `json:"nama_icd_9"`
+	Deskripsi string `json:"deskripsi"`
+}
+
+type DiagnosaSekunderPerawatUpdate struct {
+	Id        string `json:"id"`
+	KdSkdi    string `json:"kd_skdi"`
+	NamaSkdi  string `json:"nama_skdi"`
+	Deskripsi string `json:"deskripsi"`
+}
+
+type TindakanCpptPerawatUpdate struct {
+	Id        string `json:"id"`
+	KdSkdi    string `json:"kd_skdi"`
+	NamaSkdi  string `json:"nama_skdi"`
+	Deskripsi string `json:"deskripsi"`
 }
 
 func (Cppt) TableName() string {

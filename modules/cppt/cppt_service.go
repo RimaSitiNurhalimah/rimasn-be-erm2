@@ -30,6 +30,10 @@ type CpptService interface {
 	DeleteTindakanCpptPerawat(id string) error
 	GetListDiagnosaAndTindakanDokter(noRegistrasi string) (map[string]interface{}, error)
 	GetListDiagnosaAndTindakanPerawat(noRegistrasi string) (map[string]interface{}, error)
+	UpdateDiagnosaSekunder(input *DiagnosaSekunderUpdate) (*DiagnosaSekunder, error)
+	UpdateTindakanCpptDokter(input *TindakanCpptDokterUpdate) (*TindakanCpptDokter, error)
+	UpdateDiagnosaSekunderPerawat(input *DiagnosaSekunderPerawatUpdate) (*DiagnosaSekunderPerawat, error)
+	UpdateTindakanCpptPerawat(input *TindakanCpptPerawatUpdate) (*TindakanCpptPerawat, error)
 }
 
 type cpptService struct {
@@ -521,4 +525,80 @@ func (s *cpptService) GetListDiagnosaAndTindakanPerawat(noRegistrasi string) (ma
 		"diagnosa_sekunder": diagnosa,
 		"tindakan":          tindakan,
 	}, nil
+}
+
+func (s *cpptService) UpdateDiagnosaSekunder(input *DiagnosaSekunderUpdate) (*DiagnosaSekunder, error) {
+	var diagnosa DiagnosaSekunder
+	if err := s.db.Where("id = ?", input.Id).First(&diagnosa).Error; err != nil {
+		return nil, fmt.Errorf("diagnosa not found: %v", err)
+	}
+
+	updates := map[string]interface{}{
+		"kd_icd_10":   input.KdICD_10,
+		"nama_icd_10": input.NamaICD_10,
+		"deskripsi":   input.Deskripsi,
+	}
+
+	if err := s.db.Model(&diagnosa).Updates(updates).Error; err != nil {
+		return nil, err
+	}
+
+	return &diagnosa, nil
+}
+
+func (s *cpptService) UpdateTindakanCpptDokter(input *TindakanCpptDokterUpdate) (*TindakanCpptDokter, error) {
+	var tindakan TindakanCpptDokter
+	if err := s.db.Where("id = ?", input.Id).First(&tindakan).Error; err != nil {
+		return nil, fmt.Errorf("tindakan not found: %v", err)
+	}
+
+	updates := map[string]interface{}{
+		"kd_icd_9":   input.KdICD_9,
+		"nama_icd_9": input.NamaICD_9,
+		"deskripsi":  input.Deskripsi,
+	}
+
+	if err := s.db.Model(&tindakan).Updates(updates).Error; err != nil {
+		return nil, err
+	}
+
+	return &tindakan, nil
+}
+
+func (s *cpptService) UpdateDiagnosaSekunderPerawat(input *DiagnosaSekunderPerawatUpdate) (*DiagnosaSekunderPerawat, error) {
+	var diagnosa DiagnosaSekunderPerawat
+	if err := s.db.Where("id = ?", input.Id).First(&diagnosa).Error; err != nil {
+		return nil, fmt.Errorf("diagnosa not found: %v", err)
+	}
+
+	updates := map[string]interface{}{
+		"kd_skdi":   input.KdSkdi,
+		"nama_skdi": input.NamaSkdi,
+		"deskripsi": input.Deskripsi,
+	}
+
+	if err := s.db.Model(&diagnosa).Updates(updates).Error; err != nil {
+		return nil, err
+	}
+
+	return &diagnosa, nil
+}
+
+func (s *cpptService) UpdateTindakanCpptPerawat(input *TindakanCpptPerawatUpdate) (*TindakanCpptPerawat, error) {
+	var tindakan TindakanCpptPerawat
+	if err := s.db.Where("id = ?", input.Id).First(&tindakan).Error; err != nil {
+		return nil, fmt.Errorf("tindakan not found: %v", err)
+	}
+
+	updates := map[string]interface{}{
+		"kd_skdi":   input.KdSkdi,
+		"nama_skdi": input.NamaSkdi,
+		"deskripsi": input.Deskripsi,
+	}
+
+	if err := s.db.Model(&tindakan).Updates(updates).Error; err != nil {
+		return nil, err
+	}
+
+	return &tindakan, nil
 }
