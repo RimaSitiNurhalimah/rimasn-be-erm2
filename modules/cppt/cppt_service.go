@@ -484,29 +484,18 @@ func (s *cpptService) DeleteTindakanCpptPerawat(id string) error {
 func (s *cpptService) GetListDiagnosaAndTindakanDokter(noRegistrasi string) (map[string]interface{}, error) {
 	var diagnosa []DiagnosaSekunder
 	var tindakan []TindakanCpptDokter
-	var cppt Cppt
 
-	// Get CPPT data
-	if err := s.db.Where("no_registrasi = ?", noRegistrasi).First(&cppt).Error; err != nil {
-		if err == gorm.ErrRecordNotFound {
-			return map[string]interface{}{
-				"diagnosa_sekunder": []DiagnosaSekunder{},
-				"tindakan":          []TindakanCpptDokter{},
-			}, nil
-		}
-		return nil, err
-	}
-
-	// Get diagnosa sekunder
+	// Get diagnosa sekunder independently
 	if err := s.db.Where("noregistrasi = ?", noRegistrasi).Find(&diagnosa).Error; err != nil {
 		return nil, err
 	}
 
-	// Get tindakan
+	// Get tindakan independently
 	if err := s.db.Where("noregistrasi = ?", noRegistrasi).Find(&tindakan).Error; err != nil {
 		return nil, err
 	}
 
+	// Return whatever data is found, even if one is empty
 	return map[string]interface{}{
 		"diagnosa_sekunder": diagnosa,
 		"tindakan":          tindakan,
@@ -516,29 +505,18 @@ func (s *cpptService) GetListDiagnosaAndTindakanDokter(noRegistrasi string) (map
 func (s *cpptService) GetListDiagnosaAndTindakanPerawat(noRegistrasi string) (map[string]interface{}, error) {
 	var diagnosa []DiagnosaSekunderPerawat
 	var tindakan []TindakanCpptPerawat
-	var cppt Cppt
 
-	// Get CPPT data
-	if err := s.db.Where("no_registrasi = ?", noRegistrasi).First(&cppt).Error; err != nil {
-		if err == gorm.ErrRecordNotFound {
-			return map[string]interface{}{
-				"diagnosa_sekunder": []DiagnosaSekunderPerawat{},
-				"tindakan":          []TindakanCpptPerawat{},
-			}, nil
-		}
-		return nil, err
-	}
-
-	// Get diagnosa sekunder
+	// Get diagnosa sekunder independently
 	if err := s.db.Where("noregistrasi = ?", noRegistrasi).Find(&diagnosa).Error; err != nil {
 		return nil, err
 	}
 
-	// Get tindakan
+	// Get tindakan independently
 	if err := s.db.Where("noregistrasi = ?", noRegistrasi).Find(&tindakan).Error; err != nil {
 		return nil, err
 	}
 
+	// Return whatever data is found, even if one is empty
 	return map[string]interface{}{
 		"diagnosa_sekunder": diagnosa,
 		"tindakan":          tindakan,
