@@ -112,11 +112,22 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, erro
 }
 
 func (s *orderLabService) CreateOrderLabItems(input *OrderLabItemsCreate) (*OrderLabItems, error) {
+	// Check order lab first to get tipe_lab
+	var orderLab OrderLab
+	if err := s.database.Table("erm.order_lab").
+		Where("nomor_order = ?", input.NomorOrder).
+		First(&orderLab).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, fmt.Errorf("order lab dengan nomor %s tidak ditemukan", input.NomorOrder)
+		}
+		return nil, fmt.Errorf("gagal mencari order lab: %v", err)
+	}
+
 	now := time.Now()
-	tindakan := OrderLabItems{
+	orderLabItem := OrderLabItems{
 		ID:               now.Format("20060102150405"),
 		IDItem:           input.IDItem,
-		TipeLab:          input.TipeLab,
+		TipeLab:          orderLab.TipeLab, // Automatically set from order lab
 		NomorOrder:       input.NomorOrder,
 		NamaItem:         input.NamaItem,
 		KategoriItem:     input.KategoriItem,
@@ -131,11 +142,11 @@ func (s *orderLabService) CreateOrderLabItems(input *OrderLabItemsCreate) (*Orde
 		KeteranganLebih:  input.KeteranganLebih,
 	}
 
-	if err := s.database.Table("erm.order_lab_items").Create(&tindakan).Error; err != nil {
+	if err := s.database.Table("erm.order_lab_items").Create(&orderLabItem).Error; err != nil {
 		return nil, err
 	}
 
-	return &tindakan, nil
+	return &orderLabItem, nil
 }
 
 func (s *orderLabService) Publish(nomorOrderLab string) error {
@@ -357,10 +368,28 @@ func (s *orderLabService) GetListOrderLabItems(noOrderLab string, limit, offset,
 	var orders []OrderLabItems
 	var totalRow int64
 
+	// Get tipe_lab from order_lab first
+	var orderLab OrderLab
+	if err := s.database.Table("erm.order_lab").
+		Where("nomor_order = ?", noOrderLab).
+		First(&orderLab).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, 0, fmt.Errorf("order lab dengan nomor %s tidak ditemukan", noOrderLab)
+		}
+		return nil, 0, fmt.Errorf("gagal mencari order lab: %v", err)
+	}
+
+	// Update items with empty tipe_lab
+	updateQuery := `UPDATE erm.order_lab_items 
+				   SET tipe_lab = ? 
+				   WHERE nomor_order = ? AND (tipe_lab IS NULL OR tipe_lab = '')`
+	if err := s.database.Exec(updateQuery, orderLab.TipeLab, noOrderLab).Error; err != nil {
+		return nil, 0, fmt.Errorf("gagal update tipe lab: %v", err)
+	}
+
 	query := s.database.Table("erm.order_lab_items").Model(&OrderLabItems{})
 	query = query.Where("nomor_order = ?", noOrderLab)
 
-	// Filter by tipe_lab if it's not empty
 	if tipeLab != "" {
 		query = query.Where("tipe_lab = ?", tipeLab)
 	}
@@ -383,6 +412,7 @@ func (s *orderLabService) GetListOrderLabItems(noOrderLab string, limit, offset,
 func (s *orderLabService) GetOrderLabItemByID(id string) (*OrderLabItems, error) {
 	var orderLabItem OrderLabItems
 
+	// Get the item first to get nomor_order
 	if err := s.database.Table("erm.order_lab_items").
 		Where("id = ?", id).
 		First(&orderLabItem).Error; err != nil {
@@ -390,6 +420,31 @@ func (s *orderLabService) GetOrderLabItemByID(id string) (*OrderLabItems, error)
 			return nil, fmt.Errorf("data dengan id %s tidak ditemukan", id)
 		}
 		return nil, fmt.Errorf("gagal mencari data: %v", err)
+	}
+
+	// If tipe_lab is empty, get it from order_lab and update
+	if orderLabItem.TipeLab == "" {
+		var orderLab OrderLab
+		if err := s.database.Table("erm.order_lab").
+			Where("nomor_order = ?", orderLabItem.NomorOrder).
+			First(&orderLab).Error; err != nil {
+			return nil, fmt.Errorf("gagal mencari order lab: %v", err)
+		}
+
+		// Update the item's tipe_lab
+		updateQuery := `UPDATE erm.order_lab_items 
+					   SET tipe_lab = ? 
+					   WHERE id = ?`
+		if err := s.database.Exec(updateQuery, orderLab.TipeLab, id).Error; err != nil {
+			return nil, fmt.Errorf("gagal update tipe lab: %v", err)
+		}
+
+		// Get updated item
+		if err := s.database.Table("erm.order_lab_items").
+			Where("id = ?", id).
+			First(&orderLabItem).Error; err != nil {
+			return nil, fmt.Errorf("gagal mengambil data terupdate: %v", err)
+		}
 	}
 
 	return &orderLabItem, nil
