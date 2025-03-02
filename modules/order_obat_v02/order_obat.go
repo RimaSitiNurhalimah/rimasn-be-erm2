@@ -84,6 +84,7 @@ type OrderObatCreate struct {
 	WaktuOrder          string `json:"waktu_order"`
 	TanggalResep        string `json:"tanggal_resep"`
 	Draf                string `json:"draf"`
+	NomorAntrianFarmasi string `json:"nomor_antrian_farmasi" gorm:"column:nomor_antrian_farmasi;type:varchar(225);"`
 }
 
 type PayloadOrderObat struct {
