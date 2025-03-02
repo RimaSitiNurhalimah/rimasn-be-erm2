@@ -226,7 +226,7 @@ func (c *PasienRawatJalanController) GetByKodeBooking(ctx *gin.Context) {
 	kodeBooking := ctx.Query("kode_booking")
 	noRegistrasi := ctx.Query("no_registrasi")
 	statusKedatanganStr := ctx.Query("status_kedatangan")
-	statusSelesaiLayananStr := ctx.Query("status_selesai_layanan")
+	statusSelesaiLayananStr := ctx.Query("status_kedatangan")
 
 	var statusKedatangan, statusSelesaiLayanan *bool
 
@@ -246,7 +246,9 @@ func (c *PasienRawatJalanController) GetByKodeBooking(ctx *gin.Context) {
 
 	pasien, err := c.service.GetByKodeBooking(kodeBooking, noRegistrasi, statusKedatangan, statusSelesaiLayanan)
 	if err != nil {
-		ctx.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusOK, gin.H{
+			"data": []PasienRawatJalan{},
+		})
 		return
 	}
 

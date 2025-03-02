@@ -1,5 +1,7 @@
 package cppt
 
+import "time"
+
 // import "gorm.io/gorm"
 
 type Cppt struct {
@@ -18,9 +20,6 @@ type Cppt struct {
 	Subjective               string `json:"subjective" gorm:"type:varchar(255)"`
 	Objective                string `json:"objective" gorm:"type:varchar(255)"`
 	Assesment                string `json:"assesment" gorm:"type:varchar(255)"`
-	KDDiagnosaPrimer         string `json:"kd_diagnosa_primer" gorm:"type:varchar(25)"`
-	DiagnosaPrimer           string `json:"diagnosa_primer" gorm:"type:text"`
-	DiagnosaPrimerTeks       string `json:"diagnosa_primer_teks" gorm:"type:text"`
 	TanggalCppt              string `json:"tanggal_cppt" gorm:"type:varchar(30)"`
 	WaktuCppt                string `json:"waktu_cppt" gorm:"type:varchar(30)"`
 	Planning                 string `json:"planning" gorm:"type:text"`
@@ -38,55 +37,71 @@ type Cppt struct {
 }
 
 type DiagnosaSekunder struct {
-	Id           string `json:"id"`
-	Noregistrasi string `json:"no_registrasi"`
-	KdICD_10     string `json:"kd_icd_10"`
-	NamaICD_10   string `json:"nama_icd_10"`
+	Id           string    `json:"id"`
+	Noregistrasi string    `json:"no_registrasi"`
+	KdICD_10     string    `json:"kd_icd_10"`
+	NamaICD_10   string    `json:"nama_icd_10"`
+	Deskripsi    string    `json:"deskripsi"`
+	Kategori     string    `json:"kategori"`
+	CreatedAt    time.Time `json:"-" gorm:"autoCreateTime"`
 }
 
 type DiagnosaSekunderCreate struct {
 	Noregistrasi string `json:"no_registrasi"`
 	KdICD_10     string `json:"kd_icd_10"`
 	NamaICD_10   string `json:"nama_icd_10"`
+	Deskripsi    string `json:"deskripsi"`
+	Kategori     string `json:"kategori"`
 }
 
 type TindakanCpptDokter struct {
 	Id           string `json:"id"`
 	Noregistrasi string `json:"no_registrasi"`
-	KdICD_9      string `json:"kd_icd_9"`
-	NamaICD_9    string `json:"nama_icd_9"`
+	KdICD_9      string    `json:"kd_icd_9"`
+	NamaICD_9    string    `json:"nama_icd_9"`
+	Deskripsi    string    `json:"deskripsi"`
+	CreatedAt    time.Time `json:"-" gorm:"autoCreateTime"`
 }
 
 type TindakanCpptDokterCreate struct {
 	Noregistrasi string `json:"no_registrasi"`
 	KdICD_9      string `json:"kd_icd_9"`
 	NamaICD_9    string `json:"nama_icd_9"`
+	Deskripsi    string `json:"deskripsi"`
 }
 
 type DiagnosaSekunderPerawat struct {
 	Id           string `json:"id"`
 	Noregistrasi string `json:"no_registrasi"`
 	KdSkdi       string `json:"kd_skdi"`
-	NamaSkdi     string `json:"nama_skdi"`
+	NamaSkdi     string    `json:"nama_skdi"`
+	Deskripsi    string    `json:"deskripsi"`
+	Kategori     string    `json:"kategori"`
+	CreatedAt    time.Time `json:"-" gorm:"autoCreateTime"`
 }
 
 type TindakanCpptPerawatCreate struct {
 	Noregistrasi string `json:"no_registrasi"`
 	KdSkdi       string `json:"kd_skdi"`
 	NamaSkdi     string `json:"nama_skdi"`
+	Deskripsi    string `json:"deskripsi"`
 }
 
 type TindakanCpptPerawat struct {
 	Id           string `json:"id"`
 	Noregistrasi string `json:"no_registrasi"`
-	KdSkdi       string `json:"kd_skdi"`
-	NamaSkdi     string `json:"nama_skdi"`
+	KdSkdi       string    `json:"kd_skdi"`
+	NamaSkdi     string    `json:"nama_skdi"`
+	Deskripsi    string    `json:"deskripsi"`
+	CreatedAt    time.Time `json:"-" gorm:"autoCreateTime"`
 }
 
 type DiagnosaSekunderPerawatCreate struct {
 	Noregistrasi string `json:"no_registrasi"`
 	KdSkdi       string `json:"kd_skdi"`
 	NamaSkdi     string `json:"nama_skdi"`
+	Deskripsi    string `json:"deskripsi"`
+	Kategori     string `json:"kategori"`
 }
 
 type CpptCreate struct {

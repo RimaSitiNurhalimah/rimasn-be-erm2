@@ -257,8 +257,6 @@ func (s *cpptService) SendToRmById(id string) (*Cppt, error) {
 		"subjective":                 cppt.Subjective,
 		"objective":                  cppt.Objective,
 		"assesment":                  cppt.Assesment,
-		"kd_diagnosa_primer":         cppt.KDDiagnosaPrimer,
-		"diagnosa_primer":            cppt.DiagnosaPrimer,
 		"planning":                   cppt.Planning,
 		"instruksi_tenaga_kesehatan": cppt.InstruksiTenagaKesehatan,
 		"evaluasi":                   cppt.Evaluasi,
@@ -329,12 +327,34 @@ func (s *cpptService) RiwayatCppt(noRegistrasi, noRm string) ([]Cppt, error) {
 }
 
 func (s *cpptService) CreateDiagnosaSekunder(input *DiagnosaSekunderCreate) (*DiagnosaSekunder, error) {
+	// Check if a primary diagnosis already exists for this registration
+	if input.Kategori == "primer" {
+		var existing DiagnosaSekunder
+		result := s.db.Where("noregistrasi = ? AND kategori = 'primer'", input.Noregistrasi).First(&existing)
+
+		if result.Error == nil {
+			// Update existing primary diagnosis
+			updates := map[string]interface{}{
+				"kd_icd_10":   input.KdICD_10,
+				"nama_icd_10": input.NamaICD_10,
+				"deskripsi":   input.Deskripsi,
+			}
+
+			if err := s.db.Model(&existing).Updates(updates).Error; err != nil {
+				return nil, err
+			}
+			return &existing, nil
+		}
+	}
+
 	now := time.Now()
 	diagnosaSekunder := &DiagnosaSekunder{
 		Id:           now.Format("20060102150405"),
 		Noregistrasi: input.Noregistrasi,
 		KdICD_10:     input.KdICD_10,
 		NamaICD_10:   input.NamaICD_10,
+		Deskripsi:    input.Deskripsi,
+		Kategori:     input.Kategori,
 	}
 
 	if err := s.db.Create(diagnosaSekunder).Error; err != nil {
@@ -351,6 +371,7 @@ func (s *cpptService) CreateTindakanCpptDokter(input *TindakanCpptDokterCreate) 
 		Noregistrasi: input.Noregistrasi,
 		KdICD_9:      input.KdICD_9,
 		NamaICD_9:    input.NamaICD_9,
+		Deskripsi:    input.Deskripsi,
 	}
 
 	if err := s.db.Create(tindakan).Error; err != nil {
@@ -361,12 +382,35 @@ func (s *cpptService) CreateTindakanCpptDokter(input *TindakanCpptDokterCreate) 
 }
 
 func (s *cpptService) CreateDiagnosaSekunderPerawat(input *DiagnosaSekunderPerawatCreate) (*DiagnosaSekunderPerawat, error) {
+	// Check if a primary diagnosis already exists for this registration
+	if input.Kategori == "primer" {
+		var existing DiagnosaSekunderPerawat
+		result := s.db.Where("noregistrasi = ? AND kategori = 'primer'", input.Noregistrasi).First(&existing)
+
+		if result.Error == nil {
+			// Update existing primary diagnosis
+			updates := map[string]interface{}{
+				"kd_skdi":   input.KdSkdi,
+				"nama_skdi": input.NamaSkdi,
+				"deskripsi": input.Deskripsi,
+			}
+
+			if err := s.db.Model(&existing).Updates(updates).Error; err != nil {
+				return nil, err
+			}
+			return &existing, nil
+		}
+	}
+
+	// Create new diagnosis (for non-primary or if primary doesn't exist)
 	now := time.Now()
 	diagnosaSekunderPerawat := &DiagnosaSekunderPerawat{
 		Id:           now.Format("20060102150405"),
 		Noregistrasi: input.Noregistrasi,
 		KdSkdi:       input.KdSkdi,
 		NamaSkdi:     input.NamaSkdi,
+		Deskripsi:    input.Deskripsi,
+		Kategori:     input.Kategori,
 	}
 
 	if err := s.db.Create(diagnosaSekunderPerawat).Error; err != nil {
@@ -383,6 +427,7 @@ func (s *cpptService) CreateTindakanCpptPerawat(input *TindakanCpptPerawatCreate
 		Noregistrasi: input.Noregistrasi,
 		KdSkdi:       input.KdSkdi,
 		NamaSkdi:     input.NamaSkdi,
+		Deskripsi:    input.Deskripsi,
 	}
 
 	if err := s.db.Create(tindakanPerawat).Error; err != nil {
@@ -445,7 +490,6 @@ func (s *cpptService) GetListDiagnosaAndTindakanDokter(noRegistrasi string) (map
 	if err := s.db.Where("no_registrasi = ?", noRegistrasi).First(&cppt).Error; err != nil {
 		if err == gorm.ErrRecordNotFound {
 			return map[string]interface{}{
-				"diagnosa_primer":   nil,
 				"diagnosa_sekunder": []DiagnosaSekunder{},
 				"tindakan":          []TindakanCpptDokter{},
 			}, nil
@@ -463,15 +507,7 @@ func (s *cpptService) GetListDiagnosaAndTindakanDokter(noRegistrasi string) (map
 		return nil, err
 	}
 
-	// Prepare diagnosa primer response
-	diagnosaPrimer := map[string]interface{}{
-		"kd_diagnosa_primer":   cppt.KDDiagnosaPrimer,
-		"diagnosa_primer":      cppt.DiagnosaPrimer,
-		"diagnosa_primer_teks": cppt.DiagnosaPrimerTeks,
-	}
-
 	return map[string]interface{}{
-		"diagnosa_primer":   diagnosaPrimer,
 		"diagnosa_sekunder": diagnosa,
 		"tindakan":          tindakan,
 	}, nil
@@ -486,7 +522,6 @@ func (s *cpptService) GetListDiagnosaAndTindakanPerawat(noRegistrasi string) (ma
 	if err := s.db.Where("no_registrasi = ?", noRegistrasi).First(&cppt).Error; err != nil {
 		if err == gorm.ErrRecordNotFound {
 			return map[string]interface{}{
-				"diagnosa_primer":   nil,
 				"diagnosa_sekunder": []DiagnosaSekunderPerawat{},
 				"tindakan":          []TindakanCpptPerawat{},
 			}, nil
@@ -504,15 +539,7 @@ func (s *cpptService) GetListDiagnosaAndTindakanPerawat(noRegistrasi string) (ma
 		return nil, err
 	}
 
-	// Prepare diagnosa primer response
-	diagnosaPrimer := map[string]interface{}{
-		"kd_diagnosa_primer":   cppt.KDDiagnosaPrimer,
-		"diagnosa_primer":      cppt.DiagnosaPrimer,
-		"diagnosa_primer_teks": cppt.DiagnosaPrimerTeks,
-	}
-
 	return map[string]interface{}{
-		"diagnosa_primer":   diagnosaPrimer,
 		"diagnosa_sekunder": diagnosa,
 		"tindakan":          tindakan,
 	}, nil

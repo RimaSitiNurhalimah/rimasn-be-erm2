@@ -5,7 +5,6 @@ import (
 	"errors"
 	"fmt"
 	"log"
-	"strings"
 	"time"
 
 	"github.com/nats-io/nats.go"
@@ -193,6 +192,7 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 		WaktuPelaksanaan:    input.WaktuPelaksanaan,
 		TanggalPengambilan:  input.TanggalPengambilan,
 		WaktuPengambilan:    input.WaktuPengambilan,
+		NomorAntrianFarmasi: input.NomorAntrianFarmasi,
 		CreatedAt:           time.Now(),
 	}
 
@@ -649,38 +649,41 @@ func (s *orderObatService) PublishOrderObat(nomorResep string) error {
 		return fmt.Errorf("gagal mencari data di database: %v", err)
 	}
 
-	// Generate nomor antrian
-	var count int64
-	err := s.database.Model(&OrderObat{}).
-		Where("DATE(created_at) = CURRENT_DATE AND LOWER(tujuan_order) = ? AND nomor_antrian_farmasi != ''",
-			strings.ToLower(orderObat.TujuanOrder)).
-		Count(&count).Error
-	if err != nil {
-		return fmt.Errorf("gagal mendapatkan urutan: %v", err)
-	}
-	urutan := count + 1
+	// Comment out pharmacy queue number generation
+	/*
+		// Generate nomor antrian
+		var count int64
+		err := s.database.Model(&OrderObat{}).
+			Where("DATE(created_at) = CURRENT_DATE AND LOWER(tujuan_order) = ? AND nomor_antrian_farmasi != ''",
+				strings.ToLower(orderObat.TujuanOrder)).
+			Count(&count).Error
+		if err != nil {
+			return fmt.Errorf("gagal mendapatkan urutan: %v", err)
+		}
+		urutan := count + 1
 
-	// Mapping kode tujuan order
-	kodeTujuan := map[string]string{
-		"apotek rawat jalan":     "RJ",
-		"apotek rawat inap":      "RI",
-		"depo igd":               "IGD",
-		"depo aeptis dispensing": "AD",
-		"depo bedah":             "BD",
-		"depo hemodialisa":       "HD",
-		"depo icu":               "ICU",
-		"depo ok":                "OK",
-		"depo kanca sehati":      "KS",
-	}
+		// Mapping kode tujuan order
+		kodeTujuan := map[string]string{
+			"apotek rawat jalan":     "RJ",
+			"apotek rawat inap":      "RI",
+			"depo igd":               "IGD",
+			"depo aeptis dispensing": "AD",
+			"depo bedah":             "BD",
+			"depo hemodialisa":       "HD",
+			"depo icu":               "ICU",
+			"depo ok":                "OK",
+			"depo kanca sehati":      "KS",
+		}
 
-	// Format nomor antrian: kode + 4 digit urutan
-	kode, exists := kodeTujuan[strings.ToLower(orderObat.TujuanOrder)]
-	if !exists {
-		return fmt.Errorf("kode tujuan order tidak ditemukan untuk: %s", orderObat.TujuanOrder)
-	}
+		// Format nomor antrian: kode + 4 digit urutan
+		kode, exists := kodeTujuan[strings.ToLower(orderObat.TujuanOrder)]
+		if !exists {
+			return fmt.Errorf("kode tujuan order tidak ditemukan untuk: %s", orderObat.TujuanOrder)
+		}
 
-	nomorAntrian := fmt.Sprintf("%s%04d", kode, urutan)
-	orderObat.NomorAntrianFarmasi = nomorAntrian
+		nomorAntrian := fmt.Sprintf("%s%04d", kode, urutan)
+		orderObat.NomorAntrianFarmasi = nomorAntrian
+	*/
 
 	// Get existing data
 	if err := s.database.Table("erm.order_obat_racikan").Where("nomor_resep = ?", nomorResep).Find(&listOrderObatRacikan).Error; err != nil {
@@ -709,7 +712,7 @@ func (s *orderObatService) PublishOrderObat(nomorResep string) error {
 		  nomor_antrian_farmasi = ?
           WHERE nomor_resep = ?`
 
-	if err := s.database.Exec(queryU, formattedTime, "Terkirim ke farmasi", nomorAntrian, nomorResep).Error; err != nil {
+	if err := s.database.Exec(queryU, formattedTime, "Terkirim ke farmasi", "", nomorResep).Error; err != nil {
 		return fmt.Errorf("gagal update status KirimKeFarmasi order obat: %v", err)
 	}
 
