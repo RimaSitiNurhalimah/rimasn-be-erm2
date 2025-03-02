@@ -372,6 +372,7 @@ func (s *pasienOperasiService) UpdateAnestesi(nomorOrder string, input *UpdateDo
 
 type OperasiResponse struct {
 	KodeBooking    string `json:"kodebooking"`
+	NoPesertaBpjs  string `json:"no_peserta_bpjs"`
 	TanggalOperasi string `json:"tanggaloperasi"`
 	JenisTindakan  string `json:"jenistindakan"`
 	KodePoli       string `json:"kodepoli"`
@@ -388,28 +389,39 @@ func (s *pasienOperasiService) GetByNoRegistrasi(noReg string) ([]OperasiRespons
 		Where("no_peserta_bpjs = ?", noReg).
 		Find(&pasienOperasiList).Error; err != nil {
 		s.logger.Printf("Error saat mencari data: %v", err)
-		return nil, fmt.Errorf("gagal mendapatkan data: %v", err)
+		return []OperasiResponse{}, fmt.Errorf("gagal mendapatkan data: %v", err)
+	}
+
+	if len(pasienOperasiList) == 0 {
+		s.logger.Print("Tidak ada data yang ditemukan")
+		return []OperasiResponse{}, nil
+	}
+
+	var totalTerlaksana int
+	for _, op := range pasienOperasiList {
+		if op.StatusOrder == "selesai" {
+			totalTerlaksana++
+		}
 	}
 
 	var response []OperasiResponse
 	for _, pasienOperasi := range pasienOperasiList {
 		operasiResp := OperasiResponse{
 			KodeBooking:    pasienOperasi.KodeBooking,
+			NoPesertaBpjs:  pasienOperasi.NoPesertaBpjs,
 			TanggalOperasi: pasienOperasi.TanggalOperasi,
 			JenisTindakan:  pasienOperasi.MacamOperasi,
 			KodePoli:       strconv.FormatInt(pasienOperasi.KdUnitLayanan, 10),
 			NamaPoli:       pasienOperasi.NamaUnitLayanan,
-			Terlaksana:     0,
+			Terlaksana:     totalTerlaksana,
 			StatusOrder:    pasienOperasi.StatusOrder,
-		}
-
-		if pasienOperasi.StatusOrder == "selesai" {
-			operasiResp.Terlaksana = 1
 		}
 
 		response = append(response, operasiResp)
 	}
 
+	s.logger.Printf("Berhasil mendapatkan %d data operasi dengan %d operasi selesai",
+		len(response), totalTerlaksana)
 	return response, nil
 }
 
