@@ -54,6 +54,7 @@ func (s *orderOperasiService) CreateOrderOperasi(input *OrderOperasiCreate) (*Or
 	orderOperasi := OrderOperasi{
 		NomorOrder:                    now.Format("20060102150405"),
 		NoRegistrasi:                  input.NoRegistrasi,
+		NoPesertaBpjs:                 input.NoPesertaBpjs,
 		KodeBooking:                   input.KodeBooking,
 		NoRm:                          input.NoRm,
 		NamaPasien:                    input.NamaPasien,
@@ -193,6 +194,7 @@ func (s *orderOperasiService) PublishOrder(nomorOrder string) error {
 	now := time.Now()
 	payload := OrderOperasi{
 		NomorOrder:                    orderOperasi.NomorOrder,
+		NoPesertaBpjs:                 orderOperasi.NoPesertaBpjs,
 		KodeBooking:                   orderOperasi.KodeBooking,
 		NoRm:                          orderOperasi.NoRm,
 		NamaPasien:                    orderOperasi.NamaPasien,

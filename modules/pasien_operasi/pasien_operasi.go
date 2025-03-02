@@ -6,6 +6,7 @@ import (
 
 type PasienOperasi struct {
 	NomorOrder                    string `json:"nomor_order" grom:"column:nomor_order;primaryKey"`
+	NoPesertaBpjs                 string `json:"no_peserta_bpjs" gorm:"type:varchar(30)"`
 	KodeBooking                   string `json:"kode_booking" gorm:"column:kode_booking;type:varchar(255);"`
 	NoRegistrasi                  string `json:"no_registrasi" gorm:"column:no_registrasi;type:varchar(255);"`
 	NoRm                          string `json:"no_rm" gorm:"column:no_rm;type:varchar(255);"`
@@ -73,8 +74,8 @@ type PasienOperasi struct {
 	AnestesiJenis       string `json:"anestesi_jenis" gorm:"column:anestesi_jenis;type:varchar(255);"`
 	AnestesiBahan       string `json:"anestesi_bahan" gorm:"column:anestesi_bahan;type:varchar(255);"`
 
-	CreatedAt time.Time `json:"-" gorm:"autoCreateTime"`
-	UpdatedAt time.Time `json:"-" gorm:"autoUpdateTime"`
+	CreatedAt time.Time `json:"created_at" gorm:"autoCreateTime"`
+	UpdatedAt time.Time `json:"updated_at" gorm:"autoUpdateTime"`
 }
 
 type UpdateDokterOperator struct {
