@@ -61,5 +61,9 @@ func (s *CpptServer) Init() {
 		cpptRouter.DELETE("/delete-tindakan-perawat/:id", cpptController.DeleteTindakanPerawat)
 		cpptRouter.GET("/list-diagnosa-tindakan-dokter/:no_registrasi", cpptController.GetListDiagnosaAndTindakanDokter)
 		cpptRouter.GET("/list-diagnosa-tindakan-perawat/:no_registrasi", cpptController.GetListDiagnosaAndTindakanPerawat)
+		cpptRouter.PUT("/update-diagnosa-sekunder", cpptController.UpdateDiagnosaSekunder)
+		cpptRouter.PUT("/update-tindakan-dokter", cpptController.UpdateTindakanDokter)
+		cpptRouter.PUT("/update-diagnosa-sekunder-perawat", cpptController.UpdateDiagnosaSekunderPerawat)
+		cpptRouter.PUT("/update-tindakan-perawat", cpptController.UpdateTindakanPerawat)
 	}
 }
