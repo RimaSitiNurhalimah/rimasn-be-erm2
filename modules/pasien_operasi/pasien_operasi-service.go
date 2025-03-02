@@ -385,7 +385,7 @@ func (s *pasienOperasiService) GetByNoRegistrasi(noReg string) ([]OperasiRespons
 
 	var pasienOperasiList []PasienOperasi
 	if err := s.database.Table("erm.pasien_operasi").
-		Where("no_registrasi = ?", noReg).
+		Where("no_peserta_bpjs = ?", noReg).
 		Find(&pasienOperasiList).Error; err != nil {
 		s.logger.Printf("Error saat mencari data: %v", err)
 		return nil, fmt.Errorf("gagal mendapatkan data: %v", err)
@@ -396,7 +396,7 @@ func (s *pasienOperasiService) GetByNoRegistrasi(noReg string) ([]OperasiRespons
 		operasiResp := OperasiResponse{
 			KodeBooking:    pasienOperasi.KodeBooking,
 			TanggalOperasi: pasienOperasi.TanggalOperasi,
-			JenisTindakan:  pasienOperasi.DiganosaPraBedah,
+			JenisTindakan:  pasienOperasi.MacamOperasi,
 			KodePoli:       strconv.FormatInt(pasienOperasi.KdUnitLayanan, 10),
 			NamaPoli:       pasienOperasi.NamaUnitLayanan,
 			Terlaksana:     0,

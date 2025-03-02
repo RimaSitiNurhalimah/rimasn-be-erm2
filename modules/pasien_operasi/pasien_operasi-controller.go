@@ -270,7 +270,7 @@ func (c *PasienOperasiController) UpdateAnestesi(ctx *gin.Context) {
 }
 
 func (c *PasienOperasiController) GetByNoRegistrasi(ctx *gin.Context) {
-	noRegistrasi := ctx.Param("no_registrasi")
+	noRegistrasi := ctx.Param("no_peserta_bpjs")
 	if noRegistrasi == "" {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi is required"})
 		return

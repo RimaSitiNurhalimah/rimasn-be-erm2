@@ -41,7 +41,7 @@ func (s *PasienOperasiServer) Init() {
 	controller := NewPasienOperasiController(service2)
 	orderRadiologi := s.apiRoutes.Group("/v1.0/pasien-operasi")
 	{
-		orderRadiologi.GET("/get-by-no-registrasi/:no_registrasi", controller.GetByNoRegistrasi)
+		orderRadiologi.GET("/get-by-no-registrasi/:no_peserta_bpjs", controller.GetByNoRegistrasi)
 		orderRadiologi.GET("/getlist-pasien-by-no-registrasi/:no_registrasi", controller.GetListOrderByNoRegistrasi)
 		orderRadiologi.DELETE("/delete-order/:nomor_order", controller.DeleteOrder)
 		orderRadiologi.GET("/getlist", controller.GetList)
