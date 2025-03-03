@@ -432,3 +432,24 @@ func (c *PasienOperasiController) GetOperasiByTanggal(ctx *gin.Context) {
 		"data": result,
 	})
 }
+
+func (c *PasienOperasiController) GetByNomorOrder(ctx *gin.Context) {
+	nomorOrder := ctx.Param("nomor_order")
+	if nomorOrder == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nomor order tidak boleh kosong"})
+		return
+	}
+
+	c.logger.Printf("Menerima request GET pasien operasi dengan Nomor Order: %s", nomorOrder)
+
+	result, err := c.service.GetByNomorOrder(nomorOrder)
+	if err != nil {
+		c.logger.Printf("Error dari service: %v", err)
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"data": result,
+	})
+}

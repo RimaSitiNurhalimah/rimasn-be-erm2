@@ -27,6 +27,7 @@ type PasienOperasiService interface {
 	GetRange(tglOperasiAwal, tglOperasiAkhir string) ([]PasienOperasi, error)
 	GetOperasiByTahunBulan(tahun string, bulan string) ([]DateCount, error)
 	GetOperasiByTanggal(tanggal string) ([]PasienOperasiByTanggal, error)
+	GetByNomorOrder(nomorOrder string) (*PasienOperasi, error)
 }
 
 type pasienOperasiService struct {
@@ -557,4 +558,22 @@ func (s *pasienOperasiService) GetOperasiByTanggal(tanggal string) ([]PasienOper
 
 	s.logger.Printf("Berhasil mendapatkan data operasi: %d records", len(results))
 	return results, nil
+}
+
+func (s *pasienOperasiService) GetByNomorOrder(nomorOrder string) (*PasienOperasi, error) {
+	s.logger.Printf("Mencari data pasien operasi dengan Nomor Order: %s", nomorOrder)
+
+	var pasienOperasi PasienOperasi
+	if err := s.database.Table("erm.pasien_operasi").
+		Where("nomor_order = ?", nomorOrder).
+		First(&pasienOperasi).Error; err != nil {
+		s.logger.Printf("Error saat mencari data: %v", err)
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, fmt.Errorf("data dengan nomor order %s tidak ditemukan", nomorOrder)
+		}
+		return nil, fmt.Errorf("gagal mendapatkan data: %v", err)
+	}
+
+	s.logger.Printf("Berhasil mendapatkan data pasien operasi dengan Nomor Order: %s", nomorOrder)
+	return &pasienOperasi, nil
 }
