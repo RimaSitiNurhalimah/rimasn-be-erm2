@@ -122,11 +122,20 @@ func (c *PasienOperasiController) GetList(ctx *gin.Context) {
 	kdUnitLayananStr := ctx.Query("kd_unit_layanan")
 	kdDokterAnestesiStr := ctx.Query("kd_dokter_anestesi")
 	kdRuanganStr := ctx.Query("kd_ruangan")
+	kdPerawatInstrumenStr := ctx.Query("kd_perawat_instrumen")
+	kdPerawatAsistenStr := ctx.Query("kd_perawat_asisten")
 
 	limit := 10
 	offset := 0
 	page := 0
 	var kdDokterOperator int64 = 0
+	var kdDokterPengirim int64 = 0
+	var kdUnitLayananDokterOperator int64 = 0
+	var kdUnitLayanan int64 = 0
+	var kdDokterAnestesi int64 = 0
+	var kdRuangan int64 = 0
+	var kdPerawatInstrumen int64 = 0
+	var kdPerawatAsisten int64 = 0
 
 	if limitStr != "" {
 		if l, err := strconv.Atoi(limitStr); err == nil {
@@ -145,12 +154,6 @@ func (c *PasienOperasiController) GetList(ctx *gin.Context) {
 			page = p
 		}
 	}
-
-	var kdDokterPengirim int64 = 0
-	var kdUnitLayananDokterOperator int64 = 0
-	var kdUnitLayanan int64 = 0
-	var kdDokterAnestesi int64 = 0
-	var kdRuangan int64 = 0
 
 	if kdDokterOperatorStr != "" {
 		if kd, err := strconv.ParseInt(kdDokterOperatorStr, 10, 64); err == nil {
@@ -188,7 +191,27 @@ func (c *PasienOperasiController) GetList(ctx *gin.Context) {
 		}
 	}
 
-	list, totalRow, err := c.service.GetList(limit, offset, page, search, noRegistrasi, statusOrder, kdDokterOperator, kdDokterPengirim, kdUnitLayananDokterOperator, kdUnitLayanan, kdDokterAnestesi, kdRuangan)
+	if kdPerawatInstrumenStr != "" {
+		if kd, err := strconv.ParseInt(kdPerawatInstrumenStr, 10, 64); err == nil {
+			kdPerawatInstrumen = kd
+		}
+	}
+
+	if kdPerawatAsistenStr != "" {
+		if kd, err := strconv.ParseInt(kdPerawatAsistenStr, 10, 64); err == nil {
+			kdPerawatAsisten = kd
+		}
+	}
+
+	list, totalRow, err := c.service.GetList(
+		limit, offset, page,
+		search, noRegistrasi, statusOrder,
+		kdDokterOperator, kdDokterPengirim,
+		kdUnitLayananDokterOperator, kdUnitLayanan,
+		kdDokterAnestesi, kdRuangan,
+		kdPerawatInstrumen, kdPerawatAsisten,
+	)
+
 	if err != nil {
 		c.logger.Printf("Error dari service: %v", err)
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -399,6 +422,27 @@ func (c *PasienOperasiController) GetOperasiByTanggal(ctx *gin.Context) {
 	}
 
 	result, err := c.service.GetOperasiByTanggal(tanggal)
+	if err != nil {
+		c.logger.Printf("Error dari service: %v", err)
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"data": result,
+	})
+}
+
+func (c *PasienOperasiController) GetByNomorOrder(ctx *gin.Context) {
+	nomorOrder := ctx.Param("nomor_order")
+	if nomorOrder == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nomor order tidak boleh kosong"})
+		return
+	}
+
+	c.logger.Printf("Menerima request GET pasien operasi dengan Nomor Order: %s", nomorOrder)
+
+	result, err := c.service.GetByNomorOrder(nomorOrder)
 	if err != nil {
 		c.logger.Printf("Error dari service: %v", err)
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
