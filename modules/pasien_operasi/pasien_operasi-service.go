@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"log"
 	"os"
-	"strconv"
 	"time"
 
 	"github.com/nats-io/nats.go"
@@ -86,42 +85,6 @@ func (s *pasienOperasiService) GetListOrderOperasi(noReg string, limit, offset, 
 
 	return orders, totalRow, nil
 }
-
-// func (s *orderOperasiService) UpdateOrder(input *OrderOperasiUpdate) (*OrderOperasi, error) {
-// 	s.logger.Printf("Memulai update order operasi dengan Nomor Order: %s", input.NomorOrder)
-// 	var orderOperasi OrderOperasi
-
-// 	if err := s.database.Table("erm.order_operasi").
-// 		Where("nomor_order = ?", input.NomorOrder).
-// 		First(&orderOperasi).Error; err != nil {
-// 		s.logger.Printf("Gagal menemukan order operasi: %v", err)
-// 		if errors.Is(err, gorm.ErrRecordNotFound) {
-// 			return nil, fmt.Errorf("data dengan kode order %s tidak ditemukan", input.NomorOrder)
-// 		}
-// 		return nil, fmt.Errorf("gagal menemukan data: %v", err)
-// 	}
-
-// 	orderOperasi.KdDokterOperator = input.KdDokterOperator
-// 	orderOperasi.NamaDokterOperator = input.NamaDokterOperator
-// 	orderOperasi.TanggalOperasi = input.TanggalOperasi
-// 	orderOperasi.JamMulai = input.JamMulai
-// 	orderOperasi.JamSelesai = input.JamSelesai
-// 	orderOperasi.DiganosaPraBedah = input.DiganosaPraBedah
-// 	orderOperasi.GolonganOperasi = input.GolonganOperasi
-// 	orderOperasi.MacamOperasi = input.MacamOperasi
-// 	orderOperasi.UrgensiOperasi = input.UrgensiOperasi
-// 	orderOperasi.KdUnitLayananDokterOperator = input.KdUnitLayananDokterOperator
-// 	orderOperasi.NamaUnitLayananDokterOperator = input.NamaUnitLayananDokterOperator
-
-// 	if err := s.database.Table("erm.order_operasi").
-// 		Where("nomor_order = ?", input.NomorOrder).
-// 		Updates(&orderOperasi).Error; err != nil {
-// 		s.logger.Printf("Gagal menyimpan perubahan order operasi: %v", err)
-// 		return nil, fmt.Errorf("gagal menyimpan perubahan untuk kode order %s: %v", input.NomorOrder, err)
-// 	}
-// 	s.logger.Printf("Berhasil mengupdate order operasi dengan Nomor Order: %s", input.NomorOrder)
-// 	return &orderOperasi, nil
-// }
 
 func (s *pasienOperasiService) PublishOrder(nomorOrder string) error {
 	s.logger.Printf("Memulai proses publish order operasi dengan Nomor Order: %s", nomorOrder)
@@ -408,6 +371,7 @@ func (s *pasienOperasiService) UpdateAnestesi(nomorOrder string, input *UpdateDo
 
 type OperasiResponse struct {
 	KodeBooking    string `json:"kodebooking"`
+	NoPesertaBpjs  string `json:"no_peserta_bpjs"`
 	TanggalOperasi string `json:"tanggaloperasi"`
 	JenisTindakan  string `json:"jenistindakan"`
 	KodePoli       string `json:"kodepoli"`
@@ -421,31 +385,42 @@ func (s *pasienOperasiService) GetByNoRegistrasi(noReg string) ([]OperasiRespons
 
 	var pasienOperasiList []PasienOperasi
 	if err := s.database.Table("erm.pasien_operasi").
-		Where("no_registrasi = ?", noReg).
+		Where("no_peserta_bpjs = ?", noReg).
 		Find(&pasienOperasiList).Error; err != nil {
 		s.logger.Printf("Error saat mencari data: %v", err)
-		return nil, fmt.Errorf("gagal mendapatkan data: %v", err)
+		return []OperasiResponse{}, fmt.Errorf("gagal mendapatkan data: %v", err)
+	}
+
+	if len(pasienOperasiList) == 0 {
+		s.logger.Print("Tidak ada data yang ditemukan")
+		return []OperasiResponse{}, nil
+	}
+
+	var totalTerlaksana int
+	for _, op := range pasienOperasiList {
+		if op.StatusOrder == "selesai" {
+			totalTerlaksana++
+		}
 	}
 
 	var response []OperasiResponse
 	for _, pasienOperasi := range pasienOperasiList {
 		operasiResp := OperasiResponse{
 			KodeBooking:    pasienOperasi.KodeBooking,
+			NoPesertaBpjs:  pasienOperasi.NoPesertaBpjs,
 			TanggalOperasi: pasienOperasi.TanggalOperasi,
-			JenisTindakan:  pasienOperasi.DiganosaPraBedah,
-			KodePoli:       strconv.FormatInt(pasienOperasi.KdUnitLayanan, 10),
+			JenisTindakan:  pasienOperasi.MacamOperasi,
+			KodePoli:       pasienOperasi.KDUnitBpjs,
 			NamaPoli:       pasienOperasi.NamaUnitLayanan,
-			Terlaksana:     0,
+			Terlaksana:     totalTerlaksana,
 			StatusOrder:    pasienOperasi.StatusOrder,
-		}
-
-		if pasienOperasi.StatusOrder == "selesai" {
-			operasiResp.Terlaksana = 1
 		}
 
 		response = append(response, operasiResp)
 	}
 
+	s.logger.Printf("Berhasil mendapatkan %d data operasi dengan %d operasi selesai",
+		len(response), totalTerlaksana)
 	return response, nil
 }
 

@@ -18,6 +18,7 @@ type PasienRawatJalanService interface {
 	GetByNoRegistrasi(noRegistrasi string) (PasienRawatJalan, error)
 	SendStatus(noRegistrasi string) error
 	GetAllPatientsCount(kdUnitBpjs, kdDokterBpjs, tanggalRegistrasi string) (map[string]interface{}, error)
+	GetByKodeBooking(kodeBooking, noRegistrasi string, statusKedatangan, statusSelesaiLayanan *bool) (PasienRawatJalan, error)
 }
 
 type pasienRawatJalanService struct {
@@ -275,4 +276,37 @@ func filterByParams(kdUnitBpjs, kdDokterBpjs, tanggalRegistrasi string) func(db 
 		}
 		return db
 	}
+}
+
+func (s *pasienRawatJalanService) GetByKodeBooking(kodeBooking, noRegistrasi string, statusKedatangan, statusSelesaiLayanan *bool) (PasienRawatJalan, error) {
+	var pasien PasienRawatJalan
+
+	if kodeBooking == "" && noRegistrasi == "" {
+		return pasien, fmt.Errorf("kode_booking atau no_registrasi harus diisi")
+	}
+
+	query := s.db.Model(&PasienRawatJalan{})
+
+	if kodeBooking != "" {
+		query = query.Where("kode_booking = ?", kodeBooking)
+	}
+
+	if noRegistrasi != "" {
+		query = query.Where("no_registrasi = ?", noRegistrasi)
+	}
+
+	if statusKedatangan != nil {
+		query = query.Where("status_kedatangan = ?", *statusKedatangan)
+	}
+
+	if statusSelesaiLayanan != nil {
+		query = query.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
+	}
+
+	err := query.First(&pasien).Error
+	if err != nil {
+		return pasien, fmt.Errorf("pasien tidak ditemukan: %v", err)
+	}
+
+	return pasien, nil
 }

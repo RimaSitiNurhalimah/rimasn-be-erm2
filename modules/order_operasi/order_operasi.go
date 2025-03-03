@@ -6,6 +6,8 @@ import (
 
 type OrderOperasi struct {
 	NomorOrder                    string    `json:"nomor_order" gorm:"column:nomor_order;primaryKey"`
+	KDUnitBpjs                    string    `json:"kd_unit_bpjs" gorm:"column:kd_unit_bpjs;type:varchar(255);"`
+	NoPesertaBpjs                 string    `json:"no_peserta_bpjs" gorm:"type:varchar(30)"`
 	NoRegistrasi                  string    `json:"no_registrasi" gorm:"column:no_registrasi;type:varchar(255);"`
 	KodeBooking                   string    `json:"kode_booking" gorm:"column:kode_booking;type:varchar(255);"`
 	NoRm                          string    `json:"no_rm" gorm:"column:no_rm;type:varchar(255);"`
@@ -50,6 +52,8 @@ type OrderOperasi struct {
 
 type OrderOperasiCreate struct {
 	NoRegistrasi                  string `json:"no_registrasi"`
+	KDUnitBpjs                    string `json:"kd_unit_bpjs" gorm:"column:kd_unit_bpjs;type:varchar(255);"`
+	NoPesertaBpjs                 string `json:"no_peserta_bpjs" gorm:"type:varchar(30)"`
 	NoRm                          string `json:"no_rm"`
 	KodeBooking                   string `json:"kode_booking"`
 	NamaPasien                    string `json:"nama_pasien"`

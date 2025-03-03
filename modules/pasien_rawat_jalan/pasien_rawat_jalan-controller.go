@@ -14,6 +14,7 @@ type PasienRawatJalanControllerInterface interface {
 	GetListSelesaiLayanan(ctx *gin.Context)
 	GetByNoRegistrasi(ctx *gin.Context)
 	GetAllPatientsCount(ctx *gin.Context)
+	GetByKodeBooking(ctx *gin.Context)
 }
 
 type PasienRawatJalanController struct {
@@ -218,5 +219,40 @@ func (c *PasienRawatJalanController) GetAllPatientsCount(ctx *gin.Context) {
 
 	ctx.JSON(http.StatusOK, gin.H{
 		"data": result,
+	})
+}
+
+func (c *PasienRawatJalanController) GetByKodeBooking(ctx *gin.Context) {
+	kodeBooking := ctx.Query("kode_booking")
+	noRegistrasi := ctx.Query("no_registrasi")
+	statusKedatanganStr := ctx.Query("status_kedatangan")
+	statusSelesaiLayananStr := ctx.Query("status_kedatangan")
+
+	var statusKedatangan, statusSelesaiLayanan *bool
+
+	if statusKedatanganStr != "" {
+		val, err := strconv.ParseBool(statusKedatanganStr)
+		if err == nil {
+			statusKedatangan = &val
+		}
+	}
+
+	if statusSelesaiLayananStr != "" {
+		val, err := strconv.ParseBool(statusSelesaiLayananStr)
+		if err == nil {
+			statusSelesaiLayanan = &val
+		}
+	}
+
+	pasien, err := c.service.GetByKodeBooking(kodeBooking, noRegistrasi, statusKedatangan, statusSelesaiLayanan)
+	if err != nil {
+		ctx.JSON(http.StatusOK, gin.H{
+			"data": []PasienRawatJalan{},
+		})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"data": pasien,
 	})
 }
