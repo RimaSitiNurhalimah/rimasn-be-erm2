@@ -28,8 +28,6 @@ type OrderLab struct {
 	StatusPemeriksaan    string    `json:"status_pemeriksaan" grom:"column:status_pemeriksaan"`
 	Diagnosa             string    `json:"diagnosa" gorm:"column:diagnosa;type:varchar(255);"`
 	JenisPemeriksaan     string    `json:"jenis_pemeriksaan" grom:"column:jenis_pemeriksaan"`
-	TanggalHasil         string    `json:"tanggal_hasil" grom:"column:tanggal_hasil"`
-	WaktuHasil           string    `json:"waktu_hasil" grom:"column:waktu_hasil"`
 	TanggalOrder         string    `json:"tanggal_order" gorm:"column:tanggal_order"`
 	WaktuOrder           string    `json:"waktu_order"`
 	KDGedung             int64     `json:"kd_gedung" gorm:"type:int"`
@@ -122,7 +120,8 @@ type OrderLabItems struct {
 	IDItem                     int64  `json:"id_item"`
 	NamaItem                   string `json:"nama_item"`
 	KategoriItem               string `json:"kategori_item"`
-	TanggalHasil               string `json:"tanggal_hasil"`
+	TanggalHasil               string `json:"tanggal_hasil" grom:"column:tanggal_hasil"`
+	WaktuHasil                 string `json:"waktu_hasil" grom:"column:waktu_hasil"`
 	Hasil                      string `json:"hasil"`
 	Satuan                     string `json:"satuan"`
 	NilaiRujukan               string `json:"nilai_rujukan"`
@@ -164,6 +163,8 @@ type OrderLabItemsCreate struct {
 	KeteranganNormal string `json:"keterangan_normal"`
 	KeteranganMax    string `json:"keterangan_max"`
 	KeteranganLebih  string `json:"keterangan_lebih"`
+	TanggalHasil     string `json:"tanggal_hasil" grom:"column:tanggal_hasil"`
+	WaktuHasil       string `json:"waktu_hasil" grom:"column:waktu_hasil"`
 }
 
 type OrderLabItemsUpdate struct {
@@ -179,6 +180,8 @@ type OrderLabItemsUpdate struct {
 	NilaiRujukanMin  string `json:"nilai_rujukan_min"`
 	KeteranganKurang string `json:"keterangan_kurang"`
 	KeteranganNormal string `json:"keterangan_normal"`
+	TanggalHasil     string `json:"tanggal_hasil" grom:"column:tanggal_hasil"`
+	WaktuHasil       string `json:"waktu_hasil" grom:"column:waktu_hasil"`
 }
 
 type TindakanLab struct {
