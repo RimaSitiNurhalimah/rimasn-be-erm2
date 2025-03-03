@@ -48,7 +48,6 @@ type PasienOperasi struct {
 	NamaPerawatAsisten            string `json:"nama_perawat_asisten" gorm:"column:nama_perawat_asisten;type:varchar(255);"`
 	KdPerawatIntrumen             int64  `json:"kd_perawat_intrumen" gorm:"column:kd_perawat_intrumen;type:int;"`
 	NamaPerawatIntrumen           string `json:"nama_perawat_intrumen" gorm:"column:nama_perawat_intrumen;type:varchar(255);"`
-	KdPetugasSirkolator           int64  `json:"kd_petugas_sirkolator" gorm:"column:kd_petugas_sirkolator;type:int;"`
 	NamaPetugasSirkolator         string `json:"nama_petugas_sirkolator" gorm:"column:nama_petugas_sirkolator;type:varchar(255);"`
 	KdDokterAnestesi              int64  `json:"kd_dokter_anestesi" gorm:"column:kd_dokter_anestesi;type:int;"`
 	NamaDokterAnestesi            string `json:"nama_dokter_anestesi" gorm:"column:nama_dokter_anestesi;type:varchar(255);"`
