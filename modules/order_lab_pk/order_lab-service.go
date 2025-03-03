@@ -79,8 +79,6 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, erro
 		Bed:                  input.Bed,
 		CaraPengambilanBahan: input.CaraPengambilanBahan,
 		Lokasi:               input.Lokasi,
-		TanggalHasil:         input.TanggalHasil,
-		WaktuHasil:           input.WaktuHasil,
 		WaktuOrder:           now.Format("15:04:05"),
 		Draf:                 now.Format("02-01-2006 15:04:05"),
 		TanggalOrder:         now.Format("02-01-2006"),
@@ -140,6 +138,8 @@ func (s *orderLabService) CreateOrderLabItems(input *OrderLabItemsCreate) (*Orde
 		KeteranganNormal: input.KeteranganNormal,
 		KeteranganMax:    input.KeteranganMax,
 		KeteranganLebih:  input.KeteranganLebih,
+		TanggalHasil:     input.TanggalHasil,
+		WaktuHasil:       input.WaktuHasil,
 	}
 
 	if err := s.database.Table("erm.order_lab_items").Create(&orderLabItem).Error; err != nil {
@@ -221,8 +221,6 @@ func (s *orderLabService) Publish(nomorOrderLab string) error {
 			CaraPengambilanBahan: orderObat.CaraPengambilanBahan,
 			Lokasi:               orderObat.Lokasi,
 			WaktuPemeriksaan:     orderObat.WaktuPemeriksaan,
-			TanggalHasil:         orderObat.TanggalHasil,
-			WaktuHasil:           orderObat.WaktuHasil,
 			KirimKeLab:           now.Format("02-01-2006 15:04:05"),
 		},
 		ListOrderLabItems: listOrderLabItems,
@@ -550,8 +548,6 @@ func (s *orderLabService) PublishTindakanLab(nomorOrderOrNoRegistrasi string) er
 				KdDokterLab:          orderLab.KdDokterLab,
 				NamaDokterLab:        orderLab.NamaDokterLab,
 				WaktuPemeriksaan:     orderLab.WaktuPemeriksaan,
-				TanggalHasil:         orderLab.TanggalHasil,
-				WaktuHasil:           orderLab.WaktuHasil,
 				KirimKeLab:           now.Format("02-01-2006 15:04:05	"),
 				Diterima:             now.Format("15:04:05"),
 				Selesai:              now.Format("15:04:05"),
