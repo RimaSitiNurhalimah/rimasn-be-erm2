@@ -47,6 +47,8 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, erro
 		NomorOrder:           now.Format("20060102150405"),
 		NoRegistrasi:         input.NoRegistrasi,
 		NamaPasien:           input.NamaPasien,
+		TanggalLahir:         input.TanggalLahir,
+		JenisKelamin:         input.JenisKelamin,
 		TipeLab:              input.TipeLab,
 		NoRm:                 input.NoRm,
 		CaraBayar:            input.CaraBayar,
@@ -188,6 +190,8 @@ func (s *orderLabService) Publish(nomorOrderLab string) error {
 		OrderLab: OrderLab{
 			NomorOrder:           orderObat.NomorOrder,
 			NoRegistrasi:         orderObat.NoRegistrasi,
+			TanggalLahir:         orderObat.TanggalLahir,
+			JenisKelamin:         orderObat.JenisKelamin,
 			NamaPasien:           orderObat.NamaPasien,
 			TipeLab:              orderObat.TipeLab,
 			NoRm:                 orderObat.NoRm,
@@ -512,6 +516,8 @@ func (s *orderLabService) PublishTindakanLab(nomorOrderOrNoRegistrasi string) er
 		payload := PayloadTindakanLab{
 			OrderLab: OrderLab{
 				NomorOrder:           orderLab.NomorOrder,
+				TanggalLahir:         orderLab.TanggalLahir,
+				JenisKelamin:         orderLab.JenisKelamin,
 				NoRegistrasi:         orderLab.NoRegistrasi,
 				NamaPasien:           orderLab.NamaPasien,
 				TipeLab:              orderLab.TipeLab,
