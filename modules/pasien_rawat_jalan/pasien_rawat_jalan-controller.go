@@ -226,7 +226,7 @@ func (c *PasienRawatJalanController) GetByKodeBooking(ctx *gin.Context) {
 	kodeBooking := ctx.Query("kode_booking")
 	noRegistrasi := ctx.Query("no_registrasi")
 	statusKedatanganStr := ctx.Query("status_kedatangan")
-	statusSelesaiLayananStr := ctx.Query("status_kedatangan")
+	statusSelesaiLayananStr := ctx.Query("status_selesai_layanan")
 
 	var statusKedatangan, statusSelesaiLayanan *bool
 
