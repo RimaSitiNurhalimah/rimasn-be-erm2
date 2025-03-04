@@ -7,7 +7,6 @@ import (
 	"log"
 	"os"
 	"time"
-
 	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
 )
