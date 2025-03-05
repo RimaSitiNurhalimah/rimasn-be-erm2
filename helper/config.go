@@ -40,6 +40,7 @@ type Config struct {
 	MinioBucketNameRefleksKananBedah   string `mapstructure:"MINIO_BUCKET_NAME_REFLEKS_KANAN_BEDAH"`
 	MinioBucketNameGenitalistBedah     string `mapstructure:"MINIO_BUCKET_NAME_GENITALIST_BEDAH"`
 	MinioBucketNameExtremitasBedah     string `mapstructure:"MINIO_BUCKET_NAME_EXTREMITAS_BEDAH"`
+	SimrsBaseUrl                       string `mapstructure:"SIMRS_BASE_URL"`
 }
 
 func LoadConfig(path string) (config Config, err error) {
