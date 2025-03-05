@@ -1,8 +1,13 @@
 package pasien_rawat_jalan
 
 import (
+	"be-erm/modules/simrs_client"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"log"
+	"strconv"
+	"strings"
 	"time"
 
 	// "log"
@@ -22,14 +27,16 @@ type PasienRawatJalanService interface {
 }
 
 type pasienRawatJalanService struct {
-	db *gorm.DB
-	nc *nats.Conn
+	db    *gorm.DB
+	nc    *nats.Conn
+	simrs *simrs_client.Client
 }
 
-func NewPasienRawatJalanService(db *gorm.DB, nc *nats.Conn) PasienRawatJalanService {
+func NewPasienRawatJalanService(db *gorm.DB, nc *nats.Conn, simrs *simrs_client.Client) PasienRawatJalanService {
 	return &pasienRawatJalanService{
-		db: db,
-		nc: nc,
+		db:    db,
+		nc:    nc,
+		simrs: simrs,
 	}
 }
 
@@ -136,17 +143,157 @@ func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string) error {
 		return fmt.Errorf("no_registrasi tidak boleh kosong")
 	}
 
-	result := s.db.Model(&PasienRawatJalan{}).
+	var pasien PasienRawatJalan
+	if err := s.db.Where("no_registrasi = ?", noRegistrasi).First(&pasien).Error; err != nil {
+		return fmt.Errorf("gagal mendapatkan data pasien: %v", err)
+	}
+
+	tx := s.db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	waktuSelesai := time.Now().Format("2006-01-02 15:04:05")
+	jenisResep := ""
+
+	result := tx.Model(&PasienRawatJalan{}).
 		Where("no_registrasi = ?", noRegistrasi).
-		Update("status_selesai_layanan", "true").
-		Update("waktu_selesai_layanan", time.Now().Format("2006-01-02 15:04:05"))
+		Updates(map[string]interface{}{
+			"status_selesai_layanan": true,
+			"waktu_selesai_layanan":  waktuSelesai,
+		})
 
 	if result.Error != nil {
+		tx.Rollback()
 		return fmt.Errorf("gagal mengupdate status: %v", result.Error)
 	}
 
 	if result.RowsAffected == 0 {
+		tx.Rollback()
 		return fmt.Errorf("no_registrasi %s tidak ditemukan", noRegistrasi)
+	}
+
+	var orderObat struct {
+		NomorResep          string
+		NomorAntrianFarmasi string
+		Catatan             string
+	}
+	err := s.db.Table("erm.order_obat").
+		Select("nomor_resep, nomor_antrian_farmasi").
+		Where("no_registrasi = ?", noRegistrasi).
+		Take(&orderObat).Error
+
+	hasOrderObat := !errors.Is(err, gorm.ErrRecordNotFound)
+	log.Printf("[INFO] No Registrasi: %s - Has Order Obat: %v", noRegistrasi, hasOrderObat)
+
+	if hasOrderObat {
+		var hasRacikan, hasNonRacikan bool
+		var count int64
+
+		s.db.Table("erm.order_obat_racikan").
+			Where("nomor_resep = ?", orderObat.NomorResep).
+			Count(&count)
+		hasRacikan = count > 0
+		log.Printf("[INFO] Nomor Resep: %s - Has Racikan: %v (count: %d)", orderObat.NomorResep, hasRacikan, count)
+
+		s.db.Table("erm.order_obat_non_racikan").
+			Where("nomor_resep = ?", orderObat.NomorResep).
+			Count(&count)
+		hasNonRacikan = count > 0
+		log.Printf("[INFO] Nomor Resep: %s - Has Non-Racikan: %v (count: %d)", orderObat.NomorResep, hasNonRacikan, count)
+
+		// Jika ada obat, tambahkan ke antrian farmasi
+		if hasRacikan || hasNonRacikan {
+			if hasRacikan && hasNonRacikan {
+				jenisResep = "racikan"
+			} else if hasRacikan {
+				jenisResep = "racikan"
+			} else if hasNonRacikan {
+				jenisResep = "non racikan"
+			}
+			log.Printf("[INFO] Jenis Resep yang akan dikirim: %s", jenisResep)
+
+			if pasien.KodeBooking != "" && jenisResep != "" {
+				// Ekstrak 3 digit terakhir dari nomor antrian farmasi
+				nomorAntrean := 0
+				if orderObat.NomorAntrianFarmasi != "" {
+					// Log nomor antrian farmasi original
+					log.Printf("[INFO] Nomor Antrian Farmasi Original: %s", orderObat.NomorAntrianFarmasi)
+
+					// Hapus semua karakter non-digit
+					numStr := strings.Map(func(r rune) rune {
+						if r >= '0' && r <= '9' {
+							return r
+						}
+						return -1
+					}, orderObat.NomorAntrianFarmasi)
+					log.Printf("[INFO] Nomor Antrian setelah filter digit: %s", numStr)
+
+					// Ambil 3 digit terakhir
+					if len(numStr) > 3 {
+						numStr = numStr[len(numStr)-3:]
+					}
+					log.Printf("[INFO] 3 digit terakhir: %s", numStr)
+
+					if num, err := strconv.Atoi(numStr); err == nil {
+						nomorAntrean = num
+						log.Printf("[INFO] Nomor Antrean final: %d", nomorAntrean)
+					} else {
+						log.Printf("[ERROR] Konversi nomor antrian gagal: %v", err)
+					}
+				}
+
+				// Tambah antrian farmasi with catatan
+				payload := simrs_client.TambahAntrianFarmasiPayload{
+					Kodebooking:  pasien.KodeBooking,
+					Jenisresep:   jenisResep,
+					Nomorantrean: nomorAntrean,
+					Keterangan:   jenisResep,
+				}
+				log.Printf("[INFO] Mengirim payload antrian farmasi: %+v", payload)
+
+				if err := s.simrs.TambahAntrianFarmasi(payload); err != nil {
+					log.Printf("[ERROR] Gagal tambah antrian farmasi: %v", err)
+					log.Printf("[INFO] Melanjutkan ke proses update waktu antrian meskipun gagal tambah antrian farmasi")
+				}
+			} else {
+				log.Printf("[INFO] Skip tambah antrian farmasi - KodeBooking: %s, JenisResep: %s",
+					pasien.KodeBooking, jenisResep)
+			}
+		} else {
+			log.Printf("[INFO] Skip tambah antrian farmasi - tidak ada obat racikan/non-racikan")
+		}
+	}
+
+	// Tambah log sebelum cek kode booking
+	log.Printf("[INFO] Checking kode booking untuk update waktu antrian: '%s'", pasien.KodeBooking)
+
+	if pasien.KodeBooking != "" {
+		log.Printf("[INFO] Mencoba update waktu antrian untuk kode booking: %s", pasien.KodeBooking)
+		log.Printf("[INFO] JenisResep yang akan dikirim ke update waktu: '%s'", jenisResep)
+
+		payload := simrs_client.UpdateWaktuAntrianPayload{
+			Kodebooking: pasien.KodeBooking,
+			Taskid:      5,
+			Waktu:       time.Now().UnixMilli(),
+			Jenisresep:  jenisResep,
+		}
+
+		log.Printf("[INFO] Mengirim payload update waktu antrian: %+v", payload)
+		if err := s.simrs.UpdateWaktuAntrian(payload); err != nil {
+			log.Printf("[ERROR] Gagal update waktu antrian: %v", err)
+			tx.Rollback()
+			return fmt.Errorf("gagal update waktu antrian: %v", err)
+		}
+		log.Printf("[INFO] Berhasil update waktu antrian dengan jenisresep: %s", jenisResep)
+	} else {
+		log.Printf("[INFO] Skip update waktu antrian - kode booking kosong")
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		return fmt.Errorf("gagal commit transaksi: %v", err)
 	}
 
 	return nil

@@ -5,6 +5,7 @@ import (
 	"be-erm/modules/tindakan"
 	"log"
 
+	"be-erm/modules/simrs_client"
 	"github.com/gin-gonic/gin"
 	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
@@ -31,13 +32,18 @@ func (s *PasienRawatJalanServer) Init() {
 	if err != nil {
 		log.Fatal("Cannot load config:", err)
 	}
+
+	// Inisialisasi SIMRS client
+	simrsClient := simrs_client.NewClient(configEnv.SimrsBaseUrl) // Assuming SimrsURL is in config
+
 	if configEnv.IsMigrate == "Y" {
 		err := s.db.AutoMigrate(&PasienRawatJalan{})
 		if err != nil {
 			log.Printf("Failed to auto migrate pasien rawat jalan: %v", err)
 		}
 	}
-	pasienRawatJalanService := NewPasienRawatJalanService(s.db, s.nc)
+
+	pasienRawatJalanService := NewPasienRawatJalanService(s.db, s.nc, simrsClient)
 	tindakanService := tindakan.NewTindakanService(s.db, s.nc)
 	pasienRawatJalanController := NewPasienRawatJalanController(pasienRawatJalanService, tindakanService)
 
