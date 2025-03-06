@@ -63,7 +63,7 @@ func (s *tindakanService) GetTindakanBy(noRegistrasi, noRm, kdInstalasi, kdUnitL
 	var totalRow int64
 
 	if limit <= 0 {
-		limit = 10
+		limit = 100
 	}
 
 	if page > 0 {

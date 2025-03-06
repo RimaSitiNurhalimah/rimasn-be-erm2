@@ -74,12 +74,12 @@ func (c *tindakanController) GetTindakanBy(ctx *gin.Context) {
 	kdUnitLayanan := ctx.Query("kd_unit_layanan")
 	tglCreated := ctx.Query("date_created")
 
-	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
+	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "100"))
 	offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
 	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "0"))
 
 	if limit < 1 {
-		limit = 10
+		limit = 100
 	}
 	if offset < 0 {
 		offset = 0
