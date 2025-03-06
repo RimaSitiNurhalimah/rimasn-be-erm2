@@ -3,6 +3,7 @@ package tindakan
 import (
 	"net/http"
 	"strconv"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 )
@@ -16,6 +17,9 @@ type TindakanController interface {
 	GetTindakanByParameters(ctx *gin.Context)
 	SendToKasir(ctx *gin.Context)
 	SendByNoReg(ctx *gin.Context)
+	CreateTindakanBersama(ctx *gin.Context)
+	HapusTindakanBersama(ctx *gin.Context)
+	GetlistByIdTindakanBersama(ctx *gin.Context)
 }
 
 type tindakanController struct {
@@ -57,7 +61,7 @@ func (c *tindakanController) GetAllTindakan(ctx *gin.Context) {
 
 	result, totalRow, err := c.service.GetAllTindakan(limit, offset, page)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -90,7 +94,7 @@ func (c *tindakanController) GetTindakanBy(ctx *gin.Context) {
 
 	result, totalRow, err := c.service.GetTindakanBy(noRegistrasi, noRm, kdInstalasi, kdUnitLayanan, tglCreated, limit, offset, page)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -132,7 +136,7 @@ func (c *tindakanController) GetTindakanByParameters(ctx *gin.Context) {
 
 	result, totalRow, err := c.service.GetTindakanByParameter(tipePetugas, kdUnitLayanan, kdPetugasMedis, noRegistrasi, kdInstalasi, limit, offset, page)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -160,7 +164,7 @@ func (c *tindakanController) CreateTindakan(ctx *gin.Context) {
 
 	result, err := c.service.CreateTindakan(input)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -176,7 +180,7 @@ func (c *tindakanController) UpdateTindakan(ctx *gin.Context) {
 
 	result, err := c.service.UpdateTindakan(input)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -193,7 +197,7 @@ func (c *tindakanController) DeleteTindakan(ctx *gin.Context) {
 
 	err := c.service.DeleteTindakan(id)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -209,7 +213,7 @@ func (c *tindakanController) SendToKasir(ctx *gin.Context) {
 
 	err := c.service.SendToKasirByNoReg(noRegistrasi)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -230,9 +234,67 @@ func (c *tindakanController) SendByNoReg(ctx *gin.Context) {
 
 	err := c.service.SendByNoReg(payload.NoRegistrasi)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
 	ctx.JSON(http.StatusOK, gin.H{"message": "Data berhasil dikirim"})
+}
+
+func (c *tindakanController) CreateTindakanBersama(ctx *gin.Context) {
+	var input TindakanBersamaCreate
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+	result, err := c.service.CreateTindakanBersama(input)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, result)
+}
+
+func (c *tindakanController) HapusTindakanBersama(ctx *gin.Context) {
+	id := ctx.Param("id")
+	if id == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{
+			"error": "id tidak boleh kosong",
+		})
+		return
+	}
+
+	err := c.service.HapusTindakanBersama(id)
+	if err != nil {
+		if strings.Contains(err.Error(), "tidak ditemukan") {
+			ctx.JSON(http.StatusNotFound, gin.H{
+				"error": err.Error(),
+			})
+			return
+		}
+
+		ctx.JSON(http.StatusInternalServerError, gin.H{
+			"error": err.Error(),
+		})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"message": "Tindakan bersama berhasil dihapus",
+	})
+}
+
+func (c *tindakanController) GetlistByIdTindakanBersama(ctx *gin.Context) {
+	id := ctx.Param("id_tindakan")
+
+	result, err := c.service.GetlistByIdTindakanBersama(id)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"data": result,
+	})
 }

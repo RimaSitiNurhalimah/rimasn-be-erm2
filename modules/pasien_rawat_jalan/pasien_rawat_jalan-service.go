@@ -186,9 +186,9 @@ func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string) error {
 
 		if hasRacikan || hasNonRacikan {
 			if hasRacikan {
-				jenisResep = "racikan"
+				jenisResep = "Racikan"
 			} else if hasNonRacikan {
-				jenisResep = "non racikan"
+				jenisResep = "Non racikan"
 			}
 		}
 	}
