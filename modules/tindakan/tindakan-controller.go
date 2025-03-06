@@ -3,6 +3,7 @@ package tindakan
 import (
 	"net/http"
 	"strconv"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 )
@@ -257,14 +258,31 @@ func (c *tindakanController) CreateTindakanBersama(ctx *gin.Context) {
 
 func (c *tindakanController) HapusTindakanBersama(ctx *gin.Context) {
 	id := ctx.Param("id")
-
-	err := c.service.HapusTindakanBersama(id)
-	if err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+	if id == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{
+			"error": "id tidak boleh kosong",
+		})
 		return
 	}
 
-	ctx.JSON(http.StatusOK, gin.H{"message": "Tindakan bersama berhasil dihapus"})
+	err := c.service.HapusTindakanBersama(id)
+	if err != nil {
+		if strings.Contains(err.Error(), "tidak ditemukan") {
+			ctx.JSON(http.StatusNotFound, gin.H{
+				"error": err.Error(),
+			})
+			return
+		}
+
+		ctx.JSON(http.StatusInternalServerError, gin.H{
+			"error": err.Error(),
+		})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"message": "Tindakan bersama berhasil dihapus",
+	})
 }
 
 func (c *tindakanController) GetlistByIdTindakanBersama(ctx *gin.Context) {

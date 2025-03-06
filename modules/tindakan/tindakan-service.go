@@ -353,10 +353,39 @@ func (s *tindakanService) CreateTindakanBersama(input TindakanBersamaCreate) (*T
 }
 
 func (s *tindakanService) HapusTindakanBersama(id string) error {
-	err := s.db.Delete(&TindakanBersama{}, "id = ?", id).Error
-	if err != nil {
-		return err
+	// Validate input
+	if id == "" {
+		return fmt.Errorf("id tidak boleh kosong")
 	}
+
+	// Check if record exists first
+	var tindakanBersama TindakanBersama
+	if err := s.db.Where("id = ?", id).First(&tindakanBersama).Error; err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return fmt.Errorf("tindakan bersama dengan id %s tidak ditemukan", id)
+		}
+		return fmt.Errorf("gagal mencari tindakan bersama: %w", err)
+	}
+
+	// Begin transaction
+	tx := s.db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	// Delete the record within transaction
+	if err := tx.Delete(&TindakanBersama{}, "id = ?", id).Error; err != nil {
+		tx.Rollback()
+		return fmt.Errorf("gagal menghapus tindakan bersama: %w", err)
+	}
+
+	// Commit transaction
+	if err := tx.Commit().Error; err != nil {
+		return fmt.Errorf("gagal menyimpan perubahan: %w", err)
+	}
+
 	return nil
 }
 
