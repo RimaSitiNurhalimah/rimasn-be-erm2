@@ -44,6 +44,7 @@ func (s *orderRadiologiService) CreateOrderRadiologi(input *OrderRadiologiCreate
 		NomorOrder:            now.Format("20060102150405"),
 		NoRegistrasi:          input.NoRegistrasi,
 		NamaPasien:            input.NamaPasien,
+		NoRm:                  input.NoRm,
 		CaraBayar:             input.CaraBayar,
 		KdInstalasi:           input.KdInstalasi,
 		NamaInstalasi:         input.NamaInstalasi,
@@ -76,6 +77,8 @@ func (s *orderRadiologiService) CreateOrderRadiologi(input *OrderRadiologiCreate
 		WaktuRencanaPeriksa:   input.WaktuRencanaPeriksa,
 		TanggalHasil:          input.TanggalHasil,
 		WaktuHasil:            input.WaktuHasil,
+		TanggalLahir:          input.TanggalLahir,
+		JenisKelamin:          input.JenisKelamin,
 	}
 
 	if input.WaktuOrder == "" {
@@ -249,6 +252,8 @@ func (s *orderRadiologiService) PublishOrder(nomorOrder string) error {
 	payload := PayloadTindakanOrderRadiologi{
 		OrderRadiologi: OrderRadiologi{
 			NomorOrder:            orderRadiologi.NomorOrder,
+			TanggalLahir:          orderRadiologi.TanggalLahir,
+			JenisKelamin:          orderRadiologi.JenisKelamin,
 			NoRegistrasi:          orderRadiologi.NoRegistrasi,
 			NoRm:                  orderRadiologi.NoRm,
 			NamaPasien:            orderRadiologi.NamaPasien,
@@ -429,6 +434,8 @@ func (s *orderRadiologiService) PublishBillingRadiologi(nomorOrderOrNoRegistrasi
 		payload := PayloadTindakanOrderRadiologi{
 			OrderRadiologi: OrderRadiologi{
 				NomorOrder:            orderRadiologi.NomorOrder,
+				TanggalLahir:          orderRadiologi.TanggalLahir,
+				JenisKelamin:          orderRadiologi.JenisKelamin,
 				NoRegistrasi:          orderRadiologi.NoRegistrasi,
 				NoRm:                  orderRadiologi.NoRm,
 				NamaPasien:            orderRadiologi.NamaPasien,
