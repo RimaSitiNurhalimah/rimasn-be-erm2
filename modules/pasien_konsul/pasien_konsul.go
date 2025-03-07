@@ -55,6 +55,16 @@ type PasienKonsul struct {
 	StatusKonsul         string `json:"status_konsul" gorm:"type:varchar(255)"`
 	WaktuKonsulTerkirim  string `json:"waktu_konsul_terkirim" gorm:"type:varchar(50)"`
 	TanggalLahir         string `json:"tanggal_lahir" gorm:"type:varchar(100)"`
+	Cppt                 int64  `json:"cppt" gorm:"type:int8;default:0"`
+	OrderRadiologi       int64  `json:"order_radiologi" gorm:"type:int8;default:0"`
+	OrderLab             int64  `json:"order_lab" gorm:"type:int8;default:0"`
+	OrderObat            int64  `json:"order_obat" gorm:"type:int8;default:0"`
+	DiagnosaDokter       int64  `json:"diagnosa_dokter" gorm:"type:int8;default:0"`
+	DiagnosaPerawat      int64  `json:"diagnosa_perawat" gorm:"type:int8;default:0"`
+	TindakanCpptDokter   int64  `json:"tindakan_cppt_dokter" gorm:"type:int8;default:0"`
+	TindakanCpptPerawat  int64  `json:"tindakan_cppt_perawat" gorm:"type:int8;default:0"`
+	OrderBhp             int64  `json:"order_bhp" gorm:"type:int8;default:0"`
+	OrderAmhp            int64  `json:"order_amhp" gorm:"type:int8;default:0"`
 }
 
 type PasienKonsulCreate struct {
