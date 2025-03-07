@@ -215,7 +215,7 @@ func (c *OrderRadiologiController) DeleteTindakanOrderRadiologi(ctx *gin.Context
 		return
 	}
 
-	ctx.JSON(http.StatusOK, gin.H{"message": "Tindakan radiologi berhasil dihapus"})
+	ctx.JSON(http.StatusOK, gin.H{"message": "Tindakan radiologi sudah dihapus"})
 }
 
 func (c *OrderRadiologiController) GetListTindakanOrderRadiologi(ctx *gin.Context) {
