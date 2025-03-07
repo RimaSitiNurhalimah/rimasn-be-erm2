@@ -49,10 +49,24 @@ func (s *pasienRawatJalanService) GetList(limit, offset, page int, search string
 	}
 
 	query := s.db.Model(&PasienRawatJalan{}).
+		Select(`
+			pasien_rawat_jalan.*,
+			(SELECT COUNT(*) FROM erm.cppt WHERE cppt.no_registrasi = pasien_rawat_jalan.no_registrasi) as cppt,
+			(SELECT COUNT(*) FROM erm.order_radiologi WHERE order_radiologi.no_registrasi = pasien_rawat_jalan.no_registrasi) as order_radiologi,
+			(SELECT COUNT(*) FROM erm.order_lab WHERE order_lab.no_registrasi = pasien_rawat_jalan.no_registrasi) as order_lab,
+			(SELECT COUNT(*) FROM erm.order_obat WHERE order_obat.no_registrasi = pasien_rawat_jalan.no_registrasi) as order_obat,
+			(SELECT COUNT(*) FROM erm.diagnosa_sekunder WHERE diagnosa_sekunder.noregistrasi = pasien_rawat_jalan.no_registrasi) as diagnosa_dokter,
+			(SELECT COUNT(*) FROM erm.diagnosa_sekunder_perawat WHERE diagnosa_sekunder_perawat.noregistrasi = pasien_rawat_jalan.no_registrasi) as diagnosa_perawat,
+			(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter WHERE tindakan_cppt_dokter.noregistrasi = pasien_rawat_jalan.no_registrasi) as tindakan_cppt_dokter,
+			(SELECT COUNT(*) FROM erm.tindakan_cppt_perawat WHERE tindakan_cppt_perawat.noregistrasi = pasien_rawat_jalan.no_registrasi) as tindakan_cppt_perawat,
+			(SELECT COUNT(*) FROM erm.order_bhp WHERE order_bhp.no_registrasi = pasien_rawat_jalan.no_registrasi) as order_bhp,
+			(SELECT COUNT(*) FROM erm.order_amhp WHERE order_amhp.no_registrasi = pasien_rawat_jalan.no_registrasi) as order_amhp
+		`).
 		Where("status_selesai_layanan = ? AND status_kedatangan = ?", false, true)
 
 	if search != "" {
-		query = query.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ? OR kode_booking LIKE ? OR LOWER(nomor_antrian_poli) LIKE LOWER(?)", "%"+search+"%", "%"+search+"%", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+		query = query.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ? OR kode_booking LIKE ? OR LOWER(nomor_antrian_poli) LIKE LOWER(?)",
+			"%"+search+"%", "%"+search+"%", "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
 	if KDDokter != 0 {
 		query = query.Where("kd_dokter = ?", KDDokter)
@@ -73,15 +87,18 @@ func (s *pasienRawatJalanService) GetList(limit, offset, page int, search string
 		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
 	}
 
+	// Get total count
 	err := query.Count(&totalRow).Error
 	if err != nil {
 		return nil, 0, err
 	}
 
+	// Apply pagination
 	if limit > 0 {
 		query = query.Limit(limit).Offset(offset)
 	}
 
+	// Execute final query
 	err = query.Order("no_registrasi asc").Find(&admLayanans).Error
 	if err != nil {
 		return nil, 0, err

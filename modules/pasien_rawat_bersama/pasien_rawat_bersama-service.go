@@ -132,6 +132,19 @@ func (s *pasienRawatBersamaService) GetListPasienRawatBersamaPengirim(params Lis
 	var total int64
 
 	query := s.database.Table("erm.pasien_rawat_bersama")
+	query = query.Select(`
+		pasien_rawat_bersama.*,
+		(SELECT COUNT(*) FROM erm.cppt WHERE cppt.no_registrasi = pasien_rawat_bersama.no_registrasi) as cppt,
+		(SELECT COUNT(*) FROM erm.order_radiologi WHERE order_radiologi.no_registrasi = pasien_rawat_bersama.no_registrasi) as order_radiologi,
+		(SELECT COUNT(*) FROM erm.order_lab WHERE order_lab.no_registrasi = pasien_rawat_bersama.no_registrasi) as order_lab,
+		(SELECT COUNT(*) FROM erm.order_obat WHERE order_obat.no_registrasi = pasien_rawat_bersama.no_registrasi) as order_obat,
+		(SELECT COUNT(*) FROM erm.diagnosa_sekunder WHERE diagnosa_sekunder.noregistrasi = pasien_rawat_bersama.no_registrasi) as diagnosa_dokter,
+		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_perawat WHERE diagnosa_sekunder_perawat.noregistrasi = pasien_rawat_bersama.no_registrasi) as diagnosa_perawat,
+		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter WHERE tindakan_cppt_dokter.noregistrasi = pasien_rawat_bersama.no_registrasi) as tindakan_cppt_dokter,
+		(SELECT COUNT(*) FROM erm.tindakan_cppt_perawat WHERE tindakan_cppt_perawat.noregistrasi = pasien_rawat_bersama.no_registrasi) as tindakan_cppt_perawat,
+		(SELECT COUNT(*) FROM erm.order_bhp WHERE order_bhp.no_registrasi = pasien_rawat_bersama.no_registrasi) as order_bhp,
+		(SELECT COUNT(*) FROM erm.order_amhp WHERE order_amhp.no_registrasi = pasien_rawat_bersama.no_registrasi) as order_amhp
+	`)
 
 	if params.NoRegistrasi != "" {
 		query = query.Where("no_registrasi = ?", params.NoRegistrasi)
@@ -192,6 +205,19 @@ func (s *pasienRawatBersamaService) GetListPasienRawatBersamaPenerima(params Lis
 	}
 
 	query := s.database.Table("erm.pasien_rawat_bersama").
+		Select(`
+		pasien_rawat_bersama.*,
+		(SELECT COUNT(*) FROM erm.cppt WHERE cppt.no_registrasi = pasien_rawat_bersama.no_registrasi) as cppt,
+		(SELECT COUNT(*) FROM erm.order_radiologi WHERE order_radiologi.no_registrasi = pasien_rawat_bersama.no_registrasi) as order_radiologi,
+		(SELECT COUNT(*) FROM erm.order_lab WHERE order_lab.no_registrasi = pasien_rawat_bersama.no_registrasi) as order_lab,
+		(SELECT COUNT(*) FROM erm.order_obat WHERE order_obat.no_registrasi = pasien_rawat_bersama.no_registrasi) as order_obat,
+		(SELECT COUNT(*) FROM erm.diagnosa_sekunder WHERE diagnosa_sekunder.noregistrasi = pasien_rawat_bersama.no_registrasi) as diagnosa_dokter,
+		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_perawat WHERE diagnosa_sekunder_perawat.noregistrasi = pasien_rawat_bersama.no_registrasi) as diagnosa_perawat,
+		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter WHERE tindakan_cppt_dokter.noregistrasi = pasien_rawat_bersama.no_registrasi) as tindakan_cppt_dokter,
+		(SELECT COUNT(*) FROM erm.tindakan_cppt_perawat WHERE tindakan_cppt_perawat.noregistrasi = pasien_rawat_bersama.no_registrasi) as tindakan_cppt_perawat,
+		(SELECT COUNT(*) FROM erm.order_bhp WHERE order_bhp.no_registrasi = pasien_rawat_bersama.no_registrasi) as order_bhp,
+		(SELECT COUNT(*) FROM erm.order_amhp WHERE order_amhp.no_registrasi = pasien_rawat_bersama.no_registrasi) as order_amhp
+		`).
 		Where("status_selesai_layanan = ?", false).
 		Where("status_invite IN (?)", []string{"terkirim", "selesai"})
 
