@@ -46,6 +46,7 @@ type PasienRadiologi struct {
 	TindakanCpptPerawat  int64     `json:"tindakan_cppt_perawat" gorm:"type:int8;default:0"`
 	OrderBhp             int64     `json:"order_bhp" gorm:"type:int8;default:0"`
 	OrderAmhp            int64     `json:"order_amhp" gorm:"type:int8;default:0"`
+	Tindakan             int64     `json:"tindakan" gorm:"type:int8;default:0"`
 }
 
 type PasienRadiologiStatus struct {

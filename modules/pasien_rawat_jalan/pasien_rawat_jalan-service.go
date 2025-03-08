@@ -60,7 +60,8 @@ func (s *pasienRawatJalanService) GetList(limit, offset, page int, search string
 			(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter WHERE tindakan_cppt_dokter.noregistrasi = pasien_rawat_jalan.no_registrasi) as tindakan_cppt_dokter,
 			(SELECT COUNT(*) FROM erm.tindakan_cppt_perawat WHERE tindakan_cppt_perawat.noregistrasi = pasien_rawat_jalan.no_registrasi) as tindakan_cppt_perawat,
 			(SELECT COUNT(*) FROM erm.order_bhp WHERE order_bhp.no_registrasi = pasien_rawat_jalan.no_registrasi) as order_bhp,
-			(SELECT COUNT(*) FROM erm.order_amhp WHERE order_amhp.no_registrasi = pasien_rawat_jalan.no_registrasi) as order_amhp
+			(SELECT COUNT(*) FROM erm.order_amhp WHERE order_amhp.no_registrasi = pasien_rawat_jalan.no_registrasi) as order_amhp,
+			(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = pasien_rawat_jalan.no_registrasi) as tindakan
 		`).
 		Where("status_selesai_layanan = ? AND status_kedatangan = ?", false, true)
 
@@ -243,15 +244,15 @@ func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string) error {
 		log.Printf("[INFO] Mengirim payload update waktu antrian: %+v", payload)
 		if err := s.simrs.UpdateWaktuAntrian(payload); err != nil {
 			log.Printf("[ERROR] Gagal update waktu antrian: %v", err)
-			tx.Rollback()
-			return fmt.Errorf("gagal update waktu antrian: %v", err)
+			// Continue execution despite the error, just log it
+		} else {
+			log.Printf("[INFO] Berhasil update waktu antrian dengan jenisresep: %s", jenisResep)
 		}
-		log.Printf("[INFO] Berhasil update waktu antrian dengan jenisresep: %s", jenisResep)
 
 		// Tambah delay kecil sebelum menambah antrian farmasi
 		time.Sleep(1 * time.Second)
 
-		// Setelah update waktu antrian berhasil, tambahkan ke antrian farmasi jika ada resep
+		// Setelah update waktu antrian, tambahkan ke antrian farmasi jika ada resep
 		if hasOrderObat && jenisResep != "" {
 			nomorAntrean := 0
 			if orderObat.NomorAntrianFarmasi != "" {
@@ -281,7 +282,9 @@ func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string) error {
 
 			if err := s.simrs.TambahAntrianFarmasi(payload); err != nil {
 				log.Printf("[ERROR] Gagal tambah antrian farmasi: %v", err)
-				// Lanjutkan eksekusi meskipun gagal tambah antrian farmasi
+				// Continue execution despite the error
+			} else {
+				log.Printf("[INFO] Berhasil menambahkan antrian farmasi")
 			}
 		}
 	}

@@ -50,7 +50,8 @@ func (s *pasienHemodialisaService) GetList(limit, offset, page int, kdDokter int
 	(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter WHERE tindakan_cppt_dokter.noregistrasi = erm.pasien_hemodialisa.no_registrasi) as tindakan_cppt_dokter,
 	(SELECT COUNT(*) FROM erm.tindakan_cppt_perawat WHERE tindakan_cppt_perawat.noregistrasi = erm.pasien_hemodialisa.no_registrasi) as tindakan_cppt_perawat,
 	(SELECT COUNT(*) FROM erm.order_bhp WHERE order_bhp.no_registrasi = erm.pasien_hemodialisa.no_registrasi) as order_bhp,
-	(SELECT COUNT(*) FROM erm.order_amhp WHERE order_amhp.no_registrasi = erm.pasien_hemodialisa.no_registrasi) as order_amhp`).
+	(SELECT COUNT(*) FROM erm.order_amhp WHERE order_amhp.no_registrasi = erm.pasien_hemodialisa.no_registrasi) as order_amhp,
+	(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = erm.pasien_hemodialisa.no_registrasi) as tindakan`).
 		Where("status_selesai_layanan = ? AND status_kedatangan = ?", false, true)
 
 	if kdDokter > 0 {
