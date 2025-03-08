@@ -186,6 +186,7 @@ func (c *triaseController) Create(ctx *gin.Context) (Triase, error) {
 	triase.FrekuensiPernapasan = triaseCreate.FrekuensiPernapasan
 	triase.DenyutJantung = triaseCreate.DenyutJantung
 	triase.Saturasi = triaseCreate.Saturasi
+	triase.KDDokterBpjs = triaseCreate.KDDokterBpjs
 
 	nomorTriase, err := c.service.Create(triase)
 	if err != nil {
@@ -339,6 +340,7 @@ func (c *triaseController) Update(ctx *gin.Context) (Triase, error) {
 	triase.FrekuensiPernapasan = triaseEdit.FrekuensiPernapasan
 	triase.DenyutJantung = triaseEdit.DenyutJantung
 	triase.Saturasi = triaseEdit.Saturasi
+	triase.KDDokterBpjs = triaseEdit.KDDokterBpjs
 
 	result, err := c.service.Update(triase)
 	if err != nil {
