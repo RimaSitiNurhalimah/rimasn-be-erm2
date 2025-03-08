@@ -174,6 +174,7 @@ func (service *triaseService) Update(triase Triase) (Triase, error) {
 		"foto_triase":                    triase.FotoTriase,
 		"foto_url_triase":                triase.FotoURLTriase,
 		"published":                      time.Now().Format("02-01-2006 15:04:05"),
+		"kd_dokter_bpjs":                 triase.KDDokterBpjs,
 	}
 
 	// Jika field kosong, gunakan nilai yang ada di existingTriase
@@ -409,6 +410,16 @@ func (s *triaseService) PublishDataTriaseByNomorTriase(nomorTriase string) error
 		NIK:            triase.NIK,
 		KdJenisKelamin: triase.KdJenisKelamin,
 		JenisKelamin:   triase.JenisKelamin,
+		KdUnitLayanan:  33,
+		UnitLayanan:    "IGD",
+		KdCaraBayar:    1,
+		CaraBayar:      "Umum",
+		KdDokterBpjs:   triase.KDDokterBpjs,
+		KDInstalasi:    "3",
+		NamaInstalasi:  "IGD",
+		KDUnitBpjs:     "IGD",
+		KdDokter:       triase.KdDokter,
+		NamaDokter:     triase.NamaDokter,
 	}
 
 	// Konversi payload ke JSON
