@@ -72,6 +72,7 @@ func (s *orderRadiologiService) CreateOrderRadiologi(input *OrderRadiologiCreate
 		WaktuOrder:          input.WaktuOrder,
 		KdDokterRadiologi:   input.KdDokterRadiologi,
 		NamaDokterRadiologi: input.NamaDokterRadiologi,
+		TanggalRencanaPeriksa: input.TanggalRencanaPeriksa,
 		Draf:                input.Draf,
 		TanggalOrder:        input.TanggalOrder,
 		WaktuRencanaPeriksa: input.WaktuRencanaPeriksa,
@@ -161,6 +162,7 @@ func (s *orderRadiologiService) UpdateOrder(input *OrderRadiologiUpdate) (*Order
 	orderRadiologi.StatusPemeriksaan = input.StatusPemeriksaan
 	orderRadiologi.StandarPelayanan = input.StandarPelayanan
 	orderRadiologi.Kelas = input.Kelas
+	orderRadiologi.TanggalRencanaPeriksa = input.TanggalRencanaPeriksa
 
 	if err := s.database.Table("erm.order_radiologi").
 		Where("nomor_order = ?", input.NomorOrder).
