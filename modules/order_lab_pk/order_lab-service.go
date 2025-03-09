@@ -45,6 +45,7 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, erro
 	now := time.Now()
 	orderLab := OrderLab{
 		NomorOrder:           now.Format("20060102150405"),
+		TujuanOrder:          input.TujuanOrder,
 		NoRegistrasi:         input.NoRegistrasi,
 		NamaPasien:           input.NamaPasien,
 		TanggalLahir:         input.TanggalLahir,
@@ -127,7 +128,7 @@ func (s *orderLabService) CreateOrderLabItems(input *OrderLabItemsCreate) (*Orde
 	orderLabItem := OrderLabItems{
 		ID:               now.Format("20060102150405"),
 		IDItem:           input.IDItem,
-		TipeLab:          orderLab.TipeLab, // Automatically set from order lab
+		TipeLab:          orderLab.TipeLab,
 		NomorOrder:       input.NomorOrder,
 		NamaItem:         input.NamaItem,
 		KategoriItem:     input.KategoriItem,
@@ -189,6 +190,7 @@ func (s *orderLabService) Publish(nomorOrderLab string) error {
 	payload := PayloadTindakanLab{
 		OrderLab: OrderLab{
 			NomorOrder:           orderObat.NomorOrder,
+			TujuanOrder:          orderObat.TujuanOrder,
 			NoRegistrasi:         orderObat.NoRegistrasi,
 			TanggalLahir:         orderObat.TanggalLahir,
 			JenisKelamin:         orderObat.JenisKelamin,
@@ -299,6 +301,7 @@ func (s *orderLabService) Update(nomorOrderLab string, input *OrderLabUpdate) (*
 	orderLab.JenisPemeriksaan = input.JenisPemeriksaan
 	orderLab.KDRuangan = input.KDRuangan
 	orderLab.Ruangan = input.Ruangan
+	orderLab.TujuanOrder = input.TujuanOrder
 
 	if err := s.database.Table("erm.order_lab").
 		Where("nomor_order = ?", nomorOrderLab).
@@ -516,6 +519,7 @@ func (s *orderLabService) PublishTindakanLab(nomorOrderOrNoRegistrasi string) er
 		payload := PayloadTindakanLab{
 			OrderLab: OrderLab{
 				NomorOrder:           orderLab.NomorOrder,
+				TujuanOrder:          orderLab.TujuanOrder,
 				TanggalLahir:         orderLab.TanggalLahir,
 				JenisKelamin:         orderLab.JenisKelamin,
 				NoRegistrasi:         orderLab.NoRegistrasi,
@@ -554,7 +558,7 @@ func (s *orderLabService) PublishTindakanLab(nomorOrderOrNoRegistrasi string) er
 				KdDokterLab:          orderLab.KdDokterLab,
 				NamaDokterLab:        orderLab.NamaDokterLab,
 				WaktuPemeriksaan:     orderLab.WaktuPemeriksaan,
-				KirimKeLab:           now.Format("02-01-2006 15:04:05	"),
+				KirimKeLab:           now.Format("02-01-2006 15:04:05"),
 				Diterima:             now.Format("15:04:05"),
 				Selesai:              now.Format("15:04:05"),
 			},
