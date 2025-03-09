@@ -4,6 +4,7 @@ import "time"
 
 type PengkajianNonBedah struct {
 	ID                        string    `json:"id" gorm:"primaryKey type:char(14)"`
+	NoRegistrasi              string    `json:"no_registrasi" gorm:"type:text"`
 	KeluhanUtama              string    `json:"keluhan_utama" gorm:"type:text"`
 	RiwayatPenyakitSekarang   string    `json:"riwayat_penyakit_sekarang" gorm:"type:text"`
 	RiwayatPenyakitSebelumnya string    `json:"riwayat_penyakit_sebelumnya" gorm:"type:text"`
@@ -46,6 +47,7 @@ type PengkajianNonBedah struct {
 }
 
 type CreatePengkajianNonBedah struct {
+	NoRegistrasi              string `json:"no_registrasi"`
 	KeluhanUtama              string `json:"keluhan_utama"`
 	RiwayatPenyakitSekarang   string `json:"riwayat_penyakit_sekarang"`
 	RiwayatPenyakitSebelumnya string `json:"riwayat_penyakit_sebelumnya"`

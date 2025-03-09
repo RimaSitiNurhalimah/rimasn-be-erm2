@@ -28,6 +28,7 @@ func (s *pengkajianAnakService) Create(input *PengkajianAnakCreate) (*Pengkajian
 	now := time.Now()
 	pengkajianAnak := &PengkajianAnak{
 		ID:                                  now.Format("20060102150405"),
+		NoRegistrasi:                        input.NoRegistrasi,
 		RiwayatAlergiObat:                   input.RiwayatAlergiObat,
 		RiwayatAlergiMakanan:                input.RiwayatAlergiMakanan,
 		RiwayatAlergiLainnya:                input.RiwayatAlergiLainnya,

@@ -2,6 +2,7 @@ package pengkajiananak
 
 type PengkajianAnak struct {
 	ID                                  string  `json:"id" gorm:"primaryKey"`
+	NoRegistrasi                        string  `json:"no_registrasi" gorm:"type:text"`
 	RiwayatAlergiObat                   string  `json:"riwayat_alergi_obat" gorm:"type:text"`
 	RiwayatAlergiMakanan                string  `json:"riwayat_alergi_makanan" gorm:"type:text"`
 	RiwayatAlergiLainnya                string  `json:"riwayat_alergi_lainnya" gorm:"type:text"`
@@ -115,6 +116,7 @@ type PengkajianAnak struct {
 }
 
 type PengkajianAnakCreate struct {
+	NoRegistrasi                        string  `json:"no_registrasi" gorm:"type:text"`
 	RiwayatAlergiObat                   string  `json:"riwayat_alergi_obat"`
 	RiwayatAlergiMakanan                string  `json:"riwayat_alergi_makanan"`
 	RiwayatAlergiLainnya                string  `json:"riwayat_alergi_lainnya"`

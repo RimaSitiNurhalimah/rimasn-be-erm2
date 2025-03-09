@@ -113,6 +113,7 @@ func (c *pengkajianBedahController) Create(ctx *gin.Context) (PengkajianBedah, e
 		pengkajian.FotoGenitalistBedah = filename
 	}
 
+	pengkajian.NoRegistrasi = createPengkajian.NoRegistrasi
 	pengkajian.KeluhanUtama = createPengkajian.KeluhanUtama
 	pengkajian.RiwayatPengobatan = createPengkajian.RiwayatPengobatan
 	pengkajian.RiwayatPenyakitLain = createPengkajian.RiwayatPenyakitLain
