@@ -61,6 +61,7 @@ func (c *pengkajianBidanController) Create(ctx *gin.Context) (PengkajianBidan, e
 		pengkajianBidan.FotoAnatomiTubuh = filename
 	}
 
+	pengkajianBidan.NoRegistrasi = createPengkajianBidan.NoRegistrasi
 	pengkajianBidan.KeluhanUtama = createPengkajianBidan.KeluhanUtama
 	pengkajianBidan.RiwayatKeluhan = createPengkajianBidan.RiwayatKeluhan
 	pengkajianBidan.RiwayatMenstruasi = createPengkajianBidan.RiwayatMenstruasi
