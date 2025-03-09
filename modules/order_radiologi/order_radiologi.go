@@ -6,6 +6,7 @@ import (
 
 type OrderRadiologi struct {
 	NomorOrder            string    `json:"nomor_order" grom:"column:nomor_order;primaryKey"`
+	Rujukan               string    `json:"rujukan" gorm:"column:rujukan;type:varchar(255);"`
 	NoRegistrasi          string    `json:"no_registrasi" gorm:"column:no_registrasi;type:varchar(255);"`
 	TanggalLahir          string    `json:"tanggal_lahir" gorm:"column:tanggal_lahir;type:varchar(255);"`
 	JenisKelamin          string    `json:"jenis_kelamin" gorm:"column:jenis_kelamin;type:varchar(255);"`
@@ -26,7 +27,7 @@ type OrderRadiologi struct {
 	RencanaPeriksa        string    `json:"rencana_periksa" grom:"column:rencana_periksa"`
 	TanggalPemeriksaan    string    `json:"tanggal_pemeriksaan" grom:"column:tanggal_pemeriksaan"`
 	TanggalRencanaPeriksa string    `json:"tanggal_rencana_periksa" grom:"column:tanggal_rencana_periksa"`
-	WaktuPemeriksaan     string    `json:"waktu_pemeriksaan" grom:"column:waktu_pemeriksaan"`
+	WaktuPemeriksaan      string    `json:"waktu_pemeriksaan" grom:"column:waktu_pemeriksaan"`
 	TanggalHasil          string    `json:"tanggal_hasil" grom:"column:tanggal_hasil"`
 	WaktuHasil            string    `json:"waktu_hasil" grom:"column:waktu_hasil"`
 	StatusPemeriksaan     string    `json:"status_pemeriksaan" grom:"column:status_pemeriksaan"`
@@ -77,56 +78,58 @@ type OrderRadiologiItemsCreate struct {
 }
 
 type OrderRadiologiCreate struct {
-	NoRegistrasi        string `json:"no_registrasi"`
-	NoRm                string `json:"no_rm"`
-	NamaPasien          string `json:"nama_pasien"`
-	CaraBayar           string `json:"cara_bayar" gorm:"type:varchar(20)"`
-	KdInstalasi         int64  `json:"kd_instalasi"`
-	NamaInstalasi       string `json:"nama_instalasi"`
-	KdUnitPelayanan     int64  `json:"kd_unit_pelayanan"`
-	NamaUnitPelayanan   string `json:"nama_unit_pelayanan"`
-	TipePetugasMedis    string `json:"tipe_petugas_medis"`
-	KdDokter            int64  `json:"kd_dokter"`
-	NamaDokter          string `json:"nama_dokter"`
-	KdDokterRadiologi   int64  `json:"kd_dokter_radiologi"`
-	NamaDokterRadiologi string `json:"nama_dokter_radiologi"`
-	RencanaPeriksa      string `json:"rencana_periksa"`
-	TanggalPemeriksaan  string `json:"tanggal_pemeriksaan"`
-	StatusPemeriksaan   string `json:"status_pemeriksaan"`
-	Diagnosa            string `json:"diagnosa"`
-	StandarPelayanan    string `json:"standar_pelayanan"`
-	Kelas               string `json:"kelas"`
-	KDGedung            int64  `json:"kd_gedung" gorm:"type:int"`
-	Gedung              string `json:"gedung" gorm:"type:varchar(100)"`
-	KDRuangan           int64  `json:"kd_ruangan" gorm:"type:int"`
-	Ruangan             string `json:"ruangan" gorm:"type:varchar(100)"`
-	KDKategoriKamar     int64  `json:"kd_kategori_kamar" gorm:"type:int"`
-	KategoriKamar       string `json:"kategori_kamar" gorm:"type:varchar(100)"`
-	KDKamar             int64  `json:"kd_kamar" gorm:"type:int"`
-	Kamar               string `json:"kamar" gorm:"type:varchar(100)"`
-	KDBed               int64  `json:"kd_bed" gorm:"type:int"`
-	Bed                 string `json:"bed" gorm:"type:varchar(100)"`
-	WaktuOrder          string `json:"waktu_order"`
-	Draf                string `json:"draf"`
-	TanggalOrder        string `json:"tanggal_order"`
-	WaktuPemeriksaan    string `json:"waktu_pemeriksaan"`
-	TanggalHasil        string `json:"tanggal_hasil"`
-	WaktuHasil          string `json:"waktu_hasil"`
-	JenisKelamin        string `json:"jenis_kelamin" gorm:"column:jenis_kelamin;type:varchar(255);"`
-	TanggalLahir        string `json:"tanggal_lahir" gorm:"column:tanggal_lahir;type:varchar(255);"`
+	NoRegistrasi          string `json:"no_registrasi"`
+	Rujukan               string `json:"rujukan"`
+	NoRm                  string `json:"no_rm"`
+	NamaPasien            string `json:"nama_pasien"`
+	CaraBayar             string `json:"cara_bayar" gorm:"type:varchar(20)"`
+	KdInstalasi           int64  `json:"kd_instalasi"`
+	NamaInstalasi         string `json:"nama_instalasi"`
+	KdUnitPelayanan       int64  `json:"kd_unit_pelayanan"`
+	NamaUnitPelayanan     string `json:"nama_unit_pelayanan"`
+	TipePetugasMedis      string `json:"tipe_petugas_medis"`
+	KdDokter              int64  `json:"kd_dokter"`
+	NamaDokter            string `json:"nama_dokter"`
+	KdDokterRadiologi     int64  `json:"kd_dokter_radiologi"`
+	NamaDokterRadiologi   string `json:"nama_dokter_radiologi"`
+	RencanaPeriksa        string `json:"rencana_periksa"`
+	TanggalPemeriksaan    string `json:"tanggal_pemeriksaan"`
+	StatusPemeriksaan     string `json:"status_pemeriksaan"`
+	Diagnosa              string `json:"diagnosa"`
+	StandarPelayanan      string `json:"standar_pelayanan"`
+	Kelas                 string `json:"kelas"`
+	KDGedung              int64  `json:"kd_gedung" gorm:"type:int"`
+	Gedung                string `json:"gedung" gorm:"type:varchar(100)"`
+	KDRuangan             int64  `json:"kd_ruangan" gorm:"type:int"`
+	Ruangan               string `json:"ruangan" gorm:"type:varchar(100)"`
+	KDKategoriKamar       int64  `json:"kd_kategori_kamar" gorm:"type:int"`
+	KategoriKamar         string `json:"kategori_kamar" gorm:"type:varchar(100)"`
+	KDKamar               int64  `json:"kd_kamar" gorm:"type:int"`
+	Kamar                 string `json:"kamar" gorm:"type:varchar(100)"`
+	KDBed                 int64  `json:"kd_bed" gorm:"type:int"`
+	Bed                   string `json:"bed" gorm:"type:varchar(100)"`
+	WaktuOrder            string `json:"waktu_order"`
+	Draf                  string `json:"draf"`
+	TanggalOrder          string `json:"tanggal_order"`
+	WaktuPemeriksaan      string `json:"waktu_pemeriksaan"`
+	TanggalHasil          string `json:"tanggal_hasil"`
+	WaktuHasil            string `json:"waktu_hasil"`
+	JenisKelamin          string `json:"jenis_kelamin" gorm:"column:jenis_kelamin;type:varchar(255);"`
+	TanggalLahir          string `json:"tanggal_lahir" gorm:"column:tanggal_lahir;type:varchar(255);"`
 	TanggalRencanaPeriksa string `json:"tanggal_rencana_periksa"`
 }
 
 type OrderRadiologiUpdate struct {
-	NomorOrder         string `json:"nomor_order"`
-	RencanaPeriksa     string `json:"rencana_periksa"`
-	TanggalPemeriksaan string `json:"tanggal_pemeriksaan"`
-	StatusPemeriksaan  string `json:"status_pemeriksaan"`
-	Diagnosa           string `json:"diagnosa"`
-	StandarPelayanan   string `json:"standar_pelayanan"`
-	Kelas              string `json:"kelas"`
+	NomorOrder            string `json:"nomor_order"`
+	RencanaPeriksa        string `json:"rencana_periksa"`
+	TanggalPemeriksaan    string `json:"tanggal_pemeriksaan"`
+	StatusPemeriksaan     string `json:"status_pemeriksaan"`
+	Diagnosa              string `json:"diagnosa"`
+	StandarPelayanan      string `json:"standar_pelayanan"`
+	Kelas                 string `json:"kelas"`
 	TanggalRencanaPeriksa string `json:"tanggal_rencana_periksa"`
-	WaktuPemeriksaan     string `json:"waktu_pemeriksaan"`
+	WaktuPemeriksaan      string `json:"waktu_pemeriksaan"`
+	Rujukan               string `json:"rujukan"`
 }
 
 type TindakanOrderRadiologi struct {
