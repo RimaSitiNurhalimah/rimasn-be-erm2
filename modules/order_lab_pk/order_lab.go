@@ -195,7 +195,7 @@ type TindakanLab struct {
 	IdTindakanLab string `json:"id_tindakan_lab" gorm:"column:id_tindakan_lab;primaryKey"`
 	NomorOrder    string `json:"nomor_order" gorm:"column:nomor_order;"`
 	KodeTindakan  int64  `json:"kode_tindakan"`
-	NamaTindakan  string `json:"nama_tindakan"`	
+	NamaTindakan  string `json:"nama_tindakan"`
 	Biaya         int64  `json:"biaya"`
 }
 
@@ -209,9 +209,9 @@ type TindakanLabCreate struct {
 type SampleLabMk struct {
 	ID                     string `json:"id"`
 	NomorOrder             string `json:"nomor_order"`
-	IDSample               int64  `json:"id_sample" gorm:"primary_key;type:int"`
 	Nama                   string `json:"nama" gorm:"type:varchar(255)"`
 	Specimen               string `json:"specimen" gorm:"type:varchar(255)"`
+	IDSample               int64  `json:"id_sample" gorm:"primary_key;type:int"`
 	WaktuPengambilanSample string `json:"waktu_pengambilan_sample"`
 }
 
