@@ -10,6 +10,7 @@ import (
 	orderamhp "be-erm/modules/order_amhp"
 	orderbhp "be-erm/modules/order_bhp"
 	order_lab "be-erm/modules/order_lab_pk"
+	billingdarah "be-erm/modules/order_transfusi_darah"
 	pasienkonsul "be-erm/modules/pasien_konsul"
 	"be-erm/modules/pasien_operasi"
 	pasienrawatbersama "be-erm/modules/pasien_rawat_bersama"
@@ -36,8 +37,8 @@ import (
 	"be-erm/modules/spri"
 	suratkontrol "be-erm/modules/surat_kontrol"
 	"be-erm/modules/tindakan"
-	triase_v01 "be-erm/modules/triase_v01"
 	tindakan_perawat_v01 "be-erm/modules/tindakan_perawat_v01"
+	triase_v01 "be-erm/modules/triase_v01"
 
 	"github.com/gin-gonic/gin"
 	"github.com/nats-io/nats.go"
@@ -104,6 +105,7 @@ func (m *modules) Init() {
 	orderbhp.NewOrderBhpServer(api, m.db, m.nc, m.version).Init()
 	orderamhp.NewOrderAmhpServer(api, m.db, m.nc, m.version).Init()
 	pasien_operasi.NewPasienOperasiServer(api, m.db, m.nc, m.version).Init()
+	billingdarah.NewOrderTransfusiDarahServer(api, m.db, m.nc, m.version).Init()
 }
 
 type Version interface {
