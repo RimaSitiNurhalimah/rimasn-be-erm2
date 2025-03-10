@@ -107,8 +107,6 @@ type OrderTransfusiDarahWithJasaResponse struct {
 	OrderJasaTransfusiDarah []OrderJasaTransfusiDarah `json:"order_jasa_transfusi_darah"`
 }
 
-
-
 type PayloadOrderTransfusiDarah struct {
 	OrderTransfusiDarah OrderTransfusiDarah `json:"order_transfusi_darah"`
 	OrderJasaTransfusiDarah []OrderJasaTransfusiDarah `json:"order_jasa_transfusi_darah"`
