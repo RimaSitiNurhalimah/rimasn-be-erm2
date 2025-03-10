@@ -39,13 +39,13 @@ func (c *PasienRawatJalanController) UpdateStatus(ctx *gin.Context) {
 
 	err := c.service.UpdateStatus(noRegistrasi)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
 	err = c.service.SendStatus(noRegistrasi)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -53,7 +53,7 @@ func (c *PasienRawatJalanController) UpdateStatus(ctx *gin.Context) {
 
 	pasien, err := c.service.GetByNoRegistrasi(noRegistrasi)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -213,7 +213,7 @@ func (c *PasienRawatJalanController) GetAllPatientsCount(ctx *gin.Context) {
 
 	result, err := c.service.GetAllPatientsCount(kdUnitBpjs, kdDokterBpjs, tanggalRegistrasi)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -226,7 +226,7 @@ func (c *PasienRawatJalanController) GetByKodeBooking(ctx *gin.Context) {
 	kodeBooking := ctx.Query("kode_booking")
 	noRegistrasi := ctx.Query("no_registrasi")
 	statusKedatanganStr := ctx.Query("status_kedatangan")
-	statusSelesaiLayananStr := ctx.Query("status_kedatangan")
+	statusSelesaiLayananStr := ctx.Query("status_selesai_layanan")
 
 	var statusKedatangan, statusSelesaiLayanan *bool
 

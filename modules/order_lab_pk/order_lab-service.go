@@ -42,11 +42,88 @@ func NewOrderLabService(database *gorm.DB, nc *nats.Conn) OrderLabService {
 }
 
 func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, error) {
+	// Tambah logika retry dengan delay kecil
+	maxRetries := 3
+	for i := 0; i < maxRetries; i++ {
+		now := time.Now().Add(time.Duration(i) * time.Second)
+		nomorOrder := now.Format("20060102150405")
+
+		orderLab := OrderLab{
+			NomorOrder:           nomorOrder,
+			TujuanOrder:          input.TujuanOrder,
+			NoRegistrasi:         input.NoRegistrasi,
+			NamaPasien:           input.NamaPasien,
+			TanggalLahir:         input.TanggalLahir,
+			JenisKelamin:         input.JenisKelamin,
+			TipeLab:              input.TipeLab,
+			NoRm:                 input.NoRm,
+			CaraBayar:            input.CaraBayar,
+			StandarPelayanan:     input.StandarPelayanan,
+			Kelas:                input.Kelas,
+			KdInstalasi:          input.KdInstalasi,
+			NamaInstalasi:        input.NamaInstalasi,
+			KdUnitPelayanan:      input.KdUnitPelayanan,
+			NamaUnitPelayanan:    input.NamaUnitPelayanan,
+			TipePetugasMedis:     input.TipePetugasMedis,
+			KdDokter:             input.KdDokter,
+			NamaDokter:           input.NamaDokter,
+			KdDokterLab:          input.KdDokterLab,
+			NamaDokterLab:        input.NamaDokterLab,
+			Diagnosa:             input.Diagnosa,
+			RencanaPeriksa:       input.RencanaPeriksa,
+			TanggalPemeriksaan:   input.TanggalPemeriksaan,
+			WaktuPemeriksaan:     input.WaktuPemeriksaan,
+			JenisPemeriksaan:     input.JenisPemeriksaan,
+			StatusPemeriksaan:    input.StatusPemeriksaan,
+			KDGedung:             input.KDGedung,
+			Gedung:               input.Gedung,
+			KDRuangan:            input.KDRuangan,
+			Ruangan:              input.Ruangan,
+			KDKamar:              input.KDKamar,
+			Kamar:                input.Kamar,
+			KDKategoriKamar:      input.KDKategoriKamar,
+			KategoriKamar:        input.KategoriKamar,
+			KDBed:                input.KDBed,
+			Bed:                  input.Bed,
+			CaraPengambilanBahan: input.CaraPengambilanBahan,
+			Lokasi:               input.Lokasi,
+			WaktuOrder:           now.Format("15:04:05"),
+			Draf:                 now.Format("02-01-2006 15:04:05"),
+			TanggalOrder:         now.Format("02-01-2006"),
+		}
+
+		if input.WaktuOrder != "" {
+			orderLab.WaktuOrder = input.WaktuOrder
+		}
+
+		if input.TanggalOrder != "" {
+			orderLab.TanggalOrder = input.TanggalOrder
+		}
+
+		if input.Draf != "" {
+			orderLab.Draf = input.Draf
+		}
+
+		err := s.database.Table("erm.order_lab").Create(&orderLab).Error
+		if err == nil {
+			return &orderLab, nil
+		}
+
+		// Jika duplikat, tunggu sebentar sebelum mencoba lagi
+		time.Sleep(time.Second)
+	}
+
+	// Jika semua retry gagal, buat dengan tambahan milidetik
 	now := time.Now()
+	nomorOrder := now.Format("20060102150405") + fmt.Sprintf("%03d", now.Nanosecond()/1e6)
+
 	orderLab := OrderLab{
-		NomorOrder:           now.Format("20060102150405"),
+		NomorOrder:           nomorOrder,
+		TujuanOrder:          input.TujuanOrder,
 		NoRegistrasi:         input.NoRegistrasi,
 		NamaPasien:           input.NamaPasien,
+		TanggalLahir:         input.TanggalLahir,
+		JenisKelamin:         input.JenisKelamin,
 		TipeLab:              input.TipeLab,
 		NoRm:                 input.NoRm,
 		CaraBayar:            input.CaraBayar,
@@ -84,21 +161,15 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, erro
 		TanggalOrder:         now.Format("02-01-2006"),
 	}
 
-	if input.WaktuOrder == "" {
-		orderLab.WaktuOrder = now.Format("15:04:05")
-	} else {
+	if input.WaktuOrder != "" {
 		orderLab.WaktuOrder = input.WaktuOrder
 	}
 
-	if input.TanggalOrder == "" {
-		orderLab.TanggalOrder = now.Format("02-01-2006")
-	} else {
+	if input.TanggalOrder != "" {
 		orderLab.TanggalOrder = input.TanggalOrder
 	}
 
-	if input.Draf == "" {
-		orderLab.Draf = now.Format("02-01-2006")
-	} else {
+	if input.Draf != "" {
 		orderLab.Draf = input.Draf
 	}
 
@@ -110,7 +181,57 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, erro
 }
 
 func (s *orderLabService) CreateOrderLabItems(input *OrderLabItemsCreate) (*OrderLabItems, error) {
-	// Check order lab first to get tipe_lab
+	// Tambah logika retry dengan delay kecil
+	maxRetries := 3
+	for i := 0; i < maxRetries; i++ {
+		now := time.Now().Add(time.Duration(i) * time.Second)
+		id := now.Format("20060102150405")
+
+		// Check order lab first to get tipe_lab
+		var orderLab OrderLab
+		if err := s.database.Table("erm.order_lab").
+			Where("nomor_order = ?", input.NomorOrder).
+			First(&orderLab).Error; err != nil {
+			if errors.Is(err, gorm.ErrRecordNotFound) {
+				return nil, fmt.Errorf("order lab dengan nomor %s tidak ditemukan", input.NomorOrder)
+			}
+			return nil, fmt.Errorf("gagal mencari order lab: %v", err)
+		}
+
+		orderLabItem := OrderLabItems{
+			ID:               id,
+			IDItem:           input.IDItem,
+			TipeLab:          orderLab.TipeLab,
+			NomorOrder:       input.NomorOrder,
+			NamaItem:         input.NamaItem,
+			KategoriItem:     input.KategoriItem,
+			Satuan:           input.Satuan,
+			Metode:           input.Metode,
+			NilaiRujukan:     input.NilaiRujukan,
+			NilaiRujukanMax:  input.NilaiRujukanMax,
+			NilaiRujukanMin:  input.NilaiRujukanMin,
+			KeteranganKurang: input.KeteranganKurang,
+			KeteranganNormal: input.KeteranganNormal,
+			KeteranganMax:    input.KeteranganMax,
+			KeteranganLebih:  input.KeteranganLebih,
+			TanggalHasil:     input.TanggalHasil,
+			WaktuHasil:       input.WaktuHasil,
+		}
+
+		err := s.database.Table("erm.order_lab_items").Create(&orderLabItem).Error
+		if err == nil {
+			return &orderLabItem, nil
+		}
+
+		// Jika duplikat, tunggu sebentar sebelum mencoba lagi
+		time.Sleep(time.Second)
+	}
+
+	// Jika semua retry gagal, buat dengan tambahan milidetik
+	now := time.Now()
+	id := now.Format("20060102150405") + fmt.Sprintf("%03d", now.Nanosecond()/1e6)
+
+	// Check order lab again for final attempt
 	var orderLab OrderLab
 	if err := s.database.Table("erm.order_lab").
 		Where("nomor_order = ?", input.NomorOrder).
@@ -121,11 +242,10 @@ func (s *orderLabService) CreateOrderLabItems(input *OrderLabItemsCreate) (*Orde
 		return nil, fmt.Errorf("gagal mencari order lab: %v", err)
 	}
 
-	now := time.Now()
 	orderLabItem := OrderLabItems{
-		ID:               now.Format("20060102150405"),
+		ID:               id,
 		IDItem:           input.IDItem,
-		TipeLab:          orderLab.TipeLab, // Automatically set from order lab
+		TipeLab:          orderLab.TipeLab,
 		NomorOrder:       input.NomorOrder,
 		NamaItem:         input.NamaItem,
 		KategoriItem:     input.KategoriItem,
@@ -187,7 +307,10 @@ func (s *orderLabService) Publish(nomorOrderLab string) error {
 	payload := PayloadTindakanLab{
 		OrderLab: OrderLab{
 			NomorOrder:           orderObat.NomorOrder,
+			TujuanOrder:          orderObat.TujuanOrder,
 			NoRegistrasi:         orderObat.NoRegistrasi,
+			TanggalLahir:         orderObat.TanggalLahir,
+			JenisKelamin:         orderObat.JenisKelamin,
 			NamaPasien:           orderObat.NamaPasien,
 			TipeLab:              orderObat.TipeLab,
 			NoRm:                 orderObat.NoRm,
@@ -295,6 +418,7 @@ func (s *orderLabService) Update(nomorOrderLab string, input *OrderLabUpdate) (*
 	orderLab.JenisPemeriksaan = input.JenisPemeriksaan
 	orderLab.KDRuangan = input.KDRuangan
 	orderLab.Ruangan = input.Ruangan
+	orderLab.TujuanOrder = input.TujuanOrder
 
 	if err := s.database.Table("erm.order_lab").
 		Where("nomor_order = ?", nomorOrderLab).
@@ -512,6 +636,9 @@ func (s *orderLabService) PublishTindakanLab(nomorOrderOrNoRegistrasi string) er
 		payload := PayloadTindakanLab{
 			OrderLab: OrderLab{
 				NomorOrder:           orderLab.NomorOrder,
+				TujuanOrder:          orderLab.TujuanOrder,
+				TanggalLahir:         orderLab.TanggalLahir,
+				JenisKelamin:         orderLab.JenisKelamin,
 				NoRegistrasi:         orderLab.NoRegistrasi,
 				NamaPasien:           orderLab.NamaPasien,
 				TipeLab:              orderLab.TipeLab,
@@ -548,7 +675,7 @@ func (s *orderLabService) PublishTindakanLab(nomorOrderOrNoRegistrasi string) er
 				KdDokterLab:          orderLab.KdDokterLab,
 				NamaDokterLab:        orderLab.NamaDokterLab,
 				WaktuPemeriksaan:     orderLab.WaktuPemeriksaan,
-				KirimKeLab:           now.Format("02-01-2006 15:04:05	"),
+				KirimKeLab:           now.Format("02-01-2006 15:04:05"),
 				Diterima:             now.Format("15:04:05"),
 				Selesai:              now.Format("15:04:05"),
 			},
@@ -610,9 +737,35 @@ func (s *orderLabService) PublishTindakanLab(nomorOrderOrNoRegistrasi string) er
 }
 
 func (s *orderLabService) CreateTindakanLab(input *TindakanLabCreate) (*TindakanLab, error) {
+	// Tambah logika retry dengan delay kecil
+	maxRetries := 3
+	for i := 0; i < maxRetries; i++ {
+		now := time.Now().Add(time.Duration(i) * time.Second)
+		idTindakanLab := now.Format("20060102150405")
+
+		tindakan := TindakanLab{
+			IdTindakanLab: idTindakanLab,
+			NomorOrder:    input.NomorOrder,
+			KodeTindakan:  input.KodeTindakan,
+			NamaTindakan:  input.NamaTindakan,
+			Biaya:         input.Biaya,
+		}
+
+		err := s.database.Table("erm.tindakan_lab").Create(&tindakan).Error
+		if err == nil {
+			return &tindakan, nil
+		}
+
+		// Jika duplikat, tunggu sebentar sebelum mencoba lagi
+		time.Sleep(time.Second)
+	}
+
+	// Jika semua retry gagal, buat dengan tambahan milidetik
 	now := time.Now()
+	idTindakanLab := now.Format("20060102150405") + fmt.Sprintf("%03d", now.Nanosecond()/1e6)
+
 	tindakan := TindakanLab{
-		IdTindakanLab: now.Format("20060102150405"),
+		IdTindakanLab: idTindakanLab,
 		NomorOrder:    input.NomorOrder,
 		KodeTindakan:  input.KodeTindakan,
 		NamaTindakan:  input.NamaTindakan,
@@ -718,9 +871,36 @@ func (s *orderLabService) DeleteOrderLab(nomorOrder string) error {
 }
 
 func (s *orderLabService) CreateSample(input *SampleCreate) (*SampleLabMk, error) {
+	// Tambah logika retry dengan delay kecil
+	maxRetries := 3
+	for i := 0; i < maxRetries; i++ {
+		now := time.Now().Add(time.Duration(i) * time.Second)
+		id := now.Format("20060102150405")
+
+		sample := SampleLabMk{
+			ID:                     id,
+			NomorOrder:             input.NomorOrder,
+			IDSample:               input.IDSample,
+			Nama:                   input.Nama,
+			Specimen:               input.Specimen,
+			WaktuPengambilanSample: input.WaktuPengambilanSample,
+		}
+
+		err := s.database.Table("erm.sample_lab_mk").Create(&sample).Error
+		if err == nil {
+			return &sample, nil
+		}
+
+		// Jika duplikat, tunggu sebentar sebelum mencoba lagi
+		time.Sleep(time.Second)
+	}
+
+	// Jika semua retry gagal, buat dengan tambahan milidetik
 	now := time.Now()
+	id := now.Format("20060102150405") + fmt.Sprintf("%03d", now.Nanosecond()/1e6)
+
 	sample := SampleLabMk{
-		ID:                     now.Format("20060102150405"),
+		ID:                     id,
 		NomorOrder:             input.NomorOrder,
 		IDSample:               input.IDSample,
 		Nama:                   input.Nama,

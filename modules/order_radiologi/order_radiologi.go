@@ -6,7 +6,10 @@ import (
 
 type OrderRadiologi struct {
 	NomorOrder            string    `json:"nomor_order" grom:"column:nomor_order;primaryKey"`
+	Rujukan               string    `json:"rujukan" gorm:"column:rujukan;type:varchar(255);"`
 	NoRegistrasi          string    `json:"no_registrasi" gorm:"column:no_registrasi;type:varchar(255);"`
+	TanggalLahir          string    `json:"tanggal_lahir" gorm:"column:tanggal_lahir;type:varchar(255);"`
+	JenisKelamin          string    `json:"jenis_kelamin" gorm:"column:jenis_kelamin;type:varchar(255);"`
 	NoRm                  string    `json:"no_rm" gorm:"column:no_rm;type:varchar(255);"`
 	NamaPasien            string    `json:"nama_pasien"`
 	StandarPelayanan      string    `json:"standar_pelayanan"`
@@ -22,8 +25,9 @@ type OrderRadiologi struct {
 	KdDokter              int64     `json:"kd_dokter" grom:"column:kd_dokter"`
 	NamaDokter            string    `json:"nama_dokter" grom:"column:nama_dokter"`
 	RencanaPeriksa        string    `json:"rencana_periksa" grom:"column:rencana_periksa"`
+	TanggalPemeriksaan    string    `json:"tanggal_pemeriksaan" grom:"column:tanggal_pemeriksaan"`
 	TanggalRencanaPeriksa string    `json:"tanggal_rencana_periksa" grom:"column:tanggal_rencana_periksa"`
-	WaktuRencanaPeriksa   string    `json:"waktu_rencana_periksa" grom:"column:waktu_rencana_periksa"`
+	WaktuPemeriksaan      string    `json:"waktu_pemeriksaan" grom:"column:waktu_pemeriksaan"`
 	TanggalHasil          string    `json:"tanggal_hasil" grom:"column:tanggal_hasil"`
 	WaktuHasil            string    `json:"waktu_hasil" grom:"column:waktu_hasil"`
 	StatusPemeriksaan     string    `json:"status_pemeriksaan" grom:"column:status_pemeriksaan"`
@@ -75,6 +79,7 @@ type OrderRadiologiItemsCreate struct {
 
 type OrderRadiologiCreate struct {
 	NoRegistrasi          string `json:"no_registrasi"`
+	Rujukan               string `json:"rujukan"`
 	NoRm                  string `json:"no_rm"`
 	NamaPasien            string `json:"nama_pasien"`
 	CaraBayar             string `json:"cara_bayar" gorm:"type:varchar(20)"`
@@ -88,7 +93,7 @@ type OrderRadiologiCreate struct {
 	KdDokterRadiologi     int64  `json:"kd_dokter_radiologi"`
 	NamaDokterRadiologi   string `json:"nama_dokter_radiologi"`
 	RencanaPeriksa        string `json:"rencana_periksa"`
-	TanggalRencanaPeriksa string `json:"tanggal_rencana_periksa"`
+	TanggalPemeriksaan    string `json:"tanggal_pemeriksaan"`
 	StatusPemeriksaan     string `json:"status_pemeriksaan"`
 	Diagnosa              string `json:"diagnosa"`
 	StandarPelayanan      string `json:"standar_pelayanan"`
@@ -106,19 +111,25 @@ type OrderRadiologiCreate struct {
 	WaktuOrder            string `json:"waktu_order"`
 	Draf                  string `json:"draf"`
 	TanggalOrder          string `json:"tanggal_order"`
-	WaktuRencanaPeriksa   string `json:"waktu_rencana_periksa"`
+	WaktuPemeriksaan      string `json:"waktu_pemeriksaan"`
 	TanggalHasil          string `json:"tanggal_hasil"`
 	WaktuHasil            string `json:"waktu_hasil"`
+	JenisKelamin          string `json:"jenis_kelamin" gorm:"column:jenis_kelamin;type:varchar(255);"`
+	TanggalLahir          string `json:"tanggal_lahir" gorm:"column:tanggal_lahir;type:varchar(255);"`
+	TanggalRencanaPeriksa string `json:"tanggal_rencana_periksa"`
 }
 
 type OrderRadiologiUpdate struct {
 	NomorOrder            string `json:"nomor_order"`
 	RencanaPeriksa        string `json:"rencana_periksa"`
-	TanggalRencanaPeriksa string `json:"tanggal_rencana_periksa"`
+	TanggalPemeriksaan    string `json:"tanggal_pemeriksaan"`
 	StatusPemeriksaan     string `json:"status_pemeriksaan"`
 	Diagnosa              string `json:"diagnosa"`
 	StandarPelayanan      string `json:"standar_pelayanan"`
 	Kelas                 string `json:"kelas"`
+	TanggalRencanaPeriksa string `json:"tanggal_rencana_periksa"`
+	WaktuPemeriksaan      string `json:"waktu_pemeriksaan"`
+	Rujukan               string `json:"rujukan"`
 }
 
 type TindakanOrderRadiologi struct {

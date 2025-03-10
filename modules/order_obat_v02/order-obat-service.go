@@ -158,9 +158,82 @@ func (s *orderObatService) UpdateNonList(input *OrderObatNonListUpdate) (*OrderO
 }
 
 func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, error) {
+	// Tambah logika retry dengan delay kecil
+	maxRetries := 3
+	for i := 0; i < maxRetries; i++ {
+		now := time.Now().Add(time.Duration(i) * time.Second)
+		nomorResep := now.Format("20060102150405")
+
+		orderObat := OrderObat{
+			NomorResep:          nomorResep,
+			KodeBooking:         input.KodeBooking,
+			IDBilling:           input.IDBilling,
+			NoRegistrasi:        input.NoRegistrasi,
+			NoRm:                input.NoRm,
+			NamaPasien:          input.NamaPasien,
+			CaraBayar:           input.CaraBayar,
+			KdInstalasi:         input.KdInstalasi,
+			NamaInstalasi:       input.NamaInstalasi,
+			KdUnitPelayanan:     input.KdUnitPelayanan,
+			NamaUnitPelayanan:   input.NamaUnitPelayanan,
+			TipePetugasMedis:    input.TipePetugasMedis,
+			KdPetugasMedis:      input.KdPetugasMedis,
+			NamaPetugasMedis:    input.NamaPetugasMedis,
+			KdTujuanOrder:       input.KdTujuanOrder,
+			TujuanOrder:         input.TujuanOrder,
+			KDGedung:            input.KDGedung,
+			Gedung:              input.Gedung,
+			KDRuangan:           input.KDRuangan,
+			Ruangan:             input.Ruangan,
+			KDKamar:             input.KDKamar,
+			Kamar:               input.Kamar,
+			KDKategoriKamar:     input.KDKategoriKamar,
+			KategoriKamar:       input.KategoriKamar,
+			KDBed:               input.KDBed,
+			Bed:                 input.Bed,
+			KdPetugasApoteker:   input.KdPetugasApoteker,
+			NamaPetugasApoteker: input.NamaPetugasApoteker,
+			TanggalPelaksanaan:  input.TanggalPelaksanaan,
+			WaktuPelaksanaan:    input.WaktuPelaksanaan,
+			TanggalPengambilan:  input.TanggalPengambilan,
+			WaktuPengambilan:    input.WaktuPengambilan,
+			NomorAntrianFarmasi: input.NomorAntrianFarmasi,
+			CreatedAt:           now,
+		}
+
+		if input.WaktuOrder == "" {
+			orderObat.WaktuOrder = now.Format("15:04:05")
+		} else {
+			orderObat.WaktuOrder = input.WaktuOrder
+		}
+
+		if input.TanggalResep == "" {
+			orderObat.TanggalResep = now.Format("02-01-2006 15:04:05")
+		} else {
+			orderObat.TanggalResep = input.TanggalResep
+		}
+
+		if input.Draf == "" {
+			orderObat.Draf = now.Format("02-01-2006 15:04:05")
+		} else {
+			orderObat.Draf = input.Draf
+		}
+
+		err := s.database.Table("erm.order_obat").Create(&orderObat).Error
+		if err == nil {
+			return &orderObat, nil
+		}
+
+		// Jika duplikat, tunggu sebentar sebelum mencoba lagi
+		time.Sleep(time.Second)
+	}
+
+	// Jika semua retry gagal, buat dengan tambahan milidetik
 	now := time.Now()
+	nomorResep := now.Format("20060102150405") + fmt.Sprintf("%03d", now.Nanosecond()/1e6)
+
 	orderObat := OrderObat{
-		NomorResep:          now.Format("20060102150405"),
+		NomorResep:          nomorResep,
 		KodeBooking:         input.KodeBooking,
 		IDBilling:           input.IDBilling,
 		NoRegistrasi:        input.NoRegistrasi,
@@ -193,7 +266,7 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 		TanggalPengambilan:  input.TanggalPengambilan,
 		WaktuPengambilan:    input.WaktuPengambilan,
 		NomorAntrianFarmasi: input.NomorAntrianFarmasi,
-		CreatedAt:           time.Now(),
+		CreatedAt:           now,
 	}
 
 	if input.WaktuOrder == "" {
@@ -363,10 +436,42 @@ func (s *orderObatService) CreateOrderObatNonList(input *OrderObatNonListCreate)
 }
 
 func (s *orderObatService) CreateOrderObatRacikan(input *OrderObatRacikanCreate) (*OrderObatRacikan, error) {
+	// Tambah logika retry dengan delay kecil
+	maxRetries := 3
+	for i := 0; i < maxRetries; i++ {
+		now := time.Now().Add(time.Duration(i) * time.Second)
+		idRacikan := now.Format("20060102150405")
 
+		orderObat := OrderObatRacikan{
+			IDRacikan:         idRacikan,
+			NomorResep:        input.NomorResep,
+			NamaRacikan:       input.NamaRacikan,
+			FrekuensiX:        input.FrekuensiX,
+			FrekuensiHari:     input.FrekuensiHari,
+			Catatan:           input.Catatan,
+			TotalHariKonsumsi: input.TotalHariKonsumsi,
+			KdSatuanKonsumsi:  input.KdSatuanKonsumsi,
+			SatuanKonsumsi:    input.SatuanKonsumsi,
+			KdAturanPakai:     input.KdAturanPakai,
+			AturanPakai:       input.AturanPakai,
+			CreatedAt:         now,
+		}
+
+		err := s.database.Table("erm.order_obat_racikan").Create(&orderObat).Error
+		if err == nil {
+			return &orderObat, nil
+		}
+
+		// Jika duplikat, tunggu sebentar sebelum mencoba lagi
+		time.Sleep(time.Second)
+	}
+
+	// Jika semua retry gagal, buat dengan tambahan milidetik
 	now := time.Now()
+	idRacikan := now.Format("20060102150405") + fmt.Sprintf("%03d", now.Nanosecond()/1e6)
+
 	orderObat := OrderObatRacikan{
-		IDRacikan:         now.Format("20060102150405"),
+		IDRacikan:         idRacikan,
 		NomorResep:        input.NomorResep,
 		NamaRacikan:       input.NamaRacikan,
 		FrekuensiX:        input.FrekuensiX,
@@ -377,7 +482,7 @@ func (s *orderObatService) CreateOrderObatRacikan(input *OrderObatRacikanCreate)
 		SatuanKonsumsi:    input.SatuanKonsumsi,
 		KdAturanPakai:     input.KdAturanPakai,
 		AturanPakai:       input.AturanPakai,
-		CreatedAt:         time.Now(),
+		CreatedAt:         now,
 	}
 
 	if err := s.database.Table("erm.order_obat_racikan").Create(&orderObat).Error; err != nil {
@@ -402,7 +507,7 @@ func (s *orderObatService) CreateOrderObatRacikanBilling(input *OrderObatRacikan
 		SatuanKonsumsi:    input.SatuanKonsumsi,
 		KdAturanPakai:     input.KdAturanPakai,
 		AturanPakai:       input.AturanPakai,
-		CreatedAt:         time.Now(),
+		CreatedAt:         now,
 	}
 	if err := s.database.Table("erm.order_obat_racikan").Create(&orderObat).Error; err != nil {
 		return nil, err
@@ -416,9 +521,43 @@ func (s *orderObatService) CreateTindakanLabRacikan(input *TindakanLabRacikanCre
 		return nil, fmt.Errorf("qty tidak boleh 0 atau kurang dari 0")
 	}
 
+	// Tambah logika retry dengan delay kecil
+	maxRetries := 3
+	for i := 0; i < maxRetries; i++ {
+		now := time.Now().Add(time.Duration(i) * time.Second)
+		idLabRacikan := now.Format("20060102150405")
+
+		orderObat := TindakanLabRacikan{
+			IDLabRacikan:      idLabRacikan,
+			IDRacikan:         input.IDRacikan,
+			NomorResep:        input.NomorResep,
+			KodeObat:          input.KodeObat,
+			NamaObat:          input.NamaObat,
+			Qty:               input.Qty,
+			QtyDipenuhi:       input.QtyDipenuhi,
+			KodeObatPengganti: input.KodeObatPengganti,
+			NamaObatPengganti: input.NamaObatPengganti,
+			KdSatuanObat:      input.KdSatuanObat,
+			SatuanObat:        input.SatuanObat,
+			HargaJual:         input.HargaJual,
+			CreatedAt:         now,
+		}
+
+		err := s.database.Table("erm.tindakan_lab_racikan").Create(&orderObat).Error
+		if err == nil {
+			return &orderObat, nil
+		}
+
+		// Jika duplikat, tunggu sebentar sebelum mencoba lagi
+		time.Sleep(time.Second)
+	}
+
+	// Jika semua retry gagal, buat dengan tambahan milidetik
 	now := time.Now()
+	idLabRacikan := now.Format("20060102150405") + fmt.Sprintf("%03d", now.Nanosecond()/1e6)
+
 	orderObat := TindakanLabRacikan{
-		IDLabRacikan:      now.Format("20060102150405"),
+		IDLabRacikan:      idLabRacikan,
 		IDRacikan:         input.IDRacikan,
 		NomorResep:        input.NomorResep,
 		KodeObat:          input.KodeObat,
@@ -430,33 +569,7 @@ func (s *orderObatService) CreateTindakanLabRacikan(input *TindakanLabRacikanCre
 		KdSatuanObat:      input.KdSatuanObat,
 		SatuanObat:        input.SatuanObat,
 		HargaJual:         input.HargaJual,
-		CreatedAt:         time.Now(),
-	}
-
-	if err := s.database.Table("erm.tindakan_lab_racikan").Create(&orderObat).Error; err != nil {
-		return nil, err
-	}
-
-	return &orderObat, nil
-}
-
-func (s *orderObatService) CreateTindakanLabRacikanBilling(input *TindakanLabRacikanCreate) (*TindakanLabRacikan, error) {
-	if input.Qty <= 0 {
-		return nil, fmt.Errorf("qty tidak boleh 0 atau kurang dari 0")
-	}
-
-	now := time.Now()
-	orderObat := TindakanLabRacikan{
-		IDLabRacikan: now.Format("20060102150405"),
-		IDRacikan:    input.IDRacikan,
-		NomorResep:   input.NomorResep,
-		KodeObat:     input.KodeObat,
-		NamaObat:     input.NamaObat,
-		Qty:          input.Qty,
-		KdSatuanObat: input.KdSatuanObat,
-		SatuanObat:   input.SatuanObat,
-		HargaJual:    input.HargaJual,
-		CreatedAt:    time.Now(),
+		CreatedAt:         now,
 	}
 
 	if err := s.database.Table("erm.tindakan_lab_racikan").Create(&orderObat).Error; err != nil {

@@ -1,8 +1,13 @@
 package pasien_rawat_jalan
 
 import (
+	"be-erm/modules/simrs_client"
 	"encoding/json"
+	"errors"
 	"fmt"
+	"log"
+	"strconv"
+	"strings"
 	"time"
 
 	// "log"
@@ -22,14 +27,16 @@ type PasienRawatJalanService interface {
 }
 
 type pasienRawatJalanService struct {
-	db *gorm.DB
-	nc *nats.Conn
+	db    *gorm.DB
+	nc    *nats.Conn
+	simrs *simrs_client.Client
 }
 
-func NewPasienRawatJalanService(db *gorm.DB, nc *nats.Conn) PasienRawatJalanService {
+func NewPasienRawatJalanService(db *gorm.DB, nc *nats.Conn, simrs *simrs_client.Client) PasienRawatJalanService {
 	return &pasienRawatJalanService{
-		db: db,
-		nc: nc,
+		db:    db,
+		nc:    nc,
+		simrs: simrs,
 	}
 }
 
@@ -42,10 +49,25 @@ func (s *pasienRawatJalanService) GetList(limit, offset, page int, search string
 	}
 
 	query := s.db.Model(&PasienRawatJalan{}).
+		Select(`
+			pasien_rawat_jalan.*,
+			(SELECT COUNT(*) FROM erm.cppt WHERE cppt.no_registrasi = pasien_rawat_jalan.no_registrasi) as cppt,
+			(SELECT COUNT(*) FROM erm.order_radiologi WHERE order_radiologi.no_registrasi = pasien_rawat_jalan.no_registrasi) as order_radiologi,
+			(SELECT COUNT(*) FROM erm.order_lab WHERE order_lab.no_registrasi = pasien_rawat_jalan.no_registrasi) as order_lab,
+			(SELECT COUNT(*) FROM erm.order_obat WHERE order_obat.no_registrasi = pasien_rawat_jalan.no_registrasi) as order_obat,
+			(SELECT COUNT(*) FROM erm.diagnosa_sekunder WHERE diagnosa_sekunder.noregistrasi = pasien_rawat_jalan.no_registrasi) as diagnosa_dokter,
+			(SELECT COUNT(*) FROM erm.diagnosa_sekunder_perawat WHERE diagnosa_sekunder_perawat.noregistrasi = pasien_rawat_jalan.no_registrasi) as diagnosa_perawat,
+			(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter WHERE tindakan_cppt_dokter.noregistrasi = pasien_rawat_jalan.no_registrasi) as tindakan_cppt_dokter,
+			(SELECT COUNT(*) FROM erm.tindakan_cppt_perawat WHERE tindakan_cppt_perawat.noregistrasi = pasien_rawat_jalan.no_registrasi) as tindakan_cppt_perawat,
+			(SELECT COUNT(*) FROM erm.order_bhp WHERE order_bhp.no_registrasi = pasien_rawat_jalan.no_registrasi) as order_bhp,
+			(SELECT COUNT(*) FROM erm.order_amhp WHERE order_amhp.no_registrasi = pasien_rawat_jalan.no_registrasi) as order_amhp,
+			(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = pasien_rawat_jalan.no_registrasi) as tindakan
+		`).
 		Where("status_selesai_layanan = ? AND status_kedatangan = ?", false, true)
 
 	if search != "" {
-		query = query.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ? OR kode_booking LIKE ? OR LOWER(nomor_antrian_poli) LIKE LOWER(?)", "%"+search+"%", "%"+search+"%", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+		query = query.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ? OR kode_booking LIKE ? OR LOWER(nomor_antrian_poli) LIKE LOWER(?)",
+			"%"+search+"%", "%"+search+"%", "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
 	if KDDokter != 0 {
 		query = query.Where("kd_dokter = ?", KDDokter)
@@ -66,15 +88,18 @@ func (s *pasienRawatJalanService) GetList(limit, offset, page int, search string
 		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
 	}
 
+	// Get total count
 	err := query.Count(&totalRow).Error
 	if err != nil {
 		return nil, 0, err
 	}
 
+	// Apply pagination
 	if limit > 0 {
 		query = query.Limit(limit).Offset(offset)
 	}
 
+	// Execute final query
 	err = query.Order("no_registrasi asc").Find(&admLayanans).Error
 	if err != nil {
 		return nil, 0, err
@@ -136,17 +161,136 @@ func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string) error {
 		return fmt.Errorf("no_registrasi tidak boleh kosong")
 	}
 
-	result := s.db.Model(&PasienRawatJalan{}).
+	var pasien PasienRawatJalan
+	if err := s.db.Where("no_registrasi = ?", noRegistrasi).First(&pasien).Error; err != nil {
+		return fmt.Errorf("gagal mendapatkan data pasien: %v", err)
+	}
+
+	tx := s.db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	waktuSelesai := time.Now().Format("2006-01-02 15:04:05")
+	jenisResep := ""
+
+	// Cek jenis resep terlebih dahulu
+	var orderObat struct {
+		NomorResep          string
+		NomorAntrianFarmasi string
+		Catatan             string
+	}
+	err := s.db.Table("erm.order_obat").
+		Select("nomor_resep, nomor_antrian_farmasi").
 		Where("no_registrasi = ?", noRegistrasi).
-		Update("status_selesai_layanan", "true").
-		Update("waktu_selesai_layanan", time.Now().Format("2006-01-02 15:04:05"))
+		Take(&orderObat).Error
+
+	hasOrderObat := !errors.Is(err, gorm.ErrRecordNotFound)
+	if hasOrderObat {
+		var hasRacikan, hasNonRacikan bool
+		var count int64
+
+		s.db.Table("erm.order_obat_racikan").
+			Where("nomor_resep = ?", orderObat.NomorResep).
+			Count(&count)
+		hasRacikan = count > 0
+
+		s.db.Table("erm.order_obat_non_racikan").
+			Where("nomor_resep = ?", orderObat.NomorResep).
+			Count(&count)
+		hasNonRacikan = count > 0
+
+		if hasRacikan || hasNonRacikan {
+			if hasRacikan {
+				jenisResep = "Racikan"
+			} else if hasNonRacikan {
+				jenisResep = "Non racikan"
+			}
+		}
+	}
+
+	// Update status di database
+	result := tx.Model(&PasienRawatJalan{}).
+		Where("no_registrasi = ?", noRegistrasi).
+		Updates(map[string]interface{}{
+			"status_selesai_layanan": true,
+			"waktu_selesai_layanan":  waktuSelesai,
+		})
 
 	if result.Error != nil {
+		tx.Rollback()
 		return fmt.Errorf("gagal mengupdate status: %v", result.Error)
 	}
 
 	if result.RowsAffected == 0 {
+		tx.Rollback()
 		return fmt.Errorf("no_registrasi %s tidak ditemukan", noRegistrasi)
+	}
+
+	// Update waktu antrian terlebih dahulu
+	if pasien.KodeBooking != "" {
+		log.Printf("[INFO] Mencoba update waktu antrian untuk kode booking: %s", pasien.KodeBooking)
+		log.Printf("[INFO] JenisResep yang akan dikirim ke update waktu: '%s'", jenisResep)
+
+		payload := simrs_client.UpdateWaktuAntrianPayload{
+			Kodebooking: pasien.KodeBooking,
+			Taskid:      5,
+			Waktu:       time.Now().UnixMilli(),
+			Jenisresep:  jenisResep,
+		}
+
+		log.Printf("[INFO] Mengirim payload update waktu antrian: %+v", payload)
+		if err := s.simrs.UpdateWaktuAntrian(payload); err != nil {
+			log.Printf("[ERROR] Gagal update waktu antrian: %v", err)
+			// Continue execution despite the error, just log it
+		} else {
+			log.Printf("[INFO] Berhasil update waktu antrian dengan jenisresep: %s", jenisResep)
+		}
+
+		// Tambah delay kecil sebelum menambah antrian farmasi
+		time.Sleep(1 * time.Second)
+
+		// Setelah update waktu antrian, tambahkan ke antrian farmasi jika ada resep
+		if hasOrderObat && jenisResep != "" {
+			nomorAntrean := 0
+			if orderObat.NomorAntrianFarmasi != "" {
+				numStr := strings.Map(func(r rune) rune {
+					if r >= '0' && r <= '9' {
+						return r
+					}
+					return -1
+				}, orderObat.NomorAntrianFarmasi)
+
+				if len(numStr) > 3 {
+					numStr = numStr[len(numStr)-3:]
+				}
+
+				if num, err := strconv.Atoi(numStr); err == nil {
+					nomorAntrean = num
+				}
+			}
+
+			payload := simrs_client.TambahAntrianFarmasiPayload{
+				Kodebooking:  pasien.KodeBooking,
+				Jenisresep:   jenisResep,
+				Nomorantrean: nomorAntrean,
+				Keterangan:   "minum sesuai anjuran dokter",
+			}
+			log.Printf("[INFO] Mengirim payload antrian farmasi: %+v", payload)
+
+			if err := s.simrs.TambahAntrianFarmasi(payload); err != nil {
+				log.Printf("[ERROR] Gagal tambah antrian farmasi: %v", err)
+				// Continue execution despite the error
+			} else {
+				log.Printf("[INFO] Berhasil menambahkan antrian farmasi")
+			}
+		}
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		return fmt.Errorf("gagal commit transaksi: %v", err)
 	}
 
 	return nil
@@ -183,6 +327,7 @@ func (s *pasienRawatJalanService) SendStatus(noRegistrasi string) error {
 	payload := PasienRawatJalanStatus{
 		NoRegistrasi:         pasien.NoRegistrasi,
 		StatusSelesaiLayanan: pasien.StatusSelesaiLayanan,
+		KodeBooking:          pasien.KodeBooking,
 	}
 
 	dataJson, err := json.Marshal(payload)

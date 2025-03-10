@@ -2,6 +2,7 @@ package pengkajianbedah
 
 type PengkajianBedah struct {
 	ID                       string `json:"id" gorm:"primaryKey;type:varchar(50)"`
+	NoRegistrasi             string `json:"no_registrasi" gorm:"type:text"`
 	KeluhanUtama             string `json:"keluhan_utama" gorm:"type:text"`
 	RiwayatPengobatan        string `json:"riwayat_pengobatan" gorm:"type:text"`
 	RiwayatPenyakitLain      string `json:"riwayat_penyakit_lain" gorm:"type:text"`
@@ -96,6 +97,7 @@ type PengkajianBedah struct {
 }
 
 type PengkajianBedahCreate struct {
+	NoRegistrasi             string `json:"no_registrasi"`
 	KeluhanUtama             string `json:"keluhan_utama"`
 	RiwayatPengobatan        string `json:"riwayat_pengobatan"`
 	RiwayatPenyakitLain      string `json:"riwayat_penyakit_lain"`

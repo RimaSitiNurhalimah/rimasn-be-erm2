@@ -38,12 +38,86 @@ func NewOrderRadiologiService(database *gorm.DB, nc *nats.Conn) OrderRadiologiSe
 }
 
 func (s *orderRadiologiService) CreateOrderRadiologi(input *OrderRadiologiCreate) (*OrderRadiologi, error) {
+	// Tambah logika retry dengan delay kecil
+	maxRetries := 3
+	for i := 0; i < maxRetries; i++ {
+		now := time.Now().Add(time.Duration(i) * time.Second)
+		nomorOrder := now.Format("20060102150405")
 
+		orderRadiologi := OrderRadiologi{
+			NomorOrder:            nomorOrder,
+			NoRegistrasi:          input.NoRegistrasi,
+			Rujukan:               input.Rujukan,
+			NamaPasien:            input.NamaPasien,
+			NoRm:                  input.NoRm,
+			CaraBayar:             input.CaraBayar,
+			KdInstalasi:           input.KdInstalasi,
+			NamaInstalasi:         input.NamaInstalasi,
+			KdUnitPelayanan:       input.KdUnitPelayanan,
+			NamaUnitPelayanan:     input.NamaUnitPelayanan,
+			TipePetugasMedis:      input.TipePetugasMedis,
+			KdDokter:              input.KdDokter,
+			NamaDokter:            input.NamaDokter,
+			RencanaPeriksa:        input.RencanaPeriksa,
+			TanggalPemeriksaan:    input.TanggalPemeriksaan,
+			StatusPemeriksaan:     input.StatusPemeriksaan,
+			Diagnosa:              input.Diagnosa,
+			StandarPelayanan:      input.StandarPelayanan,
+			Kelas:                 input.Kelas,
+			KDGedung:              input.KDGedung,
+			Gedung:                input.Gedung,
+			KDRuangan:             input.KDRuangan,
+			Ruangan:               input.Ruangan,
+			KDKamar:               input.KDKamar,
+			Kamar:                 input.Kamar,
+			KDKategoriKamar:       input.KDKategoriKamar,
+			KategoriKamar:         input.KategoriKamar,
+			KDBed:                 input.KDBed,
+			Bed:                   input.Bed,
+			WaktuOrder:            input.WaktuOrder,
+			KdDokterRadiologi:     input.KdDokterRadiologi,
+			NamaDokterRadiologi:   input.NamaDokterRadiologi,
+			TanggalRencanaPeriksa: input.TanggalRencanaPeriksa,
+			Draf:                  input.Draf,
+			TanggalOrder:          input.TanggalOrder,
+			WaktuPemeriksaan:      input.WaktuPemeriksaan,
+			TanggalHasil:          input.TanggalHasil,
+			WaktuHasil:            input.WaktuHasil,
+			TanggalLahir:          input.TanggalLahir,
+			JenisKelamin:          input.JenisKelamin,
+		}
+
+		if input.WaktuOrder == "" {
+			orderRadiologi.WaktuOrder = now.Format("15:04:05")
+		}
+
+		if input.TanggalOrder == "" {
+			orderRadiologi.TanggalOrder = now.Format("02-01-2006")
+		}
+
+		if input.Draf == "" {
+			orderRadiologi.Draf = now.Format("02-01-2006")
+		}
+
+		err := s.database.Table("erm.order_radiologi").Create(&orderRadiologi).Error
+		if err == nil {
+			return &orderRadiologi, nil
+		}
+
+		// Jika duplikat, tunggu sebentar sebelum mencoba lagi
+		time.Sleep(time.Second)
+	}
+
+	// Jika semua retry gagal, buat dengan tambahan milidetik
 	now := time.Now()
+	nomorOrder := now.Format("20060102150405") + fmt.Sprintf("%03d", now.Nanosecond()/1e6)
+
 	orderRadiologi := OrderRadiologi{
-		NomorOrder:            now.Format("20060102150405"),
+		NomorOrder:            nomorOrder,
 		NoRegistrasi:          input.NoRegistrasi,
+		Rujukan:               input.Rujukan,
 		NamaPasien:            input.NamaPasien,
+		NoRm:                  input.NoRm,
 		CaraBayar:             input.CaraBayar,
 		KdInstalasi:           input.KdInstalasi,
 		NamaInstalasi:         input.NamaInstalasi,
@@ -53,7 +127,7 @@ func (s *orderRadiologiService) CreateOrderRadiologi(input *OrderRadiologiCreate
 		KdDokter:              input.KdDokter,
 		NamaDokter:            input.NamaDokter,
 		RencanaPeriksa:        input.RencanaPeriksa,
-		TanggalRencanaPeriksa: input.TanggalRencanaPeriksa,
+		TanggalPemeriksaan:    input.TanggalPemeriksaan,
 		StatusPemeriksaan:     input.StatusPemeriksaan,
 		Diagnosa:              input.Diagnosa,
 		StandarPelayanan:      input.StandarPelayanan,
@@ -71,29 +145,26 @@ func (s *orderRadiologiService) CreateOrderRadiologi(input *OrderRadiologiCreate
 		WaktuOrder:            input.WaktuOrder,
 		KdDokterRadiologi:     input.KdDokterRadiologi,
 		NamaDokterRadiologi:   input.NamaDokterRadiologi,
+		TanggalRencanaPeriksa: input.TanggalRencanaPeriksa,
 		Draf:                  input.Draf,
 		TanggalOrder:          input.TanggalOrder,
-		WaktuRencanaPeriksa:   input.WaktuRencanaPeriksa,
+		WaktuPemeriksaan:      input.WaktuPemeriksaan,
 		TanggalHasil:          input.TanggalHasil,
 		WaktuHasil:            input.WaktuHasil,
+		TanggalLahir:          input.TanggalLahir,
+		JenisKelamin:          input.JenisKelamin,
 	}
 
 	if input.WaktuOrder == "" {
 		orderRadiologi.WaktuOrder = now.Format("15:04:05")
-	} else {
-		orderRadiologi.WaktuOrder = input.WaktuOrder
 	}
 
 	if input.TanggalOrder == "" {
 		orderRadiologi.TanggalOrder = now.Format("02-01-2006")
-	} else {
-		orderRadiologi.TanggalOrder = input.TanggalOrder
 	}
 
 	if input.Draf == "" {
 		orderRadiologi.Draf = now.Format("02-01-2006")
-	} else {
-		orderRadiologi.Draf = input.Draf
 	}
 
 	if err := s.database.Table("erm.order_radiologi").Create(&orderRadiologi).Error; err != nil {
@@ -123,7 +194,7 @@ func (s *orderRadiologiService) GetListOrderRadiologi(noReg string, limit, offse
 		query = query.Where("nomor_order LIKE ?", "%"+search+"%")
 	}
 
-	query = query.Order("tanggal_rencana_periksa ASC")
+	query = query.Order("tanggal_pemeriksaan ASC")
 
 	if err := query.Count(&totalRow).Error; err != nil {
 		return nil, 0, err
@@ -154,10 +225,12 @@ func (s *orderRadiologiService) UpdateOrder(input *OrderRadiologiUpdate) (*Order
 
 	orderRadiologi.Diagnosa = input.Diagnosa
 	orderRadiologi.RencanaPeriksa = input.RencanaPeriksa
-	orderRadiologi.TanggalRencanaPeriksa = input.TanggalRencanaPeriksa
+	orderRadiologi.TanggalPemeriksaan = input.TanggalPemeriksaan
 	orderRadiologi.StatusPemeriksaan = input.StatusPemeriksaan
 	orderRadiologi.StandarPelayanan = input.StandarPelayanan
 	orderRadiologi.Kelas = input.Kelas
+	orderRadiologi.TanggalRencanaPeriksa = input.TanggalRencanaPeriksa
+	orderRadiologi.Rujukan = input.Rujukan
 
 	if err := s.database.Table("erm.order_radiologi").
 		Where("nomor_order = ?", input.NomorOrder).
@@ -248,39 +321,42 @@ func (s *orderRadiologiService) PublishOrder(nomorOrder string) error {
 
 	payload := PayloadTindakanOrderRadiologi{
 		OrderRadiologi: OrderRadiologi{
-			NomorOrder:            orderRadiologi.NomorOrder,
-			NoRegistrasi:          orderRadiologi.NoRegistrasi,
-			NoRm:                  orderRadiologi.NoRm,
-			NamaPasien:            orderRadiologi.NamaPasien,
-			CaraBayar:             orderRadiologi.CaraBayar,
-			KdInstalasi:           orderRadiologi.KdInstalasi,
-			NamaInstalasi:         orderRadiologi.NamaInstalasi,
-			KdUnitPelayanan:       orderRadiologi.KdUnitPelayanan,
-			NamaUnitPelayanan:     orderRadiologi.NamaUnitPelayanan,
-			TipePetugasMedis:      orderRadiologi.TipePetugasMedis,
-			KdDokter:              orderRadiologi.KdDokter,
-			NamaDokter:            orderRadiologi.NamaDokter,
-			RencanaPeriksa:        orderRadiologi.RencanaPeriksa,
-			TanggalRencanaPeriksa: orderRadiologi.TanggalRencanaPeriksa,
-			StatusPemeriksaan:     orderRadiologi.StatusPemeriksaan,
-			Diagnosa:              orderRadiologi.Diagnosa,
-			TanggalOrder:          orderRadiologi.TanggalOrder,
-			StandarPelayanan:      orderRadiologi.StandarPelayanan,
-			Kelas:                 orderRadiologi.Kelas,
-			WaktuOrder:            orderRadiologi.WaktuOrder,
-			KDGedung:              orderRadiologi.KDGedung,
-			Gedung:                orderRadiologi.Gedung,
-			KDRuangan:             orderRadiologi.KDRuangan,
-			Ruangan:               orderRadiologi.Ruangan,
-			KDKategoriKamar:       orderRadiologi.KDKategoriKamar,
-			KategoriKamar:         orderRadiologi.KategoriKamar,
-			KDKamar:               orderRadiologi.KDKamar,
-			Kamar:                 orderRadiologi.Kamar,
-			KDBed:                 orderRadiologi.KDBed,
-			Bed:                   orderRadiologi.Bed,
-			TanggalHasil:          orderRadiologi.TanggalHasil,
-			WaktuHasil:            orderRadiologi.WaktuHasil,
-			WaktuRencanaPeriksa:   orderRadiologi.WaktuRencanaPeriksa,
+			NomorOrder:         orderRadiologi.NomorOrder,
+			Rujukan:            orderRadiologi.Rujukan,
+			TanggalLahir:       orderRadiologi.TanggalLahir,
+			JenisKelamin:       orderRadiologi.JenisKelamin,
+			NoRegistrasi:       orderRadiologi.NoRegistrasi,
+			NoRm:               orderRadiologi.NoRm,
+			NamaPasien:         orderRadiologi.NamaPasien,
+			CaraBayar:          orderRadiologi.CaraBayar,
+			KdInstalasi:        orderRadiologi.KdInstalasi,
+			NamaInstalasi:      orderRadiologi.NamaInstalasi,
+			KdUnitPelayanan:    orderRadiologi.KdUnitPelayanan,
+			NamaUnitPelayanan:  orderRadiologi.NamaUnitPelayanan,
+			TipePetugasMedis:   orderRadiologi.TipePetugasMedis,
+			KdDokter:           orderRadiologi.KdDokter,
+			NamaDokter:         orderRadiologi.NamaDokter,
+			RencanaPeriksa:     orderRadiologi.RencanaPeriksa,
+			TanggalPemeriksaan: orderRadiologi.TanggalPemeriksaan,
+			StatusPemeriksaan:  orderRadiologi.StatusPemeriksaan,
+			Diagnosa:           orderRadiologi.Diagnosa,
+			TanggalOrder:       orderRadiologi.TanggalOrder,
+			StandarPelayanan:   orderRadiologi.StandarPelayanan,
+			Kelas:              orderRadiologi.Kelas,
+			WaktuOrder:         orderRadiologi.WaktuOrder,
+			KDGedung:           orderRadiologi.KDGedung,
+			Gedung:             orderRadiologi.Gedung,
+			KDRuangan:          orderRadiologi.KDRuangan,
+			Ruangan:            orderRadiologi.Ruangan,
+			KDKategoriKamar:    orderRadiologi.KDKategoriKamar,
+			KategoriKamar:      orderRadiologi.KategoriKamar,
+			KDKamar:            orderRadiologi.KDKamar,
+			Kamar:              orderRadiologi.Kamar,
+			KDBed:              orderRadiologi.KDBed,
+			Bed:                orderRadiologi.Bed,
+			TanggalHasil:       orderRadiologi.TanggalHasil,
+			WaktuHasil:         orderRadiologi.WaktuHasil,
+			WaktuPemeriksaan:   orderRadiologi.WaktuPemeriksaan,
 		},
 		ListOrderRadiologiItems: orderRadiologiItems,
 	}
@@ -330,9 +406,35 @@ func (s *orderRadiologiService) PublishOrder(nomorOrder string) error {
 }
 
 func (s *orderRadiologiService) CreateTindakanOrderRadiologi(input *TindakanOrderRadiologiCreate) (*TindakanOrderRadiologi, error) {
+	// Tambah logika retry dengan delay kecil
+	maxRetries := 4
+	for i := 0; i < maxRetries; i++ {
+		now := time.Now().Add(time.Duration(i) * time.Second)
+		idTindakan := now.Format("20060102150405")
+
+		tindakan := TindakanOrderRadiologi{
+			IdTindakan:   idTindakan,
+			NomorOrder:   input.NomorOrder,
+			KodeTindakan: input.KodeTindakan,
+			NamaTindakan: input.NamaTindakan,
+			Biaya:        input.Biaya,
+		}
+
+		err := s.database.Table("erm.tindakan_order_radiologi").Create(&tindakan).Error
+		if err == nil {
+			return &tindakan, nil
+		}
+
+		// Jika duplikat, tunggu sebentar sebelum mencoba lagi
+		time.Sleep(time.Second)
+	}
+
+	// Jika semua retry gagal, buat dengan tambahan milidetik
 	now := time.Now()
+	idTindakan := now.Format("20060102150405") + fmt.Sprintf("%03d", now.Nanosecond()/1e6)
+
 	tindakan := TindakanOrderRadiologi{
-		IdTindakan:   now.Format("20060102150405"),
+		IdTindakan:   idTindakan,
 		NomorOrder:   input.NomorOrder,
 		KodeTindakan: input.KodeTindakan,
 		NamaTindakan: input.NamaTindakan,
@@ -428,44 +530,47 @@ func (s *orderRadiologiService) PublishBillingRadiologi(nomorOrderOrNoRegistrasi
 		now := time.Now()
 		payload := PayloadTindakanOrderRadiologi{
 			OrderRadiologi: OrderRadiologi{
-				NomorOrder:            orderRadiologi.NomorOrder,
-				NoRegistrasi:          orderRadiologi.NoRegistrasi,
-				NoRm:                  orderRadiologi.NoRm,
-				NamaPasien:            orderRadiologi.NamaPasien,
-				CaraBayar:             orderRadiologi.CaraBayar,
-				KdInstalasi:           orderRadiologi.KdInstalasi,
-				NamaInstalasi:         orderRadiologi.NamaInstalasi,
-				KdUnitPelayanan:       orderRadiologi.KdUnitPelayanan,
-				NamaUnitPelayanan:     orderRadiologi.NamaUnitPelayanan,
-				TipePetugasMedis:      orderRadiologi.TipePetugasMedis,
-				KdDokter:              orderRadiologi.KdDokter,
-				NamaDokter:            orderRadiologi.NamaDokter,
-				RencanaPeriksa:        orderRadiologi.RencanaPeriksa,
-				TanggalRencanaPeriksa: orderRadiologi.TanggalRencanaPeriksa,
-				StatusPemeriksaan:     orderRadiologi.StatusPemeriksaan,
-				Diagnosa:              orderRadiologi.Diagnosa,
-				TanggalOrder:          orderRadiologi.TanggalOrder,
-				StandarPelayanan:      orderRadiologi.StandarPelayanan,
-				Kelas:                 orderRadiologi.Kelas,
-				WaktuOrder:            orderRadiologi.WaktuOrder,
-				KDGedung:              orderRadiologi.KDGedung,
-				Gedung:                orderRadiologi.Gedung,
-				KDRuangan:             orderRadiologi.KDRuangan,
-				Ruangan:               orderRadiologi.Ruangan,
-				KDKategoriKamar:       orderRadiologi.KDKategoriKamar,
-				KategoriKamar:         orderRadiologi.KategoriKamar,
-				KDKamar:               orderRadiologi.KDKamar,
-				Kamar:                 orderRadiologi.Kamar,
-				KDBed:                 orderRadiologi.KDBed,
-				Bed:                   orderRadiologi.Bed,
-				KdDokterRadiologi:     orderRadiologi.KdDokterRadiologi,
-				NamaDokterRadiologi:   orderRadiologi.NamaDokterRadiologi,
-				TanggalHasil:          orderRadiologi.TanggalHasil,
-				WaktuHasil:            orderRadiologi.WaktuHasil,
-				WaktuRencanaPeriksa:   orderRadiologi.WaktuRencanaPeriksa,
-				KirimKeRadiologi:      now.Format("02-01-2006 15:04:05"),
-				Diterima:              now.Format("15:04:05"),
-				Selesai:               now.Format("15:04:05"),
+				NomorOrder:          orderRadiologi.NomorOrder,
+				Rujukan:             orderRadiologi.Rujukan,
+				TanggalLahir:        orderRadiologi.TanggalLahir,
+				JenisKelamin:        orderRadiologi.JenisKelamin,
+				NoRegistrasi:        orderRadiologi.NoRegistrasi,
+				NoRm:                orderRadiologi.NoRm,
+				NamaPasien:          orderRadiologi.NamaPasien,
+				CaraBayar:           orderRadiologi.CaraBayar,
+				KdInstalasi:         orderRadiologi.KdInstalasi,
+				NamaInstalasi:       orderRadiologi.NamaInstalasi,
+				KdUnitPelayanan:     orderRadiologi.KdUnitPelayanan,
+				NamaUnitPelayanan:   orderRadiologi.NamaUnitPelayanan,
+				TipePetugasMedis:    orderRadiologi.TipePetugasMedis,
+				KdDokter:            orderRadiologi.KdDokter,
+				NamaDokter:          orderRadiologi.NamaDokter,
+				RencanaPeriksa:      orderRadiologi.RencanaPeriksa,
+				TanggalPemeriksaan:  orderRadiologi.TanggalPemeriksaan,
+				StatusPemeriksaan:   orderRadiologi.StatusPemeriksaan,
+				Diagnosa:            orderRadiologi.Diagnosa,
+				TanggalOrder:        orderRadiologi.TanggalOrder,
+				StandarPelayanan:    orderRadiologi.StandarPelayanan,
+				Kelas:               orderRadiologi.Kelas,
+				WaktuOrder:          orderRadiologi.WaktuOrder,
+				KDGedung:            orderRadiologi.KDGedung,
+				Gedung:              orderRadiologi.Gedung,
+				KDRuangan:           orderRadiologi.KDRuangan,
+				Ruangan:             orderRadiologi.Ruangan,
+				KDKategoriKamar:     orderRadiologi.KDKategoriKamar,
+				KategoriKamar:       orderRadiologi.KategoriKamar,
+				KDKamar:             orderRadiologi.KDKamar,
+				Kamar:               orderRadiologi.Kamar,
+				KDBed:               orderRadiologi.KDBed,
+				Bed:                 orderRadiologi.Bed,
+				KdDokterRadiologi:   orderRadiologi.KdDokterRadiologi,
+				NamaDokterRadiologi: orderRadiologi.NamaDokterRadiologi,
+				TanggalHasil:        orderRadiologi.TanggalHasil,
+				WaktuHasil:          orderRadiologi.WaktuHasil,
+				WaktuPemeriksaan:    orderRadiologi.WaktuPemeriksaan,
+				KirimKeRadiologi:    now.Format("02-01-2006 15:04:05"),
+				Diterima:            now.Format("15:04:05"),
+				Selesai:             now.Format("15:04:05"),
 			},
 			ListTindakanRadiologi:   listTindakanRadiologi,
 			ListOrderRadiologiItems: listOrderRadiologiItems,

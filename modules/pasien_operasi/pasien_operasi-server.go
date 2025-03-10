@@ -52,5 +52,6 @@ func (s *PasienOperasiServer) Init() {
 		orderRadiologi.POST("/get-range", controller.GetRange)
 		orderRadiologi.GET("/get-operasi-by-tahun-bulan/:tahun/:bulan", controller.GetOperasiByTahunBulan)
 		orderRadiologi.GET("/get-operasi-by-tanggal/:tanggal", controller.GetOperasiByTanggal)
+		orderRadiologi.GET("/get-by-nomor-order/:nomor_order", controller.GetByNomorOrder)
 	}
 }

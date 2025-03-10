@@ -7,7 +7,6 @@ import (
 	"log"
 	"os"
 	"time"
-
 	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
 )
@@ -15,7 +14,9 @@ import (
 type PasienOperasiService interface {
 	PublishOrder(nomorOrder string) error
 	DeleteOrder(nomorOrder string) error
-	GetList(limit, offset, page int, search, noRegistrasi, statusOrder string, kdDokterOperator, kdDokterPengirim, kdUnitLayananDokterOperator, kdUnitLayanan, kdDokterAnestesi, kdRuangan int64) ([]PasienOperasi, int64, error)
+	GetList(limit, offset, page int, search, noRegistrasi, statusOrder string,
+		kdDokterOperator, kdDokterPengirim, kdUnitLayananDokterOperator, kdUnitLayanan,
+		kdDokterAnestesi, kdRuangan, kdPerawatInstrumen, kdPerawatAsisten int64) ([]PasienOperasi, int64, error)
 	GetListOrderOperasi(noReg string, limit, offset, page int, search string, statusOrder string, kdDokterPengirim int64) ([]PasienOperasi, int64, error)
 	UpdateDokterOperator(nomorOrder string, input *UpdateDokterOperator) (*PasienOperasi, error)
 	UpdateOperasi(nomorOrder string, input *UpdateOperasi) (*PasienOperasi, error)
@@ -25,6 +26,7 @@ type PasienOperasiService interface {
 	GetRange(tglOperasiAwal, tglOperasiAkhir string) ([]PasienOperasi, error)
 	GetOperasiByTahunBulan(tahun string, bulan string) ([]DateCount, error)
 	GetOperasiByTanggal(tanggal string) ([]PasienOperasiByTanggal, error)
+	GetByNomorOrder(nomorOrder string) (*PasienOperasi, error)
 }
 
 type pasienOperasiService struct {
@@ -171,10 +173,11 @@ func (s *pasienOperasiService) DeleteOrder(nomorOrder string) error {
 }
 
 func (s *pasienOperasiService) GetList(limit, offset, page int, search, noRegistrasi, statusOrder string,
-	kdDokterOperator, kdDokterPengirim, kdUnitLayananDokterOperator, kdUnitLayanan int64, kdDokterAnestesi, kdRuangan int64) ([]PasienOperasi, int64, error) {
+	kdDokterOperator, kdDokterPengirim, kdUnitLayananDokterOperator, kdUnitLayanan,
+	kdDokterAnestesi, kdRuangan, kdPerawatInstrumen, kdPerawatAsisten int64) ([]PasienOperasi, int64, error) {
 	s.logger.Printf("Memulai pencarian daftar pasien operasi...")
-	s.logger.Printf("Parameter pencarian: Limit=%d, Page=%d, Search=%s, NoReg=%s, Status=%s, KdDokterOperator=%d, KdDokterPengirim=%d, KdUnitLayananDokterOperator=%d, KdUnitLayanan=%d, KdDokterAnestesi=%d, KdRuangan=%d",
-		limit, page, search, noRegistrasi, statusOrder, kdDokterOperator, kdDokterPengirim, kdUnitLayananDokterOperator, kdUnitLayanan, kdDokterAnestesi, kdRuangan)
+	s.logger.Printf("Parameter pencarian: Limit=%d, Page=%d, Search=%s, NoReg=%s, Status=%s, KdDokterOperator=%d, KdDokterPengirim=%d, KdUnitLayananDokterOperator=%d, KdUnitLayanan=%d, KdDokterAnestesi=%d, KdRuangan=%d, KdPerawatInstrumen=%d, KdPerawatAsisten=%d",
+		limit, page, search, noRegistrasi, statusOrder, kdDokterOperator, kdDokterPengirim, kdUnitLayananDokterOperator, kdUnitLayanan, kdDokterAnestesi, kdRuangan, kdPerawatInstrumen, kdPerawatAsisten)
 
 	var orders []PasienOperasi
 	var totalRow int64
@@ -216,6 +219,13 @@ func (s *pasienOperasiService) GetList(limit, offset, page int, search, noRegist
 		query = query.Where("kd_dokter_anestesi = ?", kdDokterAnestesi)
 	}
 
+	if kdPerawatInstrumen > 0 {
+		query = query.Where("kd_perawat_instrumen = ?", kdPerawatInstrumen)
+	}
+
+	if kdPerawatAsisten > 0 {
+		query = query.Where("kd_perawat_asisten = ?", kdPerawatAsisten)
+	}
 	if kdRuangan > 0 {
 		query = query.Where("kd_ruangan = ?", kdRuangan)
 	}
@@ -547,4 +557,22 @@ func (s *pasienOperasiService) GetOperasiByTanggal(tanggal string) ([]PasienOper
 
 	s.logger.Printf("Berhasil mendapatkan data operasi: %d records", len(results))
 	return results, nil
+}
+
+func (s *pasienOperasiService) GetByNomorOrder(nomorOrder string) (*PasienOperasi, error) {
+	s.logger.Printf("Mencari data pasien operasi dengan Nomor Order: %s", nomorOrder)
+
+	var pasienOperasi PasienOperasi
+	if err := s.database.Table("erm.pasien_operasi").
+		Where("nomor_order = ?", nomorOrder).
+		First(&pasienOperasi).Error; err != nil {
+		s.logger.Printf("Error saat mencari data: %v", err)
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, fmt.Errorf("data dengan nomor order %s tidak ditemukan", nomorOrder)
+		}
+		return nil, fmt.Errorf("gagal mendapatkan data: %v", err)
+	}
+
+	s.logger.Printf("Berhasil mendapatkan data pasien operasi dengan Nomor Order: %s", nomorOrder)
+	return &pasienOperasi, nil
 }
