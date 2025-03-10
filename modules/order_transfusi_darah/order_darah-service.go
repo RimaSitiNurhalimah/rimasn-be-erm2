@@ -37,9 +37,35 @@ func NewOrderTransfusiDarahService(db *gorm.DB, nc *nats.Conn) OrderTransfusiDar
 }
 
 func (s *orderTransfusiDarahService) CreateOrderJasaTransfusiDarah(input *OrderJasaTransfusiDarahCreate) (*OrderJasaTransfusiDarah, error) {
+	maxRetries := 4
+	for i := 0; i < maxRetries; i++ {
+		now := time.Now().Add(time.Duration(i) * time.Second)
+		orderID := now.Format("20060102150405")
+
+		orderJasaTransfusiDarah := OrderJasaTransfusiDarah{
+			ID:           orderID,
+			NomorOrder:   input.NomorOrder,
+			KodeTindakan: input.KodeTindakan,
+			NamaTindakan: input.NamaTindakan,
+			Harga:        input.Harga,
+			JumlahTd:     input.JumlahTd,
+			CreatedAt:    now,
+			UpdatedAt:    now,
+		}
+
+		err := s.db.Create(&orderJasaTransfusiDarah).Error
+		if err == nil {
+			return &orderJasaTransfusiDarah, nil
+		}
+
+		time.Sleep(time.Second)
+	}
+
 	now := time.Now()
+	orderID := now.Format("20060102150405") + fmt.Sprintf("%03d", now.Nanosecond()/1e6)
+
 	orderJasaTransfusiDarah := OrderJasaTransfusiDarah{
-		ID:           now.Format("20060102150405"),
+		ID:           orderID,
 		NomorOrder:   input.NomorOrder,
 		KodeTindakan: input.KodeTindakan,
 		NamaTindakan: input.NamaTindakan,
@@ -57,9 +83,57 @@ func (s *orderTransfusiDarahService) CreateOrderJasaTransfusiDarah(input *OrderJ
 }
 
 func (s *orderTransfusiDarahService) CreateOrderTransfusiDarah(input *OrderTransfusiDarahCreate) (*OrderTransfusiDarah, error) {
+	maxRetries := 3
+	for i := 0; i < maxRetries; i++ {
+		now := time.Now().Add(time.Duration(i) * time.Second)
+		nomorOrder := now.Format("20060102150405")
+
+		orderTransfusiDarah := OrderTransfusiDarah{
+			NomorOrder:         nomorOrder,
+			NoRegistrasi:       input.NoRegistrasi,
+			NoRm:               input.NoRm,
+			NamaPasien:         input.NamaPasien,
+			KdInstalasi:        input.KdInstalasi,
+			NamaInstalasi:      input.NamaInstalasi,
+			KdUnitlayanan:      input.KdUnitlayanan,
+			NamaUnitlayanan:    input.NamaUnitlayanan,
+			TipePetugasMedis:   input.TipePetugasMedis,
+			KdPetugasMedis:     input.KdPetugasMedis,
+			NamaPetugasMedis:   input.NamaPetugasMedis,
+			KDGedung:           input.KDGedung,
+			Gedung:             input.Gedung,
+			KDRuangan:          input.KDRuangan,
+			Ruangan:            input.Ruangan,
+			KDKamar:            input.KDKamar,
+			Kamar:              input.Kamar,
+			KDBed:              input.KDBed,
+			Bed:                input.Bed,
+			CaraBayar:          input.CaraBayar,
+			TanggalOrder:       input.TanggalOrder,
+			WaktuOrder:         input.WaktuOrder,
+			TanggalPelaksanaan: input.TanggalPelaksanaan,
+			WaktuPelaksanaan:   input.WaktuPelaksanaan,
+			TanggalPengambilan: input.TanggalPengambilan,
+			WaktuPengambilan:   input.WaktuPengambilan,
+			StatusOrder:        "draft",
+			KirimKeTd:          now.Format("2006-01-02 15:04:05"),
+			CreatedAt:          now,
+			UpdatedAt:          now,
+		}
+
+		err := s.db.Create(&orderTransfusiDarah).Error
+		if err == nil {
+			return &orderTransfusiDarah, nil
+		}
+
+		time.Sleep(time.Second)
+	}
+
 	now := time.Now()
+	nomorOrder := now.Format("20060102150405") + fmt.Sprintf("%03d", now.Nanosecond()/1e6)
+
 	orderTransfusiDarah := OrderTransfusiDarah{
-		NomorOrder:         now.Format("20060102150405"),
+		NomorOrder:         nomorOrder,
 		NoRegistrasi:       input.NoRegistrasi,
 		NoRm:               input.NoRm,
 		NamaPasien:         input.NamaPasien,

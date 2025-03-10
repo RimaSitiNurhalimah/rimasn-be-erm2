@@ -49,10 +49,67 @@ func (s *orderOperasiService) CreateOrderOperasi(input *OrderOperasiCreate) (*Or
 	// Tambahkan 1 untuk operasi yang baru
 	operasiKe := completedOperationsCount + 1
 
+	// Tambah logika retry dengan delay kecil
+	maxRetries := 3
+	for i := 0; i < maxRetries; i++ {
+		now := time.Now().Add(time.Duration(i) * time.Second)
+		nomorOrder := now.Format("20060102150405")
+
+		orderOperasi := OrderOperasi{
+			NomorOrder:                    nomorOrder,
+			KDUnitBpjs:                    input.KDUnitBpjs,
+			NoRegistrasi:                  input.NoRegistrasi,
+			NoPesertaBpjs:                 input.NoPesertaBpjs,
+			KodeBooking:                   input.KodeBooking,
+			NoRm:                          input.NoRm,
+			NamaPasien:                    input.NamaPasien,
+			OperasiKe:                     operasiKe,
+			CaraBayar:                     input.CaraBayar,
+			JenisKelamin:                  input.JenisKelamin,
+			TanggalLahir:                  input.TanggalLahir,
+			KdInstalasi:                   input.KdInstalasi,
+			NamaInstalasi:                 input.NamaInstalasi,
+			KdUnitLayanan:                 input.KdUnitLayanan,
+			NamaUnitLayanan:               input.NamaUnitLayanan,
+			KdUnitLayananDokterOperator:   input.KdUnitLayananDokterOperator,
+			NamaUnitLayananDokterOperator: input.NamaUnitLayananDokterOperator,
+			KdDokterPengirim:              input.KdDokterPengirim,
+			NamaDokterPengirim:            input.NamaDokterPengirim,
+			KdDokterOperator:              input.KdDokterOperator,
+			NamaDokterOperator:            input.NamaDokterOperator,
+			TanggalOperasi:                input.TanggalOperasi,
+			JamMulai:                      input.JamMulai,
+			JamSelesai:                    input.JamSelesai,
+			DiganosaPraBedah:              input.DiganosaPraBedah,
+			GolonganOperasi:               input.GolonganOperasi,
+			MacamOperasi:                  input.MacamOperasi,
+			UrgensiOperasi:                input.UrgensiOperasi,
+			KdGedung:                      input.KdGedung,
+			Gedung:                        input.Gedung,
+			KdRuangan:                     input.KdRuangan,
+			Ruangan:                       input.Ruangan,
+			KdKamar:                       input.KdKamar,
+			Kamar:                         input.Kamar,
+			TanggalOrder:                  now.Format("02-01-2006 15:04:05"),
+		}
+
+		err := s.database.Table("erm.order_operasi").Create(&orderOperasi).Error
+		if err == nil {
+			s.logger.Printf("Berhasil membuat order operasi dengan Nomor Order: %s", orderOperasi.NomorOrder)
+			return &orderOperasi, nil
+		}
+
+		// Jika duplikat, tunggu sebentar sebelum mencoba lagi
+		s.logger.Printf("Terjadi duplikasi nomor order, mencoba lagi dalam 1 detik...")
+		time.Sleep(time.Second)
+	}
+
+	// Jika semua retry gagal, buat dengan tambahan milidetik
 	now := time.Now()
+	nomorOrder := now.Format("20060102150405") + fmt.Sprintf("%03d", now.Nanosecond()/1e6)
 
 	orderOperasi := OrderOperasi{
-		NomorOrder:                    now.Format("20060102150405"),
+		NomorOrder:                    nomorOrder,
 		KDUnitBpjs:                    input.KDUnitBpjs,
 		NoRegistrasi:                  input.NoRegistrasi,
 		NoPesertaBpjs:                 input.NoPesertaBpjs,
@@ -86,15 +143,14 @@ func (s *orderOperasiService) CreateOrderOperasi(input *OrderOperasiCreate) (*Or
 		Ruangan:                       input.Ruangan,
 		KdKamar:                       input.KdKamar,
 		Kamar:                         input.Kamar,
-		TanggalOrder:                  now.Format("02-01-2006 12:29:01"),
+		TanggalOrder:                  now.Format("02-01-2006 15:04:05"),
 	}
-
-	fmt.Printf("Order Operasi: %+v\n", orderOperasi)
 
 	if err := s.database.Table("erm.order_operasi").Create(&orderOperasi).Error; err != nil {
 		s.logger.Printf("Gagal membuat order operasi: %v", err)
 		return nil, err
 	}
+
 	s.logger.Printf("Berhasil membuat order operasi dengan Nomor Order: %s", orderOperasi.NomorOrder)
 	return &orderOperasi, nil
 }

@@ -38,10 +38,82 @@ func NewOrderRadiologiService(database *gorm.DB, nc *nats.Conn) OrderRadiologiSe
 }
 
 func (s *orderRadiologiService) CreateOrderRadiologi(input *OrderRadiologiCreate) (*OrderRadiologi, error) {
+	// Tambah logika retry dengan delay kecil
+	maxRetries := 3
+	for i := 0; i < maxRetries; i++ {
+		now := time.Now().Add(time.Duration(i) * time.Second)
+		nomorOrder := now.Format("20060102150405")
 
+		orderRadiologi := OrderRadiologi{
+			NomorOrder:            nomorOrder,
+			NoRegistrasi:          input.NoRegistrasi,
+			Rujukan:               input.Rujukan,
+			NamaPasien:            input.NamaPasien,
+			NoRm:                  input.NoRm,
+			CaraBayar:             input.CaraBayar,
+			KdInstalasi:           input.KdInstalasi,
+			NamaInstalasi:         input.NamaInstalasi,
+			KdUnitPelayanan:       input.KdUnitPelayanan,
+			NamaUnitPelayanan:     input.NamaUnitPelayanan,
+			TipePetugasMedis:      input.TipePetugasMedis,
+			KdDokter:              input.KdDokter,
+			NamaDokter:            input.NamaDokter,
+			RencanaPeriksa:        input.RencanaPeriksa,
+			TanggalPemeriksaan:    input.TanggalPemeriksaan,
+			StatusPemeriksaan:     input.StatusPemeriksaan,
+			Diagnosa:              input.Diagnosa,
+			StandarPelayanan:      input.StandarPelayanan,
+			Kelas:                 input.Kelas,
+			KDGedung:              input.KDGedung,
+			Gedung:                input.Gedung,
+			KDRuangan:             input.KDRuangan,
+			Ruangan:               input.Ruangan,
+			KDKamar:               input.KDKamar,
+			Kamar:                 input.Kamar,
+			KDKategoriKamar:       input.KDKategoriKamar,
+			KategoriKamar:         input.KategoriKamar,
+			KDBed:                 input.KDBed,
+			Bed:                   input.Bed,
+			WaktuOrder:            input.WaktuOrder,
+			KdDokterRadiologi:     input.KdDokterRadiologi,
+			NamaDokterRadiologi:   input.NamaDokterRadiologi,
+			TanggalRencanaPeriksa: input.TanggalRencanaPeriksa,
+			Draf:                  input.Draf,
+			TanggalOrder:          input.TanggalOrder,
+			WaktuPemeriksaan:      input.WaktuPemeriksaan,
+			TanggalHasil:          input.TanggalHasil,
+			WaktuHasil:            input.WaktuHasil,
+			TanggalLahir:          input.TanggalLahir,
+			JenisKelamin:          input.JenisKelamin,
+		}
+
+		if input.WaktuOrder == "" {
+			orderRadiologi.WaktuOrder = now.Format("15:04:05")
+		}
+
+		if input.TanggalOrder == "" {
+			orderRadiologi.TanggalOrder = now.Format("02-01-2006")
+		}
+
+		if input.Draf == "" {
+			orderRadiologi.Draf = now.Format("02-01-2006")
+		}
+
+		err := s.database.Table("erm.order_radiologi").Create(&orderRadiologi).Error
+		if err == nil {
+			return &orderRadiologi, nil
+		}
+
+		// Jika duplikat, tunggu sebentar sebelum mencoba lagi
+		time.Sleep(time.Second)
+	}
+
+	// Jika semua retry gagal, buat dengan tambahan milidetik
 	now := time.Now()
+	nomorOrder := now.Format("20060102150405") + fmt.Sprintf("%03d", now.Nanosecond()/1e6)
+
 	orderRadiologi := OrderRadiologi{
-		NomorOrder:            now.Format("20060102150405"),
+		NomorOrder:            nomorOrder,
 		NoRegistrasi:          input.NoRegistrasi,
 		Rujukan:               input.Rujukan,
 		NamaPasien:            input.NamaPasien,
@@ -85,20 +157,14 @@ func (s *orderRadiologiService) CreateOrderRadiologi(input *OrderRadiologiCreate
 
 	if input.WaktuOrder == "" {
 		orderRadiologi.WaktuOrder = now.Format("15:04:05")
-	} else {
-		orderRadiologi.WaktuOrder = input.WaktuOrder
 	}
 
 	if input.TanggalOrder == "" {
 		orderRadiologi.TanggalOrder = now.Format("02-01-2006")
-	} else {
-		orderRadiologi.TanggalOrder = input.TanggalOrder
 	}
 
 	if input.Draf == "" {
 		orderRadiologi.Draf = now.Format("02-01-2006")
-	} else {
-		orderRadiologi.Draf = input.Draf
 	}
 
 	if err := s.database.Table("erm.order_radiologi").Create(&orderRadiologi).Error; err != nil {
@@ -340,9 +406,35 @@ func (s *orderRadiologiService) PublishOrder(nomorOrder string) error {
 }
 
 func (s *orderRadiologiService) CreateTindakanOrderRadiologi(input *TindakanOrderRadiologiCreate) (*TindakanOrderRadiologi, error) {
+	// Tambah logika retry dengan delay kecil
+	maxRetries := 4
+	for i := 0; i < maxRetries; i++ {
+		now := time.Now().Add(time.Duration(i) * time.Second)
+		idTindakan := now.Format("20060102150405")
+
+		tindakan := TindakanOrderRadiologi{
+			IdTindakan:   idTindakan,
+			NomorOrder:   input.NomorOrder,
+			KodeTindakan: input.KodeTindakan,
+			NamaTindakan: input.NamaTindakan,
+			Biaya:        input.Biaya,
+		}
+
+		err := s.database.Table("erm.tindakan_order_radiologi").Create(&tindakan).Error
+		if err == nil {
+			return &tindakan, nil
+		}
+
+		// Jika duplikat, tunggu sebentar sebelum mencoba lagi
+		time.Sleep(time.Second)
+	}
+
+	// Jika semua retry gagal, buat dengan tambahan milidetik
 	now := time.Now()
+	idTindakan := now.Format("20060102150405") + fmt.Sprintf("%03d", now.Nanosecond()/1e6)
+
 	tindakan := TindakanOrderRadiologi{
-		IdTindakan:   now.Format("20060102150405"),
+		IdTindakan:   idTindakan,
 		NomorOrder:   input.NomorOrder,
 		KodeTindakan: input.KodeTindakan,
 		NamaTindakan: input.NamaTindakan,
