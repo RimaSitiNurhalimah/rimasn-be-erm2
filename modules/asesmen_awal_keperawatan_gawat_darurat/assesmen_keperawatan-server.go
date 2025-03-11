@@ -37,7 +37,7 @@ func (s *AsesmenAwalKeperawatanGawatDaruratServer) Init() {
 	asesmenService := NewAsesmenAwalKeperawatanGawatDaruratService(s.db)
 	asesmenController := NewAsesmenAwalKeperawatanGawatDaruratController(asesmenService)
 
-	asesmenRouter := s.router.Group(s.version + "/asesmenawalkeperawatangawatdarurat")
+	asesmenRouter := s.router.Group(s.version + "/asesmen-awal-keperawatan-gawat-darurat")
 	{
 		asesmenRouter.POST("/create", asesmenController.Create)
 		asesmenRouter.PUT("/update", asesmenController.Update)
