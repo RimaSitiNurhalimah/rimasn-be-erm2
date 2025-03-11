@@ -357,6 +357,7 @@ func (s *orderRadiologiService) PublishOrder(nomorOrder string) error {
 			TanggalHasil:       orderRadiologi.TanggalHasil,
 			WaktuHasil:         orderRadiologi.WaktuHasil,
 			WaktuPemeriksaan:   orderRadiologi.WaktuPemeriksaan,
+			TanggalRencanaPeriksa: orderRadiologi.TanggalRencanaPeriksa,
 		},
 		ListOrderRadiologiItems: orderRadiologiItems,
 	}
