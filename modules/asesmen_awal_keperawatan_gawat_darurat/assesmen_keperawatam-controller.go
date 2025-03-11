@@ -63,8 +63,10 @@ func (c *AsesmenAwalKeperawatanGawatDaruratController) GetList(ctx *gin.Context)
 	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
 	offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
 	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
+	noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
+	search := ctx.DefaultQuery("search", "")
 
-	asesmen, totalRow, err := c.service.GetList(limit, offset, page)
+	asesmen, totalRow, err := c.service.GetList(limit, offset, page, noRegistrasi, search)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return

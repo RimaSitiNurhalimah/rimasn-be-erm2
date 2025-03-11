@@ -2,6 +2,7 @@ package asesmen_keperawatan
 
 import (
 	"fmt"
+	"strings"
 	"time"
 
 	"gorm.io/gorm"
@@ -11,7 +12,7 @@ type AsesmenAwalKeperawatanGawatDaruratService interface {
 	Create(data *AsesmenAwalKeperawatanGawatDaruratCreate) (*AsesmenAwalKeperawatanGawatDarurat, error)
 	Update(id string, data *AsesmenAwalKeperawatanGawatDaruratUpdate) (*AsesmenAwalKeperawatanGawatDarurat, error)
 	Delete(id string) error
-	GetList(limit, offset, page int) ([]AsesmenAwalKeperawatanGawatDarurat, int64, error)
+	GetList(limit, offset, page int, noRegistrasi string, search string) ([]AsesmenAwalKeperawatanGawatDarurat, int64, error)
 }
 
 type asesmenAwalKeperawatanGawatDaruratService struct {
@@ -134,9 +135,19 @@ func (s *asesmenAwalKeperawatanGawatDaruratService) Delete(id string) error {
 	return nil
 }
 
-func (s *asesmenAwalKeperawatanGawatDaruratService) GetList(limit, offset, page int) ([]AsesmenAwalKeperawatanGawatDarurat, int64, error) {
+func (s *asesmenAwalKeperawatanGawatDaruratService) GetList(limit, offset, page int, noRegistrasi string, search string) ([]AsesmenAwalKeperawatanGawatDarurat, int64, error) {
 	var asesmenList []AsesmenAwalKeperawatanGawatDarurat
 	var totalRow int64
+
+	query := s.db.Model(&AsesmenAwalKeperawatanGawatDarurat{})
+
+	if noRegistrasi != "" {
+		query = query.Where("no_registrasi = ?", noRegistrasi)
+	}
+
+	if search != "" {
+		query = query.Where("LOWER(no_registrasi) LIKE ? OR LOWER(nama_pasien) LIKE ?", "%"+strings.ToLower(search)+"%", "%"+strings.ToLower(search)+"%")
+	}
 
 	if limit <= 0 {
 		limit = 10
@@ -146,11 +157,11 @@ func (s *asesmenAwalKeperawatanGawatDaruratService) GetList(limit, offset, page 
 		offset = (page-1)*limit + offset
 	}
 
-	if err := s.db.Model(&AsesmenAwalKeperawatanGawatDarurat{}).Count(&totalRow).Error; err != nil {
+	if err := query.Count(&totalRow).Error; err != nil {
 		return nil, 0, fmt.Errorf("gagal menghitung total data: %w", err)
 	}
 
-	if err := s.db.Order("id desc").Limit(limit).Offset(offset).Find(&asesmenList).Error; err != nil {
+	if err := query.Order("id desc").Limit(limit).Offset(offset).Find(&asesmenList).Error; err != nil {
 		return nil, 0, fmt.Errorf("gagal mengambil data: %w", err)
 	}
 
