@@ -50,4 +50,5 @@ type PasienRehabilitasiMedis struct {
 type PasienRehabilitasiMedisStatus struct {
 	NoRegistrasi         string `json:"no_registrasi"`
 	StatusSelesaiLayanan bool   `json:"status_selesai_layanan"`
+	WaktuSelesaiLayanan  string `json:"waktu_selesai_layanan"`
 }

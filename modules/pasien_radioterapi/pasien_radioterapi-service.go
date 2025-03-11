@@ -202,6 +202,7 @@ func (s *pasienRadioterapiService) SendStatus(noRegistrasi string) error {
 	payload := PasienRadioterapiStatus{
 		NoRegistrasi:         pasien.NoRegistrasi,
 		StatusSelesaiLayanan: pasien.StatusSelesaiLayanan,
+		WaktuSelesaiLayanan:  pasien.WaktuSelesaiLayanan,
 	}
 
 	dataJson, err := json.Marshal(payload)
