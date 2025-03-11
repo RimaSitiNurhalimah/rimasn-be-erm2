@@ -196,6 +196,7 @@ func (s *pasienKemoterapiService) SendStatus(noRegistrasi string) error {
 	payload := PasienKemoterapiStatus{
 		NoRegistrasi:         pasien.NoRegistrasi,
 		StatusSelesaiLayanan: pasien.StatusSelesaiLayanan,
+		WaktuSelesaiLayanan:  pasien.WaktuSelesaiLayanan,
 	}
 
 	dataJson, err := json.Marshal(payload)

@@ -213,6 +213,7 @@ func (s *pasienRawatInapService) SendStatus(noRegistrasi string) error {
 		Kamar:                pasien.Kamar,
 		KdBed:                pasien.KdBed,
 		Bed:                  pasien.Bed,
+		WaktuSelesaiLayanan:  pasien.WaktuSelesaiLayanan,
 	}
 
 	dataJson, err := json.Marshal(payload)
