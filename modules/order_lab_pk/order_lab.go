@@ -43,6 +43,7 @@ type OrderLab struct {
 	Kamar                string    `json:"kamar" gorm:"type:varchar(100)"`
 	KDBed                int64     `json:"kd_bed" gorm:"type:int"`
 	CaraPengambilanBahan string    `json:"cara_pengambilan_bahan" gorm:"column:cara_pengambilan_bahan;type:varchar(225);"`
+	TanggalRencanaPeriksa string    `json:"tanggal_rencana_periksa" gorm:"column:tanggal_rencana_periksa;type:varchar(225);"`
 	Lokasi               string    `json:"lokasi" gorm:"column:lokasi;type:varchar(225);"`
 	Bed                  string    `json:"bed" gorm:"type:varchar(100)"`
 	KirimKeLab           string    `json:"kirim_ke_lab" gorm:"column:kirim_ke_lab;type:varchar(225);"`
@@ -77,6 +78,7 @@ type OrderLabCreate struct {
 	RencanaPeriksa       string `json:"rencana_periksa" gorm:"column:rencana_periksa"`
 	TanggalPemeriksaan   string `json:"tanggal_pemeriksaan" gorm:"column:tanggal_pemeriksaan"`
 	WaktuPemeriksaan     string `json:"waktu_pemeriksaan" gorm:"column:waktu_pemeriksaan"`
+	TanggalRencanaPeriksa string `json:"tanggal_rencana_periksa" gorm:"column:tanggal_rencana_periksa;type:varchar(225);"`
 	StatusPemeriksaan    string `json:"status_pemeriksaan" gorm:"column:status_pemeriksaan"`
 	Diagnosa             string `json:"diagnosa" gorm:"column:diagnosa;type:varchar(255);"`
 	KDGedung             int64  `json:"kd_gedung" gorm:"type:int"`
@@ -111,6 +113,7 @@ type OrderLabUpdate struct {
 	Ruangan            string `json:"ruangan" gorm:"ruangan"`
 	TanggalOrder       string `json:"tanggal_order" gorm:"column:tanggal_order"`
 	TujuanOrder        string `json:"tujuan_order" gorm:"column:tujuan_order;type:varchar(255);"`
+	TanggalRencanaPeriksa string `json:"tanggal_rencana_periksa" gorm:"column:tanggal_rencana_periksa;type:varchar(225);"`
 }
 
 type PayloadOrderLab struct {
