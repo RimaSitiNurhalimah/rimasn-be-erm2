@@ -34,14 +34,44 @@ func (s *AsesmenAwalMedisServer) Init() {
 		}
 	}
 
-	asesmenService := NewAsesmenAwalMedisService(s.db)
-	asesmenController := NewAsesmenAwalMedisController(asesmenService)
+	asesmenController := NewAsesmenAwalMedisController(s.db)
 
 	asesmenRouter := s.router.Group(s.version + "/asesmen-awal-medis")
 	{
-		asesmenRouter.POST("/create", asesmenController.Create)
-		asesmenRouter.PUT("/update", asesmenController.Update)
-		asesmenRouter.DELETE("/delete/:id", asesmenController.Delete)
-		asesmenRouter.GET("/getlist", asesmenController.GetList)
+		asesmenRouter.POST("/create", func(ctx *gin.Context) {
+			result, err := asesmenController.Create(ctx)
+			if err != nil {
+				ctx.JSON(400, gin.H{"error": err.Error()})
+				return
+			}
+			ctx.JSON(200, result)
+		})
+
+		asesmenRouter.PUT("/update", func(ctx *gin.Context) {
+			result, err := asesmenController.Update(ctx)
+			if err != nil {
+				ctx.JSON(400, gin.H{"error": err.Error()})
+				return
+			}
+			ctx.JSON(200, result)
+		})
+
+		asesmenRouter.DELETE("/delete/:id", func(ctx *gin.Context) {
+			err := asesmenController.Delete(ctx)
+			if err != nil {
+				ctx.JSON(400, gin.H{"error": err.Error()})
+				return
+			}
+			ctx.JSON(200, gin.H{"message": "Data berhasil dihapus"})
+		})
+
+		asesmenRouter.GET("/getlist", func(ctx *gin.Context) {
+			result, err := asesmenController.GetList(ctx)
+			if err != nil {
+				ctx.JSON(400, gin.H{"error": err.Error()})
+				return
+			}
+			ctx.JSON(200, result)
+		})
 	}
 }

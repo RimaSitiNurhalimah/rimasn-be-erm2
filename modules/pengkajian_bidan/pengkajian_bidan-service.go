@@ -5,16 +5,16 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"strings"
 	"time"
-
 	"gorm.io/gorm"
 )
 
 type PengkajianBidanService interface {
 	Create(PengkajianBidan) (PengkajianBidan, error)
 	Update(PengkajianBidan) (PengkajianBidan, error)
-	GetList(limit int64, offset int64, page int64) ([]PengkajianBidan, int64)
 	Delete(id string) error
+	GetList(limit, offset, page int64, noRegistrasi string, search string, noRm string) ([]PengkajianBidan, int64, error)
 }
 
 type pengkajianBidanService struct {
@@ -49,45 +49,59 @@ func (service *pengkajianBidanService) Create(pengkajianBidan PengkajianBidan) (
 	return pengkajianBidan, nil
 }
 
-func (service *pengkajianBidanService) GetList(limit int64, offset int64, page int64) ([]PengkajianBidan, int64) {
-
+func (service *pengkajianBidanService) GetList(limit, offset, page int64, noRegistrasi string, search string, noRm string) ([]PengkajianBidan, int64, error) {
 	var pengkajianBidan []PengkajianBidan
-
 	var totalData int64
 
 	query := service.conn.Model(&PengkajianBidan{})
 
-	query.Count(&totalData)
+	if noRm != "" && noRegistrasi == "" {
+		return nil, 0, errors.New("no registrasi harus diisi jika no rm diisi")
+	}
+
+	if noRm != "" && noRegistrasi != "" {
+		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+	} else if noRegistrasi != "" {
+		query = query.Where("no_registrasi = ?", noRegistrasi)
+	}
+
+	if search != "" {
+		query = query.Where("LOWER(no_registrasi) LIKE ? OR LOWER(no_rm) LIKE ?", "%"+strings.ToLower(search)+"%", "%"+strings.ToLower(search)+"%")
+	}
+
+	if err := query.Count(&totalData).Error; err != nil {
+		return nil, 0, fmt.Errorf("gagal menghitung total data: %w", err)
+	}
 
 	if totalData == 0 {
-		return []PengkajianBidan{}, totalData
-
+		return []PengkajianBidan{}, 0, nil
 	}
 
-	var startIndex int64
-	if offset > 0 {
-		startIndex = offset
-	} else {
-		startIndex = (page - 1) * limit
+	if limit <= 0 {
+		limit = 10
 	}
 
-	query.Limit(int(limit)).Offset(int(startIndex)).Find(&pengkajianBidan)
+	if page > 0 {
+		offset = (page-1)*limit + offset
+	}
 
-	result := make([]PengkajianBidan, len(pengkajianBidan))
-	copy(result, pengkajianBidan)
+	if err := query.Order("created_at desc").Limit(int(limit)).Offset(int(offset)).Find(&pengkajianBidan).Error; err != nil {
+		return nil, 0, fmt.Errorf("gagal mengambil data: %w", err)
+	}
 
-	for i := range result {
-		if result[i].FotoAnatomiTubuh != "" {
-			url, err := helper.GetMinioURL(result[i].FotoAnatomiTubuh, helper.ANATOMI_TUBUH)
+	// Update URL foto untuk setiap item
+	for i := range pengkajianBidan {
+		if pengkajianBidan[i].FotoAnatomiTubuh != "" {
+			url, err := helper.GetMinioURL(pengkajianBidan[i].FotoAnatomiTubuh, helper.ANATOMI_TUBUH)
 			if err != nil {
-				log.Printf("Peringatan: Tidak dapat mengambil URL foto untuk %s: %v", result[i].ID, err)
+				log.Printf("Peringatan: Tidak dapat mengambil URL foto untuk %s: %v", pengkajianBidan[i].ID, err)
 			} else {
-				result[i].FotoAnatomiTubuhURL = url
+				pengkajianBidan[i].FotoAnatomiTubuhURL = url
 			}
 		}
 	}
 
-	return result, totalData
+	return pengkajianBidan, totalData, nil
 }
 
 func (service *pengkajianBidanService) Delete(id string) error {
@@ -111,7 +125,7 @@ func (service *pengkajianBidanService) Update(pengkajianBidan PengkajianBidan) (
 
 	id := pengkajianBidan.ID
 
-	var existingPengkajianBidan  PengkajianBidan
+	var existingPengkajianBidan PengkajianBidan
 
 	if err := service.conn.First(&existingPengkajianBidan, "id = ?", id).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -139,4 +153,3 @@ func (service *pengkajianBidanService) Update(pengkajianBidan PengkajianBidan) (
 
 	return pengkajianBidan, nil
 }
-

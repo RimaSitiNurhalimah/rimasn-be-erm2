@@ -14,8 +14,8 @@ import (
 type PengkajianNonBedahService interface {
 	Create(PengkajianNonBedah) (PengkajianNonBedah, error)
 	Update(PengkajianNonBedah) (PengkajianNonBedah, error)
-	GetList(limit int64, offset int64, page int64) ([]PengkajianNonBedah, int64)
 	Delete(id string) error
+	GetList(limit, offset, page int64, noRegistrasi string, search string, noRm string) ([]PengkajianNonBedah, int64, error)
 }
 
 type pengkajianNonBedahService struct {
@@ -155,92 +155,111 @@ func (service *pengkajianNonBedahService) Create(pengkajian PengkajianNonBedah) 
 	return pengkajian, nil
 }
 
-func (service *pengkajianNonBedahService) GetList(limit int64, offset int64, page int64) ([]PengkajianNonBedah, int64) {
-	var triases []PengkajianNonBedah
+func (service *pengkajianNonBedahService) GetList(limit, offset, page int64, noRegistrasi string, search string, noRm string) ([]PengkajianNonBedah, int64, error) {
+	var pengkajianList []PengkajianNonBedah
 	var totalData int64
 
 	query := service.conn.Model(&PengkajianNonBedah{})
 
-	query.Count(&totalData)
+	if noRm != "" && noRegistrasi == "" {
+		return nil, 0, errors.New("no registrasi harus diisi jika no rm diisi")
+	}
+
+	if noRm != "" && noRegistrasi != "" {
+		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+	} else if noRegistrasi != "" {
+		query = query.Where("no_registrasi = ?", noRegistrasi)
+	}
+
+	if search != "" {
+		query = query.Where("LOWER(no_registrasi) LIKE ? OR LOWER(no_rm) LIKE ?",
+			"%"+strings.ToLower(search)+"%",
+			"%"+strings.ToLower(search)+"%")
+	}
+
+	if err := query.Count(&totalData).Error; err != nil {
+		return nil, 0, fmt.Errorf("gagal menghitung total data: %w", err)
+	}
 
 	if totalData == 0 {
-		return []PengkajianNonBedah{}, totalData
+		return []PengkajianNonBedah{}, 0, nil
 	}
 
-	var startIndex int64
-	if offset > 0 {
-		startIndex = offset
-	} else {
-		startIndex = (page - 1) * limit
+	if limit <= 0 {
+		limit = 10
 	}
 
-	query.Limit(int(limit)).Offset(int(startIndex)).Find(&triases)
+	if page > 0 {
+		offset = (page-1)*limit + offset
+	}
 
-	result := make([]PengkajianNonBedah, len(triases))
-	copy(result, triases)
+	if err := query.Order("created_at desc").Limit(int(limit)).Offset(int(offset)).Find(&pengkajianList).Error; err != nil {
+		return nil, 0, fmt.Errorf("gagal mengambil data: %w", err)
+	}
 
-	for i := range result {
-		if result[i].FotoKepalaLeher != "" {
-			url, err := helper.GetMinioURL(result[i].FotoKepalaLeher, helper.KEPALA_DAN_LEHER)
+	// Update URL foto untuk setiap item
+	for i := range pengkajianList {
+		if pengkajianList[i].FotoKepalaLeher != "" {
+			url, err := helper.GetMinioURL(pengkajianList[i].FotoKepalaLeher, helper.KEPALA_DAN_LEHER)
 			if err != nil {
-				log.Printf("Peringatan: Tidak dapat mengambil URL foto untuk %s: %v", result[i].ID, err)
+				log.Printf("Peringatan: Tidak dapat mengambil URL foto untuk %s: %v", pengkajianList[i].ID, err)
 			} else {
-				result[i].FotoKepalaLeherURL = url
+				pengkajianList[i].FotoKepalaLeherURL = url
 			}
 		}
-		if result[i].FotoThorax != "" {
-			url, err := helper.GetMinioURL(result[i].FotoThorax, helper.THORAX)
+		if pengkajianList[i].FotoThorax != "" {
+			url, err := helper.GetMinioURL(pengkajianList[i].FotoThorax, helper.THORAX)
 			if err != nil {
-				log.Printf("Peringatan: Tidak dapat mengambil URL foto untuk %s: %v", result[i].ID, err)
+				log.Printf("Peringatan: Tidak dapat mengambil URL foto untuk %s: %v", pengkajianList[i].ID, err)
 			} else {
-				result[i].FotoThoraxURL = url
+				pengkajianList[i].FotoThoraxURL = url
 			}
 		}
-		if result[i].FotoGenitalis != "" {
-			url, err := helper.GetMinioURL(result[i].FotoGenitalis, helper.GENITALIST)
+		if pengkajianList[i].FotoGenitalis != "" {
+			url, err := helper.GetMinioURL(pengkajianList[i].FotoGenitalis, helper.GENITALIST)
 			if err != nil {
-				log.Printf("Peringatan: Tidak dapat mengambil URL foto untuk %s: %v", result[i].ID, err)
+				log.Printf("Peringatan: Tidak dapat mengambil URL foto untuk %s: %v", pengkajianList[i].ID, err)
 			} else {
-				result[i].FotoGenitalisURL = url
+				pengkajianList[i].FotoGenitalisURL = url
 			}
 		}
-		if result[i].FotoAbdomen != "" {
-			url, err := helper.GetMinioURL(result[i].FotoAbdomen, helper.ABDOMEN)
+		if pengkajianList[i].FotoAbdomen != "" {
+			url, err := helper.GetMinioURL(pengkajianList[i].FotoAbdomen, helper.ABDOMEN)
 			if err != nil {
-				log.Printf("Peringatan: Tidak dapat mengambil URL foto untuk %s: %v", result[i].ID, err)
+				log.Printf("Peringatan: Tidak dapat mengambil URL foto untuk %s: %v", pengkajianList[i].ID, err)
 			} else {
-				result[i].FotoAbdomenURL = url
+				pengkajianList[i].FotoAbdomenURL = url
 			}
 		}
-		if result[i].FotoRefleksKanan != "" {
-			url, err := helper.GetMinioURL(result[i].FotoRefleksKanan, helper.REFLEKS_KANAN)
+		if pengkajianList[i].FotoRefleksKanan != "" {
+			url, err := helper.GetMinioURL(pengkajianList[i].FotoRefleksKanan, helper.REFLEKS_KANAN)
 			if err != nil {
-				log.Printf("Peringatan: Tidak dapat mengambil URL foto untuk %s: %v", result[i].ID, err)
+				log.Printf("Peringatan: Tidak dapat mengambil URL foto untuk %s: %v", pengkajianList[i].ID, err)
 			} else {
-				result[i].FotoRefleksKananURL = url
+				pengkajianList[i].FotoRefleksKananURL = url
 			}
 		}
-		if result[i].FotoRefleksKiri != "" {
-			url, err := helper.GetMinioURL(result[i].FotoRefleksKiri, helper.REFLEKS_KIRI)
+		if pengkajianList[i].FotoRefleksKiri != "" {
+			url, err := helper.GetMinioURL(pengkajianList[i].FotoRefleksKiri, helper.REFLEKS_KIRI)
 			if err != nil {
-				log.Printf("Peringatan: Tidak dapat mengambil URL foto untuk %s: %v", result[i].ID, err)
+				log.Printf("Peringatan: Tidak dapat mengambil URL foto untuk %s: %v", pengkajianList[i].ID, err)
 			} else {
-				result[i].FotoRefleksKiriURL = url
+				pengkajianList[i].FotoRefleksKiriURL = url
 			}
 		}
 
-		if result[i].FotoEkstremitas != "" {
-			url, err := helper.GetMinioURL(result[i].FotoEkstremitas, helper.EKSTREMITAS)
+		if pengkajianList[i].FotoEkstremitas != "" {
+			url, err := helper.GetMinioURL(pengkajianList[i].FotoEkstremitas, helper.EKSTREMITAS)
 			if err != nil {
-				log.Printf("Peringatan: Tidak dapat mengambil URL foto untuk %s: %v", result[i].ID, err)
+				log.Printf("Peringatan: Tidak dapat mengambil URL foto untuk %s: %v", pengkajianList[i].ID, err)
 			} else {
-				result[i].FotoEkstremitasURL = url
+				pengkajianList[i].FotoEkstremitasURL = url
 			}
 		}
 
 	}
 
-	return result, totalData
+	return pengkajianList, totalData, nil
 }
 
 func (service *pengkajianNonBedahService) Delete(id string) error {
@@ -258,7 +277,6 @@ func (service *pengkajianNonBedahService) Delete(id string) error {
 
 	return nil
 }
-
 
 func (service *pengkajianNonBedahService) Update(pengkajian PengkajianNonBedah) (PengkajianNonBedah, error) {
 	id := pengkajian.ID

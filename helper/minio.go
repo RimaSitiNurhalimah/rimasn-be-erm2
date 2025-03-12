@@ -31,6 +31,8 @@ const (
 	GENITALIST_BEDAH       = "genitalist-bedah"
 	REFLEKS_KANAN_BEDAH    = "refleks-kanan-bedah"
 	REFLEKS_KIRI_BEDAH     = "refleks-kiri-bedah"
+	FOTO_KEPALA            = "foto-kepala"
+	FOTO_BADAN             = "foto-badan"
 )
 
 func UploadToMinio(file *multipart.FileHeader, jenis string) (string, error) {
@@ -92,6 +94,10 @@ func UploadToMinio(file *multipart.FileHeader, jenis string) (string, error) {
 		bucketName = config.MinioBucketNameRefleksKananBedah
 	case REFLEKS_KIRI_BEDAH:
 		bucketName = config.MinioBucketNameRefleksKiriBedah
+	case FOTO_KEPALA:
+		bucketName = config.MinioBucketNameFotoKepala
+	case FOTO_BADAN:
+		bucketName = config.MinioBucketNameFotoBadan
 
 	default:
 		return "", fmt.Errorf("jenis  tidak valid: %s", jenis)
@@ -159,6 +165,10 @@ func DeleteFromMinio(filename string, jenis string) error {
 		bucketName = config.MinioBucketNameRefleksKananBedah
 	case REFLEKS_KIRI_BEDAH:
 		bucketName = config.MinioBucketNameRefleksKiriBedah
+	case FOTO_KEPALA:
+		bucketName = config.MinioBucketNameFotoKepala
+	case FOTO_BADAN:
+		bucketName = config.MinioBucketNameFotoBadan
 
 	default:
 		return fmt.Errorf("jenis  tidak valid: %s", jenis)
@@ -231,6 +241,10 @@ func GetFileFromMinio(filename string, jenis string) (io.Reader, error) {
 		bucketName = config.MinioBucketNameRefleksKananBedah
 	case REFLEKS_KIRI_BEDAH:
 		bucketName = config.MinioBucketNameRefleksKiriBedah
+	case FOTO_KEPALA:
+		bucketName = config.MinioBucketNameFotoKepala
+	case FOTO_BADAN:
+		bucketName = config.MinioBucketNameFotoBadan
 
 	default:
 		return nil, fmt.Errorf("jenis  tidak valid: %s", jenis)
@@ -300,6 +314,10 @@ func GetMinioURL(filename string, jenis string) (string, error) {
 		bucketName = config.MinioBucketNameRefleksKananBedah
 	case REFLEKS_KIRI_BEDAH:
 		bucketName = config.MinioBucketNameRefleksKiriBedah
+	case FOTO_KEPALA:
+		bucketName = config.MinioBucketNameFotoKepala
+	case FOTO_BADAN:
+		bucketName = config.MinioBucketNameFotoBadan
 
 	default:
 		return "", fmt.Errorf("jenis tidak valid: %s", jenis)

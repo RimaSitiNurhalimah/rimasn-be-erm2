@@ -114,6 +114,7 @@ func (c *pengkajianNonBedahController) Create(ctx *gin.Context) (PengkajianNonBe
 	}
 
 	pengkajian.NoRegistrasi = createPengkajian.NoRegistrasi
+	pengkajian.NoRm = createPengkajian.NoRm
 	pengkajian.KeluhanUtama = createPengkajian.KeluhanUtama
 	pengkajian.RiwayatPenyakitSekarang = createPengkajian.RiwayatPenyakitSekarang
 	pengkajian.RiwayatPenyakitSebelumnya = createPengkajian.RiwayatPenyakitSebelumnya
@@ -148,11 +149,13 @@ func (c *pengkajianNonBedahController) GetList(ctx *gin.Context) (ListResponse, 
 	limit, _ := strconv.ParseInt(ctx.DefaultQuery("limit", "10"), 10, 64)
 	offset, _ := strconv.ParseInt(ctx.DefaultQuery("offset", "0"), 10, 64)
 	page, _ := strconv.ParseInt(ctx.DefaultQuery("page", "1"), 10, 64)
+	noRegistrasi := ctx.Query("no_registrasi")
+	search := ctx.Query("search")
+	noRm := ctx.Query("no_rm")
 
-	data, totalData := c.service.GetList(limit, offset, page)
-
-	if data == nil {
-		return ListResponse{}, fmt.Errorf("data not found")
+	data, totalData, err := c.service.GetList(limit, offset, page, noRegistrasi, search, noRm)
+	if err != nil {
+		return ListResponse{}, err
 	}
 
 	return ListResponse{

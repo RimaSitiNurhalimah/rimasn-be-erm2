@@ -3,8 +3,9 @@ package assesmenawalmedis
 import "time"
 
 type AsesmenAwalMedis struct {
-	ID                     string    `json:"id"`
-	NoRegistrasi           string    `json:"no_registrasi"`
+	ID                     string    `json:"id" gorm:"primaryKey type:char(14)"`
+	NoRegistrasi           string    `json:"no_registrasi" gorm:"type:text"`
+	NoRm                   string    `json:"no_rm" gorm:"type:text"`
 	KebutuhanUtama         string    `json:"kebutuhan_utama"`
 	TingkatKesadaran       string    `json:"tingkat_kesadaran"`
 	Gcs                    string    `json:"gcs"`
@@ -38,12 +39,17 @@ type AsesmenAwalMedis struct {
 	DiagnosaSekunder       string    `json:"diagnosa_sekunder"`
 	DisabilityRespons      string    `json:"disability_respons"`
 	Pupil                  string    `json:"pupil"`
-	CreatedAt              time.Time `json:"created_at" gorm:"autoCreateTime"`
-	UpdatedAt              time.Time `json:"updated_at" gorm:"autoUpdateTime"`
+	FotoKepala             string    `json:"foto_kepala" gorm:"type:text"`
+	FotoKepalaURL          string    `json:"foto_kepala_url" gorm:"type:text"`
+	FotoBadan              string    `json:"foto_badan" gorm:"type:text"`
+	FotoBadanURL           string    `json:"foto_badan_url" gorm:"type:text"`
+	CreatedAt              time.Time `json:"-" gorm:"autoCreateTime"`
+	UpdatedAt              time.Time `json:"-" gorm:"autoUpdateTime"`
 }
 
 type AsesmenAwalMedisCreate struct {
 	NoRegistrasi           string `json:"no_registrasi"`
+	NoRm                   string `json:"no_rm"`
 	KebutuhanUtama         string `json:"kebutuhan_utama"`
 	TingkatKesadaran       string `json:"tingkat_kesadaran"`
 	Gcs                    string `json:"gcs"`
@@ -77,6 +83,10 @@ type AsesmenAwalMedisCreate struct {
 	DiagnosaSekunder       string `json:"diagnosa_sekunder"`
 	DisabilityRespons      string `json:"disability_respons"`
 	Pupil                  string `json:"pupil"`
+	FotoKepala             string `json:"foto_kepala"`
+	FotoKepalaURL          string `json:"foto_kepala_url"`
+	FotoBadan              string `json:"foto_badan"`
+	FotoBadanURL           string `json:"foto_badan_url"`
 }
 
 type AsesmenAwalMedisUpdate struct {
@@ -115,4 +125,8 @@ type AsesmenAwalMedisUpdate struct {
 	DiagnosaSekunder       string `json:"diagnosa_sekunder"`
 	DisabilityRespons      string `json:"disability_respons"`
 	Pupil                  string `json:"pupil"`
+	FotoKepala             string `json:"foto_kepala"`
+	FotoKepalaURL          string `json:"foto_kepala_url"`
+	FotoBadan              string `json:"foto_badan"`
+	FotoBadanURL           string `json:"foto_badan_url"`
 }

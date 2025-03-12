@@ -1,6 +1,7 @@
 package asesmen_keperawatan
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -12,7 +13,7 @@ type AsesmenAwalKeperawatanGawatDaruratService interface {
 	Create(data *AsesmenAwalKeperawatanGawatDaruratCreate) (*AsesmenAwalKeperawatanGawatDarurat, error)
 	Update(id string, data *AsesmenAwalKeperawatanGawatDaruratUpdate) (*AsesmenAwalKeperawatanGawatDarurat, error)
 	Delete(id string) error
-	GetList(limit, offset, page int, noRegistrasi string, search string) ([]AsesmenAwalKeperawatanGawatDarurat, int64, error)
+	GetList(limit, offset, page int, noRegistrasi string, search string, noRm string) ([]AsesmenAwalKeperawatanGawatDarurat, int64, error)
 }
 
 type asesmenAwalKeperawatanGawatDaruratService struct {
@@ -30,6 +31,7 @@ func (s *asesmenAwalKeperawatanGawatDaruratService) Create(input *AsesmenAwalKep
 	asesmen := &AsesmenAwalKeperawatanGawatDarurat{
 		ID:                                     now.Format("20060102150405"),
 		NoRegistrasi:                           input.NoRegistrasi,
+		NoRm:                                   input.NoRm,
 		DibawaKeIGDOleh:                        input.DibawaKeIGDOleh,
 		DibawaKeIGDOlehLainnya:                 input.DibawaKeIGDOlehLainnya,
 		Tanggal:                                input.Tanggal,
@@ -135,13 +137,18 @@ func (s *asesmenAwalKeperawatanGawatDaruratService) Delete(id string) error {
 	return nil
 }
 
-func (s *asesmenAwalKeperawatanGawatDaruratService) GetList(limit, offset, page int, noRegistrasi string, search string) ([]AsesmenAwalKeperawatanGawatDarurat, int64, error) {
+func (s *asesmenAwalKeperawatanGawatDaruratService) GetList(limit, offset, page int, noRegistrasi string, search string, noRm string) ([]AsesmenAwalKeperawatanGawatDarurat, int64, error) {
 	var asesmenList []AsesmenAwalKeperawatanGawatDarurat
 	var totalRow int64
 
 	query := s.db.Model(&AsesmenAwalKeperawatanGawatDarurat{})
 
-	if noRegistrasi != "" {
+	if noRm != "" && noRegistrasi == "" {
+		return nil, 0, errors.New("no registrasi tidak boleh kosong")
+	}
+	if noRm != "" && noRegistrasi != "" {
+		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+	} else if noRegistrasi != "" {
 		query = query.Where("no_registrasi = ?", noRegistrasi)
 	}
 
