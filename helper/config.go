@@ -40,6 +40,8 @@ type Config struct {
 	MinioBucketNameRefleksKananBedah   string `mapstructure:"MINIO_BUCKET_NAME_REFLEKS_KANAN_BEDAH"`
 	MinioBucketNameGenitalistBedah     string `mapstructure:"MINIO_BUCKET_NAME_GENITALIST_BEDAH"`
 	MinioBucketNameExtremitasBedah     string `mapstructure:"MINIO_BUCKET_NAME_EXTREMITAS_BEDAH"`
+	MinioBucketNameFotoKepala          string `mapstructure:"MINIO_BUCKET_NAME_FOTO_KEPALA"`
+	MinioBucketNameFotoBadan          string `mapstructure:"MINIO_BUCKET_NAME_FOTO_BADAN"`
 	SimrsBaseUrl                       string `mapstructure:"SIMRS_BASE_URL"`
 }
 

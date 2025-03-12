@@ -3,6 +3,7 @@ package asesmen_keperawatan
 type AsesmenAwalKeperawatanGawatDarurat struct {
 	ID                                     string `json:"id" gorm:"primaryKey"`
 	NoRegistrasi                           string `json:"no_registrasi" gorm:"type:text"`
+	NoRm                                   string `json:"no_rm" gorm:"type:text"`
 	DibawaKeIGDOleh                        string `json:"dibawa_ke_igd_oleh" gorm:"type:text"`
 	DibawaKeIGDOlehLainnya                 string `json:"dibawa_ke_igd_oleh_lainnya" gorm:"type:text"`
 	Tanggal                                string `json:"tanggal" gorm:"type:text"`
@@ -44,6 +45,7 @@ type AsesmenAwalKeperawatanGawatDarurat struct {
 
 type AsesmenAwalKeperawatanGawatDaruratCreate struct {
 	NoRegistrasi                           string `json:"no_registrasi"`
+	NoRm                                   string `json:"no_rm"`
 	DibawaKeIGDOleh                        string `json:"dibawa_ke_igd_oleh"`
 	DibawaKeIGDOlehLainnya                 string `json:"dibawa_ke_igd_oleh_lainnya"`
 	Tanggal                                string `json:"tanggal"`

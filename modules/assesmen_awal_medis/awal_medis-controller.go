@@ -1,79 +1,239 @@
 package assesmenawalmedis
 
 import (
-	"net/http"
+	"be-erm/helper"
+	"encoding/json"
+	"errors"
+	"fmt"
 	"strconv"
 
 	"github.com/gin-gonic/gin"
+	"gorm.io/gorm"
 )
 
-type AsesmenAwalMedisController struct {
+type AsesmenAwalMedisController interface {
+	Create(ctx *gin.Context) (AsesmenAwalMedis, error)
+	Update(ctx *gin.Context) (AsesmenAwalMedis, error)
+	GetList(ctx *gin.Context) (ListResponse, error)
+	Delete(ctx *gin.Context) error
+}
+
+type asesmenAwalMedisController struct {
 	service AsesmenAwalMedisService
 }
 
-func NewAsesmenAwalMedisController(service AsesmenAwalMedisService) *AsesmenAwalMedisController {
-	return &AsesmenAwalMedisController{
-		service: service,
+type ListResponse struct {
+	TotalRows int64              `json:"total_row"`
+	Data      []AsesmenAwalMedis `json:"data"`
+}
+
+func NewAsesmenAwalMedisController(db *gorm.DB) AsesmenAwalMedisController {
+	return &asesmenAwalMedisController{
+		service: NewAsesmenAwalMedisService(db),
 	}
 }
 
-func (c *AsesmenAwalMedisController) Create(ctx *gin.Context) {
-	var input AsesmenAwalMedisCreate
-	if err := ctx.ShouldBindJSON(&input); err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid"})
-		return
+func (c *asesmenAwalMedisController) Create(ctx *gin.Context) (AsesmenAwalMedis, error) {
+	var asesmen AsesmenAwalMedis
+	var createAsesmen AsesmenAwalMedisCreate
+
+	if err := ctx.Request.ParseMultipartForm(10 << 20); err != nil {
+		return AsesmenAwalMedis{}, errors.New("permintaan tidak dapat diproses saat parsing form data, silakan coba lagi")
 	}
 
-	asesmen, err := c.service.Create(&input)
+	jsonData := ctx.Request.FormValue("data")
+	if jsonData == "" {
+		return AsesmenAwalMedis{}, errors.New("data JSON tidak tersedia dalam form-data, silakan periksa kembali input yang diberikan")
+	}
+
+	if err := json.Unmarshal([]byte(jsonData), &createAsesmen); err != nil {
+		return AsesmenAwalMedis{}, errors.New("format JSON tidak valid, silakan periksa kembali struktur data yang diberikan")
+	}
+
+	fileKepala, err := ctx.FormFile("foto_kepala")
+	if err == nil {
+		filename, err := helper.UploadToMinio(fileKepala, helper.FOTO_KEPALA)
+		if err != nil {
+			return AsesmenAwalMedis{}, errors.New("gagal mengupload foto kepala")
+		}
+		asesmen.FotoKepala = filename
+	}
+
+	fileBadan, err := ctx.FormFile("foto_badan")
+	if err == nil {
+		filename, err := helper.UploadToMinio(fileBadan, helper.FOTO_BADAN)
+		if err != nil {
+			return AsesmenAwalMedis{}, errors.New("gagal mengupload foto badan")
+		}
+		asesmen.FotoBadan = filename
+	}
+
+	asesmen.NoRegistrasi = createAsesmen.NoRegistrasi
+	asesmen.NoRm = createAsesmen.NoRm
+	asesmen.KebutuhanUtama = createAsesmen.KebutuhanUtama
+	asesmen.TingkatKesadaran = createAsesmen.TingkatKesadaran
+	asesmen.Gcs = createAsesmen.Gcs
+	asesmen.GcsE = createAsesmen.GcsE
+	asesmen.GcsV = createAsesmen.GcsV
+	asesmen.GcsM = createAsesmen.GcsM
+	asesmen.TekananDarah = createAsesmen.TekananDarah
+	asesmen.Temperatur = createAsesmen.Temperatur
+	asesmen.DenyutNadi = createAsesmen.DenyutNadi
+	asesmen.Pernafasan = createAsesmen.Pernafasan
+	asesmen.Saturasi = createAsesmen.Saturasi
+	asesmen.Ekg = createAsesmen.Ekg
+	asesmen.Radiologi = createAsesmen.Radiologi
+	asesmen.Laboratorium = createAsesmen.Laboratorium
+	asesmen.Airway = createAsesmen.Airway
+	asesmen.Breathing = createAsesmen.Breathing
+	asesmen.CirculationNadi = createAsesmen.CirculationNadi
+	asesmen.CirculationCrt = createAsesmen.CirculationCrt
+	asesmen.CirculationWarnaKulit = createAsesmen.CirculationWarnaKulit
+	asesmen.CirculationPendarahan = createAsesmen.CirculationPendarahan
+	asesmen.CirculationTurgorKulit = createAsesmen.CirculationTurgorKulit
+	asesmen.DisabilityPupil = createAsesmen.DisabilityPupil
+	asesmen.DisabilityReflekCahaya = createAsesmen.DisabilityReflekCahaya
+	asesmen.KeteranganKepala = createAsesmen.KeteranganKepala
+	asesmen.KeteranganMulut = createAsesmen.KeteranganMulut
+	asesmen.KeteranganThoraks = createAsesmen.KeteranganThoraks
+	asesmen.KeteranganAbdomen = createAsesmen.KeteranganAbdomen
+	asesmen.KeteranganGenetalia = createAsesmen.KeteranganGenetalia
+	asesmen.KeteranganEksremitas = createAsesmen.KeteranganEksremitas
+	asesmen.DiagnosaUtama = createAsesmen.DiagnosaUtama
+	asesmen.DiagnosaSekunder = createAsesmen.DiagnosaSekunder
+	asesmen.DisabilityRespons = createAsesmen.DisabilityRespons
+	asesmen.Pupil = createAsesmen.Pupil
+
+	result, err := c.service.Create(asesmen)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
+		return AsesmenAwalMedis{}, err
 	}
 
-	ctx.JSON(http.StatusOK, asesmen)
+	return result, nil
 }
 
-func (c *AsesmenAwalMedisController) Update(ctx *gin.Context) {
-	var input AsesmenAwalMedisUpdate
-	if err := ctx.ShouldBindJSON(&input); err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
-		return
+func (c *asesmenAwalMedisController) Update(ctx *gin.Context) (AsesmenAwalMedis, error) {
+	var asesmen AsesmenAwalMedis
+	var updateAsesmen AsesmenAwalMedisUpdate
+
+	if err := ctx.Request.ParseMultipartForm(10 << 20); err != nil {
+		return AsesmenAwalMedis{}, errors.New("permintaan tidak dapat diproses saat parsing form data, silakan coba lagi")
 	}
 
-	asesmen, err := c.service.Update(input.ID, &input)
+	jsonData := ctx.Request.FormValue("data")
+	if jsonData == "" {
+		return AsesmenAwalMedis{}, errors.New("data JSON tidak tersedia dalam form-data, silakan periksa kembali input yang diberikan")
+	}
+
+	if err := json.Unmarshal([]byte(jsonData), &updateAsesmen); err != nil {
+		return AsesmenAwalMedis{}, errors.New("format JSON tidak valid, silakan periksa kembali struktur data yang diberikan")
+	}
+
+	if updateAsesmen.ID == "" {
+		return AsesmenAwalMedis{}, errors.New("ID tidak ditemukan pada data yang diberikan")
+	}
+	asesmen.ID = updateAsesmen.ID
+
+	if fileKepala, err := ctx.FormFile("foto_kepala"); err == nil {
+		filename, err := helper.UploadToMinio(fileKepala, helper.FOTO_KEPALA)
+		if err != nil {
+			return AsesmenAwalMedis{}, errors.New("gagal mengupload foto kepala")
+		}
+		asesmen.FotoKepala = filename
+	}
+
+	if fileBadan, err := ctx.FormFile("foto_badan"); err == nil {
+		filename, err := helper.UploadToMinio(fileBadan, helper.FOTO_BADAN)
+		if err != nil {
+			return AsesmenAwalMedis{}, errors.New("gagal mengupload foto badan")
+		}
+		asesmen.FotoBadan = filename
+	}
+
+	asesmen.NoRegistrasi = updateAsesmen.NoRegistrasi
+	asesmen.KebutuhanUtama = updateAsesmen.KebutuhanUtama
+	asesmen.TingkatKesadaran = updateAsesmen.TingkatKesadaran
+	asesmen.Gcs = updateAsesmen.Gcs
+	asesmen.GcsE = updateAsesmen.GcsE
+	asesmen.GcsV = updateAsesmen.GcsV
+	asesmen.GcsM = updateAsesmen.GcsM
+	asesmen.TekananDarah = updateAsesmen.TekananDarah
+	asesmen.Temperatur = updateAsesmen.Temperatur
+	asesmen.DenyutNadi = updateAsesmen.DenyutNadi
+	asesmen.Pernafasan = updateAsesmen.Pernafasan
+	asesmen.Saturasi = updateAsesmen.Saturasi
+	asesmen.Ekg = updateAsesmen.Ekg
+	asesmen.Radiologi = updateAsesmen.Radiologi
+	asesmen.Laboratorium = updateAsesmen.Laboratorium
+	asesmen.Airway = updateAsesmen.Airway
+	asesmen.Breathing = updateAsesmen.Breathing
+	asesmen.CirculationNadi = updateAsesmen.CirculationNadi
+	asesmen.CirculationCrt = updateAsesmen.CirculationCrt
+	asesmen.CirculationWarnaKulit = updateAsesmen.CirculationWarnaKulit
+	asesmen.CirculationPendarahan = updateAsesmen.CirculationPendarahan
+	asesmen.CirculationTurgorKulit = updateAsesmen.CirculationTurgorKulit
+	asesmen.DisabilityPupil = updateAsesmen.DisabilityPupil
+	asesmen.DisabilityReflekCahaya = updateAsesmen.DisabilityReflekCahaya
+	asesmen.KeteranganKepala = updateAsesmen.KeteranganKepala
+	asesmen.KeteranganMulut = updateAsesmen.KeteranganMulut
+	asesmen.KeteranganThoraks = updateAsesmen.KeteranganThoraks
+	asesmen.KeteranganAbdomen = updateAsesmen.KeteranganAbdomen
+	asesmen.KeteranganGenetalia = updateAsesmen.KeteranganGenetalia
+	asesmen.KeteranganEksremitas = updateAsesmen.KeteranganEksremitas
+	asesmen.DiagnosaUtama = updateAsesmen.DiagnosaUtama
+	asesmen.DiagnosaSekunder = updateAsesmen.DiagnosaSekunder
+	asesmen.DisabilityRespons = updateAsesmen.DisabilityRespons
+	asesmen.Pupil = updateAsesmen.Pupil
+
+	result, err := c.service.Update(asesmen)
 	if err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal memperbarui data: " + err.Error()})
-		return
+		return AsesmenAwalMedis{}, err
 	}
 
-	ctx.JSON(http.StatusOK, asesmen)
+	return result, nil
 }
 
-func (c *AsesmenAwalMedisController) Delete(ctx *gin.Context) {
+func (c *asesmenAwalMedisController) Delete(ctx *gin.Context) error {
 	id := ctx.Param("id")
-	if err := c.service.Delete(id); err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal menghapus data: " + err.Error()})
-		return
+	if id == "" {
+		return errors.New("ID tidak ditemukan pada permintaan")
 	}
 
-	ctx.JSON(http.StatusOK, gin.H{"message": "Data berhasil dihapus"})
+	idInt, err := strconv.Atoi(id)
+	if err != nil {
+		return fmt.Errorf("ID tidak valid: %s", id)
+	}
+
+	err = c.service.Delete(id)
+	if err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return fmt.Errorf("data dengan ID %d tidak ditemukan", idInt)
+		}
+		return err
+	}
+
+	return nil
 }
 
-func (c *AsesmenAwalMedisController) GetList(ctx *gin.Context) {
-	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
-	offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
-	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
+func (c *asesmenAwalMedisController) GetList(ctx *gin.Context) (ListResponse, error) {
+	limit, _ := strconv.ParseInt(ctx.DefaultQuery("limit", "10"), 10, 64)
+	offset, _ := strconv.ParseInt(ctx.DefaultQuery("offset", "0"), 10, 64)
+	page, _ := strconv.ParseInt(ctx.DefaultQuery("page", "1"), 10, 64)
 	noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
 	search := ctx.DefaultQuery("search", "")
+	noRm := ctx.DefaultQuery("no_rm", "")
 
-	asesmen, totalRow, err := c.service.GetList(limit, offset, page, noRegistrasi, search)
+	data, totalData, err := c.service.GetList(limit, offset, page, noRegistrasi, search, noRm)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
+		return ListResponse{}, err
 	}
 
-	ctx.JSON(http.StatusOK, gin.H{
-		"data":      asesmen,
-		"total_row": totalRow,
-	})
+	if data == nil {
+		return ListResponse{}, fmt.Errorf("data not found")
+	}
+
+	return ListResponse{
+		TotalRows: totalData,
+		Data:      data,
+	}, nil
 }
