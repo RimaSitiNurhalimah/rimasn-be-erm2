@@ -85,7 +85,7 @@ func (s *pasienHemodialisaService) GetList(limit, offset, page int, kdDokter int
 		query = query.Limit(limit).Offset(offset)
 	}
 
-	err = query.Order("no_registrasi asc").Find(&pasienHemodialisa).Error
+	err = query.Order("tanggal_registrasi asc, jam_masuk asc").Find(&pasienHemodialisa).Error
 	if err != nil {
 		return nil, 0, err
 	}

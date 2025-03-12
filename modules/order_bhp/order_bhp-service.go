@@ -48,6 +48,8 @@ func (s *orderBhpService) CreateOrderBhp(input *OrderBhpCreate) (*OrderBhp, erro
 		NamaInstalasi:       input.NamaInstalasi,
 		KdUnitPelayanan:     input.KdUnitPelayanan,
 		NamaUnitPelayanan:   input.NamaUnitPelayanan,
+		KdPoli:              input.KdPoli,
+		NamaPoli:            input.NamaPoli,
 		TipePetugasMedis:    input.TipePetugasMedis,
 		KdPetugasMedis:      input.KdPetugasMedis,
 		KdTujuanOrder:       input.KdTujuanOrder,
@@ -360,6 +362,8 @@ func (s *orderBhpService) SendOrderBhp(nomorOrder string) error {
 	payload := PayloadOrderBhp{
 		OrderBhp: OrderBhp{
 			NomorOrder:         orderBhp.NomorOrder,
+			KdPoli:             orderBhp.KdPoli,
+			NamaPoli:           orderBhp.NamaPoli,
 			NoRegistrasi:       orderBhp.NoRegistrasi,
 			NamaPasien:         orderBhp.NamaPasien,
 			CaraBayar:          orderBhp.CaraBayar,
@@ -437,6 +441,8 @@ func (s *orderBhpService) SendBillingBhp(nomorOrder string) error {
 		OrderBhp: OrderBhp{
 			NomorOrder:          orderBhp.NomorOrder,
 			NoRegistrasi:        orderBhp.NoRegistrasi,
+			KdPoli:              orderBhp.KdPoli,
+			NamaPoli:            orderBhp.NamaPoli,
 			NamaPasien:          orderBhp.NamaPasien,
 			CaraBayar:           orderBhp.CaraBayar,
 			KdInstalasi:         orderBhp.KdInstalasi,

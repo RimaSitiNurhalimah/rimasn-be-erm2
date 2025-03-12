@@ -88,19 +88,16 @@ func (s *pasienRawatJalanService) GetList(limit, offset, page int, search string
 		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
 	}
 
-	// Get total count
 	err := query.Count(&totalRow).Error
 	if err != nil {
 		return nil, 0, err
 	}
 
-	// Apply pagination
 	if limit > 0 {
 		query = query.Limit(limit).Offset(offset)
 	}
 
-	// Execute final query
-	err = query.Order("no_registrasi asc").Find(&admLayanans).Error
+	err = query.Order("tanggal_registrasi asc, jam_masuk asc").Find(&admLayanans).Error
 	if err != nil {
 		return nil, 0, err
 	}
@@ -148,7 +145,7 @@ func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int,
 		query = query.Limit(limit).Offset(offset)
 	}
 
-	err = query.Order("no_registrasi asc").Find(&admLayanans).Error
+	err = query.Order("created_at asc").Find(&admLayanans).Error
 	if err != nil {
 		return nil, 0, err
 	}
