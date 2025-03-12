@@ -4,6 +4,7 @@ import (
 	"be-erm/helper"
 	"be-erm/modules/adime"
 	asesmen_keperawatan "be-erm/modules/asesmen_awal_keperawatan_gawat_darurat"
+	assesmenawalmedis "be-erm/modules/assesmen_awal_medis"
 	billingbarang "be-erm/modules/billing_barang"
 	billingsarana "be-erm/modules/billing_sarana"
 	"be-erm/modules/cppt"
@@ -108,6 +109,7 @@ func (m *modules) Init() {
 	pasien_operasi.NewPasienOperasiServer(api, m.db, m.nc, m.version).Init()
 	billingdarah.NewOrderTransfusiDarahServer(api, m.db, m.nc, m.version).Init()
 	asesmen_keperawatan.NewAsesmenAwalKeperawatanGawatDaruratServer(api, m.db).Init()
+	assesmenawalmedis.NewAsesmenAwalMedisServer(api, m.db).Init()
 }
 
 type Version interface {
