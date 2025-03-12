@@ -36,6 +36,8 @@ type AsesmenAwalMedis struct {
 	KeteranganEksremitas   string    `json:"keterangan_eksremitas"`
 	DiagnosaUtama          string    `json:"diagnosa_utama"`
 	DiagnosaSekunder       string    `json:"diagnosa_sekunder"`
+	DisabilityRespons      string    `json:"disability_respons"`
+	Pupil                  string    `json:"pupil"`
 	CreatedAt              time.Time `json:"created_at" gorm:"autoCreateTime"`
 	UpdatedAt              time.Time `json:"updated_at" gorm:"autoUpdateTime"`
 }
@@ -73,6 +75,8 @@ type AsesmenAwalMedisCreate struct {
 	KeteranganEksremitas   string `json:"keterangan_eksremitas"`
 	DiagnosaUtama          string `json:"diagnosa_utama"`
 	DiagnosaSekunder       string `json:"diagnosa_sekunder"`
+	DisabilityRespons      string `json:"disability_respons"`
+	Pupil                  string `json:"pupil"`
 }
 
 type AsesmenAwalMedisUpdate struct {
@@ -109,4 +113,6 @@ type AsesmenAwalMedisUpdate struct {
 	KeteranganEksremitas   string `json:"keterangan_eksremitas"`
 	DiagnosaUtama          string `json:"diagnosa_utama"`
 	DiagnosaSekunder       string `json:"diagnosa_sekunder"`
+	DisabilityRespons      string `json:"disability_respons"`
+	Pupil                  string `json:"pupil"`
 }
