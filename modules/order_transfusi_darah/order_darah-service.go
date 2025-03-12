@@ -309,7 +309,7 @@ func (s *orderTransfusiDarahService) GetListOrderTransfusiDarahJasa(noReg string
 		offset = (page - 1) * limit
 	}
 
-	if err := query.Limit(limit).Offset(offset).Find(&orders).Error; err != nil {
+	if err := query.Limit(limit).Offset(offset).Order("created_at DESC").Find(&orders).Error; err != nil {
 		return nil, 0, err
 	}
 
