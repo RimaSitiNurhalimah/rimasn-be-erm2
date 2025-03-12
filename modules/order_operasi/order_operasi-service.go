@@ -280,6 +280,7 @@ func (s *orderOperasiService) PublishOrder(nomorOrder string) error {
 		KdKamar:                       orderOperasi.KdKamar,
 		Kamar:                         orderOperasi.Kamar,
 		TanggalOrder:                  orderOperasi.TanggalOrder,
+		KDUnitBpjs:                    orderOperasi.KDUnitBpjs,
 		StatusOrder:                   "diajukan",
 		Diajukan:                      now.Format("02-01-2006 15:04:05"),
 	}
