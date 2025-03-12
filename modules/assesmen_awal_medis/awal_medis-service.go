@@ -61,6 +61,10 @@ func (s *asesmenAwalMedisService) Create(input *AsesmenAwalMedisCreate) (*Asesme
 		KeteranganEksremitas:   input.KeteranganEksremitas,
 		DiagnosaUtama:          input.DiagnosaUtama,
 		DiagnosaSekunder:       input.DiagnosaSekunder,
+		DisabilityRespons:      input.DisabilityRespons,
+		Pupil:                  input.Pupil,
+		CreatedAt:              now,
+		UpdatedAt:              now,
 	}
 
 	if err := s.db.Create(asesmen).Error; err != nil {
@@ -109,6 +113,9 @@ func (s *asesmenAwalMedisService) Update(id string, input *AsesmenAwalMedisUpdat
 	asesmen.KeteranganEksremitas = input.KeteranganEksremitas
 	asesmen.DiagnosaUtama = input.DiagnosaUtama
 	asesmen.DiagnosaSekunder = input.DiagnosaSekunder
+	asesmen.DisabilityRespons = input.DisabilityRespons
+	asesmen.Pupil = input.Pupil
+	asesmen.UpdatedAt = time.Now()
 
 	if err := s.db.Save(&asesmen).Error; err != nil {
 		return nil, fmt.Errorf("gagal menyimpan perubahan untuk ID %s: %w", id, err)
