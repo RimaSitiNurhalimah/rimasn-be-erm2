@@ -88,7 +88,7 @@ func (s *pasienRadioterapiService) GetList(limit, offset, page int, kdDokter int
 		query = query.Limit(limit).Offset(offset)
 	}
 
-	err = query.Order("no_registrasi asc").Find(&pasienRadioterapi).Error
+	err = query.Order("tanggal_registrasi asc, jam_masuk asc").Find(&pasienRadioterapi).Error
 	if err != nil {
 		return nil, 0, err
 	}

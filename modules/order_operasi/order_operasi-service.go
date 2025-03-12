@@ -37,7 +37,6 @@ func NewOrderOperasiService(database *gorm.DB, nc *nats.Conn) OrderOperasiServic
 func (s *orderOperasiService) CreateOrderOperasi(input *OrderOperasiCreate) (*OrderOperasi, error) {
 	s.logger.Printf("Memulai pembuatan order operasi untuk Pasien NoRM: %s, NoRegistrasi: %s", input.NoRm, input.NoRegistrasi)
 
-	// Hitung jumlah operasi yang sudah selesai untuk NoRm ini
 	var completedOperationsCount int64
 	if err := s.database.Table("erm.order_operasi").
 		Where("no_rm = ? AND status_order = 'selesai'", input.NoRm).
@@ -46,10 +45,8 @@ func (s *orderOperasiService) CreateOrderOperasi(input *OrderOperasiCreate) (*Or
 		return nil, err
 	}
 
-	// Tambahkan 1 untuk operasi yang baru
 	operasiKe := completedOperationsCount + 1
 
-	// Tambah logika retry dengan delay kecil
 	maxRetries := 3
 	for i := 0; i < maxRetries; i++ {
 		now := time.Now().Add(time.Duration(i) * time.Second)
