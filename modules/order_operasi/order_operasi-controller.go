@@ -46,6 +46,7 @@ func (db *OrderOperasiController) GetListOrderByNoRegistrasi(c *gin.Context) {
 	pageStr := c.Query("page")
 	kdDokterPengirim := c.Query("kd_dokter_pengirim")
 	search := c.Query("search")
+	noRm := c.Query("no_rm")
 
 	db.logger.Printf("Parameter request - NoReg: %s, Status: %s, KdDokter: %s",
 		noRegistrasi, statusOrder, kdDokterPengirim)
@@ -89,7 +90,7 @@ func (db *OrderOperasiController) GetListOrderByNoRegistrasi(c *gin.Context) {
 	db.logger.Printf("Memanggil service dengan parameter - Limit: %d, Offset: %d, Page: %d",
 		limit, offset, page)
 
-	list, totalRow, err := db.service.GetListOrderOperasi(noRegistrasi, limit, offset, page, search, statusOrder, kdDokterPengirimInt)
+	list, totalRow, err := db.service.GetListOrderOperasi(noRegistrasi, limit, offset, page, search, statusOrder, kdDokterPengirimInt, noRm)
 	if err != nil {
 		db.logger.Printf("Error dari service: %v", err)
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})

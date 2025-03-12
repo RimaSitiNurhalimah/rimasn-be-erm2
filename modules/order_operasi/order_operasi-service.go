@@ -14,7 +14,7 @@ import (
 
 type OrderOperasiService interface {
 	CreateOrderOperasi(input *OrderOperasiCreate) (*OrderOperasi, error)
-	GetListOrderOperasi(noReg string, limit, offset, page int, search string, statusOrder string, kdDokterPengirim int64) ([]OrderOperasi, int64, error)
+	GetListOrderOperasi(noReg string, limit, offset, page int, search string, statusOrder string, kdDokterPengirim int64, noRm string) ([]OrderOperasi, int64, error)
 	UpdateOrder(input *OrderOperasiUpdate) (*OrderOperasi, error)
 	PublishOrder(nomorOrder string) error
 	DeleteOrder(nomorOrder string) error
@@ -152,7 +152,7 @@ func (s *orderOperasiService) CreateOrderOperasi(input *OrderOperasiCreate) (*Or
 	return &orderOperasi, nil
 }
 
-func (s *orderOperasiService) GetListOrderOperasi(noReg string, limit, offset, page int, search string, statusOrder string, kdDokterPengirim int64) ([]OrderOperasi, int64, error) {
+func (s *orderOperasiService) GetListOrderOperasi(noReg string, limit, offset, page int, search string, statusOrder string, kdDokterPengirim int64, noRm string) ([]OrderOperasi, int64, error) {
 	s.logger.Printf("Memulai pencarian daftar order operasi...")
 	s.logger.Printf("Parameter pencarian: NoReg=%s, Limit=%d, Page=%d, Status=%s, KdDokterPengirim=%d, Search=%s",
 		noReg, limit, page, statusOrder, kdDokterPengirim, search)
@@ -162,6 +162,16 @@ func (s *orderOperasiService) GetListOrderOperasi(noReg string, limit, offset, p
 
 	query := s.database.Table("erm.order_operasi").Model(&OrderOperasi{}).Order("tanggal_operasi DESC")
 	query = query.Where("no_registrasi = ?", noReg)
+
+	if noRm != "" && noReg == "" {
+		return nil, 0, fmt.Errorf("no registrasi harus diisi jika no rm diisi")
+	}
+
+	if noRm != "" && noReg != "" {
+		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noReg)
+	} else if noReg != "" {
+		query = query.Where("no_registrasi = ?", noReg)
+	}
 
 	if statusOrder != "" {
 		s.logger.Printf("Menerapkan filter status order: %s", statusOrder)
@@ -281,6 +291,7 @@ func (s *orderOperasiService) PublishOrder(nomorOrder string) error {
 		Kamar:                         orderOperasi.Kamar,
 		TanggalOrder:                  orderOperasi.TanggalOrder,
 		KDUnitBpjs:                    orderOperasi.KDUnitBpjs,
+		OperasiKe:                     orderOperasi.OperasiKe,
 		StatusOrder:                   "diajukan",
 		Diajukan:                      now.Format("02-01-2006 15:04:05"),
 	}

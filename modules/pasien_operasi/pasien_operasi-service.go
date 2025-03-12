@@ -7,6 +7,7 @@ import (
 	"log"
 	"os"
 	"time"
+
 	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
 )
@@ -17,7 +18,7 @@ type PasienOperasiService interface {
 	GetList(limit, offset, page int, search, noRegistrasi, statusOrder string,
 		kdDokterOperator, kdDokterPengirim, kdUnitLayananDokterOperator, kdUnitLayanan,
 		kdDokterAnestesi, kdRuangan, kdPerawatInstrumen, kdPerawatAsisten int64) ([]PasienOperasi, int64, error)
-	GetListOrderOperasi(noReg string, limit, offset, page int, search string, statusOrder string, kdDokterPengirim int64) ([]PasienOperasi, int64, error)
+	GetListOrderOperasi(noReg string, limit, offset, page int, search string, statusOrder string, kdDokterPengirim int64, noRm string) ([]PasienOperasi, int64, error)
 	UpdateDokterOperator(nomorOrder string, input *UpdateDokterOperator) (*PasienOperasi, error)
 	UpdateOperasi(nomorOrder string, input *UpdateOperasi) (*PasienOperasi, error)
 	UpdateAnestesi(nomorOrder string, input *UpdateDokterAnestesi) (*PasienOperasi, error)
@@ -43,7 +44,7 @@ func NewPasienOperasiService(db *gorm.DB, nc *nats.Conn) PasienOperasiService {
 	}
 }
 
-func (s *pasienOperasiService) GetListOrderOperasi(noReg string, limit, offset, page int, search string, statusOrder string, kdDokterPengirim int64) ([]PasienOperasi, int64, error) {
+func (s *pasienOperasiService) GetListOrderOperasi(noReg string, limit, offset, page int, search string, statusOrder string, kdDokterPengirim int64, noRm string) ([]PasienOperasi, int64, error) {
 	s.logger.Printf("Memulai pencarian daftar order operasi...")
 	s.logger.Printf("Parameter pencarian: NoReg=%s, Limit=%d, Page=%d, Status=%s, KdDokterPengirim=%d, Search=%s",
 		noReg, limit, page, statusOrder, kdDokterPengirim, search)
@@ -53,6 +54,10 @@ func (s *pasienOperasiService) GetListOrderOperasi(noReg string, limit, offset, 
 
 	query := s.database.Table("erm.pasien_operasi").Model(&PasienOperasi{})
 	query = query.Where("no_registrasi = ?", noReg)
+
+	if noRm != "" {
+		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noReg)
+	}
 
 	if statusOrder != "" {
 		s.logger.Printf("Menerapkan filter status order: %s", statusOrder)
@@ -323,6 +328,7 @@ func (s *pasienOperasiService) UpdateDokterOperator(nomorOrder string, input *Up
 	orderOperasi.JumlahPendarahanDanTransfusi = input.JumlahPendarahanDanTransfusi
 	orderOperasi.UraianPembedahan = input.UraianPembedahan
 	orderOperasi.InstruksiPostOperasi = input.InstruksiPostOperasi
+	orderOperasi.UraianPembedahanKeterangan = input.UraianPembedahanKeterangan
 
 	if err := s.database.Table("erm.pasien_operasi").
 		Where("nomor_order = ?", nomorOrder).
