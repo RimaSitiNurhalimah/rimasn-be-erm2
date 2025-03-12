@@ -53,10 +53,11 @@ func (s *pasienOperasiService) GetListOrderOperasi(noReg string, limit, offset, 
 	var totalRow int64
 
 	query := s.database.Table("erm.pasien_operasi").Model(&PasienOperasi{})
-	query = query.Where("no_registrasi = ?", noReg)
 
 	if noRm != "" {
-		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noReg)
+		query = query.Where("no_rm = ? AND no_registrasi <> ? AND status_order = ?", noRm, noReg, "selesai")
+	} else {
+		query = query.Where("no_registrasi = ?", noReg)
 	}
 
 	if statusOrder != "" {
@@ -466,11 +467,16 @@ func (s *pasienOperasiService) UpdateSelesai(nomorOrder string) (*PasienOperasi,
 		s.logger.Printf("Error saat update status pasien operasi: %v", err)
 		return nil, fmt.Errorf("gagal mengupdate status pasien operasi: %v", err)
 	}
-
 	if err := tx.Table("erm.order_operasi").Where("nomor_order = ?", nomorOrder).Updates(updates).Error; err != nil {
 		tx.Rollback()
 		s.logger.Printf("Error saat update status order operasi: %v", err)
 		return nil, fmt.Errorf("gagal mengupdate status order operasi: %v", err)
+	}
+
+	if err := tx.Table("adm_layanan.pasien_operasi").Where("nomor_order = ?", nomorOrder).Updates(updates).Error; err != nil {
+		tx.Rollback()
+		s.logger.Printf("Error saat update status order operasi di adm_layanan: %v", err)
+		return nil, fmt.Errorf("gagal mengupdate status order operasi di adm_layanan: %v", err)
 	}
 
 	if err := tx.Commit().Error; err != nil {
@@ -483,7 +489,7 @@ func (s *pasienOperasiService) UpdateSelesai(nomorOrder string) (*PasienOperasi,
 		return nil, fmt.Errorf("gagal mengambil data yang telah diupdate: %v", err)
 	}
 
-	s.logger.Printf("Berhasil update status selesai untuk nomor order: %s di kedua tabel", nomorOrder)
+	s.logger.Printf("Berhasil update status selesai untuk nomor order: %s di semua tabel", nomorOrder)
 	return &pasienOperasi, nil
 }
 

@@ -47,6 +47,12 @@ type OrderOperasi struct {
 	Selesai                       string    `json:"selesai" gorm:"column:selesai;type:varchar(30);default:null"`
 	StatusOrder                   string    `json:"status_order" gorm:"column:status_order;type:varchar(225);"`
 	TanggalOperasiDisetujui       string    `json:"tanggal_operasi_disetujui" gorm:"column:tanggal_operasi_disetujui;type:varchar(20);default:null"`
+	KamarOperasi                  string    `json:"kamar_operasi" gorm:"column:kamar_operasi;type:varchar(255);"`
+	KdKamarOperasi                int64     `json:"kd_kamar_operasi" gorm:"column:kd_kamar_operasi;type:int;"`
+	KdRuanganOperasi              int64     `json:"kd_ruangan_operasi" gorm:"column:kd_ruangan_operasi;type:int;"`
+	NamaRuanganOperasi            string    `json:"nama_ruangan_operasi" gorm:"column:nama_ruangan_operasi;type:varchar(255);"`
+	KdGedungOperasi               int64     `json:"kd_gedung_operasi" gorm:"column:kd_gedung_operasi;type:int;"`
+	NamaGedungOperasi             string    `json:"nama_gedung_operasi" gorm:"column:nama_gedung_operasi;type:varchar(255);"`
 	CreatedAt                     time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt                     time.Time `json:"-" gorm:"autoUpdateTime"`
 }

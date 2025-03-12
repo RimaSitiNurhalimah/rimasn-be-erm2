@@ -286,10 +286,15 @@ func (s *orderTransfusiDarahService) GetListOrderTransfusiDarahJasa(noReg string
 	var result []OrderTransfusiDarahWithJasaResponse
 
 	query := s.db.Table("erm.order_transfusi_darah").Model(&OrderTransfusiDarah{})
-	query = query.Where("no_registrasi = ?", noReg)
 
 	if statusOrder != "" {
 		query = query.Where("status_order = ?", statusOrder)
+	}
+
+	if noRm != "" {
+		query = query.Where("no_rm = ? AND no_registrasi <> ? AND status_order = ?", noRm, noReg, "selesai")
+	} else {
+		query = query.Where("no_registrasi = ?", noReg)
 	}
 
 	if search != "" {
@@ -334,15 +339,9 @@ func (s *orderTransfusiDarahService) GetListOrderTransfusiDarahJasaStatus(noReg 
 	query := s.db.Table("erm.order_transfusi_darah").Model(&OrderTransfusiDarah{})
 
 	if noRm != "" {
-		query = query.Where("no_rm = ? AND no_registrasi != ? AND status_order = ?", noRm, noReg, "selesai")
+		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noReg)
 	} else {
 		query = query.Where("no_registrasi = ?", noReg)
-	}
-
-	if statusOrder != "" {
-		query = query.Where("status_order = ?", statusOrder)
-	} else {
-		query = query.Where("status_order != ?", "selesai")
 	}
 
 	if search != "" {
