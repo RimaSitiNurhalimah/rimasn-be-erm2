@@ -161,15 +161,14 @@ func (s *orderOperasiService) GetListOrderOperasi(noReg string, limit, offset, p
 	var totalRow int64
 
 	query := s.database.Table("erm.order_operasi").Model(&OrderOperasi{}).Order("tanggal_operasi DESC")
-	query = query.Where("no_registrasi = ?", noReg)
 
 	if noRm != "" && noReg == "" {
 		return nil, 0, fmt.Errorf("no registrasi harus diisi jika no rm diisi")
 	}
 
 	if noRm != "" && noReg != "" {
-		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noReg)
-	} else if noReg != "" {
+		query = query.Where("no_rm = ? AND no_registrasi <> ? AND status_order = ?", noRm, noReg, "selesai")
+	} else {
 		query = query.Where("no_registrasi = ?", noReg)
 	}
 
