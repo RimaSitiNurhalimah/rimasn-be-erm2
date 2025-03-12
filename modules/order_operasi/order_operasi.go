@@ -46,6 +46,7 @@ type OrderOperasi struct {
 	Diterima                      string    `json:"diterima" gorm:"column:diterima;type:varchar(30);default:null"`
 	Selesai                       string    `json:"selesai" gorm:"column:selesai;type:varchar(30);default:null"`
 	StatusOrder                   string    `json:"status_order" gorm:"column:status_order;type:varchar(225);"`
+	TanggalOperasiDisetujui       string    `json:"tanggal_operasi_disetujui" gorm:"column:tanggal_operasi_disetujui;type:varchar(20);default:null"`
 	CreatedAt                     time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt                     time.Time `json:"-" gorm:"autoUpdateTime"`
 }
