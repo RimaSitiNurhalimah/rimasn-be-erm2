@@ -430,20 +430,52 @@ func (s *orderTransfusiDarahService) SendBillingTransfusiDarah(nomorOrder string
 	var listOrderJasaTransfusiDarah []OrderJasaTransfusiDarah
 
 	if err := s.db.Table("erm.order_transfusi_darah").Where("nomor_order = ?", nomorOrder).First(&orderTransfusiDarah).Error; err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return fmt.Errorf("nomor order tidak ditemukan: %s", nomorOrder)
-		}
-		return fmt.Errorf("gagal mencari data di database: %v", err)
+		return fmt.Errorf("order tidak ditemukan: %v", err)
 	}
 
-	query := s.db.Table("erm.order_jasa_transfusi_darah").Model(&OrderJasaTransfusiDarah{})
-	query = query.Where("nomor_order = ?", nomorOrder)
-	if err := query.Find(&listOrderJasaTransfusiDarah).Error; err != nil {
-		return fmt.Errorf("gagal mencari data di database: %v", err)
+	if err := s.db.Table("erm.order_jasa_transfusi_darah").
+		Where("nomor_order = ?", nomorOrder).
+		Find(&listOrderJasaTransfusiDarah).Error; err != nil {
+		return fmt.Errorf("gagal mencari data jasa transfusi: %v", err)
 	}
+
+	now := time.Now()
 
 	payload := PayloadOrderTransfusiDarah{
-		OrderTransfusiDarah:     orderTransfusiDarah,
+		OrderTransfusiDarah: OrderTransfusiDarah{
+			NomorOrder:         orderTransfusiDarah.NomorOrder,
+			NoRegistrasi:       orderTransfusiDarah.NoRegistrasi,
+			NoRm:               orderTransfusiDarah.NoRm,
+			NamaPasien:         orderTransfusiDarah.NamaPasien,
+			KdInstalasi:        orderTransfusiDarah.KdInstalasi,
+			NamaInstalasi:      orderTransfusiDarah.NamaInstalasi,
+			KdUnitlayanan:      orderTransfusiDarah.KdUnitlayanan,
+			NamaUnitlayanan:    orderTransfusiDarah.NamaUnitlayanan,
+			TipePetugasMedis:   orderTransfusiDarah.TipePetugasMedis,
+			KdPetugasMedis:     orderTransfusiDarah.KdPetugasMedis,
+			NamaPetugasMedis:   orderTransfusiDarah.NamaPetugasMedis,
+			KdPetugasTd:        orderTransfusiDarah.KdPetugasTd,
+			NamaPetugasTd:      orderTransfusiDarah.NamaPetugasTd,
+			TanggalOrder:       orderTransfusiDarah.TanggalOrder,
+			WaktuOrder:         orderTransfusiDarah.WaktuOrder,
+			CaraBayar:          orderTransfusiDarah.CaraBayar,
+			TanggalPelaksanaan: orderTransfusiDarah.TanggalPelaksanaan,
+			WaktuPelaksanaan:   orderTransfusiDarah.WaktuPelaksanaan,
+			TanggalPengambilan: orderTransfusiDarah.TanggalPengambilan,
+			WaktuPengambilan:   orderTransfusiDarah.WaktuPengambilan,
+			KDGedung:           orderTransfusiDarah.KDGedung,
+			Gedung:             orderTransfusiDarah.Gedung,
+			KDRuangan:          orderTransfusiDarah.KDRuangan,
+			Ruangan:            orderTransfusiDarah.Ruangan,
+			KDKamar:            orderTransfusiDarah.KDKamar,
+			Kamar:              orderTransfusiDarah.Kamar,
+			KDBed:              orderTransfusiDarah.KDBed,
+			Bed:                orderTransfusiDarah.Bed,
+			Diterima:           orderTransfusiDarah.Diterima,
+			Selesai:            orderTransfusiDarah.Selesai,
+			StatusOrder:        "selesai",
+			KirimKeTd:          orderTransfusiDarah.KirimKeTd,
+		},
 		OrderJasaTransfusiDarah: listOrderJasaTransfusiDarah,
 	}
 
@@ -452,16 +484,16 @@ func (s *orderTransfusiDarahService) SendBillingTransfusiDarah(nomorOrder string
 		return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err)
 	}
 
-	topic := "terima.order.billing.transfusi.darah"
-	if _, err_req := s.nc.Request(topic, dataJson, 500*time.Millisecond); err_req != nil {
-		return fmt.Errorf("gagal publish ke NATS: %v", err_req)
+	topic := "terima.order.transfusi.darah"
+	if _, err := s.nc.Request(topic, dataJson, 500*time.Millisecond); err != nil {
+		return fmt.Errorf("gagal mengirim ke NATS: %v", err)
 	}
 
-	query2 := `UPDATE erm.order_transfusi_darah
-		  SET status_order = 'selesai',
-		  WHERE nomor_order = ?`
+	query := `UPDATE erm.order_transfusi_darah 
+			  SET status_order = 'selesai', selesai = ? 
+			  WHERE nomor_order = ?`
 
-	if err := s.db.Exec(query2, nomorOrder).Error; err != nil {
+	if err := s.db.Exec(query, now.Format("02-01-2006 15:04:05"), nomorOrder).Error; err != nil {
 		return fmt.Errorf("gagal update status selesai: %v", err)
 	}
 
@@ -587,7 +619,7 @@ func (s *orderTransfusiDarahService) CreateOrderTransfusiDarahBilling(input *Ord
 	}
 
 	if err := s.db.Create(&orderTransfusiDarah).Error; err != nil {
-		return nil, err
+		return nil, fmt.Errorf("gagal membuat order transfusi darah: %v", err)
 	}
 
 	return &orderTransfusiDarah, nil
