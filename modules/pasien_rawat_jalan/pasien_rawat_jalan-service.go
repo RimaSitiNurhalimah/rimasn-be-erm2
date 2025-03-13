@@ -88,19 +88,16 @@ func (s *pasienRawatJalanService) GetList(limit, offset, page int, search string
 		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
 	}
 
-	// Get total count
 	err := query.Count(&totalRow).Error
 	if err != nil {
 		return nil, 0, err
 	}
 
-	// Apply pagination
 	if limit > 0 {
 		query = query.Limit(limit).Offset(offset)
 	}
 
-	// Execute final query
-	err = query.Order("no_registrasi asc").Find(&admLayanans).Error
+	err = query.Order("tanggal_registrasi asc, jam_masuk asc").Find(&admLayanans).Error
 	if err != nil {
 		return nil, 0, err
 	}
@@ -148,7 +145,7 @@ func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int,
 		query = query.Limit(limit).Offset(offset)
 	}
 
-	err = query.Order("no_registrasi asc").Find(&admLayanans).Error
+	err = query.Order("created_at asc").Find(&admLayanans).Error
 	if err != nil {
 		return nil, 0, err
 	}
@@ -234,19 +231,60 @@ func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string) error {
 		log.Printf("[INFO] Mencoba update waktu antrian untuk kode booking: %s", pasien.KodeBooking)
 		log.Printf("[INFO] JenisResep yang akan dikirim ke update waktu: '%s'", jenisResep)
 
-		payload := simrs_client.UpdateWaktuAntrianPayload{
-			Kodebooking: pasien.KodeBooking,
-			Taskid:      5,
-			Waktu:       time.Now().UnixMilli(),
-			Jenisresep:  jenisResep,
-		}
+		// Check status pendaftaran first
+		statusPendaftaran, err := s.simrs.GetStatusPendaftaran(1)
+		if err != nil {
+			log.Printf("[ERROR] Gagal mendapatkan status pendaftaran: %v", err)
+			// Continue execution despite the error
+		} else if statusPendaftaran.Status == "on" || statusPendaftaran.Status == "On" {
+			payload := simrs_client.UpdateWaktuAntrianPayload{
+				Kodebooking: pasien.KodeBooking,
+				Taskid:      5,
+				Waktu:       time.Now().UnixMilli(),
+				Jenisresep:  jenisResep,
+			}
 
-		log.Printf("[INFO] Mengirim payload update waktu antrian: %+v", payload)
-		if err := s.simrs.UpdateWaktuAntrian(payload); err != nil {
-			log.Printf("[ERROR] Gagal update waktu antrian: %v", err)
-			// Continue execution despite the error, just log it
-		} else {
-			log.Printf("[INFO] Berhasil update waktu antrian dengan jenisresep: %s", jenisResep)
+			log.Printf("[INFO] Mengirim payload update waktu antrian: %+v", payload)
+			updateErr := s.simrs.UpdateWaktuAntrian(payload)
+
+			var response struct {
+				Metadata struct {
+					Message string `json:"message"`
+					Code    int    `json:"code"`
+				} `json:"metadata"`
+			}
+
+			// Set status based on response code
+			status := "failed"
+			if response.Metadata.Code == 200 {
+				status = "success"
+			}
+
+			// Create and send task status
+			taskStatus := simrs_client.TaskStatusPayload{
+				KodeBooking: pasien.KodeBooking,
+				TaskId:      5,
+				Waktu:       time.Now().UnixMilli(),
+				JenisResep:  jenisResep,
+				Message:     response.Metadata.Message,
+				Code:        response.Metadata.Code,
+				Status:      status,
+			}
+
+			if err := s.simrs.CreateTaskStatus(taskStatus); err != nil {
+				log.Printf("[ERROR] Gagal mengirim task status: %v", err)
+			}
+
+			if updateErr != nil {
+				// If error is not 201 or 208, continue execution
+				if !strings.Contains(updateErr.Error(), "201") && !strings.Contains(updateErr.Error(), "208") {
+					log.Printf("[WARN] Gagal update waktu antrian (diabaikan): %v", updateErr)
+				} else {
+					log.Printf("[ERROR] Gagal update waktu antrian: %v", updateErr)
+				}
+			} else {
+				log.Printf("[INFO] Berhasil update waktu antrian dengan jenisresep: %s", jenisResep)
+			}
 		}
 
 		// Tambah delay kecil sebelum menambah antrian farmasi
@@ -328,6 +366,7 @@ func (s *pasienRawatJalanService) SendStatus(noRegistrasi string) error {
 		NoRegistrasi:         pasien.NoRegistrasi,
 		StatusSelesaiLayanan: pasien.StatusSelesaiLayanan,
 		KodeBooking:          pasien.KodeBooking,
+		WaktuSelesaiLayanan:  pasien.WaktuSelesaiLayanan,
 	}
 
 	dataJson, err := json.Marshal(payload)

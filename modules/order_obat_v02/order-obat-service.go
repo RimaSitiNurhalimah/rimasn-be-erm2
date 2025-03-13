@@ -167,6 +167,7 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 		orderObat := OrderObat{
 			NomorResep:          nomorResep,
 			KodeBooking:         input.KodeBooking,
+			Diagnosa:            input.Diagnosa,
 			IDBilling:           input.IDBilling,
 			NoRegistrasi:        input.NoRegistrasi,
 			NoRm:                input.NoRm,
@@ -234,6 +235,7 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 
 	orderObat := OrderObat{
 		NomorResep:          nomorResep,
+		Diagnosa:            input.Diagnosa,
 		KodeBooking:         input.KodeBooking,
 		IDBilling:           input.IDBilling,
 		NoRegistrasi:        input.NoRegistrasi,
@@ -867,6 +869,7 @@ func (s *orderObatService) PublishOrderObatBilling(nomorResep string) error {
 	payload := PayloadOrderObat{
 		OrderObat: OrderObat{
 			NomorResep:          orderObat.NomorResep,
+			Diagnosa:            orderObat.Diagnosa,
 			NoRegistrasi:        orderObat.NoRegistrasi,
 			KodeBooking:         orderObat.KodeBooking,
 			NoRm:                orderObat.NoRm,

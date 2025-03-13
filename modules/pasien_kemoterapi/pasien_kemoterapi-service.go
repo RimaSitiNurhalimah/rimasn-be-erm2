@@ -85,7 +85,7 @@ func (s *pasienKemoterapiService) GetListKemoterapi(limit, offset, page int, kdD
 		query = query.Limit(limit).Offset(offset)
 	}
 
-	err = query.Order("no_registrasi asc").Find(&pasienKemoterapi).Error
+	err = query.Order("tanggal_registrasi asc, jam_masuk asc").Find(&pasienKemoterapi).Error
 	if err != nil {
 		return nil, 0, err
 	}
@@ -196,6 +196,7 @@ func (s *pasienKemoterapiService) SendStatus(noRegistrasi string) error {
 	payload := PasienKemoterapiStatus{
 		NoRegistrasi:         pasien.NoRegistrasi,
 		StatusSelesaiLayanan: pasien.StatusSelesaiLayanan,
+		WaktuSelesaiLayanan:  pasien.WaktuSelesaiLayanan,
 	}
 
 	dataJson, err := json.Marshal(payload)

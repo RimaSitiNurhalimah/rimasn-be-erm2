@@ -76,7 +76,7 @@ func (service *pasienIGDService) GetList(limit, offset, page int, kd_dokter *int
 	}
 
 	// Execute query with limit and offset
-	err = query.Limit(limit).Offset(offset).Order("erm.pasien_igd.no_registrasi asc").Find(&pasienIgd).Error
+	err = query.Limit(limit).Offset(offset).Order("erm.pasien_igd.tanggal_registrasi asc, erm.pasien_igd.jam_masuk asc").Find(&pasienIgd).Error
 	if err != nil {
 		return nil, 0, fmt.Errorf("error mengambil data: %v", err)
 	}
@@ -177,6 +177,7 @@ func (s *pasienIGDService) SendStatus(noRegistrasi string) error {
 	payload := PasienIgdStatus{
 		NoRegistrasi:         pasien.NoRegistrasi,
 		StatusSelesaiLayanan: pasien.StatusSelesaiLayanan,
+		WaktuSelesaiLayanan:  pasien.WaktuSelesaiLayanan,
 	}
 
 	dataJson, err := json.Marshal(payload)

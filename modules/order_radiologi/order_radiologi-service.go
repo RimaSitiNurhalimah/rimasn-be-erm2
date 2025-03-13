@@ -194,8 +194,6 @@ func (s *orderRadiologiService) GetListOrderRadiologi(noReg string, limit, offse
 		query = query.Where("nomor_order LIKE ?", "%"+search+"%")
 	}
 
-	query = query.Order("tanggal_pemeriksaan ASC")
-
 	if err := query.Count(&totalRow).Error; err != nil {
 		return nil, 0, err
 	}
@@ -204,7 +202,7 @@ func (s *orderRadiologiService) GetListOrderRadiologi(noReg string, limit, offse
 		offset = (page - 1) * limit
 	}
 
-	if err := query.Limit(limit).Offset(offset).Find(&orders).Error; err != nil {
+	if err := query.Limit(limit).Offset(offset).Find(&orders).Order("created_at DESC").Error; err != nil {
 		return nil, 0, err
 	}
 
@@ -321,42 +319,43 @@ func (s *orderRadiologiService) PublishOrder(nomorOrder string) error {
 
 	payload := PayloadTindakanOrderRadiologi{
 		OrderRadiologi: OrderRadiologi{
-			NomorOrder:         orderRadiologi.NomorOrder,
-			Rujukan:            orderRadiologi.Rujukan,
-			TanggalLahir:       orderRadiologi.TanggalLahir,
-			JenisKelamin:       orderRadiologi.JenisKelamin,
-			NoRegistrasi:       orderRadiologi.NoRegistrasi,
-			NoRm:               orderRadiologi.NoRm,
-			NamaPasien:         orderRadiologi.NamaPasien,
-			CaraBayar:          orderRadiologi.CaraBayar,
-			KdInstalasi:        orderRadiologi.KdInstalasi,
-			NamaInstalasi:      orderRadiologi.NamaInstalasi,
-			KdUnitPelayanan:    orderRadiologi.KdUnitPelayanan,
-			NamaUnitPelayanan:  orderRadiologi.NamaUnitPelayanan,
-			TipePetugasMedis:   orderRadiologi.TipePetugasMedis,
-			KdDokter:           orderRadiologi.KdDokter,
-			NamaDokter:         orderRadiologi.NamaDokter,
-			RencanaPeriksa:     orderRadiologi.RencanaPeriksa,
-			TanggalPemeriksaan: orderRadiologi.TanggalPemeriksaan,
-			StatusPemeriksaan:  orderRadiologi.StatusPemeriksaan,
-			Diagnosa:           orderRadiologi.Diagnosa,
-			TanggalOrder:       orderRadiologi.TanggalOrder,
-			StandarPelayanan:   orderRadiologi.StandarPelayanan,
-			Kelas:              orderRadiologi.Kelas,
-			WaktuOrder:         orderRadiologi.WaktuOrder,
-			KDGedung:           orderRadiologi.KDGedung,
-			Gedung:             orderRadiologi.Gedung,
-			KDRuangan:          orderRadiologi.KDRuangan,
-			Ruangan:            orderRadiologi.Ruangan,
-			KDKategoriKamar:    orderRadiologi.KDKategoriKamar,
-			KategoriKamar:      orderRadiologi.KategoriKamar,
-			KDKamar:            orderRadiologi.KDKamar,
-			Kamar:              orderRadiologi.Kamar,
-			KDBed:              orderRadiologi.KDBed,
-			Bed:                orderRadiologi.Bed,
-			TanggalHasil:       orderRadiologi.TanggalHasil,
-			WaktuHasil:         orderRadiologi.WaktuHasil,
-			WaktuPemeriksaan:   orderRadiologi.WaktuPemeriksaan,
+			NomorOrder:            orderRadiologi.NomorOrder,
+			Rujukan:               orderRadiologi.Rujukan,
+			TanggalLahir:          orderRadiologi.TanggalLahir,
+			JenisKelamin:          orderRadiologi.JenisKelamin,
+			NoRegistrasi:          orderRadiologi.NoRegistrasi,
+			NoRm:                  orderRadiologi.NoRm,
+			NamaPasien:            orderRadiologi.NamaPasien,
+			CaraBayar:             orderRadiologi.CaraBayar,
+			KdInstalasi:           orderRadiologi.KdInstalasi,
+			NamaInstalasi:         orderRadiologi.NamaInstalasi,
+			KdUnitPelayanan:       orderRadiologi.KdUnitPelayanan,
+			NamaUnitPelayanan:     orderRadiologi.NamaUnitPelayanan,
+			TipePetugasMedis:      orderRadiologi.TipePetugasMedis,
+			KdDokter:              orderRadiologi.KdDokter,
+			NamaDokter:            orderRadiologi.NamaDokter,
+			RencanaPeriksa:        orderRadiologi.RencanaPeriksa,
+			TanggalPemeriksaan:    orderRadiologi.TanggalPemeriksaan,
+			StatusPemeriksaan:     orderRadiologi.StatusPemeriksaan,
+			Diagnosa:              orderRadiologi.Diagnosa,
+			TanggalOrder:          orderRadiologi.TanggalOrder,
+			StandarPelayanan:      orderRadiologi.StandarPelayanan,
+			Kelas:                 orderRadiologi.Kelas,
+			WaktuOrder:            orderRadiologi.WaktuOrder,
+			KDGedung:              orderRadiologi.KDGedung,
+			Gedung:                orderRadiologi.Gedung,
+			KDRuangan:             orderRadiologi.KDRuangan,
+			Ruangan:               orderRadiologi.Ruangan,
+			KDKategoriKamar:       orderRadiologi.KDKategoriKamar,
+			KategoriKamar:         orderRadiologi.KategoriKamar,
+			KDKamar:               orderRadiologi.KDKamar,
+			Kamar:                 orderRadiologi.Kamar,
+			KDBed:                 orderRadiologi.KDBed,
+			Bed:                   orderRadiologi.Bed,
+			TanggalHasil:          orderRadiologi.TanggalHasil,
+			WaktuHasil:            orderRadiologi.WaktuHasil,
+			WaktuPemeriksaan:      orderRadiologi.WaktuPemeriksaan,
+			TanggalRencanaPeriksa: orderRadiologi.TanggalRencanaPeriksa,
 		},
 		ListOrderRadiologiItems: orderRadiologiItems,
 	}

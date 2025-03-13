@@ -30,6 +30,7 @@ func (db *PasienOperasiController) GetListOrderByNoRegistrasi(c *gin.Context) {
 	pageStr := c.Query("page")
 	kdDokterPengirim := c.Query("kd_dokter_pengirim")
 	search := c.Query("search")
+	noRm := c.Query("no_rm")
 
 	db.logger.Printf("Parameter request - NoReg: %s, Status: %s, KdDokter: %s",
 		noRegistrasi, statusOrder, kdDokterPengirim)
@@ -73,7 +74,7 @@ func (db *PasienOperasiController) GetListOrderByNoRegistrasi(c *gin.Context) {
 	db.logger.Printf("Memanggil service dengan parameter - Limit: %d, Offset: %d, Page: %d",
 		limit, offset, page)
 
-	list, totalRow, err := db.service.GetListOrderOperasi(noRegistrasi, limit, offset, page, search, statusOrder, kdDokterPengirimInt)
+	list, totalRow, err := db.service.GetListOrderOperasi(noRegistrasi, limit, offset, page, search, statusOrder, kdDokterPengirimInt, noRm)
 	if err != nil {
 		db.logger.Printf("Error dari service: %v", err)
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -124,6 +125,8 @@ func (c *PasienOperasiController) GetList(ctx *gin.Context) {
 	kdRuanganStr := ctx.Query("kd_ruangan")
 	kdPerawatInstrumenStr := ctx.Query("kd_perawat_instrumen")
 	kdPerawatAsistenStr := ctx.Query("kd_perawat_asisten")
+	penataAnestesi := ctx.Query("penata_anestesi")
+	kdPenataAnestesiStr := ctx.Query("kd_penata_anestesi")
 
 	limit := 10
 	offset := 0
@@ -136,6 +139,7 @@ func (c *PasienOperasiController) GetList(ctx *gin.Context) {
 	var kdRuangan int64 = 0
 	var kdPerawatInstrumen int64 = 0
 	var kdPerawatAsisten int64 = 0
+	var kdPenataAnestesi int64 = 0
 
 	if limitStr != "" {
 		if l, err := strconv.Atoi(limitStr); err == nil {
@@ -203,6 +207,12 @@ func (c *PasienOperasiController) GetList(ctx *gin.Context) {
 		}
 	}
 
+	if kdPenataAnestesiStr != "" {
+		if kd, err := strconv.ParseInt(kdPenataAnestesiStr, 10, 64); err == nil {
+			kdPenataAnestesi = kd
+		}
+	}
+
 	list, totalRow, err := c.service.GetList(
 		limit, offset, page,
 		search, noRegistrasi, statusOrder,
@@ -210,6 +220,7 @@ func (c *PasienOperasiController) GetList(ctx *gin.Context) {
 		kdUnitLayananDokterOperator, kdUnitLayanan,
 		kdDokterAnestesi, kdRuangan,
 		kdPerawatInstrumen, kdPerawatAsisten,
+		kdPenataAnestesi, penataAnestesi,
 	)
 
 	if err != nil {

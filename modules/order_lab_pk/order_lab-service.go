@@ -50,6 +50,7 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, erro
 
 		orderLab := OrderLab{
 			NomorOrder:           nomorOrder,
+			TanggalRencanaPeriksa: input.TanggalRencanaPeriksa,
 			TujuanOrder:          input.TujuanOrder,
 			NoRegistrasi:         input.NoRegistrasi,
 			NamaPasien:           input.NamaPasien,
@@ -119,6 +120,7 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, erro
 
 	orderLab := OrderLab{
 		NomorOrder:           nomorOrder,
+		TanggalRencanaPeriksa: input.TanggalRencanaPeriksa,
 		TujuanOrder:          input.TujuanOrder,
 		NoRegistrasi:         input.NoRegistrasi,
 		NamaPasien:           input.NamaPasien,
@@ -307,6 +309,7 @@ func (s *orderLabService) Publish(nomorOrderLab string) error {
 	payload := PayloadTindakanLab{
 		OrderLab: OrderLab{
 			NomorOrder:           orderObat.NomorOrder,
+			TanggalRencanaPeriksa: orderObat.TanggalRencanaPeriksa,
 			TujuanOrder:          orderObat.TujuanOrder,
 			NoRegistrasi:         orderObat.NoRegistrasi,
 			TanggalLahir:         orderObat.TanggalLahir,
@@ -478,7 +481,7 @@ func (s *orderLabService) GetListOrderLab(noReg string, limit, offset, page int,
 		offset = (page - 1) * limit
 	}
 
-	if err := query.Order("tanggal_pemeriksaan ASC").
+	if err := query.Order("created_at DESC").
 		Limit(limit).Offset(offset).Find(&orders).Error; err != nil {
 		return nil, 0, err
 	}
@@ -636,6 +639,7 @@ func (s *orderLabService) PublishTindakanLab(nomorOrderOrNoRegistrasi string) er
 		payload := PayloadTindakanLab{
 			OrderLab: OrderLab{
 				NomorOrder:           orderLab.NomorOrder,
+				TanggalRencanaPeriksa: orderLab.TanggalRencanaPeriksa,
 				TujuanOrder:          orderLab.TujuanOrder,
 				TanggalLahir:         orderLab.TanggalLahir,
 				JenisKelamin:         orderLab.JenisKelamin,

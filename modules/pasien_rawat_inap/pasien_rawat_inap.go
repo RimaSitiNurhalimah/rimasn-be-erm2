@@ -74,4 +74,5 @@ type PasienRawatInapStatus struct {
 	Kamar                string `json:"kamar" gorm:"column:kamar"`
 	KdBed                int64  `json:"kd_bed" gorm:"column:kd_bed"`
 	Bed                  string `json:"bed" gorm:"column:bed"`
+	WaktuSelesaiLayanan  string `json:"waktu_selesai_layanan"`
 }

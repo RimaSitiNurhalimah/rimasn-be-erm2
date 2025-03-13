@@ -48,6 +48,17 @@ type ResponseMetadata struct {
 	} `json:"metadata"`
 }
 
+// Payload untuk mengirim status task
+type TaskStatusPayload struct {
+	KodeBooking string `json:"kode_booking"`
+	TaskId      int    `json:"task_id"`
+	Waktu       int64  `json:"waktu"`
+	JenisResep  string `json:"jenis_resep"`
+	Message     string `json:"message"`
+	Code        int    `json:"code"`
+	Status      string `json:"status"`
+}
+
 // Fungsi untuk menambah antrian farmasi
 func (c *Client) TambahAntrianFarmasi(payload TambahAntrianFarmasiPayload) error {
 	if c.httpClient == nil {
@@ -141,6 +152,41 @@ func (c *Client) UpdateWaktuAntrian(payload UpdateWaktuAntrianPayload) error {
 	}
 
 	log.Printf("[INFO] Update waktu antrian berhasil dengan kode %d: %s",
+		response.Metadata.Code, response.Metadata.Message)
+	return nil
+}
+
+// CreateTaskStatus sends the task status to the interop-wsantrian endpoint
+func (c *Client) CreateTaskStatus(payload TaskStatusPayload) error {
+	if c.httpClient == nil {
+		return fmt.Errorf("client belum diinisialisasi dengan benar")
+	}
+
+	endpoint := "/v1.0/interop-wsantrian/task-id/create"
+	fullURL := fmt.Sprintf("%s%s", c.baseURL, endpoint)
+
+	log.Printf("[INFO] URL Create Task Status: %s", fullURL)
+	log.Printf("[INFO] Payload Create Task Status: %+v", payload)
+
+	resp, err := c.httpClient.R().
+		SetBody(payload).
+		Post(endpoint)
+
+	if err != nil {
+		log.Printf("[ERROR] Gagal mengirim task status: %v", err)
+		return fmt.Errorf("gagal mengirim task status: %w", err)
+	}
+
+	responseBody := string(resp.Body())
+	log.Printf("[INFO] Response body create task status: %s", responseBody)
+
+	var response ResponseMetadata
+	if err := json.Unmarshal(resp.Body(), &response); err != nil {
+		log.Printf("[ERROR] Gagal mengurai respons create task status: %v, response: %s", err, responseBody)
+		return fmt.Errorf("gagal mengurai respons create task status: %w, response: %s", err, responseBody)
+	}
+
+	log.Printf("[INFO] Create task status selesai dengan kode %d: %s",
 		response.Metadata.Code, response.Metadata.Message)
 	return nil
 }

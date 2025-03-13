@@ -41,6 +41,8 @@ type OrderBhp struct {
 	Selesai             string    `json:"selesai" gorm:"column:selesai;type:varchar(255);"`
 	StatusOrder         string    `json:"status_order" gorm:"column:status_order;type:varchar(255);"`
 	KirimKeFarmasi      string    `json:"kirim_ke_farmasi" gorm:"column:kirim_ke_farmasi;type:varchar(255);"`
+	KdPoli              int64     `json:"kd_poli" gorm:"column:kd_poli;type:int;"`
+	NamaPoli            string    `json:"nama_poli" gorm:"column:nama_poli;type:varchar(255);"`
 	CreatedAt           time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt           time.Time `json:"-" gorm:"autoCreateTime"`
 }
@@ -53,6 +55,8 @@ type OrderBhpCreate struct {
 	NamaInstalasi       string `json:"nama_instalasi" gorm:"column:nama_instalasi;type:varchar(255);"`
 	KdUnitPelayanan     int64  `json:"kd_unit_pelayanan" gorm:"column:kd_unit_pelayanan;type:int;"`
 	NamaUnitPelayanan   string `json:"nama_unit_pelayanan" gorm:"column:nama_unit_pelayanan;type:varchar(255);"`
+	KdPoli              int64  `json:"kd_poli" gorm:"column:kd_poli;type:int;"`
+	NamaPoli            string `json:"nama_poli" gorm:"column:nama_poli;type:varchar(255);"`
 	TipePetugasMedis    string `json:"tipe_petugas_medis" gorm:"column:tipe_petugas_medis;type:varchar(255);"`
 	KdPetugasMedis      int64  `json:"kd_petugas_medis" gorm:"column:kd_petugas_medis;type:int;"`
 	NamaPetugasMedis    string `json:"nama_petugas_medis" gorm:"column:nama_petugas_medis;type:varchar(255);"`

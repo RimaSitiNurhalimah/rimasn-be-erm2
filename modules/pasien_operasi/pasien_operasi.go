@@ -55,6 +55,11 @@ type PasienOperasi struct {
 	StatusOrder                   string `json:"status_order" gorm:"column:status_order;type:varchar(225);"`
 	KamarOperasi                  string `json:"kamar_operasi" gorm:"column:kamar_operasi;type:varchar(255);"`
 	OperasiKe                     int64  `json:"operasi_ke" gorm:"column:operasi_ke;type:int;"`
+	KdKamarOperasi                int64  `json:"kd_kamar_operasi" gorm:"column:kd_kamar_operasi;type:int;"`
+	KdRuanganOperasi              int64  `json:"kd_ruangan_operasi" gorm:"column:kd_ruangan_operasi;type:int;"`
+	NamaRuanganOperasi            string `json:"nama_ruangan_operasi" gorm:"column:nama_ruangan_operasi;type:varchar(255);"`
+	KdGedungOperasi               int64  `json:"kd_gedung_operasi" gorm:"column:kd_gedung_operasi;type:int;"`
+	NamaGedungOperasi             string `json:"nama_gedung_operasi" gorm:"column:nama_gedung_operasi;type:varchar(255);"`
 
 	// payload buat catatan dokter operat
 	SignIn                       string `json:"sign_in" gorm:"column:sign_in;type:varchar(255);"`
@@ -68,11 +73,16 @@ type PasienOperasi struct {
 	JumlahPendarahanDanTransfusi string `json:"jumlah_pendarahan_dan_transfusi" gorm:"column:jumlah_pendarahan_dan_transfusi;type:varchar(255);"`
 	UraianPembedahan             string `json:"uraian_pembedahan" gorm:"column:uraian_pembedahan;type:varchar(255);"`
 	InstruksiPostOperasi         string `json:"instruksi_post_operasi" gorm:"column:instruksi_post_operasi;type:varchar(255);"`
+	UraianPembedahanKeterangan   string `json:"uraian_pembedahan_keterangan" gorm:"column:uraian_pembedahan_keterangan;type:varchar(255);"`
+	PenataAnestesi               string `json:"penata_anestesi" gorm:"column:penata_anestesi;type:varchar(255);"`
+	TindakanOperasi              string `json:"tindakan_operasi" gorm:"column:tindakan_operasi;type:varchar(255);"`
+	Icd9                         string `json:"icd_9" gorm:"column:icd_9;type:varchar(255);"`
 
 	// payload buat catatan dokter anastesi
 	AnestesiPremedikasi string `json:"anestesi_premedikasi" gorm:"column:anestesi_premedikasi;type:varchar(255);"`
 	AnestesiJenis       string `json:"anestesi_jenis" gorm:"column:anestesi_jenis;type:varchar(255);"`
 	AnestesiBahan       string `json:"anestesi_bahan" gorm:"column:anestesi_bahan;type:varchar(255);"`
+	KdPenataAnestesi    string `json:"kd_penata_anestesi" gorm:"column:kd_penata_anestesi;type:varchar(255);"`
 
 	CreatedAt time.Time `json:"created_at" gorm:"autoCreateTime"`
 	UpdatedAt time.Time `json:"updated_at" gorm:"autoUpdateTime"`
@@ -91,6 +101,9 @@ type UpdateDokterOperator struct {
 	JumlahPendarahanDanTransfusi string `json:"jumlah_pendarahan_dan_transfusi" gorm:"column:jumlah_pendarahan_dan_transfusi;type:varchar(255);"`
 	UraianPembedahan             string `json:"uraian_pembedahan" gorm:"column:uraian_pembedahan;type:varchar(255);"`
 	InstruksiPostOperasi         string `json:"instruksi_post_operasi" gorm:"column:instruksi_post_operasi;type:varchar(255);"`
+	UraianPembedahanKeterangan   string `json:"uraian_pembedahan_keterangan" gorm:"column:uraian_pembedahan_keterangan;type:varchar(255);"`
+	TindakanOperasi              string `json:"tindakan_operasi" gorm:"column:tindakan_operasi;type:varchar(255);"`
+	Icd9                         string `json:"icd_9" gorm:"column:icd_9;type:varchar(255);"`
 }
 
 type UpdateDokterAnestesi struct {
@@ -113,6 +126,9 @@ type UpdateOperasi struct {
 	JumlahPendarahanDanTransfusi string `json:"jumlah_pendarahan_dan_transfusi" gorm:"column:jumlah_pendarahan_dan_transfusi;type:varchar(255);"`
 	UraianPembedahan             string `json:"uraian_pembedahan" gorm:"column:uraian_pembedahan;type:varchar(255);"`
 	InstruksiPostOperasi         string `json:"instruksi_post_operasi" gorm:"column:instruksi_post_operasi;type:varchar(255);"`
+	UraianPembedahanKeterangan   string `json:"uraian_pembedahan_keterangan" gorm:"column:uraian_pembedahan_keterangan;type:varchar(255);"`
+	TindakanOperasi              string `json:"tindakan_operasi" gorm:"column:tindakan_operasi;type:varchar(255);"`
+	Icd9                         string `json:"icd_9" gorm:"column:icd_9;type:varchar(255);"`
 
 	// payload buat catatan dokter anastesi
 	AnestesiPremedikasi string `json:"anestesi_premedikasi" gorm:"column:anestesi_premedikasi;type:varchar(255);"`

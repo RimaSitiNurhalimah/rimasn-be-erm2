@@ -14,11 +14,8 @@ import (
 type PengkajianBidanController interface {
 	Create(ctx *gin.Context) (PengkajianBidan, error)
 	GetList(ctx *gin.Context) (ListResponse, error)
-	Delete(ctx *gin.Context) error	
+	Delete(ctx *gin.Context) error
 	Update(ctx *gin.Context) (PengkajianBidan, error)
-
-
-
 }
 
 type pengkajianBidanController struct {
@@ -62,6 +59,7 @@ func (c *pengkajianBidanController) Create(ctx *gin.Context) (PengkajianBidan, e
 	}
 
 	pengkajianBidan.NoRegistrasi = createPengkajianBidan.NoRegistrasi
+	pengkajianBidan.NoRm = createPengkajianBidan.NoRm
 	pengkajianBidan.KeluhanUtama = createPengkajianBidan.KeluhanUtama
 	pengkajianBidan.RiwayatKeluhan = createPengkajianBidan.RiwayatKeluhan
 	pengkajianBidan.RiwayatMenstruasi = createPengkajianBidan.RiwayatMenstruasi
@@ -110,11 +108,13 @@ func (c *pengkajianBidanController) GetList(ctx *gin.Context) (ListResponse, err
 	limit, _ := strconv.ParseInt(ctx.DefaultQuery("limit", "10"), 10, 64)
 	offset, _ := strconv.ParseInt(ctx.DefaultQuery("offset", "0"), 10, 64)
 	page, _ := strconv.ParseInt(ctx.DefaultQuery("page", "1"), 10, 64)
+	noRegistrasi := ctx.Query("no_registrasi")
+	search := ctx.Query("search")
+	noRm := ctx.Query("no_rm")
 
-	data, totalData := c.service.GetList(limit, offset, page)
-
-	if data == nil {
-		return ListResponse{}, fmt.Errorf("data not found")
+	data, totalData, err := c.service.GetList(limit, offset, page, noRegistrasi, search, noRm)
+	if err != nil {
+		return ListResponse{}, err
 	}
 
 	return ListResponse{
@@ -144,7 +144,6 @@ func (c *pengkajianBidanController) Delete(ctx *gin.Context) error {
 
 	return nil
 }
-
 
 func (c *pengkajianBidanController) Update(ctx *gin.Context) (PengkajianBidan, error) {
 	var pengkajianBidan PengkajianBidan

@@ -5,6 +5,7 @@ import "time"
 type PengkajianBidan struct {
 	ID                              string    `json:"id" gorm:"primaryKey type:char(14)"`
 	NoRegistrasi                    string    `json:"no_registrasi" gorm:"type:text"`
+	NoRm                            string    `json:"no_rm" gorm:"type:text"`
 	KeluhanUtama                    string    `json:"keluhan_utama" gorm:"type:text"`
 	RiwayatKeluhan                  string    `json:"riwayat_keluhan" gorm:"type:text"`
 	RiwayatMenstruasi               string    `json:"riwayat_menstruasi" gorm:"type:text"`
@@ -49,6 +50,7 @@ type PengkajianBidan struct {
 type PengkajianBidanCreate struct {
 	KeluhanUtama                    string `json:"keluhan_utama"`
 	NoRegistrasi                    string `json:"no_registrasi"`
+	NoRm                            string `json:"no_rm"`
 	RiwayatKeluhan                  string `json:"riwayat_keluhan"`
 	RiwayatMenstruasi               string `json:"riwayat_menstruasi"`
 	RiwayatPernikahan               string `json:"riwayat_pernikahan"`

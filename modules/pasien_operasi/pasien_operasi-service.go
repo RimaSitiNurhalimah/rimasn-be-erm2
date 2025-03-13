@@ -7,6 +7,7 @@ import (
 	"log"
 	"os"
 	"time"
+
 	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
 )
@@ -16,8 +17,8 @@ type PasienOperasiService interface {
 	DeleteOrder(nomorOrder string) error
 	GetList(limit, offset, page int, search, noRegistrasi, statusOrder string,
 		kdDokterOperator, kdDokterPengirim, kdUnitLayananDokterOperator, kdUnitLayanan,
-		kdDokterAnestesi, kdRuangan, kdPerawatInstrumen, kdPerawatAsisten int64) ([]PasienOperasi, int64, error)
-	GetListOrderOperasi(noReg string, limit, offset, page int, search string, statusOrder string, kdDokterPengirim int64) ([]PasienOperasi, int64, error)
+		kdDokterAnestesi, kdRuangan, kdPerawatInstrumen, kdPerawatAsisten, kdPenataAnestesi int64, penataAnestesi string) ([]PasienOperasi, int64, error)
+	GetListOrderOperasi(noReg string, limit, offset, page int, search string, statusOrder string, kdDokterPengirim int64, noRm string) ([]PasienOperasi, int64, error)
 	UpdateDokterOperator(nomorOrder string, input *UpdateDokterOperator) (*PasienOperasi, error)
 	UpdateOperasi(nomorOrder string, input *UpdateOperasi) (*PasienOperasi, error)
 	UpdateAnestesi(nomorOrder string, input *UpdateDokterAnestesi) (*PasienOperasi, error)
@@ -43,7 +44,7 @@ func NewPasienOperasiService(db *gorm.DB, nc *nats.Conn) PasienOperasiService {
 	}
 }
 
-func (s *pasienOperasiService) GetListOrderOperasi(noReg string, limit, offset, page int, search string, statusOrder string, kdDokterPengirim int64) ([]PasienOperasi, int64, error) {
+func (s *pasienOperasiService) GetListOrderOperasi(noReg string, limit, offset, page int, search string, statusOrder string, kdDokterPengirim int64, noRm string) ([]PasienOperasi, int64, error) {
 	s.logger.Printf("Memulai pencarian daftar order operasi...")
 	s.logger.Printf("Parameter pencarian: NoReg=%s, Limit=%d, Page=%d, Status=%s, KdDokterPengirim=%d, Search=%s",
 		noReg, limit, page, statusOrder, kdDokterPengirim, search)
@@ -52,7 +53,12 @@ func (s *pasienOperasiService) GetListOrderOperasi(noReg string, limit, offset, 
 	var totalRow int64
 
 	query := s.database.Table("erm.pasien_operasi").Model(&PasienOperasi{})
-	query = query.Where("no_registrasi = ?", noReg)
+
+	if noRm != "" {
+		query = query.Where("no_rm = ? AND no_registrasi <> ? AND status_order = ?", noRm, noReg, "selesai")
+	} else {
+		query = query.Where("no_registrasi = ?", noReg)
+	}
 
 	if statusOrder != "" {
 		s.logger.Printf("Menerapkan filter status order: %s", statusOrder)
@@ -174,10 +180,10 @@ func (s *pasienOperasiService) DeleteOrder(nomorOrder string) error {
 
 func (s *pasienOperasiService) GetList(limit, offset, page int, search, noRegistrasi, statusOrder string,
 	kdDokterOperator, kdDokterPengirim, kdUnitLayananDokterOperator, kdUnitLayanan,
-	kdDokterAnestesi, kdRuangan, kdPerawatInstrumen, kdPerawatAsisten int64) ([]PasienOperasi, int64, error) {
+	kdDokterAnestesi, kdRuangan, kdPerawatInstrumen, kdPerawatAsisten, kdPenataAnestesi int64, penataAnestesi string) ([]PasienOperasi, int64, error) {
 	s.logger.Printf("Memulai pencarian daftar pasien operasi...")
 	s.logger.Printf("Parameter pencarian: Limit=%d, Page=%d, Search=%s, NoReg=%s, Status=%s, KdDokterOperator=%d, KdDokterPengirim=%d, KdUnitLayananDokterOperator=%d, KdUnitLayanan=%d, KdDokterAnestesi=%d, KdRuangan=%d, KdPerawatInstrumen=%d, KdPerawatAsisten=%d",
-		limit, page, search, noRegistrasi, statusOrder, kdDokterOperator, kdDokterPengirim, kdUnitLayananDokterOperator, kdUnitLayanan, kdDokterAnestesi, kdRuangan, kdPerawatInstrumen, kdPerawatAsisten)
+		limit, page, search, noRegistrasi, statusOrder, kdDokterOperator, kdDokterPengirim, kdUnitLayananDokterOperator, kdUnitLayanan, kdDokterAnestesi, kdRuangan, kdPerawatInstrumen, kdPerawatAsisten, penataAnestesi)
 
 	var orders []PasienOperasi
 	var totalRow int64
@@ -211,8 +217,16 @@ func (s *pasienOperasiService) GetList(limit, offset, page int, search, noRegist
 		query = query.Where("kd_unit_layanan_dokter_operator = ?", kdUnitLayananDokterOperator)
 	}
 
+	if penataAnestesi != "" {
+		query = query.Where("penata_anestesi = ?", penataAnestesi)
+	}
+
 	if kdUnitLayanan > 0 {
 		query = query.Where("kd_unit_layanan = ?", kdUnitLayanan)
+	}
+
+	if kdPenataAnestesi > 0 {
+		query = query.Where("kd_penata_anestesi = ?", kdPenataAnestesi)
 	}
 
 	if kdDokterAnestesi > 0 {
@@ -278,6 +292,8 @@ func (s *pasienOperasiService) UpdateOperasi(nomorOrder string, input *UpdateOpe
 	orderOperasi.AnestesiPremedikasi = input.AnestesiPremedikasi
 	orderOperasi.AnestesiJenis = input.AnestesiJenis
 	orderOperasi.AnestesiBahan = input.AnestesiBahan
+	orderOperasi.TindakanOperasi = input.TindakanOperasi
+	orderOperasi.Icd9 = input.Icd9
 
 	if err := s.database.Table("erm.pasien_operasi").
 		Where("nomor_order = ?", nomorOrder).
@@ -323,6 +339,9 @@ func (s *pasienOperasiService) UpdateDokterOperator(nomorOrder string, input *Up
 	orderOperasi.JumlahPendarahanDanTransfusi = input.JumlahPendarahanDanTransfusi
 	orderOperasi.UraianPembedahan = input.UraianPembedahan
 	orderOperasi.InstruksiPostOperasi = input.InstruksiPostOperasi
+	orderOperasi.UraianPembedahanKeterangan = input.UraianPembedahanKeterangan
+	orderOperasi.TindakanOperasi = input.TindakanOperasi
+	orderOperasi.Icd9 = input.Icd9
 
 	if err := s.database.Table("erm.pasien_operasi").
 		Where("nomor_order = ?", nomorOrder).
@@ -460,11 +479,16 @@ func (s *pasienOperasiService) UpdateSelesai(nomorOrder string) (*PasienOperasi,
 		s.logger.Printf("Error saat update status pasien operasi: %v", err)
 		return nil, fmt.Errorf("gagal mengupdate status pasien operasi: %v", err)
 	}
-
 	if err := tx.Table("erm.order_operasi").Where("nomor_order = ?", nomorOrder).Updates(updates).Error; err != nil {
 		tx.Rollback()
 		s.logger.Printf("Error saat update status order operasi: %v", err)
 		return nil, fmt.Errorf("gagal mengupdate status order operasi: %v", err)
+	}
+
+	if err := tx.Table("adm_layanan.pasien_operasi").Where("nomor_order = ?", nomorOrder).Updates(updates).Error; err != nil {
+		tx.Rollback()
+		s.logger.Printf("Error saat update status order operasi di adm_layanan: %v", err)
+		return nil, fmt.Errorf("gagal mengupdate status order operasi di adm_layanan: %v", err)
 	}
 
 	if err := tx.Commit().Error; err != nil {
@@ -477,7 +501,7 @@ func (s *pasienOperasiService) UpdateSelesai(nomorOrder string) (*PasienOperasi,
 		return nil, fmt.Errorf("gagal mengambil data yang telah diupdate: %v", err)
 	}
 
-	s.logger.Printf("Berhasil update status selesai untuk nomor order: %s di kedua tabel", nomorOrder)
+	s.logger.Printf("Berhasil update status selesai untuk nomor order: %s di semua tabel", nomorOrder)
 	return &pasienOperasi, nil
 }
 

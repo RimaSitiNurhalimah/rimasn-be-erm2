@@ -91,7 +91,7 @@ func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64
 	}
 
 	// Execute final query
-	err = query.Order("no_registrasi asc").Find(&pasienRawatInap).Error
+	err = query.Order("tanggal_registrasi asc, jam_masuk asc").Find(&pasienRawatInap).Error
 	if err != nil {
 		return nil, 0, err
 	}
@@ -213,6 +213,7 @@ func (s *pasienRawatInapService) SendStatus(noRegistrasi string) error {
 		Kamar:                pasien.Kamar,
 		KdBed:                pasien.KdBed,
 		Bed:                  pasien.Bed,
+		WaktuSelesaiLayanan:  pasien.WaktuSelesaiLayanan,
 	}
 
 	dataJson, err := json.Marshal(payload)

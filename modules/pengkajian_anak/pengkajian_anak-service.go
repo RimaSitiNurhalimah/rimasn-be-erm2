@@ -2,6 +2,7 @@ package pengkajiananak
 
 import (
 	"fmt"
+	"strings"
 	"time"
 
 	"gorm.io/gorm"
@@ -11,7 +12,7 @@ type PengkajianAnakService interface {
 	Create(data *PengkajianAnakCreate) (*PengkajianAnak, error)
 	Update(id string, data *PengkajianAnakUpdate) (*PengkajianAnak, error)
 	Delete(id string) error
-	GetList(limit, offset, page int) ([]PengkajianAnak, int64, error)
+	GetList(limit, offset, page int, noRegistrasi string, search string, noRm string) ([]PengkajianAnak, int64, error)
 }
 
 type pengkajianAnakService struct {
@@ -29,6 +30,7 @@ func (s *pengkajianAnakService) Create(input *PengkajianAnakCreate) (*Pengkajian
 	pengkajianAnak := &PengkajianAnak{
 		ID:                                  now.Format("20060102150405"),
 		NoRegistrasi:                        input.NoRegistrasi,
+		NoRm:                                input.NoRm,
 		RiwayatAlergiObat:                   input.RiwayatAlergiObat,
 		RiwayatAlergiMakanan:                input.RiwayatAlergiMakanan,
 		RiwayatAlergiLainnya:                input.RiwayatAlergiLainnya,
@@ -278,9 +280,29 @@ func (s *pengkajianAnakService) Delete(id string) error {
 	return nil
 }
 
-func (s *pengkajianAnakService) GetList(limit, offset, page int) ([]PengkajianAnak, int64, error) {
+func (s *pengkajianAnakService) GetList(limit, offset, page int, noRegistrasi string, search string, noRm string) ([]PengkajianAnak, int64, error) {
 	var pengkajianAnakList []PengkajianAnak
 	var totalRow int64
+
+	query := s.db.Model(&PengkajianAnak{})
+
+	if noRm != "" && noRegistrasi == "" {
+		return nil, 0, fmt.Errorf("no registrasi harus diisi jika no rm diisi")
+	}
+
+	if noRm != "" && noRegistrasi != "" {
+		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+	} else if noRegistrasi != "" {
+		query = query.Where("no_registrasi = ?", noRegistrasi)
+	}
+
+	if search != "" {
+		query = query.Where("LOWER(no_registrasi) LIKE ? OR LOWER(no_rm) LIKE ?", "%"+strings.ToLower(search)+"%", "%"+strings.ToLower(search)+"%")
+	}
+
+	if err := query.Count(&totalRow).Error; err != nil {
+		return nil, 0, fmt.Errorf("gagal menghitung total data: %w", err)
+	}
 
 	if limit <= 0 {
 		limit = 10
@@ -290,11 +312,7 @@ func (s *pengkajianAnakService) GetList(limit, offset, page int) ([]PengkajianAn
 		offset = (page-1)*limit + offset
 	}
 
-	if err := s.db.Model(&PengkajianAnak{}).Count(&totalRow).Error; err != nil {
-		return nil, 0, fmt.Errorf("gagal menghitung total data: %w", err)
-	}
-
-	if err := s.db.Order("id desc").Limit(limit).Offset(offset).Find(&pengkajianAnakList).Error; err != nil {
+	if err := query.Order("id desc").Limit(limit).Offset(offset).Find(&pengkajianAnakList).Error; err != nil {
 		return nil, 0, fmt.Errorf("gagal mengambil data: %w", err)
 	}
 
