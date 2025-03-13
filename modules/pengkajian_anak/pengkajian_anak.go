@@ -111,7 +111,7 @@ type PengkajianAnak struct {
 	Ruang                               string `json:"ruang" gorm:"type:text"`
 	RuangLain                           string `json:"ruang_lain" gorm:"type:text"`
 	Direview                            string `json:"direview" gorm:"type:text"`
-	KDDokter                            int64 `json:"kd_dokter" gorm:"type:string"`
+	KDDokter                            *int64 `json:"kd_dokter" gorm:"type:bigint"`
 	NamaDokter                          string `json:"nama_dokter" gorm:"type:text"`
 	RiwayatAlergi                       string `json:"riwayat_alergi"`
 }
@@ -227,7 +227,7 @@ type PengkajianAnakCreate struct {
 	Ruang                               string `json:"ruang"`
 	RuangLain                           string `json:"ruang_lain"`
 	Direview                            string `json:"direview"`
-	KDDokter                            int64 `json:"kd_dokter"`
+	KDDokter                            *int64 `json:"kd_dokter"`
 	NamaDokter                          string `json:"nama_dokter"`
 	RiwayatAlergi                       string `json:"riwayat_alergi"`
 }
@@ -341,7 +341,7 @@ type PengkajianAnakUpdate struct {
 	KontrolPoliKlinikTanggal            string `json:"kontrol_poliklinik_tanggal"`
 	RuangLain                           string `json:"ruang_lain"`
 	Direview                            string `json:"direview"`
-	KDDokter                            int64 `json:"kd_dokter"`
+	KDDokter                            *int64 `json:"kd_dokter"`
 	NamaDokter                          string `json:"nama_dokter"`
 	RiwayatAlergi                       string `json:"riwayat_alergi"`
 }
