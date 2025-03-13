@@ -126,8 +126,10 @@ func (c *triaseController) Create(ctx *gin.Context) (Triase, error) {
 		return Triase{}, errors.New("Format JSON tidak valid, silakan periksa kembali struktur data yang diberikan")
 	}
 
-	if c.service.CheckDuplicateNomorIdentitas(triaseCreate.NIK, triaseCreate.TanggalRegistrasi) {
-		return Triase{}, errors.New("NIK sudah terdaftar hari ini, silakan gunakan NIK yang berbeda")
+	if triaseCreate.NIK != "" {
+		if c.service.CheckDuplicateNomorIdentitas(triaseCreate.NIK, triaseCreate.TanggalRegistrasi) {
+			return Triase{}, errors.New("NIK sudah terdaftar hari ini, silakan gunakan NIK yang berbeda")
+		}
 	}
 
 	// if err := isValidNIK(triaseCreate.NIK); err != nil {
