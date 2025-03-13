@@ -17,7 +17,7 @@ type PasienOperasiService interface {
 	DeleteOrder(nomorOrder string) error
 	GetList(limit, offset, page int, search, noRegistrasi, statusOrder string,
 		kdDokterOperator, kdDokterPengirim, kdUnitLayananDokterOperator, kdUnitLayanan,
-		kdDokterAnestesi, kdRuangan, kdPerawatInstrumen, kdPerawatAsisten int64) ([]PasienOperasi, int64, error)
+		kdDokterAnestesi, kdRuangan, kdPerawatInstrumen, kdPerawatAsisten int64, penataAnestesi string) ([]PasienOperasi, int64, error)
 	GetListOrderOperasi(noReg string, limit, offset, page int, search string, statusOrder string, kdDokterPengirim int64, noRm string) ([]PasienOperasi, int64, error)
 	UpdateDokterOperator(nomorOrder string, input *UpdateDokterOperator) (*PasienOperasi, error)
 	UpdateOperasi(nomorOrder string, input *UpdateOperasi) (*PasienOperasi, error)
@@ -180,10 +180,10 @@ func (s *pasienOperasiService) DeleteOrder(nomorOrder string) error {
 
 func (s *pasienOperasiService) GetList(limit, offset, page int, search, noRegistrasi, statusOrder string,
 	kdDokterOperator, kdDokterPengirim, kdUnitLayananDokterOperator, kdUnitLayanan,
-	kdDokterAnestesi, kdRuangan, kdPerawatInstrumen, kdPerawatAsisten int64) ([]PasienOperasi, int64, error) {
+	kdDokterAnestesi, kdRuangan, kdPerawatInstrumen, kdPerawatAsisten int64, penataAnestesi string) ([]PasienOperasi, int64, error) {
 	s.logger.Printf("Memulai pencarian daftar pasien operasi...")
 	s.logger.Printf("Parameter pencarian: Limit=%d, Page=%d, Search=%s, NoReg=%s, Status=%s, KdDokterOperator=%d, KdDokterPengirim=%d, KdUnitLayananDokterOperator=%d, KdUnitLayanan=%d, KdDokterAnestesi=%d, KdRuangan=%d, KdPerawatInstrumen=%d, KdPerawatAsisten=%d",
-		limit, page, search, noRegistrasi, statusOrder, kdDokterOperator, kdDokterPengirim, kdUnitLayananDokterOperator, kdUnitLayanan, kdDokterAnestesi, kdRuangan, kdPerawatInstrumen, kdPerawatAsisten)
+		limit, page, search, noRegistrasi, statusOrder, kdDokterOperator, kdDokterPengirim, kdUnitLayananDokterOperator, kdUnitLayanan, kdDokterAnestesi, kdRuangan, kdPerawatInstrumen, kdPerawatAsisten, penataAnestesi)
 
 	var orders []PasienOperasi
 	var totalRow int64
@@ -215,6 +215,10 @@ func (s *pasienOperasiService) GetList(limit, offset, page int, search, noRegist
 
 	if kdUnitLayananDokterOperator > 0 {
 		query = query.Where("kd_unit_layanan_dokter_operator = ?", kdUnitLayananDokterOperator)
+	}
+
+	if penataAnestesi != "" {
+		query = query.Where("penata_anestesi = ?", penataAnestesi)
 	}
 
 	if kdUnitLayanan > 0 {

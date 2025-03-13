@@ -245,12 +245,42 @@ func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string) error {
 			}
 
 			log.Printf("[INFO] Mengirim payload update waktu antrian: %+v", payload)
-			if err := s.simrs.UpdateWaktuAntrian(payload); err != nil {
+			updateErr := s.simrs.UpdateWaktuAntrian(payload)
+
+			var response struct {
+				Metadata struct {
+					Message string `json:"message"`
+					Code    int    `json:"code"`
+				} `json:"metadata"`
+			}
+
+			// Set status based on response code
+			status := "failed"
+			if response.Metadata.Code == 200 {
+				status = "success"
+			}
+
+			// Create and send task status
+			taskStatus := simrs_client.TaskStatusPayload{
+				KodeBooking: pasien.KodeBooking,
+				TaskId:      5,
+				Waktu:       time.Now().UnixMilli(),
+				JenisResep:  jenisResep,
+				Message:     response.Metadata.Message,
+				Code:        response.Metadata.Code,
+				Status:      status,
+			}
+
+			if err := s.simrs.CreateTaskStatus(taskStatus); err != nil {
+				log.Printf("[ERROR] Gagal mengirim task status: %v", err)
+			}
+
+			if updateErr != nil {
 				// If error is not 201 or 208, continue execution
-				if !strings.Contains(err.Error(), "201") && !strings.Contains(err.Error(), "208") {
-					log.Printf("[WARN] Gagal update waktu antrian (diabaikan): %v", err)
+				if !strings.Contains(updateErr.Error(), "201") && !strings.Contains(updateErr.Error(), "208") {
+					log.Printf("[WARN] Gagal update waktu antrian (diabaikan): %v", updateErr)
 				} else {
-					log.Printf("[ERROR] Gagal update waktu antrian: %v", err)
+					log.Printf("[ERROR] Gagal update waktu antrian: %v", updateErr)
 				}
 			} else {
 				log.Printf("[INFO] Berhasil update waktu antrian dengan jenisresep: %s", jenisResep)
