@@ -231,19 +231,30 @@ func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string) error {
 		log.Printf("[INFO] Mencoba update waktu antrian untuk kode booking: %s", pasien.KodeBooking)
 		log.Printf("[INFO] JenisResep yang akan dikirim ke update waktu: '%s'", jenisResep)
 
-		payload := simrs_client.UpdateWaktuAntrianPayload{
-			Kodebooking: pasien.KodeBooking,
-			Taskid:      5,
-			Waktu:       time.Now().UnixMilli(),
-			Jenisresep:  jenisResep,
-		}
+		// Check status pendaftaran first
+		statusPendaftaran, err := s.simrs.GetStatusPendaftaran(1)
+		if err != nil {
+			log.Printf("[ERROR] Gagal mendapatkan status pendaftaran: %v", err)
+			// Continue execution despite the error
+		} else if statusPendaftaran.Status == "on" || statusPendaftaran.Status == "On" {
+			payload := simrs_client.UpdateWaktuAntrianPayload{
+				Kodebooking: pasien.KodeBooking,
+				Taskid:      5,
+				Waktu:       time.Now().UnixMilli(),
+				Jenisresep:  jenisResep,
+			}
 
-		log.Printf("[INFO] Mengirim payload update waktu antrian: %+v", payload)
-		if err := s.simrs.UpdateWaktuAntrian(payload); err != nil {
-			log.Printf("[ERROR] Gagal update waktu antrian: %v", err)
-			// Continue execution despite the error, just log it
-		} else {
-			log.Printf("[INFO] Berhasil update waktu antrian dengan jenisresep: %s", jenisResep)
+			log.Printf("[INFO] Mengirim payload update waktu antrian: %+v", payload)
+			if err := s.simrs.UpdateWaktuAntrian(payload); err != nil {
+				// If error is not 201 or 208, continue execution
+				if !strings.Contains(err.Error(), "201") && !strings.Contains(err.Error(), "208") {
+					log.Printf("[WARN] Gagal update waktu antrian (diabaikan): %v", err)
+				} else {
+					log.Printf("[ERROR] Gagal update waktu antrian: %v", err)
+				}
+			} else {
+				log.Printf("[INFO] Berhasil update waktu antrian dengan jenisresep: %s", jenisResep)
+			}
 		}
 
 		// Tambah delay kecil sebelum menambah antrian farmasi
