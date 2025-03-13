@@ -16,6 +16,7 @@ type AsesmenAwalMedisService interface {
 	Update(AsesmenAwalMedis) (AsesmenAwalMedis, error)
 	GetList(limit int64, offset int64, page int64, noRegistrasi string, search string, noRm string) ([]AsesmenAwalMedis, int64, error)
 	Delete(id string) error
+	GetRiwayat(noRegistrasi string, noRm string) ([]AsesmenAwalMedis, int64, error)
 }
 
 type asesmenAwalMedisService struct {
@@ -172,4 +173,52 @@ func (service *asesmenAwalMedisService) Update(asesmen AsesmenAwalMedis) (Asesme
 	}
 
 	return asesmen, nil
+}
+
+func (service *asesmenAwalMedisService) GetRiwayat(noRegistrasi string, noRm string) ([]AsesmenAwalMedis, int64, error) {
+	var asesmenList []AsesmenAwalMedis
+	var totalRow int64
+
+	query := service.conn.Model(&AsesmenAwalMedis{})
+
+	if noRm == "" {
+		return nil, 0, errors.New("no_rm harus diisi")
+	}
+
+	if noRegistrasi == "" {
+		return nil, 0, errors.New("no_registrasi harus diisi")
+	}
+
+	// Get records with the same no_rm but different no_registrasi
+	query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+
+	// Count total rows
+	query.Count(&totalRow)
+
+	if totalRow == 0 {
+		return []AsesmenAwalMedis{}, 0, nil
+	}
+
+	// Get the data ordered by created_at descending
+	if err := query.Order("created_at desc").Find(&asesmenList).Error; err != nil {
+		return nil, 0, err
+	}
+
+	// Update URLs for photos if they exist
+	for i := range asesmenList {
+		if asesmenList[i].FotoKepala != "" {
+			url, err := helper.GetMinioURL(asesmenList[i].FotoKepala, helper.FOTO_KEPALA)
+			if err == nil {
+				asesmenList[i].FotoKepalaURL = url
+			}
+		}
+		if asesmenList[i].FotoBadan != "" {
+			url, err := helper.GetMinioURL(asesmenList[i].FotoBadan, helper.FOTO_BADAN)
+			if err == nil {
+				asesmenList[i].FotoBadanURL = url
+			}
+		}
+	}
+
+	return asesmenList, totalRow, nil
 }

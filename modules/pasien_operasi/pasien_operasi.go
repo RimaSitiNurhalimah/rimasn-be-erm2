@@ -82,6 +82,7 @@ type PasienOperasi struct {
 	AnestesiPremedikasi string `json:"anestesi_premedikasi" gorm:"column:anestesi_premedikasi;type:varchar(255);"`
 	AnestesiJenis       string `json:"anestesi_jenis" gorm:"column:anestesi_jenis;type:varchar(255);"`
 	AnestesiBahan       string `json:"anestesi_bahan" gorm:"column:anestesi_bahan;type:varchar(255);"`
+	KdPenataAnestesi    string `json:"kd_penata_anestesi" gorm:"column:kd_penata_anestesi;type:varchar(255);"`
 
 	CreatedAt time.Time `json:"created_at" gorm:"autoCreateTime"`
 	UpdatedAt time.Time `json:"updated_at" gorm:"autoUpdateTime"`
