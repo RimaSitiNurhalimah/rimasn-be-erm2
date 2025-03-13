@@ -189,13 +189,13 @@ func (c *OrderTransfusiDarahController) GetListOrderTransfusiDarahJasaStatus(ctx
 }
 
 func (c *OrderTransfusiDarahController) CreateOrderTransfusiDarahBilling(ctx *gin.Context) {
-	var input OrderTransfusiDarah
+	var input OrderTransfusiDarahCreate
 	if err := ctx.ShouldBindJSON(&input); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	orderTransfusiDarah, err := c.service.UpdateOrderTransfusiDarah(&input)
+	orderTransfusiDarah, err := c.service.CreateOrderTransfusiDarahBilling(&input)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
@@ -205,13 +205,13 @@ func (c *OrderTransfusiDarahController) CreateOrderTransfusiDarahBilling(ctx *gi
 }
 
 func (c *OrderTransfusiDarahController) CreateOrderTransfusiDarahBillingJasa(ctx *gin.Context) {
-	var input OrderJasaTransfusiDarahUpdate
+	var input OrderJasaTransfusiDarahCreate
 	if err := ctx.ShouldBindJSON(&input); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	orderJasaTransfusiDarah, err := c.service.UpdateOrderJasaTransfusiDarah(&input)
+	orderJasaTransfusiDarah, err := c.service.CreateOrderTransfusiDarahBillingJasa(&input)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return

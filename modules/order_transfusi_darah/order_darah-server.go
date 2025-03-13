@@ -49,7 +49,7 @@ func (s *orderTransfusiDarahServer) Init() {
 	{
 		orderTransfusiDarah.POST("/create-order-transfusi-darah", controller.CreateOrderTransfusiDarah)
 		orderTransfusiDarah.POST("/create-order-transfusi-darah-billing", controller.CreateOrderTransfusiDarahBilling)
-		orderTransfusiDarah.POST("/create-order-transfusi-darah-billing-jasa", controller.CreateOrderTransfusiDarahBillingJasa)
+		orderTransfusiDarah.POST("/create-order-jasa-transfusi-darah-billing", controller.CreateOrderTransfusiDarahBillingJasa)
 		orderTransfusiDarah.POST("/send-billing-transfusi-darah/:nomor_order", controller.SendBillingTransfusiDarah)
 		orderTransfusiDarah.POST("/create-order-jasa-transfusi-darah", controller.CreateOrderJasaTransfusiDarah)
 		orderTransfusiDarah.GET("/getlist-order-transfusi-darah-by-no-registrasi/:no_registrasi", controller.GetListByNoRegistrasi)

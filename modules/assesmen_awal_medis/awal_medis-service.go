@@ -97,18 +97,20 @@ func (service *asesmenAwalMedisService) GetList(limit int64, offset int64, page 
 		query = query.Where("LOWER(no_registrasi) LIKE ? OR LOWER(nama_pasien) LIKE ?", "%"+strings.ToLower(search)+"%", "%"+strings.ToLower(search)+"%")
 	}
 
+	if err := query.Count(&totalRow).Error; err != nil {
+		return nil, 0, err
+	}
+
+	if totalRow == 0 {
+		return []AsesmenAwalMedis{}, 0, nil
+	}
+
 	if limit <= 0 {
 		limit = 10
 	}
 
 	if page > 0 {
 		offset = (page-1)*limit + offset
-	}
-
-	query.Count(&totalRow)
-
-	if totalRow == 0 {
-		return []AsesmenAwalMedis{}, 0, nil
 	}
 
 	if err := query.Order("created_at desc").Limit(int(limit)).Offset(int(offset)).Find(&asesmenList).Error; err != nil {
