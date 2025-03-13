@@ -187,3 +187,35 @@ func (c *OrderTransfusiDarahController) GetListOrderTransfusiDarahJasaStatus(ctx
 		"total_row": total,
 	})
 }
+
+func (c *OrderTransfusiDarahController) CreateOrderTransfusiDarahBilling(ctx *gin.Context) {
+	var input OrderTransfusiDarah
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	orderTransfusiDarah, err := c.service.UpdateOrderTransfusiDarah(&input)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"data": orderTransfusiDarah})
+}
+
+func (c *OrderTransfusiDarahController) CreateOrderTransfusiDarahBillingJasa(ctx *gin.Context) {
+	var input OrderJasaTransfusiDarahUpdate
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	orderJasaTransfusiDarah, err := c.service.UpdateOrderJasaTransfusiDarah(&input)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"data": orderJasaTransfusiDarah})
+}

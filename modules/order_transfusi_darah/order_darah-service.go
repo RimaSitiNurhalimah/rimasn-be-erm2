@@ -21,6 +21,8 @@ type OrderTransfusiDarahService interface {
 	GetListOrderTransfusiDarahJasaStatus(noReg string, limit, offset, page int, search string, statusOrder string, noRm string) ([]OrderTransfusiDarahWithJasaResponse, int64, error)
 	SendOrderTransfusiDarah(nomorOrder string) error
 	SendBillingTransfusiDarah(nomorOrder string) error
+	CreateOrderTransfusiDarahBilling(input *OrderTransfusiDarahCreate) (*OrderTransfusiDarah, error)
+	CreateOrderTransfusiDarahBillingJasa(input *OrderJasaTransfusiDarahCreate) (*OrderJasaTransfusiDarah, error)
 	DeleteOrderTransfusiDarah(nomorOrder string) error
 }
 
@@ -160,7 +162,7 @@ func (s *orderTransfusiDarahService) CreateOrderTransfusiDarah(input *OrderTrans
 		TanggalPengambilan: input.TanggalPengambilan,
 		WaktuPengambilan:   input.WaktuPengambilan,
 		StatusOrder:        "draft",
-		KirimKeTd:          now.Format("2006-01-02 15:04:05"),
+		KirimKeTd:          input.TanggalOrder,
 		CreatedAt:          now,
 		UpdatedAt:          now,
 	}
@@ -440,7 +442,6 @@ func (s *orderTransfusiDarahService) SendBillingTransfusiDarah(nomorOrder string
 		return fmt.Errorf("gagal mencari data di database: %v", err)
 	}
 
-	now := time.Now()
 	payload := PayloadOrderTransfusiDarah{
 		OrderTransfusiDarah:     orderTransfusiDarah,
 		OrderJasaTransfusiDarah: listOrderJasaTransfusiDarah,
@@ -458,14 +459,9 @@ func (s *orderTransfusiDarahService) SendBillingTransfusiDarah(nomorOrder string
 
 	query2 := `UPDATE erm.order_transfusi_darah
 		  SET status_order = 'selesai',
-			  kirim_ke_td = ?,
-			  diterima = ?,
-			  selesai = ?
 		  WHERE nomor_order = ?`
-	formattedTime := time.Now().Format("02-01-2006 15:04:05")
-	formattedTimeShort := now.Format("15:04:05")
 
-	if err := s.db.Exec(query2, formattedTime, formattedTimeShort, formattedTimeShort, nomorOrder).Error; err != nil {
+	if err := s.db.Exec(query2, nomorOrder).Error; err != nil {
 		return fmt.Errorf("gagal update status selesai: %v", err)
 	}
 
@@ -497,4 +493,149 @@ func (s *orderTransfusiDarahService) DeleteOrderTransfusiDarah(nomorOrder string
 	}
 
 	return nil
+}
+
+func (s *orderTransfusiDarahService) CreateOrderTransfusiDarahBilling(input *OrderTransfusiDarahCreate) (*OrderTransfusiDarah, error) {
+	maxRetries := 3
+	for i := 0; i < maxRetries; i++ {
+		now := time.Now().Add(time.Duration(i) * time.Second)
+		nomorOrder := now.Format("20060102150405")
+
+		orderTransfusiDarah := OrderTransfusiDarah{
+			NomorOrder:         nomorOrder,
+			NoRegistrasi:       input.NoRegistrasi,
+			NoRm:               input.NoRm,
+			NamaPasien:         input.NamaPasien,
+			KdInstalasi:        input.KdInstalasi,
+			NamaInstalasi:      input.NamaInstalasi,
+			KdUnitlayanan:      input.KdUnitlayanan,
+			NamaUnitlayanan:    input.NamaUnitlayanan,
+			TipePetugasMedis:   input.TipePetugasMedis,
+			KdPetugasMedis:     input.KdPetugasMedis,
+			NamaPetugasMedis:   input.NamaPetugasMedis,
+			KdPetugasTd:        input.KdPetugasTd,
+			NamaPetugasTd:      input.NamaPetugasTd,
+			KDGedung:           input.KDGedung,
+			Gedung:             input.Gedung,
+			KDRuangan:          input.KDRuangan,
+			Ruangan:            input.Ruangan,
+			KDKamar:            input.KDKamar,
+			Kamar:              input.Kamar,
+			KDBed:              input.KDBed,
+			Bed:                input.Bed,
+			CaraBayar:          input.CaraBayar,
+			TanggalOrder:       input.TanggalOrder,
+			WaktuOrder:         input.WaktuOrder,
+			TanggalPelaksanaan: input.TanggalPelaksanaan,
+			WaktuPelaksanaan:   input.WaktuPelaksanaan,
+			TanggalPengambilan: input.TanggalPengambilan,
+			WaktuPengambilan:   input.WaktuPengambilan,
+			Diterima:           input.WaktuPelaksanaan,
+			Selesai:            input.WaktuPengambilan,
+			StatusOrder:        "draft",
+			KirimKeTd:          input.TanggalOrder,
+			CreatedAt:          now,
+			UpdatedAt:          now,
+		}
+
+		err := s.db.Create(&orderTransfusiDarah).Error
+		if err == nil {
+			return &orderTransfusiDarah, nil
+		}
+
+		time.Sleep(time.Second)
+	}
+
+	now := time.Now()
+	nomorOrder := now.Format("20060102150405") + fmt.Sprintf("%03d", now.Nanosecond()/1e6)
+
+	orderTransfusiDarah := OrderTransfusiDarah{
+		NomorOrder:         nomorOrder,
+		NoRegistrasi:       input.NoRegistrasi,
+		NoRm:               input.NoRm,
+		NamaPasien:         input.NamaPasien,
+		KdInstalasi:        input.KdInstalasi,
+		NamaInstalasi:      input.NamaInstalasi,
+		KdUnitlayanan:      input.KdUnitlayanan,
+		NamaUnitlayanan:    input.NamaUnitlayanan,
+		TipePetugasMedis:   input.TipePetugasMedis,
+		KdPetugasMedis:     input.KdPetugasMedis,
+		NamaPetugasMedis:   input.NamaPetugasMedis,
+		KdPetugasTd:        input.KdPetugasTd,
+		NamaPetugasTd:      input.NamaPetugasTd,
+		KDGedung:           input.KDGedung,
+		Gedung:             input.Gedung,
+		KDRuangan:          input.KDRuangan,
+		Ruangan:            input.Ruangan,
+		KDKamar:            input.KDKamar,
+		Kamar:              input.Kamar,
+		KDBed:              input.KDBed,
+		Bed:                input.Bed,
+		CaraBayar:          input.CaraBayar,
+		TanggalOrder:       input.TanggalOrder,
+		WaktuOrder:         input.WaktuOrder,
+		TanggalPelaksanaan: input.TanggalPelaksanaan,
+		WaktuPelaksanaan:   input.WaktuPelaksanaan,
+		TanggalPengambilan: input.TanggalPengambilan,
+		WaktuPengambilan:   input.WaktuPengambilan,
+		StatusOrder:        "draft",
+		Diterima:           input.WaktuPelaksanaan,
+		Selesai:            input.WaktuPengambilan,
+		KirimKeTd:          input.TanggalOrder,
+		CreatedAt:          now,
+		UpdatedAt:          now,
+	}
+
+	if err := s.db.Create(&orderTransfusiDarah).Error; err != nil {
+		return nil, err
+	}
+
+	return &orderTransfusiDarah, nil
+}
+
+func (s *orderTransfusiDarahService) CreateOrderTransfusiDarahBillingJasa(input *OrderJasaTransfusiDarahCreate) (*OrderJasaTransfusiDarah, error) {
+	maxRetries := 4
+	for i := 0; i < maxRetries; i++ {
+		now := time.Now().Add(time.Duration(i) * time.Second)
+		orderID := now.Format("20060102150405")
+
+		orderJasaTransfusiDarah := OrderJasaTransfusiDarah{
+			ID:               orderID,
+			NomorOrder:       input.NomorOrder,
+			KodeTindakan:     input.KodeTindakan,
+			NamaTindakan:     input.NamaTindakan,
+			Harga:            input.Harga,
+			JumlahTd:         input.JumlahTd,
+			JumlahTdDipenuhi: input.JumlahTdDipenuhi,
+			CreatedAt:        now,
+			UpdatedAt:        now,
+		}
+
+		err := s.db.Create(&orderJasaTransfusiDarah).Error
+		if err == nil {
+			return &orderJasaTransfusiDarah, nil
+		}
+
+		time.Sleep(time.Second)
+	}
+
+	now := time.Now()
+	orderID := now.Format("20060102150405") + fmt.Sprintf("%03d", now.Nanosecond()/1e6)
+
+	orderJasaTransfusiDarah := OrderJasaTransfusiDarah{
+		ID:           orderID,
+		NomorOrder:   input.NomorOrder,
+		KodeTindakan: input.KodeTindakan,
+		NamaTindakan: input.NamaTindakan,
+		Harga:        input.Harga,
+		JumlahTd:     input.JumlahTd,
+		CreatedAt:    now,
+		UpdatedAt:    now,
+	}
+
+	if err := s.db.Create(&orderJasaTransfusiDarah).Error; err != nil {
+		return nil, err
+	}
+
+	return &orderJasaTransfusiDarah, nil
 }

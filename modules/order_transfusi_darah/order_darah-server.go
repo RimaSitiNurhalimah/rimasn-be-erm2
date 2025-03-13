@@ -48,6 +48,9 @@ func (s *orderTransfusiDarahServer) Init() {
 	orderTransfusiDarah := s.apiRoutes.Group("/v1.0/erm/order-transfusi-darah")
 	{
 		orderTransfusiDarah.POST("/create-order-transfusi-darah", controller.CreateOrderTransfusiDarah)
+		orderTransfusiDarah.POST("/create-order-transfusi-darah-billing", controller.CreateOrderTransfusiDarahBilling)
+		orderTransfusiDarah.POST("/create-order-transfusi-darah-billing-jasa", controller.CreateOrderTransfusiDarahBillingJasa)
+		orderTransfusiDarah.POST("/send-billing-transfusi-darah/:nomor_order", controller.SendBillingTransfusiDarah)
 		orderTransfusiDarah.POST("/create-order-jasa-transfusi-darah", controller.CreateOrderJasaTransfusiDarah)
 		orderTransfusiDarah.GET("/getlist-order-transfusi-darah-by-no-registrasi/:no_registrasi", controller.GetListByNoRegistrasi)
 		orderTransfusiDarah.GET("/getlist-order-jasa-transfusi-darah-by-nomor-order/:nomor_order", controller.GetListByNomorOrder)
@@ -56,6 +59,5 @@ func (s *orderTransfusiDarahServer) Init() {
 		orderTransfusiDarah.POST("/send-order-transfusi-darah/:nomor_order", controller.SendOrderTransfusiDarah)
 		orderTransfusiDarah.GET("/getlist-order-transfusi-darah-jasa/:no_registrasi", controller.GetListOrderTransfusiDarahJasaStatus)
 		orderTransfusiDarah.PUT("/update-order-jasa-transfusi-darah", controller.UpdateOrderJasaTransfusiDarah)
-		orderTransfusiDarah.POST("/send-billing-transfusi-darah/:nomor_order", controller.SendBillingTransfusiDarah)
 	}
 }
