@@ -55,7 +55,7 @@ type TaskStatusPayload struct {
 	Waktu       int64  `json:"waktu"`
 	JenisResep  string `json:"jenis_resep"`
 	Message     string `json:"message"`
-	Code   int    `json:"code"`
+	Code        int    `json:"code"`
 	Status      string `json:"status"`
 }
 
