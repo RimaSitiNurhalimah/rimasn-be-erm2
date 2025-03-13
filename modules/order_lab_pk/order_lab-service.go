@@ -481,7 +481,7 @@ func (s *orderLabService) GetListOrderLab(noReg string, limit, offset, page int,
 		offset = (page - 1) * limit
 	}
 
-	if err := query.Order("tanggal_pemeriksaan ASC").
+	if err := query.Order("created_at DESC").
 		Limit(limit).Offset(offset).Find(&orders).Error; err != nil {
 		return nil, 0, err
 	}
