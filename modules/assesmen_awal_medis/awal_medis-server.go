@@ -82,5 +82,14 @@ func (s *AsesmenAwalMedisServer) Init() {
 			}
 			ctx.JSON(200, result)
 		})
+
+		asesmenRouter.PUT("/update-photos/:id", func(ctx *gin.Context) {
+			result, err := asesmenController.UpdatePhotos(ctx)
+			if err != nil {
+				ctx.JSON(400, gin.H{"error": err.Error()})
+				return
+			}
+			ctx.JSON(200, result)
+		})
 	}
 }

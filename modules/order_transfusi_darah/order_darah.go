@@ -86,31 +86,29 @@ type OrderJasaTransfusiDarah struct {
 }
 
 type OrderJasaTransfusiDarahCreate struct {
-	NomorOrder   string `json:"nomor_order"`
-	KodeTindakan string `json:"kode_tindakan"`
-	NamaTindakan string `json:"nama_tindakan"`
-	Harga        float64  `json:"harga"`
-	JumlahTd     int64  `json:"jumlah_td"`
+	NomorOrder       string  `json:"nomor_order"`
+	KodeTindakan     string  `json:"kode_tindakan"`
+	NamaTindakan     string  `json:"nama_tindakan"`
+	Harga            float64 `json:"harga"`
+	JumlahTd         int64   `json:"jumlah_td"`
+	JumlahTdDipenuhi int64   `json:"jumlah_td_dipenuhi"`
 }
 
 type OrderJasaTransfusiDarahUpdate struct {
-	ID           string `json:"id"`
-	NomorOrder   string `json:"nomor_order"`
-	KodeTindakan string `json:"kode_tindakan"`
-	NamaTindakan string `json:"nama_tindakan"`
-	Harga        float64  `json:"harga"`
-	JumlahTd     int64  `json:"jumlah_td"`
+	ID           string  `json:"id"`
+	NomorOrder   string  `json:"nomor_order"`
+	KodeTindakan string  `json:"kode_tindakan"`
+	NamaTindakan string  `json:"nama_tindakan"`
+	Harga        float64 `json:"harga"`
+	JumlahTd     int64   `json:"jumlah_td"`
 }
 
 type OrderTransfusiDarahWithJasaResponse struct {
-	OrderTransfusiDarah OrderTransfusiDarah `json:"order_transfusi_darah"`
+	OrderTransfusiDarah     OrderTransfusiDarah       `json:"order_transfusi_darah"`
 	OrderJasaTransfusiDarah []OrderJasaTransfusiDarah `json:"order_jasa_transfusi_darah"`
 }
 
 type PayloadOrderTransfusiDarah struct {
-	OrderTransfusiDarah OrderTransfusiDarah `json:"order_transfusi_darah"`
+	OrderTransfusiDarah     OrderTransfusiDarah       `json:"order_transfusi_darah"`
 	OrderJasaTransfusiDarah []OrderJasaTransfusiDarah `json:"order_jasa_transfusi_darah"`
 }
-
-
-

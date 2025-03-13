@@ -17,6 +17,7 @@ type AsesmenAwalMedisService interface {
 	GetList(limit int64, offset int64, page int64, noRegistrasi string, search string, noRm string) ([]AsesmenAwalMedis, int64, error)
 	Delete(id string) error
 	GetRiwayat(noRegistrasi string, noRm string) ([]AsesmenAwalMedis, int64, error)
+	UpdatePhotos(AsesmenAwalMedis) (AsesmenAwalMedis, error)
 }
 
 type asesmenAwalMedisService struct {
@@ -221,4 +222,42 @@ func (service *asesmenAwalMedisService) GetRiwayat(noRegistrasi string, noRm str
 	}
 
 	return asesmenList, totalRow, nil
+}
+
+func (service *asesmenAwalMedisService) UpdatePhotos(asesmen AsesmenAwalMedis) (AsesmenAwalMedis, error) {
+	var existingAsesmen AsesmenAwalMedis
+	if err := service.conn.First(&existingAsesmen, "id = ?", asesmen.ID).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return AsesmenAwalMedis{}, fmt.Errorf("data dengan ID %s tidak ditemukan", asesmen.ID)
+		}
+		return AsesmenAwalMedis{}, fmt.Errorf("gagal menemukan data: %v", err)
+	}
+
+	// Update foto kepala jika ada
+	if asesmen.FotoKepala != "" {
+		url, err := helper.GetMinioURL(asesmen.FotoKepala, helper.FOTO_KEPALA)
+		if err != nil {
+			log.Printf("error: Tidak dapat mengambil URL foto kepala: %v", err)
+		} else {
+			existingAsesmen.FotoKepala = asesmen.FotoKepala
+			existingAsesmen.FotoKepalaURL = url
+		}
+	}
+
+	// Update foto badan jika ada
+	if asesmen.FotoBadan != "" {
+		url, err := helper.GetMinioURL(asesmen.FotoBadan, helper.FOTO_BADAN)
+		if err != nil {
+			log.Printf("error: Tidak dapat mengambil URL foto badan: %v", err)
+		} else {
+			existingAsesmen.FotoBadan = asesmen.FotoBadan
+			existingAsesmen.FotoBadanURL = url
+		}
+	}
+
+	if err := service.conn.Save(&existingAsesmen).Error; err != nil {
+		return AsesmenAwalMedis{}, fmt.Errorf("gagal menyimpan perubahan: %v", err)
+	}
+
+	return existingAsesmen, nil
 }

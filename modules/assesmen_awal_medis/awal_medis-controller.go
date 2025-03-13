@@ -17,6 +17,7 @@ type AsesmenAwalMedisController interface {
 	GetList(ctx *gin.Context) (ListResponse, error)
 	Delete(ctx *gin.Context) error
 	GetRiwayat(ctx *gin.Context) (ListResponse, error)
+	UpdatePhotos(ctx *gin.Context) (AsesmenAwalMedis, error)
 }
 
 type asesmenAwalMedisController struct {
@@ -38,8 +39,8 @@ func (c *asesmenAwalMedisController) Create(ctx *gin.Context) (AsesmenAwalMedis,
 	var asesmen AsesmenAwalMedis
 	var createAsesmen AsesmenAwalMedisCreate
 
-	if err := ctx.Request.ParseMultipartForm(10 << 20); err != nil {
-		return AsesmenAwalMedis{}, errors.New("permintaan tidak dapat diproses saat parsing form data, silakan coba lagi")
+	if err := ctx.Request.ParseMultipartForm(100 << 20); err != nil {
+		return AsesmenAwalMedis{}, errors.New("permintaan tidak dapat diproses saat parsing form data, silakan coba lagi " + err.Error())
 	}
 
 	jsonData := ctx.Request.FormValue("data")
@@ -55,7 +56,7 @@ func (c *asesmenAwalMedisController) Create(ctx *gin.Context) (AsesmenAwalMedis,
 	if err == nil {
 		filename, err := helper.UploadToMinio(fileKepala, helper.FOTO_KEPALA)
 		if err != nil {
-			return AsesmenAwalMedis{}, errors.New("gagal mengupload foto kepala")
+			return AsesmenAwalMedis{}, errors.New("gagal mengupload foto kepala " + err.Error())
 		}
 		asesmen.FotoKepala = filename
 	}
@@ -64,7 +65,7 @@ func (c *asesmenAwalMedisController) Create(ctx *gin.Context) (AsesmenAwalMedis,
 	if err == nil {
 		filename, err := helper.UploadToMinio(fileBadan, helper.FOTO_BADAN)
 		if err != nil {
-			return AsesmenAwalMedis{}, errors.New("gagal mengupload foto badan")
+			return AsesmenAwalMedis{}, errors.New("gagal mengupload foto badan " + err.Error())
 		}
 		asesmen.FotoBadan = filename
 	}
@@ -260,4 +261,47 @@ func (c *asesmenAwalMedisController) GetRiwayat(ctx *gin.Context) (ListResponse,
 		TotalRows: totalData,
 		Data:      data,
 	}, nil
+}
+
+func (c *asesmenAwalMedisController) UpdatePhotos(ctx *gin.Context) (AsesmenAwalMedis, error) {
+	id := ctx.Param("id")
+	if id == "" {
+		return AsesmenAwalMedis{}, errors.New("ID tidak ditemukan pada permintaan")
+	}
+
+	var asesmen AsesmenAwalMedis
+	asesmen.ID = id
+
+	if err := ctx.Request.ParseMultipartForm(100 << 20); err != nil {
+		return AsesmenAwalMedis{}, errors.New("permintaan tidak dapat diproses saat parsing form data, silakan coba lagi " + err.Error())
+	}
+
+	fileKepala, err := ctx.FormFile("foto_kepala")
+	if err == nil {
+		filename, err := helper.UploadToMinio(fileKepala, helper.FOTO_KEPALA)
+		if err != nil {
+			return AsesmenAwalMedis{}, errors.New("gagal mengupload foto kepala: " + err.Error())
+		}
+		asesmen.FotoKepala = filename
+	}
+
+	fileBadan, err := ctx.FormFile("foto_badan")
+	if err == nil {
+		filename, err := helper.UploadToMinio(fileBadan, helper.FOTO_BADAN)
+		if err != nil {
+			return AsesmenAwalMedis{}, errors.New("gagal mengupload foto badan: " + err.Error())
+		}
+		asesmen.FotoBadan = filename
+	}
+
+	if asesmen.FotoKepala == "" && asesmen.FotoBadan == "" {
+		return AsesmenAwalMedis{}, errors.New("tidak ada foto yang diupload")
+	}
+
+	result, err := c.service.UpdatePhotos(asesmen)
+	if err != nil {
+		return AsesmenAwalMedis{}, err
+	}
+
+	return result, nil
 }
