@@ -73,5 +73,14 @@ func (s *AsesmenAwalMedisServer) Init() {
 			}
 			ctx.JSON(200, result)
 		})
+
+		asesmenRouter.GET("/riwayat/:no_registrasi/:no_rm", func(ctx *gin.Context) {
+			result, err := asesmenController.GetList(ctx)
+			if err != nil {
+				ctx.JSON(400, gin.H{"error": err.Error()})
+				return
+			}
+			ctx.JSON(200, result)
+		})
 	}
 }

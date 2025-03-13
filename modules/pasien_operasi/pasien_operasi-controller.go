@@ -126,6 +126,7 @@ func (c *PasienOperasiController) GetList(ctx *gin.Context) {
 	kdPerawatInstrumenStr := ctx.Query("kd_perawat_instrumen")
 	kdPerawatAsistenStr := ctx.Query("kd_perawat_asisten")
 	penataAnestesi := ctx.Query("penata_anestesi")
+	kdPenataAnestesiStr := ctx.Query("kd_penata_anestesi")
 
 	limit := 10
 	offset := 0
@@ -138,6 +139,7 @@ func (c *PasienOperasiController) GetList(ctx *gin.Context) {
 	var kdRuangan int64 = 0
 	var kdPerawatInstrumen int64 = 0
 	var kdPerawatAsisten int64 = 0
+	var kdPenataAnestesi int64 = 0
 
 	if limitStr != "" {
 		if l, err := strconv.Atoi(limitStr); err == nil {
@@ -205,6 +207,12 @@ func (c *PasienOperasiController) GetList(ctx *gin.Context) {
 		}
 	}
 
+	if kdPenataAnestesiStr != "" {
+		if kd, err := strconv.ParseInt(kdPenataAnestesiStr, 10, 64); err == nil {
+			kdPenataAnestesi = kd
+		}
+	}
+
 	list, totalRow, err := c.service.GetList(
 		limit, offset, page,
 		search, noRegistrasi, statusOrder,
@@ -212,7 +220,7 @@ func (c *PasienOperasiController) GetList(ctx *gin.Context) {
 		kdUnitLayananDokterOperator, kdUnitLayanan,
 		kdDokterAnestesi, kdRuangan,
 		kdPerawatInstrumen, kdPerawatAsisten,
-		penataAnestesi,
+		kdPenataAnestesi, penataAnestesi,
 	)
 
 	if err != nil {

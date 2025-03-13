@@ -16,6 +16,7 @@ type AsesmenAwalMedisController interface {
 	Update(ctx *gin.Context) (AsesmenAwalMedis, error)
 	GetList(ctx *gin.Context) (ListResponse, error)
 	Delete(ctx *gin.Context) error
+	GetRiwayat(ctx *gin.Context) (ListResponse, error)
 }
 
 type asesmenAwalMedisController struct {
@@ -224,6 +225,29 @@ func (c *asesmenAwalMedisController) GetList(ctx *gin.Context) (ListResponse, er
 	noRm := ctx.DefaultQuery("no_rm", "")
 
 	data, totalData, err := c.service.GetList(limit, offset, page, noRegistrasi, search, noRm)
+	if err != nil {
+		return ListResponse{}, err
+	}
+
+	if data == nil {
+		return ListResponse{}, fmt.Errorf("data not found")
+	}
+
+	return ListResponse{
+		TotalRows: totalData,
+		Data:      data,
+	}, nil
+}
+
+func (c *asesmenAwalMedisController) GetRiwayat(ctx *gin.Context) (ListResponse, error) {
+	noRegistrasi := ctx.Param("no_registrasi")
+	noRm := ctx.Param("no_rm")
+
+	if noRegistrasi == "" || noRm == "" {
+		return ListResponse{}, errors.New("no_registrasi dan no_rm harus diisi")
+	}
+
+	data, totalData, err := c.service.GetRiwayat(noRegistrasi, noRm)
 	if err != nil {
 		return ListResponse{}, err
 	}
