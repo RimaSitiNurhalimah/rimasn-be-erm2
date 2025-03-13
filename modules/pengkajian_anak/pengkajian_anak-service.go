@@ -300,16 +300,16 @@ func (s *pengkajianAnakService) GetList(limit, offset, page int, noRegistrasi st
 		query = query.Where("LOWER(no_registrasi) LIKE ? OR LOWER(no_rm) LIKE ?", "%"+strings.ToLower(search)+"%", "%"+strings.ToLower(search)+"%")
 	}
 
+	if err := query.Count(&totalRow).Error; err != nil {
+		return nil, 0, fmt.Errorf("gagal menghitung total data: %w", err)
+	}
+
 	if limit <= 0 {
 		limit = 10
 	}
 
 	if page > 0 {
 		offset = (page-1)*limit + offset
-	}
-
-	if err := query.Count(&totalRow).Error; err != nil {
-		return nil, 0, fmt.Errorf("gagal menghitung total data: %w", err)
 	}
 
 	if err := query.Order("id desc").Limit(limit).Offset(offset).Find(&pengkajianAnakList).Error; err != nil {
