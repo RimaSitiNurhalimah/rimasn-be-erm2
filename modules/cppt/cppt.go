@@ -112,7 +112,7 @@ type CpptCreate struct {
 	NamaPasien               string `json:"nama_pasien"`
 	KDUnitLayanan            int64  `json:"kd_unit_layanan"`
 	NamaUnitLayanan          string `json:"nama_unit_layanan"`
-	PetugasMedis             string `json:"petugas_medis" binding:"required,oneof=perawat bidan spesialis gigi umum"`
+	PetugasMedis             string `json:"petugas_medis"`
 	KDPetugasMedis           int64  `json:"kd_petugas_medis"`
 	NIKPetugasMedis          string `json:"nik_petugas_medis"`
 	NamaPetugasMedis         string `json:"nama_petugas_medis"`
@@ -140,7 +140,7 @@ type CpptUpdate struct {
 	NamaPasien               string `json:"nama_pasien"`
 	KDUnitLayanan            int64  `json:"kd_unit_layanan"`
 	NamaUnitLayanan          string `json:"nama_unit_layanan"`
-	PetugasMedis             string `json:"petugas_medis" binding:"required,oneof=perawat bidan spesialis gigi umum"`
+	PetugasMedis             string `json:"petugas_medis"`
 	KDPetugasMedis           int64  `json:"kd_petugas_medis"`
 	NIKPetugasMedis          string `json:"nik_petugas_medis"`
 	NamaPetugasMedis         string `json:"nama_petugas_medis"`
