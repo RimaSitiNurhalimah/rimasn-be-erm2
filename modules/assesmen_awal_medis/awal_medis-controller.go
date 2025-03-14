@@ -18,6 +18,7 @@ type AsesmenAwalMedisController interface {
 	Delete(ctx *gin.Context) error
 	GetRiwayat(ctx *gin.Context) (ListResponse, error)
 	UpdatePhotos(ctx *gin.Context) (AsesmenAwalMedis, error)
+	GetByID(ctx *gin.Context) (AsesmenAwalMedis, error)
 }
 
 type asesmenAwalMedisController struct {
@@ -299,6 +300,20 @@ func (c *asesmenAwalMedisController) UpdatePhotos(ctx *gin.Context) (AsesmenAwal
 	}
 
 	result, err := c.service.UpdatePhotos(asesmen)
+	if err != nil {
+		return AsesmenAwalMedis{}, err
+	}
+
+	return result, nil
+}
+
+func (c *asesmenAwalMedisController) GetByID(ctx *gin.Context) (AsesmenAwalMedis, error) {
+	id := ctx.Param("id")
+	if id == "" {
+		return AsesmenAwalMedis{}, errors.New("ID tidak ditemukan pada permintaan")
+	}
+
+	result, err := c.service.GetByID(id)
 	if err != nil {
 		return AsesmenAwalMedis{}, err
 	}
