@@ -45,6 +45,7 @@ type PengkajianBidan struct {
 	Evaluasi                        string    `json:"evaluasi" gorm:"type:text"`
 	VitalSign                       string    `json:"vital_sign" gorm:"type:text"`
 	Anamnesa                        string    `json:"anamnesa" gorm:"type:text"`
+	RiwayatKehamilanPersalinanNifas string    `json:"riwayat_kehamilan_persalinan_nifas" gorm:"type:text"`
 	CreatedAt                       time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt                       time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -91,6 +92,7 @@ type PengkajianBidanCreate struct {
 	Evaluasi                        string `json:"evaluasi"`
 	VitalSign                       string `json:"vital_sign"`
 	Anamnesa                        string `json:"anamnesa"`
+	RiwayatKehamilanPersalinanNifas string `json:"riwayat_kehamilan_persalinan_nifas"`
 }
 
 type PengkajianBidanUpdate struct {
@@ -134,4 +136,5 @@ type PengkajianBidanUpdate struct {
 	Evaluasi                        string `json:"evaluasi"`
 	VitalSign                       string `json:"vital_sign"`
 	Anamnesa                        string `json:"anamnesa"`
+	RiwayatKehamilanPersalinanNifas string `json:"riwayat_kehamilan_persalinan_nifas"`
 }
