@@ -49,8 +49,6 @@ func (c *PasienRawatJalanController) UpdateStatus(ctx *gin.Context) {
 		return
 	}
 
-	// tindakan := c.tindakanService.SendByNoReg(noRegistrasi)
-
 	pasien, err := c.service.GetByNoRegistrasi(noRegistrasi)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -59,8 +57,7 @@ func (c *PasienRawatJalanController) UpdateStatus(ctx *gin.Context) {
 
 	ctx.JSON(http.StatusOK, gin.H{
 		"message": "Status berhasil diperbarui",
-		// "tindakan": tindakan,
-		"pasien": pasien,
+		"pasien":  pasien,
 	})
 }
 

@@ -245,22 +245,15 @@ func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string) error {
 			}
 
 			log.Printf("[INFO] Mengirim payload update waktu antrian: %+v", payload)
-			updateErr := s.simrs.UpdateWaktuAntrian(payload)
+			response, err := s.simrs.UpdateWaktuAntrian(payload)
 
-			var response struct {
-				Metadata struct {
-					Message string `json:"message"`
-					Code    int    `json:"code"`
-				} `json:"metadata"`
-			}
-
-			// Set status based on response code
+			// Set status berdasarkan response
 			status := "failed"
-			if response.Metadata.Code == 200 {
+			if response != nil && response.Metadata.Code == 200 {
 				status = "success"
 			}
 
-			// Create and send task status
+			// Create and send task status dengan data dari response
 			taskStatus := simrs_client.TaskStatusPayload{
 				KodeBooking: pasien.KodeBooking,
 				TaskId:      5,
@@ -271,19 +264,24 @@ func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string) error {
 				Status:      status,
 			}
 
-			if err := s.simrs.CreateTaskStatus(taskStatus); err != nil {
-				log.Printf("[ERROR] Gagal mengirim task status: %v", err)
-			}
-
-			if updateErr != nil {
-				// If error is not 201 or 208, continue execution
-				if !strings.Contains(updateErr.Error(), "201") && !strings.Contains(updateErr.Error(), "208") {
-					log.Printf("[WARN] Gagal update waktu antrian (diabaikan): %v", updateErr)
+			if err != nil {
+				if strings.Contains(err.Error(), "201") {
+					// Log the error but continue execution
+					log.Printf("[WARN] Update waktu antrian gagal: %v", err)
 				} else {
-					log.Printf("[ERROR] Gagal update waktu antrian: %v", updateErr)
+					tx.Rollback()
+					log.Printf("[ERROR] Gagal update waktu antrian: %v", err)
+					return fmt.Errorf("gagal update waktu antrian: %v", err)
 				}
+			} else if response != nil && response.Metadata.Code == 201 {
+				tx.Rollback()
+				return fmt.Errorf("gagal update waktu antrian: %s", response.Metadata.Message)
 			} else {
 				log.Printf("[INFO] Berhasil update waktu antrian dengan jenisresep: %s", jenisResep)
+			}
+
+			if err := s.simrs.CreateTaskStatus(taskStatus); err != nil {
+				log.Printf("[ERROR] Gagal mengirim task status: %v", err)
 			}
 		}
 
