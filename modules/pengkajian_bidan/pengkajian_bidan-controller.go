@@ -152,8 +152,8 @@ func (c *pengkajianBidanController) Update(ctx *gin.Context) (PengkajianBidan, e
 	var pengkajianBidan PengkajianBidan
 	var updatePengkajianBidan PengkajianBidanUpdate
 
-	if err := ctx.Request.ParseMultipartForm(10 << 20); err != nil {
-		return PengkajianBidan{}, errors.New("permintaan tidak dapat diproses saat parsing form data, silakan coba lagi")
+	if err := ctx.Request.ParseMultipartForm(100 << 20); err != nil {
+		return PengkajianBidan{}, errors.New("permintaan tidak dapat diproses saat parsing form data, silakan coba lagi" + err.Error())
 	}
 
 	jsonData := ctx.Request.FormValue("data")
@@ -162,7 +162,7 @@ func (c *pengkajianBidanController) Update(ctx *gin.Context) (PengkajianBidan, e
 	}
 
 	if err := json.Unmarshal([]byte(jsonData), &updatePengkajianBidan); err != nil {
-		return PengkajianBidan{}, errors.New("format JSON tidak valid, silakan periksa kembali struktur data yang diberikan")
+		return PengkajianBidan{}, errors.New("format JSON tidak valid, silakan periksa kembali struktur data yang diberikan" + err.Error())
 	}
 
 	if updatePengkajianBidan.ID == "" {
