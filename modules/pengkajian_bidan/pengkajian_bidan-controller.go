@@ -95,6 +95,9 @@ func (c *pengkajianBidanController) Create(ctx *gin.Context) (PengkajianBidan, e
 	pengkajianBidan.Tindakan = createPengkajianBidan.Tindakan
 	pengkajianBidan.Terapi = createPengkajianBidan.Terapi
 	pengkajianBidan.Evaluasi = createPengkajianBidan.Evaluasi
+	pengkajianBidan.VitalSign = createPengkajianBidan.VitalSign
+	pengkajianBidan.Anamnesa = createPengkajianBidan.Anamnesa
+	pengkajianBidan.RiwayatKehamilanPersalinanNifas = createPengkajianBidan.RiwayatKehamilanPersalinanNifas
 
 	result, err := c.service.Create(pengkajianBidan)
 	if err != nil {
@@ -209,6 +212,9 @@ func (c *pengkajianBidanController) Update(ctx *gin.Context) (PengkajianBidan, e
 	pengkajianBidan.Tindakan = updatePengkajianBidan.Tindakan
 	pengkajianBidan.Terapi = updatePengkajianBidan.Terapi
 	pengkajianBidan.Evaluasi = updatePengkajianBidan.Evaluasi
+	pengkajianBidan.VitalSign = updatePengkajianBidan.VitalSign
+	pengkajianBidan.Anamnesa = updatePengkajianBidan.Anamnesa
+	pengkajianBidan.RiwayatKehamilanPersalinanNifas = updatePengkajianBidan.RiwayatKehamilanPersalinanNifas
 
 	result, err := c.service.Update(pengkajianBidan)
 	if err != nil {
