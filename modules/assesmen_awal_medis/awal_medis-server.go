@@ -91,5 +91,14 @@ func (s *AsesmenAwalMedisServer) Init() {
 			}
 			ctx.JSON(200, result)
 		})
+
+		asesmenRouter.GET("/get-by-id/:id", func(ctx *gin.Context) {
+			result, err := asesmenController.GetByID(ctx)
+			if err != nil {
+				ctx.JSON(400, gin.H{"error": err.Error()})
+				return
+			}
+			ctx.JSON(200, result)
+		})
 	}
 }

@@ -77,6 +77,7 @@ type PasienOperasi struct {
 	PenataAnestesi               string `json:"penata_anestesi" gorm:"column:penata_anestesi;type:varchar(255);"`
 	TindakanOperasi              string `json:"tindakan_operasi" gorm:"column:tindakan_operasi;type:varchar(255);"`
 	Icd9                         string `json:"icd_9" gorm:"column:icd_9;type:varchar(255);"`
+	Icd10                        string `json:"icd_10" gorm:"column:icd_10;type:varchar(255);"`
 
 	// payload buat catatan dokter anastesi
 	AnestesiPremedikasi string `json:"anestesi_premedikasi" gorm:"column:anestesi_premedikasi;type:varchar(255);"`
@@ -104,6 +105,7 @@ type UpdateDokterOperator struct {
 	UraianPembedahanKeterangan   string `json:"uraian_pembedahan_keterangan" gorm:"column:uraian_pembedahan_keterangan;type:varchar(255);"`
 	TindakanOperasi              string `json:"tindakan_operasi" gorm:"column:tindakan_operasi;type:varchar(255);"`
 	Icd9                         string `json:"icd_9" gorm:"column:icd_9;type:varchar(255);"`
+	Icd10                        string `json:"icd_10" gorm:"column:icd_10;type:varchar(255);"`
 }
 
 type UpdateDokterAnestesi struct {
@@ -129,6 +131,7 @@ type UpdateOperasi struct {
 	UraianPembedahanKeterangan   string `json:"uraian_pembedahan_keterangan" gorm:"column:uraian_pembedahan_keterangan;type:varchar(255);"`
 	TindakanOperasi              string `json:"tindakan_operasi" gorm:"column:tindakan_operasi;type:varchar(255);"`
 	Icd9                         string `json:"icd_9" gorm:"column:icd_9;type:varchar(255);"`
+	Icd10                        string `json:"icd_10" gorm:"column:icd_10;type:varchar(255);"`
 
 	// payload buat catatan dokter anastesi
 	AnestesiPremedikasi string `json:"anestesi_premedikasi" gorm:"column:anestesi_premedikasi;type:varchar(255);"`

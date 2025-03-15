@@ -18,6 +18,7 @@ type AsesmenAwalMedisService interface {
 	Delete(id string) error
 	GetRiwayat(noRegistrasi string, noRm string) ([]AsesmenAwalMedis, int64, error)
 	UpdatePhotos(AsesmenAwalMedis) (AsesmenAwalMedis, error)
+	GetByID(id string) (AsesmenAwalMedis, error)
 }
 
 type asesmenAwalMedisService struct {
@@ -262,4 +263,31 @@ func (service *asesmenAwalMedisService) UpdatePhotos(asesmen AsesmenAwalMedis) (
 	}
 
 	return existingAsesmen, nil
+}
+
+func (service *asesmenAwalMedisService) GetByID(id string) (AsesmenAwalMedis, error) {
+	var asesmen AsesmenAwalMedis
+
+	if err := service.conn.First(&asesmen, "id = ?", id).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return AsesmenAwalMedis{}, fmt.Errorf("data dengan ID %s tidak ditemukan", id)
+		}
+		return AsesmenAwalMedis{}, fmt.Errorf("gagal mengambil data: %v", err)
+	}
+
+	// Update URLs for photos if they exist
+	if asesmen.FotoKepala != "" {
+		url, err := helper.GetMinioURL(asesmen.FotoKepala, helper.FOTO_KEPALA)
+		if err == nil {
+			asesmen.FotoKepalaURL = url
+		}
+	}
+	if asesmen.FotoBadan != "" {
+		url, err := helper.GetMinioURL(asesmen.FotoBadan, helper.FOTO_BADAN)
+		if err == nil {
+			asesmen.FotoBadanURL = url
+		}
+	}
+
+	return asesmen, nil
 }

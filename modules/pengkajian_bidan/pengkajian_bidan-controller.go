@@ -36,8 +36,8 @@ func (c *pengkajianBidanController) Create(ctx *gin.Context) (PengkajianBidan, e
 	var pengkajianBidan PengkajianBidan
 	var createPengkajianBidan PengkajianBidanCreate
 
-	if err := ctx.Request.ParseMultipartForm(10 << 20); err != nil {
-		return PengkajianBidan{}, errors.New("permintaan tidak dapat diproses saat parsing form data, silakan coba lagi")
+	if err := ctx.Request.ParseMultipartForm(100 << 20); err != nil {
+		return PengkajianBidan{}, errors.New("permintaan tidak dapat diproses saat parsing form data, silakan coba lagi" + err.Error())
 	}
 
 	jsonData := ctx.Request.FormValue("data")
@@ -46,7 +46,7 @@ func (c *pengkajianBidanController) Create(ctx *gin.Context) (PengkajianBidan, e
 	}
 
 	if err := json.Unmarshal([]byte(jsonData), &createPengkajianBidan); err != nil {
-		return PengkajianBidan{}, errors.New("format JSON tidak valid, silakan periksa kembali struktur data yang diberikan")
+		return PengkajianBidan{}, errors.New("format JSON tidak valid, silakan periksa kembali struktur data yang diberikan" + err.Error())
 	}
 
 	fileAnatomiTubuh, err := ctx.FormFile("foto_anatomi_tubuh")
@@ -95,6 +95,9 @@ func (c *pengkajianBidanController) Create(ctx *gin.Context) (PengkajianBidan, e
 	pengkajianBidan.Tindakan = createPengkajianBidan.Tindakan
 	pengkajianBidan.Terapi = createPengkajianBidan.Terapi
 	pengkajianBidan.Evaluasi = createPengkajianBidan.Evaluasi
+	pengkajianBidan.VitalSign = createPengkajianBidan.VitalSign
+	pengkajianBidan.Anamnesa = createPengkajianBidan.Anamnesa
+	pengkajianBidan.RiwayatKehamilanPersalinanNifas = createPengkajianBidan.RiwayatKehamilanPersalinanNifas
 
 	result, err := c.service.Create(pengkajianBidan)
 	if err != nil {
@@ -149,8 +152,8 @@ func (c *pengkajianBidanController) Update(ctx *gin.Context) (PengkajianBidan, e
 	var pengkajianBidan PengkajianBidan
 	var updatePengkajianBidan PengkajianBidanUpdate
 
-	if err := ctx.Request.ParseMultipartForm(10 << 20); err != nil {
-		return PengkajianBidan{}, errors.New("permintaan tidak dapat diproses saat parsing form data, silakan coba lagi")
+	if err := ctx.Request.ParseMultipartForm(100 << 20); err != nil {
+		return PengkajianBidan{}, errors.New("permintaan tidak dapat diproses saat parsing form data, silakan coba lagi" + err.Error())
 	}
 
 	jsonData := ctx.Request.FormValue("data")
@@ -159,7 +162,7 @@ func (c *pengkajianBidanController) Update(ctx *gin.Context) (PengkajianBidan, e
 	}
 
 	if err := json.Unmarshal([]byte(jsonData), &updatePengkajianBidan); err != nil {
-		return PengkajianBidan{}, errors.New("format JSON tidak valid, silakan periksa kembali struktur data yang diberikan")
+		return PengkajianBidan{}, errors.New("format JSON tidak valid, silakan periksa kembali struktur data yang diberikan" + err.Error())
 	}
 
 	if updatePengkajianBidan.ID == "" {
@@ -209,6 +212,9 @@ func (c *pengkajianBidanController) Update(ctx *gin.Context) (PengkajianBidan, e
 	pengkajianBidan.Tindakan = updatePengkajianBidan.Tindakan
 	pengkajianBidan.Terapi = updatePengkajianBidan.Terapi
 	pengkajianBidan.Evaluasi = updatePengkajianBidan.Evaluasi
+	pengkajianBidan.VitalSign = updatePengkajianBidan.VitalSign
+	pengkajianBidan.Anamnesa = updatePengkajianBidan.Anamnesa
+	pengkajianBidan.RiwayatKehamilanPersalinanNifas = updatePengkajianBidan.RiwayatKehamilanPersalinanNifas
 
 	result, err := c.service.Update(pengkajianBidan)
 	if err != nil {

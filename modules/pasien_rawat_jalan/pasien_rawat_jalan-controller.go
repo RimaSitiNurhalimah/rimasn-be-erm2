@@ -49,8 +49,6 @@ func (c *PasienRawatJalanController) UpdateStatus(ctx *gin.Context) {
 		return
 	}
 
-	// tindakan := c.tindakanService.SendByNoReg(noRegistrasi)
-
 	pasien, err := c.service.GetByNoRegistrasi(noRegistrasi)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -59,8 +57,7 @@ func (c *PasienRawatJalanController) UpdateStatus(ctx *gin.Context) {
 
 	ctx.JSON(http.StatusOK, gin.H{
 		"message": "Status berhasil diperbarui",
-		// "tindakan": tindakan,
-		"pasien": pasien,
+		"pasien":  pasien,
 	})
 }
 
@@ -135,7 +132,8 @@ func (db *PasienRawatJalanController) GetListSelesaiLayanan(c *gin.Context) {
 	dokter := c.Query("dokter")
 	kdDokterBpjs := c.Query("kd_dokter_bpjs")
 	kdUnitLayanan := c.Query("kd_unit_layanan")
-	kdInstansi := c.Query("kd_instansi")
+	kdInstansi := c.Query("kd_instalasi")
+	tanggalRegistrasi := c.Query("tanggal_registrasi")
 
 	limit := 10
 	offset := 0
@@ -170,7 +168,7 @@ func (db *PasienRawatJalanController) GetListSelesaiLayanan(c *gin.Context) {
 		}
 	}
 
-	rawatjalan, totalRow, err := db.service.GetListSelesaiLayanan(limit, offset, page, search, kdDokter, dokter, kdDokterBpjs, kdUnitLayanan, kdInstansi)
+	rawatjalan, totalRow, err := db.service.GetListSelesaiLayanan(limit, offset, page, search, kdDokter, dokter, kdDokterBpjs, kdUnitLayanan, kdInstansi, tanggalRegistrasi)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
