@@ -3,50 +3,53 @@ package pasien_rawat_jalan
 import "time"
 
 type PasienRawatJalan struct {
-	NoRegistrasi         string    `json:"no_registrasi" gorm:"primary_key;type:varchar(30);"`
-	NoReferensi          string    `json:"no_referensi" gorm:"type:varchar(30)"`
-	Referensi            string    `json:"referensi" gorm:"type:varchar(30)"`
-	TanggalRegistrasi    string    `json:"tanggal_registrasi" gorm:"type:varchar(30)"`
-	JamMasuk             string    `json:"jam_masuk" gorm:"type:varchar(20)"`
-	NoPesertaBpjs        string    `json:"no_peserta_bpjs" gorm:"type:varchar(30)"`
-	NoRm                 string    `json:"no_rm" binding:"required" gorm:"type:varchar(30);"`
-	NoSep                string    `json:"no_sep" gorm:"type:varchar(255)"`
-	NamaPasien           string    `json:"nama_pasien" binding:"required" gorm:"type:varchar(50);"`
-	JenisKelamin         string    `json:"jenis_kelamin" gorm:"type:varchar(50)"`
-	KdUnitLayanan        int64     `json:"kd_unit_layanan" gorm:"type:int8"`
-	UnitLayanan          string    `json:"unit_layanan" gorm:"type:varchar(255)"`
-	KdInstalasi          int64     `json:"kd_instalasi" gorm:"type:int8"`
-	NamaInstalasi        string    `json:"nama_instalasi" gorm:"type:varchar(255)"`
-	CaraBayar            string    `json:"cara_bayar" gorm:"type:varchar(20)"`
-	Kelas                string    `json:"kelas" gorm:"type:varchar(225)"`
-	KdUnitBpjs           string    `json:"kd_unit_bpjs" gorm:"type:varchar(20)"`
-	StandarPelayanan     string    `json:"standar_pelayanan" gorm:"type:varchar(225)"`
-	FotoURLPasien        string    `json:"foto_url_pasien" gorm:"type:text"`
-	FotoURLIdentitas     string    `json:"foto_url_identitas" gorm:"type:text"`
-	FotoPasien           string    `json:"foto_pasien" gorm:"type:text"`
-	FotoIdentitas        string    `json:"foto_identitas" gorm:"type:text"`
-	KDDokter             int64     `json:"kd_dokter"`
-	Dokter               string    `json:"dokter"`
-	KDDokterBpjs         string    `json:"kd_dokter_bpjs"`
-	TanggalLahir         string    `json:"tanggal_lahir" gorm:"type:varchar(100)"`
-	StatusSelesaiLayanan bool      `json:"status_selesai_layanan" gorm:"type:boolean;default:false"`
-	WaktuSelesaiLayanan  string    `json:"waktu_selesai_layanan"`
-	StatusKedatangan     bool      `json:"status_kedatangan" gorm:"type:boolean;default:false"`
-	NomorAntrianPoli     string    `json:"nomor_antrian_poli" gorm:"column:nomor_antrian_poli;type:varchar(255);"`
-	KodeBooking          string    `json:"kode_booking" gorm:"type:varchar(255);"`
-	Cppt                 int64     `json:"cppt" gorm:"type:int8;default:0"`
-	OrderRadiologi       int64     `json:"order_radiologi" gorm:"type:int8;default:0"`
-	OrderLab             int64     `json:"order_lab" gorm:"type:int8;default:0"`
-	OrderObat            int64     `json:"order_obat" gorm:"type:int8;default:0"`
-	DiagnosaDokter       int64     `json:"diagnosa_dokter" gorm:"type:int8;default:0"`
-	DiagnosaPerawat      int64     `json:"diagnosa_perawat" gorm:"type:int8;default:0"`
-	TindakanCpptDokter   int64     `json:"tindakan_cppt_dokter" gorm:"type:int8;default:0"`
-	TindakanCpptPerawat  int64     `json:"tindakan_cppt_perawat" gorm:"type:int8;default:0"`
-	OrderBhp             int64     `json:"order_bhp" gorm:"type:int8;default:0"`
-	OrderAmhp            int64     `json:"order_amhp" gorm:"type:int8;default:0"`
-	Tindakan             int64     `json:"tindakan" gorm:"type:int8;default:0"`
-	CreatedAt            time.Time `json:"-" gorm:"autoCreateTime"`
-	UpdatedAt            time.Time `json:"-" gorm:"autoUpdateTime"`
+	NoRegistrasi          string    `json:"no_registrasi" gorm:"primary_key;type:varchar(30);"`
+	NoReferensi           string    `json:"no_referensi" gorm:"type:varchar(30)"`
+	Referensi             string    `json:"referensi" gorm:"type:varchar(30)"`
+	TanggalRegistrasi     string    `json:"tanggal_registrasi" gorm:"type:varchar(30)"`
+	JamMasuk              string    `json:"jam_masuk" gorm:"type:varchar(20)"`
+	NoPesertaBpjs         string    `json:"no_peserta_bpjs" gorm:"type:varchar(30)"`
+	NoRm                  string    `json:"no_rm" binding:"required" gorm:"type:varchar(30);"`
+	NoSep                 string    `json:"no_sep" gorm:"type:varchar(255)"`
+	NamaPasien            string    `json:"nama_pasien" binding:"required" gorm:"type:varchar(50);"`
+	JenisKelamin          string    `json:"jenis_kelamin" gorm:"type:varchar(50)"`
+	KdUnitLayanan         int64     `json:"kd_unit_layanan" gorm:"type:int8"`
+	UnitLayanan           string    `json:"unit_layanan" gorm:"type:varchar(255)"`
+	KdInstalasi           int64     `json:"kd_instalasi" gorm:"type:int8"`
+	NamaInstalasi         string    `json:"nama_instalasi" gorm:"type:varchar(255)"`
+	CaraBayar             string    `json:"cara_bayar" gorm:"type:varchar(20)"`
+	Kelas                 string    `json:"kelas" gorm:"type:varchar(225)"`
+	KdUnitBpjs            string    `json:"kd_unit_bpjs" gorm:"type:varchar(20)"`
+	StandarPelayanan      string    `json:"standar_pelayanan" gorm:"type:varchar(225)"`
+	FotoURLPasien         string    `json:"foto_url_pasien" gorm:"type:text"`
+	FotoURLIdentitas      string    `json:"foto_url_identitas" gorm:"type:text"`
+	FotoPasien            string    `json:"foto_pasien" gorm:"type:text"`
+	FotoIdentitas         string    `json:"foto_identitas" gorm:"type:text"`
+	KDDokter              int64     `json:"kd_dokter"`
+	Dokter                string    `json:"dokter"`
+	KDDokterBpjs          string    `json:"kd_dokter_bpjs"`
+	TanggalLahir          string    `json:"tanggal_lahir" gorm:"type:varchar(100)"`
+	StatusSelesaiLayanan  bool      `json:"status_selesai_layanan" gorm:"type:boolean;default:false"`
+	WaktuSelesaiLayanan   string    `json:"waktu_selesai_layanan"`
+	StatusKedatangan      bool      `json:"status_kedatangan" gorm:"type:boolean;default:false"`
+	NomorAntrianPoli      string    `json:"nomor_antrian_poli" gorm:"column:nomor_antrian_poli;type:varchar(255);"`
+	KodeBooking           string    `json:"kode_booking" gorm:"type:varchar(255);"`
+	Cppt                  int64     `json:"cppt" gorm:"type:int8;default:0"`
+	OrderRadiologi        int64     `json:"order_radiologi" gorm:"type:int8;default:0"`
+	OrderLab              int64     `json:"order_lab" gorm:"type:int8;default:0"`
+	OrderObat             int64     `json:"order_obat" gorm:"type:int8;default:0"`
+	DiagnosaDokter        int64     `json:"diagnosa_dokter" gorm:"type:int8;default:0"`
+	DiagnosaPerawat       int64     `json:"diagnosa_perawat" gorm:"type:int8;default:0"`
+	TindakanCpptDokter    int64     `json:"tindakan_cppt_dokter" gorm:"type:int8;default:0"`
+	TindakanCpptPerawat   int64     `json:"tindakan_cppt_perawat" gorm:"type:int8;default:0"`
+	OrderBhp              int64     `json:"order_bhp" gorm:"type:int8;default:0"`
+	OrderAmhp             int64     `json:"order_amhp" gorm:"type:int8;default:0"`
+	Tindakan              int64     `json:"tindakan" gorm:"type:int8;default:0"`
+	PasienSelesai         int64     `json:"pasien_selesai" gorm:"type:int8;default:0"`
+	PasienProses          int64     `json:"pasien_proses" gorm:"type:int8;default:0"`
+	PasienBelumKonfirmasi int64     `json:"pasien_belum_konfirmasi" gorm:"type:int8;default:0"`
+	CreatedAt             time.Time `json:"-" gorm:"autoCreateTime"`
+	UpdatedAt             time.Time `json:"-" gorm:"autoUpdateTime"`
 }
 
 type PasienRawatJalanStatus struct {
