@@ -36,8 +36,8 @@ func (c *pengkajianBidanController) Create(ctx *gin.Context) (PengkajianBidan, e
 	var pengkajianBidan PengkajianBidan
 	var createPengkajianBidan PengkajianBidanCreate
 
-	if err := ctx.Request.ParseMultipartForm(10 << 20); err != nil {
-		return PengkajianBidan{}, errors.New("permintaan tidak dapat diproses saat parsing form data, silakan coba lagi")
+	if err := ctx.Request.ParseMultipartForm(100 << 20); err != nil {
+		return PengkajianBidan{}, errors.New("permintaan tidak dapat diproses saat parsing form data, silakan coba lagi" + err.Error())
 	}
 
 	jsonData := ctx.Request.FormValue("data")
@@ -46,7 +46,7 @@ func (c *pengkajianBidanController) Create(ctx *gin.Context) (PengkajianBidan, e
 	}
 
 	if err := json.Unmarshal([]byte(jsonData), &createPengkajianBidan); err != nil {
-		return PengkajianBidan{}, errors.New("format JSON tidak valid, silakan periksa kembali struktur data yang diberikan")
+		return PengkajianBidan{}, errors.New("format JSON tidak valid, silakan periksa kembali struktur data yang diberikan" + err.Error())
 	}
 
 	fileAnatomiTubuh, err := ctx.FormFile("foto_anatomi_tubuh")
