@@ -34,6 +34,13 @@ type CpptService interface {
 	UpdateTindakanCpptDokter(input *TindakanCpptDokterUpdate) (*TindakanCpptDokter, error)
 	UpdateDiagnosaSekunderPerawat(input *DiagnosaSekunderPerawatUpdate) (*DiagnosaSekunderPerawat, error)
 	UpdateTindakanCpptPerawat(input *TindakanCpptPerawatUpdate) (*TindakanCpptPerawat, error)
+	CreateDiagnosaSekunderCaseMix(input *DiagnosaSekunderCaseMixCreate) (*DiagnosaSekunderCaseMix, error)
+	CreateTindakanDokterCaseMix(input *TindakanCpptDokterCaseMixCreate) (*TindakanCpptDokterCaseMix, error)
+	UpdateDiagnosaSekunderCaseMix(input *DiagnosaSekunderUpdate) (*DiagnosaSekunderCaseMix, error)
+	UpdateTindakanDokterCaseMix(input *TindakanCpptDokterUpdate) (*TindakanCpptDokterCaseMix, error)
+	DeleteDiagnosaSekunderCaseMix(id string) error
+	DeleteTindakanDokterCaseMix(id string) error
+	GetListDiagnosaAndTindakanDokterCaseMix(noRegistrasi string) (map[string]interface{}, error)
 }
 
 type cpptService struct {
@@ -601,4 +608,117 @@ func (s *cpptService) UpdateTindakanCpptPerawat(input *TindakanCpptPerawatUpdate
 	}
 
 	return &tindakan, nil
+}
+
+func (s *cpptService) CreateDiagnosaSekunderCaseMix(input *DiagnosaSekunderCaseMixCreate) (*DiagnosaSekunderCaseMix, error) {
+	now := time.Now()
+	diagnosaSekunder := &DiagnosaSekunderCaseMix{
+		Id:           now.Format("20060102150405"),
+		NoRegistrasi: input.NoRegistrasi,
+		KdICD_10:     input.KdICD_10,
+		NamaICD_10:   input.NamaICD_10,
+		Deskripsi:    input.Deskripsi,
+		Kategori:     input.Kategori,
+	}
+
+	if err := s.db.Create(diagnosaSekunder).Error; err != nil {
+		return nil, err
+	}
+
+	return diagnosaSekunder, nil
+}
+
+func (s *cpptService) CreateTindakanDokterCaseMix(input *TindakanCpptDokterCaseMixCreate) (*TindakanCpptDokterCaseMix, error) {
+	now := time.Now()
+	tindakan := &TindakanCpptDokterCaseMix{
+		Id:           now.Format("20060102150405"),
+		NoRegistrasi: input.NoRegistrasi,
+		KdICD_9:      input.KdICD_9,
+		NamaICD_9:    input.NamaICD_9,
+		Deskripsi:    input.Deskripsi,
+	}
+
+	if err := s.db.Create(tindakan).Error; err != nil {
+		return nil, err
+	}
+
+	return tindakan, nil
+}
+
+func (s *cpptService) UpdateDiagnosaSekunderCaseMix(input *DiagnosaSekunderUpdate) (*DiagnosaSekunderCaseMix, error) {
+	var diagnosa DiagnosaSekunderCaseMix
+	if err := s.db.Where("id = ?", input.Id).First(&diagnosa).Error; err != nil {
+		return nil, fmt.Errorf("diagnosa not found: %v", err)
+	}
+
+	updates := map[string]interface{}{
+		"kd_icd_10":   input.KdICD_10,
+		"nama_icd_10": input.NamaICD_10,
+		"deskripsi":   input.Deskripsi,
+	}
+
+	if err := s.db.Model(&diagnosa).Updates(updates).Error; err != nil {
+		return nil, err
+	}
+
+	return &diagnosa, nil
+}
+
+func (s *cpptService) UpdateTindakanDokterCaseMix(input *TindakanCpptDokterUpdate) (*TindakanCpptDokterCaseMix, error) {
+	var tindakan TindakanCpptDokterCaseMix
+	if err := s.db.Where("id = ?", input.Id).First(&tindakan).Error; err != nil {
+		return nil, fmt.Errorf("tindakan not found: %v", err)
+	}
+
+	updates := map[string]interface{}{
+		"kd_icd_9":   input.KdICD_9,
+		"nama_icd_9": input.NamaICD_9,
+		"deskripsi":  input.Deskripsi,
+	}
+
+	if err := s.db.Model(&tindakan).Updates(updates).Error; err != nil {
+		return nil, err
+	}
+
+	return &tindakan, nil
+}
+
+func (s *cpptService) DeleteDiagnosaSekunderCaseMix(id string) error {
+	result := s.db.Exec("DELETE FROM erm.diagnosa_sekunder_case_mix WHERE id = ?", id)
+	if result.Error != nil {
+		return result.Error
+	}
+	if result.RowsAffected == 0 {
+		return fmt.Errorf("no record found with id: %s", id)
+	}
+	return nil
+}
+
+func (s *cpptService) DeleteTindakanDokterCaseMix(id string) error {
+	result := s.db.Exec("DELETE FROM erm.tindakan_cppt_dokter_case_mix WHERE id = ?", id)
+	if result.Error != nil {
+		return result.Error
+	}
+	if result.RowsAffected == 0 {
+		return fmt.Errorf("no record found with id: %s", id)
+	}
+	return nil
+}
+
+func (s *cpptService) GetListDiagnosaAndTindakanDokterCaseMix(noRegistrasi string) (map[string]interface{}, error) {
+	var diagnosa []DiagnosaSekunderCaseMix
+	var tindakan []TindakanCpptDokterCaseMix
+
+	if err := s.db.Where("no_registrasi = ?", noRegistrasi).Find(&diagnosa).Error; err != nil {
+		return nil, err
+	}
+
+	if err := s.db.Where("no_registrasi = ?", noRegistrasi).Find(&tindakan).Error; err != nil {
+		return nil, err
+	}
+
+	return map[string]interface{}{
+		"diagnosa_sekunder": diagnosa,
+		"tindakan":          tindakan,
+	}, nil
 }

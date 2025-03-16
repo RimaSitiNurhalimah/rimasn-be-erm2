@@ -199,6 +199,39 @@ type TindakanCpptPerawatUpdate struct {
 	Deskripsi string `json:"deskripsi"`
 }
 
+type DiagnosaSekunderCaseMix struct {
+	Id           string    `json:"id"`
+	NoRegistrasi string    `json:"no_registrasi"`
+	KdICD_10     string    `json:"kd_icd_10"`
+	NamaICD_10   string    `json:"nama_icd_10"`
+	Deskripsi    string    `json:"deskripsi"`
+	Kategori     string    `json:"kategori"`
+	CreatedAt    time.Time `json:"-" gorm:"autoCreateTime"`
+}
+
+type DiagnosaSekunderCaseMixCreate struct {
+	NoRegistrasi string `json:"no_registrasi"`
+	KdICD_10     string `json:"kd_icd_10"`
+	NamaICD_10   string `json:"nama_icd_10"`
+	Deskripsi    string `json:"deskripsi"`
+	Kategori     string `json:"kategori"`
+}
+
+type TindakanCpptDokterCaseMix struct {
+	Id           string    `json:"id"`
+	NoRegistrasi string    `json:"no_registrasi"`
+	KdICD_9      string    `json:"kd_icd_9"`
+	NamaICD_9    string    `json:"nama_icd_9"`
+	Deskripsi    string    `json:"deskripsi"`
+	CreatedAt    time.Time `json:"-" gorm:"autoCreateTime"`
+}
+
+type TindakanCpptDokterCaseMixCreate struct {
+	NoRegistrasi string `json:"no_registrasi"`
+	KdICD_9      string `json:"kd_icd_9"`
+	NamaICD_9    string `json:"nama_icd_9"`
+	Deskripsi    string `json:"deskripsi"`
+}
 
 func (Cppt) TableName() string {
 	return "erm.cppt"
@@ -220,3 +253,10 @@ func (TindakanCpptPerawat) TableName() string {
 	return "erm.tindakan_cppt_perawat"
 }
 
+func (DiagnosaSekunderCaseMix) TableName() string {
+	return "erm.diagnosa_sekunder_case_mix"
+}
+
+func (TindakanCpptDokterCaseMix) TableName() string {
+	return "erm.tindakan_cppt_dokter_case_mix"
+}
