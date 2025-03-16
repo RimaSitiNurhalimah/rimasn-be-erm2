@@ -34,13 +34,13 @@ type CpptService interface {
 	UpdateTindakanCpptDokter(input *TindakanCpptDokterUpdate) (*TindakanCpptDokter, error)
 	UpdateDiagnosaSekunderPerawat(input *DiagnosaSekunderPerawatUpdate) (*DiagnosaSekunderPerawat, error)
 	UpdateTindakanCpptPerawat(input *TindakanCpptPerawatUpdate) (*TindakanCpptPerawat, error)
-	CreateDiagnosaSekunderCaseMix(input *DiagnosaSekunderCaseMixCreate) (*DiagnosaSekunderCaseMix, error)
-	CreateTindakanDokterCaseMix(input *TindakanCpptDokterCaseMixCreate) (*TindakanCpptDokterCaseMix, error)
-	UpdateDiagnosaSekunderCaseMix(input *DiagnosaSekunderUpdate) (*DiagnosaSekunderCaseMix, error)
-	UpdateTindakanDokterCaseMix(input *TindakanCpptDokterUpdate) (*TindakanCpptDokterCaseMix, error)
-	DeleteDiagnosaSekunderCaseMix(id string) error
-	DeleteTindakanDokterCaseMix(id string) error
-	GetListDiagnosaAndTindakanDokterCaseMix(noRegistrasi string) (map[string]interface{}, error)
+	CreateDiagnosaSekunderRekamMedik(input *DiagnosaSekunderRekamMedikCreate) (*DiagnosaSekunderRekamMedik, error)
+	CreateTindakanDokterRekamMedik(input *TindakanCpptDokterRekamMedikCreate) (*TindakanCpptDokterRekamMedik, error)
+	UpdateDiagnosaSekunderRekamMedik(input *DiagnosaSekunderRekamMedikUpdate) (*DiagnosaSekunderRekamMedik, error)
+	UpdateTindakanDokterRekamMedik(input *TindakanCpptDokterRekamMedikUpdate) (*TindakanCpptDokterRekamMedik, error)
+	DeleteDiagnosaSekunderRekamMedik(id string) error
+	DeleteTindakanDokterRekamMedik(id string) error
+	GetListDiagnosaAndTindakanDokterRekamMedik(noRegistrasi string) (map[string]interface{}, error)
 }
 
 type cpptService struct {
@@ -610,9 +610,9 @@ func (s *cpptService) UpdateTindakanCpptPerawat(input *TindakanCpptPerawatUpdate
 	return &tindakan, nil
 }
 
-func (s *cpptService) CreateDiagnosaSekunderCaseMix(input *DiagnosaSekunderCaseMixCreate) (*DiagnosaSekunderCaseMix, error) {
+func (s *cpptService) CreateDiagnosaSekunderRekamMedik(input *DiagnosaSekunderRekamMedikCreate) (*DiagnosaSekunderRekamMedik, error) {
 	now := time.Now()
-	diagnosaSekunder := &DiagnosaSekunderCaseMix{
+	diagnosaSekunder := &DiagnosaSekunderRekamMedik{
 		Id:           now.Format("20060102150405"),
 		NoRegistrasi: input.NoRegistrasi,
 		KdICD_10:     input.KdICD_10,
@@ -628,9 +628,9 @@ func (s *cpptService) CreateDiagnosaSekunderCaseMix(input *DiagnosaSekunderCaseM
 	return diagnosaSekunder, nil
 }
 
-func (s *cpptService) CreateTindakanDokterCaseMix(input *TindakanCpptDokterCaseMixCreate) (*TindakanCpptDokterCaseMix, error) {
+func (s *cpptService) CreateTindakanDokterRekamMedik(input *TindakanCpptDokterRekamMedikCreate) (*TindakanCpptDokterRekamMedik, error) {
 	now := time.Now()
-	tindakan := &TindakanCpptDokterCaseMix{
+	tindakan := &TindakanCpptDokterRekamMedik{
 		Id:           now.Format("20060102150405"),
 		NoRegistrasi: input.NoRegistrasi,
 		KdICD_9:      input.KdICD_9,
@@ -645,8 +645,8 @@ func (s *cpptService) CreateTindakanDokterCaseMix(input *TindakanCpptDokterCaseM
 	return tindakan, nil
 }
 
-func (s *cpptService) UpdateDiagnosaSekunderCaseMix(input *DiagnosaSekunderUpdate) (*DiagnosaSekunderCaseMix, error) {
-	var diagnosa DiagnosaSekunderCaseMix
+func (s *cpptService) UpdateDiagnosaSekunderRekamMedik(input *DiagnosaSekunderRekamMedikUpdate) (*DiagnosaSekunderRekamMedik, error) {
+	var diagnosa DiagnosaSekunderRekamMedik
 	if err := s.db.Where("id = ?", input.Id).First(&diagnosa).Error; err != nil {
 		return nil, fmt.Errorf("diagnosa not found: %v", err)
 	}
@@ -664,8 +664,8 @@ func (s *cpptService) UpdateDiagnosaSekunderCaseMix(input *DiagnosaSekunderUpdat
 	return &diagnosa, nil
 }
 
-func (s *cpptService) UpdateTindakanDokterCaseMix(input *TindakanCpptDokterUpdate) (*TindakanCpptDokterCaseMix, error) {
-	var tindakan TindakanCpptDokterCaseMix
+func (s *cpptService) UpdateTindakanDokterRekamMedik(input *TindakanCpptDokterRekamMedikUpdate) (*TindakanCpptDokterRekamMedik, error) {
+	var tindakan TindakanCpptDokterRekamMedik
 	if err := s.db.Where("id = ?", input.Id).First(&tindakan).Error; err != nil {
 		return nil, fmt.Errorf("tindakan not found: %v", err)
 	}
@@ -683,8 +683,8 @@ func (s *cpptService) UpdateTindakanDokterCaseMix(input *TindakanCpptDokterUpdat
 	return &tindakan, nil
 }
 
-func (s *cpptService) DeleteDiagnosaSekunderCaseMix(id string) error {
-	result := s.db.Exec("DELETE FROM erm.diagnosa_sekunder_case_mix WHERE id = ?", id)
+func (s *cpptService) DeleteDiagnosaSekunderRekamMedik(id string) error {
+	result := s.db.Exec("DELETE FROM erm.diagnosa_sekunder_rekam_medik WHERE id = ?", id)
 	if result.Error != nil {
 		return result.Error
 	}
@@ -694,8 +694,8 @@ func (s *cpptService) DeleteDiagnosaSekunderCaseMix(id string) error {
 	return nil
 }
 
-func (s *cpptService) DeleteTindakanDokterCaseMix(id string) error {
-	result := s.db.Exec("DELETE FROM erm.tindakan_cppt_dokter_case_mix WHERE id = ?", id)
+func (s *cpptService) DeleteTindakanDokterRekamMedik(id string) error {
+	result := s.db.Exec("DELETE FROM erm.tindakan_cppt_dokter_rekam_medik WHERE id = ?", id)
 	if result.Error != nil {
 		return result.Error
 	}
@@ -705,9 +705,9 @@ func (s *cpptService) DeleteTindakanDokterCaseMix(id string) error {
 	return nil
 }
 
-func (s *cpptService) GetListDiagnosaAndTindakanDokterCaseMix(noRegistrasi string) (map[string]interface{}, error) {
-	var diagnosa []DiagnosaSekunderCaseMix
-	var tindakan []TindakanCpptDokterCaseMix
+func (s *cpptService) GetListDiagnosaAndTindakanDokterRekamMedik(noRegistrasi string) (map[string]interface{}, error) {
+	var diagnosa []DiagnosaSekunderRekamMedik
+	var tindakan []TindakanCpptDokterRekamMedik	
 
 	if err := s.db.Where("no_registrasi = ?", noRegistrasi).Find(&diagnosa).Error; err != nil {
 		return nil, err

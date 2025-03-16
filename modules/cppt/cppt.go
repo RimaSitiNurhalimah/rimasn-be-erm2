@@ -199,7 +199,7 @@ type TindakanCpptPerawatUpdate struct {
 	Deskripsi string `json:"deskripsi"`
 }
 
-type DiagnosaSekunderCaseMix struct {
+type DiagnosaSekunderRekamMedik struct {
 	Id           string    `json:"id"`
 	NoRegistrasi string    `json:"no_registrasi"`
 	KdICD_10     string    `json:"kd_icd_10"`
@@ -209,7 +209,7 @@ type DiagnosaSekunderCaseMix struct {
 	CreatedAt    time.Time `json:"-" gorm:"autoCreateTime"`
 }
 
-type DiagnosaSekunderCaseMixCreate struct {
+type DiagnosaSekunderRekamMedikCreate struct {
 	NoRegistrasi string `json:"no_registrasi"`
 	KdICD_10     string `json:"kd_icd_10"`
 	NamaICD_10   string `json:"nama_icd_10"`
@@ -217,7 +217,7 @@ type DiagnosaSekunderCaseMixCreate struct {
 	Kategori     string `json:"kategori"`
 }
 
-type TindakanCpptDokterCaseMix struct {
+type TindakanCpptDokterRekamMedik struct {
 	Id           string    `json:"id"`
 	NoRegistrasi string    `json:"no_registrasi"`
 	KdICD_9      string    `json:"kd_icd_9"`
@@ -226,11 +226,25 @@ type TindakanCpptDokterCaseMix struct {
 	CreatedAt    time.Time `json:"-" gorm:"autoCreateTime"`
 }
 
-type TindakanCpptDokterCaseMixCreate struct {
+type TindakanCpptDokterRekamMedikCreate struct {
 	NoRegistrasi string `json:"no_registrasi"`
 	KdICD_9      string `json:"kd_icd_9"`
 	NamaICD_9    string `json:"nama_icd_9"`
 	Deskripsi    string `json:"deskripsi"`
+}
+
+type TindakanCpptDokterRekamMedikUpdate struct {
+	Id        string `json:"id"`
+	KdICD_9   string `json:"kd_icd_9"`
+	NamaICD_9 string `json:"nama_icd_9"`
+	Deskripsi string `json:"deskripsi"`
+}
+
+type DiagnosaSekunderRekamMedikUpdate struct {
+	Id         string `json:"id"`
+	KdICD_10   string `json:"kd_icd_10"`
+	NamaICD_10 string `json:"nama_icd_10"`
+	Deskripsi  string `json:"deskripsi"`
 }
 
 func (Cppt) TableName() string {
@@ -253,10 +267,10 @@ func (TindakanCpptPerawat) TableName() string {
 	return "erm.tindakan_cppt_perawat"
 }
 
-func (DiagnosaSekunderCaseMix) TableName() string {
-	return "erm.diagnosa_sekunder_case_mix"
+func (DiagnosaSekunderRekamMedik) TableName() string {
+	return "erm.diagnosa_sekunder_rekam_medik"
 }
 
-func (TindakanCpptDokterCaseMix) TableName() string {
-	return "erm.tindakan_cppt_dokter_case_mix"
+func (TindakanCpptDokterRekamMedik) TableName() string {
+	return "erm.tindakan_cppt_dokter_rekam_medik"
 }

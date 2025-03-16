@@ -502,14 +502,14 @@ func (c *CpptController) UpdateTindakanPerawat(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, result)
 }
 
-func (c *CpptController) CreateDiagnosaSekunderCaseMix(ctx *gin.Context) {
-	var input DiagnosaSekunderCaseMixCreate
+func (c *CpptController) CreateDiagnosaSekunderRekamMedik(ctx *gin.Context) {
+	var input DiagnosaSekunderRekamMedikCreate
 	if err := ctx.ShouldBindJSON(&input); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
 		return
 	}
 
-	result, err := c.service.CreateDiagnosaSekunderCaseMix(&input)
+	result, err := c.service.CreateDiagnosaSekunderRekamMedik(&input)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -518,14 +518,14 @@ func (c *CpptController) CreateDiagnosaSekunderCaseMix(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, result)
 }
 
-func (c *CpptController) CreateTindakanDokterCaseMix(ctx *gin.Context) {
-	var input TindakanCpptDokterCaseMixCreate
+func (c *CpptController) CreateTindakanDokterRekamMedik(ctx *gin.Context) {
+	var input TindakanCpptDokterRekamMedikCreate
 	if err := ctx.ShouldBindJSON(&input); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
 		return
 	}
 
-	result, err := c.service.CreateTindakanDokterCaseMix(&input)
+	result, err := c.service.CreateTindakanDokterRekamMedik(&input)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -534,14 +534,14 @@ func (c *CpptController) CreateTindakanDokterCaseMix(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, result)
 }
 
-func (c *CpptController) UpdateDiagnosaSekunderCaseMix(ctx *gin.Context) {
-	var input DiagnosaSekunderUpdate
+func (c *CpptController) UpdateDiagnosaSekunderRekamMedik(ctx *gin.Context) {
+	var input DiagnosaSekunderRekamMedikUpdate
 	if err := ctx.ShouldBindJSON(&input); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
 		return
 	}
 
-	result, err := c.service.UpdateDiagnosaSekunderCaseMix(&input)
+	result, err := c.service.UpdateDiagnosaSekunderRekamMedik(&input)	
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -550,14 +550,14 @@ func (c *CpptController) UpdateDiagnosaSekunderCaseMix(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, result)
 }
 
-func (c *CpptController) UpdateTindakanDokterCaseMix(ctx *gin.Context) {
-	var input TindakanCpptDokterUpdate
+func (c *CpptController) UpdateTindakanDokterRekamMedik(ctx *gin.Context) {
+	var input TindakanCpptDokterRekamMedikUpdate
 	if err := ctx.ShouldBindJSON(&input); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
 		return
 	}
 
-	result, err := c.service.UpdateTindakanDokterCaseMix(&input)
+	result, err := c.service.UpdateTindakanDokterRekamMedik(&input)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -566,14 +566,14 @@ func (c *CpptController) UpdateTindakanDokterCaseMix(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, result)
 }
 
-func (c *CpptController) DeleteDiagnosaSekunderCaseMix(ctx *gin.Context) {
+func (c *CpptController) DeleteDiagnosaSekunderRekamMedik(ctx *gin.Context) {
 	id := ctx.Param("id")
 	if id == "" {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "id tidak boleh kosong"})
 		return
 	}
 
-	err := c.service.DeleteDiagnosaSekunderCaseMix(id)
+	err := c.service.DeleteDiagnosaSekunderRekamMedik(id)
 	if err != nil {
 		if err.Error() == fmt.Sprintf("no record found with id: %s", id) {
 			ctx.JSON(http.StatusNotFound, gin.H{"error": "data tidak ditemukan"})
@@ -586,14 +586,14 @@ func (c *CpptController) DeleteDiagnosaSekunderCaseMix(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, gin.H{"message": "diagnosa sekunder case mix berhasil dihapus"})
 }
 
-func (c *CpptController) DeleteTindakanDokterCaseMix(ctx *gin.Context) {
+func (c *CpptController) DeleteTindakanDokterRekamMedik(ctx *gin.Context) {
 	id := ctx.Param("id")
 	if id == "" {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "id tidak boleh kosong"})
 		return
 	}
 
-	err := c.service.DeleteTindakanDokterCaseMix(id)
+	err := c.service.DeleteTindakanDokterRekamMedik(id)
 	if err != nil {
 		if err.Error() == fmt.Sprintf("no record found with id: %s", id) {
 			ctx.JSON(http.StatusNotFound, gin.H{"error": "data tidak ditemukan"})
@@ -606,28 +606,28 @@ func (c *CpptController) DeleteTindakanDokterCaseMix(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, gin.H{"message": "tindakan dokter case mix berhasil dihapus"})
 }
 
-func (c *CpptController) GetListDiagnosaAndTindakanDokterCaseMix(ctx *gin.Context) {
+func (c *CpptController) GetListDiagnosaAndTindakanDokterRekamMedik(ctx *gin.Context) {
 	noRegistrasi := ctx.Param("no_registrasi")
 	if noRegistrasi == "" {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
 		return
 	}
 
-	result, err := c.service.GetListDiagnosaAndTindakanDokterCaseMix(noRegistrasi)
+	result, err := c.service.GetListDiagnosaAndTindakanDokterRekamMedik(noRegistrasi)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
 
-	diagnosa := result["diagnosa_sekunder"].([]DiagnosaSekunderCaseMix)
-	tindakan := result["tindakan"].([]TindakanCpptDokterCaseMix)
+	diagnosa := result["diagnosa_sekunder"].([]DiagnosaSekunderRekamMedik)
+	tindakan := result["tindakan"].([]TindakanCpptDokterRekamMedik)
 
 	if len(diagnosa) == 0 && len(tindakan) == 0 {
 		ctx.JSON(http.StatusOK, gin.H{
 			"message": "Data tidak ditemukan",
 			"data": map[string]interface{}{
-				"diagnosa_sekunder": []DiagnosaSekunderCaseMix{},
-				"tindakan":          []TindakanCpptDokterCaseMix{},
+				"diagnosa_sekunder": []DiagnosaSekunderRekamMedik{},
+				"tindakan":          []TindakanCpptDokterRekamMedik{},
 			},
 		})
 		return
