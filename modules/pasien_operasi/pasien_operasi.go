@@ -60,6 +60,7 @@ type PasienOperasi struct {
 	NamaRuanganOperasi            string `json:"nama_ruangan_operasi" gorm:"column:nama_ruangan_operasi;type:varchar(255);"`
 	KdGedungOperasi               int64  `json:"kd_gedung_operasi" gorm:"column:kd_gedung_operasi;type:int;"`
 	NamaGedungOperasi             string `json:"nama_gedung_operasi" gorm:"column:nama_gedung_operasi;type:varchar(255);"`
+	MutasiRuangan                 string `json:"mutasi_ruangan" gorm:"column:mutasi_ruangan;type:varchar(255);"`
 
 	// payload buat catatan dokter operat
 	SignIn                       string `json:"sign_in" gorm:"column:sign_in;type:varchar(255);"`
