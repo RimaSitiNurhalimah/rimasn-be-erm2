@@ -6,6 +6,7 @@ type AskepHd struct {
 	NoRM                      string `json:"no_rm"`
 	Nama                      string `json:"nama"`
 	TglLahir                  string `json:"tgl_lahir"`
+	JenisKelamin              string `json:"jenis_kelamin"`
 	TanggalJam                string `json:"tanggal_jam"`
 	NoMesin                   string `json:"no_mesin"`
 	HemodialisisKe            string `json:"hemodialisis_ke"`
@@ -152,6 +153,7 @@ type AskepHd struct {
 
 type AskepHdCreate struct {
 	NoRegistrasi              string `json:"no_registrasi"`
+	JenisKelamin              string `json:"jenis_kelamin"`
 	NoRM                      string `json:"no_rm"`
 	Nama                      string `json:"nama"`
 	TglLahir                  string `json:"tgl_lahir"`
@@ -301,6 +303,7 @@ type AskepHdCreate struct {
 
 type AskepHdUpdate struct {
 	Id                        string `json:"id"`
+	JenisKelamin              string `json:"jenis_kelamin"`
 	NoRegistrasi              string `json:"no_registrasi"`
 	NoRM                      string `json:"no_rm"`
 	Nama                      string `json:"nama"`

@@ -41,6 +41,7 @@ func (s *askepHdService) Create(input *AskepHdCreate) (*AskepHd, error) {
 	askepHd := &AskepHd{
 		Id:                           now.Format("20060102150405"),
 		NoRegistrasi:                 input.NoRegistrasi,
+		JenisKelamin:                 input.JenisKelamin,
 		NoRM:                         input.NoRM,
 		Nama:                         input.Nama,
 		TglLahir:                     input.TglLahir,
@@ -191,6 +192,7 @@ func (s *askepHdService) Update(id string, input *AskepHdUpdate) (*AskepHd, erro
 	}
 
 	askepHd.NoRegistrasi = input.NoRegistrasi
+	askepHd.JenisKelamin = input.JenisKelamin
 	askepHd.NoRM = input.NoRM
 	askepHd.Nama = input.Nama
 	askepHd.TglLahir = input.TglLahir
