@@ -199,6 +199,7 @@ type TindakanCpptPerawatUpdate struct {
 	Deskripsi string `json:"deskripsi"`
 }
 
+
 func (Cppt) TableName() string {
 	return "erm.cppt"
 }
@@ -218,3 +219,4 @@ func (DiagnosaSekunderPerawat) TableName() string {
 func (TindakanCpptPerawat) TableName() string {
 	return "erm.tindakan_cppt_perawat"
 }
+
