@@ -35,6 +35,8 @@ func (controller *pasienIGDController) GetList(c *gin.Context) {
 	search := c.Query("search")
 	kdUnitLayanan := c.DefaultQuery("kd_unit_layanan", "")
 	kdInstalasi := c.DefaultQuery("kd_instalasi", "")
+	tanggalAwal := c.DefaultQuery("tanggal_awal", "")
+	tanggalAkhir := c.DefaultQuery("tanggal_akhir", "")
 
 	kd_dokterStr := c.Query("kd_dokter")
 	var kd_dokter *int
@@ -52,7 +54,7 @@ func (controller *pasienIGDController) GetList(c *gin.Context) {
 		offset = (page - 1) * limit
 	}
 
-	pasienIgd, totalRow, err := controller.service.GetList(limit, offset, page, kd_dokter, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi)
+	pasienIgd, totalRow, err := controller.service.GetList(limit, offset, page, kd_dokter, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi, tanggalAwal, tanggalAkhir)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -73,12 +75,14 @@ func (controller *pasienIGDController) GetListPasienSelesai(c *gin.Context) {
 	kdUnitLayanan := c.DefaultQuery("kd_unit_layanan", "")
 	kdInstalasi := c.DefaultQuery("kd_instalasi", "")
 	caraBayar := c.DefaultQuery("cara_bayar", "")
+	tanggalAwal := c.DefaultQuery("tanggal_awal", "")
+	tanggalAkhir := c.DefaultQuery("tanggal_akhir", "")
 
 	if page > 1 {
 		offset = (page - 1) * limit
 	}
 
-	pasienIgd, totalRow, err := controller.service.GetListPasienSelesai(limit, offset, page, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi, caraBayar)
+	pasienIgd, totalRow, err := controller.service.GetListPasienSelesai(limit, offset, page, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi, caraBayar, tanggalAwal, tanggalAkhir)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return

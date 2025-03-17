@@ -40,6 +40,8 @@ type ListPasienRawatBersamaParams struct {
 	Offset              int
 	Page                int
 	Search              string
+	TanggalAwal         string
+	TanggalAkhir        string
 }
 
 type pasienRawatBersamaService struct {
@@ -157,6 +159,13 @@ func (s *pasienRawatBersamaService) GetListPasienRawatBersamaPengirim(params Lis
 
 	if params.TanggalRegistrasi != "" {
 		query = query.Where("tanggal_registrasi = ?", params.TanggalRegistrasi)
+	} else if params.TanggalAwal != "" || params.TanggalAkhir != "" {
+		if params.TanggalAwal == "" || params.TanggalAkhir == "" {
+			return nil, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
+		}
+
+		query = query.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
+			params.TanggalAwal, params.TanggalAkhir)
 	}
 
 	if params.KdInstalasi != 0 {
@@ -237,6 +246,13 @@ func (s *pasienRawatBersamaService) GetListPasienRawatBersamaPenerima(params Lis
 
 	if params.TanggalRegistrasi != "" {
 		query = query.Where("tanggal_registrasi = ?", params.TanggalRegistrasi)
+	} else if params.TanggalAwal != "" || params.TanggalAkhir != "" {
+		if params.TanggalAwal == "" || params.TanggalAkhir == "" {
+			return nil, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
+		}
+
+		query = query.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
+			params.TanggalAwal, params.TanggalAkhir)
 	}
 
 	if params.KdInstalasi != 0 {

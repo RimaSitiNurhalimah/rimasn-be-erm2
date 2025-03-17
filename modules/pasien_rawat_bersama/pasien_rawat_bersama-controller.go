@@ -49,6 +49,8 @@ func (c *PasienRawatBersamaController) GetListPasienRawatBersamaPengirim(ctx *gi
 	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
 	search := ctx.Query("search")
 	offset := (page - 1) * limit
+	tanggalAwal := ctx.DefaultQuery("tanggal_awal", "")
+	tanggalAkhir := ctx.DefaultQuery("tanggal_akhir", "")
 
 	params := ListPasienRawatBersamaParams{
 		NoRegistrasi:      noRegistrasi,
@@ -63,6 +65,8 @@ func (c *PasienRawatBersamaController) GetListPasienRawatBersamaPengirim(ctx *gi
 		Offset:            offset,
 		Page:              page,
 		Search:            search,
+		TanggalAwal:       tanggalAwal,
+		TanggalAkhir:      tanggalAkhir,
 	}
 
 	results, total, err := c.service.GetListPasienRawatBersamaPengirim(params)
@@ -90,6 +94,8 @@ func (c *PasienRawatBersamaController) GetListPasienRawatBersamaPenerima(ctx *gi
 	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
 	search := ctx.Query("search")
 	offset := (page - 1) * limit
+	tanggalAwal := ctx.DefaultQuery("tanggal_awal", "")
+	tanggalAkhir := ctx.DefaultQuery("tanggal_akhir", "")
 
 	params := ListPasienRawatBersamaParams{
 		NoRegistrasi:      noRegistrasi,
@@ -104,6 +110,8 @@ func (c *PasienRawatBersamaController) GetListPasienRawatBersamaPenerima(ctx *gi
 		Offset:            offset,
 		Page:              page,
 		Search:            search,
+		TanggalAwal:       tanggalAwal,
+		TanggalAkhir:      tanggalAkhir,
 	}
 
 	results, total, err := c.service.GetListPasienRawatBersamaPenerima(params)
