@@ -61,7 +61,11 @@ func (s *pasienRawatJalanService) GetList(limit, offset, page int, search string
 			(SELECT COUNT(*) FROM erm.tindakan_cppt_perawat WHERE tindakan_cppt_perawat.noregistrasi = pasien_rawat_jalan.no_registrasi) as tindakan_cppt_perawat,
 			(SELECT COUNT(*) FROM erm.order_bhp WHERE order_bhp.no_registrasi = pasien_rawat_jalan.no_registrasi) as order_bhp,
 			(SELECT COUNT(*) FROM erm.order_amhp WHERE order_amhp.no_registrasi = pasien_rawat_jalan.no_registrasi) as order_amhp,
-			(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = pasien_rawat_jalan.no_registrasi) as tindakan
+			(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = pasien_rawat_jalan.no_registrasi) as tindakan,
+			GREATEST(
+				(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_rawat_jalan.no_registrasi),
+				(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rawat_jalan.no_registrasi)
+			) as koding
 		`).
 		Where("status_selesai_layanan = ? AND status_kedatangan = ?", false, true)
 

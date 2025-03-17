@@ -52,9 +52,10 @@ func (s *pasienRehabilitasiMedisService) GetList(limit, offset, page int, kdDokt
 			(SELECT COUNT(*) FROM erm.order_bhp WHERE order_bhp.no_registrasi = pasien_rehabilitasi_medis.no_registrasi) as order_bhp,
 			(SELECT COUNT(*) FROM erm.order_amhp WHERE order_amhp.no_registrasi = pasien_rehabilitasi_medis.no_registrasi) as order_amhp,
 			(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = pasien_rehabilitasi_medis.no_registrasi) as tindakan,
-			(SELECT COUNT(*) FROM erm.pasien_rehabilitasi_medis WHERE status_selesai_layanan = 'true') as pasien_selesai,
-			(SELECT COUNT(*) FROM erm.pasien_rehabilitasi_medis WHERE status_kedatangan = 'true' AND status_selesai_layanan = 'true') as pasien_proses,
-			(SELECT COUNT(*) FROM erm.pasien_rehabilitasi_medis WHERE status_kedatangan = 'false' AND status_selesai_layanan = 'false') as pasien_belum_konfirmasi
+			GREATEST(
+				(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_rehabilitasi_medis.no_registrasi),
+				(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rehabilitasi_medis.no_registrasi)
+			) as koding
 		`).
 		Where("status_selesai_layanan = ? AND status_kedatangan = ?", false, true)
 
