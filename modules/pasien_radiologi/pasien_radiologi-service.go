@@ -51,7 +51,7 @@ func (s *pasienRadiologiService) GetList(limit, offset, page int, kdDokter int64
 		(SELECT COUNT(*) FROM erm.tindakan_cppt_perawat WHERE tindakan_cppt_perawat.noregistrasi = pasien_radiologi.no_registrasi) as tindakan_cppt_perawat,
 		(SELECT COUNT(*) FROM erm.order_bhp WHERE order_bhp.no_registrasi = pasien_radiologi.no_registrasi) as order_bhp,
 		(SELECT COUNT(*) FROM erm.order_amhp WHERE order_amhp.no_registrasi = pasien_radiologi.no_registrasi) as order_amhp,
-		(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = pasien_rawat_inap.no_registrasi) as tindakan,
+		(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = pasien_radiologi.no_registrasi) as tindakan,
 		GREATEST(
 			(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_radiologi.no_registrasi),
 			(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_radiologi.no_registrasi)
@@ -111,6 +111,25 @@ func (s *pasienRadiologiService) GetListSelesaiLayanan(limit, offset, page int, 
 
 	// Build base query with all filters
 	query := s.db.Model(&PasienRadiologi{}).
+		Select(`
+	pasien_radiologi.*,
+	(SELECT COUNT(*) FROM erm.cppt WHERE cppt.no_registrasi = pasien_radiologi.no_registrasi) as cppt,
+	(SELECT COUNT(*) FROM erm.order_radiologi WHERE order_radiologi.no_registrasi = pasien_radiologi.no_registrasi) as order_radiologi,
+	(SELECT COUNT(*) FROM erm.order_lab WHERE order_lab.no_registrasi = pasien_radiologi.no_registrasi) as order_lab,
+	(SELECT COUNT(*) FROM erm.order_obat WHERE order_obat.no_registrasi = pasien_radiologi.no_registrasi) as order_obat,
+	(SELECT COUNT(*) FROM erm.diagnosa_sekunder WHERE diagnosa_sekunder.noregistrasi = pasien_radiologi.no_registrasi) as diagnosa_dokter,
+	(SELECT COUNT(*) FROM erm.diagnosa_sekunder_perawat WHERE diagnosa_sekunder_perawat.noregistrasi = pasien_radiologi.no_registrasi) as diagnosa_perawat,
+	(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter WHERE tindakan_cppt_dokter.noregistrasi = pasien_radiologi.no_registrasi) as tindakan_cppt_dokter,
+	(SELECT COUNT(*) FROM erm.tindakan_cppt_perawat WHERE tindakan_cppt_perawat.noregistrasi = pasien_radiologi.no_registrasi) as tindakan_cppt_perawat,
+	(SELECT COUNT(*) FROM erm.order_bhp WHERE order_bhp.no_registrasi = pasien_radiologi.no_registrasi) as order_bhp,
+	(SELECT COUNT(*) FROM erm.order_amhp WHERE order_amhp.no_registrasi = pasien_radiologi.no_registrasi) as order_amhp,
+	(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = pasien_radiologi.no_registrasi) as tindakan,
+	GREATEST(
+		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_radiologi.no_registrasi),
+		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_radiologi.no_registrasi)
+	) as koding
+
+`).
 		Where("status_selesai_layanan = ?", true)
 
 	if kdDokter > 0 {
