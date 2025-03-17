@@ -11,9 +11,9 @@ import (
 )
 
 type PasienIGDService interface {
-	GetList(limit, offset, page int, kd_dokter *int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string) ([]PasienIgd, int64, error)
+	GetList(limit, offset, page int, kd_dokter *int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string, tanggalAwal, tanggalAkhir string) ([]PasienIgd, int64, error)
 	UpdateStatus(no_registrasi string, status bool) error
-	GetListPasienSelesai(limit, offset, page int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string, caraBayar string) ([]PasienIgd, int64, error)
+	GetListPasienSelesai(limit, offset, page int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string, caraBayar string, tanggalAwal, tanggalAkhir string) ([]PasienIgd, int64, error)
 	GetListByNoRegistrasi(no_registrasi string) (*PasienIgd, error)
 	SendStatus(noRegistrasi string) error
 }
@@ -30,7 +30,7 @@ func NewPasienIGDService(db *gorm.DB, nc *nats.Conn) PasienIGDService {
 	}
 }
 
-func (service *pasienIGDService) GetList(limit, offset, page int, kd_dokter *int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string) ([]PasienIgd, int64, error) {
+func (service *pasienIGDService) GetList(limit, offset, page int, kd_dokter *int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string, tanggalAwal, tanggalAkhir string) ([]PasienIgd, int64, error) {
 	var pasienIgd []PasienIgd
 	var totalRow int64
 
@@ -74,6 +74,14 @@ func (service *pasienIGDService) GetList(limit, offset, page int, kd_dokter *int
 	if kdInstalasi != "" {
 		query = query.Where("erm.pasien_igd.kd_instalasi = ?", kdInstalasi)
 	}
+	if tanggalAwal != "" || tanggalAkhir != "" {
+		if tanggalAwal == "" || tanggalAkhir == "" {
+			return nil, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
+		}
+
+		query = query.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
+			tanggalAwal, tanggalAkhir)
+	}
 
 	// Count total rows with applied filters
 	err := query.Count(&totalRow).Error
@@ -90,7 +98,7 @@ func (service *pasienIGDService) GetList(limit, offset, page int, kd_dokter *int
 	return pasienIgd, totalRow, nil
 }
 
-func (service *pasienIGDService) GetListPasienSelesai(limit, offset, page int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string, caraBayar string) ([]PasienIgd, int64, error) {
+func (service *pasienIGDService) GetListPasienSelesai(limit, offset, page int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string, caraBayar string, tanggalAwal, tanggalAkhir string) ([]PasienIgd, int64, error) {
 	var pasienIgd []PasienIgd
 	var totalRow int64
 
@@ -134,6 +142,15 @@ func (service *pasienIGDService) GetListPasienSelesai(limit, offset, page int, t
 	}
 	if caraBayar != "" {
 		query = query.Where("LOWER(cara_bayar) = ?", strings.ToLower(caraBayar))
+	}
+
+	if tanggalAwal != "" || tanggalAkhir != "" {
+		if tanggalAwal == "" || tanggalAkhir == "" {
+			return nil, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
+		}
+
+		query = query.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
+			tanggalAwal, tanggalAkhir)
 	}
 
 	err := query.Count(&totalRow).Error
