@@ -106,6 +106,8 @@ func (c *asesmenAwalMedisController) Create(ctx *gin.Context) (AsesmenAwalMedis,
 	asesmen.DiagnosaSekunder = createAsesmen.DiagnosaSekunder
 	asesmen.DisabilityRespons = createAsesmen.DisabilityRespons
 	asesmen.Pupil = createAsesmen.Pupil
+	asesmen.KeteranganFotoKepala = createAsesmen.KeteranganFotoKepala
+	asesmen.KeteranganFotoBadan = createAsesmen.KeteranganFotoBadan
 
 	result, err := c.service.Create(asesmen)
 	if err != nil {
@@ -187,6 +189,8 @@ func (c *asesmenAwalMedisController) Update(ctx *gin.Context) (AsesmenAwalMedis,
 	asesmen.DiagnosaSekunder = updateAsesmen.DiagnosaSekunder
 	asesmen.DisabilityRespons = updateAsesmen.DisabilityRespons
 	asesmen.Pupil = updateAsesmen.Pupil
+	asesmen.KeteranganFotoKepala = updateAsesmen.KeteranganFotoKepala
+	asesmen.KeteranganFotoBadan = updateAsesmen.KeteranganFotoBadan
 
 	result, err := c.service.Update(asesmen)
 	if err != nil {

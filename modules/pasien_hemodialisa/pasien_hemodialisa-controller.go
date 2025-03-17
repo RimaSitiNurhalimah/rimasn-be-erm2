@@ -100,8 +100,9 @@ func (c *pasienHemodialisaController) GetListSelesaiLayanan(ctx *gin.Context) {
 	kdUnitLayanan := ctx.DefaultQuery("kd_unit_layanan", "")
 	kdInstalasi := ctx.DefaultQuery("kd_instalasi", "")
 	tanggalRegistrasi := ctx.DefaultQuery("tanggal_registrasi", "")
+	caraBayar := ctx.DefaultQuery("cara_bayar", "")
 
-	result, totalRow, err := c.service.GetListSelesaiLayanan(limit, offset, page, kdDokter, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi)
+	result, totalRow, err := c.service.GetListSelesaiLayanan(limit, offset, page, kdDokter, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi, caraBayar)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return

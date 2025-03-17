@@ -3,6 +3,7 @@ package pasienrehabilitasimedis
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/nats-io/nats.go"
@@ -12,7 +13,7 @@ import (
 type PasienRehabilitasiMedisService interface {
 	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string) ([]PasienRehabilitasiMedis, int64, error)
 	UpdateStatus(noRegistrasi string) error
-	GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string) ([]PasienRehabilitasiMedis, int64, error)
+	GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, caraBayar string) ([]PasienRehabilitasiMedis, int64, error)
 	GetByNoRegistrasi(noRegistrasi string) (*PasienRehabilitasiMedis, error)
 	SendStatus(noRegistrasi string) error
 }
@@ -96,7 +97,7 @@ func (s *pasienRehabilitasiMedisService) GetList(limit, offset, page int, kdDokt
 	return pasienRehabilitasiMedis, totalRow, nil
 }
 
-func (s *pasienRehabilitasiMedisService) GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string) ([]PasienRehabilitasiMedis, int64, error) {
+func (s *pasienRehabilitasiMedisService) GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, caraBayar string) ([]PasienRehabilitasiMedis, int64, error) {
 	var pasienRehabilitasiMedis []PasienRehabilitasiMedis
 	var totalRow int64
 
@@ -128,6 +129,9 @@ func (s *pasienRehabilitasiMedisService) GetListSelesaiLayanan(limit, offset, pa
 	}
 	if tanggalRegistrasi != "" {
 		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
+	}
+	if caraBayar != "" {
+		query = query.Where("LOWER(cara_bayar) = ?", strings.ToLower(caraBayar))
 	}
 
 	// Count total rows with applied filters

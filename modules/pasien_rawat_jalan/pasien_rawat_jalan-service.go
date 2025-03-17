@@ -18,7 +18,7 @@ import (
 
 type PasienRawatJalanService interface {
 	GetList(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalRegistrasi string) ([]PasienRawatJalan, int64, error)
-	GetListSelesaiLayanan(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalRegistrasi string) ([]PasienRawatJalan, int64, error)
+	GetListSelesaiLayanan(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalRegistrasi string, caraBayar string) ([]PasienRawatJalan, int64, error)
 	UpdateStatus(noRegistrasi string) error
 	GetByNoRegistrasi(noRegistrasi string) (PasienRawatJalan, error)
 	SendStatus(noRegistrasi string) error
@@ -105,7 +105,7 @@ func (s *pasienRawatJalanService) GetList(limit, offset, page int, search string
 	return admLayanans, totalRow, nil
 }
 
-func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalRegistrasi string) ([]PasienRawatJalan, int64, error) {
+func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalRegistrasi string, caraBayar string) ([]PasienRawatJalan, int64, error) {
 	var admLayanans []PasienRawatJalan
 	var totalRow int64
 
@@ -134,6 +134,10 @@ func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int,
 	}
 	if KDInstansi != "" {
 		query = query.Where("kd_instalasi = ?", KDInstansi)
+	}
+
+	if caraBayar != "" {
+		query = query.Where("LOWER(cara_bayar) = ?", strings.ToLower(caraBayar))
 	}
 
 	if tanggalRegistrasi != "" {

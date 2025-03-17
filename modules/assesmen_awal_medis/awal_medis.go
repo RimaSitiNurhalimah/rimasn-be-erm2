@@ -40,8 +40,10 @@ type AsesmenAwalMedis struct {
 	DisabilityRespons      string    `json:"disability_respons"`
 	Pupil                  string    `json:"pupil"`
 	FotoKepala             string    `json:"foto_kepala" gorm:"type:text"`
+	KeteranganFotoKepala   string    `json:"keterangan_foto_kepala" gorm:"type:text"`
 	FotoKepalaURL          string    `json:"foto_kepala_url" gorm:"type:text"`
 	FotoBadan              string    `json:"foto_badan" gorm:"type:text"`
+	KeteranganFotoBadan    string    `json:"keterangan_foto_badan" gorm:"type:text"`
 	FotoBadanURL           string    `json:"foto_badan_url" gorm:"type:text"`
 	CreatedAt              time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt              time.Time `json:"-" gorm:"autoUpdateTime"`
@@ -87,6 +89,8 @@ type AsesmenAwalMedisCreate struct {
 	FotoKepalaURL          string `json:"foto_kepala_url"`
 	FotoBadan              string `json:"foto_badan"`
 	FotoBadanURL           string `json:"foto_badan_url"`
+	KeteranganFotoKepala   string `json:"keterangan_foto_kepala"`
+	KeteranganFotoBadan    string `json:"keterangan_foto_badan"`
 }
 
 type AsesmenAwalMedisUpdate struct {
@@ -129,4 +133,6 @@ type AsesmenAwalMedisUpdate struct {
 	FotoKepalaURL          string `json:"foto_kepala_url"`
 	FotoBadan              string `json:"foto_badan"`
 	FotoBadanURL           string `json:"foto_badan_url"`
+	KeteranganFotoKepala   string `json:"keterangan_foto_kepala"`
+	KeteranganFotoBadan    string `json:"keterangan_foto_badan"`
 }
