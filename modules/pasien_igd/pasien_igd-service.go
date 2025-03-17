@@ -3,6 +3,7 @@ package pasienigd
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/nats-io/nats.go"
@@ -12,7 +13,7 @@ import (
 type PasienIGDService interface {
 	GetList(limit, offset, page int, kd_dokter *int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string) ([]PasienIgd, int64, error)
 	UpdateStatus(no_registrasi string, status bool) error
-	GetListPasienSelesai(limit, offset, page int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string) ([]PasienIgd, int64, error)
+	GetListPasienSelesai(limit, offset, page int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string, caraBayar string) ([]PasienIgd, int64, error)
 	GetListByNoRegistrasi(no_registrasi string) (*PasienIgd, error)
 	SendStatus(noRegistrasi string) error
 }
@@ -84,7 +85,7 @@ func (service *pasienIGDService) GetList(limit, offset, page int, kd_dokter *int
 	return pasienIgd, totalRow, nil
 }
 
-func (service *pasienIGDService) GetListPasienSelesai(limit, offset, page int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string) ([]PasienIgd, int64, error) {
+func (service *pasienIGDService) GetListPasienSelesai(limit, offset, page int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string, caraBayar string) ([]PasienIgd, int64, error) {
 	var pasienIgd []PasienIgd
 	var totalRow int64
 
@@ -107,6 +108,9 @@ func (service *pasienIGDService) GetListPasienSelesai(limit, offset, page int, t
 	}
 	if kdInstalasi != "" {
 		query = query.Where("erm.pasien_igd.kd_instalasi = ?", kdInstalasi)
+	}
+	if caraBayar != "" {
+		query = query.Where("LOWER(cara_bayar) = ?", strings.ToLower(caraBayar))
 	}
 
 	err := query.Count(&totalRow).Error

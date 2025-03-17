@@ -3,6 +3,7 @@ package pasienradiologi
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/nats-io/nats.go"
@@ -12,7 +13,7 @@ import (
 type PasienRadiologiService interface {
 	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string) ([]PasienRadiologi, int64, error)
 	UpdateStatus(noRegistrasi string) error
-	GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string) ([]PasienRadiologi, int64, error)
+	GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, caraBayar string) ([]PasienRadiologi, int64, error)
 	GetByNoRegistrasi(noRegistrasi string) (*PasienRadiologi, error)
 	SendStatus(noRegistrasi string) error
 }
@@ -96,7 +97,7 @@ func (s *pasienRadiologiService) GetList(limit, offset, page int, kdDokter int64
 	return pasienRadiologi, totalRow, nil
 }
 
-func (s *pasienRadiologiService) GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string) ([]PasienRadiologi, int64, error) {
+func (s *pasienRadiologiService) GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, caraBayar string) ([]PasienRadiologi, int64, error) {
 	var pasienRadiologi []PasienRadiologi
 	var totalRow int64
 
@@ -128,6 +129,10 @@ func (s *pasienRadiologiService) GetListSelesaiLayanan(limit, offset, page int, 
 	}
 	if tanggalRegistrasi != "" {
 		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
+	}
+
+	if caraBayar != "" {
+		query = query.Where("LOWER(cara_bayar) = ?", strings.ToLower(caraBayar))
 	}
 
 	// Count total rows with applied filters

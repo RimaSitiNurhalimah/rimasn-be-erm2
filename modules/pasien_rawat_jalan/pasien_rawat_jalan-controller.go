@@ -134,6 +134,7 @@ func (db *PasienRawatJalanController) GetListSelesaiLayanan(c *gin.Context) {
 	kdUnitLayanan := c.Query("kd_unit_layanan")
 	kdInstansi := c.Query("kd_instalasi")
 	tanggalRegistrasi := c.Query("tanggal_registrasi")
+	caraBayar := c.Query("cara_bayar")
 
 	limit := 10
 	offset := 0
@@ -168,7 +169,7 @@ func (db *PasienRawatJalanController) GetListSelesaiLayanan(c *gin.Context) {
 		}
 	}
 
-	rawatjalan, totalRow, err := db.service.GetListSelesaiLayanan(limit, offset, page, search, kdDokter, dokter, kdDokterBpjs, kdUnitLayanan, kdInstansi, tanggalRegistrasi)
+	rawatjalan, totalRow, err := db.service.GetListSelesaiLayanan(limit, offset, page, search, kdDokter, dokter, kdDokterBpjs, kdUnitLayanan, kdInstansi, tanggalRegistrasi, caraBayar)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
