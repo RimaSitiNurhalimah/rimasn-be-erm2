@@ -5,114 +5,114 @@ import (
 )
 
 type OrderLab struct {
-	NomorOrder           string    `json:"nomor_order" gorm:"column:nomor_order;primaryKey"`
-	TujuanOrder          string    `json:"tujuan_order" gorm:"column:tujuan_order;type:varchar(255);"`
-	TanggalLahir         string    `json:"tanggal_lahir" gorm:"column:tanggal_lahir;"`
-	JenisKelamin         string    `json:"jenis_kelamin" gorm:"column:jenis_kelamin;type:varchar(255);"`
-	NamaPasien           string    `json:"nama_pasien"`
-	TipeLab              string    `json:"tipe_lab" gorm:"column:tipe_lab;type:varchar(255);"`
-	NoRegistrasi         string    `json:"no_registrasi" gorm:"column:no_registrasi;type:varchar(255);"`
-	CaraBayar            string    `json:"cara_bayar" gorm:"type:varchar(20)"`
-	StandarPelayanan     string    `json:"standar_pelayanan"`
-	Kelas                string    `json:"kelas"`
-	KdInstalasi          int64     `json:"kd_instalasi" gorm:"column:kd_instalasi"`
-	NamaInstalasi        string    `json:"nama_instalasi" gorm:"column:nama_instalasi"`
-	KdUnitPelayanan      int64     `json:"kd_unit_pelayanan" gorm:"column:kd_unit_pelayanan"`
-	NamaUnitPelayanan    string    `json:"nama_unit_pelayanan" gorm:"column:nama_unit_pelayanan"`
-	TipePetugasMedis     string    `json:"tipe_petugas_medis"`
-	KdDokter             int64     `json:"kd_dokter" gorm:"column:kd_dokter"`
-	NamaDokter           string    `json:"nama_dokter" gorm:"column:nama_dokter"`
-	NoRm                 string    `json:"no_rm" gorm:"column:no_rm;type:varchar(255);"`
-	KdDokterLab          int64     `json:"kd_dokter_lab" gorm:"column:kd_dokter_lab"`
-	NamaDokterLab        string    `json:"nama_dokter_lab" gorm:"column:nama_dokter_lab"`
-	RencanaPeriksa       string    `json:"rencana_periksa" gorm:"column:rencana_periksa"`
-	TanggalPemeriksaan   string    `json:"tanggal_pemeriksaan" gorm:"column:tanggal_pemeriksaan"`
-	WaktuPemeriksaan     string    `json:"waktu_pemeriksaan" gorm:"column:waktu_pemeriksaan"`
-	StatusPemeriksaan    string    `json:"status_pemeriksaan" gorm:"column:status_pemeriksaan"`
-	Diagnosa             string    `json:"diagnosa" gorm:"column:diagnosa;type:varchar(255);"`
-	JenisPemeriksaan     string    `json:"jenis_pemeriksaan" gorm:"column:jenis_pemeriksaan"`
-	TanggalOrder         string    `json:"tanggal_order" gorm:"column:tanggal_order"`
-	WaktuOrder           string    `json:"waktu_order"`
-	KDGedung             int64     `json:"kd_gedung" gorm:"type:int"`
-	Gedung               string    `json:"gedung" gorm:"type:varchar(100)"`
-	KDRuangan            int64     `json:"kd_ruangan" gorm:"type:int"`
-	Ruangan              string    `json:"ruangan" gorm:"type:varchar(100)"`
-	KDKategoriKamar      int64     `json:"kd_kategori_kamar" gorm:"type:int"`
-	KategoriKamar        string    `json:"kategori_kamar" gorm:"type:varchar(100)"`
-	KDKamar              int64     `json:"kd_kamar" gorm:"type:int"`
-	Kamar                string    `json:"kamar" gorm:"type:varchar(100)"`
-	KDBed                int64     `json:"kd_bed" gorm:"type:int"`
-	CaraPengambilanBahan string    `json:"cara_pengambilan_bahan" gorm:"column:cara_pengambilan_bahan;type:varchar(225);"`
+	NomorOrder            string    `json:"nomor_order" gorm:"column:nomor_order;primaryKey"`
+	TujuanOrder           string    `json:"tujuan_order" gorm:"column:tujuan_order;type:varchar(255);"`
+	TanggalLahir          string    `json:"tanggal_lahir" gorm:"column:tanggal_lahir;"`
+	JenisKelamin          string    `json:"jenis_kelamin" gorm:"column:jenis_kelamin;type:varchar(255);"`
+	NamaPasien            string    `json:"nama_pasien"`
+	TipeLab               string    `json:"tipe_lab" gorm:"column:tipe_lab;type:varchar(255);"`
+	NoRegistrasi          string    `json:"no_registrasi" gorm:"column:no_registrasi;type:varchar(255);"`
+	CaraBayar             string    `json:"cara_bayar" gorm:"type:varchar(20)"`
+	StandarPelayanan      string    `json:"standar_pelayanan"`
+	Kelas                 string    `json:"kelas"`
+	KdInstalasi           int64     `json:"kd_instalasi" gorm:"column:kd_instalasi"`
+	NamaInstalasi         string    `json:"nama_instalasi" gorm:"column:nama_instalasi"`
+	KdUnitPelayanan       int64     `json:"kd_unit_pelayanan" gorm:"column:kd_unit_pelayanan"`
+	NamaUnitPelayanan     string    `json:"nama_unit_pelayanan" gorm:"column:nama_unit_pelayanan"`
+	TipePetugasMedis      string    `json:"tipe_petugas_medis"`
+	KdDokter              int64     `json:"kd_dokter" gorm:"column:kd_dokter"`
+	NamaDokter            string    `json:"nama_dokter" gorm:"column:nama_dokter"`
+	NoRm                  string    `json:"no_rm" gorm:"column:no_rm;type:varchar(255);"`
+	KdDokterLab           int64     `json:"kd_dokter_lab" gorm:"column:kd_dokter_lab"`
+	NamaDokterLab         string    `json:"nama_dokter_lab" gorm:"column:nama_dokter_lab"`
+	RencanaPeriksa        string    `json:"rencana_periksa" gorm:"column:rencana_periksa"`
+	TanggalPemeriksaan    string    `json:"tanggal_pemeriksaan" gorm:"column:tanggal_pemeriksaan"`
+	WaktuPemeriksaan      string    `json:"waktu_pemeriksaan" gorm:"column:waktu_pemeriksaan"`
+	StatusPemeriksaan     string    `json:"status_pemeriksaan" gorm:"column:status_pemeriksaan"`
+	Diagnosa              string    `json:"diagnosa" gorm:"column:diagnosa;type:varchar(255);"`
+	JenisPemeriksaan      string    `json:"jenis_pemeriksaan" gorm:"column:jenis_pemeriksaan"`
+	TanggalOrder          string    `json:"tanggal_order" gorm:"column:tanggal_order"`
+	WaktuOrder            string    `json:"waktu_order"`
+	KDGedung              int64     `json:"kd_gedung" gorm:"type:int"`
+	Gedung                string    `json:"gedung" gorm:"type:varchar(100)"`
+	KDRuangan             int64     `json:"kd_ruangan" gorm:"type:int"`
+	Ruangan               string    `json:"ruangan" gorm:"type:varchar(100)"`
+	KDKategoriKamar       int64     `json:"kd_kategori_kamar" gorm:"type:int"`
+	KategoriKamar         string    `json:"kategori_kamar" gorm:"type:varchar(100)"`
+	KDKamar               int64     `json:"kd_kamar" gorm:"type:int"`
+	Kamar                 string    `json:"kamar" gorm:"type:varchar(100)"`
+	KDBed                 int64     `json:"kd_bed" gorm:"type:int"`
+	CaraPengambilanBahan  string    `json:"cara_pengambilan_bahan" gorm:"column:cara_pengambilan_bahan;type:varchar(225);"`
 	TanggalRencanaPeriksa string    `json:"tanggal_rencana_periksa" gorm:"column:tanggal_rencana_periksa;type:varchar(225);"`
-	Lokasi               string    `json:"lokasi" gorm:"column:lokasi;type:varchar(225);"`
-	Bed                  string    `json:"bed" gorm:"type:varchar(100)"`
-	KirimKeLab           string    `json:"kirim_ke_lab" gorm:"column:kirim_ke_lab;type:varchar(225);"`
-	Draf                 string    `json:"draf" gorm:"column:draf;type:varchar(225);"`
-	Selesai              string    `json:"selesai" gorm:"column:selesai;type:varchar(225);"`
-	Diterima             string    `json:"diterima" gorm:"column:diterima;type:varchar(225);"`
-	StatusOrder          string    `json:"status_order" gorm:"column:status_order;type:varchar(225);"`
-	CreatedAt            time.Time `json:"-" gorm:"autoCreateTime"`
-	UpdatedAt            time.Time `json:"-" gorm:"autoUpdateTime"`
+	Lokasi                string    `json:"lokasi" gorm:"column:lokasi;type:varchar(225);"`
+	Bed                   string    `json:"bed" gorm:"type:varchar(100)"`
+	KirimKeLab            string    `json:"kirim_ke_lab" gorm:"column:kirim_ke_lab;type:varchar(225);"`
+	Draf                  string    `json:"draf" gorm:"column:draf;type:varchar(225);"`
+	Selesai               string    `json:"selesai" gorm:"column:selesai;type:varchar(225);"`
+	Diterima              string    `json:"diterima" gorm:"column:diterima;type:varchar(225);"`
+	StatusOrder           string    `json:"status_order" gorm:"column:status_order;type:varchar(225);"`
+	CreatedAt             time.Time `json:"-" gorm:"autoCreateTime"`
+	UpdatedAt             time.Time `json:"-" gorm:"autoUpdateTime"`
 }
 
 type OrderLabCreate struct {
-	TanggalLahir         string `json:"tanggal_lahir" gorm:"column:tanggal_lahir;"`
-	TujuanOrder          string `json:"tujuan_order" gorm:"column:tujuan_order;type:varchar(255);"`
-	JenisKelamin         string `json:"jenis_kelamin" gorm:"column:jenis_kelamin;type:varchar(255);"`
-	NoRegistrasi         string `json:"no_registrasi" gorm:"column:no_registrasi;type:varchar(255);"`
-	NamaPasien           string `json:"nama_pasien"`
-	TipeLab              string `json:"tipe_lab" gorm:"column:tipe_lab;type:varchar(255);"`
-	NoRm                 string `json:"no_rm" gorm:"column:no_rm;type:varchar(255);"`
-	CaraBayar            string `json:"cara_bayar" gorm:"type:varchar(20)"`
-	StandarPelayanan     string `json:"standar_pelayanan"`
-	Kelas                string `json:"kelas"`
-	KdInstalasi          int64  `json:"kd_instalasi" gorm:"column:kd_instalasi"`
-	NamaInstalasi        string `json:"nama_instalasi" gorm:"column:nama_instalasi"`
-	KdUnitPelayanan      int64  `json:"kd_unit_pelayanan" gorm:"column:kd_unit_pelayanan"`
-	NamaUnitPelayanan    string `json:"nama_unit_pelayanan" gorm:"column:nama_unit_pelayanan"`
-	TipePetugasMedis     string `json:"tipe_petugas_medis"`
-	KdDokter             int64  `json:"kd_dokter" gorm:"column:kd_dokter"`
-	NamaDokter           string `json:"nama_dokter" gorm:"column:nama_dokter"`
-	KdDokterLab          int64  `json:"kd_dokter_lab" gorm:"column:kd_dokter_lab"`
-	NamaDokterLab        string `json:"nama_dokter_lab" gorm:"column:nama_dokter_lab"`
-	RencanaPeriksa       string `json:"rencana_periksa" gorm:"column:rencana_periksa"`
-	TanggalPemeriksaan   string `json:"tanggal_pemeriksaan" gorm:"column:tanggal_pemeriksaan"`
-	WaktuPemeriksaan     string `json:"waktu_pemeriksaan" gorm:"column:waktu_pemeriksaan"`
+	TanggalLahir          string `json:"tanggal_lahir" gorm:"column:tanggal_lahir;"`
+	TujuanOrder           string `json:"tujuan_order" gorm:"column:tujuan_order;type:varchar(255);"`
+	JenisKelamin          string `json:"jenis_kelamin" gorm:"column:jenis_kelamin;type:varchar(255);"`
+	NoRegistrasi          string `json:"no_registrasi" gorm:"column:no_registrasi;type:varchar(255);"`
+	NamaPasien            string `json:"nama_pasien"`
+	TipeLab               string `json:"tipe_lab" gorm:"column:tipe_lab;type:varchar(255);"`
+	NoRm                  string `json:"no_rm" gorm:"column:no_rm;type:varchar(255);"`
+	CaraBayar             string `json:"cara_bayar" gorm:"type:varchar(20)"`
+	StandarPelayanan      string `json:"standar_pelayanan"`
+	Kelas                 string `json:"kelas"`
+	KdInstalasi           int64  `json:"kd_instalasi" gorm:"column:kd_instalasi"`
+	NamaInstalasi         string `json:"nama_instalasi" gorm:"column:nama_instalasi"`
+	KdUnitPelayanan       int64  `json:"kd_unit_pelayanan" gorm:"column:kd_unit_pelayanan"`
+	NamaUnitPelayanan     string `json:"nama_unit_pelayanan" gorm:"column:nama_unit_pelayanan"`
+	TipePetugasMedis      string `json:"tipe_petugas_medis"`
+	KdDokter              int64  `json:"kd_dokter" gorm:"column:kd_dokter"`
+	NamaDokter            string `json:"nama_dokter" gorm:"column:nama_dokter"`
+	KdDokterLab           int64  `json:"kd_dokter_lab" gorm:"column:kd_dokter_lab"`
+	NamaDokterLab         string `json:"nama_dokter_lab" gorm:"column:nama_dokter_lab"`
+	RencanaPeriksa        string `json:"rencana_periksa" gorm:"column:rencana_periksa"`
+	TanggalPemeriksaan    string `json:"tanggal_pemeriksaan" gorm:"column:tanggal_pemeriksaan"`
+	WaktuPemeriksaan      string `json:"waktu_pemeriksaan" gorm:"column:waktu_pemeriksaan"`
 	TanggalRencanaPeriksa string `json:"tanggal_rencana_periksa" gorm:"column:tanggal_rencana_periksa;type:varchar(225);"`
-	StatusPemeriksaan    string `json:"status_pemeriksaan" gorm:"column:status_pemeriksaan"`
-	Diagnosa             string `json:"diagnosa" gorm:"column:diagnosa;type:varchar(255);"`
-	KDGedung             int64  `json:"kd_gedung" gorm:"type:int"`
-	Gedung               string `json:"gedung" gorm:"type:varchar(100)"`
-	KDRuangan            int64  `json:"kd_ruangan" gorm:"type:int"`
-	Ruangan              string `json:"ruangan" gorm:"type:varchar(100)"`
-	KDKategoriKamar      int64  `json:"kd_kategori_kamar" gorm:"type:int"`
-	KategoriKamar        string `json:"kategori_kamar" gorm:"type:varchar(100)"`
-	KDKamar              int64  `json:"kd_kamar" gorm:"type:int"`
-	Kamar                string `json:"kamar" gorm:"type:varchar(100)"`
-	KDBed                int64  `json:"kd_bed" gorm:"type:int"`
-	Bed                  string `json:"bed" gorm:"type:varchar(100)"`
-	CaraPengambilanBahan string `json:"cara_pengambilan_bahan" gorm:"column:cara_pengambilan_bahan;type:varchar(225);"`
-	Lokasi               string `json:"lokasi" gorm:"column:lokasi;type:varchar(225);"`
-	JenisPemeriksaan     string `json:"jenis_pemeriksaan" gorm:"column:jenis_pemeriksaan"`
-	TanggalOrder         string `json:"tanggal_order" gorm:"column:tanggal_order"`
-	TanggalHasil         string `json:"tanggal_hasil" gorm:"column:tanggal_hasil"`
-	WaktuHasil           string `json:"waktu_hasil" gorm:"column:waktu_hasil"`
-	WaktuOrder           string `json:"waktu_order"`
-	Draf                 string `json:"draf"`
+	StatusPemeriksaan     string `json:"status_pemeriksaan" gorm:"column:status_pemeriksaan"`
+	Diagnosa              string `json:"diagnosa" gorm:"column:diagnosa;type:varchar(255);"`
+	KDGedung              int64  `json:"kd_gedung" gorm:"type:int"`
+	Gedung                string `json:"gedung" gorm:"type:varchar(100)"`
+	KDRuangan             int64  `json:"kd_ruangan" gorm:"type:int"`
+	Ruangan               string `json:"ruangan" gorm:"type:varchar(100)"`
+	KDKategoriKamar       int64  `json:"kd_kategori_kamar" gorm:"type:int"`
+	KategoriKamar         string `json:"kategori_kamar" gorm:"type:varchar(100)"`
+	KDKamar               int64  `json:"kd_kamar" gorm:"type:int"`
+	Kamar                 string `json:"kamar" gorm:"type:varchar(100)"`
+	KDBed                 int64  `json:"kd_bed" gorm:"type:int"`
+	Bed                   string `json:"bed" gorm:"type:varchar(100)"`
+	CaraPengambilanBahan  string `json:"cara_pengambilan_bahan" gorm:"column:cara_pengambilan_bahan;type:varchar(225);"`
+	Lokasi                string `json:"lokasi" gorm:"column:lokasi;type:varchar(225);"`
+	JenisPemeriksaan      string `json:"jenis_pemeriksaan" gorm:"column:jenis_pemeriksaan"`
+	TanggalOrder          string `json:"tanggal_order" gorm:"column:tanggal_order"`
+	TanggalHasil          string `json:"tanggal_hasil" gorm:"column:tanggal_hasil"`
+	WaktuHasil            string `json:"waktu_hasil" gorm:"column:waktu_hasil"`
+	WaktuOrder            string `json:"waktu_order"`
+	Draf                  string `json:"draf"`
 }
 
 type OrderLabUpdate struct {
-	NomorOrder         string `json:"nomor_order" gorm:"column:nomor_order;primaryKey"`
-	TipeLab            string `json:"tipe_lab" gorm:"column:tipe_lab;type:varchar(255);"`
-	RencanaPeriksa     string `json:"rencana_periksa" gorm:"column:rencana_periksa"`
-	TanggalPemeriksaan string `json:"tanggal_pemeriksaan" gorm:"column:tanggal_pemeriksaan"`
-	StatusPemeriksaan  string `json:"status_pemeriksaan" gorm:"column:status_pemeriksaan"`
-	Diagnosa           string `json:"diagnosa" gorm:"column:diagnosa;type:varchar(255);"`
-	JenisPemeriksaan   string `json:"jenis_pemeriksaan" gorm:"column:jenis_pemeriksaan"`
-	KDRuangan          int64  `json:"kd_ruangan" gorm:"kd_ruangan"`
-	Ruangan            string `json:"ruangan" gorm:"ruangan"`
-	TanggalOrder       string `json:"tanggal_order" gorm:"column:tanggal_order"`
-	TujuanOrder        string `json:"tujuan_order" gorm:"column:tujuan_order;type:varchar(255);"`
+	NomorOrder            string `json:"nomor_order" gorm:"column:nomor_order;primaryKey"`
+	TipeLab               string `json:"tipe_lab" gorm:"column:tipe_lab;type:varchar(255);"`
+	RencanaPeriksa        string `json:"rencana_periksa" gorm:"column:rencana_periksa"`
+	TanggalPemeriksaan    string `json:"tanggal_pemeriksaan" gorm:"column:tanggal_pemeriksaan"`
+	StatusPemeriksaan     string `json:"status_pemeriksaan" gorm:"column:status_pemeriksaan"`
+	Diagnosa              string `json:"diagnosa" gorm:"column:diagnosa;type:varchar(255);"`
+	JenisPemeriksaan      string `json:"jenis_pemeriksaan" gorm:"column:jenis_pemeriksaan"`
+	KDRuangan             int64  `json:"kd_ruangan" gorm:"kd_ruangan"`
+	Ruangan               string `json:"ruangan" gorm:"ruangan"`
+	TanggalOrder          string `json:"tanggal_order" gorm:"column:tanggal_order"`
+	TujuanOrder           string `json:"tujuan_order" gorm:"column:tujuan_order;type:varchar(255);"`
 	TanggalRencanaPeriksa string `json:"tanggal_rencana_periksa" gorm:"column:tanggal_rencana_periksa;type:varchar(225);"`
 }
 

@@ -3,6 +3,7 @@ package pasienkemoterapi
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/nats-io/nats.go"
@@ -10,9 +11,9 @@ import (
 )
 
 type PasienKemoterapiService interface {
-	GetListKemoterapi(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string) ([]PasienKemoterapi, int64, error)
+	GetListKemoterapi(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string) ([]PasienKemoterapi, int64, error)
 	UpdateStatusKemoterapi(noRegistrasi string) error
-	GetListSelesaiKemoterapi(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string) ([]PasienKemoterapi, int64, error)
+	GetListSelesaiKemoterapi(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, caraBayar string, tanggalAwal, tanggalAkhir string) ([]PasienKemoterapi, int64, error)
 	GetByNoRegistrasiKemoterapi(noRegistrasi string) (*PasienKemoterapi, error)
 	SendStatus(noRegistrasi string) error
 }
@@ -29,7 +30,7 @@ func NewPasienKemoterapiService(db *gorm.DB, nc *nats.Conn) PasienKemoterapiServ
 	}
 }
 
-func (s *pasienKemoterapiService) GetListKemoterapi(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string) ([]PasienKemoterapi, int64, error) {
+func (s *pasienKemoterapiService) GetListKemoterapi(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string) ([]PasienKemoterapi, int64, error) {
 	var pasienKemoterapi []PasienKemoterapi
 	var totalRow int64
 
@@ -51,7 +52,12 @@ func (s *pasienKemoterapiService) GetListKemoterapi(limit, offset, page int, kdD
 	(SELECT COUNT(*) FROM erm.tindakan_cppt_perawat WHERE tindakan_cppt_perawat.noregistrasi = pasien_kemoterapi.no_registrasi) as tindakan_cppt_perawat,
 	(SELECT COUNT(*) FROM erm.order_bhp WHERE order_bhp.no_registrasi = pasien_kemoterapi.no_registrasi) as order_bhp,
 	(SELECT COUNT(*) FROM erm.order_amhp WHERE order_amhp.no_registrasi = pasien_kemoterapi.no_registrasi) as order_amhp,
-	(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = pasien_kemoterapi.no_registrasi) as tindakan`).
+	(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = pasien_kemoterapi.no_registrasi) as tindakan,
+	GREATEST(
+		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_kemoterapi.no_registrasi),
+		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_kemoterapi.no_registrasi)
+	) as koding
+`).
 		Where("status_selesai_layanan = ? AND status_kedatangan = ?", false, true)
 
 	if kdDokter > 0 {
@@ -74,6 +80,15 @@ func (s *pasienKemoterapiService) GetListKemoterapi(limit, offset, page int, kdD
 	}
 	if tanggalRegistrasi != "" {
 		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
+	} else if tanggalAwal != "" || tanggalAkhir != "" {
+		// Validate that both dates are provided if one is provided
+		if tanggalAwal == "" || tanggalAkhir == "" {
+			return nil, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
+		}
+
+		// Convert string dates to proper date format for comparison
+		query = query.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
+			tanggalAwal, tanggalAkhir)
 	}
 
 	err := query.Count(&totalRow).Error
@@ -93,7 +108,7 @@ func (s *pasienKemoterapiService) GetListKemoterapi(limit, offset, page int, kdD
 	return pasienKemoterapi, totalRow, nil
 }
 
-func (s *pasienKemoterapiService) GetListSelesaiKemoterapi(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string) ([]PasienKemoterapi, int64, error) {
+func (s *pasienKemoterapiService) GetListSelesaiKemoterapi(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, caraBayar string, tanggalAwal, tanggalAkhir string) ([]PasienKemoterapi, int64, error) {
 	var pasienKemoterapi []PasienKemoterapi
 	var totalRow int64
 
@@ -102,7 +117,25 @@ func (s *pasienKemoterapiService) GetListSelesaiKemoterapi(limit, offset, page i
 	}
 
 	query := s.db.Model(&PasienKemoterapi{}).
-		Where("status_selesai_layanan = ?", true)
+		Select(`
+	pasien_kemoterapi.*,
+	(SELECT COUNT(*) FROM erm.cppt WHERE cppt.no_registrasi = pasien_kemoterapi.no_registrasi) as cppt,
+	(SELECT COUNT(*) FROM erm.order_radiologi WHERE order_radiologi.no_registrasi = pasien_kemoterapi.no_registrasi) as order_radiologi,
+	(SELECT COUNT(*) FROM erm.order_lab WHERE order_lab.no_registrasi = pasien_kemoterapi.no_registrasi) as order_lab,
+	(SELECT COUNT(*) FROM erm.order_obat WHERE order_obat.no_registrasi = pasien_kemoterapi.no_registrasi) as order_obat,
+	(SELECT COUNT(*) FROM erm.diagnosa_sekunder WHERE diagnosa_sekunder.noregistrasi = pasien_kemoterapi.no_registrasi) as diagnosa_dokter,
+	(SELECT COUNT(*) FROM erm.diagnosa_sekunder_perawat WHERE diagnosa_sekunder_perawat.noregistrasi = pasien_kemoterapi.no_registrasi) as diagnosa_perawat,
+	(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter WHERE tindakan_cppt_dokter.noregistrasi = pasien_kemoterapi.no_registrasi) as tindakan_cppt_dokter,
+	(SELECT COUNT(*) FROM erm.tindakan_cppt_perawat WHERE tindakan_cppt_perawat.noregistrasi = pasien_kemoterapi.no_registrasi) as tindakan_cppt_perawat,
+	(SELECT COUNT(*) FROM erm.order_bhp WHERE order_bhp.no_registrasi = pasien_kemoterapi.no_registrasi) as order_bhp,
+	(SELECT COUNT(*) FROM erm.order_amhp WHERE order_amhp.no_registrasi = pasien_kemoterapi.no_registrasi) as order_amhp,
+	(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = pasien_kemoterapi.no_registrasi) as tindakan,
+	GREATEST(
+		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_kemoterapi.no_registrasi),
+		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_kemoterapi.no_registrasi)
+	) as koding
+`).Where("status_kedatangan = ?", true)
+
 
 	if kdDokter > 0 {
 		query = query.Where("kd_dokter = ?", kdDokter)
@@ -124,6 +157,18 @@ func (s *pasienKemoterapiService) GetListSelesaiKemoterapi(limit, offset, page i
 	}
 	if tanggalRegistrasi != "" {
 		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
+	} else if tanggalAwal != "" || tanggalAkhir != "" {
+		// Validate that both dates are provided if one is provided
+		if tanggalAwal == "" || tanggalAkhir == "" {
+			return nil, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
+		}
+
+		// Convert string dates to proper date format for comparison
+		query = query.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
+			tanggalAwal, tanggalAkhir)
+	}
+	if caraBayar != "" {
+		query = query.Where("LOWER(cara_bayar) = ?", strings.ToLower(caraBayar))
 	}
 
 	err := query.Count(&totalRow).Error

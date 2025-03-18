@@ -3,6 +3,7 @@ package pasienrehabilitasimedis
 import (
 	"encoding/json"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/nats-io/nats.go"
@@ -10,9 +11,9 @@ import (
 )
 
 type PasienRehabilitasiMedisService interface {
-	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string) ([]PasienRehabilitasiMedis, int64, error)
+	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string) ([]PasienRehabilitasiMedis, int64, error)
 	UpdateStatus(noRegistrasi string) error
-	GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string) ([]PasienRehabilitasiMedis, int64, error)
+	GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, caraBayar string, tanggalAwal, tanggalAkhir string) ([]PasienRehabilitasiMedis, int64, error)
 	GetByNoRegistrasi(noRegistrasi string) (*PasienRehabilitasiMedis, error)
 	SendStatus(noRegistrasi string) error
 }
@@ -29,7 +30,7 @@ func NewPasienRehabilitasiMedisService(db *gorm.DB, nc *nats.Conn) PasienRehabil
 	}
 }
 
-func (s *pasienRehabilitasiMedisService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string) ([]PasienRehabilitasiMedis, int64, error) {
+func (s *pasienRehabilitasiMedisService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string) ([]PasienRehabilitasiMedis, int64, error) {
 	var pasienRehabilitasiMedis []PasienRehabilitasiMedis
 	var totalRow int64
 
@@ -51,9 +52,10 @@ func (s *pasienRehabilitasiMedisService) GetList(limit, offset, page int, kdDokt
 			(SELECT COUNT(*) FROM erm.order_bhp WHERE order_bhp.no_registrasi = pasien_rehabilitasi_medis.no_registrasi) as order_bhp,
 			(SELECT COUNT(*) FROM erm.order_amhp WHERE order_amhp.no_registrasi = pasien_rehabilitasi_medis.no_registrasi) as order_amhp,
 			(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = pasien_rehabilitasi_medis.no_registrasi) as tindakan,
-			(SELECT COUNT(*) FROM erm.pasien_rehabilitasi_medis WHERE status_selesai_layanan = 'true') as pasien_selesai,
-			(SELECT COUNT(*) FROM erm.pasien_rehabilitasi_medis WHERE status_kedatangan = 'true' AND status_selesai_layanan = 'true') as pasien_proses,
-			(SELECT COUNT(*) FROM erm.pasien_rehabilitasi_medis WHERE status_kedatangan = 'false' AND status_selesai_layanan = 'false') as pasien_belum_konfirmasi
+			GREATEST(
+				(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_rehabilitasi_medis.no_registrasi),
+				(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rehabilitasi_medis.no_registrasi)
+			) as koding
 		`).
 		Where("status_selesai_layanan = ? AND status_kedatangan = ?", false, true)
 
@@ -77,6 +79,15 @@ func (s *pasienRehabilitasiMedisService) GetList(limit, offset, page int, kdDokt
 	}
 	if tanggalRegistrasi != "" {
 		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
+	} else if tanggalAwal != "" || tanggalAkhir != "" {
+		// Validate that both dates are provided if one is provided
+		if tanggalAwal == "" || tanggalAkhir == "" {
+			return nil, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
+		}
+
+		// Convert string dates to proper date format for comparison
+		query = query.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
+			tanggalAwal, tanggalAkhir)
 	}
 
 	err := query.Count(&totalRow).Error
@@ -96,7 +107,7 @@ func (s *pasienRehabilitasiMedisService) GetList(limit, offset, page int, kdDokt
 	return pasienRehabilitasiMedis, totalRow, nil
 }
 
-func (s *pasienRehabilitasiMedisService) GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string) ([]PasienRehabilitasiMedis, int64, error) {
+func (s *pasienRehabilitasiMedisService) GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, caraBayar string, tanggalAwal, tanggalAkhir string) ([]PasienRehabilitasiMedis, int64, error) {
 	var pasienRehabilitasiMedis []PasienRehabilitasiMedis
 	var totalRow int64
 
@@ -106,7 +117,24 @@ func (s *pasienRehabilitasiMedisService) GetListSelesaiLayanan(limit, offset, pa
 
 	// Build base query with all filters
 	query := s.db.Model(&PasienRehabilitasiMedis{}).
-		Where("status_selesai_layanan = ?", true)
+		Select(`
+	pasien_rehabilitasi_medis.*,
+	(SELECT COUNT(*) FROM erm.cppt WHERE cppt.no_registrasi = pasien_rehabilitasi_medis.no_registrasi) as cppt,
+	(SELECT COUNT(*) FROM erm.order_radiologi WHERE order_radiologi.no_registrasi = pasien_rehabilitasi_medis.no_registrasi) as order_radiologi,
+	(SELECT COUNT(*) FROM erm.order_lab WHERE order_lab.no_registrasi = pasien_rehabilitasi_medis.no_registrasi) as order_lab,
+	(SELECT COUNT(*) FROM erm.order_obat WHERE order_obat.no_registrasi = pasien_rehabilitasi_medis.no_registrasi) as order_obat,
+	(SELECT COUNT(*) FROM erm.diagnosa_sekunder WHERE diagnosa_sekunder.noregistrasi = pasien_rehabilitasi_medis.no_registrasi) as diagnosa_dokter,
+	(SELECT COUNT(*) FROM erm.diagnosa_sekunder_perawat WHERE diagnosa_sekunder_perawat.noregistrasi = pasien_rehabilitasi_medis.no_registrasi) as diagnosa_perawat,
+	(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter WHERE tindakan_cppt_dokter.noregistrasi = pasien_rehabilitasi_medis.no_registrasi) as tindakan_cppt_dokter,
+	(SELECT COUNT(*) FROM erm.tindakan_cppt_perawat WHERE tindakan_cppt_perawat.noregistrasi = pasien_rehabilitasi_medis.no_registrasi) as tindakan_cppt_perawat,
+	(SELECT COUNT(*) FROM erm.order_bhp WHERE order_bhp.no_registrasi = pasien_rehabilitasi_medis.no_registrasi) as order_bhp,
+	(SELECT COUNT(*) FROM erm.order_amhp WHERE order_amhp.no_registrasi = pasien_rehabilitasi_medis.no_registrasi) as order_amhp,
+	(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = pasien_rehabilitasi_medis.no_registrasi) as tindakan,
+	GREATEST(
+		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_rehabilitasi_medis.no_registrasi),
+		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rehabilitasi_medis.no_registrasi)
+	) as koding
+`).Where("status_kedatangan = ?", true)
 
 	if kdDokter > 0 {
 		query = query.Where("kd_dokter = ?", kdDokter)
@@ -128,15 +156,25 @@ func (s *pasienRehabilitasiMedisService) GetListSelesaiLayanan(limit, offset, pa
 	}
 	if tanggalRegistrasi != "" {
 		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
+	} else if tanggalAwal != "" || tanggalAkhir != "" {
+		// Validate that both dates are provided if one is provided
+		if tanggalAwal == "" || tanggalAkhir == "" {
+			return nil, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
+		}
+
+		// Convert string dates to proper date format for comparison
+		query = query.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
+			tanggalAwal, tanggalAkhir)
+	}
+	if caraBayar != "" {
+		query = query.Where("LOWER(cara_bayar) = ?", strings.ToLower(caraBayar))
 	}
 
-	// Count total rows with applied filters
 	err := query.Count(&totalRow).Error
 	if err != nil {
 		return nil, 0, err
 	}
 
-	// Execute query with limit and offset
 	if limit > 0 {
 		query = query.Limit(limit).Offset(offset)
 	}

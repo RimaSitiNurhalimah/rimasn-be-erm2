@@ -48,6 +48,8 @@ func (c *PasienKonsulController) GetListPasienKonsulPengirim(ctx *gin.Context) {
 	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
 	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
 	search := ctx.Query("search")
+	tanggalAwal := ctx.DefaultQuery("tanggal_awal", "")
+	tanggalAkhir := ctx.DefaultQuery("tanggal_akhir", "")
 	offset := (page - 1) * limit
 
 	params := ListPasienKonsulParams{
@@ -63,6 +65,8 @@ func (c *PasienKonsulController) GetListPasienKonsulPengirim(ctx *gin.Context) {
 		Offset:            offset,
 		Page:              page,
 		Search:            search,
+		TanggalAwal:       tanggalAwal,
+		TanggalAkhir:      tanggalAkhir,
 	}
 
 	results, total, err := c.service.GetListPasienKonsulPengirim(params)
@@ -89,6 +93,8 @@ func (c *PasienKonsulController) GetListPasienKonsulPenerima(ctx *gin.Context) {
 	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
 	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
 	search := ctx.Query("search")
+	tanggalAwal := ctx.DefaultQuery("tanggal_awal", "")
+	tanggalAkhir := ctx.DefaultQuery("tanggal_akhir", "")
 	offset := (page - 1) * limit
 
 	params := ListPasienKonsulParams{
@@ -104,6 +110,8 @@ func (c *PasienKonsulController) GetListPasienKonsulPenerima(ctx *gin.Context) {
 		Offset:            offset,
 		Page:              page,
 		Search:            search,
+		TanggalAwal:       tanggalAwal,
+		TanggalAkhir:      tanggalAkhir,
 	}
 
 	results, total, err := c.service.GetListPasienKonsulPenerima(params)

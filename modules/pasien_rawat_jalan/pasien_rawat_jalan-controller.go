@@ -72,6 +72,8 @@ func (db *PasienRawatJalanController) GetList(ctx *gin.Context) {
 	kdUnitLayanan := ctx.Query("kd_unit_layanan")
 	kdInstansi := ctx.Query("kd_instalasi")
 	tanggalRegistrasi := ctx.Query("tanggal_registrasi")
+	tanggalAwal := ctx.Query("tanggal_awal")
+	tanggalAkhir := ctx.Query("tanggal_akhir")
 
 	limit := 10
 	offset := 0
@@ -106,7 +108,7 @@ func (db *PasienRawatJalanController) GetList(ctx *gin.Context) {
 		}
 	}
 
-	rawatjalan, totalRow, err := db.service.GetList(limit, offset, page, search, kdDokter, dokter, kdDokterBpjs, kdUnitLayanan, kdInstansi, tanggalRegistrasi)
+	rawatjalan, totalRow, err := db.service.GetList(limit, offset, page, search, kdDokter, dokter, kdDokterBpjs, kdUnitLayanan, kdInstansi, tanggalAwal, tanggalAkhir, tanggalRegistrasi)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
@@ -133,6 +135,9 @@ func (db *PasienRawatJalanController) GetListSelesaiLayanan(c *gin.Context) {
 	kdDokterBpjs := c.Query("kd_dokter_bpjs")
 	kdUnitLayanan := c.Query("kd_unit_layanan")
 	kdInstansi := c.Query("kd_instalasi")
+	tanggalAwal := c.Query("tanggal_awal")
+	tanggalAkhir := c.Query("tanggal_akhir")
+	caraBayar := c.Query("cara_bayar")
 	tanggalRegistrasi := c.Query("tanggal_registrasi")
 
 	limit := 10
@@ -168,7 +173,12 @@ func (db *PasienRawatJalanController) GetListSelesaiLayanan(c *gin.Context) {
 		}
 	}
 
-	rawatjalan, totalRow, err := db.service.GetListSelesaiLayanan(limit, offset, page, search, kdDokter, dokter, kdDokterBpjs, kdUnitLayanan, kdInstansi, tanggalRegistrasi)
+	rawatjalan, totalRow, err := db.service.GetListSelesaiLayanan(
+		limit, offset, page, search, kdDokter, dokter,
+		kdDokterBpjs, kdUnitLayanan, kdInstansi,
+		tanggalAwal, tanggalAkhir, caraBayar,
+		tanggalRegistrasi,
+	)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return

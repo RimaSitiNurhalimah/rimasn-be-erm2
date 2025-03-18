@@ -40,8 +40,10 @@ func (c *pasienHemodialisaController) GetList(ctx *gin.Context) {
 	kdUnitLayanan := ctx.DefaultQuery("kd_unit_layanan", "")
 	kdInstalasi := ctx.DefaultQuery("kd_instalasi", "")
 	tanggalRegistrasi := ctx.DefaultQuery("tanggal_registrasi", "")
+	tanggalAwal := ctx.DefaultQuery("tanggal_awal", "")
+	tanggalAkhir := ctx.DefaultQuery("tanggal_akhir", "")
 
-	result, totalRow, err := c.service.GetList(limit, offset, page, kdDokter, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi)
+	result, totalRow, err := c.service.GetList(limit, offset, page, kdDokter, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi, tanggalAwal, tanggalAkhir)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -100,8 +102,11 @@ func (c *pasienHemodialisaController) GetListSelesaiLayanan(ctx *gin.Context) {
 	kdUnitLayanan := ctx.DefaultQuery("kd_unit_layanan", "")
 	kdInstalasi := ctx.DefaultQuery("kd_instalasi", "")
 	tanggalRegistrasi := ctx.DefaultQuery("tanggal_registrasi", "")
+	caraBayar := ctx.DefaultQuery("cara_bayar", "")
+	tanggalAwal := ctx.DefaultQuery("tanggal_awal", "")
+	tanggalAkhir := ctx.DefaultQuery("tanggal_akhir", "")
 
-	result, totalRow, err := c.service.GetListSelesaiLayanan(limit, offset, page, kdDokter, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi)
+	result, totalRow, err := c.service.GetListSelesaiLayanan(limit, offset, page, kdDokter, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi, caraBayar, tanggalAwal, tanggalAkhir)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return

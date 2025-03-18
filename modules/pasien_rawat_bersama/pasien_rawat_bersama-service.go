@@ -40,6 +40,8 @@ type ListPasienRawatBersamaParams struct {
 	Offset              int
 	Page                int
 	Search              string
+	TanggalAwal         string
+	TanggalAkhir        string
 }
 
 type pasienRawatBersamaService struct {
@@ -144,7 +146,11 @@ func (s *pasienRawatBersamaService) GetListPasienRawatBersamaPengirim(params Lis
 		(SELECT COUNT(*) FROM erm.tindakan_cppt_perawat WHERE tindakan_cppt_perawat.noregistrasi = pasien_rawat_bersama.no_registrasi) as tindakan_cppt_perawat,
 		(SELECT COUNT(*) FROM erm.order_bhp WHERE order_bhp.no_registrasi = pasien_rawat_bersama.no_registrasi) as order_bhp,
 		(SELECT COUNT(*) FROM erm.order_amhp WHERE order_amhp.no_registrasi = pasien_rawat_bersama.no_registrasi) as order_amhp,
-		(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = pasien_rawat_bersama.no_registrasi) as tindakan
+		(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = pasien_rawat_bersama.no_registrasi) as tindakan,
+		GREATEST(
+			(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_rawat_bersama.no_registrasi),
+			(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rawat_bersama.no_registrasi)
+		) as koding
 	`)
 
 	if params.NoRegistrasi != "" {
@@ -153,6 +159,13 @@ func (s *pasienRawatBersamaService) GetListPasienRawatBersamaPengirim(params Lis
 
 	if params.TanggalRegistrasi != "" {
 		query = query.Where("tanggal_registrasi = ?", params.TanggalRegistrasi)
+	} else if params.TanggalAwal != "" || params.TanggalAkhir != "" {
+		if params.TanggalAwal == "" || params.TanggalAkhir == "" {
+			return nil, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
+		}
+
+		query = query.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
+			params.TanggalAwal, params.TanggalAkhir)
 	}
 
 	if params.KdInstalasi != 0 {
@@ -218,7 +231,11 @@ func (s *pasienRawatBersamaService) GetListPasienRawatBersamaPenerima(params Lis
 		(SELECT COUNT(*) FROM erm.tindakan_cppt_perawat WHERE tindakan_cppt_perawat.noregistrasi = pasien_rawat_bersama.no_registrasi) as tindakan_cppt_perawat,
 		(SELECT COUNT(*) FROM erm.order_bhp WHERE order_bhp.no_registrasi = pasien_rawat_bersama.no_registrasi) as order_bhp,
 		(SELECT COUNT(*) FROM erm.order_amhp WHERE order_amhp.no_registrasi = pasien_rawat_bersama.no_registrasi) as order_amhp,
-		(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = pasien_rawat_bersama.no_registrasi) as tindakan
+		(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = pasien_rawat_bersama.no_registrasi) as tindakan,
+		GREATEST(
+			(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_rawat_bersama.no_registrasi),
+			(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rawat_bersama.no_registrasi)
+		) as koding
 		`).
 		Where("status_selesai_layanan = ?", false).
 		Where("status_invite IN (?)", []string{"terkirim", "selesai"})
@@ -229,6 +246,13 @@ func (s *pasienRawatBersamaService) GetListPasienRawatBersamaPenerima(params Lis
 
 	if params.TanggalRegistrasi != "" {
 		query = query.Where("tanggal_registrasi = ?", params.TanggalRegistrasi)
+	} else if params.TanggalAwal != "" || params.TanggalAkhir != "" {
+		if params.TanggalAwal == "" || params.TanggalAkhir == "" {
+			return nil, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
+		}
+
+		query = query.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
+			params.TanggalAwal, params.TanggalAkhir)
 	}
 
 	if params.KdInstalasi != 0 {

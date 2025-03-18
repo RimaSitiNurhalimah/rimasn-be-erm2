@@ -10,9 +10,9 @@ import (
 )
 
 type PasienRadioterapiService interface {
-	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string) ([]PasienRadioterapi, int64, error)
+	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string) ([]PasienRadioterapi, int64, error)
 	UpdateStatus(noRegistrasi string) error
-	GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string) ([]PasienRadioterapi, int64, error)
+	GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, caraBayar string, tanggalAwal, tanggalAkhir string) ([]PasienRadioterapi, int64, error)
 	GetByNoRegistrasi(noRegistrasi string) (*PasienRadioterapi, error)
 	SendStatus(noRegistrasi string) error
 }
@@ -29,7 +29,7 @@ func NewPasienRadioterapiService(db *gorm.DB, nc *nats.Conn) PasienRadioterapiSe
 	}
 }
 
-func (s *pasienRadioterapiService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string) ([]PasienRadioterapi, int64, error) {
+func (s *pasienRadioterapiService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string) ([]PasienRadioterapi, int64, error) {
 	var pasienRadioterapi []PasienRadioterapi
 	var totalRow int64
 
@@ -51,7 +51,11 @@ func (s *pasienRadioterapiService) GetList(limit, offset, page int, kdDokter int
 		(SELECT COUNT(*) FROM erm.tindakan_cppt_perawat WHERE tindakan_cppt_perawat.noregistrasi = pasien_radioterapi.no_registrasi) as tindakan_cppt_perawat,
 		(SELECT COUNT(*) FROM erm.order_bhp WHERE order_bhp.no_registrasi = pasien_radioterapi.no_registrasi) as order_bhp,
 		(SELECT COUNT(*) FROM erm.order_amhp WHERE order_amhp.no_registrasi = pasien_radioterapi.no_registrasi) as order_amhp,
-		(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = pasien_radioterapi.no_registrasi) as tindakan
+		(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = pasien_radioterapi.no_registrasi) as tindakan,
+		GREATEST(
+			(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_radioterapi.no_registrasi),
+			(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_radioterapi.no_registrasi)
+		) as koding
 		`).
 		Where("status_selesai_layanan = ? AND status_kedatangan = ?", false, true)
 
@@ -75,6 +79,15 @@ func (s *pasienRadioterapiService) GetList(limit, offset, page int, kdDokter int
 	}
 	if tanggalRegistrasi != "" {
 		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
+	} else if tanggalAwal != "" || tanggalAkhir != "" {
+		// Validate that both dates are provided if one is provided
+		if tanggalAwal == "" || tanggalAkhir == "" {
+			return nil, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
+		}
+
+		// Convert string dates to proper date format for comparison
+		query = query.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
+			tanggalAwal, tanggalAkhir)
 	}
 
 	// Count total rows with applied filters
@@ -96,7 +109,7 @@ func (s *pasienRadioterapiService) GetList(limit, offset, page int, kdDokter int
 	return pasienRadioterapi, totalRow, nil
 }
 
-func (s *pasienRadioterapiService) GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string) ([]PasienRadioterapi, int64, error) {
+func (s *pasienRadioterapiService) GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, caraBayar string, tanggalAwal, tanggalAkhir string) ([]PasienRadioterapi, int64, error) {
 	var pasienRadioterapi []PasienRadioterapi
 	var totalRow int64
 
@@ -106,7 +119,24 @@ func (s *pasienRadioterapiService) GetListSelesaiLayanan(limit, offset, page int
 
 	// Build base query with all filters
 	query := s.db.Model(&PasienRadioterapi{}).
-		Where("status_selesai_layanan = ?", true)
+		Select(`
+	pasien_radioterapi.*,
+	(SELECT COUNT(*) FROM erm.cppt WHERE cppt.no_registrasi = pasien_radioterapi.no_registrasi) as cppt,
+	(SELECT COUNT(*) FROM erm.order_radiologi WHERE order_radiologi.no_registrasi = pasien_radioterapi.no_registrasi) as order_radiologi,
+	(SELECT COUNT(*) FROM erm.order_lab WHERE order_lab.no_registrasi = pasien_radioterapi.no_registrasi) as order_lab,
+	(SELECT COUNT(*) FROM erm.order_obat WHERE order_obat.no_registrasi = pasien_radioterapi.no_registrasi) as order_obat,
+	(SELECT COUNT(*) FROM erm.diagnosa_sekunder WHERE diagnosa_sekunder.noregistrasi = pasien_radioterapi.no_registrasi) as diagnosa_dokter,
+	(SELECT COUNT(*) FROM erm.diagnosa_sekunder_perawat WHERE diagnosa_sekunder_perawat.noregistrasi = pasien_radioterapi.no_registrasi) as diagnosa_perawat,
+	(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter WHERE tindakan_cppt_dokter.noregistrasi = pasien_radioterapi.no_registrasi) as tindakan_cppt_dokter,
+	(SELECT COUNT(*) FROM erm.tindakan_cppt_perawat WHERE tindakan_cppt_perawat.noregistrasi = pasien_radioterapi.no_registrasi) as tindakan_cppt_perawat,
+	(SELECT COUNT(*) FROM erm.order_bhp WHERE order_bhp.no_registrasi = pasien_radioterapi.no_registrasi) as order_bhp,
+	(SELECT COUNT(*) FROM erm.order_amhp WHERE order_amhp.no_registrasi = pasien_radioterapi.no_registrasi) as order_amhp,
+	(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = pasien_radioterapi.no_registrasi) as tindakan,
+	GREATEST(
+		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_radioterapi.no_registrasi),
+		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_radioterapi.no_registrasi)
+	) as koding
+	`).Where("status_kedatangan = ?", true)
 
 	if kdDokter > 0 {
 		query = query.Where("kd_dokter = ?", kdDokter)
@@ -128,6 +158,15 @@ func (s *pasienRadioterapiService) GetListSelesaiLayanan(limit, offset, page int
 	}
 	if tanggalRegistrasi != "" {
 		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
+	} else if tanggalAwal != "" || tanggalAkhir != "" {
+		// Validate that both dates are provided if one is provided
+		if tanggalAwal == "" || tanggalAkhir == "" {
+			return nil, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
+		}
+
+		// Convert string dates to proper date format for comparison
+		query = query.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
+			tanggalAwal, tanggalAkhir)
 	}
 
 	// Count total rows with applied filters

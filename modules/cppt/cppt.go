@@ -199,6 +199,54 @@ type TindakanCpptPerawatUpdate struct {
 	Deskripsi string `json:"deskripsi"`
 }
 
+type DiagnosaSekunderRekamMedik struct {
+	Id           string    `json:"id"`
+	NoRegistrasi string    `json:"no_registrasi"`
+	KdICD_10     string    `json:"kd_icd_10"`
+	NamaICD_10   string    `json:"nama_icd_10"`
+	Deskripsi    string    `json:"deskripsi"`
+	Kategori     string    `json:"kategori"`
+	CreatedAt    time.Time `json:"-" gorm:"autoCreateTime"`
+}
+
+type DiagnosaSekunderRekamMedikCreate struct {
+	NoRegistrasi string `json:"no_registrasi"`
+	KdICD_10     string `json:"kd_icd_10"`
+	NamaICD_10   string `json:"nama_icd_10"`
+	Deskripsi    string `json:"deskripsi"`
+	Kategori     string `json:"kategori"`
+}
+
+type TindakanCpptDokterRekamMedik struct {
+	Id           string    `json:"id"`
+	NoRegistrasi string    `json:"no_registrasi"`
+	KdICD_9      string    `json:"kd_icd_9"`
+	NamaICD_9    string    `json:"nama_icd_9"`
+	Deskripsi    string    `json:"deskripsi"`
+	CreatedAt    time.Time `json:"-" gorm:"autoCreateTime"`
+}
+
+type TindakanCpptDokterRekamMedikCreate struct {
+	NoRegistrasi string `json:"no_registrasi"`
+	KdICD_9      string `json:"kd_icd_9"`
+	NamaICD_9    string `json:"nama_icd_9"`
+	Deskripsi    string `json:"deskripsi"`
+}
+
+type TindakanCpptDokterRekamMedikUpdate struct {
+	Id        string `json:"id"`
+	KdICD_9   string `json:"kd_icd_9"`
+	NamaICD_9 string `json:"nama_icd_9"`
+	Deskripsi string `json:"deskripsi"`
+}
+
+type DiagnosaSekunderRekamMedikUpdate struct {
+	Id         string `json:"id"`
+	KdICD_10   string `json:"kd_icd_10"`
+	NamaICD_10 string `json:"nama_icd_10"`
+	Deskripsi  string `json:"deskripsi"`
+}
+
 func (Cppt) TableName() string {
 	return "erm.cppt"
 }
@@ -217,4 +265,12 @@ func (DiagnosaSekunderPerawat) TableName() string {
 
 func (TindakanCpptPerawat) TableName() string {
 	return "erm.tindakan_cppt_perawat"
+}
+
+func (DiagnosaSekunderRekamMedik) TableName() string {
+	return "erm.diagnosa_sekunder_rekam_medik"
+}
+
+func (TindakanCpptDokterRekamMedik) TableName() string {
+	return "erm.tindakan_cppt_dokter_rekam_medik"
 }

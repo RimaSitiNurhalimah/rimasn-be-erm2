@@ -17,7 +17,7 @@ type PasienOperasiService interface {
 	DeleteOrder(nomorOrder string) error
 	GetList(limit, offset, page int, search, noRegistrasi, statusOrder string,
 		kdDokterOperator, kdDokterPengirim, kdUnitLayananDokterOperator, kdUnitLayanan,
-		kdDokterAnestesi, kdRuangan, kdPerawatInstrumen, kdPerawatAsisten, kdPenataAnestesi int64, penataAnestesi string) ([]PasienOperasi, int64, error)
+		kdDokterAnestesi, kdRuangan, kdPerawatInstrumen, kdPerawatAsisten, kdPenataAnestesi int64, penataAnestesi string, kdInstalasi int64) ([]PasienOperasi, int64, error)
 	GetListOrderOperasi(noReg string, limit, offset, page int, search string, statusOrder string, kdDokterPengirim int64, noRm string) ([]PasienOperasi, int64, error)
 	UpdateDokterOperator(nomorOrder string, input *UpdateDokterOperator) (*PasienOperasi, error)
 	UpdateOperasi(nomorOrder string, input *UpdateOperasi) (*PasienOperasi, error)
@@ -180,10 +180,10 @@ func (s *pasienOperasiService) DeleteOrder(nomorOrder string) error {
 
 func (s *pasienOperasiService) GetList(limit, offset, page int, search, noRegistrasi, statusOrder string,
 	kdDokterOperator, kdDokterPengirim, kdUnitLayananDokterOperator, kdUnitLayanan,
-	kdDokterAnestesi, kdRuangan, kdPerawatInstrumen, kdPerawatAsisten, kdPenataAnestesi int64, penataAnestesi string) ([]PasienOperasi, int64, error) {
+	kdDokterAnestesi, kdRuangan, kdPerawatInstrumen, kdPerawatAsisten, kdPenataAnestesi int64, penataAnestesi string, kdInstalasi int64) ([]PasienOperasi, int64, error) {
 	s.logger.Printf("Memulai pencarian daftar pasien operasi...")
-	s.logger.Printf("Parameter pencarian: Limit=%d, Page=%d, Search=%s, NoReg=%s, Status=%s, KdDokterOperator=%d, KdDokterPengirim=%d, KdUnitLayananDokterOperator=%d, KdUnitLayanan=%d, KdDokterAnestesi=%d, KdRuangan=%d, KdPerawatInstrumen=%d, KdPerawatAsisten=%d",
-		limit, page, search, noRegistrasi, statusOrder, kdDokterOperator, kdDokterPengirim, kdUnitLayananDokterOperator, kdUnitLayanan, kdDokterAnestesi, kdRuangan, kdPerawatInstrumen, kdPerawatAsisten, penataAnestesi)
+	s.logger.Printf("Parameter pencarian: Limit=%d, Page=%d, Search=%s, NoReg=%s, Status=%s, KdDokterOperator=%d, KdDokterPengirim=%d, KdUnitLayananDokterOperator=%d, KdUnitLayanan=%d, KdDokterAnestesi=%d, KdRuangan=%d, KdPerawatInstrumen=%d, KdPerawatAsisten=%d, KdPenataAnestesi=%d, PenataAnestesi=%s, KdInstalasi=%d",
+		limit, page, search, noRegistrasi, statusOrder, kdDokterOperator, kdDokterPengirim, kdUnitLayananDokterOperator, kdUnitLayanan, kdDokterAnestesi, kdRuangan, kdPerawatInstrumen, kdPerawatAsisten, kdPenataAnestesi, penataAnestesi, kdInstalasi)
 
 	var orders []PasienOperasi
 	var totalRow int64
@@ -242,6 +242,9 @@ func (s *pasienOperasiService) GetList(limit, offset, page int, search, noRegist
 	}
 	if kdRuangan > 0 {
 		query = query.Where("kd_ruangan = ?", kdRuangan)
+	}
+	if kdInstalasi > 0 {
+		query = query.Where("kd_instalasi = ?", kdInstalasi)
 	}
 	if err := query.Count(&totalRow).Error; err != nil {
 		s.logger.Printf("Gagal menghitung total data: %v", err)

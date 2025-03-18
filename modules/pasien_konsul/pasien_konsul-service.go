@@ -44,6 +44,8 @@ type ListPasienKonsulParams struct {
 	Offset              int
 	Page                int
 	Search              string
+	TanggalAwal         string
+	TanggalAkhir        string
 }
 
 type pasienKonsulService struct {
@@ -173,7 +175,11 @@ func (s *pasienKonsulService) GetListPasienKonsulPengirim(params ListPasienKonsu
 	(SELECT COUNT(*) FROM erm.tindakan_cppt_perawat WHERE tindakan_cppt_perawat.noregistrasi = pasien_konsul.no_registrasi) as tindakan_cppt_perawat,
 	(SELECT COUNT(*) FROM erm.order_bhp WHERE order_bhp.no_registrasi = pasien_konsul.no_registrasi) as order_bhp,
 	(SELECT COUNT(*) FROM erm.order_amhp WHERE order_amhp.no_registrasi = pasien_konsul.no_registrasi) as order_amhp,
-	(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = pasien_konsul.no_registrasi) as tindakan
+	(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = pasien_konsul.no_registrasi) as tindakan,
+	GREATEST(
+		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_konsul.no_registrasi),
+		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_konsul.no_registrasi)
+	) as koding
 `)
 
 	if params.NoRegistrasi != "" {
@@ -182,6 +188,13 @@ func (s *pasienKonsulService) GetListPasienKonsulPengirim(params ListPasienKonsu
 
 	if params.TanggalRegistrasi != "" {
 		query = query.Where("tanggal_registrasi = ?", params.TanggalRegistrasi)
+	} else if params.TanggalAwal != "" || params.TanggalAkhir != "" {
+		if params.TanggalAwal == "" || params.TanggalAkhir == "" {
+			return nil, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
+		}
+
+		query = query.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
+			params.TanggalAwal, params.TanggalAkhir)
 	}
 
 	if params.KdInstalasi != 0 {
@@ -247,7 +260,12 @@ func (s *pasienKonsulService) GetListPasienKonsulPenerima(params ListPasienKonsu
 	(SELECT COUNT(*) FROM erm.tindakan_cppt_perawat WHERE tindakan_cppt_perawat.noregistrasi = pasien_konsul.no_registrasi) as tindakan_cppt_perawat,
 	(SELECT COUNT(*) FROM erm.order_bhp WHERE order_bhp.no_registrasi = pasien_konsul.no_registrasi) as order_bhp,
 	(SELECT COUNT(*) FROM erm.order_amhp WHERE order_amhp.no_registrasi = pasien_konsul.no_registrasi) as order_amhp,
-	(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = pasien_konsul.no_registrasi) as tindakan`).
+	(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = pasien_konsul.no_registrasi) as tindakan,
+	GREATEST(
+		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_konsul.no_registrasi),
+		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_konsul.no_registrasi)
+	) as koding
+`).
 		Where("status_selesai_layanan = ?", false).
 		Where("status_konsul IN (?)", []string{"terkirim", "selesai"})
 
@@ -257,10 +275,13 @@ func (s *pasienKonsulService) GetListPasienKonsulPenerima(params ListPasienKonsu
 
 	if params.TanggalRegistrasi != "" {
 		query = query.Where("tanggal_registrasi = ?", params.TanggalRegistrasi)
-	}
+	} else if params.TanggalAwal != "" || params.TanggalAkhir != "" {
+		if params.TanggalAwal == "" || params.TanggalAkhir == "" {
+			return nil, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
+		}
 
-	if params.KdInstalasi != 0 {
-		query = query.Where("kd_instalasi_tujuan = ?", params.KdInstalasi)
+		query = query.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
+			params.TanggalAwal, params.TanggalAkhir)
 	}
 
 	query = query.Where("kd_unit_layanan_tujuan = ?", params.KdUnitLayanan)
