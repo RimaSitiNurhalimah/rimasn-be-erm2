@@ -13,7 +13,7 @@ type ResumeMedisRawatInap struct {
 
 	// Data Perawatan
 	RuangPerawatan  string `json:"ruang_perawatan"`
-	JumlahHariRawat int    `json:"jumlah_hari_rawat"`
+	JumlahHariRawat string `json:"jumlah_hari_rawat"`
 	NoSEP           string `json:"no_sep"`
 	NoKartu         string `json:"no_kartu"`
 
@@ -93,7 +93,7 @@ type ResumeMedisRawatInapCreate struct {
 	NoIdentitas               string `json:"no_identitas"`
 	Alamat                    string `json:"alamat"`
 	RuangPerawatan            string `json:"ruang_perawatan"`
-	JumlahHariRawat           int    `json:"jumlah_hari_rawat"`
+	JumlahHariRawat           string `json:"jumlah_hari_rawat"`
 	NoSEP                     string `json:"no_sep"`
 	NoKartu                   string `json:"no_kartu"`
 	IndikasiMrs               string `json:"indikasi_mrs"`
@@ -150,7 +150,7 @@ type ResumeMedisRawatInapUpdate struct {
 	NoIdentitas               string `json:"no_identitas"`
 	Alamat                    string `json:"alamat"`
 	RuangPerawatan            string `json:"ruang_perawatan"`
-	JumlahHariRawat           int    `json:"jumlah_hari_rawat"`
+	JumlahHariRawat           string `json:"jumlah_hari_rawat"`
 	NoSEP                     string `json:"no_sep"`
 	NoKartu                   string `json:"no_kartu"`
 	IndikasiMrs               string `json:"indikasi_mrs"`
