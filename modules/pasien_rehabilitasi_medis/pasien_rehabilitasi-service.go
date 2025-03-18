@@ -134,8 +134,7 @@ func (s *pasienRehabilitasiMedisService) GetListSelesaiLayanan(limit, offset, pa
 		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_rehabilitasi_medis.no_registrasi),
 		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rehabilitasi_medis.no_registrasi)
 	) as koding
-`).
-		Where("status_selesai_layanan = ?", true)
+`).Where("status_kedatangan = ?", true)
 
 	if kdDokter > 0 {
 		query = query.Where("kd_dokter = ?", kdDokter)
