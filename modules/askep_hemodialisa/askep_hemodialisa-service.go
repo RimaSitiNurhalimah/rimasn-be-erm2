@@ -175,6 +175,10 @@ func (s *askepHdService) Create(input *AskepHdCreate) (*AskepHd, error) {
 		NamaPerawat:                  input.NamaPerawat,
 		Obat:                         input.Obat,
 		CatatanMedis:                 input.CatatanMedis,
+		PenyulitSelamaHDLainnya:      input.PenyulitSelamaHDLainnya,
+		CaraBayarLainnya:             input.CaraBayarLainnya,
+		SkriningNyeri:                input.SkriningNyeri,
+		RiwAlergiObatKet:             input.RiwAlergiObatKet,
 	}
 
 	if err := s.db.Create(askepHd).Error; err != nil {
@@ -324,8 +328,10 @@ func (s *askepHdService) Update(id string, input *AskepHdUpdate) (*AskepHd, erro
 	askepHd.NamaPerawat = input.NamaPerawat
 	askepHd.Obat = input.Obat
 	askepHd.CatatanMedis = input.CatatanMedis
-
-	// ... update semua field lainnya
+	askepHd.PenyulitSelamaHDLainnya = input.PenyulitSelamaHDLainnya
+	askepHd.CaraBayarLainnya = input.CaraBayarLainnya
+	askepHd.SkriningNyeri = input.SkriningNyeri
+	askepHd.RiwAlergiObatKet = input.RiwAlergiObatKet
 
 	if err := s.db.Save(&askepHd).Error; err != nil {
 		return nil, fmt.Errorf("gagal menyimpan perubahan untuk ID %s: %w", id, err)
