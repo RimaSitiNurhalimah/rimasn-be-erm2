@@ -1,0 +1,197 @@
+package resumemedisrawatinap
+
+type ResumeMedisRawatInap struct {
+	ID           string `json:"id"`
+	NoRm         string `json:"no_rm"`
+	NoTelepon    string `json:"no_telepon"`
+	NoRegistrasi string `json:"no_registrasi"`
+	Nama         string `json:"nama"`
+	TanggalLahir string `json:"tanggal_lahir"`
+	JenisKelamin string `json:"jenis_kelamin"`
+	NoIdentitas  string `json:"no_identitas"`
+	Alamat       string `json:"alamat"`
+
+	// Data Perawatan
+	RuangPerawatan  string `json:"ruang_perawatan"`
+	JumlahHariRawat int    `json:"jumlah_hari_rawat"`
+	NoSEP           string `json:"no_sep"`
+	NoKartu         string `json:"no_kartu"`
+
+	// Indikasi Masuk Rumah Sakit
+	IndikasiMrs string `json:"indikasi_mrs"`
+
+	// Tanggal-tanggal penting
+	TanggalMRS        string `json:"tanggal_mrs"` // Masuk Rumah Sakit
+	TanggalKRS        string `json:"tanggal_krs"` // Keluar Rumah Sakit
+	TanggalDijaminSEP string `json:"tanggal_dijamin_sep"`
+
+	// Anamnesa
+	KeluhanUtama              string `json:"keluhan_utama"`
+	LamaKeluhan               string `json:"lama_keluhan"`
+	KeluhanLain               string `json:"keluhan_lain"`
+	RiwayatPenyakitPenyobatan string `json:"riwayat_penyakit_penyobatan"`
+
+	// Pemeriksaan Penting
+	Fisik                    string `json:"fisik"`
+	Laboratorium             string `json:"laboratorium"`
+	PatologiAnatomi          string `json:"patologi_anatomi"`
+	Mikrobiologi             string `json:"mikrobiologi"`
+	Radiologi                string `json:"radiologi"`
+	PemeriksaanPenunjangLain string `json:"pemeriksaan_penunjang_lain"`
+
+	// Diagnosa
+	DiagnosisUtama       string `json:"diagnosa_utama"`
+	DiagnosisSekunder    string `json:"diagnosa_sekunder"`
+	DiagnosaKomplikasi   string `json:"diagnosa_komplikasi"`
+	DiagnosaKoMorbiditas string `json:"diagnosa_ko_morbiditas"`
+	DiagnosisPA          string `json:"diagnosis_pa"`
+
+	MasalahUtamaYgDiHadapi string `json:"masalah_utama_yg_dihadapi"`
+	Konsultasi             string `json:"konsultasi"`
+
+	// Terapi
+	TerapiMedisOperatif    string `json:"terapi_medis_operatif"`
+	TerapiMedisNonOperatif string `json:"terapi_medis_non_operatif"`
+
+	NoResep    string `json:"no_resep"`
+	NamaObat   string `json:"nama_obat"`
+	Frekuensi  string `json:"frekuensi"`
+	Dosis      string `json:"dosis"`
+	CaraMinum  string `json:"cara_minum"`
+	WaktuMinum string `json:"waktu_minum"`
+	Jumlah     string `json:"jumlah"`
+
+	// efek residual
+	EfekResidual string `json:"efek_residual"`
+
+	KeadaanWaktuKrsKet string `json:"keadaan_waktu_krs_ket"`
+	SebabMeninggal     string `json:"sebab_meninggal"`
+	WaktuMeninggal     string `json:"waktu_meninggal"`
+
+	// Rumah Sakit
+	RumahSakit string `json:"rumah_sakit"`
+	Tanggal    string `json:"tanggal"`
+	Poli       string `json:"poli"`
+	LainLain   string `json:"lain_lain"`
+
+	KDPetugasMenyerahkan string `json:"kd_petugas_menyerahkan"`
+	PetugasMenyerahkan   string `json:"petugas_menyerahkan"`
+	TanggalMenyerahkan   string `json:"tanggal_menyerahkan"`
+	CreatedAt            string `gorm:"auto_created_at"`
+	UpdatedAt            string `gorm:"auto_updated_at"`
+}
+
+// Add these structs after your existing ResumeMedisRawatInap struct
+
+type ResumeMedisRawatInapCreate struct {
+	NoRm                      string `json:"no_rm"`
+	NoTelepon                 string `json:"no_telepon"`
+	NoRegistrasi              string `json:"no_registrasi"`
+	Nama                      string `json:"nama"`
+	TanggalLahir              string `json:"tanggal_lahir"`
+	JenisKelamin              string `json:"jenis_kelamin"`
+	NoIdentitas               string `json:"no_identitas"`
+	Alamat                    string `json:"alamat"`
+	RuangPerawatan            string `json:"ruang_perawatan"`
+	JumlahHariRawat           int    `json:"jumlah_hari_rawat"`
+	NoSEP                     string `json:"no_sep"`
+	NoKartu                   string `json:"no_kartu"`
+	IndikasiMrs               string `json:"indikasi_mrs"`
+	TanggalMRS                string `json:"tanggal_mrs"`
+	TanggalKRS                string `json:"tanggal_krs"`
+	TanggalDijaminSEP         string `json:"tanggal_dijamin_sep"`
+	KeluhanUtama              string `json:"keluhan_utama"`
+	LamaKeluhan               string `json:"lama_keluhan"`
+	KeluhanLain               string `json:"keluhan_lain"`
+	RiwayatPenyakitPenyobatan string `json:"riwayat_penyakit_penyobatan"`
+	Fisik                     string `json:"fisik"`
+	Laboratorium              string `json:"laboratorium"`
+	PatologiAnatomi           string `json:"patologi_anatomi"`
+	Mikrobiologi              string `json:"mikrobiologi"`
+	Radiologi                 string `json:"radiologi"`
+	PemeriksaanPenunjangLain  string `json:"pemeriksaan_penunjang_lain"`
+	DiagnosisUtama            string `json:"diagnosa_utama"`
+	DiagnosisSekunder         string `json:"diagnosa_sekunder"`
+	DiagnosaKomplikasi        string `json:"diagnosa_komplikasi"`
+	DiagnosaKoMorbiditas      string `json:"diagnosa_ko_morbiditas"`
+	DiagnosisPA               string `json:"diagnosis_pa"`
+	MasalahUtamaYgDiHadapi    string `json:"masalah_utama_yg_dihadapi"`
+	Konsultasi                string `json:"konsultasi"`
+	TerapiMedisOperatif       string `json:"terapi_medis_operatif"`
+	TerapiMedisNonOperatif    string `json:"terapi_medis_non_operatif"`
+	NoResep                   string `json:"no_resep"`
+	NamaObat                  string `json:"nama_obat"`
+	Frekuensi                 string `json:"frekuensi"`
+	Dosis                     string `json:"dosis"`
+	CaraMinum                 string `json:"cara_minum"`
+	WaktuMinum                string `json:"waktu_minum"`
+	Jumlah                    string `json:"jumlah"`
+	EfekResidual              string `json:"efek_residual"`
+	KeadaanWaktuKrsKet        string `json:"keadaan_waktu_krs_ket"`
+	SebabMeninggal            string `json:"sebab_meninggal"`
+	WaktuMeninggal            string `json:"waktu_meninggal"`
+	RumahSakit                string `json:"rumah_sakit"`
+	Tanggal                   string `json:"tanggal"`
+	Poli                      string `json:"poli"`
+	LainLain                  string `json:"lain_lain"`
+	KDPetugasMenyerahkan      string `json:"kd_petugas_menyerahkan"`
+	PetugasMenyerahkan        string `json:"petugas_menyerahkan"`
+	TanggalMenyerahkan        string `json:"tanggal_menyerahkan"`
+}
+
+type ResumeMedisRawatInapUpdate struct {
+	ID                        string `json:"id"`
+	NoRm                      string `json:"no_rm"`
+	NoTelepon                 string `json:"no_telepon"`
+	NoRegistrasi              string `json:"no_registrasi"`
+	Nama                      string `json:"nama"`
+	TanggalLahir              string `json:"tanggal_lahir"`
+	JenisKelamin              string `json:"jenis_kelamin"`
+	NoIdentitas               string `json:"no_identitas"`
+	Alamat                    string `json:"alamat"`
+	RuangPerawatan            string `json:"ruang_perawatan"`
+	JumlahHariRawat           int    `json:"jumlah_hari_rawat"`
+	NoSEP                     string `json:"no_sep"`
+	NoKartu                   string `json:"no_kartu"`
+	IndikasiMrs               string `json:"indikasi_mrs"`
+	TanggalMRS                string `json:"tanggal_mrs"`
+	TanggalKRS                string `json:"tanggal_krs"`
+	TanggalDijaminSEP         string `json:"tanggal_dijamin_sep"`
+	KeluhanUtama              string `json:"keluhan_utama"`
+	LamaKeluhan               string `json:"lama_keluhan"`
+	KeluhanLain               string `json:"keluhan_lain"`
+	RiwayatPenyakitPenyobatan string `json:"riwayat_penyakit_penyobatan"`
+	Fisik                     string `json:"fisik"`
+	Laboratorium              string `json:"laboratorium"`
+	PatologiAnatomi           string `json:"patologi_anatomi"`
+	Mikrobiologi              string `json:"mikrobiologi"`
+	Radiologi                 string `json:"radiologi"`
+	PemeriksaanPenunjangLain  string `json:"pemeriksaan_penunjang_lain"`
+	DiagnosisUtama            string `json:"diagnosa_utama"`
+	DiagnosisSekunder         string `json:"diagnosa_sekunder"`
+	DiagnosaKomplikasi        string `json:"diagnosa_komplikasi"`
+	DiagnosaKoMorbiditas      string `json:"diagnosa_ko_morbiditas"`
+	DiagnosisPA               string `json:"diagnosis_pa"`
+	MasalahUtamaYgDiHadapi    string `json:"masalah_utama_yg_dihadapi"`
+	Konsultasi                string `json:"konsultasi"`
+	TerapiMedisOperatif       string `json:"terapi_medis_operatif"`
+	TerapiMedisNonOperatif    string `json:"terapi_medis_non_operatif"`
+	NoResep                   string `json:"no_resep"`
+	NamaObat                  string `json:"nama_obat"`
+	Frekuensi                 string `json:"frekuensi"`
+	Dosis                     string `json:"dosis"`
+	CaraMinum                 string `json:"cara_minum"`
+	WaktuMinum                string `json:"waktu_minum"`
+	Jumlah                    string `json:"jumlah"`
+	EfekResidual              string `json:"efek_residual"`
+	KeadaanWaktuKrsKet        string `json:"keadaan_waktu_krs_ket"`
+	SebabMeninggal            string `json:"sebab_meninggal"`
+	WaktuMeninggal            string `json:"waktu_meninggal"`
+	RumahSakit                string `json:"rumah_sakit"`
+	Tanggal                   string `json:"tanggal"`
+	Poli                      string `json:"poli"`
+	LainLain                  string `json:"lain_lain"`
+	KDPetugasMenyerahkan      string `json:"kd_petugas_menyerahkan"`
+	PetugasMenyerahkan        string `json:"petugas_menyerahkan"`
+	TanggalMenyerahkan        string `json:"tanggal_menyerahkan"`
+}

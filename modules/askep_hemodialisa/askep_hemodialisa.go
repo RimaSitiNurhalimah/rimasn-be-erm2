@@ -149,6 +149,11 @@ type AskepHd struct {
 	NamaPerawat       string `json:"nama_perawat"`
 	Obat              string `json:"obat"`
 	CatatanMedis      string `json:"catatan_medis"`
+
+	PenyulitSelamaHDLainnya string `json:"penyulit_selama_hd_lainnya"`
+	CaraBayarLainnya        string `json:"cara_bayar_lainnya"`
+	SkriningNyeri           string `json:"skrining_nyeri"`
+	RiwAlergiObatKet        string `json:"riw_alergi_obat_ket"`
 }
 
 type AskepHdCreate struct {
@@ -241,7 +246,7 @@ type AskepHdCreate struct {
 	NadiPreHD   string `json:"nadi_pre_hd"`
 	SuhuPreHD   string `json:"suhu_pre_hd"`
 	RespPreHD   string `json:"resp_pre_hd"`
-    
+
 	JamIntraHD    string `json:"jam_intra_hd"`
 	QBIntraHD     string `json:"qb_intra_hd"`
 	UFRateIntraHD string `json:"uf_rate_intra_hd"`
@@ -299,6 +304,11 @@ type AskepHdCreate struct {
 	NamaPerawat       string `json:"nama_perawat"`
 	Obat              string `json:"obat"`
 	CatatanMedis      string `json:"catatan_medis"`
+
+	PenyulitSelamaHDLainnya string `json:"penyulit_selama_hd_lainnya"`
+	CaraBayarLainnya        string `json:"cara_bayar_lainnya"`
+	SkriningNyeri           string `json:"skrining_nyeri"`
+	RiwAlergiObatKet        string `json:"riw_alergi_obat_ket"`
 }
 
 type AskepHdUpdate struct {
@@ -462,4 +472,9 @@ type AskepHdUpdate struct {
 	NamaPerawat       string `json:"nama_perawat"`
 	Obat              string `json:"obat"`
 	CatatanMedis      string `json:"catatan_medis"`
+
+	PenyulitSelamaHDLainnya string `json:"penyulit_selama_hd_lainnya"`
+	CaraBayarLainnya        string `json:"cara_bayar_lainnya"`
+	SkriningNyeri           string `json:"skrining_nyeri"`
+	RiwAlergiObatKet        string `json:"riw_alergi_obat_ket"`
 }
