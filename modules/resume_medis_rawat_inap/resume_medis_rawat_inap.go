@@ -1,5 +1,7 @@
 package resumemedisrawatinap
 
+import "time"
+
 type ResumeMedisRawatInap struct {
 	ID           string `json:"id"`
 	NoRm         string `json:"no_rm"`
@@ -75,10 +77,10 @@ type ResumeMedisRawatInap struct {
 	LainLain   string `json:"lain_lain"`
 
 	KDPetugasMenyerahkan string `json:"kd_petugas_menyerahkan"`
-	PetugasMenyerahkan   string `json:"petugas_menyerahkan"`
-	TanggalMenyerahkan   string `json:"tanggal_menyerahkan"`
-	CreatedAt            string `gorm:"auto_created_at"`
-	UpdatedAt            string `gorm:"auto_updated_at"`
+	PetugasMenyerahkan   string    `json:"petugas_menyerahkan"`
+	TanggalMenyerahkan   string    `json:"tanggal_menyerahkan"`
+	CreatedAt            time.Time `gorm:"autoCreateTime"`
+	UpdatedAt            time.Time `gorm:"autoUpdateTime"`
 }
 
 // Add these structs after your existing ResumeMedisRawatInap struct

@@ -13,7 +13,7 @@ type AskepHdService interface {
 	Update(id string, data *AskepHdUpdate) (*AskepHd, error)
 	Delete(id string) error
 	GetList(limit, offset, page int, noRegistrasi string, search string, noRm string) ([]AskepHd, int64, error)
-	GetByNoRegistrasi(noRegistrasi string) (*AskepHd, error)
+	GetByNoRegistrasi(noRegistrasi string) ([]AskepHd, error)
 	GetById(id string) (*AskepHd, error)
 }
 
@@ -27,13 +27,13 @@ func NewAskepHdService(db *gorm.DB) AskepHdService {
 	}
 }
 
-func (s *askepHdService) GetByNoRegistrasi(noRegistrasi string) (*AskepHd, error) {
-	var askepHd AskepHd
-	if err := s.db.Where("no_registrasi = ?", noRegistrasi).First(&askepHd).Error; err != nil {
+func (s *askepHdService) GetByNoRegistrasi(noRegistrasi string) ([]AskepHd, error) {
+	var askepHd []AskepHd
+	if err := s.db.Where("no_registrasi = ?", noRegistrasi).Find(&askepHd).Error; err != nil {
 		return nil, err
 	}
 
-	return &askepHd, nil
+	return askepHd, nil
 }
 
 func (s *askepHdService) Create(input *AskepHdCreate) (*AskepHd, error) {
