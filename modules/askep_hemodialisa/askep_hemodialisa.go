@@ -1,5 +1,9 @@
 package askep_hemodialisa
 
+import (
+	"time"
+)
+
 type AskepHd struct {
 	Id                        string `json:"id"`
 	NoRegistrasi              string `json:"no_registrasi"`
@@ -154,6 +158,11 @@ type AskepHd struct {
 	CaraBayarLainnya        string `json:"cara_bayar_lainnya"`
 	SkriningNyeri           string `json:"skrining_nyeri"`
 	RiwAlergiObatKet        string `json:"riw_alergi_obat_ket"`
+	KeluhanUtamaLainnya     string `json:"keluhan_utama_lainnya"`
+	KeadaanUmumLainnya      string `json:"keadaan_umum_lainnya"`
+
+	CreatedAt time.Time `gorm:"autoCreateTime"`
+	UpdatedAt time.Time `gorm:"autoUpdateTime"`
 }
 
 type AskepHdCreate struct {
@@ -309,6 +318,8 @@ type AskepHdCreate struct {
 	CaraBayarLainnya        string `json:"cara_bayar_lainnya"`
 	SkriningNyeri           string `json:"skrining_nyeri"`
 	RiwAlergiObatKet        string `json:"riw_alergi_obat_ket"`
+	KeluhanUtamaLainnya     string `json:"keluhan_utama_lainnya"`
+	KeadaanUmumLainnya      string `json:"keadaan_umum_lainnya"`
 }
 
 type AskepHdUpdate struct {
@@ -477,4 +488,6 @@ type AskepHdUpdate struct {
 	CaraBayarLainnya        string `json:"cara_bayar_lainnya"`
 	SkriningNyeri           string `json:"skrining_nyeri"`
 	RiwAlergiObatKet        string `json:"riw_alergi_obat_ket"`
+	KeluhanUtamaLainnya     string `json:"keluhan_utama_lainnya"`
+	KeadaanUmumLainnya      string `json:"keadaan_umum_lainnya"`
 }

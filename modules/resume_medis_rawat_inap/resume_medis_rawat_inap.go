@@ -1,5 +1,7 @@
 package resumemedisrawatinap
 
+import "time"
+
 type ResumeMedisRawatInap struct {
 	ID           string `json:"id"`
 	NoRm         string `json:"no_rm"`
@@ -13,7 +15,7 @@ type ResumeMedisRawatInap struct {
 
 	// Data Perawatan
 	RuangPerawatan  string `json:"ruang_perawatan"`
-	JumlahHariRawat int    `json:"jumlah_hari_rawat"`
+	JumlahHariRawat string `json:"jumlah_hari_rawat"`
 	NoSEP           string `json:"no_sep"`
 	NoKartu         string `json:"no_kartu"`
 
@@ -75,10 +77,10 @@ type ResumeMedisRawatInap struct {
 	LainLain   string `json:"lain_lain"`
 
 	KDPetugasMenyerahkan string `json:"kd_petugas_menyerahkan"`
-	PetugasMenyerahkan   string `json:"petugas_menyerahkan"`
-	TanggalMenyerahkan   string `json:"tanggal_menyerahkan"`
-	CreatedAt            string `gorm:"auto_created_at"`
-	UpdatedAt            string `gorm:"auto_updated_at"`
+	PetugasMenyerahkan   string    `json:"petugas_menyerahkan"`
+	TanggalMenyerahkan   string    `json:"tanggal_menyerahkan"`
+	CreatedAt            time.Time `gorm:"autoCreateTime"`
+	UpdatedAt            time.Time `gorm:"autoUpdateTime"`
 }
 
 // Add these structs after your existing ResumeMedisRawatInap struct
@@ -93,7 +95,7 @@ type ResumeMedisRawatInapCreate struct {
 	NoIdentitas               string `json:"no_identitas"`
 	Alamat                    string `json:"alamat"`
 	RuangPerawatan            string `json:"ruang_perawatan"`
-	JumlahHariRawat           int    `json:"jumlah_hari_rawat"`
+	JumlahHariRawat           string `json:"jumlah_hari_rawat"`
 	NoSEP                     string `json:"no_sep"`
 	NoKartu                   string `json:"no_kartu"`
 	IndikasiMrs               string `json:"indikasi_mrs"`
@@ -150,7 +152,7 @@ type ResumeMedisRawatInapUpdate struct {
 	NoIdentitas               string `json:"no_identitas"`
 	Alamat                    string `json:"alamat"`
 	RuangPerawatan            string `json:"ruang_perawatan"`
-	JumlahHariRawat           int    `json:"jumlah_hari_rawat"`
+	JumlahHariRawat           string `json:"jumlah_hari_rawat"`
 	NoSEP                     string `json:"no_sep"`
 	NoKartu                   string `json:"no_kartu"`
 	IndikasiMrs               string `json:"indikasi_mrs"`
