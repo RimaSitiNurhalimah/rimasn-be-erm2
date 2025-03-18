@@ -146,8 +146,7 @@ func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int,
 		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_rawat_jalan.no_registrasi),
 		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rawat_jalan.no_registrasi)
 	) as koding
-`).
-		Where("status_selesai_layanan = ?", true)
+`).Where("status_kedatangan = ?", true)
 
 	if search != "" {
 		query = query.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")

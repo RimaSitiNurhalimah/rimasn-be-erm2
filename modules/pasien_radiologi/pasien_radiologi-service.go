@@ -129,8 +129,7 @@ func (s *pasienRadiologiService) GetListSelesaiLayanan(limit, offset, page int, 
 		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_radiologi.no_registrasi)
 	) as koding
 
-`).
-		Where("status_selesai_layanan = ?", true)
+`)
 
 	if kdDokter > 0 {
 		query = query.Where("kd_dokter = ?", kdDokter)

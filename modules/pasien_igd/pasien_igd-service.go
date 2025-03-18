@@ -124,8 +124,7 @@ func (service *pasienIGDService) GetListPasienSelesai(limit, offset, page int, t
 		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = erm.pasien_igd.no_registrasi),
 		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = erm.pasien_igd.no_registrasi)
 	) as koding
-	`).
-		Where("erm.pasien_igd.status_selesai_layanan = ?", true)
+	`).Where("status_kedatangan = ?", true)
 
 	if tanggal_registrasi != "" {
 		query = query.Where("erm.pasien_igd.tanggal_registrasi = ?", tanggal_registrasi)
