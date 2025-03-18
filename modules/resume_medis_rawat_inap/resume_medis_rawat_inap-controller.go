@@ -30,7 +30,9 @@ func (c *ResumeMedisRawatInapController) Create(ctx *gin.Context) {
 		return
 	}
 
-	ctx.JSON(http.StatusCreated, result)
+	ctx.JSON(http.StatusOK, gin.H{
+		"data": result,
+	})
 }
 
 func (c *ResumeMedisRawatInapController) Update(ctx *gin.Context) {
