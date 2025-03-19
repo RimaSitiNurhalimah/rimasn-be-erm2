@@ -52,6 +52,7 @@ func (s *pasienRehabilitasiMedisService) GetList(limit, offset, page int, kdDokt
 			(SELECT COUNT(*) FROM erm.order_bhp WHERE order_bhp.no_registrasi = pasien_rehabilitasi_medis.no_registrasi) as order_bhp,
 			(SELECT COUNT(*) FROM erm.order_amhp WHERE order_amhp.no_registrasi = pasien_rehabilitasi_medis.no_registrasi) as order_amhp,
 			(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = pasien_rehabilitasi_medis.no_registrasi) as tindakan,
+			(SELECT COUNT(*) FROM erm.asesmen_awal_medis WHERE asesmen_awal_medis.no_registrasi = pasien_rehabilitasi_medis.no_registrasi) as asesmen_awal_medis,
 			GREATEST(
 				(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_rehabilitasi_medis.no_registrasi),
 				(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rehabilitasi_medis.no_registrasi)
@@ -130,6 +131,7 @@ func (s *pasienRehabilitasiMedisService) GetListSelesaiLayanan(limit, offset, pa
 	(SELECT COUNT(*) FROM erm.order_bhp WHERE order_bhp.no_registrasi = pasien_rehabilitasi_medis.no_registrasi) as order_bhp,
 	(SELECT COUNT(*) FROM erm.order_amhp WHERE order_amhp.no_registrasi = pasien_rehabilitasi_medis.no_registrasi) as order_amhp,
 	(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = pasien_rehabilitasi_medis.no_registrasi) as tindakan,
+	(SELECT COUNT(*) FROM erm.asesmen_awal_medis WHERE asesmen_awal_medis.no_registrasi = pasien_rehabilitasi_medis.no_registrasi) as asesmen_awal_medis,
 	GREATEST(
 		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_rehabilitasi_medis.no_registrasi),
 		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rehabilitasi_medis.no_registrasi)

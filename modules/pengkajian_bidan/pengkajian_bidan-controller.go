@@ -16,6 +16,7 @@ type PengkajianBidanController interface {
 	GetList(ctx *gin.Context) (ListResponse, error)
 	Delete(ctx *gin.Context) error
 	Update(ctx *gin.Context) (PengkajianBidan, error)
+	GetById(ctx *gin.Context) (PengkajianBidan, error)
 }
 
 type pengkajianBidanController struct {
@@ -217,6 +218,20 @@ func (c *pengkajianBidanController) Update(ctx *gin.Context) (PengkajianBidan, e
 	pengkajianBidan.RiwayatKehamilanPersalinanNifas = updatePengkajianBidan.RiwayatKehamilanPersalinanNifas
 
 	result, err := c.service.Update(pengkajianBidan)
+	if err != nil {
+		return PengkajianBidan{}, err
+	}
+
+	return result, nil
+}
+
+func (c *pengkajianBidanController) GetById(ctx *gin.Context) (PengkajianBidan, error) {
+	id := ctx.Param("id")
+	if id == "" {
+		return PengkajianBidan{}, errors.New("ID tidak ditemukan pada permintaan")
+	}
+
+	result, err := c.service.GetById(id)
 	if err != nil {
 		return PengkajianBidan{}, err
 	}

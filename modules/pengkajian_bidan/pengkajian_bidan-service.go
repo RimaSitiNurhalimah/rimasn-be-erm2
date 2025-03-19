@@ -7,6 +7,7 @@ import (
 	"log"
 	"strings"
 	"time"
+
 	"gorm.io/gorm"
 )
 
@@ -15,6 +16,7 @@ type PengkajianBidanService interface {
 	Update(PengkajianBidan) (PengkajianBidan, error)
 	Delete(id string) error
 	GetList(limit, offset, page int64, noRegistrasi string, search string, noRm string) ([]PengkajianBidan, int64, error)
+	GetById(id string) (PengkajianBidan, error)
 }
 
 type pengkajianBidanService struct {
@@ -149,6 +151,25 @@ func (service *pengkajianBidanService) Update(pengkajianBidan PengkajianBidan) (
 	err := service.conn.Model(&existingPengkajianBidan).Updates(pengkajianBidan).Error
 	if err != nil {
 		return PengkajianBidan{}, fmt.Errorf("gagal memperbarui data: %v", err)
+	}
+
+	return pengkajianBidan, nil
+}
+
+func (service *pengkajianBidanService) GetById(id string) (PengkajianBidan, error) {
+	var pengkajianBidan PengkajianBidan
+
+	if err := service.conn.First(&pengkajianBidan, "id = ?", id).Error; err != nil {
+		return PengkajianBidan{}, fmt.Errorf("data dengan ID %s tidak ditemukan", id)
+	}
+
+	if pengkajianBidan.FotoAnatomiTubuh != "" {
+		url, err := helper.GetMinioURL(pengkajianBidan.FotoAnatomiTubuh, helper.ANATOMI_TUBUH)
+		if err != nil {
+			log.Printf("error: Tidak dapat mengambil URL anatomi tubuh : %v", err)
+		} else {
+			pengkajianBidan.FotoAnatomiTubuhURL = url
+		}
 	}
 
 	return pengkajianBidan, nil
