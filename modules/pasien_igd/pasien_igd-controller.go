@@ -2,6 +2,7 @@ package pasienigd
 
 import (
 	"be-erm/modules/tindakan"
+	"fmt"
 	"net/http"
 	"strconv"
 
@@ -13,6 +14,7 @@ type PasienIGDController interface {
 	UpdateStatus(c *gin.Context)
 	GetListPasienSelesai(c *gin.Context)
 	GetPasienByNoRegistrasiHandler(ctx *gin.Context)
+	UpdateStatusSpri(c *gin.Context)
 }
 
 type pasienIGDController struct {
@@ -138,5 +140,35 @@ func (controller *pasienIGDController) GetPasienByNoRegistrasiHandler(ctx *gin.C
 
 	ctx.JSON(http.StatusOK, gin.H{
 		"data": pasien,
+	})
+}
+
+func (controller *pasienIGDController) UpdateStatusSpri(c *gin.Context) {
+	var statusSpri PasienIgdStatusSpri
+	if err := c.ShouldBindJSON(&statusSpri); err != nil {
+		fmt.Printf("Error binding JSON: %v\n", err)
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request body: " + err.Error()})
+		return
+	}
+
+	if statusSpri.StatusSpri == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "status_spri tidak boleh kosong"})
+		return
+	}
+
+	noSep := c.Param("no_sep")
+	if noSep == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "no_sep tidak boleh kosong"})
+		return
+	}
+
+	err := controller.service.UpdateStatusSpri(noSep, statusSpri)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{
+		"message": "Status SPRI berhasil diperbarui",
 	})
 }
