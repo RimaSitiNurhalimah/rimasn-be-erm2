@@ -85,6 +85,7 @@ func (s *orderRadiologiService) CreateOrderRadiologi(input *OrderRadiologiCreate
 			WaktuHasil:            input.WaktuHasil,
 			TanggalLahir:          input.TanggalLahir,
 			JenisKelamin:          input.JenisKelamin,
+			TanggalRegistrasi:     input.TanggalRegistrasi,
 		}
 
 		if input.WaktuOrder == "" {
@@ -153,6 +154,7 @@ func (s *orderRadiologiService) CreateOrderRadiologi(input *OrderRadiologiCreate
 		WaktuHasil:            input.WaktuHasil,
 		TanggalLahir:          input.TanggalLahir,
 		JenisKelamin:          input.JenisKelamin,
+		TanggalRegistrasi:     input.TanggalRegistrasi,
 	}
 
 	if input.WaktuOrder == "" {
@@ -265,11 +267,12 @@ func (s *orderRadiologiService) CreateOrderRadiologiItems(input *OrderRadiologiI
 
 	now := time.Now()
 	orderRadiologiItems := OrderRadiologiItems{
-		ID:           now.Format("20060102150405"),
-		NomorOrder:   input.NomorOrder,
-		IDItem:       input.IDItem,
-		NamaItem:     input.NamaItem,
-		KategoriItem: input.KategoriItem,
+		ID:            now.Format("20060102150405"),
+		NomorOrder:    input.NomorOrder,
+		IDItem:        input.IDItem,
+		NamaItem:      input.NamaItem,
+		KategoriItem:  input.KategoriItem,
+		KodeModalitas: input.KodeModalitas,
 	}
 
 	if err := s.database.Table("erm.order_radiologi_items").Create(&orderRadiologiItems).Error; err != nil {

@@ -49,6 +49,7 @@ type OrderRadiologi struct {
 	Diterima              string    `json:"diterima" gorm:"column:diterima;type:varchar(10)"`
 	Selesai               string    `json:"selesai" gorm:"column:selesai;type:varchar(10)"`
 	StatusOrder           string    `json:"status_order" gorm:"type:varchar(255)"`
+	TanggalRegistrasi     string    `json:"tanggal_registrasi" gorm:"column:tanggal_registrasi;type:varchar(255);"`
 	CreatedAt             time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt             time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -60,11 +61,12 @@ type PayloadTindakanOrderRadiologi struct {
 }
 
 type OrderRadiologiItems struct {
-	ID           string `json:"id"`
-	NomorOrder   string `json:"nomor_order"`
-	IDItem       int64  `json:"id_item"`
-	NamaItem     string `json:"nama_item"`
-	KategoriItem string `json:"kategori_item"`
+	ID            string `json:"id"`
+	NomorOrder    string `json:"nomor_order"`
+	IDItem        int64  `json:"id_item"`
+	NamaItem      string `json:"nama_item"`
+	KategoriItem  string `json:"kategori_item"`
+	KodeModalitas string `json:"kode_modalitas"`
 }
 
 type OrderRadiologiItemsCreate struct {
@@ -75,6 +77,7 @@ type OrderRadiologiItemsCreate struct {
 	IDItemDisesuaikan       int64  `json:"id_item_disesuaikan"  gorm:"column:id_item_disesuaikan;type:int;"`
 	NamaItemDisesuaikan     string `json:"nama_item_disesuaikan" gorm:"column:nama_item_disesuaikan;type:varchar(255);"`
 	KategoriItemDisesuaikan string `json:"kategori_item_disesuaikan" gorm:"column:kategori_item_disesuaikan;type:varchar(255);"`
+	KodeModalitas           string `json:"kode_modalitas"`
 }
 
 type OrderRadiologiCreate struct {
@@ -117,6 +120,7 @@ type OrderRadiologiCreate struct {
 	JenisKelamin          string `json:"jenis_kelamin" gorm:"column:jenis_kelamin;type:varchar(255);"`
 	TanggalLahir          string `json:"tanggal_lahir" gorm:"column:tanggal_lahir;type:varchar(255);"`
 	TanggalRencanaPeriksa string `json:"tanggal_rencana_periksa"`
+	TanggalRegistrasi     string `json:"tanggal_registrasi" gorm:"column:tanggal_registrasi;type:varchar(255);"`
 }
 
 type OrderRadiologiUpdate struct {
