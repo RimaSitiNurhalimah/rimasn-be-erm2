@@ -6,6 +6,7 @@ import (
 	"log"
 
 	"be-erm/modules/simrs_client"
+
 	"github.com/gin-gonic/gin"
 	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
@@ -33,8 +34,7 @@ func (s *PasienRawatJalanServer) Init() {
 		log.Fatal("Cannot load config:", err)
 	}
 
-	// Inisialisasi SIMRS client
-	simrsClient := simrs_client.NewClient(configEnv.SimrsBaseUrl) // Assuming SimrsURL is in config
+	simrsClient := simrs_client.NewClient(configEnv.SimrsBaseUrl)
 
 	if configEnv.IsMigrate == "Y" {
 		err := s.db.AutoMigrate(&PasienRawatJalan{})
@@ -54,6 +54,7 @@ func (s *PasienRawatJalanServer) Init() {
 		pasienRawatJalanRouter.GET("/getlist/selesai-layanan", pasienRawatJalanController.GetListSelesaiLayanan)
 		pasienRawatJalanRouter.GET("/getlist/by-no-registrasi/:no_registrasi", pasienRawatJalanController.GetByNoRegistrasi)
 		pasienRawatJalanRouter.GET("/get-pasien-rawat-jalan", pasienRawatJalanController.GetByKodeBooking)
+		pasienRawatJalanRouter.PUT("/update-status-spri/:no_sep", pasienRawatJalanController.UpdateStatusSpri)
 	}
 
 	pasienRawatJalanAntrianRouter := s.router.Group(s.version + "/pasien-antrian")

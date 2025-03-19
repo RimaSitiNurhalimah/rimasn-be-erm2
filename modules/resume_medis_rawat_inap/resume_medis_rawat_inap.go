@@ -76,7 +76,7 @@ type ResumeMedisRawatInap struct {
 	Poli       string `json:"poli"`
 	LainLain   string `json:"lain_lain"`
 
-	KDPetugasMenyerahkan string `json:"kd_petugas_menyerahkan"`
+	KDPetugasMenyerahkan string    `json:"kd_petugas_menyerahkan"`
 	PetugasMenyerahkan   string    `json:"petugas_menyerahkan"`
 	TanggalMenyerahkan   string    `json:"tanggal_menyerahkan"`
 	CreatedAt            time.Time `gorm:"autoCreateTime"`

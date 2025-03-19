@@ -37,7 +37,7 @@ func (s *ResumeMedisRawatInapServer) Init() {
 	resumeMedisService := NewResumeMedisRawatInapService(s.db)
 	resumeMedisController := NewResumeMedisRawatInapController(resumeMedisService)
 
-	resumeMedisRouter := s.router.Group(s.version + "/resume-medis")
+	resumeMedisRouter := s.router.Group(s.version + "/resume-medis-rawat-inap")
 	{
 		resumeMedisRouter.POST("/create", resumeMedisController.Create)
 		resumeMedisRouter.PUT("/update", resumeMedisController.Update)

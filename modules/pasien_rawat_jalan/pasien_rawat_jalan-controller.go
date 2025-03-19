@@ -15,6 +15,7 @@ type PasienRawatJalanControllerInterface interface {
 	GetByNoRegistrasi(ctx *gin.Context)
 	GetAllPatientsCount(ctx *gin.Context)
 	GetByKodeBooking(ctx *gin.Context)
+	UpdateStatusSpri(ctx *gin.Context)
 }
 
 type PasienRawatJalanController struct {
@@ -262,5 +263,29 @@ func (c *PasienRawatJalanController) GetByKodeBooking(ctx *gin.Context) {
 
 	ctx.JSON(http.StatusOK, gin.H{
 		"data": pasien,
+	})
+}
+
+func (c *PasienRawatJalanController) UpdateStatusSpri(ctx *gin.Context) {
+	var statusSpri PasienRawatJalanStatusSpri
+	if err := ctx.ShouldBindJSON(&statusSpri); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	noSep := ctx.Param("no_sep")
+	if noSep == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_sep tidak boleh kosong"})
+		return
+	}
+
+	err := c.service.UpdateStatusSpri(noSep, statusSpri)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"message": "Status SPRI berhasil diperbarui",
 	})
 }

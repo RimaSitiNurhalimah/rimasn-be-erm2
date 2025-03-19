@@ -14,6 +14,7 @@ import (
 type AsesmenAwalMedisService interface {
 	Create(AsesmenAwalMedis) (AsesmenAwalMedis, error)
 	Update(AsesmenAwalMedis) (AsesmenAwalMedis, error)
+	UpdateStepDua(AsesmenAwalMedis) (AsesmenAwalMedis, error)
 	GetList(limit int64, offset int64, page int64, noRegistrasi string, search string, noRm string) ([]AsesmenAwalMedis, int64, error)
 	Delete(id string) error
 	GetRiwayat(noRegistrasi string, noRm string) ([]AsesmenAwalMedis, int64, error)
@@ -177,6 +178,65 @@ func (service *asesmenAwalMedisService) Update(asesmen AsesmenAwalMedis) (Asesme
 	}
 
 	return asesmen, nil
+}
+
+func (service *asesmenAwalMedisService) UpdateStepDua(asesmen AsesmenAwalMedis) (AsesmenAwalMedis, error) {
+	id := asesmen.ID
+
+	var existingAsesmen AsesmenAwalMedis
+	if err := service.conn.First(&existingAsesmen, "id = ?", id).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return AsesmenAwalMedis{}, fmt.Errorf("data dengan ID %s tidak ditemukan", id)
+		}
+		return AsesmenAwalMedis{}, fmt.Errorf("gagal menemukan data: %v", err)
+	}
+
+	// Update hanya field-field yang terkait dengan step 2
+	existingAsesmen.Terapi = asesmen.Terapi
+	existingAsesmen.NomorRerep = asesmen.NomorRerep
+	existingAsesmen.NamaObat = asesmen.NamaObat
+	existingAsesmen.Waktu = asesmen.Waktu
+	existingAsesmen.CaraPemberian = asesmen.CaraPemberian
+	existingAsesmen.Tandatangan = asesmen.Tandatangan
+	existingAsesmen.KDPetugasObat = asesmen.KDPetugasObat
+	existingAsesmen.NamaPetugasObat = asesmen.NamaPetugasObat
+	existingAsesmen.KodeTindakan = asesmen.KodeTindakan
+	existingAsesmen.NamaTindakan = asesmen.NamaTindakan
+	existingAsesmen.KDPetugasTindakan = asesmen.KDPetugasTindakan
+	existingAsesmen.NamaPetugasTindakan = asesmen.NamaPetugasTindakan
+	existingAsesmen.TanggalJamTindakanKonsul = asesmen.TanggalJamTindakanKonsul
+	existingAsesmen.KeteranganTindakanKonsul = asesmen.KeteranganTindakanKonsul
+	existingAsesmen.TanggalJamJawabanTindakanKonsul = asesmen.TanggalJamJawabanTindakanKonsul
+	existingAsesmen.KeteranganJawabanTindakanKonsul = asesmen.KeteranganJawabanTindakanKonsul
+	existingAsesmen.KdPetugasKie = asesmen.KdPetugasKie
+	existingAsesmen.PetugasKie = asesmen.PetugasKie
+	existingAsesmen.NamaKeluarga = asesmen.NamaKeluarga
+	existingAsesmen.MetodePemindahanPasien = asesmen.MetodePemindahanPasien
+	existingAsesmen.PeralatanYangMenyertai = asesmen.PeralatanYangMenyertai
+	existingAsesmen.Oksigen = asesmen.Oksigen
+	existingAsesmen.PeralatanYangMenyertaiLainnya = asesmen.PeralatanYangMenyertaiLainnya
+	existingAsesmen.Transportasi = asesmen.Transportasi
+	existingAsesmen.RencanaTindakLanjut = asesmen.RencanaTindakLanjut
+	existingAsesmen.GcsPulang = asesmen.GcsPulang
+	existingAsesmen.GcsEPulang = asesmen.GcsEPulang
+	existingAsesmen.GcsVPulang = asesmen.GcsVPulang
+	existingAsesmen.GcsMPulang = asesmen.GcsMPulang
+	existingAsesmen.TekananDarahPulang = asesmen.TekananDarahPulang
+	existingAsesmen.TemperaturPulang = asesmen.TemperaturPulang
+	existingAsesmen.DenyutNadiPulang = asesmen.DenyutNadiPulang
+	existingAsesmen.PernafasanPulang = asesmen.PernafasanPulang
+	existingAsesmen.SaturasiPulang = asesmen.SaturasiPulang
+	existingAsesmen.Meninggal = asesmen.Meninggal
+	existingAsesmen.TanggalDibuat = asesmen.TanggalDibuat
+	existingAsesmen.JamDibuat = asesmen.JamDibuat
+	existingAsesmen.KDDokterPenanggungJawab = asesmen.KDDokterPenanggungJawab
+	existingAsesmen.NamaDokterPenanggungJawab = asesmen.NamaDokterPenanggungJawab
+
+	if err := service.conn.Save(&existingAsesmen).Error; err != nil {
+		return AsesmenAwalMedis{}, fmt.Errorf("gagal menyimpan perubahan: %v", err)
+	}
+
+	return existingAsesmen, nil
 }
 
 func (service *asesmenAwalMedisService) GetRiwayat(noRegistrasi string, noRm string) ([]AsesmenAwalMedis, int64, error) {

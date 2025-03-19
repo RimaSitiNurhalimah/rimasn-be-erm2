@@ -55,6 +55,16 @@ func (s *PengkajianBidanServer) Init() {
 		}
 		ctx.JSON(200, result)
 	})
+
+	pengkajianBidanRouter.GET("/get-by-id/:id", func(ctx *gin.Context) {
+		result, err := pengkajianBidanController.GetById(ctx)
+		if err != nil {
+			ctx.JSON(400, gin.H{"error": err.Error()})
+			return
+		}
+		ctx.JSON(200, result)
+	})
+
 	pengkajianBidanRouter.DELETE("/delete/:id", func(ctx *gin.Context) {
 		err := pengkajianBidanController.Delete(ctx)
 		if err != nil {
@@ -64,12 +74,12 @@ func (s *PengkajianBidanServer) Init() {
 		ctx.JSON(200, gin.H{"message": "Data berhasil dihapus"})
 	})
 	pengkajianBidanRouter.PUT("/update", func(ctx *gin.Context) {
-        result, err := pengkajianBidanController.Update(ctx) 
-        if err != nil {
-            ctx.JSON(400, gin.H{"error": err.Error()})
-            return
-        }
-        ctx.JSON(200, result)
-    })
+		result, err := pengkajianBidanController.Update(ctx)
+		if err != nil {
+			ctx.JSON(400, gin.H{"error": err.Error()})
+			return
+		}
+		ctx.JSON(200, result)
+	})
 
 }
