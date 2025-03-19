@@ -3,8 +3,11 @@ package pasienigd
 import (
 	"encoding/json"
 	"fmt"
+	"log"
 	"strings"
 	"time"
+
+	"be-erm/modules/simrs_client"
 
 	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
@@ -20,14 +23,16 @@ type PasienIGDService interface {
 }
 
 type pasienIGDService struct {
-	conn *gorm.DB
-	nc   *nats.Conn
+	conn  *gorm.DB
+	nc    *nats.Conn
+	simrs *simrs_client.Client
 }
 
-func NewPasienIGDService(db *gorm.DB, nc *nats.Conn) PasienIGDService {
+func NewPasienIGDService(db *gorm.DB, nc *nats.Conn, simrs *simrs_client.Client) PasienIGDService {
 	return &pasienIGDService{
-		conn: db,
-		nc:   nc,
+		conn:  db,
+		nc:    nc,
+		simrs: simrs,
 	}
 }
 
@@ -103,6 +108,25 @@ func (service *pasienIGDService) GetList(limit, offset, page int, kd_dokter *int
 		return nil, 0, fmt.Errorf("error mengambil data: %v", err)
 	}
 
+	// Cek status billing untuk setiap pasien
+	for i := range pasienIgd {
+		billingResp, err := service.simrs.GetBillingStatus(pasienIgd[i].NoRegistrasi)
+		if err != nil {
+			log.Printf("Error getting billing status for %s: %v", pasienIgd[i].NoRegistrasi, err)
+			continue
+		}
+
+		if len(billingResp.Data) > 0 {
+			if billingResp.Data[0].KirimKasir != "" {
+				pasienIgd[i].StatusBilling = "lengkap"
+			} else {
+				pasienIgd[i].StatusBilling = "belum lengkap"
+			}
+		} else {
+			pasienIgd[i].StatusBilling = "belum lengkap"
+		}
+	}
+
 	return pasienIgd, totalRow, nil
 }
 
@@ -175,6 +199,25 @@ func (service *pasienIGDService) GetListPasienSelesai(limit, offset, page int, t
 	err = query.Limit(limit).Offset(offset).Order("erm.pasien_igd.no_registrasi asc").Find(&pasienIgd).Error
 	if err != nil {
 		return nil, 0, fmt.Errorf("error mengambil data: %v", err)
+	}
+
+	// Cek status billing untuk setiap pasien
+	for i := range pasienIgd {
+		billingResp, err := service.simrs.GetBillingStatus(pasienIgd[i].NoRegistrasi)
+		if err != nil {
+			log.Printf("Error getting billing status for %s: %v", pasienIgd[i].NoRegistrasi, err)
+			continue
+		}
+
+		if len(billingResp.Data) > 0 {
+			if billingResp.Data[0].KirimKasir != "" {
+				pasienIgd[i].StatusBilling = "lengkap"
+			} else {
+				pasienIgd[i].StatusBilling = "belum lengkap"
+			}
+		} else {
+			pasienIgd[i].StatusBilling = "belum lengkap"
+		}
 	}
 
 	return pasienIgd, totalRow, nil

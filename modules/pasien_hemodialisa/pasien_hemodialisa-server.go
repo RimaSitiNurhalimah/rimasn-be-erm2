@@ -2,6 +2,7 @@ package pasienhemodialisa
 
 import (
 	"be-erm/helper"
+	"be-erm/modules/simrs_client"
 	"be-erm/modules/tindakan"
 	"log"
 
@@ -31,13 +32,18 @@ func (s *PasienHemodialisaServer) Init() {
 	if err != nil {
 		log.Fatal("Cannot load config:", err)
 	}
+
+	// Initialize SIMRS client
+	simrsClient := simrs_client.NewClient(configEnv.SimrsBaseUrl)
+
 	if configEnv.IsMigrate == "Y" {
 		err := s.db.AutoMigrate(&PasienHemodialisa{})
 		if err != nil {
 			log.Printf("Failed to auto migrate PasienHemodialisa: %v", err)
 		}
 	}
-	pasienHemodialisaService := NewPasienHemodialisaService(s.db, s.nc)
+
+	pasienHemodialisaService := NewPasienHemodialisaService(s.db, s.nc, simrsClient)
 	tindakanService := tindakan.NewTindakanService(s.db, s.nc)
 	pasienHemodialisaController := NewPasienHemodialisaController(pasienHemodialisaService, tindakanService)
 

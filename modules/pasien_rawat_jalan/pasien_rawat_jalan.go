@@ -52,6 +52,7 @@ type PasienRawatJalan struct {
 	Spri                  int64     `json:"spri" gorm:"type:int8;default:0"`
 	StatusSpri            string    `json:"status_spri" gorm:"type:varchar(255)"`
 	AsesmenAwalMedis      int64     `json:"asesmen_awal_medis" gorm:"type:int8;default:0"`
+	StatusBilling         string    `json:"status_billing" gorm:"type:varchar(255)"`
 	CreatedAt             time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt             time.Time `json:"-" gorm:"autoUpdateTime"`
 }

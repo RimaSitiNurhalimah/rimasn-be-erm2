@@ -17,6 +17,7 @@ type PengkajianBidanService interface {
 	Delete(id string) error
 	GetList(limit, offset, page int64, noRegistrasi string, search string, noRm string) ([]PengkajianBidan, int64, error)
 	GetById(id string) (PengkajianBidan, error)
+	UpdateFotoAnatomiTubuh(id string, filename string) (PengkajianBidan, error)
 }
 
 type pengkajianBidanService struct {
@@ -170,6 +171,31 @@ func (service *pengkajianBidanService) GetById(id string) (PengkajianBidan, erro
 		} else {
 			pengkajianBidan.FotoAnatomiTubuhURL = url
 		}
+	}
+
+	return pengkajianBidan, nil
+}
+
+func (service *pengkajianBidanService) UpdateFotoAnatomiTubuh(id string, filename string) (PengkajianBidan, error) {
+	var pengkajianBidan PengkajianBidan
+
+	if err := service.conn.First(&pengkajianBidan, "id = ?", id).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return PengkajianBidan{}, fmt.Errorf("data dengan ID %s tidak ditemukan", id)
+		}
+		return PengkajianBidan{}, fmt.Errorf("gagal menemukan data: %v", err)
+	}
+
+	pengkajianBidan.FotoAnatomiTubuh = filename
+	url, err := helper.GetMinioURL(filename, helper.ANATOMI_TUBUH)
+	if err != nil {
+		log.Printf("error: Tidak dapat mengambil URL foto anatomi tubuh: %v", err)
+	} else {
+		pengkajianBidan.FotoAnatomiTubuhURL = url
+	}
+
+	if err := service.conn.Save(&pengkajianBidan).Error; err != nil {
+		return PengkajianBidan{}, fmt.Errorf("gagal memperbarui foto: %v", err)
 	}
 
 	return pengkajianBidan, nil

@@ -1,8 +1,10 @@
 package pasienhemodialisa
 
 import (
+	"be-erm/modules/simrs_client"
 	"encoding/json"
 	"fmt"
+	"log"
 	"strings"
 	"time"
 
@@ -19,14 +21,16 @@ type PasienHemodialisaService interface {
 }
 
 type pasienHemodialisaService struct {
-	db *gorm.DB
-	nc *nats.Conn
+	db    *gorm.DB
+	nc    *nats.Conn
+	simrs *simrs_client.Client
 }
 
-func NewPasienHemodialisaService(db *gorm.DB, nc *nats.Conn) PasienHemodialisaService {
+func NewPasienHemodialisaService(db *gorm.DB, nc *nats.Conn, simrs *simrs_client.Client) PasienHemodialisaService {
 	return &pasienHemodialisaService{
-		db: db,
-		nc: nc,
+		db:    db,
+		nc:    nc,
+		simrs: simrs,
 	}
 }
 
@@ -104,6 +108,25 @@ func (s *pasienHemodialisaService) GetList(limit, offset, page int, kdDokter int
 	err = query.Order("tanggal_registrasi asc, jam_masuk asc").Find(&pasienHemodialisa).Error
 	if err != nil {
 		return nil, 0, err
+	}
+
+	// After getting the results, check billing status for each patient
+	for i := range pasienHemodialisa {
+		billingResp, err := s.simrs.GetBillingStatus(pasienHemodialisa[i].NoRegistrasi)
+		if err != nil {
+			log.Printf("Error getting billing status for %s: %v", pasienHemodialisa[i].NoRegistrasi, err)
+			continue
+		}
+
+		if len(billingResp.Data) > 0 {
+			if billingResp.Data[0].KirimKasir != "" {
+				pasienHemodialisa[i].StatusBilling = "lengkap"
+			} else {
+				pasienHemodialisa[i].StatusBilling = "belum lengkap"
+			}
+		} else {
+			pasienHemodialisa[i].StatusBilling = "belum lengkap"
+		}
 	}
 
 	return pasienHemodialisa, totalRow, nil
@@ -187,6 +210,25 @@ func (s *pasienHemodialisaService) GetListSelesaiLayanan(limit, offset, page int
 	err = query.Order("no_registrasi asc").Find(&pasienHemodialisa).Error
 	if err != nil {
 		return nil, 0, err
+	}
+
+	// After getting the results, check billing status for each patient
+	for i := range pasienHemodialisa {
+		billingResp, err := s.simrs.GetBillingStatus(pasienHemodialisa[i].NoRegistrasi)
+		if err != nil {
+			log.Printf("Error getting billing status for %s: %v", pasienHemodialisa[i].NoRegistrasi, err)
+			continue
+		}
+
+		if len(billingResp.Data) > 0 {
+			if billingResp.Data[0].KirimKasir != "" {
+				pasienHemodialisa[i].StatusBilling = "lengkap"
+			} else {
+				pasienHemodialisa[i].StatusBilling = "belum lengkap"
+			}
+		} else {
+			pasienHemodialisa[i].StatusBilling = "belum lengkap"
+		}
 	}
 
 	return pasienHemodialisa, totalRow, nil

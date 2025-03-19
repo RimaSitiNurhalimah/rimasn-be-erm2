@@ -125,6 +125,26 @@ func (s *pasienRawatJalanService) GetList(limit, offset, page int, search string
 		return nil, 0, err
 	}
 
+	// Cek status billing untuk setiap pasien
+	for i := range admLayanans {
+		billingResp, err := s.simrs.GetBillingStatus(admLayanans[i].NoRegistrasi)
+		if err != nil {
+			log.Printf("Error getting billing status for %s: %v", admLayanans[i].NoRegistrasi, err)
+			continue
+		}
+
+		// Cek apakah ada data billing
+		if len(billingResp.Data) > 0 {
+			if billingResp.Data[0].KirimKasir != "" {
+				admLayanans[i].StatusBilling = "lengkap"
+			} else {
+				admLayanans[i].StatusBilling = "belum lengkap"
+			}
+		} else {
+			admLayanans[i].StatusBilling = "belum lengkap"
+		}
+	}
+
 	return admLayanans, totalRow, nil
 }
 
@@ -213,6 +233,26 @@ func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int,
 	err = query.Order("created_at asc").Find(&admLayanans).Error
 	if err != nil {
 		return nil, 0, err
+	}
+
+	// Cek status billing untuk setiap pasien
+	for i := range admLayanans {
+		billingResp, err := s.simrs.GetBillingStatus(admLayanans[i].NoRegistrasi)
+		if err != nil {
+			log.Printf("Error getting billing status for %s: %v", admLayanans[i].NoRegistrasi, err)
+			continue
+		}
+
+		// Cek apakah ada data billing
+		if len(billingResp.Data) > 0 {
+			if billingResp.Data[0].KirimKasir == "true" {
+				admLayanans[i].StatusBilling = "lengkap"
+			} else {
+				admLayanans[i].StatusBilling = "belum lengkap"
+			}
+		} else {
+			admLayanans[i].StatusBilling = "belum lengkap"
+		}
 	}
 
 	return admLayanans, totalRow, nil

@@ -1,8 +1,10 @@
 package pasienkemoterapi
 
 import (
+	"be-erm/modules/simrs_client"
 	"encoding/json"
 	"fmt"
+	"log"
 	"strings"
 	"time"
 
@@ -19,14 +21,16 @@ type PasienKemoterapiService interface {
 }
 
 type pasienKemoterapiService struct {
-	db *gorm.DB
-	nc *nats.Conn
+	db    *gorm.DB
+	nc    *nats.Conn
+	simrs *simrs_client.Client
 }
 
-func NewPasienKemoterapiService(db *gorm.DB, nc *nats.Conn) PasienKemoterapiService {
+func NewPasienKemoterapiService(db *gorm.DB, nc *nats.Conn, simrs *simrs_client.Client) PasienKemoterapiService {
 	return &pasienKemoterapiService{
-		db: db,
-		nc: nc,
+		db:    db,
+		nc:    nc,
+		simrs: simrs,
 	}
 }
 
@@ -104,6 +108,25 @@ func (s *pasienKemoterapiService) GetListKemoterapi(limit, offset, page int, kdD
 	err = query.Order("tanggal_registrasi asc, jam_masuk asc").Find(&pasienKemoterapi).Error
 	if err != nil {
 		return nil, 0, err
+	}
+
+	// After getting the results, check billing status for each patient
+	for i := range pasienKemoterapi {
+		billingResp, err := s.simrs.GetBillingStatus(pasienKemoterapi[i].NoRegistrasi)
+		if err != nil {
+			log.Printf("Error getting billing status for %s: %v", pasienKemoterapi[i].NoRegistrasi, err)
+			continue
+		}
+
+		if len(billingResp.Data) > 0 {
+			if billingResp.Data[0].KirimKasir != "" {
+				pasienKemoterapi[i].StatusBilling = "lengkap"
+			} else {
+				pasienKemoterapi[i].StatusBilling = "belum lengkap"
+			}
+		} else {
+			pasienKemoterapi[i].StatusBilling = "belum lengkap"
+		}
 	}
 
 	return pasienKemoterapi, totalRow, nil
@@ -184,6 +207,25 @@ func (s *pasienKemoterapiService) GetListSelesaiKemoterapi(limit, offset, page i
 	err = query.Order("no_registrasi asc").Find(&pasienKemoterapi).Error
 	if err != nil {
 		return nil, 0, err
+	}
+
+	// After getting the results, check billing status for each patient
+	for i := range pasienKemoterapi {
+		billingResp, err := s.simrs.GetBillingStatus(pasienKemoterapi[i].NoRegistrasi)
+		if err != nil {
+			log.Printf("Error getting billing status for %s: %v", pasienKemoterapi[i].NoRegistrasi, err)
+			continue
+		}
+
+		if len(billingResp.Data) > 0 {
+			if billingResp.Data[0].KirimKasir != "" {
+				pasienKemoterapi[i].StatusBilling = "lengkap"
+			} else {
+				pasienKemoterapi[i].StatusBilling = "belum lengkap"
+			}
+		} else {
+			pasienKemoterapi[i].StatusBilling = "belum lengkap"
+		}
 	}
 
 	return pasienKemoterapi, totalRow, nil

@@ -1,8 +1,10 @@
 package pasienrawatinap
 
 import (
+	"be-erm/modules/simrs_client"
 	"encoding/json"
 	"fmt"
+	"log"
 	"strings"
 	"time"
 
@@ -19,14 +21,16 @@ type PasienRawatInapService interface {
 }
 
 type pasienRawatInapService struct {
-	db *gorm.DB
-	nc *nats.Conn
+	db    *gorm.DB
+	nc    *nats.Conn
+	simrs *simrs_client.Client
 }
 
-func NewPasienRawatInapService(db *gorm.DB, nc *nats.Conn) PasienRawatInapService {
+func NewPasienRawatInapService(db *gorm.DB, nc *nats.Conn, simrs *simrs_client.Client) PasienRawatInapService {
 	return &pasienRawatInapService{
-		db: db,
-		nc: nc,
+		db:    db,
+		nc:    nc,
+		simrs: simrs,
 	}
 }
 
@@ -111,6 +115,26 @@ func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64
 		return nil, 0, err
 	}
 
+	// Cek status billing untuk setiap pasien
+	for i := range pasienRawatInap {
+		billingResp, err := s.simrs.GetBillingStatus(pasienRawatInap[i].NoRegistrasi)
+		if err != nil {
+			log.Printf("Error getting billing status for %s: %v", pasienRawatInap[i].NoRegistrasi, err)
+			continue
+		}
+
+		// Cek apakah ada data billing
+		if len(billingResp.Data) > 0 {
+			if billingResp.Data[0].KirimKasir != "" {
+				pasienRawatInap[i].StatusBilling = "lengkap"
+			} else {
+				pasienRawatInap[i].StatusBilling = "belum lengkap"
+			}
+		} else {
+			pasienRawatInap[i].StatusBilling = "belum lengkap"
+		}
+	}
+
 	return pasienRawatInap, totalRow, nil
 }
 
@@ -192,9 +216,28 @@ func (s *pasienRawatInapService) GetListSelesaiLayanan(limit, offset, page int, 
 		query = query.Limit(limit).Offset(offset)
 	}
 
-	err = query.Order("no_registrasi asc").Find(&pasienRawatInap).Error
+	err = query.Order("created_at asc").Find(&pasienRawatInap).Error
 	if err != nil {
 		return nil, 0, err
+	}
+
+	// Tambahkan pengecekan status billing di sini
+	for i := range pasienRawatInap {
+		billingResp, err := s.simrs.GetBillingStatus(pasienRawatInap[i].NoRegistrasi)
+		if err != nil {
+			log.Printf("Error getting billing status for %s: %v", pasienRawatInap[i].NoRegistrasi, err)
+			continue
+		}
+
+		if len(billingResp.Data) > 0 {
+			if billingResp.Data[0].KirimKasir != "" {
+				pasienRawatInap[i].StatusBilling = "lengkap"
+			} else {
+				pasienRawatInap[i].StatusBilling = "belum lengkap"
+			}
+		} else {
+			pasienRawatInap[i].StatusBilling = "belum lengkap"
+		}
 	}
 
 	return pasienRawatInap, totalRow, nil
