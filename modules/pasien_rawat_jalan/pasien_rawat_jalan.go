@@ -49,6 +49,7 @@ type PasienRawatJalan struct {
 	PasienProses          int64     `json:"pasien_proses" gorm:"type:int8;default:0"`
 	PasienBelumKonfirmasi int64     `json:"pasien_belum_konfirmasi" gorm:"type:int8;default:0"`
 	Koding                int64     `json:"koding" gorm:"type:int8;default:0"`
+	Spri                  int64     `json:"spri" gorm:"type:int8;default:0"`
 	CreatedAt             time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt             time.Time `json:"-" gorm:"autoUpdateTime"`
 }
