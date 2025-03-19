@@ -14,6 +14,7 @@ import (
 type AsesmenAwalMedisController interface {
 	Create(ctx *gin.Context) (AsesmenAwalMedis, error)
 	Update(ctx *gin.Context) (AsesmenAwalMedis, error)
+	UpdateStepDua(ctx *gin.Context) (AsesmenAwalMedis, error)
 	GetList(ctx *gin.Context) (ListResponse, error)
 	Delete(ctx *gin.Context) error
 	GetRiwayat(ctx *gin.Context) (ListResponse, error)
@@ -318,6 +319,67 @@ func (c *asesmenAwalMedisController) GetByID(ctx *gin.Context) (AsesmenAwalMedis
 	}
 
 	result, err := c.service.GetByID(id)
+	if err != nil {
+		return AsesmenAwalMedis{}, err
+	}
+
+	return result, nil
+}
+
+func (c *asesmenAwalMedisController) UpdateStepDua(ctx *gin.Context) (AsesmenAwalMedis, error) {
+	var updateAsesmen AsesmenAwalMedisUpdateStep2
+	var asesmen AsesmenAwalMedis
+
+	if err := ctx.ShouldBindJSON(&updateAsesmen); err != nil {
+		return AsesmenAwalMedis{}, errors.New("format JSON tidak valid, silakan periksa kembali struktur data yang diberikan")
+	}
+
+	if updateAsesmen.ID == "" {
+		return AsesmenAwalMedis{}, errors.New("ID tidak ditemukan pada data yang diberikan")
+	}
+
+	asesmen.ID = updateAsesmen.ID
+	asesmen.Terapi = updateAsesmen.Terapi
+	asesmen.NomorRerep = updateAsesmen.NomorRerep
+	asesmen.NamaObat = updateAsesmen.NamaObat
+	asesmen.Waktu = updateAsesmen.Waktu
+	asesmen.CaraPemberian = updateAsesmen.CaraPemberian
+	asesmen.Tandatangan = updateAsesmen.Tandatangan
+	asesmen.KDPetugasObat = updateAsesmen.KDPetugasObat
+	asesmen.NamaPetugasObat = updateAsesmen.NamaPetugasObat
+	asesmen.KodeTindakan = updateAsesmen.KodeTindakan
+	asesmen.NamaTindakan = updateAsesmen.NamaTindakan
+	asesmen.KDPetugasTindakan = updateAsesmen.KDPetugasTindakan
+	asesmen.NamaPetugasTindakan = updateAsesmen.NamaPetugasTindakan
+	asesmen.TanggalJamTindakanKonsul = updateAsesmen.TanggalJamTindakanKonsul
+	asesmen.KeteranganTindakanKonsul = updateAsesmen.KeteranganTindakanKonsul
+	asesmen.TanggalJamJawabanTindakanKonsul = updateAsesmen.TanggalJamJawabanTindakanKonsul
+	asesmen.KeteranganJawabanTindakanKonsul = updateAsesmen.KeteranganJawabanTindakanKonsul
+	asesmen.KdPetugasKie = updateAsesmen.KdPetugasKie
+	asesmen.PetugasKie = updateAsesmen.PetugasKie
+	asesmen.NamaKeluarga = updateAsesmen.NamaKeluarga
+	asesmen.MetodePemindahanPasien = updateAsesmen.MetodePemindahanPasien
+	asesmen.PeralatanYangMenyertai = updateAsesmen.PeralatanYangMenyertai
+	asesmen.Oksigen = updateAsesmen.Oksigen
+	asesmen.PeralatanYangMenyertaiLainnya = updateAsesmen.PeralatanYangMenyertaiLainnya
+	asesmen.Transportasi = updateAsesmen.Transportasi
+	asesmen.RencanaTindakLanjut = updateAsesmen.RencanaTindakLanjut
+	asesmen.GcsPulang = updateAsesmen.GcsPulang
+	asesmen.GcsEPulang = updateAsesmen.GcsEPulang
+	asesmen.GcsVPulang = updateAsesmen.GcsVPulang
+	asesmen.GcsMPulang = updateAsesmen.GcsMPulang
+	asesmen.TekananDarahPulang = updateAsesmen.TekananDarahPulang
+	asesmen.TemperaturPulang = updateAsesmen.TemperaturPulang
+	asesmen.DenyutNadiPulang = updateAsesmen.DenyutNadiPulang
+	asesmen.PernafasanPulang = updateAsesmen.PernafasanPulang
+	asesmen.SaturasiPulang = updateAsesmen.SaturasiPulang
+	asesmen.Meninggal = updateAsesmen.Meninggal
+	asesmen.TanggalDibuat = updateAsesmen.TanggalDibuat
+	asesmen.JamDibuat = updateAsesmen.JamDibuat
+	asesmen.KDDokterPenanggungJawab = updateAsesmen.KDDokterPenanggungJawab
+	asesmen.NamaDokterPenanggungJawab = updateAsesmen.NamaDokterPenanggungJawab
+
+	result, err := c.service.UpdateStepDua(asesmen)
 	if err != nil {
 		return AsesmenAwalMedis{}, err
 	}
