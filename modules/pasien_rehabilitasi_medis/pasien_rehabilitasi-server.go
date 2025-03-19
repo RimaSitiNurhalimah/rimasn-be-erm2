@@ -2,6 +2,7 @@ package pasienrehabilitasimedis
 
 import (
 	"be-erm/helper"
+	"be-erm/modules/simrs_client"
 	"be-erm/modules/tindakan"
 	"log"
 
@@ -31,6 +32,10 @@ func (s *PasienRehabilitasiMedisServer) Init() {
 	if err != nil {
 		log.Fatal("Cannot load config:", err)
 	}
+
+	// Initialize SIMRS client
+	simrsClient := simrs_client.NewClient(configEnv.SimrsBaseUrl)
+
 	if configEnv.IsMigrate == "Y" {
 		err := s.db.AutoMigrate(&PasienRehabilitasiMedis{})
 		if err != nil {
@@ -38,7 +43,7 @@ func (s *PasienRehabilitasiMedisServer) Init() {
 		}
 	}
 
-	pasienRehabilitasiMedisService := NewPasienRehabilitasiMedisService(s.db, s.nc)
+	pasienRehabilitasiMedisService := NewPasienRehabilitasiMedisService(s.db, s.nc, simrsClient)
 	tindakanService := tindakan.NewTindakanService(s.db, s.nc)
 	pasienRehabilitasiMedisController := NewPasienRehabilitasiMedisController(pasienRehabilitasiMedisService, tindakanService)
 

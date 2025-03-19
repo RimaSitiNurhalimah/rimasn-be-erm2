@@ -2,6 +2,7 @@ package pasienigd
 
 import (
 	"be-erm/helper"
+	"be-erm/modules/simrs_client"
 	"be-erm/modules/tindakan"
 	"log"
 
@@ -27,20 +28,22 @@ func NewPasienIGDServer(router *gin.RouterGroup, db *gorm.DB, nc *nats.Conn) *Pa
 }
 
 func (s *PasienIGDServer) Init() {
-
 	configEnv, err := helper.LoadConfig(".")
 	if err != nil {
 		log.Fatal("Cannot load config:", err)
 	}
-	if configEnv.IsMigrate == "Y" {
 
+	// Inisialisasi SIMRS client
+	simrsClient := simrs_client.NewClient(configEnv.SimrsBaseUrl)
+
+	if configEnv.IsMigrate == "Y" {
 		err := s.db.AutoMigrate(&PasienIgd{})
 		if err != nil {
 			log.Printf("Failed to auto migrate PasienIGD: %v", err)
 		}
 	}
 
-	pasienIGDService := NewPasienIGDService(s.db, s.nc)
+	pasienIGDService := NewPasienIGDService(s.db, s.nc, simrsClient)
 	tindakanService := tindakan.NewTindakanService(s.db, s.nc)
 	pasienIGDController := NewPasienIGDController(pasienIGDService, tindakanService)
 

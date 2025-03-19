@@ -1,8 +1,10 @@
 package pasienrehabilitasimedis
 
 import (
+	"be-erm/modules/simrs_client"
 	"encoding/json"
 	"fmt"
+	"log"
 	"strings"
 	"time"
 
@@ -19,14 +21,16 @@ type PasienRehabilitasiMedisService interface {
 }
 
 type pasienRehabilitasiMedisService struct {
-	db *gorm.DB
-	nc *nats.Conn
+	db    *gorm.DB
+	nc    *nats.Conn
+	simrs *simrs_client.Client
 }
 
-func NewPasienRehabilitasiMedisService(db *gorm.DB, nc *nats.Conn) PasienRehabilitasiMedisService {
+func NewPasienRehabilitasiMedisService(db *gorm.DB, nc *nats.Conn, simrs *simrs_client.Client) PasienRehabilitasiMedisService {
 	return &pasienRehabilitasiMedisService{
-		db: db,
-		nc: nc,
+		db:    db,
+		nc:    nc,
+		simrs: simrs,
 	}
 }
 
@@ -103,6 +107,25 @@ func (s *pasienRehabilitasiMedisService) GetList(limit, offset, page int, kdDokt
 	err = query.Order("tanggal_registrasi asc, jam_masuk asc").Find(&pasienRehabilitasiMedis).Error
 	if err != nil {
 		return nil, 0, err
+	}
+
+	// After getting the results, check billing status for each patient
+	for i := range pasienRehabilitasiMedis {
+		billingResp, err := s.simrs.GetBillingStatus(pasienRehabilitasiMedis[i].NoRegistrasi)
+		if err != nil {
+			log.Printf("Error getting billing status for %s: %v", pasienRehabilitasiMedis[i].NoRegistrasi, err)
+			continue
+		}
+
+		if len(billingResp.Data) > 0 {
+			if billingResp.Data[0].KirimKasir != "" {
+				pasienRehabilitasiMedis[i].StatusBilling = "lengkap"
+			} else {
+				pasienRehabilitasiMedis[i].StatusBilling = "belum lengkap"
+			}
+		} else {
+			pasienRehabilitasiMedis[i].StatusBilling = "belum lengkap"
+		}
 	}
 
 	return pasienRehabilitasiMedis, totalRow, nil
@@ -184,6 +207,25 @@ func (s *pasienRehabilitasiMedisService) GetListSelesaiLayanan(limit, offset, pa
 	err = query.Order("no_registrasi asc").Find(&pasienRehabilitasiMedis).Error
 	if err != nil {
 		return nil, 0, err
+	}
+
+	// After getting the results, check billing status for each patient
+	for i := range pasienRehabilitasiMedis {
+		billingResp, err := s.simrs.GetBillingStatus(pasienRehabilitasiMedis[i].NoRegistrasi)
+		if err != nil {
+			log.Printf("Error getting billing status for %s: %v", pasienRehabilitasiMedis[i].NoRegistrasi, err)
+			continue
+		}
+
+		if len(billingResp.Data) > 0 {
+			if billingResp.Data[0].KirimKasir != "" {
+				pasienRehabilitasiMedis[i].StatusBilling = "lengkap"
+			} else {
+				pasienRehabilitasiMedis[i].StatusBilling = "belum lengkap"
+			}
+		} else {
+			pasienRehabilitasiMedis[i].StatusBilling = "belum lengkap"
+		}
 	}
 
 	return pasienRehabilitasiMedis, totalRow, nil
