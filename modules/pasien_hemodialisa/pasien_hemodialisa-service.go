@@ -53,6 +53,7 @@ func (s *pasienHemodialisaService) GetList(limit, offset, page int, kdDokter int
 	(SELECT COUNT(*) FROM erm.order_bhp WHERE order_bhp.no_registrasi = erm.pasien_hemodialisa.no_registrasi) as order_bhp,
 	(SELECT COUNT(*) FROM erm.order_amhp WHERE order_amhp.no_registrasi = erm.pasien_hemodialisa.no_registrasi) as order_amhp,
 	(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = erm.pasien_hemodialisa.no_registrasi) as tindakan,
+	(SELECT COUNT(*) FROM erm.asesmen_awal_medis WHERE asesmen_awal_medis.no_registrasi = erm.pasien_hemodialisa.no_registrasi) as asesmen_awal_medis,
 	GREATEST(
 		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = erm.pasien_hemodialisa.no_registrasi),
 		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = erm.pasien_hemodialisa.no_registrasi)
@@ -131,6 +132,7 @@ func (s *pasienHemodialisaService) GetListSelesaiLayanan(limit, offset, page int
 	(SELECT COUNT(*) FROM erm.order_bhp WHERE order_bhp.no_registrasi = erm.pasien_hemodialisa.no_registrasi) as order_bhp,
 	(SELECT COUNT(*) FROM erm.order_amhp WHERE order_amhp.no_registrasi = erm.pasien_hemodialisa.no_registrasi) as order_amhp,
 	(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = erm.pasien_hemodialisa.no_registrasi) as tindakan,
+	(SELECT COUNT(*) FROM erm.asesmen_awal_medis WHERE asesmen_awal_medis.no_registrasi = erm.pasien_hemodialisa.no_registrasi) as asesmen_awal_medis,
 	GREATEST(
 		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = erm.pasien_hemodialisa.no_registrasi),
 		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = erm.pasien_hemodialisa.no_registrasi)
