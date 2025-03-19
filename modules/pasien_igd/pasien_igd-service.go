@@ -16,6 +16,7 @@ type PasienIGDService interface {
 	GetListPasienSelesai(limit, offset, page int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string, caraBayar string, tanggalAwal, tanggalAkhir string) ([]PasienIgd, int64, error)
 	GetListByNoRegistrasi(no_registrasi string) (*PasienIgd, error)
 	SendStatus(noRegistrasi string) error
+	UpdateStatusSpri(noSep string, statusSpri PasienIgdStatusSpri) error
 }
 
 type pasienIGDService struct {
@@ -40,23 +41,29 @@ func (service *pasienIGDService) GetList(limit, offset, page int, kd_dokter *int
 
 	query := service.conn.Model(&PasienIgd{}).
 		Select(`
-		erm.pasien_igd.*,
-		(SELECT COUNT(*) FROM erm.cppt WHERE cppt.no_registrasi = erm.pasien_igd.no_registrasi) as cppt,
-		(SELECT COUNT(*) FROM erm.order_radiologi WHERE order_radiologi.no_registrasi = erm.pasien_igd.no_registrasi) as order_radiologi,
-		(SELECT COUNT(*) FROM erm.order_lab WHERE order_lab.no_registrasi = erm.pasien_igd.no_registrasi) as order_lab,
-		(SELECT COUNT(*) FROM erm.order_obat WHERE order_obat.no_registrasi = erm.pasien_igd.no_registrasi) as order_obat,
-		(SELECT COUNT(*) FROM erm.diagnosa_sekunder WHERE diagnosa_sekunder.noregistrasi = erm.pasien_igd.no_registrasi) as diagnosa_dokter,
-		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_perawat WHERE diagnosa_sekunder_perawat.noregistrasi = erm.pasien_igd.no_registrasi) as diagnosa_perawat,
-		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter WHERE tindakan_cppt_dokter.noregistrasi = erm.pasien_igd.no_registrasi) as tindakan_cppt_dokter,
-		(SELECT COUNT(*) FROM erm.tindakan_cppt_perawat WHERE tindakan_cppt_perawat.noregistrasi = erm.pasien_igd.no_registrasi) as tindakan_cppt_perawat,
-		(SELECT COUNT(*) FROM erm.order_bhp WHERE order_bhp.no_registrasi = erm.pasien_igd.no_registrasi) as order_bhp,
-		(SELECT COUNT(*) FROM erm.order_amhp WHERE order_amhp.no_registrasi = erm.pasien_igd.no_registrasi) as order_amhp,
-		(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = erm.pasien_igd.no_registrasi) as tindakan,
-		GREATEST(
-			(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = erm.pasien_igd.no_registrasi),
-			(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = erm.pasien_igd.no_registrasi)
-		) as koding
-		`).
+	erm.pasien_igd.*,
+	(SELECT COUNT(*) FROM erm.cppt WHERE cppt.no_registrasi = erm.pasien_igd.no_registrasi) as cppt,
+	(SELECT COUNT(*) FROM erm.order_radiologi WHERE order_radiologi.no_registrasi = erm.pasien_igd.no_registrasi) as order_radiologi,
+	(SELECT COUNT(*) FROM erm.order_lab WHERE order_lab.no_registrasi = erm.pasien_igd.no_registrasi) as order_lab,
+	(SELECT COUNT(*) FROM erm.order_obat WHERE order_obat.no_registrasi = erm.pasien_igd.no_registrasi) as order_obat,
+	(SELECT COUNT(*) FROM erm.diagnosa_sekunder WHERE diagnosa_sekunder.noregistrasi = erm.pasien_igd.no_registrasi) as diagnosa_dokter,
+	(SELECT COUNT(*) FROM erm.diagnosa_sekunder_perawat WHERE diagnosa_sekunder_perawat.noregistrasi = erm.pasien_igd.no_registrasi) as diagnosa_perawat,
+	(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter WHERE tindakan_cppt_dokter.noregistrasi = erm.pasien_igd.no_registrasi) as tindakan_cppt_dokter,
+	(SELECT COUNT(*) FROM erm.tindakan_cppt_perawat WHERE tindakan_cppt_perawat.noregistrasi = erm.pasien_igd.no_registrasi) as tindakan_cppt_perawat,
+	(SELECT COUNT(*) FROM erm.order_bhp WHERE order_bhp.no_registrasi = erm.pasien_igd.no_registrasi) as order_bhp,
+	(SELECT COUNT(*) FROM erm.order_amhp WHERE order_amhp.no_registrasi = erm.pasien_igd.no_registrasi) as order_amhp,
+	(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = erm.pasien_igd.no_registrasi) as tindakan,
+	(SELECT COUNT(*) FROM erm.spri WHERE spri.no_registrasi = erm.pasien_igd.no_registrasi) as spri,
+	CASE 
+		WHEN (SELECT COUNT(*) FROM erm.spri WHERE spri.no_registrasi = erm.pasien_igd.no_registrasi) = 1 
+		THEN 'tidak aktif'
+		ELSE erm.pasien_igd.status_spri 
+	END as status_spri,
+	GREATEST(
+		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = erm.pasien_igd.no_registrasi),
+		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = erm.pasien_igd.no_registrasi)
+	) as koding
+	`).
 		Where("erm.pasien_igd.status_selesai_layanan = ? AND erm.pasien_igd.status_kedatangan = ?", false, true)
 
 	if kd_dokter != nil {
@@ -120,6 +127,12 @@ func (service *pasienIGDService) GetListPasienSelesai(limit, offset, page int, t
 	(SELECT COUNT(*) FROM erm.order_bhp WHERE order_bhp.no_registrasi = erm.pasien_igd.no_registrasi) as order_bhp,
 	(SELECT COUNT(*) FROM erm.order_amhp WHERE order_amhp.no_registrasi = erm.pasien_igd.no_registrasi) as order_amhp,
 	(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = erm.pasien_igd.no_registrasi) as tindakan,
+	(SELECT COUNT(*) FROM erm.spri WHERE spri.no_registrasi = erm.pasien_igd.no_registrasi) as spri,
+	CASE 
+		WHEN (SELECT COUNT(*) FROM erm.spri WHERE spri.no_registrasi = erm.pasien_igd.no_registrasi) = 1 
+		THEN 'tidak aktif'
+		ELSE erm.pasien_igd.status_spri 
+	END as status_spri,
 	GREATEST(
 		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = erm.pasien_igd.no_registrasi),
 		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = erm.pasien_igd.no_registrasi)
@@ -231,6 +244,26 @@ func (s *pasienIGDService) SendStatus(noRegistrasi string) error {
 	_, err = s.nc.Request("igd.status", dataJson, 500*time.Millisecond)
 	if err != nil {
 		return fmt.Errorf("gagal mengirim status ke igd.status: %v", err)
+	}
+
+	return nil
+}
+
+func (service *pasienIGDService) UpdateStatusSpri(noSep string, statusSpri PasienIgdStatusSpri) error {
+	if noSep == "" {
+		return fmt.Errorf("no_sep tidak boleh kosong")
+	}
+
+	result := service.conn.Model(&PasienIgd{}).
+		Where("no_sep = ?", noSep).
+		Update("status_spri", statusSpri.StatusSpri)
+
+	if result.Error != nil {
+		return fmt.Errorf("gagal mengupdate status SPRI: %v", result.Error)
+	}
+
+	if result.RowsAffected == 0 {
+		return fmt.Errorf("no_sep %s tidak ditemukan", noSep)
 	}
 
 	return nil

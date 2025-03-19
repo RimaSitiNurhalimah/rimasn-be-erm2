@@ -24,6 +24,7 @@ type PasienRawatJalanService interface {
 	SendStatus(noRegistrasi string) error
 	GetAllPatientsCount(kdUnitBpjs, kdDokterBpjs, tanggalRegistrasi string) (map[string]interface{}, error)
 	GetByKodeBooking(kodeBooking, noRegistrasi string, statusKedatangan, statusSelesaiLayanan *bool) (PasienRawatJalan, error)
+	UpdateStatusSpri(noSep string, statusSpri PasienRawatJalanStatusSpri) error
 }
 
 type pasienRawatJalanService struct {
@@ -62,6 +63,12 @@ func (s *pasienRawatJalanService) GetList(limit, offset, page int, search string
 			(SELECT COUNT(*) FROM erm.order_bhp WHERE order_bhp.no_registrasi = pasien_rawat_jalan.no_registrasi) as order_bhp,
 			(SELECT COUNT(*) FROM erm.order_amhp WHERE order_amhp.no_registrasi = pasien_rawat_jalan.no_registrasi) as order_amhp,
 			(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = pasien_rawat_jalan.no_registrasi) as tindakan,
+			(SELECT COUNT(*) FROM erm.spri WHERE spri.no_registrasi = pasien_rawat_jalan.no_registrasi) as spri,
+			CASE 
+				WHEN (SELECT COUNT(*) FROM erm.spri WHERE spri.no_registrasi = pasien_rawat_jalan.no_registrasi) = 1 
+				THEN 'tidak aktif'
+				ELSE pasien_rawat_jalan.status_spri 
+			END as status_spri,
 			GREATEST(
 				(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_rawat_jalan.no_registrasi),
 				(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rawat_jalan.no_registrasi)
@@ -142,6 +149,12 @@ func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int,
 	(SELECT COUNT(*) FROM erm.order_bhp WHERE order_bhp.no_registrasi = pasien_rawat_jalan.no_registrasi) as order_bhp,
 	(SELECT COUNT(*) FROM erm.order_amhp WHERE order_amhp.no_registrasi = pasien_rawat_jalan.no_registrasi) as order_amhp,
 	(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = pasien_rawat_jalan.no_registrasi) as tindakan,
+	(SELECT COUNT(*) FROM erm.spri WHERE spri.no_registrasi = pasien_rawat_jalan.no_registrasi) as spri,
+	CASE 
+		WHEN (SELECT COUNT(*) FROM erm.spri WHERE spri.no_registrasi = pasien_rawat_jalan.no_registrasi) = 1 
+		THEN 'tidak aktif'
+		ELSE pasien_rawat_jalan.status_spri 
+	END as status_spri,
 	GREATEST(
 		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_rawat_jalan.no_registrasi),
 		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rawat_jalan.no_registrasi)
@@ -541,4 +554,24 @@ func (s *pasienRawatJalanService) GetByKodeBooking(kodeBooking, noRegistrasi str
 	}
 
 	return pasien, nil
+}
+
+func (s *pasienRawatJalanService) UpdateStatusSpri(noSep string, statusSpri PasienRawatJalanStatusSpri) error {
+	if noSep == "" {
+		return fmt.Errorf("no_sep tidak boleh kosong")
+	}
+
+	result := s.db.Model(&PasienRawatJalan{}).
+		Where("no_sep = ?", noSep).
+		Update("status_spri", statusSpri.StatusSpri)
+
+	if result.Error != nil {
+		return fmt.Errorf("gagal mengupdate status SPRI: %v", result.Error)
+	}
+
+	if result.RowsAffected == 0 {
+		return fmt.Errorf("no_sep %s tidak ditemukan", noSep)
+	}
+
+	return nil
 }
