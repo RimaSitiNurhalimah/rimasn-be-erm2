@@ -66,7 +66,7 @@ func (s *pasienRawatJalanService) GetList(limit, offset, page int, search string
 			(SELECT COUNT(*) FROM erm.spri WHERE spri.no_registrasi = pasien_rawat_jalan.no_registrasi) as spri,
 			CASE 
 				WHEN (SELECT COUNT(*) FROM erm.spri WHERE spri.no_registrasi = pasien_rawat_jalan.no_registrasi) = 1 
-				THEN 'non aktif'
+				THEN 'tidak aktif'
 				ELSE pasien_rawat_jalan.status_spri 
 			END as status_spri,
 			GREATEST(
@@ -152,7 +152,7 @@ func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int,
 	(SELECT COUNT(*) FROM erm.spri WHERE spri.no_registrasi = pasien_rawat_jalan.no_registrasi) as spri,
 	CASE 
 		WHEN (SELECT COUNT(*) FROM erm.spri WHERE spri.no_registrasi = pasien_rawat_jalan.no_registrasi) = 1 
-		THEN 'non aktif'
+		THEN 'tidak aktif'
 		ELSE pasien_rawat_jalan.status_spri 
 	END as status_spri,
 	GREATEST(

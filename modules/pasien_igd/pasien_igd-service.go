@@ -40,7 +40,7 @@ func (service *pasienIGDService) GetList(limit, offset, page int, kd_dokter *int
 	}
 
 	query := service.conn.Model(&PasienIgd{}).
-	Select(`
+		Select(`
 	erm.pasien_igd.*,
 	(SELECT COUNT(*) FROM erm.cppt WHERE cppt.no_registrasi = erm.pasien_igd.no_registrasi) as cppt,
 	(SELECT COUNT(*) FROM erm.order_radiologi WHERE order_radiologi.no_registrasi = erm.pasien_igd.no_registrasi) as order_radiologi,
@@ -56,7 +56,7 @@ func (service *pasienIGDService) GetList(limit, offset, page int, kd_dokter *int
 	(SELECT COUNT(*) FROM erm.spri WHERE spri.no_registrasi = erm.pasien_igd.no_registrasi) as spri,
 	CASE 
 		WHEN (SELECT COUNT(*) FROM erm.spri WHERE spri.no_registrasi = erm.pasien_igd.no_registrasi) = 1 
-		THEN 'non aktif'
+		THEN 'tidak aktif'
 		ELSE erm.pasien_igd.status_spri 
 	END as status_spri,
 	GREATEST(
@@ -130,7 +130,7 @@ func (service *pasienIGDService) GetListPasienSelesai(limit, offset, page int, t
 	(SELECT COUNT(*) FROM erm.spri WHERE spri.no_registrasi = erm.pasien_igd.no_registrasi) as spri,
 	CASE 
 		WHEN (SELECT COUNT(*) FROM erm.spri WHERE spri.no_registrasi = erm.pasien_igd.no_registrasi) = 1 
-		THEN 'non aktif'
+		THEN 'tidak aktif'
 		ELSE erm.pasien_igd.status_spri 
 	END as status_spri,
 	GREATEST(
