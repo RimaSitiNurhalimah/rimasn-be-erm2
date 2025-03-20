@@ -13,7 +13,7 @@ type PeresepanHemodialisaService interface {
 	Update(id string, data *PeresepanHemodialisaUpdate) (*PeresepanHemodialisa, error)
 	Delete(id string) error
 	GetList(limit, offset, page int, noRegistrasi string, search string, noRm string) ([]PeresepanHemodialisa, int64, error)
-	GetByNoRegistrasi(noRegistrasi string) (*PeresepanHemodialisa, error)
+	GetByNoRegistrasi(noRegistrasi string) ([]PeresepanHemodialisa, error)
 	GetById(id string) (*PeresepanHemodialisa, error)
 }
 
@@ -27,12 +27,12 @@ func NewPeresepanHemodialisaService(db *gorm.DB) PeresepanHemodialisaService {
 	}
 }
 
-func (s *peresepanHemodialisaService) GetByNoRegistrasi(noRegistrasi string) (*PeresepanHemodialisa, error) {
-	var peresepanHd PeresepanHemodialisa
-	if err := s.db.Where("no_registrasi = ?", noRegistrasi).First(&peresepanHd).Error; err != nil {
+func (s *peresepanHemodialisaService) GetByNoRegistrasi(noRegistrasi string) ([]PeresepanHemodialisa, error) {
+	var peresepanHd []PeresepanHemodialisa
+	if err := s.db.Where("no_registrasi = ?", noRegistrasi).Find(&peresepanHd).Error; err != nil {
 		return nil, err
 	}
-	return &peresepanHd, nil
+	return peresepanHd, nil
 }
 
 func (s *peresepanHemodialisaService) Create(input *PeresepanHemodialisaCreate) (*PeresepanHemodialisa, error) {
