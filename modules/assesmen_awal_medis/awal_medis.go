@@ -88,6 +88,7 @@ type AsesmenAwalMedis struct {
 	JamDibuat                       string `json:"jam_dibuat"`
 	KDDokterPenanggungJawab         int64  `json:"kd_dokter_penanggung_jawab"`
 	NamaDokterPenanggungJawab       string `json:"nama_dokter_penanggung_jawab"`
+	KontrolKembaliTanggal           string `json:"kontrol_kembali_tanggal"`
 
 	CreatedAt time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt time.Time `json:"-" gorm:"autoUpdateTime"`
@@ -224,4 +225,5 @@ type AsesmenAwalMedisUpdateStep2 struct {
 	JamDibuat                       string `json:"jam_dibuat"`
 	KDDokterPenanggungJawab         int64  `json:"kd_dokter_penanggung_jawab"`
 	NamaDokterPenanggungJawab       string `json:"nama_dokter_penanggung_jawab"`
+	KontrolKembaliTanggal           string `json:"kontrol_kembali_tanggal"`
 }

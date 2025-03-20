@@ -232,6 +232,7 @@ func (service *asesmenAwalMedisService) UpdateStepDua(asesmen AsesmenAwalMedis) 
 	existingAsesmen.JamDibuat = asesmen.JamDibuat
 	existingAsesmen.KDDokterPenanggungJawab = asesmen.KDDokterPenanggungJawab
 	existingAsesmen.NamaDokterPenanggungJawab = asesmen.NamaDokterPenanggungJawab
+	existingAsesmen.KontrolKembaliTanggal = asesmen.KontrolKembaliTanggal
 
 	if err := service.conn.Save(&existingAsesmen).Error; err != nil {
 		return AsesmenAwalMedis{}, fmt.Errorf("gagal menyimpan perubahan: %v", err)
