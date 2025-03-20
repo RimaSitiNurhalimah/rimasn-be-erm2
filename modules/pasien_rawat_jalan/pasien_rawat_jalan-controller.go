@@ -286,6 +286,6 @@ func (c *PasienRawatJalanController) UpdateStatusSpri(ctx *gin.Context) {
 	}
 
 	ctx.JSON(http.StatusOK, gin.H{
-		"message": "Status SPRI berhasil diperbarui",
+		"message": "Status SEP berhasil diperbarui",
 	})
 }
