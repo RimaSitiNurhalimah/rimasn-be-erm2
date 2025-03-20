@@ -39,6 +39,7 @@ func (s *peresepanHemodialisaService) Create(input *PeresepanHemodialisaCreate) 
 	now := time.Now()
 	peresepanHd := &PeresepanHemodialisa{
 		ID:                  now.Format("20060102150405"),
+		TanggalLahir:        input.TanggalLahir,
 		NoRegistrasi:        input.NoRegistrasi,
 		NoRm:                input.NoRm,
 		Nama:                input.Nama,

@@ -382,6 +382,7 @@ func (c *asesmenAwalMedisController) UpdateStepDua(ctx *gin.Context) (AsesmenAwa
 	asesmen.JamDibuat = updateAsesmen.JamDibuat
 	asesmen.KDDokterPenanggungJawab = updateAsesmen.KDDokterPenanggungJawab
 	asesmen.NamaDokterPenanggungJawab = updateAsesmen.NamaDokterPenanggungJawab
+	asesmen.KeteranganKie = updateAsesmen.KeteranganKie
 
 	result, err := c.service.UpdateStepDua(asesmen)
 	if err != nil {

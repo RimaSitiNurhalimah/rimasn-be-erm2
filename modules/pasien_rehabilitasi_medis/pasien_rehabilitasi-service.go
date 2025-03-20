@@ -13,7 +13,7 @@ import (
 )
 
 type PasienRehabilitasiMedisService interface {
-	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string) ([]PasienRehabilitasiMedis, int64, error)
+	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string) ([]PasienRehabilitasiMedis, int64, int64, int64, int64, int64, error)
 	UpdateStatus(noRegistrasi string) error
 	GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, caraBayar string, tanggalAwal, tanggalAkhir string) ([]PasienRehabilitasiMedis, int64, error)
 	GetByNoRegistrasi(noRegistrasi string) (*PasienRehabilitasiMedis, error)
@@ -34,9 +34,9 @@ func NewPasienRehabilitasiMedisService(db *gorm.DB, nc *nats.Conn, simrs *simrs_
 	}
 }
 
-func (s *pasienRehabilitasiMedisService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string) ([]PasienRehabilitasiMedis, int64, error) {
+func (s *pasienRehabilitasiMedisService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string) ([]PasienRehabilitasiMedis, int64, int64, int64, int64, int64, error) {
 	var pasienRehabilitasiMedis []PasienRehabilitasiMedis
-	var totalRow int64
+	var totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai int64
 
 	if page > 0 {
 		offset = (page - 1) * limit
@@ -87,7 +87,7 @@ func (s *pasienRehabilitasiMedisService) GetList(limit, offset, page int, kdDokt
 	} else if tanggalAwal != "" || tanggalAkhir != "" {
 		// Validate that both dates are provided if one is provided
 		if tanggalAwal == "" || tanggalAkhir == "" {
-			return nil, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
+			return nil, 0, 0, 0, 0, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
 		}
 
 		// Convert string dates to proper date format for comparison
@@ -95,9 +95,25 @@ func (s *pasienRehabilitasiMedisService) GetList(limit, offset, page int, kdDokt
 			tanggalAwal, tanggalAkhir)
 	}
 
+	// Count today's total
+	todayQuery := query.Session(&gorm.Session{})
+	todayQuery.Where("tanggal_registrasi = ?", time.Now().Format("02-01-2006")).Count(&totalToday)
+
+	// Count belum konfirmasi
+	belumKonfirmasiQuery := query.Session(&gorm.Session{})
+	belumKonfirmasiQuery.Where("status_kedatangan = ?", false).Count(&belumKonfirmasi)
+
+	// Count sudah konfirmasi
+	sudahKonfirmasiQuery := query.Session(&gorm.Session{})
+	sudahKonfirmasiQuery.Where("status_kedatangan = ?", true).Count(&sudahKonfirmasi)
+
+	// Count selesai
+	selesaiQuery := query.Session(&gorm.Session{})
+	selesaiQuery.Where("status_selesai_layanan = ?", true).Count(&selesai)
+
 	err := query.Count(&totalRow).Error
 	if err != nil {
-		return nil, 0, err
+		return nil, 0, 0, 0, 0, 0, err
 	}
 
 	if limit > 0 {
@@ -106,7 +122,7 @@ func (s *pasienRehabilitasiMedisService) GetList(limit, offset, page int, kdDokt
 
 	err = query.Order("tanggal_registrasi asc, jam_masuk asc").Find(&pasienRehabilitasiMedis).Error
 	if err != nil {
-		return nil, 0, err
+		return nil, 0, 0, 0, 0, 0, err
 	}
 
 	// After getting the results, check billing status for each patient
@@ -128,7 +144,7 @@ func (s *pasienRehabilitasiMedisService) GetList(limit, offset, page int, kdDokt
 		}
 	}
 
-	return pasienRehabilitasiMedis, totalRow, nil
+	return pasienRehabilitasiMedis, totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai, nil
 }
 
 func (s *pasienRehabilitasiMedisService) GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, caraBayar string, tanggalAwal, tanggalAkhir string) ([]PasienRehabilitasiMedis, int64, error) {
