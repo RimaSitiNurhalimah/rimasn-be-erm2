@@ -14,7 +14,7 @@ import (
 )
 
 type PasienIGDService interface {
-	GetList(limit, offset, page int, kd_dokter *int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string, tanggalAwal, tanggalAkhir string) ([]PasienIgd, int64, error)
+	GetList(limit, offset, page int, kd_dokter *int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string, tanggalAwal, tanggalAkhir string) ([]PasienIgd, int64, int64, int64, int64, int64, error)
 	UpdateStatus(no_registrasi string, status bool) error
 	GetListPasienSelesai(limit, offset, page int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string, caraBayar string, tanggalAwal, tanggalAkhir string) ([]PasienIgd, int64, error)
 	GetListByNoRegistrasi(no_registrasi string) (*PasienIgd, error)
@@ -36,15 +36,54 @@ func NewPasienIGDService(db *gorm.DB, nc *nats.Conn, simrs *simrs_client.Client)
 	}
 }
 
-func (service *pasienIGDService) GetList(limit, offset, page int, kd_dokter *int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string, tanggalAwal, tanggalAkhir string) ([]PasienIgd, int64, error) {
+func (service *pasienIGDService) GetList(limit, offset, page int, kd_dokter *int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string, tanggalAwal, tanggalAkhir string) ([]PasienIgd, int64, int64, int64, int64, int64, error) {
 	var pasienIgd []PasienIgd
-	var totalRow int64
+	var totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai int64
 
-	if page > 0 {
-		offset = (page - 1) * limit
+	// Base query for all counts
+	baseQuery := service.conn.Model(&PasienIgd{})
+	if kd_dokter != nil {
+		baseQuery = baseQuery.Where("kd_dokter = ?", *kd_dokter)
+	}
+	if search != "" {
+		baseQuery = baseQuery.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+	}
+	if kdUnitLayanan != "" {
+		baseQuery = baseQuery.Where("kd_unit_layanan = ?", kdUnitLayanan)
+	}
+	if kdInstalasi != "" {
+		baseQuery = baseQuery.Where("kd_instalasi = ?", kdInstalasi)
 	}
 
-	query := service.conn.Model(&PasienIgd{}).
+	// Handle date filtering
+	if tanggal_registrasi != "" {
+		baseQuery = baseQuery.Where("tanggal_registrasi = ?", tanggal_registrasi)
+	} else if tanggalAwal != "" || tanggalAkhir != "" {
+		if tanggalAwal == "" || tanggalAkhir == "" {
+			return nil, 0, 0, 0, 0, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
+		}
+		baseQuery = baseQuery.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
+			tanggalAwal, tanggalAkhir)
+	}
+
+	// Count today's total
+	todayQuery := baseQuery.Session(&gorm.Session{})
+	todayQuery.Where("tanggal_registrasi = ?", time.Now().Format("02-01-2006")).Count(&totalToday)
+
+	// Count belum konfirmasi
+	belumKonfirmasiQuery := baseQuery.Session(&gorm.Session{})
+	belumKonfirmasiQuery.Where("status_kedatangan = ?", false).Count(&belumKonfirmasi)
+
+	// Count sudah konfirmasi
+	sudahKonfirmasiQuery := baseQuery.Session(&gorm.Session{})
+	sudahKonfirmasiQuery.Where("status_kedatangan = ?", true).Count(&sudahKonfirmasi)
+
+	// Count selesai
+	selesaiQuery := baseQuery.Session(&gorm.Session{})
+	selesaiQuery.Where("status_selesai_layanan = ?", true).Count(&selesai)
+
+	// Main query for list
+	query := baseQuery.Session(&gorm.Session{}).
 		Select(`
 	erm.pasien_igd.*,
 	(SELECT COUNT(*) FROM erm.cppt WHERE cppt.no_registrasi = erm.pasien_igd.no_registrasi) as cppt,
@@ -65,45 +104,25 @@ func (service *pasienIGDService) GetList(limit, offset, page int, kd_dokter *int
 		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = erm.pasien_igd.no_registrasi)
 	) as koding
 	`).
-		Where("erm.pasien_igd.status_selesai_layanan = ? AND erm.pasien_igd.status_kedatangan = ?", false, true)
-
-	if kd_dokter != nil {
-		query = query.Where("erm.pasien_igd.kd_dokter = ?", *kd_dokter)
-	}
-	if tanggal_registrasi != "" {
-		query = query.Where("erm.pasien_igd.tanggal_registrasi = ?", tanggal_registrasi)
-	}
-	if search != "" {
-		query = query.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
-	}
-	if kdUnitLayanan != "" {
-		query = query.Where("erm.pasien_igd.kd_unit_layanan = ?", kdUnitLayanan)
-	}
-	if kdInstalasi != "" {
-		query = query.Where("erm.pasien_igd.kd_instalasi = ?", kdInstalasi)
-	}
-	if tanggalAwal != "" || tanggalAkhir != "" {
-		if tanggalAwal == "" || tanggalAkhir == "" {
-			return nil, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
-		}
-
-		query = query.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
-			tanggalAwal, tanggalAkhir)
-	}
+		Where("status_selesai_layanan = ? AND status_kedatangan = ?", false, true)
 
 	// Count total rows with applied filters
 	err := query.Count(&totalRow).Error
 	if err != nil {
-		return nil, 0, fmt.Errorf("error menghitung total data: %v", err)
+		return nil, 0, 0, 0, 0, 0, fmt.Errorf("error menghitung total data: %v", err)
+	}
+
+	if page > 0 {
+		offset = (page - 1) * limit
 	}
 
 	// Execute query with limit and offset
 	err = query.Limit(limit).Offset(offset).Order("erm.pasien_igd.tanggal_registrasi asc, erm.pasien_igd.jam_masuk asc").Find(&pasienIgd).Error
 	if err != nil {
-		return nil, 0, fmt.Errorf("error mengambil data: %v", err)
+		return nil, 0, 0, 0, 0, 0, fmt.Errorf("error mengambil data: %v", err)
 	}
 
-	// Cek status billing untuk setiap pasien
+	// Check billing status for each patient
 	for i := range pasienIgd {
 		billingResp, err := service.simrs.GetBillingStatus(pasienIgd[i].NoRegistrasi)
 		if err != nil {
@@ -122,7 +141,7 @@ func (service *pasienIGDService) GetList(limit, offset, page int, kd_dokter *int
 		}
 	}
 
-	return pasienIgd, totalRow, nil
+	return pasienIgd, totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai, nil
 }
 
 func (service *pasienIGDService) GetListPasienSelesai(limit, offset, page int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string, caraBayar string, tanggalAwal, tanggalAkhir string) ([]PasienIgd, int64, error) {

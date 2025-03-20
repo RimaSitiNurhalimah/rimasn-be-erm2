@@ -4,6 +4,7 @@ import "time"
 
 type PeresepanHemodialisa struct {
 	ID                  string    `json:"id" gorm:"primaryKey;type:char(14)"`
+	TanggalLahir        string    `json:"tanggal_lahir" gorm:"type:text"`
 	NoRegistrasi        string    `json:"no_registrasi" gorm:"type:text"`
 	NoRm                string    `json:"no_rm" gorm:"type:text"`
 	Nama                string    `json:"nama" gorm:"type:text"`
@@ -31,6 +32,7 @@ type PeresepanHemodialisaCreate struct {
 	NoRm         string `json:"no_rm" gorm:"type:text"`
 	Nama         string `json:"nama" gorm:"type:text"`
 	JenisKelamin string `json:"jenis_kelamin" gorm:"type:text"`
+	TanggalLahir string `json:"tanggal_lahir" gorm:"type:text"`
 
 	// Tanggal 1
 	BbKering            string `json:"bb_kering" gorm:"type:text"`

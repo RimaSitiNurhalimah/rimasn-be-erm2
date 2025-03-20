@@ -48,6 +48,7 @@ type AsesmenAwalMedis struct {
 
 	// tambahan field
 	Terapi                          string `json:"terapi"`
+	Dosis                           string `json:"dosis"`
 	NomorRerep                      string `json:"nomor_rerep"`
 	NamaObat                        string `json:"nama_obat"`
 	Waktu                           string `json:"waktu"`
@@ -182,6 +183,7 @@ type AsesmenAwalMedisUpdate struct {
 type AsesmenAwalMedisUpdateStep2 struct {
 	ID                              string `json:"id"`
 	Terapi                          string `json:"terapi"`
+	Dosis                           string `json:"dosis"`
 	NomorRerep                      string `json:"nomor_rerep"`
 	NamaObat                        string `json:"nama_obat"`
 	Waktu                           string `json:"waktu"`

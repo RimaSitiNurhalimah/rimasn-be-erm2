@@ -45,9 +45,6 @@ type PasienRawatJalan struct {
 	OrderBhp              int64     `json:"order_bhp" gorm:"type:int8;default:0"`
 	OrderAmhp             int64     `json:"order_amhp" gorm:"type:int8;default:0"`
 	Tindakan              int64     `json:"tindakan" gorm:"type:int8;default:0"`
-	PasienSelesai         int64     `json:"pasien_selesai" gorm:"type:int8;default:0"`
-	PasienProses          int64     `json:"pasien_proses" gorm:"type:int8;default:0"`
-	PasienBelumKonfirmasi int64     `json:"pasien_belum_konfirmasi" gorm:"type:int8;default:0"`
 	Koding                int64     `json:"koding" gorm:"type:int8;default:0"`
 	Spri                  int64     `json:"spri" gorm:"type:int8;default:0"`
 	StatusSep             string    `json:"status_sep" gorm:"type:varchar(255)"`

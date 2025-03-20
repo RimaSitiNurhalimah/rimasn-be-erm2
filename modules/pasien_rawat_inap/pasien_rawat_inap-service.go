@@ -13,7 +13,7 @@ import (
 )
 
 type PasienRawatInapService interface {
-	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string) ([]PasienRawatInap, int64, error)
+	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string) ([]PasienRawatInap, int64, int64, int64, int64, int64, error)
 	UpdateStatus(noRegistrasi string) error
 	GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, caraBayar string, tanggalAwal, tanggalAkhir string) ([]PasienRawatInap, int64, error)
 	GetByNoRegistrasi(noRegistrasi string) (*PasienRawatInap, error)
@@ -34,15 +34,63 @@ func NewPasienRawatInapService(db *gorm.DB, nc *nats.Conn, simrs *simrs_client.C
 	}
 }
 
-func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string) ([]PasienRawatInap, int64, error) {
+func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string) ([]PasienRawatInap, int64, int64, int64, int64, int64, error) {
 	var pasienRawatInap []PasienRawatInap
-	var totalRow int64
+	var totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai int64
 
-	if page > 0 {
-		offset = (page - 1) * limit
+	// Base query for all counts
+	baseQuery := s.db.Model(&PasienRawatInap{})
+	if kdDokter > 0 {
+		baseQuery = baseQuery.Where("kd_dokter = ?", kdDokter)
+	}
+	if dokter != "" {
+		baseQuery = baseQuery.Where("dokter ILIKE ?", "%"+dokter+"%")
+	}
+	if kdDokterBpjs != "" {
+		baseQuery = baseQuery.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
+	}
+	if kd_ruangan > 0 {
+		baseQuery = baseQuery.Where("kd_ruangan = ?", kd_ruangan)
+	}
+	if search != "" {
+		baseQuery = baseQuery.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+	}
+	if kdUnitLayanan != "" {
+		baseQuery = baseQuery.Where("kd_unit_layanan = ?", kdUnitLayanan)
+	}
+	if kdInstalasi != "" {
+		baseQuery = baseQuery.Where("kd_instalasi = ?", kdInstalasi)
 	}
 
-	query := s.db.Model(&PasienRawatInap{}).
+	// Handle date filtering
+	if tanggalRegistrasi != "" {
+		baseQuery = baseQuery.Where("tanggal_registrasi = ?", tanggalRegistrasi)
+	} else if tanggalAwal != "" || tanggalAkhir != "" {
+		if tanggalAwal == "" || tanggalAkhir == "" {
+			return nil, 0, 0, 0, 0, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
+		}
+		baseQuery = baseQuery.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
+			tanggalAwal, tanggalAkhir)
+	}
+
+	// Count today's total
+	todayQuery := baseQuery.Session(&gorm.Session{})
+	todayQuery.Where("tanggal_registrasi = ?", time.Now().Format("02-01-2006")).Count(&totalToday)
+
+	// Count belum konfirmasi
+	belumKonfirmasiQuery := baseQuery.Session(&gorm.Session{})
+	belumKonfirmasiQuery.Where("status_kedatangan = ?", false).Count(&belumKonfirmasi)
+
+	// Count sudah konfirmasi
+	sudahKonfirmasiQuery := baseQuery.Session(&gorm.Session{})
+	sudahKonfirmasiQuery.Where("status_kedatangan = ?", true).Count(&sudahKonfirmasi)
+
+	// Count selesai
+	selesaiQuery := baseQuery.Session(&gorm.Session{})
+	selesaiQuery.Where("status_selesai_layanan = ?", true).Count(&selesai)
+
+	// Main query for list
+	query := baseQuery.Session(&gorm.Session{}).
 		Select(`
 			pasien_rawat_inap.*,
 			(SELECT COUNT(*) FROM erm.cppt WHERE cppt.no_registrasi = pasien_rawat_inap.no_registrasi) as cppt,
@@ -64,47 +112,16 @@ func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64
 		`).
 		Where("status_selesai_layanan = ? AND status_kedatangan = ?", false, true)
 
-	if kdDokter > 0 {
-		query = query.Where("kd_dokter = ?", kdDokter)
-	}
-	if dokter != "" {
-		query = query.Where("dokter ILIKE ?", "%"+dokter+"%")
-	}
-	if kdDokterBpjs != "" {
-		query = query.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
-	}
-	if kd_ruangan > 0 {
-		query = query.Where("kd_ruangan = ?", kd_ruangan)
-	}
-	if search != "" {
-		query = query.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
-	}
-	if kdUnitLayanan != "" {
-		query = query.Where("kd_unit_layanan = ?", kdUnitLayanan)
-	}
-	if kdInstalasi != "" {
-		query = query.Where("kd_instalasi = ?", kdInstalasi)
-	}
-	if tanggalRegistrasi != "" {
-		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
-	} else if tanggalAwal != "" || tanggalAkhir != "" {
-		// Validate that both dates are provided if one is provided
-		if tanggalAwal == "" || tanggalAkhir == "" {
-			return nil, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
-		}
-
-		// Convert string dates to proper date format for comparison
-		query = query.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
-			tanggalAwal, tanggalAkhir)
-	}
-
 	// Get total count
 	err := query.Count(&totalRow).Error
 	if err != nil {
-		return nil, 0, err
+		return nil, 0, 0, 0, 0, 0, err
 	}
 
 	// Apply pagination
+	if page > 0 {
+		offset = (page - 1) * limit
+	}
 	if limit > 0 {
 		query = query.Limit(limit).Offset(offset)
 	}
@@ -112,10 +129,10 @@ func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64
 	// Execute final query
 	err = query.Order("tanggal_registrasi asc, jam_masuk asc").Find(&pasienRawatInap).Error
 	if err != nil {
-		return nil, 0, err
+		return nil, 0, 0, 0, 0, 0, err
 	}
 
-	// Cek status billing untuk setiap pasien
+	// Check billing status for each patient
 	for i := range pasienRawatInap {
 		billingResp, err := s.simrs.GetBillingStatus(pasienRawatInap[i].NoRegistrasi)
 		if err != nil {
@@ -123,7 +140,6 @@ func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64
 			continue
 		}
 
-		// Cek apakah ada data billing
 		if len(billingResp.Data) > 0 {
 			if billingResp.Data[0].KirimKasir != "" {
 				pasienRawatInap[i].StatusBilling = "lengkap"
@@ -135,7 +151,7 @@ func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64
 		}
 	}
 
-	return pasienRawatInap, totalRow, nil
+	return pasienRawatInap, totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai, nil
 }
 
 func (s *pasienRawatInapService) GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, caraBayar string, tanggalAwal, tanggalAkhir string) ([]PasienRawatInap, int64, error) {
