@@ -65,11 +65,6 @@ func (s *pasienRawatJalanService) GetList(limit, offset, page int, search string
 			(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = pasien_rawat_jalan.no_registrasi) as tindakan,
 			(SELECT COUNT(*) FROM erm.spri WHERE spri.no_registrasi = pasien_rawat_jalan.no_registrasi) as spri,
 			(SELECT COUNT(*) FROM erm.asesmen_awal_medis WHERE asesmen_awal_medis.no_registrasi = pasien_rawat_jalan.no_registrasi) as asesmen_awal_medis,
-			CASE 
-				WHEN (SELECT COUNT(*) FROM erm.spri WHERE spri.no_registrasi = pasien_rawat_jalan.no_registrasi) = 1 
-				THEN 'tidak aktif'
-				ELSE pasien_rawat_jalan.status_spri 
-			END as status_spri,
 			GREATEST(
 				(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_rawat_jalan.no_registrasi),
 				(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rawat_jalan.no_registrasi)
@@ -172,11 +167,6 @@ func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int,
 	(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = pasien_rawat_jalan.no_registrasi) as tindakan,
 	(SELECT COUNT(*) FROM erm.spri WHERE spri.no_registrasi = pasien_rawat_jalan.no_registrasi) as spri,
 	(SELECT COUNT(*) FROM erm.asesmen_awal_medis WHERE asesmen_awal_medis.no_registrasi = pasien_rawat_jalan.no_registrasi) as asesmen_awal_medis,
-	CASE 
-		WHEN (SELECT COUNT(*) FROM erm.spri WHERE spri.no_registrasi = pasien_rawat_jalan.no_registrasi) = 1 
-		THEN 'tidak aktif'
-		ELSE pasien_rawat_jalan.status_spri 
-	END as status_spri,
 	GREATEST(
 		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_rawat_jalan.no_registrasi),
 		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rawat_jalan.no_registrasi)
@@ -605,10 +595,10 @@ func (s *pasienRawatJalanService) UpdateStatusSpri(noSep string, statusSpri Pasi
 
 	result := s.db.Model(&PasienRawatJalan{}).
 		Where("no_sep = ?", noSep).
-		Update("status_spri", statusSpri.StatusSpri)
+		Update("status_sep", statusSpri.StatusSep)
 
 	if result.Error != nil {
-		return fmt.Errorf("gagal mengupdate status SPRI: %v", result.Error)
+		return fmt.Errorf("gagal mengupdate status SEP: %v", result.Error)
 	}
 
 	if result.RowsAffected == 0 {

@@ -109,6 +109,7 @@ func (c *asesmenAwalMedisController) Create(ctx *gin.Context) (AsesmenAwalMedis,
 	asesmen.Pupil = createAsesmen.Pupil
 	asesmen.KeteranganFotoKepala = createAsesmen.KeteranganFotoKepala
 	asesmen.KeteranganFotoBadan = createAsesmen.KeteranganFotoBadan
+	
 
 	result, err := c.service.Create(asesmen)
 	if err != nil {
