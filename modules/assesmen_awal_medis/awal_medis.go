@@ -66,6 +66,7 @@ type AsesmenAwalMedis struct {
 	KeteranganJawabanTindakanKonsul string `json:"keterangan_jawaban_tindakan_konsul"`
 	KdPetugasKie                    int64  `json:"kd_petugas_kie"`
 	PetugasKie                      string `json:"petugas_kie"`
+	KeteranganKie                   string `json:"keterangan_kie"`
 	NamaKeluarga                    string `json:"nama_keluarga"`
 	MetodePemindahanPasien          string `json:"metode_pemindahan_pasien"`
 	PeralatanYangMenyertai          string `json:"peralatan_yang_menyertai"`
@@ -201,6 +202,7 @@ type AsesmenAwalMedisUpdateStep2 struct {
 	KeteranganJawabanTindakanKonsul string `json:"keterangan_jawaban_tindakan_konsul"`
 	KdPetugasKie                    int64  `json:"kd_petugas_kie"`
 	PetugasKie                      string `json:"petugas_kie"`
+	KeteranganKie                   string `json:"keterangan_kie"`
 	NamaKeluarga                    string `json:"nama_keluarga"`
 	MetodePemindahanPasien          string `json:"metode_pemindahan_pasien"`
 	PeralatanYangMenyertai          string `json:"peralatan_yang_menyertai"`
