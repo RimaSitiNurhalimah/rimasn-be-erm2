@@ -49,6 +49,7 @@ type PasienRadioterapi struct {
 	Tindakan             int64     `json:"tindakan" gorm:"type:int8;default:0"`
 	Koding               int64     `json:"koding" gorm:"type:int8;default:0"`
 	AsesmenAwalMedis     int64     `json:"asesmen_awal_medis" gorm:"type:int8;default:0"`
+	StatusBilling        string    `json:"status_billing" gorm:"type:varchar(255)"`
 }
 
 type PasienRadioterapiStatus struct {

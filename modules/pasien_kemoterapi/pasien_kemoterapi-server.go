@@ -2,12 +2,14 @@ package pasienkemoterapi
 
 import (
 	"be-erm/helper"
+	"be-erm/modules/simrs_client"
 	"log"
+
+	"be-erm/modules/tindakan"
 
 	"github.com/gin-gonic/gin"
 	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
-	"be-erm/modules/tindakan"
 )
 
 type PasienKemoterapiServer struct {
@@ -31,13 +33,18 @@ func (s *PasienKemoterapiServer) Init() {
 	if err != nil {
 		log.Fatal("Cannot load config:", err)
 	}
+
+	// Initialize SIMRS client
+	simrsClient := simrs_client.NewClient(configEnv.SimrsBaseUrl)
+
 	if configEnv.IsMigrate == "Y" {
 		err := s.db.AutoMigrate(&PasienKemoterapi{})
 		if err != nil {
 			log.Printf("Failed to auto migrate PasienKemoterapi: %v", err)
 		}
 	}
-	pasienKemoterapiService := NewPasienKemoterapiService(s.db, s.nc)
+
+	pasienKemoterapiService := NewPasienKemoterapiService(s.db, s.nc, simrsClient)
 	tindakanService := tindakan.NewTindakanService(s.db, s.nc)
 	pasienKemoterapiController := NewPasienKemoterapiController(pasienKemoterapiService, tindakanService)
 

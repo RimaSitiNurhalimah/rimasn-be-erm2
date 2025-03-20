@@ -17,6 +17,7 @@ type PengkajianBidanController interface {
 	Delete(ctx *gin.Context) error
 	Update(ctx *gin.Context) (PengkajianBidan, error)
 	GetById(ctx *gin.Context) (PengkajianBidan, error)
+	UpdateFotoAnatomiTubuh(ctx *gin.Context) (PengkajianBidan, error)
 }
 
 type pengkajianBidanController struct {
@@ -232,6 +233,30 @@ func (c *pengkajianBidanController) GetById(ctx *gin.Context) (PengkajianBidan, 
 	}
 
 	result, err := c.service.GetById(id)
+	if err != nil {
+		return PengkajianBidan{}, err
+	}
+
+	return result, nil
+}
+
+func (c *pengkajianBidanController) UpdateFotoAnatomiTubuh(ctx *gin.Context) (PengkajianBidan, error) {
+	id := ctx.Param("id")
+	if id == "" {
+		return PengkajianBidan{}, errors.New("ID tidak ditemukan pada permintaan")
+	}
+
+	file, err := ctx.FormFile("foto_anatomi_tubuh")
+	if err != nil {
+		return PengkajianBidan{}, errors.New("foto anatomi tubuh tidak ditemukan dalam request")
+	}
+
+	filename, err := helper.UploadToMinio(file, helper.ANATOMI_TUBUH)
+	if err != nil {
+		return PengkajianBidan{}, errors.New("gagal mengupload foto anatomi tubuh")
+	}
+
+	result, err := c.service.UpdateFotoAnatomiTubuh(id, filename)
 	if err != nil {
 		return PengkajianBidan{}, err
 	}

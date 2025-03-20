@@ -151,8 +151,8 @@ func (controller *pasienIGDController) UpdateStatusSpri(c *gin.Context) {
 		return
 	}
 
-	if statusSpri.StatusSpri == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "status_spri tidak boleh kosong"})
+	if statusSpri.StatusSep == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "status_sep tidak boleh kosong"})
 		return
 	}
 
@@ -169,6 +169,6 @@ func (controller *pasienIGDController) UpdateStatusSpri(c *gin.Context) {
 	}
 
 	c.JSON(http.StatusOK, gin.H{
-		"message": "Status SPRI berhasil diperbarui",
+		"message": "Status SEP berhasil diperbarui",
 	})
 }

@@ -3,8 +3,11 @@ package pasienigd
 import (
 	"encoding/json"
 	"fmt"
+	"log"
 	"strings"
 	"time"
+
+	"be-erm/modules/simrs_client"
 
 	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
@@ -20,14 +23,16 @@ type PasienIGDService interface {
 }
 
 type pasienIGDService struct {
-	conn *gorm.DB
-	nc   *nats.Conn
+	conn  *gorm.DB
+	nc    *nats.Conn
+	simrs *simrs_client.Client
 }
 
-func NewPasienIGDService(db *gorm.DB, nc *nats.Conn) PasienIGDService {
+func NewPasienIGDService(db *gorm.DB, nc *nats.Conn, simrs *simrs_client.Client) PasienIGDService {
 	return &pasienIGDService{
-		conn: db,
-		nc:   nc,
+		conn:  db,
+		nc:    nc,
+		simrs: simrs,
 	}
 }
 
@@ -55,11 +60,6 @@ func (service *pasienIGDService) GetList(limit, offset, page int, kd_dokter *int
 	(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = erm.pasien_igd.no_registrasi) as tindakan,
 	(SELECT COUNT(*) FROM erm.spri WHERE spri.no_registrasi = erm.pasien_igd.no_registrasi) as spri,
 	(SELECT COUNT(*) FROM erm.asesmen_awal_medis WHERE asesmen_awal_medis.no_registrasi = erm.pasien_igd.no_registrasi) as asesmen_awal_medis,
-	CASE 
-		WHEN (SELECT COUNT(*) FROM erm.spri WHERE spri.no_registrasi = erm.pasien_igd.no_registrasi) = 1 
-		THEN 'tidak aktif'
-		ELSE erm.pasien_igd.status_spri 
-	END as status_spri,
 	GREATEST(
 		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = erm.pasien_igd.no_registrasi),
 		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = erm.pasien_igd.no_registrasi)
@@ -103,6 +103,25 @@ func (service *pasienIGDService) GetList(limit, offset, page int, kd_dokter *int
 		return nil, 0, fmt.Errorf("error mengambil data: %v", err)
 	}
 
+	// Cek status billing untuk setiap pasien
+	for i := range pasienIgd {
+		billingResp, err := service.simrs.GetBillingStatus(pasienIgd[i].NoRegistrasi)
+		if err != nil {
+			log.Printf("Error getting billing status for %s: %v", pasienIgd[i].NoRegistrasi, err)
+			continue
+		}
+
+		if len(billingResp.Data) > 0 {
+			if billingResp.Data[0].KirimKasir != "" {
+				pasienIgd[i].StatusBilling = "lengkap"
+			} else {
+				pasienIgd[i].StatusBilling = "belum lengkap"
+			}
+		} else {
+			pasienIgd[i].StatusBilling = "belum lengkap"
+		}
+	}
+
 	return pasienIgd, totalRow, nil
 }
 
@@ -130,11 +149,6 @@ func (service *pasienIGDService) GetListPasienSelesai(limit, offset, page int, t
 	(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = erm.pasien_igd.no_registrasi) as tindakan,
 	(SELECT COUNT(*) FROM erm.spri WHERE spri.no_registrasi = erm.pasien_igd.no_registrasi) as spri,
 	(SELECT COUNT(*) FROM erm.asesmen_awal_medis WHERE asesmen_awal_medis.no_registrasi = erm.pasien_igd.no_registrasi) as asesmen_awal_medis,
-	CASE 
-		WHEN (SELECT COUNT(*) FROM erm.spri WHERE spri.no_registrasi = erm.pasien_igd.no_registrasi) = 1 
-		THEN 'tidak aktif'
-		ELSE erm.pasien_igd.status_spri 
-	END as status_spri,
 	GREATEST(
 		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = erm.pasien_igd.no_registrasi),
 		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = erm.pasien_igd.no_registrasi)
@@ -175,6 +189,25 @@ func (service *pasienIGDService) GetListPasienSelesai(limit, offset, page int, t
 	err = query.Limit(limit).Offset(offset).Order("erm.pasien_igd.no_registrasi asc").Find(&pasienIgd).Error
 	if err != nil {
 		return nil, 0, fmt.Errorf("error mengambil data: %v", err)
+	}
+
+	// Cek status billing untuk setiap pasien
+	for i := range pasienIgd {
+		billingResp, err := service.simrs.GetBillingStatus(pasienIgd[i].NoRegistrasi)
+		if err != nil {
+			log.Printf("Error getting billing status for %s: %v", pasienIgd[i].NoRegistrasi, err)
+			continue
+		}
+
+		if len(billingResp.Data) > 0 {
+			if billingResp.Data[0].KirimKasir != "" {
+				pasienIgd[i].StatusBilling = "lengkap"
+			} else {
+				pasienIgd[i].StatusBilling = "belum lengkap"
+			}
+		} else {
+			pasienIgd[i].StatusBilling = "belum lengkap"
+		}
 	}
 
 	return pasienIgd, totalRow, nil
@@ -258,10 +291,10 @@ func (service *pasienIGDService) UpdateStatusSpri(noSep string, statusSpri Pasie
 
 	result := service.conn.Model(&PasienIgd{}).
 		Where("no_sep = ?", noSep).
-		Update("status_spri", statusSpri.StatusSpri)
+		Update("status_sep", statusSpri.StatusSep)
 
 	if result.Error != nil {
-		return fmt.Errorf("gagal mengupdate status SPRI: %v", result.Error)
+		return fmt.Errorf("gagal mengupdate status SEP: %v", result.Error)
 	}
 
 	if result.RowsAffected == 0 {

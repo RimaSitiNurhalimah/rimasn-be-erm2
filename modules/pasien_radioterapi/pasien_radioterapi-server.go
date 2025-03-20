@@ -2,8 +2,10 @@ package pasienradioterapi
 
 import (
 	"be-erm/helper"
+	"be-erm/modules/simrs_client"
 	"be-erm/modules/tindakan"
 	"log"
+
 	"github.com/gin-gonic/gin"
 	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
@@ -30,6 +32,10 @@ func (s *PasienRadioterapiServer) Init() {
 	if err != nil {
 		log.Fatal("Cannot load config:", err)
 	}
+
+	// Initialize SIMRS client
+	simrsClient := simrs_client.NewClient(configEnv.SimrsBaseUrl)
+
 	if configEnv.IsMigrate == "Y" {
 		err := s.db.AutoMigrate(&PasienRadioterapi{})
 		if err != nil {
@@ -37,7 +43,7 @@ func (s *PasienRadioterapiServer) Init() {
 		}
 	}
 
-	pasienRadioterapiService := NewPasienRadioterapiService(s.db, s.nc)
+	pasienRadioterapiService := NewPasienRadioterapiService(s.db, s.nc, simrsClient)
 	tindakanService := tindakan.NewTindakanService(s.db, s.nc)
 	pasienRadioterapiController := NewPasienRadioterapiController(pasienRadioterapiService, tindakanService)
 

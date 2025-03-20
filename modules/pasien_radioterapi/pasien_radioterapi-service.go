@@ -1,8 +1,10 @@
 package pasienradioterapi
 
 import (
+	"be-erm/modules/simrs_client"
 	"encoding/json"
 	"fmt"
+	"log"
 	"time"
 
 	"github.com/nats-io/nats.go"
@@ -18,14 +20,16 @@ type PasienRadioterapiService interface {
 }
 
 type pasienRadioterapiService struct {
-	db *gorm.DB
-	nc *nats.Conn
+	db    *gorm.DB
+	nc    *nats.Conn
+	simrs *simrs_client.Client
 }
 
-func NewPasienRadioterapiService(db *gorm.DB, nc *nats.Conn) PasienRadioterapiService {
+func NewPasienRadioterapiService(db *gorm.DB, nc *nats.Conn, simrs *simrs_client.Client) PasienRadioterapiService {
 	return &pasienRadioterapiService{
-		db: db,
-		nc: nc,
+		db:    db,
+		nc:    nc,
+		simrs: simrs,
 	}
 }
 
@@ -107,6 +111,25 @@ func (s *pasienRadioterapiService) GetList(limit, offset, page int, kdDokter int
 		return nil, 0, err
 	}
 
+	// After getting the results, check billing status for each patient
+	for i := range pasienRadioterapi {
+		billingResp, err := s.simrs.GetBillingStatus(pasienRadioterapi[i].NoRegistrasi)
+		if err != nil {
+			log.Printf("Error getting billing status for %s: %v", pasienRadioterapi[i].NoRegistrasi, err)
+			continue
+		}
+
+		if len(billingResp.Data) > 0 {
+			if billingResp.Data[0].KirimKasir != "" {
+				pasienRadioterapi[i].StatusBilling = "lengkap"
+			} else {
+				pasienRadioterapi[i].StatusBilling = "belum lengkap"
+			}
+		} else {
+			pasienRadioterapi[i].StatusBilling = "belum lengkap"
+		}
+	}
+
 	return pasienRadioterapi, totalRow, nil
 }
 
@@ -185,6 +208,25 @@ func (s *pasienRadioterapiService) GetListSelesaiLayanan(limit, offset, page int
 	err = query.Order("no_registrasi asc").Find(&pasienRadioterapi).Error
 	if err != nil {
 		return nil, 0, err
+	}
+
+	// After getting the results, check billing status for each patient
+	for i := range pasienRadioterapi {
+		billingResp, err := s.simrs.GetBillingStatus(pasienRadioterapi[i].NoRegistrasi)
+		if err != nil {
+			log.Printf("Error getting billing status for %s: %v", pasienRadioterapi[i].NoRegistrasi, err)
+			continue
+		}
+
+		if len(billingResp.Data) > 0 {
+			if billingResp.Data[0].KirimKasir != "" {
+				pasienRadioterapi[i].StatusBilling = "lengkap"
+			} else {
+				pasienRadioterapi[i].StatusBilling = "belum lengkap"
+			}
+		} else {
+			pasienRadioterapi[i].StatusBilling = "belum lengkap"
+		}
 	}
 
 	return pasienRadioterapi, totalRow, nil

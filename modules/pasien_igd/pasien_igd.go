@@ -49,8 +49,9 @@ type PasienIgd struct {
 	Tindakan             int64     `json:"tindakan" gorm:"type:int8;default:0"`
 	Koding               int64     `json:"koding" gorm:"type:int8;default:0"`
 	Spri                 int64     `json:"spri" gorm:"type:int8;default:0"`
-	StatusSpri           string    `json:"status_spri" gorm:"type:varchar(255)"`
+	StatusSep            string    `json:"status_sep" gorm:"type:varchar(255)"`
 	AsesmenAwalMedis     int64     `json:"asesmen_awal_medis" gorm:"type:int8;default:0"`
+	StatusBilling        string    `json:"status_billing" gorm:"type:varchar(255)"`
 	CreatedAt            time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt            time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -66,5 +67,5 @@ type PasienIgdStatus struct {
 }
 
 type PasienIgdStatusSpri struct {
-	StatusSpri string `json:"status_spri"`
+	StatusSep string `json:"status_sep"`
 }
