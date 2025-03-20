@@ -289,37 +289,31 @@ func (service *asesmenAwalMedisService) GetRiwayat(noRegistrasi string, noRm str
 
 func (service *asesmenAwalMedisService) UpdatePhotos(asesmen AsesmenAwalMedis) (AsesmenAwalMedis, error) {
 	var existingAsesmen AsesmenAwalMedis
+
 	if err := service.conn.First(&existingAsesmen, "id = ?", asesmen.ID).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return AsesmenAwalMedis{}, fmt.Errorf("data dengan ID %s tidak ditemukan", asesmen.ID)
+			return AsesmenAwalMedis{}, errors.New("data tidak ditemukan")
 		}
-		return AsesmenAwalMedis{}, fmt.Errorf("gagal menemukan data: %v", err)
+		return AsesmenAwalMedis{}, err
 	}
 
-	// Update foto kepala jika ada
+	updates := map[string]interface{}{}
+
 	if asesmen.FotoKepala != "" {
-		url, err := helper.GetMinioURL(asesmen.FotoKepala, helper.FOTO_KEPALA)
-		if err != nil {
-			log.Printf("error: Tidak dapat mengambil URL foto kepala: %v", err)
-		} else {
-			existingAsesmen.FotoKepala = asesmen.FotoKepala
-			existingAsesmen.FotoKepalaURL = url
-		}
+		updates["foto_kepala"] = asesmen.FotoKepala
 	}
-
-	// Update foto badan jika ada
 	if asesmen.FotoBadan != "" {
-		url, err := helper.GetMinioURL(asesmen.FotoBadan, helper.FOTO_BADAN)
-		if err != nil {
-			log.Printf("error: Tidak dapat mengambil URL foto badan: %v", err)
-		} else {
-			existingAsesmen.FotoBadan = asesmen.FotoBadan
-			existingAsesmen.FotoBadanURL = url
-		}
+		updates["foto_badan"] = asesmen.FotoBadan
+	}
+	if asesmen.KeteranganFotoKepala != "" {
+		updates["keterangan_foto_kepala"] = asesmen.KeteranganFotoKepala
+	}
+	if asesmen.KeteranganFotoBadan != "" {
+		updates["keterangan_foto_badan"] = asesmen.KeteranganFotoBadan
 	}
 
-	if err := service.conn.Save(&existingAsesmen).Error; err != nil {
-		return AsesmenAwalMedis{}, fmt.Errorf("gagal menyimpan perubahan: %v", err)
+	if err := service.conn.Model(&existingAsesmen).Updates(updates).Error; err != nil {
+		return AsesmenAwalMedis{}, err
 	}
 
 	return existingAsesmen, nil

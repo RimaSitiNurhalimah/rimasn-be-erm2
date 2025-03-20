@@ -109,7 +109,6 @@ func (c *asesmenAwalMedisController) Create(ctx *gin.Context) (AsesmenAwalMedis,
 	asesmen.Pupil = createAsesmen.Pupil
 	asesmen.KeteranganFotoKepala = createAsesmen.KeteranganFotoKepala
 	asesmen.KeteranganFotoBadan = createAsesmen.KeteranganFotoBadan
-	
 
 	result, err := c.service.Create(asesmen)
 	if err != nil {
@@ -283,6 +282,9 @@ func (c *asesmenAwalMedisController) UpdatePhotos(ctx *gin.Context) (AsesmenAwal
 		return AsesmenAwalMedis{}, errors.New("permintaan tidak dapat diproses saat parsing form data, silakan coba lagi " + err.Error())
 	}
 
+	asesmen.KeteranganFotoKepala = ctx.Request.FormValue("keterangan_foto_kepala")
+	asesmen.KeteranganFotoBadan = ctx.Request.FormValue("keterangan_foto_badan")
+
 	fileKepala, err := ctx.FormFile("foto_kepala")
 	if err == nil {
 		filename, err := helper.UploadToMinio(fileKepala, helper.FOTO_KEPALA)
@@ -301,8 +303,9 @@ func (c *asesmenAwalMedisController) UpdatePhotos(ctx *gin.Context) (AsesmenAwal
 		asesmen.FotoBadan = filename
 	}
 
-	if asesmen.FotoKepala == "" && asesmen.FotoBadan == "" {
-		return AsesmenAwalMedis{}, errors.New("tidak ada foto yang diupload")
+	if asesmen.FotoKepala == "" && asesmen.FotoBadan == "" &&
+		asesmen.KeteranganFotoKepala == "" && asesmen.KeteranganFotoBadan == "" {
+		return AsesmenAwalMedis{}, errors.New("tidak ada foto atau keterangan yang diupdate")
 	}
 
 	result, err := c.service.UpdatePhotos(asesmen)
