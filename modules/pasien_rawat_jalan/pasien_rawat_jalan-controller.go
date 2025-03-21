@@ -109,18 +109,30 @@ func (db *PasienRawatJalanController) GetList(ctx *gin.Context) {
 		}
 	}
 
-	rawatjalan, totalRow, err := db.service.GetList(limit, offset, page, search, kdDokter, dokter, kdDokterBpjs, kdUnitLayanan, kdInstansi, tanggalAwal, tanggalAkhir, tanggalRegistrasi)
+	rawatjalan, totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai, err := db.service.GetList(
+		limit, offset, page, search, kdDokter, dokter,
+		kdDokterBpjs, kdUnitLayanan, kdInstansi,
+		tanggalAwal, tanggalAkhir, tanggalRegistrasi,
+	)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
 	response := struct {
-		TotalRow int64              `json:"total_row"`
-		Data     []PasienRawatJalan `json:"data"`
+		TotalRow        int64              `json:"total_row"`
+		TotalToday      int64              `json:"total_today"`
+		BelumKonfirmasi int64              `json:"belum_konfirmasi"`
+		SudahKonfirmasi int64              `json:"sudah_konfirmasi"`
+		Selesai         int64              `json:"selesai"`
+		Data            []PasienRawatJalan `json:"data"`
 	}{
-		TotalRow: totalRow,
-		Data:     rawatjalan,
+		TotalRow:        totalRow,
+		TotalToday:      totalToday,
+		BelumKonfirmasi: belumKonfirmasi,
+		SudahKonfirmasi: sudahKonfirmasi,
+		Selesai:         selesai,
+		Data:            rawatjalan,
 	}
 
 	ctx.JSON(http.StatusOK, response)

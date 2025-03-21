@@ -56,16 +56,32 @@ func (controller *pasienIGDController) GetList(c *gin.Context) {
 		offset = (page - 1) * limit
 	}
 
-	pasienIgd, totalRow, err := controller.service.GetList(limit, offset, page, kd_dokter, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi, tanggalAwal, tanggalAkhir)
+	pasienIgd, totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai, err := controller.service.GetList(
+		limit, offset, page, kd_dokter, tanggal_registrasi, search,
+		kdUnitLayanan, kdInstalasi, tanggalAwal, tanggalAkhir,
+	)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
 
-	c.JSON(http.StatusOK, gin.H{
-		"data":      pasienIgd,
-		"total_row": totalRow,
-	})
+	response := struct {
+		TotalRow        int64              `json:"total_row"`
+		TotalToday      int64              `json:"total_today"`
+		BelumKonfirmasi int64              `json:"belum_konfirmasi"`
+		SudahKonfirmasi int64              `json:"sudah_konfirmasi"`
+		Selesai         int64              `json:"selesai"`
+		Data            []PasienIgd        `json:"data"`
+	}{
+		TotalRow:        totalRow,
+		TotalToday:      totalToday,
+		BelumKonfirmasi: belumKonfirmasi,
+		SudahKonfirmasi: sudahKonfirmasi,
+		Selesai:         selesai,
+		Data:            pasienIgd,
+	}
+
+	c.JSON(http.StatusOK, response)
 }
 
 func (controller *pasienIGDController) GetListPasienSelesai(c *gin.Context) {

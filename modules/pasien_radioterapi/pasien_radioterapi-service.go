@@ -12,7 +12,7 @@ import (
 )
 
 type PasienRadioterapiService interface {
-	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string) ([]PasienRadioterapi, int64, error)
+	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string) ([]PasienRadioterapi, int64, int64, int64, int64, int64, error)
 	UpdateStatus(noRegistrasi string) error
 	GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, caraBayar string, tanggalAwal, tanggalAkhir string) ([]PasienRadioterapi, int64, error)
 	GetByNoRegistrasi(noRegistrasi string) (*PasienRadioterapi, error)
@@ -33,16 +33,60 @@ func NewPasienRadioterapiService(db *gorm.DB, nc *nats.Conn, simrs *simrs_client
 	}
 }
 
-func (s *pasienRadioterapiService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string) ([]PasienRadioterapi, int64, error) {
+func (s *pasienRadioterapiService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string) ([]PasienRadioterapi, int64, int64, int64, int64, int64, error) {
 	var pasienRadioterapi []PasienRadioterapi
-	var totalRow int64
+	var totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai int64
 
-	if page > 0 {
-		offset = (page - 1) * limit
+	// Base query for all counts
+	baseQuery := s.db.Model(&PasienRadioterapi{})
+	if kdDokter > 0 {
+		baseQuery = baseQuery.Where("kd_dokter = ?", kdDokter)
+	}
+	if dokter != "" {
+		baseQuery = baseQuery.Where("dokter ILIKE ?", "%"+dokter+"%")
+	}
+	if kdDokterBpjs != "" {
+		baseQuery = baseQuery.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
+	}
+	if search != "" {
+		baseQuery = baseQuery.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+	}
+	if kdUnitLayanan != "" {
+		baseQuery = baseQuery.Where("kd_unit_layanan = ?", kdUnitLayanan)
+	}
+	if kdInstalasi != "" {
+		baseQuery = baseQuery.Where("kd_instalasi = ?", kdInstalasi)
 	}
 
-	// Build base query with all filters
-	query := s.db.Model(&PasienRadioterapi{}).
+	// Handle date filtering
+	if tanggalRegistrasi != "" {
+		baseQuery = baseQuery.Where("tanggal_registrasi = ?", tanggalRegistrasi)
+	} else if tanggalAwal != "" || tanggalAkhir != "" {
+		if tanggalAwal == "" || tanggalAkhir == "" {
+			return nil, 0, 0, 0, 0, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
+		}
+		baseQuery = baseQuery.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
+			tanggalAwal, tanggalAkhir)
+	}
+
+	// Count today's total
+	todayQuery := baseQuery.Session(&gorm.Session{})
+	todayQuery.Where("tanggal_registrasi = ?", time.Now().Format("02-01-2006")).Count(&totalToday)
+
+	// Count belum konfirmasi
+	belumKonfirmasiQuery := baseQuery.Session(&gorm.Session{})
+	belumKonfirmasiQuery.Where("status_kedatangan = ?", false).Count(&belumKonfirmasi)
+
+	// Count sudah konfirmasi
+	sudahKonfirmasiQuery := baseQuery.Session(&gorm.Session{})
+	sudahKonfirmasiQuery.Where("status_kedatangan = ?", true).Count(&sudahKonfirmasi)
+
+	// Count selesai
+	selesaiQuery := baseQuery.Session(&gorm.Session{})
+	selesaiQuery.Where("status_selesai_layanan = ?", true).Count(&selesai)
+
+	// Main query for list
+	query := baseQuery.Session(&gorm.Session{}).
 		Select(`
 		pasien_radioterapi.*,
 		(SELECT COUNT(*) FROM erm.cppt WHERE cppt.no_registrasi = pasien_radioterapi.no_registrasi) as cppt,
@@ -64,54 +108,25 @@ func (s *pasienRadioterapiService) GetList(limit, offset, page int, kdDokter int
 		`).
 		Where("status_selesai_layanan = ? AND status_kedatangan = ?", false, true)
 
-	if kdDokter > 0 {
-		query = query.Where("kd_dokter = ?", kdDokter)
-	}
-	if dokter != "" {
-		query = query.Where("dokter = ?", dokter)
-	}
-	if kdDokterBpjs != "" {
-		query = query.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
-	}
-	if search != "" {
-		query = query.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
-	}
-	if kdUnitLayanan != "" {
-		query = query.Where("kd_unit_layanan = ?", kdUnitLayanan)
-	}
-	if kdInstalasi != "" {
-		query = query.Where("kd_instalasi = ?", kdInstalasi)
-	}
-	if tanggalRegistrasi != "" {
-		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
-	} else if tanggalAwal != "" || tanggalAkhir != "" {
-		// Validate that both dates are provided if one is provided
-		if tanggalAwal == "" || tanggalAkhir == "" {
-			return nil, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
-		}
-
-		// Convert string dates to proper date format for comparison
-		query = query.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
-			tanggalAwal, tanggalAkhir)
-	}
-
-	// Count total rows with applied filters
 	err := query.Count(&totalRow).Error
 	if err != nil {
-		return nil, 0, err
+		return nil, 0, 0, 0, 0, 0, err
 	}
 
-	// Execute query with limit and offset
+	if page > 0 {
+		offset = (page - 1) * limit
+	}
+
 	if limit > 0 {
 		query = query.Limit(limit).Offset(offset)
 	}
 
 	err = query.Order("tanggal_registrasi asc, jam_masuk asc").Find(&pasienRadioterapi).Error
 	if err != nil {
-		return nil, 0, err
+		return nil, 0, 0, 0, 0, 0, err
 	}
 
-	// After getting the results, check billing status for each patient
+	// Check billing status for each patient
 	for i := range pasienRadioterapi {
 		billingResp, err := s.simrs.GetBillingStatus(pasienRadioterapi[i].NoRegistrasi)
 		if err != nil {
@@ -130,7 +145,7 @@ func (s *pasienRadioterapiService) GetList(limit, offset, page int, kdDokter int
 		}
 	}
 
-	return pasienRadioterapi, totalRow, nil
+	return pasienRadioterapi, totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai, nil
 }
 
 func (s *pasienRadioterapiService) GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, caraBayar string, tanggalAwal, tanggalAkhir string) ([]PasienRadioterapi, int64, error) {

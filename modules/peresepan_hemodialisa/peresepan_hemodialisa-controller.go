@@ -91,9 +91,11 @@ func (c *PeresepanHemodialisaController) GetByNoRegistrasi(ctx *gin.Context) {
 	noRegistrasi := ctx.Param("noRegistrasi")
 	result, err := c.service.GetByNoRegistrasi(noRegistrasi)
 	if err != nil {
-		ctx.JSON(http.StatusNotFound, gin.H{"error": "Data tidak ditemukan"})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Data tidak ditemukan"})
 		return
 	}
 
-	ctx.JSON(http.StatusOK, result)
+	ctx.JSON(http.StatusOK, gin.H{
+		"data": result,
+	})
 }

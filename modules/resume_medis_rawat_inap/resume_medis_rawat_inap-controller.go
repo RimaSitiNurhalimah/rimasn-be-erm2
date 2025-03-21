@@ -97,5 +97,7 @@ func (c *ResumeMedisRawatInapController) GetByNoRegistrasi(ctx *gin.Context) {
 		return
 	}
 
-	ctx.JSON(http.StatusOK, result)
+	ctx.JSON(http.StatusOK, gin.H{
+		"data": result,
+	})
 }

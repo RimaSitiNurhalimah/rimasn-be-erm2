@@ -43,24 +43,33 @@ func (c *pasienKemoterapiController) GetListKemoterapi(ctx *gin.Context) {
 	tanggalAwal := ctx.DefaultQuery("tanggal_awal", "")
 	tanggalAkhir := ctx.DefaultQuery("tanggal_akhir", "")
 
-	result, totalRow, err := c.service.GetListKemoterapi(limit, offset, page, kdDokter, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi, tanggalAwal, tanggalAkhir)
+	result, totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai, err := c.service.GetListKemoterapi(
+		limit, offset, page, kdDokter, dokter, kdDokterBpjs,
+		search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi,
+		tanggalAwal, tanggalAkhir,
+	)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
 
-	if len(result) == 0 {
-		ctx.JSON(http.StatusOK, gin.H{
-			"data":      []PasienKemoterapi{},
-			"total_row": totalRow,
-		})
-		return
+	response := struct {
+		TotalRow        int64              `json:"total_row"`
+		TotalToday      int64              `json:"total_today"`
+		BelumKonfirmasi int64              `json:"belum_konfirmasi"`
+		SudahKonfirmasi int64              `json:"sudah_konfirmasi"`
+		Selesai         int64              `json:"selesai"`
+		Data            []PasienKemoterapi `json:"data"`
+	}{
+		TotalRow:        totalRow,
+		TotalToday:      totalToday,
+		BelumKonfirmasi: belumKonfirmasi,
+		SudahKonfirmasi: sudahKonfirmasi,
+		Selesai:         selesai,
+		Data:            result,
 	}
 
-	ctx.JSON(http.StatusOK, gin.H{
-		"data":      result,
-		"total_row": totalRow,
-	})
+	ctx.JSON(http.StatusOK, response)
 }
 
 func (c *pasienKemoterapiController) UpdateStatusKemoterapi(ctx *gin.Context) {

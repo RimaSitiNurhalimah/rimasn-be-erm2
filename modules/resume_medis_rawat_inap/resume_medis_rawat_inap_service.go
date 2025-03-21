@@ -13,7 +13,7 @@ type ResumeMedisRawatInapService interface {
 	Update(id string, data *ResumeMedisRawatInapUpdate) (*ResumeMedisRawatInap, error)
 	Delete(id string) error
 	GetList(limit, offset, page int, noRegistrasi string, search string, noRm string) ([]ResumeMedisRawatInap, int64, error)
-	GetByNoRegistrasi(noRegistrasi string) (*ResumeMedisRawatInap, error)
+	GetByNoRegistrasi(noRegistrasi string) ([]ResumeMedisRawatInap, error)
 	GetById(id string) (*ResumeMedisRawatInap, error)
 }
 
@@ -211,12 +211,12 @@ func (s *resumeMedisRawatInapService) GetList(limit, offset, page int, noRegistr
 	return resumeMedisList, totalRow, nil
 }
 
-func (s *resumeMedisRawatInapService) GetByNoRegistrasi(noRegistrasi string) (*ResumeMedisRawatInap, error) {
-	var resumeMedis ResumeMedisRawatInap
-	if err := s.db.Where("no_registrasi = ?", noRegistrasi).First(&resumeMedis).Error; err != nil {
+func (s *resumeMedisRawatInapService) GetByNoRegistrasi(noRegistrasi string) ([]ResumeMedisRawatInap, error) {
+	var resumeMedisList []ResumeMedisRawatInap
+	if err := s.db.Where("no_registrasi = ?", noRegistrasi).Find(&resumeMedisList).Error; err != nil {
 		return nil, err
 	}
-	return &resumeMedis, nil
+	return resumeMedisList, nil
 }
 
 func (s *resumeMedisRawatInapService) GetById(id string) (*ResumeMedisRawatInap, error) {
