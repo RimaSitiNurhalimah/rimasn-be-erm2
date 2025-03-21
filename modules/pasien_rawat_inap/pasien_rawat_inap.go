@@ -62,6 +62,7 @@ type PasienRawatInap struct {
 	Koding                      int64     `json:"koding" gorm:"type:int8;default:0"`
 	AsesmenAwalMedis            int64     `json:"asesmen_awal_medis" gorm:"type:int8;default:0"`
 	StatusBilling               string    `json:"status_billing" gorm:"type:varchar(255)"`
+	KirimCasemix                bool      `json:"kirim_casemix" gorm:"type:boolean;default:false"`
 }
 
 type PasienRawatInapStatus struct {

@@ -25,6 +25,7 @@ type PasienRawatJalanService interface {
 	GetAllPatientsCount(kdUnitBpjs, kdDokterBpjs, tanggalRegistrasi string) (map[string]interface{}, error)
 	GetByKodeBooking(kodeBooking, noRegistrasi string, statusKedatangan, statusSelesaiLayanan *bool) (PasienRawatJalan, error)
 	UpdateStatusSpri(noSep string, statusSpri PasienRawatJalanStatusSpri) error
+	UpdateKirimCasemix(noSep string) error
 }
 
 type pasienRawatJalanService struct {
@@ -647,5 +648,65 @@ func (s *pasienRawatJalanService) UpdateStatusSpri(noSep string, statusSpri Pasi
 		return fmt.Errorf("no_sep %s tidak ditemukan", noSep)
 	}
 
+	return nil
+}
+
+func (s *pasienRawatJalanService) UpdateKirimCasemix(noSep string) error {
+	log.Printf("[INFO] Memulai UpdateKirimCasemix untuk SEP: %s", noSep)
+
+	// Query untuk mencari no_rm di semua tabel sekaligus menggunakan UNION
+	query := `
+		SELECT no_sep FROM (
+			SELECT no_sep FROM erm.pasien_rawat_jalan WHERE no_sep = ?
+			UNION 
+			SELECT no_sep FROM erm.pasien_rawat_inap WHERE no_sep = ?
+			UNION
+			SELECT no_sep FROM erm.pasien_igd WHERE no_sep = ?
+		) combined_results LIMIT 1
+	`
+
+	var pasienRM string
+	err := s.db.Raw(query, noSep, noSep, noSep).Scan(&pasienRM).Error
+	if err != nil {
+		log.Printf("[ERROR] Gagal mencari pasien dengan SEP %s: %v", noSep, err)
+		return fmt.Errorf("gagal menemukan pasien: %v", err)
+	}
+
+	if pasienRM == "" {
+		log.Printf("[ERROR] Tidak ditemukan pasien dengan SEP %s di semua tabel", noSep)
+		return fmt.Errorf("pasien dengan SEP number %s tidak ditemukan di semua pasien rawat jalan, rawat inap, dan IGD", noSep)
+	}
+
+	log.Printf("[INFO] Ditemukan pasien dengan RM: %s untuk SEP: %s", pasienRM, noSep)
+
+	tx := s.db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+			log.Printf("[ERROR] Panic recovered in UpdateKirimCasemix: %v", r)
+		}
+	}()
+
+	tables := []string{"erm.pasien_rawat_jalan", "erm.pasien_rawat_inap", "erm.pasien_igd"}
+	for _, table := range tables {
+		result := tx.Table(table).
+			Where("no_sep = ?", noSep).
+			Update("kirim_casemix", true)
+
+		if result.Error != nil {
+			tx.Rollback()
+			log.Printf("[ERROR] Gagal mengupdate %s untuk no_sep %s: %v", table, noSep, result.Error)
+			return fmt.Errorf("gagal mengupdate %s: %v", table, result.Error)
+		}
+
+		log.Printf("[INFO] Update %s: %d baris terpengaruh", table, result.RowsAffected)
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		log.Printf("[ERROR] Gagal commit transaksi untuk no_sep %s: %v", noSep, err)
+		return fmt.Errorf("gagal commit transaksi: %v", err)
+	}
+
+	log.Printf("[INFO] Berhasil mengupdate kirim_casemix untuk no_sep %s di semua tabel", noSep)
 	return nil
 }

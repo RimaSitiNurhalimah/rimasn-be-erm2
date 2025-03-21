@@ -335,55 +335,54 @@ func (c *asesmenAwalMedisController) UpdateStepDua(ctx *gin.Context) (AsesmenAwa
 	var asesmen AsesmenAwalMedis
 
 	if err := ctx.ShouldBindJSON(&updateAsesmen); err != nil {
-		return AsesmenAwalMedis{}, errors.New("format JSON tidak valid, silakan periksa kembali struktur data yang diberikan")
+		return AsesmenAwalMedis{}, err
 	}
 
-	if updateAsesmen.ID == "" {
-		return AsesmenAwalMedis{}, errors.New("ID tidak ditemukan pada data yang diberikan")
+	// Copy all fields from update request to asesmen model
+	asesmen = AsesmenAwalMedis{
+		ID:                              updateAsesmen.ID,
+		Terapi:                          updateAsesmen.Terapi,
+		NomorRerep:                      updateAsesmen.NomorRerep,
+		NamaObat:                        updateAsesmen.NamaObat,
+		Waktu:                           updateAsesmen.Waktu,
+		CaraPemberian:                   updateAsesmen.CaraPemberian,
+		Tandatangan:                     updateAsesmen.Tandatangan,
+		KDPetugasObat:                   updateAsesmen.KDPetugasObat,
+		NamaPetugasObat:                 updateAsesmen.NamaPetugasObat,
+		KodeTindakan:                    updateAsesmen.KodeTindakan,
+		NamaTindakan:                    updateAsesmen.NamaTindakan,
+		KDPetugasTindakan:               updateAsesmen.KDPetugasTindakan,
+		NamaPetugasTindakan:             updateAsesmen.NamaPetugasTindakan,
+		TanggalJamTindakanKonsul:        updateAsesmen.TanggalJamTindakanKonsul,
+		KeteranganTindakanKonsul:        updateAsesmen.KeteranganTindakanKonsul,
+		TanggalJamJawabanTindakanKonsul: updateAsesmen.TanggalJamJawabanTindakanKonsul,
+		KeteranganJawabanTindakanKonsul: updateAsesmen.KeteranganJawabanTindakanKonsul,
+		KdPetugasKie:                    updateAsesmen.KdPetugasKie,
+		PetugasKie:                      updateAsesmen.PetugasKie,
+		NamaKeluarga:                    updateAsesmen.NamaKeluarga,
+		MetodePemindahanPasien:          updateAsesmen.MetodePemindahanPasien,
+		PeralatanYangMenyertai:          updateAsesmen.PeralatanYangMenyertai,
+		Oksigen:                         updateAsesmen.Oksigen,
+		PeralatanYangMenyertaiLainnya:   updateAsesmen.PeralatanYangMenyertaiLainnya,
+		Transportasi:                    updateAsesmen.Transportasi,
+		RencanaTindakLanjut:             updateAsesmen.RencanaTindakLanjut,
+		GcsPulang:                       updateAsesmen.GcsPulang,
+		GcsEPulang:                      updateAsesmen.GcsEPulang,
+		GcsVPulang:                      updateAsesmen.GcsVPulang,
+		GcsMPulang:                      updateAsesmen.GcsMPulang,
+		TekananDarahPulang:              updateAsesmen.TekananDarahPulang,
+		TemperaturPulang:                updateAsesmen.TemperaturPulang,
+		DenyutNadiPulang:                updateAsesmen.DenyutNadiPulang,
+		PernafasanPulang:                updateAsesmen.PernafasanPulang,
+		SaturasiPulang:                  updateAsesmen.SaturasiPulang,
+		Meninggal:                       updateAsesmen.Meninggal,
+		TanggalDibuat:                   updateAsesmen.TanggalDibuat,
+		JamDibuat:                       updateAsesmen.JamDibuat,
+		KDDokterPenanggungJawab:         updateAsesmen.KDDokterPenanggungJawab,
+		NamaDokterPenanggungJawab:       updateAsesmen.NamaDokterPenanggungJawab,
+		KeteranganKie:                   updateAsesmen.KeteranganKie,
+		Dosis:                           updateAsesmen.Dosis,
 	}
-
-	asesmen.ID = updateAsesmen.ID
-	asesmen.Terapi = updateAsesmen.Terapi
-	asesmen.NomorRerep = updateAsesmen.NomorRerep
-	asesmen.NamaObat = updateAsesmen.NamaObat
-	asesmen.Waktu = updateAsesmen.Waktu
-	asesmen.CaraPemberian = updateAsesmen.CaraPemberian
-	asesmen.Tandatangan = updateAsesmen.Tandatangan
-	asesmen.KDPetugasObat = updateAsesmen.KDPetugasObat
-	asesmen.NamaPetugasObat = updateAsesmen.NamaPetugasObat
-	asesmen.KodeTindakan = updateAsesmen.KodeTindakan
-	asesmen.NamaTindakan = updateAsesmen.NamaTindakan
-	asesmen.KDPetugasTindakan = updateAsesmen.KDPetugasTindakan
-	asesmen.NamaPetugasTindakan = updateAsesmen.NamaPetugasTindakan
-	asesmen.TanggalJamTindakanKonsul = updateAsesmen.TanggalJamTindakanKonsul
-	asesmen.KeteranganTindakanKonsul = updateAsesmen.KeteranganTindakanKonsul
-	asesmen.TanggalJamJawabanTindakanKonsul = updateAsesmen.TanggalJamJawabanTindakanKonsul
-	asesmen.KeteranganJawabanTindakanKonsul = updateAsesmen.KeteranganJawabanTindakanKonsul
-	asesmen.KdPetugasKie = updateAsesmen.KdPetugasKie
-	asesmen.PetugasKie = updateAsesmen.PetugasKie
-	asesmen.NamaKeluarga = updateAsesmen.NamaKeluarga
-	asesmen.MetodePemindahanPasien = updateAsesmen.MetodePemindahanPasien
-	asesmen.PeralatanYangMenyertai = updateAsesmen.PeralatanYangMenyertai
-	asesmen.Oksigen = updateAsesmen.Oksigen
-	asesmen.PeralatanYangMenyertaiLainnya = updateAsesmen.PeralatanYangMenyertaiLainnya
-	asesmen.Transportasi = updateAsesmen.Transportasi
-	asesmen.RencanaTindakLanjut = updateAsesmen.RencanaTindakLanjut
-	asesmen.GcsPulang = updateAsesmen.GcsPulang
-	asesmen.GcsEPulang = updateAsesmen.GcsEPulang
-	asesmen.GcsVPulang = updateAsesmen.GcsVPulang
-	asesmen.GcsMPulang = updateAsesmen.GcsMPulang
-	asesmen.TekananDarahPulang = updateAsesmen.TekananDarahPulang
-	asesmen.TemperaturPulang = updateAsesmen.TemperaturPulang
-	asesmen.DenyutNadiPulang = updateAsesmen.DenyutNadiPulang
-	asesmen.PernafasanPulang = updateAsesmen.PernafasanPulang
-	asesmen.SaturasiPulang = updateAsesmen.SaturasiPulang
-	asesmen.Meninggal = updateAsesmen.Meninggal
-	asesmen.TanggalDibuat = updateAsesmen.TanggalDibuat
-	asesmen.JamDibuat = updateAsesmen.JamDibuat
-	asesmen.KDDokterPenanggungJawab = updateAsesmen.KDDokterPenanggungJawab
-	asesmen.NamaDokterPenanggungJawab = updateAsesmen.NamaDokterPenanggungJawab
-	asesmen.KeteranganKie = updateAsesmen.KeteranganKie
-	asesmen.Dosis = updateAsesmen.Dosis
 
 	result, err := c.service.UpdateStepDua(asesmen)
 	if err != nil {

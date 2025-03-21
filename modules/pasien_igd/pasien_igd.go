@@ -52,6 +52,7 @@ type PasienIgd struct {
 	StatusSep            string    `json:"status_sep" gorm:"type:varchar(255)"`
 	AsesmenAwalMedis     int64     `json:"asesmen_awal_medis" gorm:"type:int8;default:0"`
 	StatusBilling        string    `json:"status_billing" gorm:"type:varchar(255)"`
+	KirimCasemix         bool      `json:"kirim_casemix" gorm:"type:boolean;default:false"`
 	CreatedAt            time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt            time.Time `json:"-" gorm:"autoUpdateTime"`
 }
