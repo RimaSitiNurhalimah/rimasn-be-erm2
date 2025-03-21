@@ -193,7 +193,6 @@ func (service *asesmenAwalMedisService) UpdateStepDua(asesmen AsesmenAwalMedis) 
 
 	// Update hanya field-field yang terkait dengan step 2
 	existingAsesmen.Terapi = asesmen.Terapi
-	existingAsesmen.Dosis = asesmen.Dosis
 	existingAsesmen.NomorRerep = asesmen.NomorRerep
 	existingAsesmen.NamaObat = asesmen.NamaObat
 	existingAsesmen.Waktu = asesmen.Waktu
@@ -234,6 +233,7 @@ func (service *asesmenAwalMedisService) UpdateStepDua(asesmen AsesmenAwalMedis) 
 	existingAsesmen.NamaDokterPenanggungJawab = asesmen.NamaDokterPenanggungJawab
 	existingAsesmen.KontrolKembaliTanggal = asesmen.KontrolKembaliTanggal
 	existingAsesmen.KeteranganKie = asesmen.KeteranganKie
+	existingAsesmen.Dosis = asesmen.Dosis
 
 	if err := service.conn.Save(&existingAsesmen).Error; err != nil {
 		return AsesmenAwalMedis{}, fmt.Errorf("gagal menyimpan perubahan: %v", err)

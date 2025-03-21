@@ -48,7 +48,6 @@ type AsesmenAwalMedis struct {
 
 	// tambahan field
 	Terapi                          string `json:"terapi"`
-	Dosis                           string `json:"dosis"`
 	NomorRerep                      string `json:"nomor_rerep"`
 	NamaObat                        string `json:"nama_obat"`
 	Waktu                           string `json:"waktu"`
@@ -89,6 +88,9 @@ type AsesmenAwalMedis struct {
 	KDDokterPenanggungJawab         int64  `json:"kd_dokter_penanggung_jawab"`
 	NamaDokterPenanggungJawab       string `json:"nama_dokter_penanggung_jawab"`
 	KontrolKembaliTanggal           string `json:"kontrol_kembali_tanggal"`
+	Dosis                           string `json:"dosis"`
+
+	
 
 	CreatedAt time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt time.Time `json:"-" gorm:"autoUpdateTime"`
