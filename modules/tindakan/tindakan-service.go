@@ -49,7 +49,7 @@ func (s *tindakanService) GetAllTindakan(limit, offset, page int) ([]Tindakan, i
 	if err := s.db.Model(&Tindakan{}).Count(&totalRow).Error; err != nil {
 		return nil, 0, err
 	}
-	err := s.db.Order("id desc").
+	err := s.db.Order("tgl_created desc").
 		Limit(limit).
 		Offset(offset).
 		Find(&tindakans).Error
@@ -95,7 +95,7 @@ func (s *tindakanService) GetTindakanBy(noRegistrasi, noRm, kdInstalasi, kdUnitL
 		return nil, 0, err
 	}
 
-	err := query.Order("id desc").
+	err := query.Order("tgl_created desc").
 		Limit(limit).
 		Offset(offset).
 		Find(&tindakans).Error
@@ -270,7 +270,7 @@ func (s *tindakanService) GetTindakanByParameter(tipePetugas string, kdUnitLayan
 		return nil, 0, err
 	}
 
-	err := query.Order("id desc").
+	err := query.Order("tgl_created desc").
 		Limit(limit).
 		Offset(offset).
 		Find(&tindakans).Error
