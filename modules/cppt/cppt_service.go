@@ -186,7 +186,7 @@ func (s *cpptService) GetListAll(limit, offset, page int) (*ListResponse, error)
 		return nil, err
 	}
 
-	query := s.db.Order("id asc")
+	query := s.db.Order("tgl_created desc")
 	if err := query.Limit(limit).Offset(offset).Find(&cppt).Error; err != nil {
 		return nil, err
 	}
@@ -234,7 +234,7 @@ func (s *cpptService) GetListBy(NoRegistrasi, NIKPetugasMedis, NoRm, KDInstalasi
 		return nil, 0, err
 	}
 
-	err := query.Order("id desc").
+	err := query.Order("tgl_created desc").
 		Limit(limit).
 		Offset(offset).
 		Find(&cppts).Error
@@ -309,28 +309,25 @@ func (s *cpptService) SendToRmById(id string) (*Cppt, error) {
 func (s *cpptService) RiwayatCppt(noRegistrasi, noRm string) ([]Cppt, error) {
 	var cppts []Cppt
 
-	// Cek apakah no_registrasi ada di database
 	var exists bool
 	if err := s.db.Model(&Cppt{}).
 		Select("count(*) > 0").
 		Where("no_registrasi = ?", noRegistrasi).
 		Find(&exists).Error; err != nil {
-		return []Cppt{}, nil // Return array kosong jika terjadi error
+		return []Cppt{}, nil
 	}
 
 	if exists {
-		// Jika no_registrasi ditemukan, ambil data dengan no_rm yang sama kecuali no_registrasi ini
 		if err := s.db.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi).
 			Order("tanggal_cppt DESC, waktu_cppt DESC").
 			Find(&cppts).Error; err != nil {
-			return []Cppt{}, nil // Return array kosong jika terjadi error
+			return []Cppt{}, nil
 		}
 	} else {
-		// Jika no_registrasi tidak ditemukan, ambil semua data dengan no_rm tersebut
 		if err := s.db.Where("no_rm = ?", noRm).
 			Order("tanggal_cppt DESC, waktu_cppt DESC").
 			Find(&cppts).Error; err != nil {
-			return []Cppt{}, nil // Return array kosong jika terjadi error
+			return []Cppt{}, nil
 		}
 	}
 
@@ -707,7 +704,7 @@ func (s *cpptService) DeleteTindakanDokterRekamMedik(id string) error {
 
 func (s *cpptService) GetListDiagnosaAndTindakanDokterRekamMedik(noRegistrasi string) (map[string]interface{}, error) {
 	var diagnosa []DiagnosaSekunderRekamMedik
-	var tindakan []TindakanCpptDokterRekamMedik	
+	var tindakan []TindakanCpptDokterRekamMedik
 
 	if err := s.db.Where("no_registrasi = ?", noRegistrasi).Find(&diagnosa).Error; err != nil {
 		return nil, err

@@ -66,9 +66,9 @@ func (service *pasienIGDService) GetList(limit, offset, page int, kd_dokter *int
 			tanggalAwal, tanggalAkhir)
 	}
 
-	// Count today's total
+	// Count today's total - modified to use created_at
 	todayQuery := baseQuery.Session(&gorm.Session{})
-	todayQuery.Where("tanggal_registrasi = ?", time.Now().Format("02-01-2006")).Count(&totalToday)
+	todayQuery.Where("DATE(created_at) = CURRENT_DATE").Count(&totalToday)
 
 	// Count belum konfirmasi
 	belumKonfirmasiQuery := baseQuery.Session(&gorm.Session{})

@@ -191,7 +191,6 @@ func (service *asesmenAwalMedisService) UpdateStepDua(asesmen AsesmenAwalMedis) 
 		return AsesmenAwalMedis{}, fmt.Errorf("gagal menemukan data: %v", err)
 	}
 
-	// Update hanya field-field yang terkait dengan step 2
 	existingAsesmen.Terapi = asesmen.Terapi
 	existingAsesmen.NomorRerep = asesmen.NomorRerep
 	existingAsesmen.NamaObat = asesmen.NamaObat

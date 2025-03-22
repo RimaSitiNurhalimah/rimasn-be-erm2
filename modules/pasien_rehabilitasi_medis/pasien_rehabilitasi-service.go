@@ -109,7 +109,7 @@ func (s *pasienRehabilitasiMedisService) GetList(limit, offset, page int, kdDokt
 
 	// Count selesai
 	selesaiQuery := query.Session(&gorm.Session{})
-	selesaiQuery.Where("status_selesai_layanan = ?", true).Count(&selesai)
+	selesaiQuery.Where("status_selesai_layanan = ? ", true).Count(&selesai)
 
 	err := query.Count(&totalRow).Error
 	if err != nil {
