@@ -75,15 +75,15 @@ func (s *pasienRadioterapiService) GetList(limit, offset, page int, kdDokter int
 
 	// Count belum konfirmasi
 	belumKonfirmasiQuery := baseQuery.Session(&gorm.Session{})
-	belumKonfirmasiQuery.Where("status_kedatangan = ?", false).Count(&belumKonfirmasi)
+	belumKonfirmasiQuery.Where("status_kedatangan = ? AND tanggal_registrasi = ?", false, time.Now().Format("02-01-2006")).Count(&belumKonfirmasi)
 
 	// Count sudah konfirmasi
 	sudahKonfirmasiQuery := baseQuery.Session(&gorm.Session{})
-	sudahKonfirmasiQuery.Where("status_kedatangan = ?", true).Count(&sudahKonfirmasi)
+	sudahKonfirmasiQuery.Where("status_kedatangan = ? AND tanggal_registrasi = ?", true, time.Now().Format("02-01-2006")).Count(&sudahKonfirmasi)
 
 	// Count selesai
 	selesaiQuery := baseQuery.Session(&gorm.Session{})
-	selesaiQuery.Where("status_selesai_layanan = ?", true).Count(&selesai)
+	selesaiQuery.Where("status_selesai_layanan = ? AND tanggal_registrasi = ?", true, time.Now().Format("02-01-2006")).Count(&selesai)
 
 	// Main query for list
 	query := baseQuery.Session(&gorm.Session{}).

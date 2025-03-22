@@ -123,17 +123,17 @@ func (s *pasienRawatJalanService) GetList(
 	}
 
 	belumKonfirmasiQuery := todayQuery.Session(&gorm.Session{})
-	belumKonfirmasiQuery.Where("status_kedatangan = ?", false).Count(&belumKonfirmasi)
+	belumKonfirmasiQuery.Where("status_kedatangan = ? AND tanggal_registrasi = ?", false, time.Now().Format("02-01-2006")).Count(&belumKonfirmasi)
 
 	sudahKonfirmasiQuery := todayQuery.Session(&gorm.Session{})
-	sudahKonfirmasiQuery.Where("status_kedatangan = ?", true).Count(&sudahKonfirmasi)
+	sudahKonfirmasiQuery.Where("status_kedatangan = ? AND tanggal_registrasi = ?", true, time.Now().Format("02-01-2006")).Count(&sudahKonfirmasi)
 
 	totalTodayQuery := todayQuery.Session(&gorm.Session{})
 	totalTodayQuery.Where("tanggal_registrasi = ? ",
 		time.Now().Format("02-01-2006")).Count(&totalToday)
 
 	selesaiQuery := todayQuery.Session(&gorm.Session{})
-	selesaiQuery.Where("status_selesai_layanan = ?", true).Count(&selesai)
+	selesaiQuery.Where("status_selesai_layanan = ? AND tanggal_registrasi = ?", true, time.Now().Format("02-01-2006")).Count(&selesai)
 
 	if page > 0 {
 		offset = (page - 1) * limit

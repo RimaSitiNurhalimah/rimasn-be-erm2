@@ -72,15 +72,15 @@ func (service *pasienIGDService) GetList(limit, offset, page int, kd_dokter *int
 
 	// Count belum konfirmasi
 	belumKonfirmasiQuery := baseQuery.Session(&gorm.Session{})
-	belumKonfirmasiQuery.Where("status_kedatangan = ?", false).Count(&belumKonfirmasi)
+	belumKonfirmasiQuery.Where("status_kedatangan = ? AND DATE(created_at) = CURRENT_DATE", false).Count(&belumKonfirmasi)
 
 	// Count sudah konfirmasi
 	sudahKonfirmasiQuery := baseQuery.Session(&gorm.Session{})
-	sudahKonfirmasiQuery.Where("status_kedatangan = ?", true).Count(&sudahKonfirmasi)
+	sudahKonfirmasiQuery.Where("status_kedatangan = ? AND DATE(created_at) = CURRENT_DATE", true).Count(&sudahKonfirmasi)
 
 	// Count selesai
 	selesaiQuery := baseQuery.Session(&gorm.Session{})
-	selesaiQuery.Where("status_selesai_layanan = ?", true).Count(&selesai)
+	selesaiQuery.Where("status_selesai_layanan = ? AND DATE(created_at) = CURRENT_DATE", true).Count(&selesai)
 
 	// Main query for list
 	query := baseQuery.Session(&gorm.Session{}).
