@@ -101,15 +101,15 @@ func (s *pasienRehabilitasiMedisService) GetList(limit, offset, page int, kdDokt
 
 	// Count belum konfirmasi
 	belumKonfirmasiQuery := query.Session(&gorm.Session{})
-	belumKonfirmasiQuery.Where("status_kedatangan = ? AND tanggal_registrasi = ?", false, time.Now().Format("02-01-2006")).Count(&belumKonfirmasi)
+	belumKonfirmasiQuery.Where("status_kedatangan = ?", false).Count(&belumKonfirmasi)
 
 	// Count sudah konfirmasi
 	sudahKonfirmasiQuery := query.Session(&gorm.Session{})
-	sudahKonfirmasiQuery.Where("status_kedatangan = ? AND tanggal_registrasi = ?", true, time.Now().Format("02-01-2006")).Count(&sudahKonfirmasi)
+	sudahKonfirmasiQuery.Where("status_kedatangan = ?", true).Count(&sudahKonfirmasi)
 
 	// Count selesai
 	selesaiQuery := query.Session(&gorm.Session{})
-	selesaiQuery.Where("status_selesai_layanan = ? AND tanggal_registrasi = ?", true, time.Now().Format("02-01-2006")).Count(&selesai)
+	selesaiQuery.Where("status_selesai_layanan = ? ", true).Count(&selesai)
 
 	err := query.Count(&totalRow).Error
 	if err != nil {
