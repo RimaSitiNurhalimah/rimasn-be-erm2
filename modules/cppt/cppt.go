@@ -60,6 +60,7 @@ type TindakanCpptDokter struct {
 	KdICD_9      string    `json:"kd_icd_9"`
 	NamaICD_9    string    `json:"nama_icd_9"`
 	Deskripsi    string    `json:"deskripsi"`
+	Kategori     string    `json:"kategori"`
 	CreatedAt    time.Time `json:"-" gorm:"autoCreateTime"`
 }
 
@@ -68,6 +69,7 @@ type TindakanCpptDokterCreate struct {
 	KdICD_9      string `json:"kd_icd_9"`
 	NamaICD_9    string `json:"nama_icd_9"`
 	Deskripsi    string `json:"deskripsi"`
+	Kategori     string `json:"kategori"`
 }
 
 type DiagnosaSekunderPerawat struct {
@@ -183,6 +185,7 @@ type TindakanCpptDokterUpdate struct {
 	KdICD_9   string `json:"kd_icd_9"`
 	NamaICD_9 string `json:"nama_icd_9"`
 	Deskripsi string `json:"deskripsi"`
+	Kategori  string `json:"kategori"`
 }
 
 type DiagnosaSekunderPerawatUpdate struct {
@@ -223,6 +226,7 @@ type TindakanCpptDokterRekamMedik struct {
 	KdICD_9      string    `json:"kd_icd_9"`
 	NamaICD_9    string    `json:"nama_icd_9"`
 	Deskripsi    string    `json:"deskripsi"`
+	Kategori     string    `json:"kategori"`
 	CreatedAt    time.Time `json:"-" gorm:"autoCreateTime"`
 }
 
@@ -231,6 +235,7 @@ type TindakanCpptDokterRekamMedikCreate struct {
 	KdICD_9      string `json:"kd_icd_9"`
 	NamaICD_9    string `json:"nama_icd_9"`
 	Deskripsi    string `json:"deskripsi"`
+	Kategori     string `json:"kategori"`
 }
 
 type TindakanCpptDokterRekamMedikUpdate struct {
@@ -238,6 +243,7 @@ type TindakanCpptDokterRekamMedikUpdate struct {
 	KdICD_9   string `json:"kd_icd_9"`
 	NamaICD_9 string `json:"nama_icd_9"`
 	Deskripsi string `json:"deskripsi"`
+	Kategori  string `json:"kategori"`
 }
 
 type DiagnosaSekunderRekamMedikUpdate struct {

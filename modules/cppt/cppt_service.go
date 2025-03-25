@@ -380,6 +380,7 @@ func (s *cpptService) CreateTindakanCpptDokter(input *TindakanCpptDokterCreate) 
 		KdICD_9:      input.KdICD_9,
 		NamaICD_9:    input.NamaICD_9,
 		Deskripsi:    input.Deskripsi,
+		Kategori:     input.Kategori,
 	}
 
 	if err := s.db.Create(tindakan).Error; err != nil {
@@ -560,6 +561,7 @@ func (s *cpptService) UpdateTindakanCpptDokter(input *TindakanCpptDokterUpdate) 
 		"kd_icd_9":   input.KdICD_9,
 		"nama_icd_9": input.NamaICD_9,
 		"deskripsi":  input.Deskripsi,
+		"kategori":   input.Kategori,
 	}
 
 	if err := s.db.Model(&tindakan).Updates(updates).Error; err != nil {
@@ -633,6 +635,7 @@ func (s *cpptService) CreateTindakanDokterRekamMedik(input *TindakanCpptDokterRe
 		KdICD_9:      input.KdICD_9,
 		NamaICD_9:    input.NamaICD_9,
 		Deskripsi:    input.Deskripsi,
+		Kategori:     input.Kategori,
 	}
 
 	if err := s.db.Create(tindakan).Error; err != nil {
@@ -671,6 +674,7 @@ func (s *cpptService) UpdateTindakanDokterRekamMedik(input *TindakanCpptDokterRe
 		"kd_icd_9":   input.KdICD_9,
 		"nama_icd_9": input.NamaICD_9,
 		"deskripsi":  input.Deskripsi,
+		"kategori":   input.Kategori,
 	}
 
 	if err := s.db.Model(&tindakan).Updates(updates).Error; err != nil {
