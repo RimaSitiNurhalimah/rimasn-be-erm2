@@ -84,6 +84,8 @@ func (s *resumeMedisRawatInapService) Create(input *ResumeMedisRawatInapCreate) 
 		KDPetugasMenyerahkan:      input.KDPetugasMenyerahkan,
 		PetugasMenyerahkan:        input.PetugasMenyerahkan,
 		TanggalMenyerahkan:        input.TanggalMenyerahkan,
+		nik:                       input.nik,
+		nip:                       input.nip,
 	}
 
 	if err := s.db.Create(resumeMedis).Error; err != nil {
@@ -154,7 +156,8 @@ func (s *resumeMedisRawatInapService) Update(id string, input *ResumeMedisRawatI
 	resumeMedis.KDPetugasMenyerahkan = input.KDPetugasMenyerahkan
 	resumeMedis.PetugasMenyerahkan = input.PetugasMenyerahkan
 	resumeMedis.TanggalMenyerahkan = input.TanggalMenyerahkan
-	
+	resumeMedis.nik = input.nik
+	resumeMedis.nip = input.nip
 
 	if err := s.db.Save(&resumeMedis).Error; err != nil {
 		return nil, fmt.Errorf("gagal menyimpan perubahan untuk ID %s: %w", id, err)
