@@ -53,11 +53,11 @@ func (c *pasienRadioterapiController) GetList(ctx *gin.Context) {
 	}
 
 	response := struct {
-		TotalRow        int64              `json:"total_row"`
-		TotalToday      int64              `json:"total_today"`
-		BelumKonfirmasi int64              `json:"belum_konfirmasi"`
-		SudahKonfirmasi int64              `json:"sudah_konfirmasi"`
-		Selesai         int64              `json:"selesai"`
+		TotalRow        int64               `json:"total_row"`
+		TotalToday      int64               `json:"total_today"`
+		BelumKonfirmasi int64               `json:"belum_konfirmasi"`
+		SudahKonfirmasi int64               `json:"sudah_konfirmasi"`
+		Selesai         int64               `json:"selesai"`
 		Data            []PasienRadioterapi `json:"data"`
 	}{
 		TotalRow:        totalRow,
@@ -73,19 +73,24 @@ func (c *pasienRadioterapiController) GetList(ctx *gin.Context) {
 
 func (c *pasienRadioterapiController) UpdateStatus(ctx *gin.Context) {
 	noRegistrasi := ctx.Param("no_registrasi")
+	var status PasienRadioterapiStatus
+
+	// Bind JSON request body ke struct status
+	if err := ctx.ShouldBindJSON(&status); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
+		return
+	}
 
 	if noRegistrasi == "" {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
 		return
 	}
 
-	err := c.service.UpdateStatus(noRegistrasi)
+	err := c.service.UpdateStatus(noRegistrasi, status)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-
-	// tindakan := c.tindakanService.SendByNoReg(noRegistrasi)
 
 	err = c.service.SendStatus(noRegistrasi)
 	if err != nil {
@@ -95,7 +100,6 @@ func (c *pasienRadioterapiController) UpdateStatus(ctx *gin.Context) {
 
 	ctx.JSON(http.StatusOK, gin.H{
 		"message": "Status berhasil diperbarui",
-		// "tindakan": tindakan,
 	})
 }
 

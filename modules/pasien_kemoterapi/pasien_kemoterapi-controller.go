@@ -74,19 +74,24 @@ func (c *pasienKemoterapiController) GetListKemoterapi(ctx *gin.Context) {
 
 func (c *pasienKemoterapiController) UpdateStatusKemoterapi(ctx *gin.Context) {
 	noRegistrasi := ctx.Param("no_registrasi")
+	var status PasienKemoterapiStatus
+
+	// Bind JSON request body ke struct status
+	if err := ctx.ShouldBindJSON(&status); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
+		return
+	}
 
 	if noRegistrasi == "" {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
 		return
 	}
 
-	err := c.service.UpdateStatusKemoterapi(noRegistrasi)
+	err := c.service.UpdateStatusKemoterapi(noRegistrasi, status)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
-
-	// tindakan := c.tindakanService.SendByNoReg(noRegistrasi)
 
 	err = c.service.SendStatus(noRegistrasi)
 	if err != nil {
@@ -96,7 +101,6 @@ func (c *pasienKemoterapiController) UpdateStatusKemoterapi(ctx *gin.Context) {
 
 	ctx.JSON(http.StatusOK, gin.H{
 		"message": "Status berhasil diperbarui",
-		// "tindakan": tindakan,
 	})
 }
 

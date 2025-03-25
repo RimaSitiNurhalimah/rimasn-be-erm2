@@ -13,9 +13,11 @@ import (
 	"gorm.io/gorm"
 )
 
+
+
 type PasienIGDService interface {
 	GetList(limit, offset, page int, kd_dokter *int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string, tanggalAwal, tanggalAkhir string) ([]PasienIgd, int64, int64, int64, int64, int64, error)
-	UpdateStatus(no_registrasi string, status bool) error
+	UpdateStatus(no_registrasi string, status PasienIgdStatus) error
 	GetListPasienSelesai(limit, offset, page int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string, caraBayar string, tanggalAwal, tanggalAkhir string) ([]PasienIgd, int64, error)
 	GetListByNoRegistrasi(no_registrasi string) (*PasienIgd, error)
 	SendStatus(noRegistrasi string) error
@@ -232,15 +234,26 @@ func (service *pasienIGDService) GetListPasienSelesai(limit, offset, page int, t
 	return pasienIgd, totalRow, nil
 }
 
-func (service *pasienIGDService) UpdateStatus(no_registrasi string, status bool) error {
+func (service *pasienIGDService) UpdateStatus(no_registrasi string, status PasienIgdStatus) error {
 	if no_registrasi == "" {
 		return fmt.Errorf("no_registrasi tidak boleh kosong")
 	}
 
+	updates := map[string]interface{}{
+		"status_selesai_layanan": true,
+		"waktu_selesai_layanan":  time.Now().Format("2006-01-02 15:04:05"),
+		"tanggal_pulang":         status.TanggalPulang,
+		"nomor_surat_meninggal":  status.NomorSuratMeninggal,
+		"tanggal_meninggal":      status.TanggalMeninggal,
+		"nomor_lp":               status.NomorLp,
+		"keterangan":             status.Keterangan,
+		"sebab_meninggal":        status.SebabMeninggal,
+		"status_pulang":          status.StatusPulang,
+	}
+
 	result := service.conn.Model(&PasienIgd{}).
 		Where("no_registrasi = ?", no_registrasi).
-		Update("status_selesai_layanan", true).
-		Update("waktu_selesai_layanan", time.Now().Format("2006-01-02 15:04:05"))
+		Updates(updates)
 
 	if result.Error != nil {
 		return fmt.Errorf("gagal mengupdate status: %v", result.Error)
@@ -249,7 +262,6 @@ func (service *pasienIGDService) UpdateStatus(no_registrasi string, status bool)
 	if result.RowsAffected == 0 {
 		return fmt.Errorf("no_registrasi %s tidak ditemukan", no_registrasi)
 	}
-
 	return nil
 }
 

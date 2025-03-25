@@ -178,6 +178,7 @@ type DiagnosaSekunderUpdate struct {
 	KdICD_10   string `json:"kd_icd_10"`
 	NamaICD_10 string `json:"nama_icd_10"`
 	Deskripsi  string `json:"deskripsi"`
+	Kategori   string `json:"kategori"`
 }
 
 type TindakanCpptDokterUpdate struct {
@@ -193,6 +194,7 @@ type DiagnosaSekunderPerawatUpdate struct {
 	KdSkdi    string `json:"kd_skdi"`
 	NamaSkdi  string `json:"nama_skdi"`
 	Deskripsi string `json:"deskripsi"`
+	Kategori  string `json:"kategori"`
 }
 
 type TindakanCpptPerawatUpdate struct {
@@ -251,6 +253,7 @@ type DiagnosaSekunderRekamMedikUpdate struct {
 	KdICD_10   string `json:"kd_icd_10"`
 	NamaICD_10 string `json:"nama_icd_10"`
 	Deskripsi  string `json:"deskripsi"`
+	Kategori   string `json:"kategori"`
 }
 
 func (Cppt) TableName() string {
