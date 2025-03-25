@@ -79,6 +79,8 @@ type ResumeMedisRawatInap struct {
 	KDPetugasMenyerahkan string    `json:"kd_petugas_menyerahkan"`
 	PetugasMenyerahkan   string    `json:"petugas_menyerahkan"`
 	TanggalMenyerahkan   string    `json:"tanggal_menyerahkan"`
+	nik                  string    `json:"nik"`
+	nip                  string    `json:"nip"`
 	CreatedAt            time.Time `gorm:"autoCreateTime"`
 	UpdatedAt            time.Time `gorm:"autoUpdateTime"`
 }
@@ -139,6 +141,8 @@ type ResumeMedisRawatInapCreate struct {
 	KDPetugasMenyerahkan      string `json:"kd_petugas_menyerahkan"`
 	PetugasMenyerahkan        string `json:"petugas_menyerahkan"`
 	TanggalMenyerahkan        string `json:"tanggal_menyerahkan"`
+	nik                       string `json:"nik"`
+	nip                       string `json:"nip"`
 }
 
 type ResumeMedisRawatInapUpdate struct {
@@ -196,4 +200,6 @@ type ResumeMedisRawatInapUpdate struct {
 	KDPetugasMenyerahkan      string `json:"kd_petugas_menyerahkan"`
 	PetugasMenyerahkan        string `json:"petugas_menyerahkan"`
 	TanggalMenyerahkan        string `json:"tanggal_menyerahkan"`
+	nik                       string `json:"nik"`
+	nip                       string `json:"nip"`
 }

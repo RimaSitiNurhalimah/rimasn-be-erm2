@@ -50,6 +50,13 @@ func (s *asesmenAwalIgdService) Create(input *AsesmenAwalIgdCreate) (*AsesmenAwa
 		CpotKesusuaiventilator: input.CpotKesusuaiventilator,
 		CpotVokalisasi:         input.CpotVokalisasi,
 		CpotKeterangan:         input.CpotKeterangan,
+		radiasi:                input.radiasi,
+		provokes_lainnya:       input.provokes_lainnya,
+		nyeri_lainnya:          input.nyeri_lainnya,
+		kualitas_lainnya:       input.kualitas_lainnya,
+		radiasi_lokasi:         input.radiasi_lokasi,
+		severity_derajat_nyeri: input.severity_derajat_nyeri,
+		sejak_kapan:            input.sejak_kapan,
 		CreatedAt:              time.Now(),
 		UpdatedAt:              time.Now(),
 	}
@@ -87,6 +94,13 @@ func (s *asesmenAwalIgdService) Update(id string, input *AsesmenAwalIgdUpdate) (
 	asesmen.CpotKesusuaiventilator = input.CpotKesusuaiventilator
 	asesmen.CpotVokalisasi = input.CpotVokalisasi
 	asesmen.CpotKeterangan = input.CpotKeterangan
+	asesmen.radiasi = input.radiasi
+	asesmen.provokes_lainnya = input.provokes_lainnya
+	asesmen.nyeri_lainnya = input.nyeri_lainnya
+	asesmen.kualitas_lainnya = input.kualitas_lainnya
+	asesmen.radiasi_lokasi = input.radiasi_lokasi
+	asesmen.severity_derajat_nyeri = input.severity_derajat_nyeri
+	asesmen.sejak_kapan = input.sejak_kapan
 	asesmen.UpdatedAt = time.Now()
 
 	if err := s.db.Save(&asesmen).Error; err != nil {
