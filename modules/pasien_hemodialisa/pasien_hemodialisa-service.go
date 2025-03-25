@@ -12,9 +12,10 @@ import (
 	"gorm.io/gorm"
 )
 
+
 type PasienHemodialisaService interface {
 	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string) ([]PasienHemodialisa, int64, int64, int64, int64, int64, error)
-	UpdateStatus(noRegistrasi string) error
+	UpdateStatus(noRegistrasi string, status PasienHemodialisaStatus) error
 	GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, caraBayar string, tanggalAwal, tanggalAkhir string) ([]PasienHemodialisa, int64, error)
 	GetByNoRegistrasi(noRegistrasi string) (*PasienHemodialisa, error)
 	SendStatus(noRegistrasi string) error
@@ -251,15 +252,26 @@ func (s *pasienHemodialisaService) GetListSelesaiLayanan(limit, offset, page int
 	return pasienHemodialisa, totalRow, nil
 }
 
-func (s *pasienHemodialisaService) UpdateStatus(noRegistrasi string) error {
+func (s *pasienHemodialisaService) UpdateStatus(noRegistrasi string, status PasienHemodialisaStatus) error {
 	if noRegistrasi == "" {
 		return fmt.Errorf("no_registrasi tidak boleh kosong")
 	}
 
+	updates := map[string]interface{}{
+		"status_selesai_layanan": true,
+		"waktu_selesai_layanan":  time.Now().Format("2006-01-02 15:04:05"),
+		"tanggal_pulang":         status.TanggalPulang,
+		"nomor_surat_meninggal":  status.NomorSuratMeninggal,
+		"tanggal_meninggal":      status.TanggalMeninggal,
+		"nomor_lp":               status.NomorLp,
+		"keterangan":             status.Keterangan,
+		"sebab_meninggal":        status.SebabMeninggal,
+		"status_pulang":          status.StatusPulang,
+	}
+
 	result := s.db.Model(&PasienHemodialisa{}).
 		Where("no_registrasi = ?", noRegistrasi).
-		Update("status_selesai_layanan", true).
-		Update("waktu_selesai_layanan", time.Now().Format("2006-01-02 15:04:05"))
+		Updates(updates)
 
 	if result.Error != nil {
 		return fmt.Errorf("gagal mengupdate status: %v", result.Error)

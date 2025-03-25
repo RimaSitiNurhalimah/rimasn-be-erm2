@@ -66,12 +66,12 @@ func (controller *pasienIGDController) GetList(c *gin.Context) {
 	}
 
 	response := struct {
-		TotalRow        int64              `json:"total_row"`
-		TotalToday      int64              `json:"total_today"`
-		BelumKonfirmasi int64              `json:"belum_konfirmasi"`
-		SudahKonfirmasi int64              `json:"sudah_konfirmasi"`
-		Selesai         int64              `json:"selesai"`
-		Data            []PasienIgd        `json:"data"`
+		TotalRow        int64       `json:"total_row"`
+		TotalToday      int64       `json:"total_today"`
+		BelumKonfirmasi int64       `json:"belum_konfirmasi"`
+		SudahKonfirmasi int64       `json:"sudah_konfirmasi"`
+		Selesai         int64       `json:"selesai"`
+		Data            []PasienIgd `json:"data"`
 	}{
 		TotalRow:        totalRow,
 		TotalToday:      totalToday,
@@ -113,13 +113,14 @@ func (controller *pasienIGDController) GetListPasienSelesai(c *gin.Context) {
 
 func (controller *pasienIGDController) UpdateStatus(c *gin.Context) {
 	no_registrasi := c.Param("no_registrasi")
+	var status PasienIgdStatus
 
 	if no_registrasi == "" {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
 		return
 	}
 
-	err := controller.service.UpdateStatus(no_registrasi, true)
+	err := controller.service.UpdateStatus(no_registrasi, status)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -130,8 +131,6 @@ func (controller *pasienIGDController) UpdateStatus(c *gin.Context) {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "Status berhasil diupdate tapi gagal mengirim notifikasi: " + err.Error()})
 		return
 	}
-
-	// tindakan := controller.tindakanService.SendByNoReg(no_registrasi)
 
 	c.JSON(http.StatusOK, gin.H{"message": "Status berhasil diperbarui"})
 }

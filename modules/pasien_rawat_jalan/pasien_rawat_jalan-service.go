@@ -19,7 +19,7 @@ import (
 type PasienRawatJalanService interface {
 	GetList(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, tanggalRegistrasi string) ([]PasienRawatJalan, int64, int64, int64, int64, int64, error)
 	GetListSelesaiLayanan(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, caraBayar string, tanggalRegistrasi string) ([]PasienRawatJalan, int64, error)
-	UpdateStatus(noRegistrasi string) error
+	UpdateStatus(noRegistrasi string, status PasienRawatJalanStatus) error
 	GetByNoRegistrasi(noRegistrasi string) (PasienRawatJalan, error)
 	SendStatus(noRegistrasi string) error
 	GetAllPatientsCount(kdUnitBpjs, kdDokterBpjs, tanggalRegistrasi string) (map[string]interface{}, error)
@@ -291,7 +291,7 @@ func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int,
 	return admLayanans, totalRow, nil
 }
 
-func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string) error {
+func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string, status PasienRawatJalanStatus) error {
 	if noRegistrasi == "" {
 		return fmt.Errorf("no_registrasi tidak boleh kosong")
 	}
@@ -309,6 +309,18 @@ func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string) error {
 	}()
 
 	waktuSelesai := time.Now().Format("2006-01-02 15:04:05")
+	updates := map[string]interface{}{
+		"status_selesai_layanan": true,
+		"waktu_selesai_layanan":  waktuSelesai,
+		"tanggal_pulang":         status.TanggalPulang,
+		"nomor_surat_meninggal":  status.NomorSuratMeninggal,
+		"tanggal_meninggal":      status.TanggalMeninggal,
+		"nomor_lp":               status.NomorLp,
+		"keterangan":             status.Keterangan,
+		"sebab_meninggal":        status.SebabMeninggal,
+		"status_pulang":          status.StatusPulang,
+	}
+
 	jenisResep := ""
 
 	// Cek jenis resep terlebih dahulu
@@ -349,10 +361,7 @@ func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string) error {
 	// Update status di database
 	result := tx.Model(&PasienRawatJalan{}).
 		Where("no_registrasi = ?", noRegistrasi).
-		Updates(map[string]interface{}{
-			"status_selesai_layanan": true,
-			"waktu_selesai_layanan":  waktuSelesai,
-		})
+		Updates(updates)
 
 	if result.Error != nil {
 		tx.Rollback()

@@ -12,9 +12,10 @@ import (
 	"gorm.io/gorm"
 )
 
+
 type PasienKemoterapiService interface {
 	GetListKemoterapi(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string) ([]PasienKemoterapi, int64, int64, int64, int64, int64, error)
-	UpdateStatusKemoterapi(noRegistrasi string) error
+	UpdateStatusKemoterapi(noRegistrasi string, status PasienKemoterapiStatus) error
 	GetListSelesaiKemoterapi(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, caraBayar string, tanggalAwal, tanggalAkhir string) ([]PasienKemoterapi, int64, error)
 	GetByNoRegistrasiKemoterapi(noRegistrasi string) (*PasienKemoterapi, error)
 	SendStatus(noRegistrasi string) error
@@ -248,15 +249,26 @@ func (s *pasienKemoterapiService) GetListSelesaiKemoterapi(limit, offset, page i
 	return pasienKemoterapi, totalRow, nil
 }
 
-func (s *pasienKemoterapiService) UpdateStatusKemoterapi(noRegistrasi string) error {
+func (s *pasienKemoterapiService) UpdateStatusKemoterapi(noRegistrasi string, status PasienKemoterapiStatus) error {
 	if noRegistrasi == "" {
 		return fmt.Errorf("no_registrasi tidak boleh kosong")
 	}
 
+	updates := map[string]interface{}{
+		"status_selesai_layanan": true,
+		"waktu_selesai_layanan":  time.Now().Format("2006-01-02 15:04:05"),
+		"tanggal_pulang":         status.TanggalPulang,
+		"nomor_surat_meninggal":  status.NomorSuratMeninggal,
+		"tanggal_meninggal":      status.TanggalMeninggal,
+		"nomor_lp":               status.NomorLp,
+		"keterangan":             status.Keterangan,
+		"sebab_meninggal":        status.SebabMeninggal,
+		"status_pulang":          status.StatusPulang,
+	}
+
 	result := s.db.Model(&PasienKemoterapi{}).
 		Where("no_registrasi = ?", noRegistrasi).
-		Update("status_selesai_layanan", true).
-		Update("waktu_selesai_layanan", time.Now().Format("2006-01-02 15:04:05"))
+		Updates(updates)
 
 	if result.Error != nil {
 		return fmt.Errorf("gagal mengupdate status: %v", result.Error)

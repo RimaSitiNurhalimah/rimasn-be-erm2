@@ -51,6 +51,13 @@ type PasienRawatJalan struct {
 	AsesmenAwalMedis     int64     `json:"asesmen_awal_medis" gorm:"type:int8;default:0"`
 	StatusBilling        string    `json:"status_billing" gorm:"type:varchar(255)"`
 	KirimCasemix         bool      `json:"kirim_casemix" gorm:"type:boolean;default:false"`
+	TanggalPulang        string    `json:"tanggal_pulang" gorm:"type:varchar(255)"`
+	NomorSuratMeninggal  string    `json:"nomor_surat_meninggal" gorm:"type:varchar(255)"`
+	TanggalMeninggal     string    `json:"tanggal_meninggal" gorm:"type:varchar(255)"`
+	NomorLp              string    `json:"nomor_lp" gorm:"type:varchar(255)"`
+	Keterangan           string    `json:"keterangan" gorm:"type:text"`
+	SebabMeninggal       string    `json:"sebab_meninggal" gorm:"type:varchar(255)"`
+	StatusPulang         string    `json:"status_pulang" gorm:"type:varchar(255)"`
 	CreatedAt            time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt            time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -60,6 +67,13 @@ type PasienRawatJalanStatus struct {
 	StatusSelesaiLayanan bool   `json:"status_selesai_layanan"`
 	KodeBooking          string `json:"kode_booking"`
 	WaktuSelesaiLayanan  string `json:"waktu_selesai_layanan"`
+	TanggalPulang        string `json:"tanggal_pulang" gorm:"type:varchar(255)"`
+	NomorSuratMeninggal  string `json:"nomor_surat_meninggal" gorm:"type:varchar(255)"`
+	TanggalMeninggal     string `json:"tanggal_meninggal" gorm:"type:varchar(255)"`
+	NomorLp              string `json:"nomor_lp" gorm:"type:varchar(255)"`
+	Keterangan           string `json:"keterangan" gorm:"type:text"`
+	SebabMeninggal       string `json:"sebab_meninggal" gorm:"type:varchar(255)"`
+	StatusPulang         string `json:"status_pulang" gorm:"type:varchar(255)"`
 }
 
 type PasienRawatJalanStatusSpri struct {

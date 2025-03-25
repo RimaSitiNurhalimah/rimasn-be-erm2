@@ -542,6 +542,7 @@ func (s *cpptService) UpdateDiagnosaSekunder(input *DiagnosaSekunderUpdate) (*Di
 		"kd_icd_10":   input.KdICD_10,
 		"nama_icd_10": input.NamaICD_10,
 		"deskripsi":   input.Deskripsi,
+		"kategori":    input.Kategori,
 	}
 
 	if err := s.db.Model(&diagnosa).Updates(updates).Error; err != nil {
@@ -581,6 +582,7 @@ func (s *cpptService) UpdateDiagnosaSekunderPerawat(input *DiagnosaSekunderPeraw
 		"kd_skdi":   input.KdSkdi,
 		"nama_skdi": input.NamaSkdi,
 		"deskripsi": input.Deskripsi,
+		"kategori":  input.Kategori,
 	}
 
 	if err := s.db.Model(&diagnosa).Updates(updates).Error; err != nil {
@@ -655,6 +657,7 @@ func (s *cpptService) UpdateDiagnosaSekunderRekamMedik(input *DiagnosaSekunderRe
 		"kd_icd_10":   input.KdICD_10,
 		"nama_icd_10": input.NamaICD_10,
 		"deskripsi":   input.Deskripsi,
+		"kategori":    input.Kategori,
 	}
 
 	if err := s.db.Model(&diagnosa).Updates(updates).Error; err != nil {

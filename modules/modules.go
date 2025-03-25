@@ -20,6 +20,7 @@ import (
 	"be-erm/modules/pasien_operasi"
 	pasienrawatbersama "be-erm/modules/pasien_rawat_bersama"
 	"be-erm/modules/peresepan_hemodialisa"
+	"be-erm/modules/rencana_kontrol"
 	resumemedisrawatinap "be-erm/modules/resume_medis_rawat_inap"
 	"log"
 
@@ -120,7 +121,8 @@ func (m *modules) Init() {
 	askep_hemodialisa.NewAskepHdServer(api, m.db).Init()
 	peresepan_hemodialisa.NewPeresepanHemodialisaServer(api, m.db).Init()
 	resumemedisrawatinap.NewResumeMedisRawatInapServer(api, m.db).Init()
-}
+	rencana_kontrol.NewRencanaKontrolServer(api, m.db, m.nc).Init()
+}		
 
 type Version interface {
 	Run()
