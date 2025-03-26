@@ -6,6 +6,7 @@ require (
 	github.com/gin-contrib/cors v1.7.2
 	github.com/gin-gonic/gin v1.10.0
 	github.com/go-resty/resty/v2 v2.16.5
+	github.com/lib/pq v1.10.9
 	github.com/nats-io/nats.go v1.38.0
 	github.com/spf13/viper v1.19.0
 	gorm.io/driver/postgres v1.5.11

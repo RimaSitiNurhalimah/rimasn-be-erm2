@@ -35,8 +35,9 @@ func (c *RencanaKontrolController) Create(ctx *gin.Context) {
 		KdUnitBpjs:        input.KdUnitBpjs,
 		UnitLayanan:       input.UnitLayanan,
 		TglRencanaKontrol: input.TglRencanaKontrol,
-		Username:              input.Username,
+		Username:          input.Username,
 		NoRm:              input.NoRm,
+		NoKontrol:         input.NoKontrol,
 	}
 
 	if err := c.service.Create(newRencanaKontrol); err != nil {
@@ -121,7 +122,7 @@ func (c *RencanaKontrolController) GetList(ctx *gin.Context) {
 
 	result, totalRow, err := c.service.GetList(limit, offset, page)
 	if err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Terjadi kesalahan saat mengambil data"})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Terjadi kesalahan saat mengambil data " + err.Error()})
 		return
 	}
 
@@ -168,6 +169,7 @@ func (c *RencanaKontrolController) Update(ctx *gin.Context) {
 	rencanaKontrol.TglRencanaKontrol = input.TglRencanaKontrol
 	rencanaKontrol.Username = input.Username
 	rencanaKontrol.NoRm = input.NoRm
+	rencanaKontrol.NoKontrol = input.NoKontrol
 
 	if err := c.service.Update(rencanaKontrol); err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal memperbarui data"})
