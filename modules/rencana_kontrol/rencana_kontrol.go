@@ -8,7 +8,7 @@ type RencanaKontrol struct {
 	KdDokter          int64     `json:"kd_dokter" gorm:"type:int8"`
 	KdDokterBpjs      string    `json:"kd_dokter_bpjs" gorm:"type:varchar(30)"`
 	NamaDokter        string    `json:"nama_dokter" gorm:"type:varchar(225)"`
-	KdUnitLayanan     string    `json:"kd_unit_layanan" gorm:"type:varchar(30)"`
+	KdUnitLayanan     int64     `json:"kd_unit_layanan" gorm:"type:int8"`
 	KdUnitBpjs        string    `json:"kd_unit_bpjs" gorm:"type:varchar(30)"`
 	UnitLayanan       string    `json:"unit_layanan" gorm:"type:varchar(225)"`
 	TglRencanaKontrol string    `json:"tgl_rencana_kontrol" gorm:"type:varchar(50)"`
@@ -28,7 +28,7 @@ type RencanaKontrolCreate struct {
 	KdDokter          int64  `json:"kd_dokter"`
 	KdDokterBpjs      string `json:"kd_dokter_bpjs"`
 	NamaDokter        string `json:"nama_dokter"`
-	KdUnitLayanan     string `json:"kd_unit_layanan"`
+	KdUnitLayanan     int64  `json:"kd_unit_layanan"`
 	KdUnitBpjs        string `json:"kd_unit_bpjs"`
 	UnitLayanan       string `json:"unit_layanan"`
 	TglRencanaKontrol string `json:"tgl_rencana_kontrol"`
@@ -43,7 +43,7 @@ type RencanaKontrolUpdate struct {
 	KdDokter          int64  `json:"kd_dokter"`
 	KdDokterBpjs      string `json:"kd_dokter_bpjs"`
 	NamaDokter        string `json:"nama_dokter"`
-	KdUnitLayanan     string `json:"kd_unit_layanan"`
+	KdUnitLayanan     int64 `json:"kd_unit_layanan"`
 	KdUnitBpjs        string `json:"kd_unit_bpjs"`
 	UnitLayanan       string `json:"unit_layanan"`
 	TglRencanaKontrol string `json:"tgl_rencana_kontrol"`
