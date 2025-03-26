@@ -115,6 +115,11 @@ func (controller *pasienIGDController) UpdateStatus(c *gin.Context) {
 	no_registrasi := c.Param("no_registrasi")
 	var status PasienIgdStatus
 
+	if err := c.ShouldBindJSON(&status); err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Invalid request body: " + err.Error()})
+		return
+	}
+
 	if no_registrasi == "" {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
 		return

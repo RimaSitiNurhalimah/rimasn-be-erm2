@@ -14,6 +14,7 @@ type RencanaKontrol struct {
 	TglRencanaKontrol string    `json:"tgl_rencana_kontrol" gorm:"type:varchar(50)"`
 	Username          string    `json:"username" gorm:"type:varchar(50)"`
 	NoRm              string    `json:"no_rm" gorm:"type:varchar(30)"`
+	NoKontrol         string    `json:"no_kontrol" gorm:"type:varchar(30)"`
 	CreatedAt         time.Time `json:"created_at" gorm:"autoCreateTime"`
 }
 
@@ -33,6 +34,7 @@ type RencanaKontrolCreate struct {
 	TglRencanaKontrol string `json:"tgl_rencana_kontrol"`
 	Username          string `json:"username"`
 	NoRm              string `json:"no_rm"`
+	NoKontrol         string `json:"no_kontrol"`
 }
 
 type RencanaKontrolUpdate struct {
@@ -47,4 +49,5 @@ type RencanaKontrolUpdate struct {
 	TglRencanaKontrol string `json:"tgl_rencana_kontrol"`
 	Username          string `json:"username"`
 	NoRm              string `json:"no_rm"`
+	NoKontrol         string `json:"no_kontrol"`
 }
