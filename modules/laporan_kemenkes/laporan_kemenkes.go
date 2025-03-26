@@ -13,7 +13,7 @@ type GolonganUmurData struct {
 }
 
 type FilterLaporan struct {
-	KdICD10     []string `json:"kd_icd_10"`
-	Bulan       int      `json:"bulan"`
-	KdInstalasi string   `json:"kd_instalasi"`
+    KdICD10     []string `json:"kd_icd_10"`
+    Bulan       string   `json:"bulan"`      
+    KdInstalasi int      `json:"kd_instalasi"` 
 }
