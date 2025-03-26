@@ -27,7 +27,15 @@ func NewResumeMedisRawatInapService(db *gorm.DB) ResumeMedisRawatInapService {
 	}
 }
 
+type PatientTable struct {
+	SebabPulang    string `json:"sebab_pulang"`
+	WaktuMeninggal string `json:"waktu_meninggal"`
+	SebabMeninggal string `json:"sebab_meninggal"`
+}
+
 func (s *resumeMedisRawatInapService) Create(input *ResumeMedisRawatInapCreate) (*ResumeMedisRawatInap, error) {
+	tx := s.db.Begin()
+
 	now := time.Now()
 	resumeMedis := &ResumeMedisRawatInap{
 		ID:                        now.Format("20060102150405"),
@@ -84,10 +92,53 @@ func (s *resumeMedisRawatInapService) Create(input *ResumeMedisRawatInapCreate) 
 		KDPetugasMenyerahkan:      input.KDPetugasMenyerahkan,
 		PetugasMenyerahkan:        input.PetugasMenyerahkan,
 		TanggalMenyerahkan:        input.TanggalMenyerahkan,
+		nik:                       input.nik,
+		nip:                       input.nip,
 	}
 
-	if err := s.db.Create(resumeMedis).Error; err != nil {
+	if err := tx.Create(resumeMedis).Error; err != nil {
+		tx.Rollback()
 		return nil, fmt.Errorf("gagal membuat data: %w", err)
+	}
+
+	tables := []string{
+		"erm.pasien_rawat_jalan",
+		"erm.pasien_rawat_inap",
+		"erm.pasien_igd",
+		"erm.pasien_hemodialisa",
+		"erm.pasien_kemoterapi",
+		"erm.pasien_rehabilitasi_medis",
+		"erm.pasien_radioterapi",
+	}
+
+	updateCount := 0
+	for _, table := range tables {
+		updateQuery := fmt.Sprintf("UPDATE %s SET status_pulang = ?, waktu_meninggal = ?, sebab_meninggal = ? WHERE no_registrasi = ?", table)
+
+		result := tx.Exec(updateQuery,
+			input.KeadaanWaktuKrsKet,
+			input.WaktuMeninggal,
+			input.SebabMeninggal,
+			input.NoRegistrasi,
+		)
+
+		if result.Error != nil {
+			tx.Rollback()
+			return nil, fmt.Errorf("gagal mengupdate tabel %s: %w", table, result.Error)
+		}
+
+		if result.RowsAffected > 0 {
+			updateCount++
+		}
+	}
+
+	if updateCount == 0 {
+		fmt.Printf("Info: No registration number %s found in any table\n", input.NoRegistrasi)
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		tx.Rollback()
+		return nil, fmt.Errorf("gagal menyimpan perubahan: %w", err)
 	}
 
 	return resumeMedis, nil
@@ -154,7 +205,8 @@ func (s *resumeMedisRawatInapService) Update(id string, input *ResumeMedisRawatI
 	resumeMedis.KDPetugasMenyerahkan = input.KDPetugasMenyerahkan
 	resumeMedis.PetugasMenyerahkan = input.PetugasMenyerahkan
 	resumeMedis.TanggalMenyerahkan = input.TanggalMenyerahkan
-	
+	resumeMedis.nik = input.nik
+	resumeMedis.nip = input.nip
 
 	if err := s.db.Save(&resumeMedis).Error; err != nil {
 		return nil, fmt.Errorf("gagal menyimpan perubahan untuk ID %s: %w", id, err)

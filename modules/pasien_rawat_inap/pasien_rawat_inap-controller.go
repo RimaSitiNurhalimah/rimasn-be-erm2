@@ -55,12 +55,12 @@ func (c *pasienRawatInapController) GetList(ctx *gin.Context) {
 	}
 
 	response := struct {
-		TotalRow        int64              `json:"total_row"`
-		TotalToday      int64              `json:"total_today"`
-		BelumKonfirmasi int64              `json:"belum_konfirmasi"`
-		SudahKonfirmasi int64              `json:"sudah_konfirmasi"`
-		Selesai         int64              `json:"selesai"`
-		Data            []PasienRawatInap  `json:"data"`
+		TotalRow        int64             `json:"total_row"`
+		TotalToday      int64             `json:"total_today"`
+		BelumKonfirmasi int64             `json:"belum_konfirmasi"`
+		SudahKonfirmasi int64             `json:"sudah_konfirmasi"`
+		Selesai         int64             `json:"selesai"`
+		Data            []PasienRawatInap `json:"data"`
 	}{
 		TotalRow:        totalRow,
 		TotalToday:      totalToday,
@@ -75,31 +75,26 @@ func (c *pasienRawatInapController) GetList(ctx *gin.Context) {
 
 func (c *pasienRawatInapController) UpdateStatus(ctx *gin.Context) {
 	noRegistrasi := ctx.Param("no_registrasi")
+	var status PasienRawatInapStatus
+
+	// Bind JSON request body ke struct status
+	if err := ctx.ShouldBindJSON(&status); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
+		return
+	}
 
 	if noRegistrasi == "" {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
 		return
 	}
 
-	// Update status in database
-	err := c.service.UpdateStatus(noRegistrasi)
+	err := c.service.UpdateStatus(noRegistrasi, status)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
 
-	// Send status update to NATS
 	err = c.service.SendStatus(noRegistrasi)
-	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
-		return
-	}
-
-	// Get tindakan data
-	// tindakan := c.tindakanService.SendByNoReg(noRegistrasi)
-
-	// Get updated pasien data
-	pasien, err := c.service.GetByNoRegistrasi(noRegistrasi)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -107,8 +102,6 @@ func (c *pasienRawatInapController) UpdateStatus(ctx *gin.Context) {
 
 	ctx.JSON(http.StatusOK, gin.H{
 		"message": "Status berhasil diperbarui",
-		// "tindakan": tindakan,
-		"pasien": pasien,
 	})
 }
 

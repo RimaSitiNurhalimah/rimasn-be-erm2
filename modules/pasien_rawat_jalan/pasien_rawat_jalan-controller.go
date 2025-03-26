@@ -33,13 +33,20 @@ func NewPasienRawatJalanController(service PasienRawatJalanService, tindakanServ
 
 func (c *PasienRawatJalanController) UpdateStatus(ctx *gin.Context) {
 	noRegistrasi := ctx.Param("no_registrasi")
+	var status PasienRawatJalanStatus
+
+	// Bind JSON request body ke struct status
+	if err := ctx.ShouldBindJSON(&status); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
+		return
+	}
 
 	if noRegistrasi == "" {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
 		return
 	}
 
-	err := c.service.UpdateStatus(noRegistrasi)
+	err := c.service.UpdateStatus(noRegistrasi, status)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
@@ -51,15 +58,8 @@ func (c *PasienRawatJalanController) UpdateStatus(ctx *gin.Context) {
 		return
 	}
 
-	pasien, err := c.service.GetByNoRegistrasi(noRegistrasi)
-	if err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return
-	}
-
 	ctx.JSON(http.StatusOK, gin.H{
 		"message": "Status berhasil diperbarui",
-		"pasien":  pasien,
 	})
 }
 

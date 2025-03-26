@@ -11,6 +11,7 @@ import (
 	billingrekammedis "be-erm/modules/billing_rekam_medik"
 	billingsarana "be-erm/modules/billing_sarana"
 	"be-erm/modules/cppt"
+	laporankemenkes "be-erm/modules/laporan_kemenkes"
 	"be-erm/modules/order_ambulance"
 	orderamhp "be-erm/modules/order_amhp"
 	orderbhp "be-erm/modules/order_bhp"
@@ -20,6 +21,7 @@ import (
 	"be-erm/modules/pasien_operasi"
 	pasienrawatbersama "be-erm/modules/pasien_rawat_bersama"
 	"be-erm/modules/peresepan_hemodialisa"
+	"be-erm/modules/rencana_kontrol"
 	resumemedisrawatinap "be-erm/modules/resume_medis_rawat_inap"
 	"log"
 
@@ -120,6 +122,8 @@ func (m *modules) Init() {
 	askep_hemodialisa.NewAskepHdServer(api, m.db).Init()
 	peresepan_hemodialisa.NewPeresepanHemodialisaServer(api, m.db).Init()
 	resumemedisrawatinap.NewResumeMedisRawatInapServer(api, m.db).Init()
+	rencana_kontrol.NewRencanaKontrolServer(api, m.db, m.nc).Init()
+	laporankemenkes.NewLaporanKemenkesServer(api, m.db, m.nc).Init()
 }
 
 type Version interface {
