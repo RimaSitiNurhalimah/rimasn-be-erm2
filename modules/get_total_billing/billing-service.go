@@ -237,7 +237,6 @@ func (s *service) GetTotalBilling(filter FilterBilling) (*BillingResponse, error
 		return nil, err
 	}
 
-	// Process the results
 	for _, billing := range billings {
 		switch billing.TipeBilling {
 		case "TINDAKAN":

@@ -13,8 +13,9 @@ type ResumeMedisRawatInapService interface {
 	Update(id string, data *ResumeMedisRawatInapUpdate) (*ResumeMedisRawatInap, error)
 	Delete(id string) error
 	GetList(limit, offset, page int, noRegistrasi string, search string, noRm string) ([]ResumeMedisRawatInap, int64, error)
-	GetByNoRegistrasi(noRegistrasi string) ([]ResumeMedisRawatInap, error)
+	GetByNoRegistrasi(noRegistrasi string, statusVerifikator *bool) ([]ResumeMedisRawatInap, error)
 	GetById(id string) (*ResumeMedisRawatInap, error)
+	GetByNoRegistrasiVerified(noRegistrasi string) ([]ResumeMedisRawatInap, error)
 }
 
 type resumeMedisRawatInapService struct {
@@ -94,6 +95,7 @@ func (s *resumeMedisRawatInapService) Create(input *ResumeMedisRawatInapCreate) 
 		TanggalMenyerahkan:        input.TanggalMenyerahkan,
 		nik:                       input.nik,
 		nip:                       input.nip,
+		StatusVerifikator:         false,
 	}
 
 	if err := tx.Create(resumeMedis).Error; err != nil {
@@ -145,71 +147,147 @@ func (s *resumeMedisRawatInapService) Create(input *ResumeMedisRawatInapCreate) 
 }
 
 func (s *resumeMedisRawatInapService) Update(id string, input *ResumeMedisRawatInapUpdate) (*ResumeMedisRawatInap, error) {
-	resumeMedis := ResumeMedisRawatInap{}
+	tx := s.db.Begin()
+	var resumeMedis ResumeMedisRawatInap
 
-	if err := s.db.First(&resumeMedis, "id = ?", id).Error; err != nil {
-		return nil, fmt.Errorf("data tidak ditemukan untuk ID %s: %w", id, err)
+	result := tx.Where("id = ? AND status_verifikator = ?", id, input.StatusVerifikator).First(&resumeMedis)
+
+	if result.Error != nil {
+		if result.Error == gorm.ErrRecordNotFound {
+			resumeMedis = ResumeMedisRawatInap{
+				ID:                        input.ID,
+				StatusVerifikator:         input.StatusVerifikator,
+				NoRm:                      input.NoRm,
+				NoTelepon:                 input.NoTelepon,
+				NoRegistrasi:              input.NoRegistrasi,
+				Nama:                      input.Nama,
+				TanggalLahir:              input.TanggalLahir,
+				JenisKelamin:              input.JenisKelamin,
+				NoIdentitas:               input.NoIdentitas,
+				Alamat:                    input.Alamat,
+				RuangPerawatan:            input.RuangPerawatan,
+				JumlahHariRawat:           input.JumlahHariRawat,
+				NoSEP:                     input.NoSEP,
+				NoKartu:                   input.NoKartu,
+				IndikasiMrs:               input.IndikasiMrs,
+				TanggalMRS:                input.TanggalMRS,
+				TanggalKRS:                input.TanggalKRS,
+				TanggalDijaminSEP:         input.TanggalDijaminSEP,
+				KeluhanUtama:              input.KeluhanUtama,
+				LamaKeluhan:               input.LamaKeluhan,
+				KeluhanLain:               input.KeluhanLain,
+				RiwayatPenyakitPenyobatan: input.RiwayatPenyakitPenyobatan,
+				Fisik:                     input.Fisik,
+				Laboratorium:              input.Laboratorium,
+				PatologiAnatomi:           input.PatologiAnatomi,
+				Mikrobiologi:              input.Mikrobiologi,
+				Radiologi:                 input.Radiologi,
+				PemeriksaanPenunjangLain:  input.PemeriksaanPenunjangLain,
+				DiagnosisUtama:            input.DiagnosisUtama,
+				DiagnosisSekunder:         input.DiagnosisSekunder,
+				DiagnosaKomplikasi:        input.DiagnosaKomplikasi,
+				DiagnosaKoMorbiditas:      input.DiagnosaKoMorbiditas,
+				DiagnosisPA:               input.DiagnosisPA,
+				MasalahUtamaYgDiHadapi:    input.MasalahUtamaYgDiHadapi,
+				Konsultasi:                input.Konsultasi,
+				TerapiMedisOperatif:       input.TerapiMedisOperatif,
+				TerapiMedisNonOperatif:    input.TerapiMedisNonOperatif,
+				NoResep:                   input.NoResep,
+				NamaObat:                  input.NamaObat,
+				Frekuensi:                 input.Frekuensi,
+				Dosis:                     input.Dosis,
+				CaraMinum:                 input.CaraMinum,
+				WaktuMinum:                input.WaktuMinum,
+				Jumlah:                    input.Jumlah,
+				EfekResidual:              input.EfekResidual,
+				KeadaanWaktuKrsKet:        input.KeadaanWaktuKrsKet,
+				SebabMeninggal:            input.SebabMeninggal,
+				WaktuMeninggal:            input.WaktuMeninggal,
+				RumahSakit:                input.RumahSakit,
+				Tanggal:                   input.Tanggal,
+				Poli:                      input.Poli,
+				LainLain:                  input.LainLain,
+				KDPetugasMenyerahkan:      input.KDPetugasMenyerahkan,
+				PetugasMenyerahkan:        input.PetugasMenyerahkan,
+				TanggalMenyerahkan:        input.TanggalMenyerahkan,
+				nik:                       input.nik,
+				nip:                       input.nip,
+			}
+
+			if err := tx.Create(&resumeMedis).Error; err != nil {
+				tx.Rollback()
+				return nil, fmt.Errorf("gagal membuat data baru: %w", err)
+			}
+		} else {
+			tx.Rollback()
+			return nil, fmt.Errorf("error saat mencari data: %w", result.Error)
+		}
+	} else {
+		resumeMedis.NoRm = input.NoRm
+		resumeMedis.NoTelepon = input.NoTelepon
+		resumeMedis.NoRegistrasi = input.NoRegistrasi
+		resumeMedis.Nama = input.Nama
+		resumeMedis.TanggalLahir = input.TanggalLahir
+		resumeMedis.JenisKelamin = input.JenisKelamin
+		resumeMedis.NoIdentitas = input.NoIdentitas
+		resumeMedis.Alamat = input.Alamat
+		resumeMedis.RuangPerawatan = input.RuangPerawatan
+		resumeMedis.JumlahHariRawat = input.JumlahHariRawat
+		resumeMedis.NoSEP = input.NoSEP
+		resumeMedis.NoKartu = input.NoKartu
+		resumeMedis.IndikasiMrs = input.IndikasiMrs
+		resumeMedis.TanggalMRS = input.TanggalMRS
+		resumeMedis.TanggalKRS = input.TanggalKRS
+		resumeMedis.TanggalDijaminSEP = input.TanggalDijaminSEP
+		resumeMedis.KeluhanUtama = input.KeluhanUtama
+		resumeMedis.LamaKeluhan = input.LamaKeluhan
+		resumeMedis.KeluhanLain = input.KeluhanLain
+		resumeMedis.RiwayatPenyakitPenyobatan = input.RiwayatPenyakitPenyobatan
+		resumeMedis.Fisik = input.Fisik
+		resumeMedis.Laboratorium = input.Laboratorium
+		resumeMedis.PatologiAnatomi = input.PatologiAnatomi
+		resumeMedis.Mikrobiologi = input.Mikrobiologi
+		resumeMedis.Radiologi = input.Radiologi
+		resumeMedis.PemeriksaanPenunjangLain = input.PemeriksaanPenunjangLain
+		resumeMedis.DiagnosisUtama = input.DiagnosisUtama
+		resumeMedis.DiagnosisSekunder = input.DiagnosisSekunder
+		resumeMedis.DiagnosaKomplikasi = input.DiagnosaKomplikasi
+		resumeMedis.DiagnosaKoMorbiditas = input.DiagnosaKoMorbiditas
+		resumeMedis.DiagnosisPA = input.DiagnosisPA
+		resumeMedis.MasalahUtamaYgDiHadapi = input.MasalahUtamaYgDiHadapi
+		resumeMedis.Konsultasi = input.Konsultasi
+		resumeMedis.TerapiMedisOperatif = input.TerapiMedisOperatif
+		resumeMedis.TerapiMedisNonOperatif = input.TerapiMedisNonOperatif
+		resumeMedis.NoResep = input.NoResep
+		resumeMedis.NamaObat = input.NamaObat
+		resumeMedis.Frekuensi = input.Frekuensi
+		resumeMedis.Dosis = input.Dosis
+		resumeMedis.CaraMinum = input.CaraMinum
+		resumeMedis.WaktuMinum = input.WaktuMinum
+		resumeMedis.Jumlah = input.Jumlah
+		resumeMedis.EfekResidual = input.EfekResidual
+		resumeMedis.KeadaanWaktuKrsKet = input.KeadaanWaktuKrsKet
+		resumeMedis.SebabMeninggal = input.SebabMeninggal
+		resumeMedis.WaktuMeninggal = input.WaktuMeninggal
+		resumeMedis.RumahSakit = input.RumahSakit
+		resumeMedis.Tanggal = input.Tanggal
+		resumeMedis.Poli = input.Poli
+		resumeMedis.LainLain = input.LainLain
+		resumeMedis.KDPetugasMenyerahkan = input.KDPetugasMenyerahkan
+		resumeMedis.PetugasMenyerahkan = input.PetugasMenyerahkan
+		resumeMedis.TanggalMenyerahkan = input.TanggalMenyerahkan
+		resumeMedis.nik = input.nik
+		resumeMedis.nip = input.nip
+
+		if err := tx.Save(&resumeMedis).Error; err != nil {
+			tx.Rollback()
+			return nil, fmt.Errorf("gagal menyimpan perubahan: %w", err)
+		}
 	}
 
-	// Update all fields
-	resumeMedis.NoRm = input.NoRm
-	resumeMedis.NoTelepon = input.NoTelepon
-	resumeMedis.NoRegistrasi = input.NoRegistrasi
-	resumeMedis.Nama = input.Nama
-	resumeMedis.TanggalLahir = input.TanggalLahir
-	resumeMedis.JenisKelamin = input.JenisKelamin
-	resumeMedis.NoIdentitas = input.NoIdentitas
-	resumeMedis.Alamat = input.Alamat
-	resumeMedis.RuangPerawatan = input.RuangPerawatan
-	resumeMedis.JumlahHariRawat = input.JumlahHariRawat
-	resumeMedis.NoSEP = input.NoSEP
-	resumeMedis.NoKartu = input.NoKartu
-	resumeMedis.IndikasiMrs = input.IndikasiMrs
-	resumeMedis.TanggalMRS = input.TanggalMRS
-	resumeMedis.TanggalKRS = input.TanggalKRS
-	resumeMedis.TanggalDijaminSEP = input.TanggalDijaminSEP
-	resumeMedis.KeluhanUtama = input.KeluhanUtama
-	resumeMedis.LamaKeluhan = input.LamaKeluhan
-	resumeMedis.KeluhanLain = input.KeluhanLain
-	resumeMedis.RiwayatPenyakitPenyobatan = input.RiwayatPenyakitPenyobatan
-	resumeMedis.Fisik = input.Fisik
-	resumeMedis.Laboratorium = input.Laboratorium
-	resumeMedis.PatologiAnatomi = input.PatologiAnatomi
-	resumeMedis.Mikrobiologi = input.Mikrobiologi
-	resumeMedis.Radiologi = input.Radiologi
-	resumeMedis.PemeriksaanPenunjangLain = input.PemeriksaanPenunjangLain
-	resumeMedis.DiagnosisUtama = input.DiagnosisUtama
-	resumeMedis.DiagnosisSekunder = input.DiagnosisSekunder
-	resumeMedis.DiagnosaKomplikasi = input.DiagnosaKomplikasi
-	resumeMedis.DiagnosaKoMorbiditas = input.DiagnosaKoMorbiditas
-	resumeMedis.DiagnosisPA = input.DiagnosisPA
-	resumeMedis.MasalahUtamaYgDiHadapi = input.MasalahUtamaYgDiHadapi
-	resumeMedis.Konsultasi = input.Konsultasi
-	resumeMedis.TerapiMedisOperatif = input.TerapiMedisOperatif
-	resumeMedis.TerapiMedisNonOperatif = input.TerapiMedisNonOperatif
-	resumeMedis.NoResep = input.NoResep
-	resumeMedis.NamaObat = input.NamaObat
-	resumeMedis.Frekuensi = input.Frekuensi
-	resumeMedis.Dosis = input.Dosis
-	resumeMedis.CaraMinum = input.CaraMinum
-	resumeMedis.WaktuMinum = input.WaktuMinum
-	resumeMedis.Jumlah = input.Jumlah
-	resumeMedis.EfekResidual = input.EfekResidual
-	resumeMedis.KeadaanWaktuKrsKet = input.KeadaanWaktuKrsKet
-	resumeMedis.SebabMeninggal = input.SebabMeninggal
-	resumeMedis.WaktuMeninggal = input.WaktuMeninggal
-	resumeMedis.RumahSakit = input.RumahSakit
-	resumeMedis.Tanggal = input.Tanggal
-	resumeMedis.Poli = input.Poli
-	resumeMedis.LainLain = input.LainLain
-	resumeMedis.KDPetugasMenyerahkan = input.KDPetugasMenyerahkan
-	resumeMedis.PetugasMenyerahkan = input.PetugasMenyerahkan
-	resumeMedis.TanggalMenyerahkan = input.TanggalMenyerahkan
-	resumeMedis.nik = input.nik
-	resumeMedis.nip = input.nip
-
-	if err := s.db.Save(&resumeMedis).Error; err != nil {
-		return nil, fmt.Errorf("gagal menyimpan perubahan untuk ID %s: %w", id, err)
+	if err := tx.Commit().Error; err != nil {
+		tx.Rollback()
+		return nil, fmt.Errorf("gagal menyimpan perubahan: %w", err)
 	}
 
 	return &resumeMedis, nil
@@ -263,9 +341,17 @@ func (s *resumeMedisRawatInapService) GetList(limit, offset, page int, noRegistr
 	return resumeMedisList, totalRow, nil
 }
 
-func (s *resumeMedisRawatInapService) GetByNoRegistrasi(noRegistrasi string) ([]ResumeMedisRawatInap, error) {
+func (s *resumeMedisRawatInapService) GetByNoRegistrasi(noRegistrasi string, statusVerifikator *bool) ([]ResumeMedisRawatInap, error) {
 	var resumeMedisList []ResumeMedisRawatInap
-	if err := s.db.Where("no_registrasi = ?", noRegistrasi).Find(&resumeMedisList).Error; err != nil {
+	query := s.db.Where("no_registrasi = ?", noRegistrasi)
+
+	if statusVerifikator != nil {
+		query = query.Where("status_verifikator = ?", *statusVerifikator)
+	} else {
+		query = query.Where("status_verifikator = ?", false)
+	}
+
+	if err := query.Find(&resumeMedisList).Error; err != nil {
 		return nil, err
 	}
 	return resumeMedisList, nil
@@ -277,4 +363,14 @@ func (s *resumeMedisRawatInapService) GetById(id string) (*ResumeMedisRawatInap,
 		return nil, err
 	}
 	return &resumeMedis, nil
+}
+
+func (s *resumeMedisRawatInapService) GetByNoRegistrasiVerified(noRegistrasi string) ([]ResumeMedisRawatInap, error) {
+	var resumeMedisList []ResumeMedisRawatInap
+	query := s.db.Where("no_registrasi = ? AND status_verifikator = ?", noRegistrasi, true)
+
+	if err := query.Find(&resumeMedisList).Error; err != nil {
+		return nil, err
+	}
+	return resumeMedisList, nil
 }
