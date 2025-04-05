@@ -52,9 +52,37 @@ func (s *pasienRawatJalanService) GetList(
 	var pasienRawatJalan []PasienRawatJalan
 	var totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai int64
 	query := s.db.Model(&PasienRawatJalan{}).
-		Where("status_selesai_layanan = ? AND status_kedatangan = ?", false, true)
+		Select(`
+	pasien_rawat_jalan.*,
+	(SELECT COUNT(*) FROM erm.cppt WHERE cppt.no_registrasi = pasien_rawat_jalan.no_registrasi) as cppt,
+	(SELECT COUNT(*) FROM erm.order_radiologi WHERE order_radiologi.no_registrasi = pasien_rawat_jalan.no_registrasi) as order_radiologi,
+	(SELECT COUNT(*) FROM erm.order_lab WHERE order_lab.no_registrasi = pasien_rawat_jalan.no_registrasi) as order_lab,
+	(SELECT COUNT(*) FROM erm.order_obat WHERE order_obat.no_registrasi = pasien_rawat_jalan.no_registrasi) as order_obat,
+	(SELECT COUNT(*) FROM erm.diagnosa_sekunder WHERE diagnosa_sekunder.noregistrasi = pasien_rawat_jalan.no_registrasi) as diagnosa_dokter,
+	(SELECT COUNT(*) FROM erm.diagnosa_sekunder_perawat WHERE diagnosa_sekunder_perawat.noregistrasi = pasien_rawat_jalan.no_registrasi) as diagnosa_perawat,
+	(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter WHERE tindakan_cppt_dokter.noregistrasi = pasien_rawat_jalan.no_registrasi) as tindakan_cppt_dokter,
+	(SELECT COUNT(*) FROM erm.tindakan_cppt_perawat WHERE tindakan_cppt_perawat.noregistrasi = pasien_rawat_jalan.no_registrasi) as tindakan_cppt_perawat,
+	(SELECT COUNT(*) FROM erm.order_bhp WHERE order_bhp.no_registrasi = pasien_rawat_jalan.no_registrasi) as order_bhp,
+	(SELECT COUNT(*) FROM erm.order_amhp WHERE order_amhp.no_registrasi = pasien_rawat_jalan.no_registrasi) as order_amhp,
+	(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = pasien_rawat_jalan.no_registrasi) as tindakan,
+	(SELECT COUNT(*) FROM erm.spri WHERE spri.no_registrasi = pasien_rawat_jalan.no_registrasi) as spri,
+	(SELECT COUNT(*) FROM erm.asesmen_awal_medis WHERE asesmen_awal_medis.no_registrasi = pasien_rawat_jalan.no_registrasi) as asesmen_awal_medis,
+	(SELECT CASE 
+		WHEN EXISTS (
+			SELECT 1 
+			FROM erm.resume_medis_rawat_inap 
+			WHERE resume_medis_rawat_inap.no_registrasi = pasien_rawat_jalan.no_registrasi 
+			AND resume_medis_rawat_inap.status_verifikator = true
+			LIMIT 1
+		) THEN true
+		ELSE false
+	END) as status_verifikator,
+	GREATEST(
+		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_rawat_jalan.no_registrasi),
+		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rawat_jalan.no_registrasi)
+		) as koding
+		`).Where("status_selesai_layanan = ? AND status_kedatangan = ?", false, true)
 
-	// Apply existing filters
 	if search != "" {
 		query = query.Where("nama_pasien ILIKE ? OR no_rm ILIKE ? OR no_registrasi ILIKE ?",
 			"%"+search+"%", "%"+search+"%", "%"+search+"%")
@@ -75,21 +103,17 @@ func (s *pasienRawatJalanService) GetList(
 		query = query.Where("kd_instalasi = ?", kdInstansi)
 	}
 
-	// Handle date filtering
 	if tanggalRegistrasi != "" {
 		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
 	} else if tanggalAwal != "" || tanggalAkhir != "" {
-		// Validate that both dates are provided if one is provided
 		if tanggalAwal == "" || tanggalAkhir == "" {
 			return nil, 0, 0, 0, 0, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
 		}
 
-		// Convert string dates to proper date format for comparison
 		query = query.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
 			tanggalAwal, tanggalAkhir)
 	}
 
-	// Get total count for pagination
 	err := query.Count(&totalRow).Error
 	if err != nil {
 		return nil, 0, 0, 0, 0, 0, err
@@ -203,6 +227,16 @@ func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int,
 	(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = pasien_rawat_jalan.no_registrasi) as tindakan,
 	(SELECT COUNT(*) FROM erm.spri WHERE spri.no_registrasi = pasien_rawat_jalan.no_registrasi) as spri,
 	(SELECT COUNT(*) FROM erm.asesmen_awal_medis WHERE asesmen_awal_medis.no_registrasi = pasien_rawat_jalan.no_registrasi) as asesmen_awal_medis,
+	(SELECT CASE 
+		WHEN EXISTS (
+			SELECT 1 
+			FROM erm.resume_medis_rawat_inap 
+			WHERE resume_medis_rawat_inap.no_registrasi = pasien_rawat_jalan.no_registrasi 
+			AND resume_medis_rawat_inap.status_verifikator = true
+			LIMIT 1
+		) THEN true
+		ELSE false
+	END) as status_verifikator,
 	GREATEST(
 		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_rawat_jalan.no_registrasi),
 		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rawat_jalan.no_registrasi)

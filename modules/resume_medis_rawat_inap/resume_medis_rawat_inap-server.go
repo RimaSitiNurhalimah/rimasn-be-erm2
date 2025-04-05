@@ -44,5 +44,6 @@ func (s *ResumeMedisRawatInapServer) Init() {
 		resumeMedisRouter.DELETE("/delete/:id", resumeMedisController.Delete)
 		resumeMedisRouter.GET("/getlist", resumeMedisController.GetList)
 		resumeMedisRouter.GET("/get-by-no-registrasi/:noRegistrasi", resumeMedisController.GetByNoRegistrasi)
+		resumeMedisRouter.GET("/get-by-no-registrasi-verifikator/:noRegistrasi", resumeMedisController.GetByNoRegistrasiVerified)
 	}
 }
