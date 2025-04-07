@@ -25,7 +25,7 @@ type PasienRawatJalanService interface {
 	GetAllPatientsCount(kdUnitBpjs, kdDokterBpjs, tanggalRegistrasi string) (map[string]interface{}, error)
 	GetByKodeBooking(kodeBooking, noRegistrasi string, statusKedatangan, statusSelesaiLayanan *bool) (PasienRawatJalan, error)
 	UpdateStatusSpri(noSep string, statusSpri PasienRawatJalanStatusSpri) error
-	UpdateKirimCasemix(noSep string) error
+	UpdateKirimCasemix(payload UpdateKirimCasemixPayload) error
 }
 
 type pasienRawatJalanService struct {
@@ -694,33 +694,18 @@ func (s *pasienRawatJalanService) UpdateStatusSpri(noSep string, statusSpri Pasi
 	return nil
 }
 
-func (s *pasienRawatJalanService) UpdateKirimCasemix(noSep string) error {
-	log.Printf("[INFO] Memulai UpdateKirimCasemix untuk SEP: %s", noSep)
+// Add this struct for the payload
+type UpdateKirimCasemixPayload struct {
+	NoSep        string `json:"no_sep"`
+	KirimCasemix string   `json:"kirim_casemix"`
+	KeteranganKoreksi string `json:"keterangan_koreksi"`
+}
 
-	// Query untuk mencari no_rm di semua tabel sekaligus menggunakan UNION
-	query := `
-		SELECT no_sep FROM (
-			SELECT no_sep FROM erm.pasien_rawat_jalan WHERE no_sep = ?
-			UNION 
-			SELECT no_sep FROM erm.pasien_rawat_inap WHERE no_sep = ?
-			UNION
-			SELECT no_sep FROM erm.pasien_igd WHERE no_sep = ?
-		) combined_results LIMIT 1
-	`
-
-	var pasienRM string
-	err := s.db.Raw(query, noSep, noSep, noSep).Scan(&pasienRM).Error
-	if err != nil {
-		log.Printf("[ERROR] Gagal mencari pasien dengan SEP %s: %v", noSep, err)
-		return fmt.Errorf("gagal menemukan pasien: %v", err)
+// Update the service implementation
+func (s *pasienRawatJalanService) UpdateKirimCasemix(payload UpdateKirimCasemixPayload) error {
+	if payload.NoSep == "" {
+		return fmt.Errorf("no_sep tidak boleh kosong")
 	}
-
-	if pasienRM == "" {
-		log.Printf("[ERROR] Tidak ditemukan pasien dengan SEP %s di semua tabel", noSep)
-		return fmt.Errorf("pasien dengan SEP number %s tidak ditemukan di semua pasien rawat jalan, rawat inap, dan IGD", noSep)
-	}
-
-	log.Printf("[INFO] Ditemukan pasien dengan RM: %s untuk SEP: %s", pasienRM, noSep)
 
 	tx := s.db.Begin()
 	defer func() {
@@ -733,12 +718,13 @@ func (s *pasienRawatJalanService) UpdateKirimCasemix(noSep string) error {
 	tables := []string{"erm.pasien_rawat_jalan", "erm.pasien_rawat_inap", "erm.pasien_igd"}
 	for _, table := range tables {
 		result := tx.Table(table).
-			Where("no_sep = ?", noSep).
-			Update("kirim_casemix", true)
+			Where("no_sep = ?", payload.NoSep).
+			Update("kirim_casemix", payload.KirimCasemix).
+			Update("keterangan_koreksi",payload.KeteranganKoreksi)
 
 		if result.Error != nil {
 			tx.Rollback()
-			log.Printf("[ERROR] Gagal mengupdate %s untuk no_sep %s: %v", table, noSep, result.Error)
+			log.Printf("[ERROR] Gagal mengupdate %s untuk no_sep %s: %v", table, payload.NoSep, result.Error)
 			return fmt.Errorf("gagal mengupdate %s: %v", table, result.Error)
 		}
 
@@ -746,10 +732,10 @@ func (s *pasienRawatJalanService) UpdateKirimCasemix(noSep string) error {
 	}
 
 	if err := tx.Commit().Error; err != nil {
-		log.Printf("[ERROR] Gagal commit transaksi untuk no_sep %s: %v", noSep, err)
+		log.Printf("[ERROR] Gagal commit transaksi untuk no_sep %s: %v", payload.NoSep, err)
 		return fmt.Errorf("gagal commit transaksi: %v", err)
 	}
 
-	log.Printf("[INFO] Berhasil mengupdate kirim_casemix untuk no_sep %s di semua tabel", noSep)
+	log.Printf("[INFO] Berhasil mengupdate kirim_casemix untuk no_sep %s di semua tabel", payload.NoSep)
 	return nil
 }
