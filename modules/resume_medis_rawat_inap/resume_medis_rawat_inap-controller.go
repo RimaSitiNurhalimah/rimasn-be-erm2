@@ -91,7 +91,19 @@ func (c *ResumeMedisRawatInapController) GetList(ctx *gin.Context) {
 
 func (c *ResumeMedisRawatInapController) GetByNoRegistrasi(ctx *gin.Context) {
 	noRegistrasi := ctx.Param("noRegistrasi")
-	result, err := c.service.GetByNoRegistrasi(noRegistrasi)
+	statusVerifikatorStr := ctx.Query("status_verifikator")
+
+	var statusVerifikator *bool
+	if statusVerifikatorStr != "" {
+		status, err := strconv.ParseBool(statusVerifikatorStr)
+		if err != nil {
+			ctx.JSON(http.StatusBadRequest, gin.H{"error": "Invalid status_verifikator parameter"})
+			return
+		}
+		statusVerifikator = &status
+	}
+
+	result, err := c.service.GetByNoRegistrasi(noRegistrasi, statusVerifikator)
 	if err != nil {
 		ctx.JSON(http.StatusNotFound, gin.H{"error": "Data tidak ditemukan"})
 		return
@@ -99,5 +111,21 @@ func (c *ResumeMedisRawatInapController) GetByNoRegistrasi(ctx *gin.Context) {
 
 	ctx.JSON(http.StatusOK, gin.H{
 		"data": result,
+	})
+}
+
+func (c *ResumeMedisRawatInapController) GetByNoRegistrasiVerified(ctx *gin.Context) {
+	noRegistrasi := ctx.Param("noRegistrasi")
+
+	resumeMedisList, err := c.service.GetByNoRegistrasiVerified(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{
+			"message": err.Error(),
+		})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"data": resumeMedisList,
 	})
 }

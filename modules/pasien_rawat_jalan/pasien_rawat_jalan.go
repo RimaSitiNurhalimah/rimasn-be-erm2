@@ -50,7 +50,7 @@ type PasienRawatJalan struct {
 	StatusSep            string    `json:"status_sep" gorm:"type:varchar(255)"`
 	AsesmenAwalMedis     int64     `json:"asesmen_awal_medis" gorm:"type:int8;default:0"`
 	StatusBilling        string    `json:"status_billing" gorm:"type:varchar(255)"`
-	KirimCasemix         bool      `json:"kirim_casemix" gorm:"type:boolean;default:false"`
+	KirimCasemix         string    `json:"kirim_casemix" gorm:"type:boolean;default:false"`
 	TanggalPulang        string    `json:"tanggal_pulang" gorm:"type:varchar(255)"`
 	NomorSuratMeninggal  string    `json:"nomor_surat_meninggal" gorm:"type:varchar(255)"`
 	TanggalMeninggal     string    `json:"tanggal_meninggal" gorm:"type:varchar(255)"`
@@ -58,6 +58,8 @@ type PasienRawatJalan struct {
 	Keterangan           string    `json:"keterangan" gorm:"type:text"`
 	SebabMeninggal       string    `json:"sebab_meninggal" gorm:"type:varchar(255)"`
 	StatusPulang         string    `json:"status_pulang" gorm:"type:varchar(255)"`
+	StatusVerifikator    bool      `json:"status_verifikator" gorm:"type:boolean;default:false"`
+	KeteranganKoreksi    string    `json:"keterangan_koreksi"`
 	CreatedAt            time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt            time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -81,5 +83,6 @@ type PasienRawatJalanStatusSpri struct {
 }
 
 type PasienRawatJalanStatusPasien struct {
-	KirimCasemix bool `json:"kirim_casemix"`
+	KirimCasemix      string `json:"kirim_casemix"`
+	KeteranganKoreksi string `json:"keterangan_koreksi"`
 }

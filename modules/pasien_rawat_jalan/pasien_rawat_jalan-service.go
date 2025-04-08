@@ -25,7 +25,7 @@ type PasienRawatJalanService interface {
 	GetAllPatientsCount(kdUnitBpjs, kdDokterBpjs, tanggalRegistrasi string) (map[string]interface{}, error)
 	GetByKodeBooking(kodeBooking, noRegistrasi string, statusKedatangan, statusSelesaiLayanan *bool) (PasienRawatJalan, error)
 	UpdateStatusSpri(noSep string, statusSpri PasienRawatJalanStatusSpri) error
-	UpdateKirimCasemix(noSep string) error
+	UpdateKirimCasemix(payload UpdateKirimCasemixPayload) error
 }
 
 type pasienRawatJalanService struct {
@@ -52,9 +52,37 @@ func (s *pasienRawatJalanService) GetList(
 	var pasienRawatJalan []PasienRawatJalan
 	var totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai int64
 	query := s.db.Model(&PasienRawatJalan{}).
-		Where("status_selesai_layanan = ? AND status_kedatangan = ?", false, true)
+		Select(`
+	pasien_rawat_jalan.*,
+	(SELECT COUNT(*) FROM erm.cppt WHERE cppt.no_registrasi = pasien_rawat_jalan.no_registrasi) as cppt,
+	(SELECT COUNT(*) FROM erm.order_radiologi WHERE order_radiologi.no_registrasi = pasien_rawat_jalan.no_registrasi) as order_radiologi,
+	(SELECT COUNT(*) FROM erm.order_lab WHERE order_lab.no_registrasi = pasien_rawat_jalan.no_registrasi) as order_lab,
+	(SELECT COUNT(*) FROM erm.order_obat WHERE order_obat.no_registrasi = pasien_rawat_jalan.no_registrasi) as order_obat,
+	(SELECT COUNT(*) FROM erm.diagnosa_sekunder WHERE diagnosa_sekunder.noregistrasi = pasien_rawat_jalan.no_registrasi) as diagnosa_dokter,
+	(SELECT COUNT(*) FROM erm.diagnosa_sekunder_perawat WHERE diagnosa_sekunder_perawat.noregistrasi = pasien_rawat_jalan.no_registrasi) as diagnosa_perawat,
+	(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter WHERE tindakan_cppt_dokter.noregistrasi = pasien_rawat_jalan.no_registrasi) as tindakan_cppt_dokter,
+	(SELECT COUNT(*) FROM erm.tindakan_cppt_perawat WHERE tindakan_cppt_perawat.noregistrasi = pasien_rawat_jalan.no_registrasi) as tindakan_cppt_perawat,
+	(SELECT COUNT(*) FROM erm.order_bhp WHERE order_bhp.no_registrasi = pasien_rawat_jalan.no_registrasi) as order_bhp,
+	(SELECT COUNT(*) FROM erm.order_amhp WHERE order_amhp.no_registrasi = pasien_rawat_jalan.no_registrasi) as order_amhp,
+	(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = pasien_rawat_jalan.no_registrasi) as tindakan,
+	(SELECT COUNT(*) FROM erm.spri WHERE spri.no_registrasi = pasien_rawat_jalan.no_registrasi) as spri,
+	(SELECT COUNT(*) FROM erm.asesmen_awal_medis WHERE asesmen_awal_medis.no_registrasi = pasien_rawat_jalan.no_registrasi) as asesmen_awal_medis,
+	(SELECT CASE 
+		WHEN EXISTS (
+			SELECT 1 
+			FROM erm.resume_medis_rawat_inap 
+			WHERE resume_medis_rawat_inap.no_registrasi = pasien_rawat_jalan.no_registrasi 
+			AND resume_medis_rawat_inap.status_verifikator = true
+			LIMIT 1
+		) THEN true
+		ELSE false
+	END) as status_verifikator,
+	GREATEST(
+		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_rawat_jalan.no_registrasi),
+		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rawat_jalan.no_registrasi)
+		) as koding
+		`).Where("status_selesai_layanan = ? AND status_kedatangan = ?", false, true)
 
-	// Apply existing filters
 	if search != "" {
 		query = query.Where("nama_pasien ILIKE ? OR no_rm ILIKE ? OR no_registrasi ILIKE ?",
 			"%"+search+"%", "%"+search+"%", "%"+search+"%")
@@ -75,21 +103,17 @@ func (s *pasienRawatJalanService) GetList(
 		query = query.Where("kd_instalasi = ?", kdInstansi)
 	}
 
-	// Handle date filtering
 	if tanggalRegistrasi != "" {
 		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
 	} else if tanggalAwal != "" || tanggalAkhir != "" {
-		// Validate that both dates are provided if one is provided
 		if tanggalAwal == "" || tanggalAkhir == "" {
 			return nil, 0, 0, 0, 0, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
 		}
 
-		// Convert string dates to proper date format for comparison
 		query = query.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
 			tanggalAwal, tanggalAkhir)
 	}
 
-	// Get total count for pagination
 	err := query.Count(&totalRow).Error
 	if err != nil {
 		return nil, 0, 0, 0, 0, 0, err
@@ -203,6 +227,16 @@ func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int,
 	(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = pasien_rawat_jalan.no_registrasi) as tindakan,
 	(SELECT COUNT(*) FROM erm.spri WHERE spri.no_registrasi = pasien_rawat_jalan.no_registrasi) as spri,
 	(SELECT COUNT(*) FROM erm.asesmen_awal_medis WHERE asesmen_awal_medis.no_registrasi = pasien_rawat_jalan.no_registrasi) as asesmen_awal_medis,
+	(SELECT CASE 
+		WHEN EXISTS (
+			SELECT 1 
+			FROM erm.resume_medis_rawat_inap 
+			WHERE resume_medis_rawat_inap.no_registrasi = pasien_rawat_jalan.no_registrasi 
+			AND resume_medis_rawat_inap.status_verifikator = true
+			LIMIT 1
+		) THEN true
+		ELSE false
+	END) as status_verifikator,
 	GREATEST(
 		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_rawat_jalan.no_registrasi),
 		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rawat_jalan.no_registrasi)
@@ -660,33 +694,18 @@ func (s *pasienRawatJalanService) UpdateStatusSpri(noSep string, statusSpri Pasi
 	return nil
 }
 
-func (s *pasienRawatJalanService) UpdateKirimCasemix(noSep string) error {
-	log.Printf("[INFO] Memulai UpdateKirimCasemix untuk SEP: %s", noSep)
+// Add this struct for the payload
+type UpdateKirimCasemixPayload struct {
+	NoSep        string `json:"no_sep"`
+	KirimCasemix string   `json:"kirim_casemix"`
+	KeteranganKoreksi string `json:"keterangan_koreksi"`
+}
 
-	// Query untuk mencari no_rm di semua tabel sekaligus menggunakan UNION
-	query := `
-		SELECT no_sep FROM (
-			SELECT no_sep FROM erm.pasien_rawat_jalan WHERE no_sep = ?
-			UNION 
-			SELECT no_sep FROM erm.pasien_rawat_inap WHERE no_sep = ?
-			UNION
-			SELECT no_sep FROM erm.pasien_igd WHERE no_sep = ?
-		) combined_results LIMIT 1
-	`
-
-	var pasienRM string
-	err := s.db.Raw(query, noSep, noSep, noSep).Scan(&pasienRM).Error
-	if err != nil {
-		log.Printf("[ERROR] Gagal mencari pasien dengan SEP %s: %v", noSep, err)
-		return fmt.Errorf("gagal menemukan pasien: %v", err)
+// Update the service implementation
+func (s *pasienRawatJalanService) UpdateKirimCasemix(payload UpdateKirimCasemixPayload) error {
+	if payload.NoSep == "" {
+		return fmt.Errorf("no_sep tidak boleh kosong")
 	}
-
-	if pasienRM == "" {
-		log.Printf("[ERROR] Tidak ditemukan pasien dengan SEP %s di semua tabel", noSep)
-		return fmt.Errorf("pasien dengan SEP number %s tidak ditemukan di semua pasien rawat jalan, rawat inap, dan IGD", noSep)
-	}
-
-	log.Printf("[INFO] Ditemukan pasien dengan RM: %s untuk SEP: %s", pasienRM, noSep)
 
 	tx := s.db.Begin()
 	defer func() {
@@ -699,12 +718,13 @@ func (s *pasienRawatJalanService) UpdateKirimCasemix(noSep string) error {
 	tables := []string{"erm.pasien_rawat_jalan", "erm.pasien_rawat_inap", "erm.pasien_igd"}
 	for _, table := range tables {
 		result := tx.Table(table).
-			Where("no_sep = ?", noSep).
-			Update("kirim_casemix", true)
+			Where("no_sep = ?", payload.NoSep).
+			Update("kirim_casemix", payload.KirimCasemix).
+			Update("keterangan_koreksi",payload.KeteranganKoreksi)
 
 		if result.Error != nil {
 			tx.Rollback()
-			log.Printf("[ERROR] Gagal mengupdate %s untuk no_sep %s: %v", table, noSep, result.Error)
+			log.Printf("[ERROR] Gagal mengupdate %s untuk no_sep %s: %v", table, payload.NoSep, result.Error)
 			return fmt.Errorf("gagal mengupdate %s: %v", table, result.Error)
 		}
 
@@ -712,10 +732,10 @@ func (s *pasienRawatJalanService) UpdateKirimCasemix(noSep string) error {
 	}
 
 	if err := tx.Commit().Error; err != nil {
-		log.Printf("[ERROR] Gagal commit transaksi untuk no_sep %s: %v", noSep, err)
+		log.Printf("[ERROR] Gagal commit transaksi untuk no_sep %s: %v", payload.NoSep, err)
 		return fmt.Errorf("gagal commit transaksi: %v", err)
 	}
 
-	log.Printf("[INFO] Berhasil mengupdate kirim_casemix untuk no_sep %s di semua tabel", noSep)
+	log.Printf("[INFO] Berhasil mengupdate kirim_casemix untuk no_sep %s di semua tabel", payload.NoSep)
 	return nil
 }

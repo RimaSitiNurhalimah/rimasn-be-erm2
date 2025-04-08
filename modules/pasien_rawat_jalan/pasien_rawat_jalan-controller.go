@@ -310,7 +310,15 @@ func (c *PasienRawatJalanController) UpdateKirimCasemix(ctx *gin.Context) {
 		return
 	}
 
-	err := c.service.UpdateKirimCasemix(noSep)
+	var payload UpdateKirimCasemixPayload
+	if err := ctx.ShouldBindJSON(&payload); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	payload.NoSep = noSep
+
+	err := c.service.UpdateKirimCasemix(payload)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return

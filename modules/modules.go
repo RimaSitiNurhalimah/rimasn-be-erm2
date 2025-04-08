@@ -11,6 +11,7 @@ import (
 	billingrekammedis "be-erm/modules/billing_rekam_medik"
 	billingsarana "be-erm/modules/billing_sarana"
 	"be-erm/modules/cppt"
+	gettotalbilling "be-erm/modules/get_total_billing"
 	laporankemenkes "be-erm/modules/laporan_kemenkes"
 	"be-erm/modules/order_ambulance"
 	orderamhp "be-erm/modules/order_amhp"
@@ -124,6 +125,7 @@ func (m *modules) Init() {
 	resumemedisrawatinap.NewResumeMedisRawatInapServer(api, m.db).Init()
 	rencana_kontrol.NewRencanaKontrolServer(api, m.db, m.nc).Init()
 	laporankemenkes.NewLaporanKemenkesServer(api, m.db, m.nc).Init()
+	gettotalbilling.NewBillingServer(api, m.db).Init()
 }
 
 type Version interface {
