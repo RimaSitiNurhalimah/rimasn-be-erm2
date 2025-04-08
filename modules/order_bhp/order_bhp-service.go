@@ -52,6 +52,7 @@ func (s *orderBhpService) CreateOrderBhp(input *OrderBhpCreate) (*OrderBhp, erro
 		NamaPoli:            input.NamaPoli,
 		TipePetugasMedis:    input.TipePetugasMedis,
 		KdPetugasMedis:      input.KdPetugasMedis,
+		NamaPetugasMedis:    input.NamaPetugasMedis,
 		KdTujuanOrder:       input.KdTujuanOrder,
 		TujuanOrder:         input.TujuanOrder,
 		KDGedung:            input.KDGedung,
