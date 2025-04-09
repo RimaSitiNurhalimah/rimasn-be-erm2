@@ -66,6 +66,8 @@ func (db *OrderLabController) GetListByNoRegistrasi(c *gin.Context) {
 	statusOrder := c.Query("status_order")
 	tipeLab := c.Query("tipe_lab")
 	noRm := c.Query("no_rm")
+	kdInstalasiStr := c.Query("kd_instalasi")
+	kdPetugasMedisStr := c.Query("kd_petugas_medis")
 
 	limit := 10
 	offset := 0
@@ -92,7 +94,23 @@ func (db *OrderLabController) GetListByNoRegistrasi(c *gin.Context) {
 		}
 	}
 
-	nonlist, totalRow, err := db.service.GetListOrderLab(noRegistrasi, limit, offset, page, search, statusOrder, tipeLab, noRm)
+	kdInstalasi := 0
+	if kdInstalasiStr != "" {
+		kd, err := strconv.Atoi(kdInstalasiStr)
+		if err == nil {
+			kdInstalasi = kd
+		}
+	}
+
+	kdPetugasMedis := 0
+	if kdPetugasMedisStr != "" {
+		kd, err := strconv.Atoi(kdPetugasMedisStr)
+		if err == nil {
+			kdPetugasMedis = kd
+		}
+	}
+
+	nonlist, totalRow, err := db.service.GetListOrderLab(noRegistrasi, limit, offset, page, search, statusOrder, tipeLab, noRm, kdInstalasi, kdPetugasMedis)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
