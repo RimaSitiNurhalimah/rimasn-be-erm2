@@ -142,6 +142,8 @@ func (s *service) GetLaporanKemenkes(filter FilterLaporan) ([]LaporanKemenkes, e
                     'P', p_count
                 )
             ) as golongan_umur,
+            SUM(COALESCE(l_count, 0)) as total_l,
+            SUM(COALESCE(p_count, 0)) as total_p,
             SUM(COALESCE(l_count, 0) + COALESCE(p_count, 0)) as total
         FROM age_categories
         GROUP BY kd_icd_10
@@ -175,6 +177,8 @@ func (s *service) GetLaporanKemenkes(filter FilterLaporan) ([]LaporanKemenkes, e
 			&laporan.KdICD10,
 			&laporan.JenisPenyakit,
 			&golonganUmurJSON,
+			&laporan.TotalL,
+			&laporan.TotalP,
 			&laporan.Total,
 		)
 		if err != nil {
