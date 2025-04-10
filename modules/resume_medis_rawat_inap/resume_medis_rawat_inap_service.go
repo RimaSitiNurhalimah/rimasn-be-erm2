@@ -37,6 +37,10 @@ type PatientTable struct {
 func (s *resumeMedisRawatInapService) Create(input *ResumeMedisRawatInapCreate) (*ResumeMedisRawatInap, error) {
 	tx := s.db.Begin()
 
+	// Check if record exists with same no_registrasi and status_verifikator = false
+	var existingResume ResumeMedisRawatInap
+	result := tx.Where("no_registrasi = ? AND status_verifikator = ?", input.NoRegistrasi, false).First(&existingResume)
+
 	now := time.Now()
 	resumeMedis := &ResumeMedisRawatInap{
 		ID:                        now.Format("20060102150405"),
@@ -98,9 +102,20 @@ func (s *resumeMedisRawatInapService) Create(input *ResumeMedisRawatInapCreate) 
 		StatusVerifikator:         false,
 	}
 
-	if err := tx.Create(resumeMedis).Error; err != nil {
+	if result.Error == nil {
+		resumeMedis.ID = existingResume.ID
+		if err := tx.Model(&existingResume).Updates(resumeMedis).Error; err != nil {
+			tx.Rollback()
+			return nil, fmt.Errorf("gagal mengupdate data: %w", err)
+		}
+	} else if result.Error == gorm.ErrRecordNotFound {
+		if err := tx.Create(resumeMedis).Error; err != nil {
+			tx.Rollback()
+			return nil, fmt.Errorf("gagal membuat data: %w", err)
+		}
+	} else {
 		tx.Rollback()
-		return nil, fmt.Errorf("gagal membuat data: %w", err)
+		return nil, fmt.Errorf("error saat mencari data: %w", result.Error)
 	}
 
 	tables := []string{
