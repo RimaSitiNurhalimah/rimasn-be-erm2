@@ -107,8 +107,8 @@ func (c *berkasDigitalController) Update(ctx *gin.Context) (BerkasDigital, error
 	var berkas BerkasDigital
 	var updateBerkas BerkasDigitalUpdate
 
-	if err := ctx.Request.ParseMultipartForm(10 << 20); err != nil {
-		return BerkasDigital{}, errors.New("permintaan tidak dapat diproses saat parsing form data")
+	if err := ctx.Request.ParseMultipartForm(100 << 20); err != nil {
+		return BerkasDigital{}, errors.New("permintaan tidak dapat diproses saat parsing form data" + err.Error())
 	}
 
 	jsonData := ctx.Request.FormValue("data")
@@ -117,7 +117,7 @@ func (c *berkasDigitalController) Update(ctx *gin.Context) (BerkasDigital, error
 	}
 
 	if err := json.Unmarshal([]byte(jsonData), &updateBerkas); err != nil {
-		return BerkasDigital{}, errors.New("format JSON tidak valid")
+		return BerkasDigital{}, errors.New("format JSON tidak valid" + err.Error())
 	}
 
 	berkas.ID = updateBerkas.ID
@@ -126,7 +126,7 @@ func (c *berkasDigitalController) Update(ctx *gin.Context) (BerkasDigital, error
 	if err == nil {
 		filename, err := helper.UploadToMinio(file, helper.BERKAS_DIGITAL)
 		if err != nil {
-			return BerkasDigital{}, errors.New("gagal mengupload file")
+			return BerkasDigital{}, errors.New("gagal mengupload file" + err.Error())
 		}
 		berkas.File = filename
 	}

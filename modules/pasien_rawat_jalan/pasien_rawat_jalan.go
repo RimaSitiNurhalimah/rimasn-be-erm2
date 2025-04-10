@@ -51,7 +51,6 @@ type PasienRawatJalan struct {
 	AsesmenAwalMedis     int64     `json:"asesmen_awal_medis" gorm:"type:int8;default:0"`
 	StatusBilling        string    `json:"status_billing" gorm:"type:varchar(255)"`
 	KirimCasemix         string    `json:"kirim_casemix" gorm:"type:boolean;default:false"`
-	FinalClaimAt         time.Time    `json:"final_claim_at"`
 	TanggalPulang        string    `json:"tanggal_pulang" gorm:"type:varchar(255)"`
 	NomorSuratMeninggal  string    `json:"nomor_surat_meninggal" gorm:"type:varchar(255)"`
 	TanggalMeninggal     string    `json:"tanggal_meninggal" gorm:"type:varchar(255)"`
@@ -84,7 +83,7 @@ type PasienRawatJalanStatusSpri struct {
 }
 
 type PasienRawatJalanStatusPasien struct {
-	KirimCasemix      string `json:"kirim_casemix"`
-	KeteranganKoreksi string `json:"keterangan_koreksi"`
+	KirimCasemix      string    `json:"kirim_casemix"`
+	KeteranganKoreksi string    `json:"keterangan_koreksi"`
 	FinalClaimAt      time.Time `json:"final_claim_at"`
 }

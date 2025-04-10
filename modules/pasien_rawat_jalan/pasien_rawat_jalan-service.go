@@ -690,7 +690,6 @@ type UpdateKirimCasemixPayload struct {
 	NoSep             string    `json:"no_sep"`
 	KirimCasemix      string    `json:"kirim_casemix"`
 	KeteranganKoreksi string    `json:"keterangan_koreksi"`
-	FinalClaimAt      time.Time `json:"final_claim_at"`
 }
 
 // Update the service implementation
@@ -712,10 +711,6 @@ func (s *pasienRawatJalanService) UpdateKirimCasemix(payload UpdateKirimCasemixP
 		updates := map[string]interface{}{
 			"kirim_casemix":      payload.KirimCasemix,
 			"keterangan_koreksi": payload.KeteranganKoreksi,
-		}
-
-		if strings.ToLower(payload.KirimCasemix) == "final" {
-			updates["final_claim_at"] = time.Now().Format("02-01-2006 15:04:05")
 		}
 
 		result := tx.Table(table).
