@@ -7,7 +7,6 @@ import (
 	"log"
 	"strings"
 	"time"
-
 	"gorm.io/gorm"
 )
 
@@ -16,8 +15,7 @@ type BerkasDigitalService interface {
 	Update(BerkasDigital) (BerkasDigital, error)
 	Delete(id string) error
 	GetList(limit, offset, page int64, search string) ([]BerkasDigital, int64, error)
-	GetByNoRM(noRM string) ([]BerkasDigital, error) 
-
+	GetByNoRM(noRM string) ([]BerkasDigital, error)
 }
 
 type berkasDigitalService struct {

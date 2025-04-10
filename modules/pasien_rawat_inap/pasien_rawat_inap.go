@@ -62,7 +62,7 @@ type PasienRawatInap struct {
 	Koding                      int64     `json:"koding" gorm:"type:int8;default:0"`
 	AsesmenAwalMedis            int64     `json:"asesmen_awal_medis" gorm:"type:int8;default:0"`
 	StatusBilling               string    `json:"status_billing" gorm:"type:varchar(255)"`
-	KirimCasemix                string      `json:"kirim_casemix" gorm:"type:boolean;default:false"`
+	KirimCasemix                string    `json:"kirim_casemix" gorm:"type:boolean;default:false"`
 	TanggalPulang               string    `json:"tanggal_pulang" gorm:"type:varchar(255)"`
 	NomorSuratMeninggal         string    `json:"nomor_surat_meninggal" gorm:"type:varchar(255)"`
 	TanggalMeninggal            string    `json:"tanggal_meninggal" gorm:"type:varchar(255)"`
@@ -72,6 +72,7 @@ type PasienRawatInap struct {
 	StatusPulang                string    `json:"status_pulang" gorm:"type:varchar(255)"`
 	StatusVerifikator           bool      `json:"status_verifikator" gorm:"type:boolean;default:false"`
 	KeteranganKoreksi           string    `json:"keterangan_koreksi"`
+	FinalClaimAt                time.Time    `json:"final_claim_at"`
 }
 
 type PasienRawatInapStatus struct {
