@@ -43,6 +43,7 @@ type Config struct {
 	MinioBucketNameFotoKepala          string `mapstructure:"MINIO_BUCKET_NAME_FOTO_KEPALA"`
 	MinioBucketNameFotoBadan          string `mapstructure:"MINIO_BUCKET_NAME_FOTO_BADAN"`
 	SimrsBaseUrl                       string `mapstructure:"SIMRS_BASE_URL"`
+	MinioBucketNameBerkasDigital      string `mapstructure:"MINIO_BUCKET_NAME_BERKAS_DIGITAL"`
 }
 
 func LoadConfig(path string) (config Config, err error) {

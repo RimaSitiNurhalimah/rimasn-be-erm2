@@ -7,6 +7,7 @@ import (
 	asesmen_keperawatan "be-erm/modules/asesmen_awal_keperawatan_gawat_darurat"
 	"be-erm/modules/askep_hemodialisa"
 	assesmenawalmedis "be-erm/modules/assesmen_awal_medis"
+	berkasdigital "be-erm/modules/berkas_digital"
 	billingbarang "be-erm/modules/billing_barang"
 	billingrekammedis "be-erm/modules/billing_rekam_medik"
 	billingsarana "be-erm/modules/billing_sarana"
@@ -126,6 +127,8 @@ func (m *modules) Init() {
 	rencana_kontrol.NewRencanaKontrolServer(api, m.db, m.nc).Init()
 	laporankemenkes.NewLaporanKemenkesServer(api, m.db, m.nc).Init()
 	gettotalbilling.NewBillingServer(api, m.db).Init()
+	berkasdigital.NewBerkasDigitalServer(api,m.db).Init()
+
 }
 
 type Version interface {
@@ -166,6 +169,7 @@ func (v *version) Run() {
 			&pengkajian_non_bedah.PengkajianNonBedah{},
 			&order_radiologi.OrderRadiologi{},
 			&order_radiologi.TindakanOrderRadiologi{},
+			
 		)
 		if err != nil {
 			log.Printf("Failed to auto migrate: %v", err)
