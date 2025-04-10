@@ -72,7 +72,6 @@ type PasienRawatInap struct {
 	StatusPulang                string    `json:"status_pulang" gorm:"type:varchar(255)"`
 	StatusVerifikator           bool      `json:"status_verifikator" gorm:"type:boolean;default:false"`
 	KeteranganKoreksi           string    `json:"keterangan_koreksi"`
-	FinalClaimAt                time.Time    `json:"final_claim_at"`
 }
 
 type PasienRawatInapStatus struct {
