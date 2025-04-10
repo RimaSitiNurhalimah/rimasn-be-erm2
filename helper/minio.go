@@ -33,6 +33,7 @@ const (
 	REFLEKS_KIRI_BEDAH     = "refleks-kiri-bedah"
 	FOTO_KEPALA            = "foto-kepala"
 	FOTO_BADAN             = "foto-badan"
+	BERKAS_DIGITAL         = "berkas-digital"
 )
 
 func UploadToMinio(file *multipart.FileHeader, jenis string) (string, error) {
@@ -98,6 +99,8 @@ func UploadToMinio(file *multipart.FileHeader, jenis string) (string, error) {
 		bucketName = config.MinioBucketNameFotoKepala
 	case FOTO_BADAN:
 		bucketName = config.MinioBucketNameFotoBadan
+	case BERKAS_DIGITAL:
+		bucketName = config.MinioBucketNameBerkasDigital
 
 	default:
 		return "", fmt.Errorf("jenis  tidak valid: %s", jenis)
@@ -169,6 +172,8 @@ func DeleteFromMinio(filename string, jenis string) error {
 		bucketName = config.MinioBucketNameFotoKepala
 	case FOTO_BADAN:
 		bucketName = config.MinioBucketNameFotoBadan
+	case BERKAS_DIGITAL:
+		bucketName = config.MinioBucketNameBerkasDigital
 
 	default:
 		return fmt.Errorf("jenis  tidak valid: %s", jenis)
@@ -245,6 +250,8 @@ func GetFileFromMinio(filename string, jenis string) (io.Reader, error) {
 		bucketName = config.MinioBucketNameFotoKepala
 	case FOTO_BADAN:
 		bucketName = config.MinioBucketNameFotoBadan
+	case BERKAS_DIGITAL:
+		bucketName = config.MinioBucketNameBerkasDigital
 
 	default:
 		return nil, fmt.Errorf("jenis  tidak valid: %s", jenis)
@@ -318,6 +325,8 @@ func GetMinioURL(filename string, jenis string) (string, error) {
 		bucketName = config.MinioBucketNameFotoKepala
 	case FOTO_BADAN:
 		bucketName = config.MinioBucketNameFotoBadan
+	case BERKAS_DIGITAL:
+		bucketName = config.MinioBucketNameBerkasDigital
 
 	default:
 		return "", fmt.Errorf("jenis tidak valid: %s", jenis)
