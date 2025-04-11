@@ -392,7 +392,6 @@ func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string, status Pasie
 		}
 	}
 
-	// Update status di database
 	result := tx.Model(&PasienRawatJalan{}).
 		Where("no_registrasi = ?", noRegistrasi).
 		Updates(updates)
@@ -407,16 +406,13 @@ func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string, status Pasie
 		return fmt.Errorf("no_registrasi %s tidak ditemukan", noRegistrasi)
 	}
 
-	// Update waktu antrian terlebih dahulu
 	if pasien.KodeBooking != "" {
 		log.Printf("[INFO] Mencoba update waktu antrian untuk kode booking: %s", pasien.KodeBooking)
 		log.Printf("[INFO] JenisResep yang akan dikirim ke update waktu: '%s'", jenisResep)
 
-		// Check status pendaftaran first
 		statusPendaftaran, err := s.simrs.GetStatusPendaftaran(1)
 		if err != nil {
 			log.Printf("[ERROR] Gagal mendapatkan status pendaftaran: %v", err)
-			// Continue execution despite the error
 		} else if statusPendaftaran.Status == "on" || statusPendaftaran.Status == "On" {
 			payload := simrs_client.UpdateWaktuAntrianPayload{
 				Kodebooking: pasien.KodeBooking,
@@ -428,13 +424,11 @@ func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string, status Pasie
 			log.Printf("[INFO] Mengirim payload update waktu antrian: %+v", payload)
 			response, err := s.simrs.UpdateWaktuAntrian(payload)
 
-			// Set status berdasarkan response
 			status := "failed"
 			if response != nil && response.Metadata.Code == 200 {
 				status = "success"
 			}
 
-			// Create and send task status dengan data dari response
 			taskStatus := simrs_client.TaskStatusPayload{
 				KodeBooking: pasien.KodeBooking,
 				TaskId:      5,
@@ -447,7 +441,6 @@ func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string, status Pasie
 
 			if err != nil {
 				if strings.Contains(err.Error(), "201") {
-					// Log the error but continue execution
 					log.Printf("[WARN] Update waktu antrian gagal: %v", err)
 				} else {
 					tx.Rollback()
@@ -466,10 +459,8 @@ func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string, status Pasie
 			}
 		}
 
-		// Tambah delay kecil sebelum menambah antrian farmasi
 		time.Sleep(1 * time.Second)
 
-		// Setelah update waktu antrian, tambahkan ke antrian farmasi jika ada resep
 		if hasOrderObat && jenisResep != "" {
 			nomorAntrean := 0
 			if orderObat.NomorAntrianFarmasi != "" {
@@ -696,9 +687,9 @@ func (s *pasienRawatJalanService) UpdateStatusSpri(noSep string, statusSpri Pasi
 
 // Add this struct for the payload
 type UpdateKirimCasemixPayload struct {
-	NoSep        string `json:"no_sep"`
-	KirimCasemix string   `json:"kirim_casemix"`
-	KeteranganKoreksi string `json:"keterangan_koreksi"`
+	NoSep             string    `json:"no_sep"`
+	KirimCasemix      string    `json:"kirim_casemix"`
+	KeteranganKoreksi string    `json:"keterangan_koreksi"`
 }
 
 // Update the service implementation
@@ -717,10 +708,14 @@ func (s *pasienRawatJalanService) UpdateKirimCasemix(payload UpdateKirimCasemixP
 
 	tables := []string{"erm.pasien_rawat_jalan", "erm.pasien_rawat_inap", "erm.pasien_igd"}
 	for _, table := range tables {
+		updates := map[string]interface{}{
+			"kirim_casemix":      payload.KirimCasemix,
+			"keterangan_koreksi": payload.KeteranganKoreksi,
+		}
+
 		result := tx.Table(table).
 			Where("no_sep = ?", payload.NoSep).
-			Update("kirim_casemix", payload.KirimCasemix).
-			Update("keterangan_koreksi",payload.KeteranganKoreksi)
+			Updates(updates)
 
 		if result.Error != nil {
 			tx.Rollback()

@@ -83,6 +83,7 @@ type PasienRawatJalanStatusSpri struct {
 }
 
 type PasienRawatJalanStatusPasien struct {
-	KirimCasemix      string `json:"kirim_casemix"`
-	KeteranganKoreksi string `json:"keterangan_koreksi"`
+	KirimCasemix      string    `json:"kirim_casemix"`
+	KeteranganKoreksi string    `json:"keterangan_koreksi"`
+	FinalClaimAt      time.Time `json:"final_claim_at"`
 }

@@ -42,6 +42,6 @@ func (s *LaporanKemenkesServer) Init() {
 
 	laporanRouter := s.router.Group(s.version + "/laporan-kemenkes")
 	{
-		laporanRouter.GET("get", laporanController.GetLaporanKemenkes)
+		laporanRouter.POST("get", laporanController.GetLaporanKemenkes)
 	}
 }
