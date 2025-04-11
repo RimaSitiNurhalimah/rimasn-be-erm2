@@ -48,7 +48,7 @@ type ResumeMedisRawatInap struct {
 	DiagnosaKoMorbiditas string `json:"diagnosa_ko_morbiditas"`
 	DiagnosisPA          string `json:"diagnosis_pa"`
 
-	MasalahUtamaYgDiHadapi string `json:"masalah_utama_yg_dihadapi"`
+	MasalahUtamaYgDiHadapi string `json:"masalah_utama_yg_di_hadapi"`
 	Konsultasi             string `json:"konsultasi"`
 
 	// Terapi
@@ -120,7 +120,7 @@ type ResumeMedisRawatInapCreate struct {
 	DiagnosaKomplikasi        string `json:"diagnosa_komplikasi"`
 	DiagnosaKoMorbiditas      string `json:"diagnosa_ko_morbiditas"`
 	DiagnosisPA               string `json:"diagnosis_pa"`
-	MasalahUtamaYgDiHadapi    string `json:"masalah_utama_yg_dihadapi"`
+	MasalahUtamaYgDiHadapi    string `json:"masalah_utama_yg_di_hadapi"`
 	Konsultasi                string `json:"konsultasi"`
 	TerapiMedisOperatif       string `json:"terapi_medis_operatif"`
 	TerapiMedisNonOperatif    string `json:"terapi_medis_non_operatif"`
@@ -180,7 +180,7 @@ type ResumeMedisRawatInapUpdate struct {
 	DiagnosaKomplikasi        string `json:"diagnosa_komplikasi"`
 	DiagnosaKoMorbiditas      string `json:"diagnosa_ko_morbiditas"`
 	DiagnosisPA               string `json:"diagnosis_pa"`
-	MasalahUtamaYgDiHadapi    string `json:"masalah_utama_yg_dihadapi"`
+	MasalahUtamaYgDiHadapi    string `json:"masalah_utama_yg_di_hadapi"`
 	Konsultasi                string `json:"konsultasi"`
 	TerapiMedisOperatif       string `json:"terapi_medis_operatif"`
 	TerapiMedisNonOperatif    string `json:"terapi_medis_non_operatif"`
