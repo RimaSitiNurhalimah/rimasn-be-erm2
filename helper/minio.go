@@ -6,10 +6,10 @@ import (
 	"io"
 	"log"
 	"mime/multipart"
-	"path/filepath"
+	// "path/filepath"
 	"time"
 
-	"github.com/google/uuid"
+	// "github.com/google/uuid"
 	"github.com/minio/minio-go/v7"
 	"github.com/minio/minio-go/v7/pkg/credentials"
 )
@@ -56,9 +56,7 @@ func UploadToMinio(file *multipart.FileHeader, jenis string) (string, error) {
 	}
 	defer src.Close()
 
-	ext := filepath.Ext(file.Filename)
-	filename := fmt.Sprintf("%s%s", uuid.New().String(), ext)
-
+	filename := file.Filename
 	objectName := fmt.Sprintf("%s/foto/%s", jenis, filename)
 
 	var bucketName string
@@ -101,12 +99,12 @@ func UploadToMinio(file *multipart.FileHeader, jenis string) (string, error) {
 		bucketName = config.MinioBucketNameFotoBadan
 	case BERKAS_DIGITAL:
 		bucketName = config.MinioBucketNameBerkasDigital
-
 	default:
-		return "", fmt.Errorf("jenis  tidak valid: %s", jenis)
+		return "", fmt.Errorf("jenis tidak valid: %s", jenis)
 	}
 
-	_, err = minioClient.PutObject(context.Background(),
+	_, err = minioClient.PutObject(
+		context.Background(),
 		bucketName,
 		objectName,
 		src,
@@ -119,6 +117,7 @@ func UploadToMinio(file *multipart.FileHeader, jenis string) (string, error) {
 
 	return filename, nil
 }
+
 
 func DeleteFromMinio(filename string, jenis string) error {
 	config, err := LoadConfig(".")
