@@ -18,7 +18,7 @@ import (
 
 type PasienRawatJalanService interface {
 	GetList(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, tanggalRegistrasi string) ([]PasienRawatJalan, int64, int64, int64, int64, int64, error)
-	GetListSelesaiLayanan(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, caraBayar string, tanggalRegistrasi string) ([]PasienRawatJalan, int64, error)
+	GetListSelesaiLayanan(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, caraBayar string, tanggalRegistrasi string, statusSelesaiLayanan *bool) ([]PasienRawatJalan, int64, error)
 	UpdateStatus(noRegistrasi string, status PasienRawatJalanStatus) error
 	GetByNoRegistrasi(noRegistrasi string) (PasienRawatJalan, error)
 	SendStatus(noRegistrasi string) error
@@ -203,7 +203,7 @@ func (s *pasienRawatJalanService) GetList(
 	return pasienRawatJalan, totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai, nil
 }
 
-func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, caraBayar string, tanggalRegistrasi string) ([]PasienRawatJalan, int64, error) {
+func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, caraBayar string, tanggalRegistrasi string, statusSelesaiLayanan *bool) ([]PasienRawatJalan, int64, error) {
 	var admLayanans []PasienRawatJalan
 	var totalRow int64
 
@@ -275,6 +275,10 @@ func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int,
 	}
 	if KDInstansi != "" {
 		query = query.Where("kd_instalasi = ?", KDInstansi)
+	}
+
+	if statusSelesaiLayanan != nil {
+		query = query.Where("status_selesai_layanan = ?", statusSelesaiLayanan)
 	}
 
 	if caraBayar != "" {
@@ -687,9 +691,9 @@ func (s *pasienRawatJalanService) UpdateStatusSpri(noSep string, statusSpri Pasi
 
 // Add this struct for the payload
 type UpdateKirimCasemixPayload struct {
-	NoSep             string    `json:"no_sep"`
-	KirimCasemix      string    `json:"kirim_casemix"`
-	KeteranganKoreksi string    `json:"keterangan_koreksi"`
+	NoSep             string `json:"no_sep"`
+	KirimCasemix      string `json:"kirim_casemix"`
+	KeteranganKoreksi string `json:"keterangan_koreksi"`
 }
 
 // Update the service implementation

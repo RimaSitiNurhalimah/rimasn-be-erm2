@@ -95,12 +95,22 @@ func (controller *pasienIGDController) GetListPasienSelesai(c *gin.Context) {
 	caraBayar := c.DefaultQuery("cara_bayar", "")
 	tanggalAwal := c.DefaultQuery("tanggal_awal", "")
 	tanggalAkhir := c.DefaultQuery("tanggal_akhir", "")
+	statusSelesaiLayananStr := c.DefaultQuery("status_selesai_layanan","")
+
+	var statusSelesaiLayanan *bool
+
+	if statusSelesaiLayananStr != "" {
+		val, err := strconv.ParseBool(statusSelesaiLayananStr)
+		if err == nil {
+			statusSelesaiLayanan = &val
+		}
+	}
 
 	if page > 1 {
 		offset = (page - 1) * limit
 	}
 
-	pasienIgd, totalRow, err := controller.service.GetListPasienSelesai(limit, offset, page, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi, caraBayar, tanggalAwal, tanggalAkhir)
+	pasienIgd, totalRow, err := controller.service.GetListPasienSelesai(limit, offset, page, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi, caraBayar, tanggalAwal, tanggalAkhir, statusSelesaiLayanan)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
