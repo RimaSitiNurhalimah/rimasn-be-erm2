@@ -13,12 +13,10 @@ import (
 	"gorm.io/gorm"
 )
 
-
-
 type PasienIGDService interface {
 	GetList(limit, offset, page int, kd_dokter *int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string, tanggalAwal, tanggalAkhir string) ([]PasienIgd, int64, int64, int64, int64, int64, error)
 	UpdateStatus(no_registrasi string, status PasienIgdStatus) error
-	GetListPasienSelesai(limit, offset, page int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string, caraBayar string, tanggalAwal, tanggalAkhir string) ([]PasienIgd, int64, error)
+	GetListPasienSelesai(limit, offset, page int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string, caraBayar string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool) ([]PasienIgd, int64, error)
 	GetListByNoRegistrasi(no_registrasi string) (*PasienIgd, error)
 	SendStatus(noRegistrasi string) error
 	UpdateStatusSpri(noSep string, statusSpri PasienIgdStatusSpri) error
@@ -156,7 +154,7 @@ func (service *pasienIGDService) GetList(limit, offset, page int, kd_dokter *int
 	return pasienIgd, totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai, nil
 }
 
-func (service *pasienIGDService) GetListPasienSelesai(limit, offset, page int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string, caraBayar string, tanggalAwal, tanggalAkhir string) ([]PasienIgd, int64, error) {
+func (service *pasienIGDService) GetListPasienSelesai(limit, offset, page int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string, caraBayar string, tanggalAwal, tanggalAkhir string, statusSelsaiLayanan *bool) ([]PasienIgd, int64, error) {
 	var pasienIgd []PasienIgd
 	var totalRow int64
 
@@ -211,6 +209,9 @@ func (service *pasienIGDService) GetListPasienSelesai(limit, offset, page int, t
 	}
 	if caraBayar != "" {
 		query = query.Where("LOWER(cara_bayar) = ?", strings.ToLower(caraBayar))
+	}
+	if statusSelsaiLayanan != nil {
+		query = query.Where("status_selesai_layanan = ?", statusSelsaiLayanan)
 	}
 
 	if tanggalAwal != "" || tanggalAkhir != "" {
