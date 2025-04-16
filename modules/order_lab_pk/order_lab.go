@@ -114,6 +114,8 @@ type OrderLabUpdate struct {
 	TanggalOrder          string `json:"tanggal_order" gorm:"column:tanggal_order"`
 	TujuanOrder           string `json:"tujuan_order" gorm:"column:tujuan_order;type:varchar(255);"`
 	TanggalRencanaPeriksa string `json:"tanggal_rencana_periksa" gorm:"column:tanggal_rencana_periksa;type:varchar(225);"`
+	Lokasi                string `json:"lokasi" gorm:"column:lokasi;type:varchar(225);"`
+	CaraPengambilanBahan  string `json:"cara_pengambilan_bahan" gorm:"column:cara_pengambilan_bahan;type:varchar(225);"`
 }
 
 type PayloadOrderLab struct {
