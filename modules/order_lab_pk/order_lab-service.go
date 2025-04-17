@@ -406,7 +406,7 @@ Jumlah Sample: %d
 
 func (s *orderLabService) Update(nomorOrderLab string, input *OrderLabUpdate) (*OrderLab, error) {
 	var orderLab OrderLab
-
+                                                                                                                                                                        
 	if err := s.database.Table("erm.order_lab").
 		Where("nomor_order = ?", nomorOrderLab).
 		First(&orderLab).Error; err != nil {
