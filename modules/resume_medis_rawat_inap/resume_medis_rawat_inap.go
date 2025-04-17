@@ -83,7 +83,6 @@ type ResumeMedisRawatInap struct {
 	nip                  string `json:"nip"`
 	StatusVerifikator    bool   `json:"status_verifikator"`
 
-
 	CreatedAt time.Time `gorm:"autoCreateTime"`
 	UpdatedAt time.Time `gorm:"autoUpdateTime"`
 }
