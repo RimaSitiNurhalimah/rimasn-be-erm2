@@ -83,9 +83,6 @@ type ResumeMedisRawatInap struct {
 	nip                  string `json:"nip"`
 	StatusVerifikator    bool   `json:"status_verifikator"`
 
-	TransfusiDarah  string `json:"transfusi_darah"`
-	JumlahLabuDarah string `json:"jumlah_labu_darah"`
-	PA              string `json:"pa"`
 
 	CreatedAt time.Time `gorm:"autoCreateTime"`
 	UpdatedAt time.Time `gorm:"autoUpdateTime"`
@@ -150,9 +147,6 @@ type ResumeMedisRawatInapCreate struct {
 	nik                       string `json:"nik"`
 	nip                       string `json:"nip"`
 	StatusVerifikator         bool   `json:"status_verifikator"`
-	TransfusiDarah            string `json:"transfusi_darah"`
-	JumlahLabuDarah           string `json:"jumlah_labu_darah"`
-	PA                        string `json:"pa"`
 }
 
 type ResumeMedisRawatInapUpdate struct {
@@ -213,7 +207,4 @@ type ResumeMedisRawatInapUpdate struct {
 	nik                       string `json:"nik"`
 	nip                       string `json:"nip"`
 	StatusVerifikator         bool   `json:"status_verifikator"`
-	TransfusiDarah            string `json:"transfusi_darah"`
-	JumlahLabuDarah           string `json:"jumlah_labu_darah"`
-	PA                        string `json:"pa"`
 }
