@@ -100,6 +100,9 @@ func (s *resumeMedisRawatInapService) Create(input *ResumeMedisRawatInapCreate) 
 		nik:                       input.nik,
 		nip:                       input.nip,
 		StatusVerifikator:         false,
+		TransfusiDarah:            input.TransfusiDarah,
+		JumlahLabuDarah:           input.JumlahLabuDarah,
+		PA:                        input.PA,
 	}
 
 	if result.Error == nil {
@@ -226,6 +229,9 @@ func (s *resumeMedisRawatInapService) Update(id string, input *ResumeMedisRawatI
 			"tanggal_menyerahkan":         input.TanggalMenyerahkan,
 			"nik":                         input.nik,
 			"nip":                         input.nip,
+			"transfusi_darah":             input.TransfusiDarah,
+			"jumlah_labu_darah":           input.JumlahLabuDarah,
+			"pa":                          input.PA,
 		}).Error; err != nil {
 			tx.Rollback()
 			return nil, fmt.Errorf("gagal mengupdate data: %w", err)
@@ -298,6 +304,9 @@ func (s *resumeMedisRawatInapService) Update(id string, input *ResumeMedisRawatI
 		nik:                       input.nik,
 		nip:                       input.nip,
 		StatusVerifikator:         input.StatusVerifikator,
+		TransfusiDarah:            input.TransfusiDarah,
+		JumlahLabuDarah:           input.JumlahLabuDarah,
+		PA:                        input.PA,
 	}
 
 	if err := tx.Create(&newData).Error; err != nil {
@@ -364,6 +373,9 @@ func (s *resumeMedisRawatInapService) Update(id string, input *ResumeMedisRawatI
 					"tanggal_menyerahkan":         input.TanggalMenyerahkan,
 					"nik":                         input.nik,
 					"nip":                         input.nip,
+					"transfusi_darah":             input.TransfusiDarah,
+					"jumlah_labu_darah":           input.JumlahLabuDarah,
+					"pa":                          input.PA,
 				}).Error; err != nil {
 					tx.Rollback()
 					return nil, fmt.Errorf("gagal mengupdate data: %w", err)
