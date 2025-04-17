@@ -76,14 +76,19 @@ type ResumeMedisRawatInap struct {
 	Poli       string `json:"poli"`
 	LainLain   string `json:"lain_lain"`
 
-	KDPetugasMenyerahkan string    `json:"kd_petugas_menyerahkan"`
-	PetugasMenyerahkan   string    `json:"petugas_menyerahkan"`
-	TanggalMenyerahkan   string    `json:"tanggal_menyerahkan"`
-	nik                  string    `json:"nik"`
-	nip                  string    `json:"nip"`
-	StatusVerifikator    bool      `json:"status_verifikator"`
-	CreatedAt            time.Time `gorm:"autoCreateTime"`
-	UpdatedAt            time.Time `gorm:"autoUpdateTime"`
+	KDPetugasMenyerahkan string `json:"kd_petugas_menyerahkan"`
+	PetugasMenyerahkan   string `json:"petugas_menyerahkan"`
+	TanggalMenyerahkan   string `json:"tanggal_menyerahkan"`
+	nik                  string `json:"nik"`
+	nip                  string `json:"nip"`
+	StatusVerifikator    bool   `json:"status_verifikator"`
+
+	TransfusiDarah  string `json:"transfusi_darah"`
+	JumlahLabuDarah string `json:"jumlah_labu_darah"`
+	PA              string `json:"pa"`
+
+	CreatedAt time.Time `gorm:"autoCreateTime"`
+	UpdatedAt time.Time `gorm:"autoUpdateTime"`
 }
 
 // Add these structs after your existing ResumeMedisRawatInap struct
@@ -145,6 +150,9 @@ type ResumeMedisRawatInapCreate struct {
 	nik                       string `json:"nik"`
 	nip                       string `json:"nip"`
 	StatusVerifikator         bool   `json:"status_verifikator"`
+	TransfusiDarah            string `json:"transfusi_darah"`
+	JumlahLabuDarah           string `json:"jumlah_labu_darah"`
+	PA                        string `json:"pa"`
 }
 
 type ResumeMedisRawatInapUpdate struct {
@@ -205,4 +213,7 @@ type ResumeMedisRawatInapUpdate struct {
 	nik                       string `json:"nik"`
 	nip                       string `json:"nip"`
 	StatusVerifikator         bool   `json:"status_verifikator"`
+	TransfusiDarah            string `json:"transfusi_darah"`
+	JumlahLabuDarah           string `json:"jumlah_labu_darah"`
+	PA                        string `json:"pa"`
 }
