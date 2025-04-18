@@ -9,7 +9,7 @@ type BerkasDigital struct {
 	File             string    `json:"file"`
 	UrlFile          string    `json:"url_file"`
 	NoRm             string    `json:"no_rm"`
-	KdPetugasMedis   string    `json:"kd_petugas_medis"`
+	KdPetugasMedis   int64    `json:"kd_petugas_medis"`
 	NamaPetugasMedis string    `json:"nama_petugas_nedis"`
 	TipePetugasMedis string    `json:"tipe_petugas_medis"`
 	CreatedAt        time.Time `json:"created_at"`
@@ -20,7 +20,7 @@ type BerkasDigitalCreate struct {
 	Judul            string `json:"judul"`
 	Keterangan       string `json:"keterangan"`
 	NoRm             string `json:"no_rm"`
-	KdPetugasMedis   string `json:"kd_petugas_medis"`
+	KdPetugasMedis   int64  `json:"kd_petugas_medis"`
 	NamaPetugasMedis string `json:"nama_petugas_medis"`
 	TipePetugasMedis string `json:"tipe_petugas_medis"`
 }
@@ -29,7 +29,7 @@ type BerkasDigitalUpdate struct {
 	ID               string `json:"id"`
 	Judul            string `json:"judul"`
 	Keterangan       string `json:"keterangan"`
-	KdPetugasMedis   string `json:"kd_petugas_medis"`
+	KdPetugasMedis   int64  `json:"kd_petugas_medis"`
 	NamaPetugasMedis string `json:"nama_petugas_medis"`
 	TipePetugasMedis string `json:"tipe_petugas_medis"`
 }
