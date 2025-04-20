@@ -72,6 +72,18 @@ type PasienRawatInap struct {
 	StatusPulang                string    `json:"status_pulang" gorm:"type:varchar(255)"`
 	StatusVerifikator           bool      `json:"status_verifikator" gorm:"type:boolean;default:false"`
 	KeteranganKoreksi           string    `json:"keterangan_koreksi"`
+	NaikKelasRawat              string    `json:"naik_kelas_rawat" gorm:"type:varchar(255)"`
+	TanggalMulaiNaik            string    `json:"tanggal_mulai_naik" gorm:"type:varchar(255)"`
+	KelasRawatKode              string    `json:"kelas_rawat_kode" gorm:"type:varchar(255)"`
+	KelasRawatNama              string    `json:"kelas_rawat_nama" gorm:"type:varchar(255)"`
+	KelasRawatPembiayaanKode    string    `json:"kelas_rawat_pembiayaan_kode" gorm:"type:varchar(255)"`
+	KelasRawatPembiayaanNama    string    `json:"kelas_rawat_pembiayaan_nama" gorm:"type:varchar(255)"`
+	KelasRawatPenanggungJawab   string    `json:"kelas_rawat_penanggung_jawab" gorm:"type:varchar(255)"`
+	Cob                         string    `json:"cob" gorm:"type:varchar(255)"`
+	CobNama                     string    `json:"cob_nama" gorm:"type:varchar(255)"`
+	CobKode                     string    `json:"cob_kode" gorm:"type:varchar(255)"`
+	CobNoPeserta                string    `json:"cob_no_peserta" gorm:"type:varchar(255)"`
+	KelasRawat                  string    `json:"kelas_rawat" gorm:"type:varchar(255)"`
 }
 
 type PasienRawatInapStatus struct {

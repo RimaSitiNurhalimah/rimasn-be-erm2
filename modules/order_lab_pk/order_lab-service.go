@@ -88,6 +88,7 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, erro
 			Bed:                   input.Bed,
 			CaraPengambilanBahan:  input.CaraPengambilanBahan,
 			Lokasi:                input.Lokasi,
+			TanggalRegistrasi:     input.TanggalRegistrasi,
 			WaktuOrder:            now.Format("15:04:05"),
 			Draf:                  now.Format("02-01-2006 15:04:05"),
 			TanggalOrder:          now.Format("02-01-2006"),
@@ -158,6 +159,7 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, erro
 		Bed:                   input.Bed,
 		CaraPengambilanBahan:  input.CaraPengambilanBahan,
 		Lokasi:                input.Lokasi,
+		TanggalRegistrasi:     input.TanggalRegistrasi,
 		WaktuOrder:            now.Format("15:04:05"),
 		Draf:                  now.Format("02-01-2006 15:04:05"),
 		TanggalOrder:          now.Format("02-01-2006"),
@@ -346,6 +348,7 @@ func (s *orderLabService) Publish(nomorOrderLab string) error {
 			Bed:                   orderObat.Bed,
 			CaraPengambilanBahan:  orderObat.CaraPengambilanBahan,
 			Lokasi:                orderObat.Lokasi,
+			TanggalRegistrasi:     orderObat.TanggalRegistrasi,
 			WaktuPemeriksaan:      orderObat.WaktuPemeriksaan,
 			KirimKeLab:            now.Format("02-01-2006 15:04:05"),
 		},
@@ -403,7 +406,7 @@ Jumlah Sample: %d
 
 func (s *orderLabService) Update(nomorOrderLab string, input *OrderLabUpdate) (*OrderLab, error) {
 	var orderLab OrderLab
-
+                                                                                                                                                                        
 	if err := s.database.Table("erm.order_lab").
 		Where("nomor_order = ?", nomorOrderLab).
 		First(&orderLab).Error; err != nil {
@@ -422,6 +425,8 @@ func (s *orderLabService) Update(nomorOrderLab string, input *OrderLabUpdate) (*
 	orderLab.KDRuangan = input.KDRuangan
 	orderLab.Ruangan = input.Ruangan
 	orderLab.TujuanOrder = input.TujuanOrder
+	orderLab.Lokasi = input.Lokasi
+	orderLab.CaraPengambilanBahan = input.CaraPengambilanBahan
 
 	if err := s.database.Table("erm.order_lab").
 		Where("nomor_order = ?", nomorOrderLab).
@@ -687,6 +692,7 @@ func (s *orderLabService) PublishTindakanLab(nomorOrderOrNoRegistrasi string) er
 				KdDokterLab:           orderLab.KdDokterLab,
 				NamaDokterLab:         orderLab.NamaDokterLab,
 				WaktuPemeriksaan:      orderLab.WaktuPemeriksaan,
+				TanggalRegistrasi:     orderLab.TanggalRegistrasi,
 				KirimKeLab:            now.Format("02-01-2006 15:04:05"),
 				Diterima:              now.Format("15:04:05"),
 				Selesai:               now.Format("15:04:05"),

@@ -37,7 +37,7 @@ func (c *berkasDigitalController) Create(ctx *gin.Context) (BerkasDigital, error
 	var berkas BerkasDigital
 	var createBerkas BerkasDigitalCreate
 
-	if err := ctx.Request.ParseMultipartForm(10 << 20); err != nil {
+	if err := ctx.Request.ParseMultipartForm(500 << 20); err != nil {
 		return BerkasDigital{}, errors.New("permintaan tidak dapat diproses saat parsing form data")
 	}
 
@@ -62,6 +62,9 @@ func (c *berkasDigitalController) Create(ctx *gin.Context) (BerkasDigital, error
 	berkas.Judul = createBerkas.Judul
 	berkas.Keterangan = createBerkas.Keterangan
 	berkas.NoRm = createBerkas.NoRm
+	berkas.KdPetugasMedis = createBerkas.KdPetugasMedis
+	berkas.NamaPetugasMedis = createBerkas.NamaPetugasMedis
+	berkas.TipePetugasMedis = createBerkas.TipePetugasMedis
 
 	result, err := c.service.Create(berkas)
 	if err != nil {
@@ -102,12 +105,11 @@ func (c *berkasDigitalController) Delete(ctx *gin.Context) error {
 	return nil
 }
 
-
 func (c *berkasDigitalController) Update(ctx *gin.Context) (BerkasDigital, error) {
 	var berkas BerkasDigital
 	var updateBerkas BerkasDigitalUpdate
 
-	if err := ctx.Request.ParseMultipartForm(100 << 20); err != nil {
+	if err := ctx.Request.ParseMultipartForm(500 << 20); err != nil {
 		return BerkasDigital{}, errors.New("permintaan tidak dapat diproses saat parsing form data" + err.Error())
 	}
 
@@ -133,6 +135,9 @@ func (c *berkasDigitalController) Update(ctx *gin.Context) (BerkasDigital, error
 
 	berkas.Judul = updateBerkas.Judul
 	berkas.Keterangan = updateBerkas.Keterangan
+	berkas.KdPetugasMedis = updateBerkas.KdPetugasMedis
+	berkas.NamaPetugasMedis = updateBerkas.NamaPetugasMedis
+	berkas.TipePetugasMedis = updateBerkas.TipePetugasMedis
 
 	result, err := c.service.Update(berkas)
 	if err != nil {

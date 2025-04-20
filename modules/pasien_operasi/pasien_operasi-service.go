@@ -298,6 +298,9 @@ func (s *pasienOperasiService) UpdateOperasi(nomorOrder string, input *UpdateOpe
 	orderOperasi.TindakanOperasi = input.TindakanOperasi
 	orderOperasi.Icd9 = input.Icd9
 	orderOperasi.Icd10 = input.Icd10
+	orderOperasi.TransfusiDarah = input.TransfusiDarah
+	orderOperasi.JumlahLabuDarah = input.JumlahLabuDarah
+	orderOperasi.PA = input.PA
 
 	if err := s.database.Table("erm.pasien_operasi").
 		Where("nomor_order = ?", nomorOrder).
@@ -347,6 +350,9 @@ func (s *pasienOperasiService) UpdateDokterOperator(nomorOrder string, input *Up
 	orderOperasi.TindakanOperasi = input.TindakanOperasi
 	orderOperasi.Icd9 = input.Icd9
 	orderOperasi.Icd10 = input.Icd10
+	orderOperasi.TransfusiDarah = input.TransfusiDarah
+	orderOperasi.JumlahLabuDarah = input.JumlahLabuDarah
+	orderOperasi.PA = input.PA
 
 	if err := s.database.Table("erm.pasien_operasi").
 		Where("nomor_order = ?", nomorOrder).

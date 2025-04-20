@@ -51,6 +51,7 @@ type OrderLab struct {
 	Selesai               string    `json:"selesai" gorm:"column:selesai;type:varchar(225);"`
 	Diterima              string    `json:"diterima" gorm:"column:diterima;type:varchar(225);"`
 	StatusOrder           string    `json:"status_order" gorm:"column:status_order;type:varchar(225);"`
+	TanggalRegistrasi     string    `json:"tanggal_registrasi" gorm:"column:tanggal_registrasi;type:varchar(225);"`
 	CreatedAt             time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt             time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -99,6 +100,7 @@ type OrderLabCreate struct {
 	WaktuHasil            string `json:"waktu_hasil" gorm:"column:waktu_hasil"`
 	WaktuOrder            string `json:"waktu_order"`
 	Draf                  string `json:"draf"`
+	TanggalRegistrasi     string `json:"tanggal_registrasi" gorm:"column:tanggal_registrasi;type:varchar(225);"`
 }
 
 type OrderLabUpdate struct {
@@ -114,6 +116,8 @@ type OrderLabUpdate struct {
 	TanggalOrder          string `json:"tanggal_order" gorm:"column:tanggal_order"`
 	TujuanOrder           string `json:"tujuan_order" gorm:"column:tujuan_order;type:varchar(255);"`
 	TanggalRencanaPeriksa string `json:"tanggal_rencana_periksa" gorm:"column:tanggal_rencana_periksa;type:varchar(225);"`
+	Lokasi                string `json:"lokasi" gorm:"column:lokasi;type:varchar(225);"`
+	CaraPengambilanBahan  string `json:"cara_pengambilan_bahan" gorm:"column:cara_pengambilan_bahan;type:varchar(225);"`
 }
 
 type PayloadOrderLab struct {

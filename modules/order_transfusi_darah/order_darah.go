@@ -35,6 +35,7 @@ type OrderTransfusiDarah struct {
 	Selesai            string    `json:"selesai" gorm:"column:selesai;type:varchar(255);"`
 	StatusOrder        string    `json:"status_order" gorm:"column:status_order;type:varchar(255);"`
 	KirimKeTd          string    `json:"kirim_ke_td" gorm:"column:kirim_ke_td;type:varchar(255);"`
+	TanggalRegistrasi  string    `json:"tanggal_registrasi" gorm:"column:tanggal_registrasi;type:varchar(255);"`
 	CreatedAt          time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt          time.Time `json:"-" gorm:"autoCreateTime"`
 }
@@ -71,6 +72,7 @@ type OrderTransfusiDarahCreate struct {
 	Selesai            string `json:"selesai" gorm:"column:selesai;type:varchar(255);"`
 	StatusOrder        string `json:"status_order" gorm:"column:status_order;type:varchar(255);"`
 	KirimKeTd          string `json:"kirim_ke_td" gorm:"column:kirim_ke_td;type:varchar(255);"`
+	TanggalRegistrasi  string `json:"tanggal_registrasi" gorm:"column:tanggal_registrasi;type:varchar(255);"`
 }
 
 type OrderJasaTransfusiDarah struct {
