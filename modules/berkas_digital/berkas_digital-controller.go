@@ -65,6 +65,7 @@ func (c *berkasDigitalController) Create(ctx *gin.Context) (BerkasDigital, error
 	berkas.KdPetugasMedis = createBerkas.KdPetugasMedis
 	berkas.NamaPetugasMedis = createBerkas.NamaPetugasMedis
 	berkas.TipePetugasMedis = createBerkas.TipePetugasMedis
+	berkas.NoRegistrasi = createBerkas.NoRegistrasi
 
 	result, err := c.service.Create(berkas)
 	if err != nil {
@@ -138,6 +139,7 @@ func (c *berkasDigitalController) Update(ctx *gin.Context) (BerkasDigital, error
 	berkas.KdPetugasMedis = updateBerkas.KdPetugasMedis
 	berkas.NamaPetugasMedis = updateBerkas.NamaPetugasMedis
 	berkas.TipePetugasMedis = updateBerkas.TipePetugasMedis
+	berkas.NoRegistrasi = updateBerkas.NoRegistrasi
 
 	result, err := c.service.Update(berkas)
 	if err != nil {
