@@ -16,6 +16,7 @@ type BerkasDigitalController interface {
 	GetList(ctx *gin.Context) (ListResponse, error)
 	Delete(ctx *gin.Context) error
 	GetByNoRM(ctx *gin.Context) (ListResponse, error)
+	GetByNoRegistrasi(ctx *gin.Context) (ListResponse, error)
 }
 
 type berkasDigitalController struct {
@@ -47,14 +48,14 @@ func (c *berkasDigitalController) Create(ctx *gin.Context) (BerkasDigital, error
 	}
 
 	if err := json.Unmarshal([]byte(jsonData), &createBerkas); err != nil {
-		return BerkasDigital{}, errors.New("format JSON tidak valid")
+		return BerkasDigital{}, err
 	}
 
 	file, err := ctx.FormFile("file")
 	if err == nil {
 		filename, err := helper.UploadToMinio(file, helper.BERKAS_DIGITAL)
 		if err != nil {
-			return BerkasDigital{}, errors.New("gagal mengupload file")
+			return BerkasDigital{}, errors.New("gagal mengupload file" + err.Error())
 		}
 		berkas.File = filename
 	}
@@ -65,6 +66,7 @@ func (c *berkasDigitalController) Create(ctx *gin.Context) (BerkasDigital, error
 	berkas.KdPetugasMedis = createBerkas.KdPetugasMedis
 	berkas.NamaPetugasMedis = createBerkas.NamaPetugasMedis
 	berkas.TipePetugasMedis = createBerkas.TipePetugasMedis
+	berkas.NoRegistrasi = createBerkas.NoRegistrasi
 
 	result, err := c.service.Create(berkas)
 	if err != nil {
@@ -110,7 +112,7 @@ func (c *berkasDigitalController) Update(ctx *gin.Context) (BerkasDigital, error
 	var updateBerkas BerkasDigitalUpdate
 
 	if err := ctx.Request.ParseMultipartForm(500 << 20); err != nil {
-		return BerkasDigital{}, errors.New("permintaan tidak dapat diproses saat parsing form data" + err.Error())
+		return BerkasDigital{}, errors.New("permintaan tidak dapat diproses saat parsing form data")
 	}
 
 	jsonData := ctx.Request.FormValue("data")
@@ -119,7 +121,7 @@ func (c *berkasDigitalController) Update(ctx *gin.Context) (BerkasDigital, error
 	}
 
 	if err := json.Unmarshal([]byte(jsonData), &updateBerkas); err != nil {
-		return BerkasDigital{}, errors.New("format JSON tidak valid" + err.Error())
+		return BerkasDigital{}, err
 	}
 
 	berkas.ID = updateBerkas.ID
@@ -138,6 +140,7 @@ func (c *berkasDigitalController) Update(ctx *gin.Context) (BerkasDigital, error
 	berkas.KdPetugasMedis = updateBerkas.KdPetugasMedis
 	berkas.NamaPetugasMedis = updateBerkas.NamaPetugasMedis
 	berkas.TipePetugasMedis = updateBerkas.TipePetugasMedis
+	berkas.NoRegistrasi = updateBerkas.NoRegistrasi
 
 	result, err := c.service.Update(berkas)
 	if err != nil {
@@ -146,6 +149,7 @@ func (c *berkasDigitalController) Update(ctx *gin.Context) (BerkasDigital, error
 
 	return result, nil
 }
+
 func (c *berkasDigitalController) GetByNoRM(ctx *gin.Context) (ListResponse, error) {
 	noRM := ctx.Param("no_rm")
 	if noRM == "" {
@@ -153,6 +157,23 @@ func (c *berkasDigitalController) GetByNoRM(ctx *gin.Context) (ListResponse, err
 	}
 
 	data, err := c.service.GetByNoRM(noRM)
+	if err != nil {
+		return ListResponse{}, err
+	}
+
+	return ListResponse{
+		TotalRows: int64(len(data)),
+		Data:      data,
+	}, nil
+}
+
+func (c *berkasDigitalController) GetByNoRegistrasi(ctx *gin.Context) (ListResponse, error) {
+	noRegistrasi := ctx.Param("no_registrasi")
+	if noRegistrasi == "" {
+		return ListResponse{}, errors.New("No Registrasi tidak boleh kosong")
+	}
+
+	data, err := c.service.GetByNoRegistrasi(noRegistrasi)
 	if err != nil {
 		return ListResponse{}, err
 	}

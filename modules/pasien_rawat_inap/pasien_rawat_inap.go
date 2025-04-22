@@ -84,6 +84,7 @@ type PasienRawatInap struct {
 	CobKode                     string    `json:"cob_kode" gorm:"type:varchar(255)"`
 	CobNoPeserta                string    `json:"cob_no_peserta" gorm:"type:varchar(255)"`
 	KelasRawat                  string    `json:"kelas_rawat" gorm:"type:varchar(255)"`
+	TanggalAwalCob              string    `json:"tanggal_awal_cob" gorm:"type:varchar(255)"`
 }
 
 type PasienRawatInapStatus struct {

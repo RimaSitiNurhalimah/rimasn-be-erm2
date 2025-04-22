@@ -65,6 +65,15 @@ func (s *BerkasDigitalServer) Init() {
 			ctx.JSON(200, result)
 		})
 
+		berkasDigitalRouter.GET("/get-by-no-registrasi/:no_registrasi", func(ctx *gin.Context) {
+			result, err := berkasDigitalController.GetByNoRegistrasi(ctx)
+			if err != nil {
+				ctx.JSON(400, gin.H{"error": err.Error()})
+				return
+			}
+			ctx.JSON(200, result)
+		})
+
 		berkasDigitalRouter.PUT("/update", func(ctx *gin.Context) {
 			result, err := berkasDigitalController.Update(ctx)
 			if err != nil {
