@@ -2,6 +2,7 @@ package berkasdigital
 
 import (
 	"be-erm/helper"
+	"encoding/json"
 	"errors"
 	"strconv"
 
@@ -37,12 +38,16 @@ func (c *berkasDigitalController) Create(ctx *gin.Context) (BerkasDigital, error
 	var createBerkas BerkasDigitalCreate
 
 	if err := ctx.Request.ParseMultipartForm(500 << 20); err != nil {
-		return BerkasDigital{}, errors.New("permintaan tidak dapat diproses saat parsing form data" + err.Error())
+		return BerkasDigital{}, errors.New("permintaan tidak dapat diproses saat parsing form data")
 	}
 
 	jsonData := ctx.Request.FormValue("data")
 	if jsonData == "" {
 		return BerkasDigital{}, errors.New("data JSON tidak tersedia dalam form-data")
+	}
+
+	if err := json.Unmarshal([]byte(jsonData), &createBerkas); err != nil {
+		return BerkasDigital{}, err
 	}
 
 	file, err := ctx.FormFile("file")
@@ -106,12 +111,16 @@ func (c *berkasDigitalController) Update(ctx *gin.Context) (BerkasDigital, error
 	var updateBerkas BerkasDigitalUpdate
 
 	if err := ctx.Request.ParseMultipartForm(500 << 20); err != nil {
-		return BerkasDigital{}, errors.New("permintaan tidak dapat diproses saat parsing form data" + err.Error())
+		return BerkasDigital{}, errors.New("permintaan tidak dapat diproses saat parsing form data")
 	}
 
 	jsonData := ctx.Request.FormValue("data")
 	if jsonData == "" {
 		return BerkasDigital{}, errors.New("data JSON tidak tersedia dalam form-data")
+	}
+
+	if err := json.Unmarshal([]byte(jsonData), &updateBerkas); err != nil {
+		return BerkasDigital{}, err
 	}
 
 	berkas.ID = updateBerkas.ID
@@ -139,6 +148,7 @@ func (c *berkasDigitalController) Update(ctx *gin.Context) (BerkasDigital, error
 
 	return result, nil
 }
+
 func (c *berkasDigitalController) GetByNoRM(ctx *gin.Context) (ListResponse, error) {
 	noRM := ctx.Param("no_rm")
 	if noRM == "" {
