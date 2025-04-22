@@ -16,6 +16,7 @@ type BerkasDigitalController interface {
 	GetList(ctx *gin.Context) (ListResponse, error)
 	Delete(ctx *gin.Context) error
 	GetByNoRM(ctx *gin.Context) (ListResponse, error)
+	GetByNoRegistrasi(ctx *gin.Context) (ListResponse, error)
 }
 
 type berkasDigitalController struct {
@@ -156,6 +157,23 @@ func (c *berkasDigitalController) GetByNoRM(ctx *gin.Context) (ListResponse, err
 	}
 
 	data, err := c.service.GetByNoRM(noRM)
+	if err != nil {
+		return ListResponse{}, err
+	}
+
+	return ListResponse{
+		TotalRows: int64(len(data)),
+		Data:      data,
+	}, nil
+}
+
+func (c *berkasDigitalController) GetByNoRegistrasi(ctx *gin.Context) (ListResponse, error) {
+	noRegistrasi := ctx.Param("no_registrasi")
+	if noRegistrasi == "" {
+		return ListResponse{}, errors.New("No Registrasi tidak boleh kosong")
+	}
+
+	data, err := c.service.GetByNoRegistrasi(noRegistrasi)
 	if err != nil {
 		return ListResponse{}, err
 	}

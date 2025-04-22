@@ -7,6 +7,7 @@ import (
 	"log"
 	"strings"
 	"time"
+
 	"gorm.io/gorm"
 )
 
@@ -16,6 +17,7 @@ type BerkasDigitalService interface {
 	Delete(id string) error
 	GetList(limit, offset, page int64, search string) ([]BerkasDigital, int64, error)
 	GetByNoRM(noRM string) ([]BerkasDigital, error)
+	GetByNoRegistrasi(noRegistrasi string) ([]BerkasDigital, error)
 }
 
 type berkasDigitalService struct {
@@ -139,6 +141,22 @@ func (service *berkasDigitalService) GetByNoRM(noRM string) ([]BerkasDigital, er
 		Order("created_at desc").
 		Find(&hasil).Error; err != nil {
 		return nil, fmt.Errorf("gagal mengambil data untuk NoRM %s: %v", noRM, err)
+	}
+
+	if len(hasil) == 0 {
+		return []BerkasDigital{}, nil
+	}
+
+	return hasil, nil
+}
+
+func (service *berkasDigitalService) GetByNoRegistrasi(noRegistrasi string) ([]BerkasDigital, error) {
+	var hasil []BerkasDigital
+
+	if err := service.conn.Where("no_registrasi = ?", noRegistrasi).
+		Order("created_at desc").
+		Find(&hasil).Error; err != nil {
+		return nil, fmt.Errorf("gagal mengambil data untuk NoRegistrasi %s: %v", noRegistrasi, err)
 	}
 
 	if len(hasil) == 0 {
