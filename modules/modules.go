@@ -5,6 +5,7 @@ import (
 	"be-erm/modules/adime"
 	asesmenawaligd "be-erm/modules/asesmen_awal_igd"
 	asesmen_keperawatan "be-erm/modules/asesmen_awal_keperawatan_gawat_darurat"
+	asesmenawalmedisdpjp "be-erm/modules/asesmen_awal_medis_dpjp"
 	"be-erm/modules/askep_hemodialisa"
 	assesmenawalmedis "be-erm/modules/assesmen_awal_medis"
 	berkasdigital "be-erm/modules/berkas_digital"
@@ -126,6 +127,7 @@ func (m *modules) Init() {
 	rencana_kontrol.NewRencanaKontrolServer(api, m.db, m.nc).Init()
 	laporankemenkes.NewLaporanKemenkesServer(api, m.db, m.nc).Init()
 	berkasdigital.NewBerkasDigitalServer(api, m.db).Init()
+	asesmenawalmedisdpjp.NewAsesmenAwalMedisDpjpServer(api, m.db).Init()
 
 }
 
