@@ -164,13 +164,11 @@ func (s *resumeMedisRawatInapService) Create(input *ResumeMedisRawatInapCreate) 
 func (s *resumeMedisRawatInapService) Update(id string, input *ResumeMedisRawatInapUpdate) (*ResumeMedisRawatInap, error) {
 	tx := s.db.Begin()
 
-	// 1. Cari data yang existing berdasarkan no_registrasi dan status_verifikator
 	var existingData ResumeMedisRawatInap
-	err := tx.Where("no_registrasi = ? AND status_verifikator = ?",
-		input.NoRegistrasi, input.StatusVerifikator).First(&existingData).Error
+	err := tx.Where("id = ? AND status_verifikator = ? ",
+		id, input.StatusVerifikator).First(&existingData).Error
 
 	if err == nil {
-		// Data ditemukan, update data yang ada
 		if err := tx.Model(&existingData).Updates(map[string]interface{}{
 			"no_rm":                       input.NoRm,
 			"no_telepon":                  input.NoTelepon,
