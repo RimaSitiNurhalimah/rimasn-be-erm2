@@ -46,8 +46,8 @@ func (s *asesmenAwalMedisDpjpService) Create(input *AsesmenAwalMedisDpjpCreate) 
 		Tb:                                  input.Tb,
 		Bb:                                  input.Bb,
 		Imt:                                 input.Imt,
-		tekanan_darah:                       input.tekanan_darah,
-		suhu_tubuh:                          input.suhu_tubuh,
+		TekananDarah:                        input.TekananDarah,
+		SuhuTubuh:                           input.SuhuTubuh,
 		Nadi:                                input.Nadi,
 		NadiLainnya:                         input.NadiLainnya,
 		Pernafasan:                          input.Pernafasan,
@@ -106,8 +106,7 @@ func (s *asesmenAwalMedisDpjpService) Update(id string, input *AsesmenAwalMedisD
 	asesmen.Tb = input.Tb
 	asesmen.Bb = input.Bb
 	asesmen.Imt = input.Imt
-	asesmen.tekanan_darah = input.tekanan_darah
-	asesmen.suhu_tubuh = input.suhu_tubuh
+	asesmen.SuhuTubuh = input.SuhuTubuh
 	asesmen.Nadi = input.Nadi
 	asesmen.NadiLainnya = input.NadiLainnya
 	asesmen.Pernafasan = input.Pernafasan
@@ -115,7 +114,6 @@ func (s *asesmenAwalMedisDpjpService) Update(id string, input *AsesmenAwalMedisD
 	asesmen.PeriksaLuar = input.PeriksaLuar
 	asesmen.Inspekulo = input.Inspekulo
 	asesmen.PeriksaDalam = input.PeriksaDalam
-	asesmen.Porsio = input.Porsio
 	asesmen.Pendaftaran = input.Pendaftaran
 	asesmen.Pembukaan = input.Pembukaan
 	asesmen.Ketuban = input.Ketuban

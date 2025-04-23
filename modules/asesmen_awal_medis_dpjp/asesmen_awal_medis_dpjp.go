@@ -4,10 +4,10 @@ import "time"
 
 type AsesmenAwalMedisDpjp struct {
 	ID                                  string    `json:"id" gorm:"primaryKey"`
-	Nama                                string    `json:"nama"`
+	Nama                                string    `json:"nama_pasien"`
 	NoRm                                string    `json:"no_rm"`
 	NoRegistrasi                        string    `json:"no_registrasi"`
-	TglLahir                            string    `json:"tgl_lahir"`
+	TglLahir                            string    `json:"tanggal_lahir"`
 	JenisKelamin                        string    `json:"jenis_kelamin"`
 	KeluhanUtama                        string    `json:"keluhan_utama"`
 	KeadaanUmum                         string    `json:"keadaan_umum"`
@@ -20,8 +20,8 @@ type AsesmenAwalMedisDpjp struct {
 	Tb                                  string    `json:"tb"`
 	Bb                                  string    `json:"bb"`
 	Imt                                 string    `json:"imt"`
-	tekanan_darah                       string    `json:"tekanan_darah"`
-	suhu_tubuh                          string    `json:"suhu_tubuh"`
+	TekananDarah                        string    `json:"tekanan_darah"`
+	SuhuTubuh                           string    `json:"suhu_tubuh"`
 	Nadi                                string    `json:"nadi"`
 	NadiLainnya                         string    `json:"nadi_lainnya"`
 	Pernafasan                          string    `json:"pernafasan"`
@@ -51,10 +51,10 @@ type AsesmenAwalMedisDpjp struct {
 }
 
 type AsesmenAwalMedisDpjpCreate struct {
-	Nama                                string `json:"nama"`
+	Nama                                string `json:"nama_pasien"`
 	NoRm                                string `json:"no_rm"`
 	NoRegistrasi                        string `json:"no_registrasi"`
-	TglLahir                            string `json:"tgl_lahir"`
+	TglLahir                            string `json:"tanggal_lahir"`
 	JenisKelamin                        string `json:"jenis_kelamin"`
 	KeluhanUtama                        string `json:"keluhan_utama"`
 	KeadaanUmum                         string `json:"keadaan_umum"`
@@ -67,8 +67,8 @@ type AsesmenAwalMedisDpjpCreate struct {
 	Tb                                  string `json:"tb"`
 	Bb                                  string `json:"bb"`
 	Imt                                 string `json:"imt"`
-	tekanan_darah                       string `json:"tekanan_darah"`
-	suhu_tubuh                          string `json:"suhu_tubuh"`
+	TekananDarah                        string `json:"tekanan_darah"`
+	SuhuTubuh                           string `json:"suhu_tubuh"`
 	Nadi                                string `json:"nadi"`
 	NadiLainnya                         string `json:"nadi_lainnya"`
 	Pernafasan                          string `json:"pernafasan"`
@@ -97,10 +97,10 @@ type AsesmenAwalMedisDpjpCreate struct {
 
 type AsesmenAwalMedisDpjpUpdate struct {
 	ID                                  string    `json:"id" gorm:"primaryKey"`
-	Nama                                string    `json:"nama"`
+	Nama                                string    `json:"nama_pasien"`
 	NoRm                                string    `json:"no_rm"`
 	NoRegistrasi                        string    `json:"no_registrasi"`
-	TglLahir                            string    `json:"tgl_lahir"`
+	TglLahir                            string    `json:"tanggal_lahir"`
 	JenisKelamin                        string    `json:"jenis_kelamin"`
 	KeluhanUtama                        string    `json:"keluhan_utama"`
 	KeadaanUmum                         string    `json:"keadaan_umum"`
@@ -113,8 +113,8 @@ type AsesmenAwalMedisDpjpUpdate struct {
 	Tb                                  string    `json:"tb"`
 	Bb                                  string    `json:"bb"`
 	Imt                                 string    `json:"imt"`
-	tekanan_darah                       string    `json:"tekanan_darah"`
-	suhu_tubuh                          string    `json:"suhu_tubuh"`
+	TekananDarah                        string    `json:"tekanan_darah"`
+	SuhuTubuh                           string    `json:"suhu_tubuh"`
 	Nadi                                string    `json:"nadi"`
 	NadiLainnya                         string    `json:"nadi_lainnya"`
 	Pernafasan                          string    `json:"pernafasan"`
