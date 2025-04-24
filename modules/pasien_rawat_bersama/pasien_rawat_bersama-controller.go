@@ -4,6 +4,7 @@ import (
 	"be-erm/modules/tindakan"
 	"net/http"
 	"strconv"
+	"strings"
 
 	"github.com/gin-gonic/gin"
 )
@@ -40,7 +41,19 @@ func (c *PasienRawatBersamaController) GetListPasienRawatBersamaPengirim(ctx *gi
 	noRegistrasi := ctx.Query("no_registrasi")
 	tanggalRegistrasi := ctx.Query("tanggal_registrasi")
 	kdInstalasi, _ := strconv.Atoi(ctx.Query("kd_instalasi"))
-	kdUnitLayanan, _ := strconv.Atoi(ctx.Query("kd_unit_layanan"))
+
+	// Handle multiple kd_unit_layanan values
+	kdUnitLayananStr := ctx.Query("kd_unit_layanan")
+	var kdUnitLayanan []int
+	if kdUnitLayananStr != "" {
+		// Split the string by comma and convert each value to int
+		for _, val := range strings.Split(kdUnitLayananStr, ",") {
+			if num, err := strconv.Atoi(strings.TrimSpace(val)); err == nil {
+				kdUnitLayanan = append(kdUnitLayanan, num)
+			}
+		}
+	}
+
 	kdDokter, _ := strconv.Atoi(ctx.Query("kd_dokter"))
 	kdDokterBpjs := ctx.Query("kd_dokter_bpjs")
 	kdUnitBpjs := ctx.Query("kd_unit_bpjs")
@@ -48,9 +61,9 @@ func (c *PasienRawatBersamaController) GetListPasienRawatBersamaPengirim(ctx *gi
 	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
 	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
 	search := ctx.Query("search")
-	offset := (page - 1) * limit
 	tanggalAwal := ctx.DefaultQuery("tanggal_awal", "")
 	tanggalAkhir := ctx.DefaultQuery("tanggal_akhir", "")
+	offset := (page - 1) * limit
 
 	params := ListPasienRawatBersamaParams{
 		NoRegistrasi:      noRegistrasi,
@@ -85,7 +98,19 @@ func (c *PasienRawatBersamaController) GetListPasienRawatBersamaPenerima(ctx *gi
 	noRegistrasi := ctx.Query("no_registrasi")
 	tanggalRegistrasi := ctx.Query("tanggal_registrasi")
 	kdInstalasi, _ := strconv.Atoi(ctx.Query("kd_instalasi_tujuan"))
-	kdUnitLayanan, _ := strconv.Atoi(ctx.Query("kd_unit_layanan_tujuan"))
+
+	// Handle multiple kd_unit_layanan_tujuan values
+	kdUnitLayananTujuanStr := ctx.Query("kd_unit_layanan_tujuan")
+	var kdUnitLayananTujuan []int
+	if kdUnitLayananTujuanStr != "" {
+		// Split the string by comma and convert each value to int
+		for _, val := range strings.Split(kdUnitLayananTujuanStr, ",") {
+			if num, err := strconv.Atoi(strings.TrimSpace(val)); err == nil {
+				kdUnitLayananTujuan = append(kdUnitLayananTujuan, num)
+			}
+		}
+	}
+
 	kdDokter, _ := strconv.Atoi(ctx.Query("kd_dokter_tujuan"))
 	kdDokterBpjs := ctx.Query("kd_dokter_bpjs_tujuan")
 	kdUnitBpjs := ctx.Query("kd_unit_bpjs_tujuan")
@@ -93,25 +118,25 @@ func (c *PasienRawatBersamaController) GetListPasienRawatBersamaPenerima(ctx *gi
 	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
 	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
 	search := ctx.Query("search")
-	offset := (page - 1) * limit
 	tanggalAwal := ctx.DefaultQuery("tanggal_awal", "")
 	tanggalAkhir := ctx.DefaultQuery("tanggal_akhir", "")
+	offset := (page - 1) * limit
 
 	params := ListPasienRawatBersamaParams{
-		NoRegistrasi:      noRegistrasi,
-		TanggalRegistrasi: tanggalRegistrasi,
-		KdInstalasi:       kdInstalasi,
-		KdUnitLayanan:     kdUnitLayanan,
-		KdDokter:          kdDokter,
-		KdDokterBpjs:      kdDokterBpjs,
-		KdUnitBpjs:        kdUnitBpjs,
-		KdRuangan:         kdRuangan,
-		Limit:             limit,
-		Offset:            offset,
-		Page:              page,
-		Search:            search,
-		TanggalAwal:       tanggalAwal,
-		TanggalAkhir:      tanggalAkhir,
+		NoRegistrasi:        noRegistrasi,
+		TanggalRegistrasi:   tanggalRegistrasi,
+		KdInstalasi:         kdInstalasi,
+		KdUnitLayananTujuan: kdUnitLayananTujuan,
+		KdDokter:            kdDokter,
+		KdDokterBpjs:        kdDokterBpjs,
+		KdUnitBpjs:          kdUnitBpjs,
+		KdRuangan:           kdRuangan,
+		Limit:               limit,
+		Offset:              offset,
+		Page:                page,
+		Search:              search,
+		TanggalAwal:         tanggalAwal,
+		TanggalAkhir:        tanggalAkhir,
 	}
 
 	results, total, err := c.service.GetListPasienRawatBersamaPenerima(params)
