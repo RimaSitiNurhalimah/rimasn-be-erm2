@@ -51,6 +51,17 @@ func (s *pasienRawatJalanService) GetList(
 ) ([]PasienRawatJalan, int64, int64, int64, int64, int64, error) {
 	var pasienRawatJalan []PasienRawatJalan
 	var totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai int64
+	var kdUnitLayananArray []string
+
+	if kdUnitLayanan != "" {
+		// Split the kdUnitLayanan string by comma and create an array of values
+		kdUnitLayananArray = strings.Split(kdUnitLayanan, ",")
+		// Trim spaces from each value
+		for i, v := range kdUnitLayananArray {
+			kdUnitLayananArray[i] = strings.TrimSpace(v)
+		}
+	}
+
 	query := s.db.Model(&PasienRawatJalan{}).
 		Select(`
 	pasien_rawat_jalan.*,
@@ -97,7 +108,7 @@ func (s *pasienRawatJalanService) GetList(
 		query = query.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
 	}
 	if kdUnitLayanan != "" {
-		query = query.Where("kd_unit_layanan = ?", kdUnitLayanan)
+		query = query.Where("kd_unit_layanan IN ?", kdUnitLayananArray)
 	}
 	if kdInstansi != "" {
 		query = query.Where("kd_instalasi = ?", kdInstansi)
@@ -140,7 +151,8 @@ func (s *pasienRawatJalanService) GetList(
 		todayQuery = todayQuery.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
 	}
 	if kdUnitLayanan != "" {
-		todayQuery = todayQuery.Where("kd_unit_layanan = ?", kdUnitLayanan)
+		// Use the same kdUnitLayananArray that was created earlier
+		todayQuery = todayQuery.Where("kd_unit_layanan IN ?", kdUnitLayananArray)
 	}
 	if kdInstansi != "" {
 		todayQuery = todayQuery.Where("kd_instalasi = ?", kdInstansi)
@@ -206,6 +218,16 @@ func (s *pasienRawatJalanService) GetList(
 func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, caraBayar string, tanggalRegistrasi string, statusSelesaiLayanan *bool) ([]PasienRawatJalan, int64, error) {
 	var admLayanans []PasienRawatJalan
 	var totalRow int64
+	var kdUnitLayananArray []string
+
+	if KDUnitLayanan != "" {
+		// Split the KDUnitLayanan string by comma and create an array of values
+		kdUnitLayananArray = strings.Split(KDUnitLayanan, ",")
+		// Trim spaces from each value
+		for i, v := range kdUnitLayananArray {
+			kdUnitLayananArray[i] = strings.TrimSpace(v)
+		}
+	}
 
 	if page > 0 {
 		offset = (page - 1) * limit
@@ -271,7 +293,7 @@ func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int,
 		query = query.Where("kd_dokter_bpjs = ?", KDDokterBpjs)
 	}
 	if KDUnitLayanan != "" {
-		query = query.Where("kd_unit_layanan = ?", KDUnitLayanan)
+		query = query.Where("kd_unit_layanan IN ?", kdUnitLayananArray)
 	}
 	if KDInstansi != "" {
 		query = query.Where("kd_instalasi = ?", KDInstansi)
@@ -624,7 +646,13 @@ func (s *pasienRawatJalanService) GetAllPatientsCount(kdUnitBpjs, kdDokterBpjs, 
 func filterByParams(kdUnitBpjs, kdDokterBpjs, tanggalRegistrasi string) func(db *gorm.DB) *gorm.DB {
 	return func(db *gorm.DB) *gorm.DB {
 		if kdUnitBpjs != "" {
-			db = db.Where("kd_unit_bpjs = ?", kdUnitBpjs)
+			// Split the kdUnitBpjs string by comma and create an array of values
+			kdUnitBpjsArray := strings.Split(kdUnitBpjs, ",")
+			// Trim spaces from each value
+			for i, v := range kdUnitBpjsArray {
+				kdUnitBpjsArray[i] = strings.TrimSpace(v)
+			}
+			db = db.Where("kd_unit_bpjs IN ?", kdUnitBpjsArray)
 		}
 		if kdDokterBpjs != "" {
 			db = db.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
@@ -646,11 +674,23 @@ func (s *pasienRawatJalanService) GetByKodeBooking(kodeBooking, noRegistrasi str
 	query := s.db.Model(&PasienRawatJalan{})
 
 	if kodeBooking != "" {
-		query = query.Where("kode_booking = ?", kodeBooking)
+		// Split the kodeBooking string by comma and create an array of values
+		kodeBookingArray := strings.Split(kodeBooking, ",")
+		// Trim spaces from each value
+		for i, v := range kodeBookingArray {
+			kodeBookingArray[i] = strings.TrimSpace(v)
+		}
+		query = query.Where("kode_booking IN ?", kodeBookingArray)
 	}
 
 	if noRegistrasi != "" {
-		query = query.Where("no_registrasi = ?", noRegistrasi)
+		// Split the noRegistrasi string by comma and create an array of values
+		noRegistrasiArray := strings.Split(noRegistrasi, ",")
+		// Trim spaces from each value
+		for i, v := range noRegistrasiArray {
+			noRegistrasiArray[i] = strings.TrimSpace(v)
+		}
+		query = query.Where("no_registrasi IN ?", noRegistrasiArray)
 	}
 
 	if statusKedatangan != nil {
