@@ -30,12 +30,12 @@ type ListPasienKonsulParams struct {
 	NoRegistrasi        string
 	TanggalRegistrasi   string
 	KdInstalasi         int
-	KdUnitLayanan       int
+	KdUnitLayanan       []int
 	KdDokter            int
 	KdDokterBpjs        string
 	KdUnitBpjs          string
 	KdUnitBpjsTujuan    string
-	KdUnitLayananTujuan int
+	KdUnitLayananTujuan []int
 	KdInstalasiTujuan   int
 	KdDokterTujuan      int
 	KdDokterBpjsTujuan  string
@@ -202,8 +202,10 @@ func (s *pasienKonsulService) GetListPasienKonsulPengirim(params ListPasienKonsu
 		query = query.Where("kd_instalasi = ?", params.KdInstalasi)
 	}
 
-	if params.KdUnitLayanan != 0 {
-		query = query.Where("kd_unit_layanan = ?", params.KdUnitLayanan)
+	var filterKdUnitLayanan []int
+	if len(params.KdUnitLayanan) > 0 {
+		filterKdUnitLayanan = params.KdUnitLayanan
+		query = query.Where("kd_unit_layanan IN ?", filterKdUnitLayanan)
 	}
 
 	if params.KdDokter != 0 {
@@ -244,8 +246,12 @@ func (s *pasienKonsulService) GetListPasienKonsulPenerima(params ListPasienKonsu
 	var pasienKonsuls []PasienKonsul
 	var total int64
 
-	if params.KdUnitLayanan == 0 || params.KdDokterBpjs == "" {
-		return nil, 0, fmt.Errorf("parameter kd_unit_layanan_tujuan and kd_dokter_bpjs_tujuan harus diisi")
+	if len(params.KdUnitLayananTujuan) == 0 {
+		return nil, 0, fmt.Errorf("parameter kd_unit_layanan_tujuan harus diisi")
+	}
+
+	if params.KdDokterBpjsTujuan == "" {
+		return nil, 0, fmt.Errorf("parameter kd_dokter_bpjs_tujuan harus diisi")
 	}
 
 	query := s.database.Table("erm.pasien_konsul").
@@ -286,8 +292,13 @@ func (s *pasienKonsulService) GetListPasienKonsulPenerima(params ListPasienKonsu
 			params.TanggalAwal, params.TanggalAkhir)
 	}
 
-	query = query.Where("kd_unit_layanan_tujuan = ?", params.KdUnitLayanan)
-	query = query.Where("kd_dokter_bpjs_tujuan = ?", params.KdDokterBpjs)
+	if params.KdDokterBpjsTujuan != "" {
+		query = query.Where("kd_dokter_bpjs_tujuan = ?", params.KdDokterBpjsTujuan)
+	}
+
+	if len(params.KdUnitLayananTujuan) > 0 {
+		query = query.Where("kd_unit_layanan_tujuan IN ?", params.KdUnitLayananTujuan)
+	}
 
 	if params.KdUnitBpjs != "" {
 		query = query.Where("kd_unit_bpjs_tujuan = ?", params.KdUnitBpjs)
