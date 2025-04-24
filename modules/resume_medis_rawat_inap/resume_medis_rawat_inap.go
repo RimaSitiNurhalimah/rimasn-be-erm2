@@ -207,3 +207,7 @@ type ResumeMedisRawatInapUpdate struct {
 	nip                       string `json:"nip"`
 	StatusVerifikator         bool   `json:"status_verifikator"`
 }
+
+type UpdateStatusVerifikatorRequest struct {
+	StatusVerifikator bool `json:"status_verifikator" binding:"required"`
+}

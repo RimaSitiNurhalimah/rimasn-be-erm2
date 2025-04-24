@@ -129,3 +129,21 @@ func (c *ResumeMedisRawatInapController) GetByNoRegistrasiVerified(ctx *gin.Cont
 		"data": resumeMedisList,
 	})
 }
+
+func (c *ResumeMedisRawatInapController) UpdateStatusVerifikator(ctx *gin.Context) {
+	noRegistrasi := ctx.Param("noRegistrasi")
+
+	var request UpdateStatusVerifikatorRequest
+	if err := ctx.ShouldBindJSON(&request); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	err := c.service.UpdateStatusVerifikator(noRegistrasi, request.StatusVerifikator)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"message": "Status verifikator berhasil diubah"})
+}

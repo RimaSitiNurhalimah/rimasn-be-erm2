@@ -16,6 +16,7 @@ type ResumeMedisRawatInapService interface {
 	GetByNoRegistrasi(noRegistrasi string, statusVerifikator *bool) ([]ResumeMedisRawatInap, error)
 	GetById(id string) (*ResumeMedisRawatInap, error)
 	GetByNoRegistrasiVerified(noRegistrasi string) ([]ResumeMedisRawatInap, error)
+	UpdateStatusVerifikator(id string, statusVerifikator bool) error
 }
 
 type resumeMedisRawatInapService struct {
@@ -172,6 +173,7 @@ func (s *resumeMedisRawatInapService) Update(id string, input *ResumeMedisRawatI
 		if err := tx.Model(&existingData).Updates(map[string]interface{}{
 			"no_rm":                       input.NoRm,
 			"no_telepon":                  input.NoTelepon,
+			"no_registrasi":               input.NoRegistrasi,
 			"nama":                        input.Nama,
 			"tanggal_lahir":               input.TanggalLahir,
 			"jenis_kelamin":               input.JenisKelamin,
@@ -466,4 +468,14 @@ func (s *resumeMedisRawatInapService) GetByNoRegistrasiVerified(noRegistrasi str
 		return nil, err
 	}
 	return resumeMedisList, nil
+}
+
+func (s *resumeMedisRawatInapService) UpdateStatusVerifikator(noRegistrasi string, statusVerifikator bool) error {
+	query := s.db.Model(&ResumeMedisRawatInap{}).Where("no_registrasi = ?", noRegistrasi)
+
+	if err := query.Update("status_verifikator", statusVerifikator).Error; err != nil {
+		return err
+	}
+
+	return nil
 }
