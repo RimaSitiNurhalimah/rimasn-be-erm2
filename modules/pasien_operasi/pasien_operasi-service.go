@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/nats-io/nats.go"
@@ -16,8 +17,10 @@ type PasienOperasiService interface {
 	PublishOrder(nomorOrder string) error
 	DeleteOrder(nomorOrder string) error
 	GetList(limit, offset, page int, search, noRegistrasi, statusOrder string,
-		kdDokterOperator, kdDokterPengirim, kdUnitLayananDokterOperator, kdUnitLayanan,
-		kdDokterAnestesi, kdRuangan, kdPerawatInstrumen, kdPerawatAsisten, kdPenataAnestesi int64, penataAnestesi string, kdInstalasi int64) ([]PasienOperasi, int64, error)
+		kdDokterOperator, kdDokterPengirim int64,
+		kdDokterAnestesi, kdRuangan, kdPerawatInstrumen, kdPerawatAsisten int64,
+		kdPenataAnestesi int64, kdUnitLayananDokterOperator, kdUnitLayanan, penataAnestesi string,
+		kdInstalasi int64) ([]PasienOperasi, int64, error)
 	GetListOrderOperasi(noReg string, limit, offset, page int, search string, statusOrder string, kdDokterPengirim int64, noRm string) ([]PasienOperasi, int64, error)
 	UpdateDokterOperator(nomorOrder string, input *UpdateDokterOperator) (*PasienOperasi, error)
 	UpdateOperasi(nomorOrder string, input *UpdateOperasi) (*PasienOperasi, error)
@@ -179,10 +182,12 @@ func (s *pasienOperasiService) DeleteOrder(nomorOrder string) error {
 }
 
 func (s *pasienOperasiService) GetList(limit, offset, page int, search, noRegistrasi, statusOrder string,
-	kdDokterOperator, kdDokterPengirim, kdUnitLayananDokterOperator, kdUnitLayanan,
-	kdDokterAnestesi, kdRuangan, kdPerawatInstrumen, kdPerawatAsisten, kdPenataAnestesi int64, penataAnestesi string, kdInstalasi int64) ([]PasienOperasi, int64, error) {
+	kdDokterOperator, kdDokterPengirim int64,
+	kdDokterAnestesi, kdRuangan, kdPerawatInstrumen, kdPerawatAsisten int64,
+	kdPenataAnestesi int64, kdUnitLayananDokterOperator, kdUnitLayanan, penataAnestesi string,
+	kdInstalasi int64) ([]PasienOperasi, int64, error) {
 	s.logger.Printf("Memulai pencarian daftar pasien operasi...")
-	s.logger.Printf("Parameter pencarian: Limit=%d, Page=%d, Search=%s, NoReg=%s, Status=%s, KdDokterOperator=%d, KdDokterPengirim=%d, KdUnitLayananDokterOperator=%d, KdUnitLayanan=%d, KdDokterAnestesi=%d, KdRuangan=%d, KdPerawatInstrumen=%d, KdPerawatAsisten=%d, KdPenataAnestesi=%d, PenataAnestesi=%s, KdInstalasi=%d",
+	s.logger.Printf("Parameter pencarian: Limit=%d, Page=%d, Search=%s, NoReg=%s, Status=%s, KdDokterOperator=%d, KdDokterPengirim=%d, KdUnitLayananDokterOperator=%s, KdUnitLayanan=%s, KdDokterAnestesi=%d, KdRuangan=%d, KdPerawatInstrumen=%d, KdPerawatAsisten=%d, KdPenataAnestesi=%d, PenataAnestesi=%s, KdInstalasi=%d",
 		limit, page, search, noRegistrasi, statusOrder, kdDokterOperator, kdDokterPengirim, kdUnitLayananDokterOperator, kdUnitLayanan, kdDokterAnestesi, kdRuangan, kdPerawatInstrumen, kdPerawatAsisten, kdPenataAnestesi, penataAnestesi, kdInstalasi)
 
 	var orders []PasienOperasi
@@ -213,24 +218,28 @@ func (s *pasienOperasiService) GetList(limit, offset, page int, search, noRegist
 		query = query.Where("kd_dokter_pengirim = ?", kdDokterPengirim)
 	}
 
-	if kdUnitLayananDokterOperator > 0 {
-		query = query.Where("kd_unit_layanan_dokter_operator = ?", kdUnitLayananDokterOperator)
+	if kdUnitLayananDokterOperator != "" {
+		kdUnitLayananDokterOperatorArray := strings.Split(kdUnitLayananDokterOperator, ",")
+		for i, v := range kdUnitLayananDokterOperatorArray {
+			kdUnitLayananDokterOperatorArray[i] = strings.TrimSpace(v)
+		}
+		query = query.Where("kd_unit_layanan_dokter_operator IN ?", kdUnitLayananDokterOperatorArray)
 	}
 
-	if penataAnestesi != "" {
-		query = query.Where("penata_anestesi = ?", penataAnestesi)
-	}
-
-	if kdUnitLayanan > 0 {
-		query = query.Where("kd_unit_layanan = ?", kdUnitLayanan)
-	}
-
-	if kdPenataAnestesi > 0 {
-		query = query.Where("kd_penata_anestesi = ?", kdPenataAnestesi)
+	if kdUnitLayanan != "" {
+		kdUnitLayananArray := strings.Split(kdUnitLayanan, ",")
+		for i, v := range kdUnitLayananArray {
+			kdUnitLayananArray[i] = strings.TrimSpace(v)
+		}
+		query = query.Where("kd_unit_layanan IN ?", kdUnitLayananArray)
 	}
 
 	if kdDokterAnestesi > 0 {
 		query = query.Where("kd_dokter_anestesi = ?", kdDokterAnestesi)
+	}
+
+	if kdRuangan > 0 {
+		query = query.Where("kd_ruangan = ?", kdRuangan)
 	}
 
 	if kdPerawatInstrumen > 0 {
@@ -240,12 +249,19 @@ func (s *pasienOperasiService) GetList(limit, offset, page int, search, noRegist
 	if kdPerawatAsisten > 0 {
 		query = query.Where("kd_perawat_asisten = ?", kdPerawatAsisten)
 	}
-	if kdRuangan > 0 {
-		query = query.Where("kd_ruangan = ?", kdRuangan)
+
+	if kdPenataAnestesi > 0 {
+		query = query.Where("kd_penata_anestesi = ?", kdPenataAnestesi)
 	}
+
+	if penataAnestesi != "" {
+		query = query.Where("penata_anestesi = ?", penataAnestesi)
+	}
+
 	if kdInstalasi > 0 {
 		query = query.Where("kd_instalasi = ?", kdInstalasi)
 	}
+
 	if err := query.Count(&totalRow).Error; err != nil {
 		s.logger.Printf("Gagal menghitung total data: %v", err)
 		return nil, 0, err

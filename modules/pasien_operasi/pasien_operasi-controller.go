@@ -21,95 +21,6 @@ func NewPasienOperasiController(service PasienOperasiService) *PasienOperasiCont
 	}
 }
 
-func (db *PasienOperasiController) GetListOrderByNoRegistrasi(c *gin.Context) {
-	db.logger.Printf("Menerima request GET list order operasi")
-	noRegistrasi := c.Param("no_registrasi")
-	statusOrder := c.Query("status_order")
-	limitStr := c.Query("limit")
-	offsetStr := c.Query("offset")
-	pageStr := c.Query("page")
-	kdDokterPengirim := c.Query("kd_dokter_pengirim")
-	search := c.Query("search")
-	noRm := c.Query("no_rm")
-
-	db.logger.Printf("Parameter request - NoReg: %s, Status: %s, KdDokter: %s",
-		noRegistrasi, statusOrder, kdDokterPengirim)
-
-	limit := 10
-	offset := 0
-	page := 0
-	var kdDokterPengirimInt int64 = 0
-
-	if limitStr != "" {
-		l, err := strconv.Atoi(limitStr)
-		if err == nil {
-			limit = l
-		}
-	}
-
-	if kdDokterPengirim != "" {
-		var err error
-		kdDokterPengirimInt, err = strconv.ParseInt(kdDokterPengirim, 10, 64)
-		if err != nil {
-			db.logger.Printf("Error konversi kd_dokter_pengirim: %v", err)
-			c.JSON(http.StatusBadRequest, gin.H{"error": "Format kd_dokter_pengirim tidak valid"})
-			return
-		}
-	}
-
-	if offsetStr != "" {
-		o, err := strconv.Atoi(offsetStr)
-		if err == nil {
-			offset = o
-		}
-	}
-
-	if pageStr != "" {
-		p, err := strconv.Atoi(pageStr)
-		if err == nil {
-			page = p
-		}
-	}
-
-	db.logger.Printf("Memanggil service dengan parameter - Limit: %d, Offset: %d, Page: %d",
-		limit, offset, page)
-
-	list, totalRow, err := db.service.GetListOrderOperasi(noRegistrasi, limit, offset, page, search, statusOrder, kdDokterPengirimInt, noRm)
-	if err != nil {
-		db.logger.Printf("Error dari service: %v", err)
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return
-	}
-
-	db.logger.Printf("Berhasil mendapatkan %d data dari total %d", len(list), totalRow)
-
-	response := struct {
-		TotalRow int64           `json:"total_row"`
-		Data     []PasienOperasi `json:"data"`
-	}{
-		TotalRow: totalRow,
-		Data:     list,
-	}
-
-	c.JSON(http.StatusOK, response)
-}
-
-func (db *PasienOperasiController) DeleteOrder(c *gin.Context) {
-	nomorOrder := c.Param("nomor_order")
-	if nomorOrder == "" {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "kode order tidak boleh kosong"})
-		return
-	}
-
-	err := db.service.DeleteOrder(nomorOrder)
-	if err != nil {
-		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return
-	}
-
-	c.JSON(http.StatusOK, gin.H{"message": "Delete berhasil"})
-}
-
 func (c *PasienOperasiController) GetList(ctx *gin.Context) {
 	limitStr := ctx.Query("limit")
 	offsetStr := ctx.Query("offset")
@@ -119,8 +30,8 @@ func (c *PasienOperasiController) GetList(ctx *gin.Context) {
 	statusOrder := ctx.Query("status_order")
 	kdDokterOperatorStr := ctx.Query("kd_dokter_operator")
 	kdDokterPengirimStr := ctx.Query("kd_dokter_pengirim")
-	kdUnitLayananDokterOperatorStr := ctx.Query("kd_unit_layanan_dokter_operator")
-	kdUnitLayananStr := ctx.Query("kd_unit_layanan")
+	kdUnitLayananDokterOperator := ctx.Query("kd_unit_layanan_dokter_operator")
+	kdUnitLayanan := ctx.Query("kd_unit_layanan")
 	kdDokterAnestesiStr := ctx.Query("kd_dokter_anestesi")
 	kdRuanganStr := ctx.Query("kd_ruangan")
 	kdPerawatInstrumenStr := ctx.Query("kd_perawat_instrumen")
@@ -134,14 +45,13 @@ func (c *PasienOperasiController) GetList(ctx *gin.Context) {
 	page := 0
 	var kdDokterOperator int64 = 0
 	var kdDokterPengirim int64 = 0
-	var kdUnitLayananDokterOperator int64 = 0
-	var kdUnitLayanan int64 = 0
 	var kdDokterAnestesi int64 = 0
 	var kdRuangan int64 = 0
 	var kdPerawatInstrumen int64 = 0
 	var kdPerawatAsisten int64 = 0
 	var kdPenataAnestesi int64 = 0
 	var kdInstalasi int64 = 0
+
 	if limitStr != "" {
 		if l, err := strconv.Atoi(limitStr); err == nil {
 			limit = l
@@ -175,18 +85,6 @@ func (c *PasienOperasiController) GetList(ctx *gin.Context) {
 	if kdDokterPengirimStr != "" {
 		if kd, err := strconv.ParseInt(kdDokterPengirimStr, 10, 64); err == nil {
 			kdDokterPengirim = kd
-		}
-	}
-
-	if kdUnitLayananDokterOperatorStr != "" {
-		if kd, err := strconv.ParseInt(kdUnitLayananDokterOperatorStr, 10, 64); err == nil {
-			kdUnitLayananDokterOperator = kd
-		}
-	}
-
-	if kdUnitLayananStr != "" {
-		if kd, err := strconv.ParseInt(kdUnitLayananStr, 10, 64); err == nil {
-			kdUnitLayanan = kd
 		}
 	}
 
@@ -224,11 +122,10 @@ func (c *PasienOperasiController) GetList(ctx *gin.Context) {
 		limit, offset, page,
 		search, noRegistrasi, statusOrder,
 		kdDokterOperator, kdDokterPengirim,
-		kdUnitLayananDokterOperator, kdUnitLayanan,
 		kdDokterAnestesi, kdRuangan,
 		kdPerawatInstrumen, kdPerawatAsisten,
-		kdPenataAnestesi, penataAnestesi,
-		kdInstalasi,
+		kdPenataAnestesi, kdUnitLayananDokterOperator, kdUnitLayanan,
+		penataAnestesi, kdInstalasi,
 	)
 
 	if err != nil {
@@ -246,6 +143,94 @@ func (c *PasienOperasiController) GetList(ctx *gin.Context) {
 	}
 
 	ctx.JSON(http.StatusOK, response)
+}
+
+func (c *PasienOperasiController) GetListOrderByNoRegistrasi(ctx *gin.Context) {
+	c.logger.Printf("Menerima request GET list order operasi")
+	noRegistrasi := ctx.Param("no_registrasi")
+	statusOrder := ctx.Query("status_order")
+	limitStr := ctx.Query("limit")
+	offsetStr := ctx.Query("offset")
+	pageStr := ctx.Query("page")
+	kdDokterPengirim := ctx.Query("kd_dokter_pengirim")
+	search := ctx.Query("search")
+	noRm := ctx.Query("no_rm")
+
+	c.logger.Printf("Parameter request - NoReg: %s, Status: %s, KdDokter: %s",
+		noRegistrasi, statusOrder, kdDokterPengirim)
+
+	limit := 10
+	offset := 0
+	page := 0
+	var kdDokterPengirimInt int64 = 0
+
+	if limitStr != "" {
+		l, err := strconv.Atoi(limitStr)
+		if err == nil {
+			limit = l
+		}
+	}
+
+	if kdDokterPengirim != "" {
+		var err error
+		kdDokterPengirimInt, err = strconv.ParseInt(kdDokterPengirim, 10, 64)
+		if err != nil {
+			c.logger.Printf("Error konversi kd_dokter_pengirim: %v", err)
+			ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format kd_dokter_pengirim tidak valid"})
+			return
+		}
+	}
+
+	if offsetStr != "" {
+		o, err := strconv.Atoi(offsetStr)
+		if err == nil {
+			offset = o
+		}
+	}
+
+	if pageStr != "" {
+		p, err := strconv.Atoi(pageStr)
+		if err == nil {
+			page = p
+		}
+	}
+
+	c.logger.Printf("Memanggil service dengan parameter - Limit: %d, Offset: %d, Page: %d",
+		limit, offset, page)
+
+	list, totalRow, err := c.service.GetListOrderOperasi(noRegistrasi, limit, offset, page, search, statusOrder, kdDokterPengirimInt, noRm)
+
+	if err != nil {
+		c.logger.Printf("Error dari service: %v", err)
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	response := struct {
+		TotalRow int64           `json:"total_row"`
+		Data     []PasienOperasi `json:"data"`
+	}{
+		TotalRow: totalRow,
+		Data:     list,
+	}
+
+	ctx.JSON(http.StatusOK, response)
+}
+
+func (db *PasienOperasiController) DeleteOrder(c *gin.Context) {
+	nomorOrder := c.Param("nomor_order")
+	if nomorOrder == "" {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "kode order tidak boleh kosong"})
+		return
+	}
+
+	err := db.service.DeleteOrder(nomorOrder)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	c.JSON(http.StatusOK, gin.H{"message": "Delete berhasil"})
 }
 
 func (c *PasienOperasiController) UpdateOperasi(ctx *gin.Context) {

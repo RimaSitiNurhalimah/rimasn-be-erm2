@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log"
+	"strings"
 	"time"
 
 	"github.com/nats-io/nats.go"
@@ -51,8 +52,15 @@ func (s *pasienRadioterapiService) GetList(limit, offset, page int, kdDokter int
 	if search != "" {
 		baseQuery = baseQuery.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
+	var kdUnitLayananArray []string
 	if kdUnitLayanan != "" {
-		baseQuery = baseQuery.Where("kd_unit_layanan = ?", kdUnitLayanan)
+		// Split the kdUnitLayanan string by comma and create an array of values
+		kdUnitLayananArray = strings.Split(kdUnitLayanan, ",")
+		// Trim spaces from each value
+		for i, v := range kdUnitLayananArray {
+			kdUnitLayananArray[i] = strings.TrimSpace(v)
+		}
+		baseQuery = baseQuery.Where("kd_unit_layanan IN ?", kdUnitLayananArray)
 	}
 	if kdInstalasi != "" {
 		baseQuery = baseQuery.Where("kd_instalasi = ?", kdInstalasi)
@@ -190,8 +198,15 @@ func (s *pasienRadioterapiService) GetListSelesaiLayanan(limit, offset, page int
 	if search != "" {
 		query = query.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
+	var kdUnitLayananArray []string
 	if kdUnitLayanan != "" {
-		query = query.Where("kd_unit_layanan = ?", kdUnitLayanan)
+		// Split the kdUnitLayanan string by comma and create an array of values
+		kdUnitLayananArray = strings.Split(kdUnitLayanan, ",")
+		// Trim spaces from each value
+		for i, v := range kdUnitLayananArray {
+			kdUnitLayananArray[i] = strings.TrimSpace(v)
+		}
+		query = query.Where("kd_unit_layanan IN ?", kdUnitLayananArray)
 	}
 	if kdInstalasi != "" {
 		query = query.Where("kd_instalasi = ?", kdInstalasi)
