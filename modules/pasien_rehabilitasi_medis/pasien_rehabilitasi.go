@@ -55,6 +55,7 @@ type PasienRehabilitasiMedis struct {
 	NomorLp              string    `json:"nomor_lp" gorm:"type:varchar(255)"`
 	Keterangan           string    `json:"keterangan" gorm:"type:text"`
 	SebabMeninggal       string    `json:"sebab_meninggal" gorm:"type:varchar(255)"`
+	NoAntrian            string    `json:"no_antrian" gorm:"column:no_antrian;type:varchar(255);"`
 }
 
 type PasienRehabilitasiMedisStatus struct {
