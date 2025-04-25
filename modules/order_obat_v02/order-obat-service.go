@@ -5,10 +5,19 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"math/rand"
+	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
+)
+
+var (
+	idCounter uint32
+	idMutex   sync.Mutex
+	lastTime  int64
 )
 
 type OrderObatService interface {
@@ -49,6 +58,25 @@ func NewOrderObatService(database *gorm.DB, nc *nats.Conn) OrderObatService {
 		database: database,
 		nc:       nc,
 	}
+}
+
+func generateUniqueID() string {
+	idMutex.Lock()
+	defer idMutex.Unlock()
+
+	now := time.Now()
+	currentNano := now.UnixNano()
+
+	if currentNano == atomic.LoadInt64(&lastTime) {
+		counter := atomic.AddUint32(&idCounter, 1)
+		return fmt.Sprintf("%s%02d", now.Format("200601021504"), counter%100)
+	}
+
+	atomic.StoreUint32(&idCounter, 0)
+	atomic.StoreInt64(&lastTime, currentNano)
+
+	nanoSeconds := now.Nanosecond() / 10000000
+	return fmt.Sprintf("%s%02d", now.Format("200601021504"), nanoSeconds)
 }
 
 func (s *orderObatService) UpdateRacikan(input *OrderObatRacikanUpdate) (*OrderObatRacikan, error) {
@@ -158,11 +186,16 @@ func (s *orderObatService) UpdateNonList(input *OrderObatNonListUpdate) (*OrderO
 }
 
 func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, error) {
-	// Tambah logika retry dengan delay kecil
-	maxRetries := 3
+	// Initialize random seed
+	rand.Seed(time.Now().UnixNano())
+
+	// Try up to 5 times to generate a unique ID
+	maxRetries := 5
+	var lastError error
+
 	for i := 0; i < maxRetries; i++ {
-		now := time.Now().Add(time.Duration(i) * time.Second)
-		nomorResep := now.Format("20060102150405")
+		nomorResep := generateUniqueID()
+		now := time.Now()
 
 		orderObat := OrderObat{
 			NomorResep:          nomorResep,
@@ -225,75 +258,12 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 			return &orderObat, nil
 		}
 
-		// Jika duplikat, tunggu sebentar sebelum mencoba lagi
-		time.Sleep(time.Second)
+		lastError = err
+		// Wait a small random duration before retrying
+		time.Sleep(time.Duration(rand.Intn(100)) * time.Millisecond)
 	}
 
-	// Jika semua retry gagal, buat dengan tambahan milidetik
-	now := time.Now()
-	nomorResep := now.Format("20060102150405") + fmt.Sprintf("%03d", now.Nanosecond()/1e6)
-
-	orderObat := OrderObat{
-		NomorResep:          nomorResep,
-		Diagnosa:            input.Diagnosa,
-		KodeBooking:         input.KodeBooking,
-		IDBilling:           input.IDBilling,
-		NoRegistrasi:        input.NoRegistrasi,
-		NoRm:                input.NoRm,
-		NamaPasien:          input.NamaPasien,
-		CaraBayar:           input.CaraBayar,
-		KdInstalasi:         input.KdInstalasi,
-		NamaInstalasi:       input.NamaInstalasi,
-		KdUnitPelayanan:     input.KdUnitPelayanan,
-		NamaUnitPelayanan:   input.NamaUnitPelayanan,
-		TipePetugasMedis:    input.TipePetugasMedis,
-		KdPetugasMedis:      input.KdPetugasMedis,
-		NamaPetugasMedis:    input.NamaPetugasMedis,
-		KdTujuanOrder:       input.KdTujuanOrder,
-		TujuanOrder:         input.TujuanOrder,
-		KDGedung:            input.KDGedung,
-		Gedung:              input.Gedung,
-		KDRuangan:           input.KDRuangan,
-		Ruangan:             input.Ruangan,
-		KDKamar:             input.KDKamar,
-		Kamar:               input.Kamar,
-		KDKategoriKamar:     input.KDKategoriKamar,
-		KategoriKamar:       input.KategoriKamar,
-		KDBed:               input.KDBed,
-		Bed:                 input.Bed,
-		KdPetugasApoteker:   input.KdPetugasApoteker,
-		NamaPetugasApoteker: input.NamaPetugasApoteker,
-		TanggalPelaksanaan:  input.TanggalPelaksanaan,
-		WaktuPelaksanaan:    input.WaktuPelaksanaan,
-		TanggalPengambilan:  input.TanggalPengambilan,
-		WaktuPengambilan:    input.WaktuPengambilan,
-		NomorAntrianFarmasi: input.NomorAntrianFarmasi,
-		CreatedAt:           now,
-	}
-
-	if input.WaktuOrder == "" {
-		orderObat.WaktuOrder = now.Format("15:04:05")
-	} else {
-		orderObat.WaktuOrder = input.WaktuOrder
-	}
-
-	if input.TanggalResep == "" {
-		orderObat.TanggalResep = now.Format("02-01-2006 15:04:05")
-	} else {
-		orderObat.TanggalResep = input.TanggalResep
-	}
-
-	if input.Draf == "" {
-		orderObat.Draf = now.Format("02-01-2006 15:04:05")
-	} else {
-		orderObat.Draf = input.Draf
-	}
-
-	if err := s.database.Table("erm.order_obat").Create(&orderObat).Error; err != nil {
-		return nil, err
-	}
-
-	return &orderObat, nil
+	return nil, fmt.Errorf("gagal membuat order obat setelah %d percobaan: %v", maxRetries, lastError)
 }
 
 func (s *orderObatService) CreateBilling(input *OrderObatCreate) (*OrderObat, error) {
@@ -342,11 +312,13 @@ func (s *orderObatService) CreateOrderObatNonRacikan(input *OrderObatNonRacikanC
 		return nil, fmt.Errorf("qty tidak boleh 0 atau kurang dari 0")
 	}
 
-	// Tambah logika retry dengan delay kecil
+	rand.Seed(time.Now().UnixNano())
+
 	maxRetries := 5
+	var lastError error
+
 	for i := 0; i < maxRetries; i++ {
-		now := time.Now().Add(time.Duration(i) * time.Second)
-		idNonRacikan := now.Format("20060102150405")
+		idNonRacikan := generateUniqueID()
 
 		orderObat := OrderObatNonRacikan{
 			IDNonRacikan:      idNonRacikan,
@@ -369,7 +341,7 @@ func (s *orderObatService) CreateOrderObatNonRacikan(input *OrderObatNonRacikanC
 			KdSatuanKonsumsi:  input.KdSatuanKonsumsi,
 			SatuanKonsumsi:    input.SatuanKonsumsi,
 			TotalHariKonsumsi: input.TotalHariKonsumsi,
-			CreatedAt:         now,
+			CreatedAt:         time.Now(),
 		}
 
 		err := s.database.Table("erm.order_obat_non_racikan").Create(&orderObat).Error
@@ -377,77 +349,11 @@ func (s *orderObatService) CreateOrderObatNonRacikan(input *OrderObatNonRacikanC
 			return &orderObat, nil
 		}
 
-		// Jika duplikat, tunggu sebentar sebelum mencoba lagi
-		time.Sleep(time.Second)
+		lastError = err
+		time.Sleep(time.Duration(rand.Intn(100)) * time.Millisecond)
 	}
 
-	// Jika semua retry gagal, buat dengan tambahan milidetik
-	now := time.Now()
-	idNonRacikan := now.Format("20060102150405") + fmt.Sprintf("%03d", now.Nanosecond()/1e6)
-
-	orderObat := OrderObatNonRacikan{
-		IDNonRacikan:      idNonRacikan,
-		NomorResep:        input.NomorResep,
-		KodeObat:          input.KodeObat,
-		NamaObat:          input.NamaObat,
-		JumlahObat:        input.JumlahObat,
-		Qty:               input.Qty,
-		KodeObatPengganti: input.KodeObatPengganti,
-		NamaObatPengganti: input.NamaObatPengganti,
-		QtyDipenuhi:       input.QtyDipenuhi,
-		FrekuensiX:        input.FrekuensiX,
-		FrekuensiHari:     input.FrekuensiHari,
-		KdAturanPakai:     input.KdAturanPakai,
-		AturanPakai:       input.AturanPakai,
-		KdSatuanObat:      input.KdSatuanObat,
-		SatuanObat:        input.SatuanObat,
-		Catatan:           input.Catatan,
-		HargaJual:         input.HargaJual,
-		KdSatuanKonsumsi:  input.KdSatuanKonsumsi,
-		SatuanKonsumsi:    input.SatuanKonsumsi,
-		TotalHariKonsumsi: input.TotalHariKonsumsi,
-		CreatedAt:         now,
-	}
-
-	if err := s.database.Table("erm.order_obat_non_racikan").Create(&orderObat).Error; err != nil {
-		return nil, err
-	}
-
-	return &orderObat, nil
-}
-
-func (s *orderObatService) CreateOrderObatNonRacikanBilling(input *OrderObatNonRacikanCreate) (*OrderObatNonRacikan, error) {
-
-	now := time.Now()
-	orderObat := OrderObatNonRacikan{
-		IDNonRacikan:      now.Format("20060102150405"),
-		NomorResep:        input.NomorResep,
-		KodeObat:          input.KodeObat,
-		NamaObat:          input.NamaObat,
-		JumlahObat:        input.JumlahObat,
-		Qty:               input.Qty,
-		KodeObatPengganti: input.KodeObatPengganti,
-		NamaObatPengganti: input.NamaObatPengganti,
-		QtyDipenuhi:       input.QtyDipenuhi,
-		FrekuensiX:        input.FrekuensiX,
-		FrekuensiHari:     input.FrekuensiHari,
-		KdAturanPakai:     input.KdAturanPakai,
-		AturanPakai:       input.AturanPakai,
-		KdSatuanObat:      input.KdSatuanObat,
-		SatuanObat:        input.SatuanObat,
-		Catatan:           input.Catatan,
-		HargaJual:         input.HargaJual,
-		KdSatuanKonsumsi:  input.KdSatuanKonsumsi,
-		SatuanKonsumsi:    input.SatuanKonsumsi,
-		TotalHariKonsumsi: input.TotalHariKonsumsi,
-		CreatedAt:         time.Now(),
-	}
-
-	if err := s.database.Table("erm.order_obat_non_racikan").Create(&orderObat).Error; err != nil {
-		return nil, err
-	}
-
-	return &orderObat, nil
+	return nil, fmt.Errorf("gagal membuat order obat non racikan setelah %d percobaan: %v", maxRetries, lastError)
 }
 
 func (s *orderObatService) CreateOrderObatNonList(input *OrderObatNonListCreate) (*OrderObatNonList, error) {
@@ -455,36 +361,53 @@ func (s *orderObatService) CreateOrderObatNonList(input *OrderObatNonListCreate)
 		return nil, fmt.Errorf("qty tidak boleh 0 atau kurang dari 0")
 	}
 
-	now := time.Now()
-	orderObat := OrderObatNonList{
-		IDNonList:     now.Format("20060102150405"),
-		NomorResep:    input.NomorResep,
-		NamaObat:      input.NamaObat,
-		JumlahObat:    input.JumlahObat,
-		Qty:           input.Qty,
-		FrekuensiX:    input.FrekuensiX,
-		FrekuensiHari: input.FrekuensiHari,
-		KdAturanPakai: input.KdAturanPakai,
-		AturanPakai:   input.AturanPakai,
-		KdSatuanObat:  input.KdSatuanObat,
-		SatuanObat:    input.SatuanObat,
-		Catatan:       input.Catatan,
-		CreatedAt:     time.Now(),
+	rand.Seed(time.Now().UnixNano())
+
+	maxRetries := 5
+	var lastError error
+
+	for i := 0; i < maxRetries; i++ {
+		idNonList := generateUniqueID()
+		now := time.Now()
+
+		orderObat := OrderObatNonList{
+			IDNonList:     idNonList,
+			NomorResep:    input.NomorResep,
+			NamaObat:      input.NamaObat,
+			JumlahObat:    input.JumlahObat,
+			Qty:           input.Qty,
+			FrekuensiX:    input.FrekuensiX,
+			FrekuensiHari: input.FrekuensiHari,
+			KdAturanPakai: input.KdAturanPakai,
+			AturanPakai:   input.AturanPakai,
+			KdSatuanObat:  input.KdSatuanObat,
+			SatuanObat:    input.SatuanObat,
+			Catatan:       input.Catatan,
+			CreatedAt:     now,
+		}
+
+		err := s.database.Table("erm.order_obat_non_list").Create(&orderObat).Error
+		if err == nil {
+			return &orderObat, nil
+		}
+
+		lastError = err
+		// Wait a small random duration before retrying
+		time.Sleep(time.Duration(rand.Intn(100)) * time.Millisecond)
 	}
 
-	if err := s.database.Table("erm.order_obat_non_list").Create(&orderObat).Error; err != nil {
-		return nil, err
-	}
-
-	return &orderObat, nil
+	return nil, fmt.Errorf("gagal membuat order obat non list setelah %d percobaan: %v", maxRetries, lastError)
 }
 
 func (s *orderObatService) CreateOrderObatRacikan(input *OrderObatRacikanCreate) (*OrderObatRacikan, error) {
-	// Tambah logika retry dengan delay kecil
-	maxRetries := 3
+	rand.Seed(time.Now().UnixNano())
+
+	maxRetries := 5
+	var lastError error
+
 	for i := 0; i < maxRetries; i++ {
-		now := time.Now().Add(time.Duration(i) * time.Second)
-		idRacikan := now.Format("20060102150405")
+		idRacikan := generateUniqueID()
+		now := time.Now()
 
 		orderObat := OrderObatRacikan{
 			IDRacikan:         idRacikan,
@@ -506,58 +429,11 @@ func (s *orderObatService) CreateOrderObatRacikan(input *OrderObatRacikanCreate)
 			return &orderObat, nil
 		}
 
-		// Jika duplikat, tunggu sebentar sebelum mencoba lagi
-		time.Sleep(time.Second)
+		lastError = err
+		time.Sleep(time.Duration(rand.Intn(100)) * time.Millisecond)
 	}
 
-	// Jika semua retry gagal, buat dengan tambahan milidetik
-	now := time.Now()
-	idRacikan := now.Format("20060102150405") + fmt.Sprintf("%03d", now.Nanosecond()/1e6)
-
-	orderObat := OrderObatRacikan{
-		IDRacikan:         idRacikan,
-		NomorResep:        input.NomorResep,
-		NamaRacikan:       input.NamaRacikan,
-		FrekuensiX:        input.FrekuensiX,
-		FrekuensiHari:     input.FrekuensiHari,
-		Catatan:           input.Catatan,
-		TotalHariKonsumsi: input.TotalHariKonsumsi,
-		KdSatuanKonsumsi:  input.KdSatuanKonsumsi,
-		SatuanKonsumsi:    input.SatuanKonsumsi,
-		KdAturanPakai:     input.KdAturanPakai,
-		AturanPakai:       input.AturanPakai,
-		CreatedAt:         now,
-	}
-
-	if err := s.database.Table("erm.order_obat_racikan").Create(&orderObat).Error; err != nil {
-		return nil, err
-	}
-
-	return &orderObat, nil
-}
-
-func (s *orderObatService) CreateOrderObatRacikanBilling(input *OrderObatRacikanCreate) (*OrderObatRacikan, error) {
-
-	now := time.Now()
-	orderObat := OrderObatRacikan{
-		IDRacikan:         now.Format("20060102150405"),
-		NomorResep:        input.NomorResep,
-		NamaRacikan:       input.NamaRacikan,
-		FrekuensiX:        input.FrekuensiX,
-		FrekuensiHari:     input.FrekuensiHari,
-		Catatan:           input.Catatan,
-		TotalHariKonsumsi: input.TotalHariKonsumsi,
-		KdSatuanKonsumsi:  input.KdSatuanKonsumsi,
-		SatuanKonsumsi:    input.SatuanKonsumsi,
-		KdAturanPakai:     input.KdAturanPakai,
-		AturanPakai:       input.AturanPakai,
-		CreatedAt:         now,
-	}
-	if err := s.database.Table("erm.order_obat_racikan").Create(&orderObat).Error; err != nil {
-		return nil, err
-	}
-
-	return &orderObat, nil
+	return nil, fmt.Errorf("gagal membuat order obat racikan setelah %d percobaan: %v", maxRetries, lastError)
 }
 
 func (s *orderObatService) CreateTindakanLabRacikan(input *TindakanLabRacikanCreate) (*TindakanLabRacikan, error) {
@@ -565,11 +441,14 @@ func (s *orderObatService) CreateTindakanLabRacikan(input *TindakanLabRacikanCre
 		return nil, fmt.Errorf("qty tidak boleh 0 atau kurang dari 0")
 	}
 
-	// Tambah logika retry dengan delay kecil
+	rand.Seed(time.Now().UnixNano())
+
 	maxRetries := 5
+	var lastError error
+
 	for i := 0; i < maxRetries; i++ {
-		now := time.Now().Add(time.Duration(i) * time.Second)
-		idLabRacikan := now.Format("20060102150405")
+		idLabRacikan := generateUniqueID()
+		now := time.Now()
 
 		orderObat := TindakanLabRacikan{
 			IDLabRacikan:      idLabRacikan,
@@ -592,35 +471,11 @@ func (s *orderObatService) CreateTindakanLabRacikan(input *TindakanLabRacikanCre
 			return &orderObat, nil
 		}
 
-		// Jika duplikat, tunggu sebentar sebelum mencoba lagi
-		time.Sleep(time.Second)
+		lastError = err
+		time.Sleep(time.Duration(rand.Intn(100)) * time.Millisecond)
 	}
 
-	// Jika semua retry gagal, buat dengan tambahan milidetik
-	now := time.Now()
-	idLabRacikan := now.Format("20060102150405") + fmt.Sprintf("%03d", now.Nanosecond()/1e6)
-
-	orderObat := TindakanLabRacikan{
-		IDLabRacikan:      idLabRacikan,
-		IDRacikan:         input.IDRacikan,
-		NomorResep:        input.NomorResep,
-		KodeObat:          input.KodeObat,
-		NamaObat:          input.NamaObat,
-		Qty:               input.Qty,
-		QtyDipenuhi:       input.QtyDipenuhi,
-		KodeObatPengganti: input.KodeObatPengganti,
-		NamaObatPengganti: input.NamaObatPengganti,
-		KdSatuanObat:      input.KdSatuanObat,
-		SatuanObat:        input.SatuanObat,
-		HargaJual:         input.HargaJual,
-		CreatedAt:         now,
-	}
-
-	if err := s.database.Table("erm.tindakan_lab_racikan").Create(&orderObat).Error; err != nil {
-		return nil, err
-	}
-
-	return &orderObat, nil
+	return nil, fmt.Errorf("gagal membuat tindakan lab racikan setelah %d percobaan: %v", maxRetries, lastError)
 }
 
 func (s *orderObatService) CreateBulkTindakanLabRacikan(inputs []TindakanLabRacikanCreate) ([]TindakanLabRacikan, error) {
@@ -799,7 +654,6 @@ func (s *orderObatService) PublishOrderObat(nomorResep string) error {
 	var listOrderObatNonRacikan []OrderObatNonRacikan
 	var listTindakanLabRacikan []TindakanLabRacikan
 
-	// Get existing order
 	if err := s.database.Table("erm.order_obat").
 		Where("nomor_resep = ?", nomorResep).
 		First(&orderObat).Error; err != nil {
@@ -809,7 +663,6 @@ func (s *orderObatService) PublishOrderObat(nomorResep string) error {
 		return fmt.Errorf("gagal mencari data di database: %v", err)
 	}
 
-	// Get related data
 	if err := s.database.Table("erm.order_obat_racikan").
 		Where("nomor_resep = ?", nomorResep).
 		Find(&listOrderObatRacikan).Error; err != nil {
@@ -835,7 +688,6 @@ func (s *orderObatService) PublishOrderObat(nomorResep string) error {
 	now := time.Now()
 	formattedTime := now.Format("02-01-2006 15:04:05")
 
-	// Update order status only, keep existing nomor_antrian_farmasi
 	queryU := `UPDATE erm.order_obat
 		SET kirim_ke_farmasi = ?,
 			status_order = ?
@@ -848,14 +700,12 @@ func (s *orderObatService) PublishOrderObat(nomorResep string) error {
 		return fmt.Errorf("gagal update status KirimKeFarmasi order obat: %v", err)
 	}
 
-	// Get updated order for payload
 	if err := s.database.Table("erm.order_obat").
 		Where("nomor_resep = ?", nomorResep).
 		First(&orderObat).Error; err != nil {
 		return fmt.Errorf("gagal mendapatkan data order yang diupdate: %v", err)
 	}
 
-	// Prepare payload
 	payload := PayloadOrderObat{
 		OrderObat:               orderObat,
 		OrderObatRacikanList:    listOrderObatRacikan,
@@ -863,7 +713,6 @@ func (s *orderObatService) PublishOrderObat(nomorResep string) error {
 		TindakanLabRacikanList:  listTindakanLabRacikan,
 	}
 
-	// Marshal and publish
 	dataJson, err := json.Marshal(payload)
 	if err != nil {
 		return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err)
@@ -871,7 +720,6 @@ func (s *orderObatService) PublishOrderObat(nomorResep string) error {
 
 	fmt.Println("Data JSON yang akan dikirim:", string(dataJson))
 
-	// Publish to NATS with 5 second timeout
 	if _, err := s.nc.Request("terima.order.farmasi", dataJson, 5*time.Second); err != nil {
 		return fmt.Errorf("gagal publish ke NATS: %v", err)
 	}
