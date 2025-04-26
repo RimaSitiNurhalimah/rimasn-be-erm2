@@ -221,9 +221,7 @@ func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int,
 	var kdUnitLayananArray []string
 
 	if KDUnitLayanan != "" {
-		// Split the KDUnitLayanan string by comma and create an array of values
 		kdUnitLayananArray = strings.Split(KDUnitLayanan, ",")
-		// Trim spaces from each value
 		for i, v := range kdUnitLayananArray {
 			kdUnitLayananArray[i] = strings.TrimSpace(v)
 		}
@@ -269,16 +267,13 @@ func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int,
 		query = query.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
 
-	// Handle date filtering
 	if tanggalRegistrasi != "" {
 		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
 	} else if tanggalAwal != "" || tanggalAkhir != "" {
-		// Validate that both dates are provided if one is provided
 		if tanggalAwal == "" || tanggalAkhir == "" {
 			return nil, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
 		}
 
-		// Convert string dates to proper date format for comparison
 		query = query.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
 			tanggalAwal, tanggalAkhir)
 	}
@@ -321,7 +316,6 @@ func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int,
 		return nil, 0, err
 	}
 
-	// Cek status billing untuk setiap pasien
 	for i := range admLayanans {
 		billingResp, err := s.simrs.GetBillingStatus(admLayanans[i].NoRegistrasi)
 		if err != nil {
@@ -336,7 +330,6 @@ func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int,
 			continue
 		}
 
-		// Cek apakah ada data billing
 		if len(billingResp.Data) > 0 {
 			if billingResp.Data[0].KirimKasir != "" {
 				admLayanans[i].StatusBilling = "lengkap"
@@ -383,7 +376,6 @@ func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string, status Pasie
 
 	jenisResep := ""
 
-	// Cek jenis resep terlebih dahulu
 	var orderObat struct {
 		NomorResep          string
 		NomorAntrianFarmasi string
@@ -713,19 +705,27 @@ func (s *pasienRawatJalanService) UpdateStatusSpri(noSep string, statusSpri Pasi
 	if noSep == "" {
 		return fmt.Errorf("no_sep tidak boleh kosong")
 	}
+	tables := []string{"erm.pasien_rawat_jalan", "erm.pasien_hemodialisa", "erm.pasien_kemoterapi", "erm.pasien_rehabilitasi_medis", "erm.pasien_radioterapi"}
 
-	result := s.db.Model(&PasienRawatJalan{}).
-		Where("no_sep = ?", noSep).
-		Update("status_sep", statusSpri.StatusSep)
+	found := false
+	for _, table := range tables {
+		result := s.db.Table(table).
+			Where("no_sep = ?", noSep).
+			Update("status_sep", statusSpri.StatusSep)
 
-	if result.Error != nil {
-		return fmt.Errorf("gagal mengupdate status SEP: %v", result.Error)
+		if result.Error != nil {
+			return fmt.Errorf("gagal mengupdate status SEP: %v", result.Error)
+		}
+
+		if result.RowsAffected > 0 {
+			found = true
+			log.Printf("[INFO] Update %s: %d baris terpengaruh", table, result.RowsAffected)
+			log.Printf("[INFO] Berhasil mengupdate status SEP: %s", noSep)
+		}
 	}
-
-	if result.RowsAffected == 0 {
+	if !found {
 		return fmt.Errorf("no_sep %s tidak ditemukan", noSep)
 	}
-
 	return nil
 }
 
@@ -750,7 +750,11 @@ func (s *pasienRawatJalanService) UpdateKirimCasemix(payload UpdateKirimCasemixP
 		}
 	}()
 
-	tables := []string{"erm.pasien_rawat_jalan", "erm.pasien_rawat_inap", "erm.pasien_igd"}
+	tables := []string{"erm.pasien_rawat_jalan", "erm.pasien_rawat_inap", "erm.pasien_igd", "erm.pasien_hemodialisa", "erm.pasien_kemoterapi", "erm.pasien_rehabilitasi_medis", "erm.pasien_radioterapi"}
+
+	// Track if any records were found
+	anyRecordsFound := false
+
 	for _, table := range tables {
 		updates := map[string]interface{}{
 			"kirim_casemix":      payload.KirimCasemix,
@@ -767,7 +771,16 @@ func (s *pasienRawatJalanService) UpdateKirimCasemix(payload UpdateKirimCasemixP
 			return fmt.Errorf("gagal mengupdate %s: %v", table, result.Error)
 		}
 
-		log.Printf("[INFO] Update %s: %d baris terpengaruh", table, result.RowsAffected)
+		if result.RowsAffected > 0 {
+			anyRecordsFound = true
+			log.Printf("[INFO] Update %s: %d baris terpengaruh", table, result.RowsAffected)
+		}
+	}
+
+	if !anyRecordsFound {
+		tx.Rollback()
+		log.Printf("[ERROR] Tidak ditemukan pasien dengan no_sep %s di semua tabel", payload.NoSep)
+		return fmt.Errorf("tidak ditemukan pasien dengan no_sep %s", payload.NoSep)
 	}
 
 	if err := tx.Commit().Error; err != nil {
@@ -775,6 +788,6 @@ func (s *pasienRawatJalanService) UpdateKirimCasemix(payload UpdateKirimCasemixP
 		return fmt.Errorf("gagal commit transaksi: %v", err)
 	}
 
-	log.Printf("[INFO] Berhasil mengupdate kirim_casemix untuk no_sep %s di semua tabel", payload.NoSep)
+	log.Printf("[INFO] Berhasil mengupdate kirim_casemix untuk no_sep %s", payload.NoSep)
 	return nil
 }
