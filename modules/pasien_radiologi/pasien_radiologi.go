@@ -48,6 +48,7 @@ type PasienRadiologi struct {
 	OrderAmhp            int64     `json:"order_amhp" gorm:"type:int8;default:0"`
 	Tindakan             int64     `json:"tindakan" gorm:"type:int8;default:0"`
 	Koding               int64     `json:"koding" gorm:"type:int8;default:0"`
+	NoAntrian            string    `json:"no_antrian" gorm:"column:no_antrian;type:varchar(255);"`
 }
 
 type PasienRadiologiStatus struct {

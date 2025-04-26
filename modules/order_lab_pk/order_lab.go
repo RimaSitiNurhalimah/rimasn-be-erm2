@@ -52,6 +52,7 @@ type OrderLab struct {
 	Diterima              string    `json:"diterima" gorm:"column:diterima;type:varchar(225);"`
 	StatusOrder           string    `json:"status_order" gorm:"column:status_order;type:varchar(225);"`
 	TanggalRegistrasi     string    `json:"tanggal_registrasi" gorm:"column:tanggal_registrasi;type:varchar(225);"`
+	NoAntrian             string    `json:"no_antrian" gorm:"column:no_antrian;type:varchar(225);"`
 	CreatedAt             time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt             time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -101,6 +102,7 @@ type OrderLabCreate struct {
 	WaktuOrder            string `json:"waktu_order"`
 	Draf                  string `json:"draf"`
 	TanggalRegistrasi     string `json:"tanggal_registrasi" gorm:"column:tanggal_registrasi;type:varchar(225);"`
+	NoAntrian             string `json:"no_antrian" gorm:"column:no_antrian;type:varchar(225);"`
 }
 
 type OrderLabUpdate struct {

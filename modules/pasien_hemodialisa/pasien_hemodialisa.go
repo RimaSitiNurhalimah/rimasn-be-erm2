@@ -57,6 +57,7 @@ type PasienHemodialisa struct {
 	Keterangan           string    `json:"keterangan" gorm:"type:text"`
 	SebabMeninggal       string    `json:"sebab_meninggal" gorm:"type:varchar(255)"`
 	StatusPulang         string    `json:"status_pulang" gorm:"type:varchar(255)"`
+	NoAntrian            string    `json:"no_antrian" gorm:"column:no_antrian;type:varchar(255);"`
 }
 
 type PasienHemodialisaStatus struct {
