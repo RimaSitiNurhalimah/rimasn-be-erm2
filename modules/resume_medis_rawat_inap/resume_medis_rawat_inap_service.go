@@ -2,6 +2,7 @@ package resumemedisrawatinap
 
 import (
 	"fmt"
+	"log"
 	"strings"
 	"time"
 
@@ -474,14 +475,40 @@ func (s *resumeMedisRawatInapService) GetByNoRegistrasiVerified(noRegistrasi str
 
 func (s *resumeMedisRawatInapService) UpdateStatusVerifikator(noRegistrasi string, statusVerifikator bool) (*ResumeMedisRawatInap, error) {
 	var resumeMedis ResumeMedisRawatInap
-	query := s.db.Model(&ResumeMedisRawatInap{}).Where("no_registrasi = ?", noRegistrasi)
+	// query := s.db.Model(&ResumeMedisRawatInap{}).Where("no_registrasi = ?", noRegistrasi)
 
-	if err := query.Update("status_verifikator", true).Error; err != nil {
-		return nil, err
+	tables := []string{"erm.resume_medis_rawat_inap", "erm.pasien_rawat_inap", "erm.pasien_radioterapi", "erm.pasien_kemoterapi", "erm.pasien_hemodialisa", "erm.pasien_rehabilitasi_medis", "erm.pasien_rawat_jalan", "erm.pasien_igd"}
+
+	found := false
+	trimmedNoReg := strings.TrimSpace(noRegistrasi)
+	for _, table := range tables {
+		log.Printf("[DEBUG] Akan update %s untuk no_registrasi '%s'", table, trimmedNoReg)
+		result := s.db.Table(table).Where("TRIM(no_registrasi) = ?", trimmedNoReg).Update("status_verifikator", true)
+		if result.Error != nil {
+			log.Printf("[ERROR] Gagal update status_verifikator di %s: %v", table, result.Error)
+			return nil, result.Error
+		}
+		if result.RowsAffected > 0 {
+			found = true
+			log.Printf("[INFO] Update %s: %d baris terpengaruh", table, result.RowsAffected)
+		} else {
+			// Cek apakah data ada tapi status_verifikator sudah true
+			var count int64
+			s.db.Table(table).Where("TRIM(no_registrasi) = ?", trimmedNoReg).Count(&count)
+			log.Printf("[DEBUG] Hasil count di %s untuk no_registrasi '%s': %d", table, trimmedNoReg, count)
+			if count > 0 {
+				found = true
+				log.Printf("[INFO] Data di %s sudah status_verifikator=true untuk %s", table, trimmedNoReg)
+			}
+		}
+	}
+	if !found {
+		log.Printf("[ERROR] Tidak ditemukan no_registrasi %s di semua tabel", trimmedNoReg)
+		return nil, fmt.Errorf("no_registrasi %s tidak ditemukan", trimmedNoReg)
 	}
 
 	// Fetch the updated data
-	if err := s.db.Where("no_registrasi = ?", noRegistrasi).First(&resumeMedis).Error; err != nil {
+	if err := s.db.Where("TRIM(no_registrasi) = ?", strings.TrimSpace(noRegistrasi)).Find(&resumeMedis).Error; err != nil {
 		return nil, err
 	}
 
