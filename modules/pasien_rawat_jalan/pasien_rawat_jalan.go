@@ -60,6 +60,7 @@ type PasienRawatJalan struct {
 	StatusPulang         string    `json:"status_pulang" gorm:"type:varchar(255)"`
 	StatusVerifikator    bool      `json:"status_verifikator" gorm:"type:boolean;default:false"`
 	KeteranganKoreksi    string    `json:"keterangan_koreksi"`
+	NoAntrian            string    `json:"no_antrian" gorm:"column:no_antrian;type:varchar(255);"`
 	CreatedAt            time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt            time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -83,7 +84,6 @@ type PasienRawatJalanStatusSpri struct {
 }
 
 type PasienRawatJalanStatusPasien struct {
-	KirimCasemix      string    `json:"kirim_casemix"`
-	KeteranganKoreksi string    `json:"keterangan_koreksi"`
-	FinalClaimAt      time.Time `json:"final_claim_at"`
+	KirimCasemix      string `json:"kirim_casemix"`
+	KeteranganKoreksi string `json:"keterangan_koreksi"`
 }

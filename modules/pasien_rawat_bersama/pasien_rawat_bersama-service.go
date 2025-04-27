@@ -26,12 +26,12 @@ type ListPasienRawatBersamaParams struct {
 	NoRegistrasi        string
 	TanggalRegistrasi   string
 	KdInstalasi         int
-	KdUnitLayanan       int
+	KdUnitLayanan       []int
 	KdDokter            int
 	KdDokterBpjs        string
 	KdUnitBpjs          string
 	KdUnitBpjsTujuan    string
-	KdUnitLayananTujuan int
+	KdUnitLayananTujuan []int
 	KdInstalasiTujuan   int
 	KdDokterTujuan      int
 	KdDokterBpjsTujuan  string
@@ -133,8 +133,8 @@ func (s *pasienRawatBersamaService) GetListPasienRawatBersamaPengirim(params Lis
 	var pasienRawatBersamas []PasienRawatBersama
 	var total int64
 
-	query := s.database.Table("erm.pasien_rawat_bersama")
-	query = query.Select(`
+	query := s.database.Table("erm.pasien_rawat_bersama").
+		Select(`
 		pasien_rawat_bersama.*,
 		(SELECT COUNT(*) FROM erm.cppt WHERE cppt.no_registrasi = pasien_rawat_bersama.no_registrasi) as cppt,
 		(SELECT COUNT(*) FROM erm.order_radiologi WHERE order_radiologi.no_registrasi = pasien_rawat_bersama.no_registrasi) as order_radiologi,
@@ -152,7 +152,9 @@ func (s *pasienRawatBersamaService) GetListPasienRawatBersamaPengirim(params Lis
 			(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_rawat_bersama.no_registrasi),
 			(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rawat_bersama.no_registrasi)
 		) as koding
-	`)
+		`).
+		Where("status_selesai_layanan = ?", false).
+		Where("status_invite IN (?)", []string{"terkirim", "selesai"})
 
 	if params.NoRegistrasi != "" {
 		query = query.Where("no_registrasi = ?", params.NoRegistrasi)
@@ -173,8 +175,8 @@ func (s *pasienRawatBersamaService) GetListPasienRawatBersamaPengirim(params Lis
 		query = query.Where("kd_instalasi = ?", params.KdInstalasi)
 	}
 
-	if params.KdUnitLayanan != 0 {
-		query = query.Where("kd_unit_layanan = ?", params.KdUnitLayanan)
+	if len(params.KdUnitLayanan) > 0 {
+		query = query.Where("kd_unit_layanan IN ?", params.KdUnitLayanan)
 	}
 
 	if params.KdDokter != 0 {
@@ -215,8 +217,8 @@ func (s *pasienRawatBersamaService) GetListPasienRawatBersamaPenerima(params Lis
 	var pasienRawatBersamas []PasienRawatBersama
 	var total int64
 
-	if params.KdUnitLayanan == 0 || params.KdDokterBpjs == "" {
-		return nil, 0, fmt.Errorf("parameter kd_unit_layanan_tujuan and kd_dokter_bpjs_tujuan harus diisi")
+	if len(params.KdUnitLayananTujuan) == 0 {
+		return nil, 0, fmt.Errorf("parameter kd_unit_layanan_tujuan harus diisi")
 	}
 
 	query := s.database.Table("erm.pasien_rawat_bersama").
@@ -261,15 +263,18 @@ func (s *pasienRawatBersamaService) GetListPasienRawatBersamaPenerima(params Lis
 		query = query.Where("kd_instalasi_tujuan = ?", params.KdInstalasi)
 	}
 
-	query = query.Where("kd_unit_layanan_tujuan = ?", params.KdUnitLayanan)
-	query = query.Where("kd_dokter_bpjs_tujuan = ?", params.KdDokterBpjs)
+	query = query.Where("kd_unit_layanan_tujuan IN ?", params.KdUnitLayananTujuan)
+
+	if params.KdDokterBpjs != "" {
+		query = query.Where("kd_dokter_bpjs_tujuan = ?", params.KdDokterBpjs)
+	}
 
 	if params.KdUnitBpjs != "" {
 		query = query.Where("kd_unit_bpjs_tujuan = ?", params.KdUnitBpjs)
 	}
 
 	if params.KdRuangan != 0 {
-		query = query.Where("kd_ruangan = ?", params.KdRuangan)
+		query = query.Where("kd_ruangan_tujuan = ?", params.KdRuangan)
 	}
 
 	if params.Search != "" {

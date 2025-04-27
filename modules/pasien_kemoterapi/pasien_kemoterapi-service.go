@@ -12,7 +12,6 @@ import (
 	"gorm.io/gorm"
 )
 
-
 type PasienKemoterapiService interface {
 	GetListKemoterapi(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string) ([]PasienKemoterapi, int64, int64, int64, int64, int64, error)
 	UpdateStatusKemoterapi(noRegistrasi string, status PasienKemoterapiStatus) error
@@ -57,8 +56,15 @@ func (s *pasienKemoterapiService) GetListKemoterapi(limit, offset, page int, kdD
 	if search != "" {
 		baseQuery = baseQuery.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
+	var kdUnitLayananArray []string
 	if kdUnitLayanan != "" {
-		baseQuery = baseQuery.Where("kd_unit_layanan = ?", kdUnitLayanan)
+		// Split the kdUnitLayanan string by comma and create an array of values
+		kdUnitLayananArray = strings.Split(kdUnitLayanan, ",")
+		// Trim spaces from each value
+		for i, v := range kdUnitLayananArray {
+			kdUnitLayananArray[i] = strings.TrimSpace(v)
+		}
+		baseQuery = baseQuery.Where("kd_unit_layanan IN ?", kdUnitLayananArray)
 	}
 	if kdInstalasi != "" {
 		baseQuery = baseQuery.Where("kd_instalasi = ?", kdInstalasi)
@@ -197,6 +203,17 @@ func (s *pasienKemoterapiService) GetListSelesaiKemoterapi(limit, offset, page i
 	if kdInstalasi != "" {
 		query = query.Where("kd_instalasi = ?", kdInstalasi)
 	}
+	var kdUnitLayananArray []string
+	if kdUnitLayanan != "" {
+		// Split the kdUnitLayanan string by comma and create an array of values
+		kdUnitLayananArray = strings.Split(kdUnitLayanan, ",")
+		// Trim spaces from each value
+		for i, v := range kdUnitLayananArray {
+			kdUnitLayananArray[i] = strings.TrimSpace(v)
+		}
+		query = query.Where("kd_unit_layanan IN ?", kdUnitLayananArray)
+	}
+
 	if tanggalRegistrasi != "" {
 		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
 	} else if tanggalAwal != "" || tanggalAkhir != "" {

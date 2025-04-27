@@ -85,6 +85,8 @@ type PasienRawatInap struct {
 	CobNoPeserta                string    `json:"cob_no_peserta" gorm:"type:varchar(255)"`
 	KelasRawat                  string    `json:"kelas_rawat" gorm:"type:varchar(255)"`
 	TanggalAwalCob              string    `json:"tanggal_awal_cob" gorm:"type:varchar(255)"`
+	TitipPasien                 bool      `json:"titip_pasien" gorm:"type:boolean;default:false"`
+	NoAntrian                   string    `json:"no_antrian" gorm:"column:no_antrian;type:varchar(255);"`
 }
 
 type PasienRawatInapStatus struct {

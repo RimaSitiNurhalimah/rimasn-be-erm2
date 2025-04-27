@@ -43,6 +43,7 @@ func (s *ResumeMedisRawatInapServer) Init() {
 		resumeMedisRouter.PUT("/update", resumeMedisController.Update)
 		resumeMedisRouter.DELETE("/delete/:id", resumeMedisController.Delete)
 		resumeMedisRouter.GET("/getlist", resumeMedisController.GetList)
+		resumeMedisRouter.PUT("/update-status-verifikator/:noRegistrasi", resumeMedisController.UpdateStatusVerifikator)
 		resumeMedisRouter.GET("/get-by-no-registrasi/:noRegistrasi", resumeMedisController.GetByNoRegistrasi)
 		resumeMedisRouter.GET("/get-by-no-registrasi-verifikator/:noRegistrasi", resumeMedisController.GetByNoRegistrasiVerified)
 	}

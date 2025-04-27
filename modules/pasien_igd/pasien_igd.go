@@ -62,6 +62,7 @@ type PasienIgd struct {
 	StatusPulang         string    `json:"status_pulang" gorm:"type:varchar(255)"`
 	StatusVerifikator    bool      `json:"status_verifikator" gorm:"type:boolean;default:false"`
 	KeteranganKoreksi    string    `json:"keterangan_koreksi"`
+	NoAntrian            string    `json:"no_antrian" gorm:"column:no_antrian;type:varchar(255);"`
 	CreatedAt            time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt            time.Time `json:"-" gorm:"autoUpdateTime"`
 }

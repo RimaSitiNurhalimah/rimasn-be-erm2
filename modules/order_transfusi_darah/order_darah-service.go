@@ -120,6 +120,7 @@ func (s *orderTransfusiDarahService) CreateOrderTransfusiDarah(input *OrderTrans
 			TanggalRegistrasi:  input.TanggalRegistrasi,
 			StatusOrder:        "draft",
 			KirimKeTd:          now.Format("2006-01-02 15:04:05"),
+			NoAntrian:          input.NoAntrian,
 			CreatedAt:          now,
 			UpdatedAt:          now,
 		}
@@ -164,6 +165,7 @@ func (s *orderTransfusiDarahService) CreateOrderTransfusiDarah(input *OrderTrans
 		WaktuPengambilan:   input.WaktuPengambilan,
 		StatusOrder:        "draft",
 		KirimKeTd:          input.TanggalOrder,
+		NoAntrian:          input.NoAntrian,
 		CreatedAt:          now,
 		TanggalRegistrasi:  input.TanggalRegistrasi,
 		UpdatedAt:          now,

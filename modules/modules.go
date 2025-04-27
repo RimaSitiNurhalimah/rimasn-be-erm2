@@ -6,6 +6,7 @@ import (
 	asesmenawaligd "be-erm/modules/asesmen_awal_igd"
 	asesmen_keperawatan "be-erm/modules/asesmen_awal_keperawatan_gawat_darurat"
 	asesmenawalmedisdpjp "be-erm/modules/asesmen_awal_medis_dpjp"
+	"be-erm/modules/asesmen_awal_medis_kebidanan"
 	"be-erm/modules/askep_hemodialisa"
 	assesmenawalmedis "be-erm/modules/assesmen_awal_medis"
 	berkasdigital "be-erm/modules/berkas_digital"
@@ -17,8 +18,10 @@ import (
 	"be-erm/modules/order_ambulance"
 	orderamhp "be-erm/modules/order_amhp"
 	orderbhp "be-erm/modules/order_bhp"
+	"be-erm/modules/order_cathlab"
 	order_lab "be-erm/modules/order_lab_pk"
 	billingdarah "be-erm/modules/order_transfusi_darah"
+	"be-erm/modules/pasien_cathlab"
 	pasienkonsul "be-erm/modules/pasien_konsul"
 	"be-erm/modules/pasien_operasi"
 	pasienrawatbersama "be-erm/modules/pasien_rawat_bersama"
@@ -128,6 +131,9 @@ func (m *modules) Init() {
 	laporankemenkes.NewLaporanKemenkesServer(api, m.db, m.nc).Init()
 	berkasdigital.NewBerkasDigitalServer(api, m.db).Init()
 	asesmenawalmedisdpjp.NewAsesmenAwalMedisDpjpServer(api, m.db).Init()
+	order_cathlab.NewOrderCathlabServer(api, m.db, m.nc, m.version).Init()
+	pasien_cathlab.NewPasienCathlabServer(api, m.db, m.nc, m.version).Init()
+	asesmen_awal_medis_kebidanan.NewAsesmenAwalMedisKebidananServer(api, m.db).Init()
 
 }
 

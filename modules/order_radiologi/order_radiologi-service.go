@@ -86,6 +86,7 @@ func (s *orderRadiologiService) CreateOrderRadiologi(input *OrderRadiologiCreate
 			TanggalLahir:          input.TanggalLahir,
 			JenisKelamin:          input.JenisKelamin,
 			TanggalRegistrasi:     input.TanggalRegistrasi,
+			NoAntrian:             input.NoAntrian,
 		}
 
 		if input.WaktuOrder == "" {
@@ -155,6 +156,7 @@ func (s *orderRadiologiService) CreateOrderRadiologi(input *OrderRadiologiCreate
 		TanggalLahir:          input.TanggalLahir,
 		JenisKelamin:          input.JenisKelamin,
 		TanggalRegistrasi:     input.TanggalRegistrasi,
+		NoAntrian:             input.NoAntrian,
 	}
 
 	if input.WaktuOrder == "" {
@@ -360,6 +362,7 @@ func (s *orderRadiologiService) PublishOrder(nomorOrder string) error {
 			WaktuPemeriksaan:      orderRadiologi.WaktuPemeriksaan,
 			TanggalRencanaPeriksa: orderRadiologi.TanggalRencanaPeriksa,
 			TanggalRegistrasi:     orderRadiologi.TanggalRegistrasi,
+			NoAntrian:             orderRadiologi.NoAntrian,
 		},
 		ListOrderRadiologiItems: orderRadiologiItems,
 	}
