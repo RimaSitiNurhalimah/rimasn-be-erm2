@@ -20,6 +20,7 @@ type TindakanController interface {
 	CreateTindakanBersama(ctx *gin.Context)
 	HapusTindakanBersama(ctx *gin.Context)
 	GetlistByIdTindakanBersama(ctx *gin.Context)
+	CreateTindakanAsuhanKeperawatan(ctx *gin.Context)
 }
 
 type tindakanController struct {
@@ -297,4 +298,26 @@ func (c *tindakanController) GetlistByIdTindakanBersama(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, gin.H{
 		"data": result,
 	})
+}
+
+func (c *tindakanController) CreateTindakanAsuhanKeperawatan(ctx *gin.Context) {
+	var input TindakanAsuhanKeperawatanCreate
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	// Validate input
+	if len(input.Tindakan) == 0 {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "tindakan tidak boleh kosong"})
+		return
+	}
+
+	result, err := c.service.CreateTindakanAsuhanKeperawatan(input)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusCreated, result)
 }

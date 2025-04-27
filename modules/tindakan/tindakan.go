@@ -101,3 +101,13 @@ type TindakanBersamaCreate struct {
 	KdPetugasMedis   int64  `json:"kd_petugas_medis"`
 	NamaPetugasMedis string `json:"nama_petugas_medis"`
 }
+
+type TindakanAsuhanKeperawatanCreate struct {
+	Tindakan        []Tindakan        `json:"tindakan"`
+	TindakanBersama []TindakanBersama `json:"tindakan_bersama"`
+}
+
+type TindakanAsuhanKeperawatan struct {
+	Tindakan        Tindakan          `json:"tindakan"`
+	TindakanBersama []TindakanBersama `json:"tindakan_bersama"`
+}

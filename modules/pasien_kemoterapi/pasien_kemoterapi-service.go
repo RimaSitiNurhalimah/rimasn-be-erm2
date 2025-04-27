@@ -42,7 +42,6 @@ func (s *pasienKemoterapiService) GetListKemoterapi(limit, offset, page int, kdD
 		offset = (page - 1) * limit
 	}
 
-	// Base query for all counts
 	baseQuery := s.db.Model(&PasienKemoterapi{})
 	if kdDokter > 0 {
 		baseQuery = baseQuery.Where("kd_dokter = ?", kdDokter)
@@ -58,9 +57,7 @@ func (s *pasienKemoterapiService) GetListKemoterapi(limit, offset, page int, kdD
 	}
 	var kdUnitLayananArray []string
 	if kdUnitLayanan != "" {
-		// Split the kdUnitLayanan string by comma and create an array of values
 		kdUnitLayananArray = strings.Split(kdUnitLayanan, ",")
-		// Trim spaces from each value
 		for i, v := range kdUnitLayananArray {
 			kdUnitLayananArray[i] = strings.TrimSpace(v)
 		}
@@ -70,7 +67,6 @@ func (s *pasienKemoterapiService) GetListKemoterapi(limit, offset, page int, kdD
 		baseQuery = baseQuery.Where("kd_instalasi = ?", kdInstalasi)
 	}
 
-	// Handle date filtering
 	if tanggalRegistrasi != "" {
 		baseQuery = baseQuery.Where("tanggal_registrasi = ?", tanggalRegistrasi)
 	} else if tanggalAwal != "" || tanggalAkhir != "" {
@@ -134,7 +130,6 @@ func (s *pasienKemoterapiService) GetListKemoterapi(limit, offset, page int, kdD
 		return nil, 0, 0, 0, 0, 0, err
 	}
 
-	// After getting the results, check billing status for each patient
 	for i := range pasienKemoterapi {
 		billingResp, err := s.simrs.GetBillingStatus(pasienKemoterapi[i].NoRegistrasi)
 		if err != nil {
@@ -183,7 +178,7 @@ func (s *pasienKemoterapiService) GetListSelesaiKemoterapi(limit, offset, page i
 		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_kemoterapi.no_registrasi),
 		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_kemoterapi.no_registrasi)
 	) as koding
-`).Where("status_kedatangan = ?", true)
+`).Where("status_selesai_layanan = ?", true)
 
 	if kdDokter > 0 {
 		query = query.Where("kd_dokter = ?", kdDokter)
@@ -205,9 +200,7 @@ func (s *pasienKemoterapiService) GetListSelesaiKemoterapi(limit, offset, page i
 	}
 	var kdUnitLayananArray []string
 	if kdUnitLayanan != "" {
-		// Split the kdUnitLayanan string by comma and create an array of values
 		kdUnitLayananArray = strings.Split(kdUnitLayanan, ",")
-		// Trim spaces from each value
 		for i, v := range kdUnitLayananArray {
 			kdUnitLayananArray[i] = strings.TrimSpace(v)
 		}
@@ -217,12 +210,10 @@ func (s *pasienKemoterapiService) GetListSelesaiKemoterapi(limit, offset, page i
 	if tanggalRegistrasi != "" {
 		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
 	} else if tanggalAwal != "" || tanggalAkhir != "" {
-		// Validate that both dates are provided if one is provided
 		if tanggalAwal == "" || tanggalAkhir == "" {
 			return nil, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
 		}
 
-		// Convert string dates to proper date format for comparison
 		query = query.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
 			tanggalAwal, tanggalAkhir)
 	}
@@ -244,7 +235,6 @@ func (s *pasienKemoterapiService) GetListSelesaiKemoterapi(limit, offset, page i
 		return nil, 0, err
 	}
 
-	// After getting the results, check billing status for each patient
 	for i := range pasienKemoterapi {
 		billingResp, err := s.simrs.GetBillingStatus(pasienKemoterapi[i].NoRegistrasi)
 		if err != nil {

@@ -199,7 +199,7 @@ func (service *pasienIGDService) GetListPasienSelesai(limit, offset, page int, t
 		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = erm.pasien_igd.no_registrasi),
 		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = erm.pasien_igd.no_registrasi)
 	) as koding
-	`).Where("status_kedatangan = ?", true)
+	`).Where("status_selesai_layanan = ?", true)
 
 	if tanggal_registrasi != "" {
 		query = query.Where("erm.pasien_igd.tanggal_registrasi = ?", tanggal_registrasi)
@@ -210,9 +210,7 @@ func (service *pasienIGDService) GetListPasienSelesai(limit, offset, page int, t
 	}
 	var kdUnitLayananArray []string
 	if kdUnitLayanan != "" {
-		// Split the kdUnitLayanan string by comma and create an array of values
 		kdUnitLayananArray = strings.Split(kdUnitLayanan, ",")
-		// Trim spaces from each value
 		for i, v := range kdUnitLayananArray {
 			kdUnitLayananArray[i] = strings.TrimSpace(v)
 		}
@@ -247,7 +245,6 @@ func (service *pasienIGDService) GetListPasienSelesai(limit, offset, page int, t
 		return nil, 0, fmt.Errorf("error mengambil data: %v", err)
 	}
 
-	// Cek status billing untuk setiap pasien
 	for i := range pasienIgd {
 		billingResp, err := service.simrs.GetBillingStatus(pasienIgd[i].NoRegistrasi)
 		if err != nil {
