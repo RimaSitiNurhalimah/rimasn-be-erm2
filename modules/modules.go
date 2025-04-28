@@ -22,6 +22,7 @@ import (
 	order_lab "be-erm/modules/order_lab_pk"
 	billingdarah "be-erm/modules/order_transfusi_darah"
 	"be-erm/modules/pasien_cathlab"
+	pasieninsentivecare "be-erm/modules/pasien_insentive_care"
 	pasienkonsul "be-erm/modules/pasien_konsul"
 	"be-erm/modules/pasien_operasi"
 	pasienrawatbersama "be-erm/modules/pasien_rawat_bersama"
@@ -134,6 +135,7 @@ func (m *modules) Init() {
 	order_cathlab.NewOrderCathlabServer(api, m.db, m.nc, m.version).Init()
 	pasien_cathlab.NewPasienCathlabServer(api, m.db, m.nc, m.version).Init()
 	asesmen_awal_medis_kebidanan.NewAsesmenAwalMedisKebidananServer(api, m.db).Init()
+	pasieninsentivecare.NewPasienInsentiveCareServer(api, m.db, m.nc).Init()
 
 }
 

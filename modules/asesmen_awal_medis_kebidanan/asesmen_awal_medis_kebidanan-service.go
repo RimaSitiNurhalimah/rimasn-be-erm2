@@ -170,6 +170,7 @@ func (s *asesmenAwalMedisKebidananService) Create(input *AsesmenAwalMedisKebidan
 		KdPetugasMedis:                      input.KdPetugasMedis,
 		NamaPetugasMedis:                    input.NamaPetugasMedis,
 		TipePetugasMedis:                    input.TipePetugasMedis,
+		SumberDataLainnya:                   input.SumberDataLainnya,
 		CreatedAt:                           time.Now(),
 		UpdatedAt:                           time.Now(),
 	}
@@ -328,6 +329,7 @@ func (s *asesmenAwalMedisKebidananService) Update(id string, input *AsesmenAwalM
 	asesmen.KdPetugasMedis = input.KdPetugasMedis
 	asesmen.NamaPetugasMedis = input.NamaPetugasMedis
 	asesmen.TipePetugasMedis = input.TipePetugasMedis
+	asesmen.SumberDataLainnya = input.SumberDataLainnya
 	asesmen.UpdatedAt = time.Now()
 
 	if err := s.db.Save(&asesmen).Error; err != nil {
