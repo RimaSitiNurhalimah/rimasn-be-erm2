@@ -175,3 +175,24 @@ func (c *ResumeMedisRawatInapController) CekVerifikator(ctx *gin.Context) {
 		"status_verifikator": status,
 	})
 }
+
+func (c *ResumeMedisRawatInapController) UpdateSelesaiVerifikator(ctx *gin.Context) {
+	noRegistrasi := ctx.Param("noRegistrasi")
+	kdInstalasi := ctx.Param("kd_instalasi")
+
+	if noRegistrasi == "" || kdInstalasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi dan kd_instalasi harus diisi"})
+		return
+	}
+
+	result, err := c.service.UpdateSelesaiVerifikator(noRegistrasi, kdInstalasi)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"data":    result,
+		"message": "Status verifikator berhasil diubah menjadi true",
+	})
+}

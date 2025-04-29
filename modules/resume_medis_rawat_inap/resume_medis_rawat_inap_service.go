@@ -18,6 +18,7 @@ type ResumeMedisRawatInapService interface {
 	GetByNoRegistrasiVerified(noRegistrasi string) ([]ResumeMedisRawatInap, error)
 	UpdateStatusVerifikator(noRegistrasi string, kdPetugasVerifikator, namaPetugasVerifikator, tipePetugasVerifikator string) (*PatientVerifikatorResponse, error)
 	CekVerifikator(noRegistrasi string, kdInstalasi string) (bool, error)
+	UpdateSelesaiVerifikator(noRegistrasi string, kdInstalasi string) (*PatientVerifikatorResponse, error)
 }
 
 type resumeMedisRawatInapService struct {
@@ -503,11 +504,11 @@ func (s *resumeMedisRawatInapService) UpdateStatusVerifikator(noRegistrasi strin
 
 	// Update all verifikator fields in patient tables
 	updateData := map[string]interface{}{
-		"status_verifikator":       true,
+		"status_verifikator":       false,
 		"kd_petugas_verifikator":   kdPetugasVerifikator,
 		"nama_petugas_verifikator": namaPetugasVerifikator,
 		"tipe_petugas_verifikator": tipePetugasVerifikator,
-		"waktu_verifikator":        now,
+		"waktu_mulai_verifikator":  now,
 	}
 
 	for _, tableName := range tables {
@@ -523,7 +524,7 @@ func (s *resumeMedisRawatInapService) UpdateStatusVerifikator(noRegistrasi strin
 		return nil, fmt.Errorf("gagal mengambil data resume: %w", err)
 	}
 
-	if err := s.db.Model(&resumeMedis).Update("status_verifikator", true).Error; err != nil {
+	if err := s.db.Model(&resumeMedis).Update("status_verifikator", false).Error; err != nil {
 		return nil, fmt.Errorf("gagal mengupdate status verifikator di resume: %w", err)
 	}
 
@@ -531,11 +532,11 @@ func (s *resumeMedisRawatInapService) UpdateStatusVerifikator(noRegistrasi strin
 	response := &PatientVerifikatorResponse{
 		NoRegistrasi:           trimmedNoReg,
 		KdInstalasi:            kdInstalasi,
-		StatusVerifikator:      true,
+		StatusVerifikator:      false,
 		KdPetugasVerifikator:   kdPetugasVerifikator,
 		NamaPetugasVerifikator: namaPetugasVerifikator,
 		TipePetugasVerifikator: tipePetugasVerifikator,
-		WaktuVerifikator:       now,
+		WaktuMulaiVerifikator:  now,
 		TableName:              foundTable,
 	}
 
@@ -571,4 +572,83 @@ func (s *resumeMedisRawatInapService) CekVerifikator(noRegistrasi string, kdInst
 	}
 
 	return false, fmt.Errorf("no_registrasi %s dengan kd_instalasi %s tidak ditemukan di semua tabel", trimmedNoReg, kdInstalasi)
+}
+
+func (s *resumeMedisRawatInapService) UpdateSelesaiVerifikator(noRegistrasi string, kdInstalasi string) (*PatientVerifikatorResponse, error) {
+	trimmedNoReg := strings.TrimSpace(noRegistrasi)
+	now := time.Now().Format("2006-01-02 15:04:05")
+
+	tables := []string{
+		"erm.pasien_rawat_inap",
+		"erm.pasien_igd",
+		"erm.pasien_rawat_jalan",
+		"erm.pasien_radioterapi",
+		"erm.pasien_kemoterapi",
+		"erm.pasien_hemodialisa",
+		"erm.pasien_rehabilitasi_medis",
+	}
+
+	// Update all verifikator fields in patient tables
+	updateData := map[string]interface{}{
+		"status_verifikator":        true,
+		"waktu_selesai_verifikator": now,
+	}
+
+	var foundTable string
+	updateCount := 0
+	for _, tableName := range tables {
+		result := s.db.Table(tableName).Where("TRIM(no_registrasi) = ? AND kd_instalasi = ?", trimmedNoReg, kdInstalasi).Updates(updateData)
+		if result.Error != nil {
+			return nil, fmt.Errorf("gagal mengupdate status verifikator di %s: %w", tableName, result.Error)
+		}
+
+		if result.RowsAffected > 0 {
+			foundTable = tableName
+			updateCount++
+		}
+	}
+
+	if updateCount == 0 {
+		return nil, fmt.Errorf("no_registrasi %s dengan kd_instalasi %s tidak ditemukan di semua tabel", trimmedNoReg, kdInstalasi)
+	}
+
+	// Update status in resume table
+	var resumeMedis ResumeMedisRawatInap
+	if err := s.db.Where("TRIM(no_registrasi) = ?", trimmedNoReg).First(&resumeMedis).Error; err != nil {
+		return nil, fmt.Errorf("gagal mengambil data resume: %w", err)
+	}
+
+	if err := s.db.Model(&resumeMedis).Update("status_verifikator", true).Error; err != nil {
+		return nil, fmt.Errorf("gagal mengupdate status verifikator di resume: %w", err)
+	}
+
+	// Get verifikator data from the found table
+	type VerifikatorData struct {
+		KdPetugasVerifikator   string
+		NamaPetugasVerifikator string
+		TipePetugasVerifikator string
+		WaktuMulaiVerifikator  string
+	}
+
+	var verifikatorData VerifikatorData
+	if err := s.db.Table(foundTable).Where("TRIM(no_registrasi) = ? AND kd_instalasi = ?", trimmedNoReg, kdInstalasi).
+		Select("kd_petugas_verifikator, nama_petugas_verifikator, tipe_petugas_verifikator, waktu_mulai_verifikator").
+		Scan(&verifikatorData).Error; err != nil {
+		return nil, fmt.Errorf("gagal mengambil data verifikator: %w", err)
+	}
+
+	// Return patient data
+	response := &PatientVerifikatorResponse{
+		NoRegistrasi:            trimmedNoReg,
+		KdInstalasi:             kdInstalasi,
+		StatusVerifikator:       true,
+		KdPetugasVerifikator:    verifikatorData.KdPetugasVerifikator,
+		NamaPetugasVerifikator:  verifikatorData.NamaPetugasVerifikator,
+		TipePetugasVerifikator:  verifikatorData.TipePetugasVerifikator,
+		WaktuMulaiVerifikator:   verifikatorData.WaktuMulaiVerifikator,
+		WaktuSelesaiVerifikator: now,
+		TableName:               foundTable,
+	}
+
+	return response, nil
 }
