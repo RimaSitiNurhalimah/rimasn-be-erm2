@@ -12,7 +12,7 @@ import (
 
 type OrderRadiologiService interface {
 	CreateOrderRadiologi(input *OrderRadiologiCreate) (*OrderRadiologi, error)
-	GetListOrderRadiologi(noReg string, limit, offset, page int, search string, statusOrder string, noRm string) ([]OrderRadiologi, int64, error)
+	GetListOrderRadiologi(noReg string, limit, offset, page int, search string, statusOrder string, noRm string, kdInstalasi string) ([]OrderRadiologi, int64, error)
 	UpdateOrder(input *OrderRadiologiUpdate) (*OrderRadiologi, error)
 	GetListOrderRadiologiItems(noOrder string, limit, offset, page int, search string) ([]OrderRadiologiItems, int64, error)
 	CreateOrderRadiologiItems(input *OrderRadiologiItemsCreate) (*OrderRadiologiItems, error)
@@ -178,7 +178,7 @@ func (s *orderRadiologiService) CreateOrderRadiologi(input *OrderRadiologiCreate
 	return &orderRadiologi, nil
 }
 
-func (s *orderRadiologiService) GetListOrderRadiologi(noReg string, limit, offset, page int, search string, statusOrder string, noRm string) ([]OrderRadiologi, int64, error) {
+func (s *orderRadiologiService) GetListOrderRadiologi(noReg string, limit, offset, page int, search string, statusOrder string, noRm string, kdInstalasi string) ([]OrderRadiologi, int64, error) {
 	var orders []OrderRadiologi
 	var totalRow int64
 
@@ -192,6 +192,10 @@ func (s *orderRadiologiService) GetListOrderRadiologi(noReg string, limit, offse
 		query = query.Where("no_rm = ? AND no_registrasi != ? AND status_order = ?", noRm, noReg, "selesai")
 	} else {
 		query = query.Where("no_registrasi = ?", noReg)
+	}
+
+	if kdInstalasi != "" {
+		query = query.Where("kd_instalasi = ?", kdInstalasi)
 	}
 
 	if search != "" {
