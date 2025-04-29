@@ -48,7 +48,7 @@ func (s *ResumeMedisRawatInapServer) Init() {
 		resumeMedisRouter.GET("/get-by-no-registrasi-verifikator/:noRegistrasi", resumeMedisController.GetByNoRegistrasiVerified)
 	}
 
-	resumeMedisRouter2 := s.router.Group(s.version + "/pasien")
+	resumeMedisRouter2 := s.router.Group(s.version + "/resume-medis-rawat-inap/pasien")
 	{
 		resumeMedisRouter2.GET("/cek-verifikator/:noRegistrasi/:kd_instalasi", resumeMedisController.CekVerifikator)
 		resumeMedisRouter2.PUT("/update-selesai-verifikator/:noRegistrasi/:kd_instalasi", resumeMedisController.UpdateSelesaiVerifikator)
