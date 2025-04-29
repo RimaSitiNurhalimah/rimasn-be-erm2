@@ -2,7 +2,6 @@ package resumemedisrawatinap
 
 import (
 	"fmt"
-	"log"
 	"strings"
 	"time"
 
@@ -17,7 +16,8 @@ type ResumeMedisRawatInapService interface {
 	GetByNoRegistrasi(noRegistrasi string, statusVerifikator *bool) ([]ResumeMedisRawatInap, error)
 	GetById(id string) (*ResumeMedisRawatInap, error)
 	GetByNoRegistrasiVerified(noRegistrasi string) ([]ResumeMedisRawatInap, error)
-	UpdateStatusVerifikator(noRegistrasi string, statusVerifikator bool) (*ResumeMedisRawatInap, error)
+	UpdateStatusVerifikator(noRegistrasi string, kdPetugasVerifikator, namaPetugasVerifikator, tipePetugasVerifikator string) (*PatientVerifikatorResponse, error)
+	CekVerifikator(noRegistrasi string, kdInstalasi string) (bool, error)
 }
 
 type resumeMedisRawatInapService struct {
@@ -473,44 +473,102 @@ func (s *resumeMedisRawatInapService) GetByNoRegistrasiVerified(noRegistrasi str
 	return resumeMedisList, nil
 }
 
-func (s *resumeMedisRawatInapService) UpdateStatusVerifikator(noRegistrasi string, statusVerifikator bool) (*ResumeMedisRawatInap, error) {
-	var resumeMedis ResumeMedisRawatInap
-	// query := s.db.Model(&ResumeMedisRawatInap{}).Where("no_registrasi = ?", noRegistrasi)
-
-	tables := []string{"erm.resume_medis_rawat_inap", "erm.pasien_rawat_inap", "erm.pasien_radioterapi", "erm.pasien_kemoterapi", "erm.pasien_hemodialisa", "erm.pasien_rehabilitasi_medis", "erm.pasien_rawat_jalan", "erm.pasien_igd"}
-
-	found := false
+func (s *resumeMedisRawatInapService) UpdateStatusVerifikator(noRegistrasi string, kdPetugasVerifikator, namaPetugasVerifikator, tipePetugasVerifikator string) (*PatientVerifikatorResponse, error) {
 	trimmedNoReg := strings.TrimSpace(noRegistrasi)
-	for _, table := range tables {
-		log.Printf("[DEBUG] Akan update %s untuk no_registrasi '%s'", table, trimmedNoReg)
-		result := s.db.Table(table).Where("TRIM(no_registrasi) = ?", trimmedNoReg).Update("status_verifikator", true)
+
+	tables := []string{
+		"erm.pasien_rawat_inap",
+		"erm.pasien_igd",
+		"erm.pasien_rawat_jalan",
+		"erm.pasien_radioterapi",
+		"erm.pasien_kemoterapi",
+		"erm.pasien_hemodialisa",
+		"erm.pasien_rehabilitasi_medis",
+	}
+
+	var kdInstalasi string
+	var foundTable string
+	for _, tableName := range tables {
+		err := s.db.Table(tableName).Where("TRIM(no_registrasi) = ?", trimmedNoReg).Select("kd_instalasi").Scan(&kdInstalasi).Error
+		if err == nil && kdInstalasi != "" {
+			foundTable = tableName
+			break
+		}
+	}
+
+	if kdInstalasi == "" {
+		return nil, fmt.Errorf("no_registrasi %s tidak ditemukan di semua tabel", trimmedNoReg)
+	}
+	now := time.Now().Format("2006-01-02 15:04:05")
+
+	// Update all verifikator fields in patient tables
+	updateData := map[string]interface{}{
+		"status_verifikator":       true,
+		"kd_petugas_verifikator":   kdPetugasVerifikator,
+		"nama_petugas_verifikator": namaPetugasVerifikator,
+		"tipe_petugas_verifikator": tipePetugasVerifikator,
+		"waktu_verifikator":        now,
+	}
+
+	for _, tableName := range tables {
+		result := s.db.Table(tableName).Where("TRIM(no_registrasi) = ? AND kd_instalasi = ?", trimmedNoReg, kdInstalasi).Updates(updateData)
 		if result.Error != nil {
-			log.Printf("[ERROR] Gagal update status_verifikator di %s: %v", table, result.Error)
-			return nil, result.Error
+			return nil, fmt.Errorf("gagal mengupdate status verifikator di %s: %w", tableName, result.Error)
 		}
-		if result.RowsAffected > 0 {
-			found = true
-			log.Printf("[INFO] Update %s: %d baris terpengaruh", table, result.RowsAffected)
-		} else {
-			// Cek apakah data ada tapi status_verifikator sudah true
-			var count int64
-			s.db.Table(table).Where("TRIM(no_registrasi) = ?", trimmedNoReg).Count(&count)
-			log.Printf("[DEBUG] Hasil count di %s untuk no_registrasi '%s': %d", table, trimmedNoReg, count)
-			if count > 0 {
-				found = true
-				log.Printf("[INFO] Data di %s sudah status_verifikator=true untuk %s", table, trimmedNoReg)
+	}
+
+	// Update only status in resume table
+	var resumeMedis ResumeMedisRawatInap
+	if err := s.db.Where("TRIM(no_registrasi) = ?", trimmedNoReg).First(&resumeMedis).Error; err != nil {
+		return nil, fmt.Errorf("gagal mengambil data resume: %w", err)
+	}
+
+	if err := s.db.Model(&resumeMedis).Update("status_verifikator", true).Error; err != nil {
+		return nil, fmt.Errorf("gagal mengupdate status verifikator di resume: %w", err)
+	}
+
+	// Return patient data
+	response := &PatientVerifikatorResponse{
+		NoRegistrasi:           trimmedNoReg,
+		KdInstalasi:            kdInstalasi,
+		StatusVerifikator:      true,
+		KdPetugasVerifikator:   kdPetugasVerifikator,
+		NamaPetugasVerifikator: namaPetugasVerifikator,
+		TipePetugasVerifikator: tipePetugasVerifikator,
+		WaktuVerifikator:       now,
+		TableName:              foundTable,
+	}
+
+	return response, nil
+}
+
+func (s *resumeMedisRawatInapService) CekVerifikator(noRegistrasi string, kdInstalasi string) (bool, error) {
+	trimmedNoReg := strings.TrimSpace(noRegistrasi)
+
+	tables := []string{
+		"erm.pasien_rawat_inap",
+		"erm.pasien_igd",
+		"erm.pasien_rawat_jalan",
+		"erm.pasien_radioterapi",
+		"erm.pasien_kemoterapi",
+		"erm.pasien_hemodialisa",
+		"erm.pasien_rehabilitasi_medis",
+	}
+
+	for _, tableName := range tables {
+		var count int64
+		if err := s.db.Table(tableName).Where("TRIM(no_registrasi) = ? AND kd_instalasi = ?", trimmedNoReg, kdInstalasi).Count(&count).Error; err != nil {
+			return false, fmt.Errorf("gagal mengecek status verifikator: %w", err)
+		}
+
+		if count > 0 {
+			var statusVerifikator bool
+			if err := s.db.Table(tableName).Where("TRIM(no_registrasi) = ? AND kd_instalasi = ?", trimmedNoReg, kdInstalasi).Select("status_verifikator").Scan(&statusVerifikator).Error; err != nil {
+				return false, fmt.Errorf("gagal mengambil status verifikator: %w", err)
 			}
+			return statusVerifikator, nil
 		}
 	}
-	if !found {
-		log.Printf("[ERROR] Tidak ditemukan no_registrasi %s di semua tabel", trimmedNoReg)
-		return nil, fmt.Errorf("no_registrasi %s tidak ditemukan", trimmedNoReg)
-	}
 
-	// Fetch the updated data
-	if err := s.db.Where("TRIM(no_registrasi) = ?", strings.TrimSpace(noRegistrasi)).Find(&resumeMedis).Error; err != nil {
-		return nil, err
-	}
-
-	return &resumeMedis, nil
+	return false, fmt.Errorf("no_registrasi %s dengan kd_instalasi %s tidak ditemukan di semua tabel", trimmedNoReg, kdInstalasi)
 }

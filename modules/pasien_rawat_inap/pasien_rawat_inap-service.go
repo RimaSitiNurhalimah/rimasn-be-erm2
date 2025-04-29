@@ -128,7 +128,7 @@ func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64
 				(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rawat_inap.no_registrasi)
 			) as koding
 		`).
-		Where("status_selesai_layanan = ? AND status_kedatangan = ?", false, true)
+		Where("status_kedatangan = ? AND status_selesai_layanan = ?", true, false)
 
 	// Get total count
 	err := query.Count(&totalRow).Error
@@ -210,7 +210,7 @@ func (s *pasienRawatInapService) GetListSelesaiLayanan(limit, offset, page int, 
 		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_rawat_inap.no_registrasi),
 		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rawat_inap.no_registrasi)
 	) as koding
-`).Where("status_kedatangan = ?", true)
+`).Where("status_selesai_layanan = ?", true)
 
 	if kdDokter > 0 {
 		query = query.Where("kd_dokter = ?", kdDokter)

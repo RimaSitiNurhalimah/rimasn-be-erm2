@@ -144,6 +144,8 @@ type AsesmenAwalMedisKebidanan struct {
 	KdPetugasMedis                      int64     `json:"kd_petugas_medis"`
 	NamaPetugasMedis                    string    `json:"nama_petugas_medis"`
 	TipePetugasMedis                    string    `json:"tipe_petugas_medis"`
+	SumberDataLainnya                   string    `json:"sumber_data_lainnya"`
+	SudahLaporTanggal                   string    `json:"sudah_lapor_tanggal"`
 	CreatedAt                           time.Time `json:"created_at"`
 	UpdatedAt                           time.Time `json:"updated_at"`
 }
@@ -273,7 +275,7 @@ type AsesmenAwalMedisKebidananCreate struct {
 	GangguanMetabolism                  string `json:"gangguan_metabolism"`
 	GangguanMetabolismLainnya           string `json:"gangguan_metabolism_lainnya"`
 	PerubahanBb                         string `json:"perubahan_bb"`
-	NilaiHb                             string    `json:"nilai_hb"`
+	NilaiHb                             string `json:"nilai_hb"`
 	TanggalLapor                        string `json:"tanggal_lapor"`
 	JamLapor                            string `json:"jam_lapor"`
 	PenurunanBb                         string `json:"penurunan_bb"`
@@ -284,11 +286,13 @@ type AsesmenAwalMedisKebidananCreate struct {
 	DiagnosaDenganLainnya               string `json:"diagnosa_dengan_lainnya"`
 	SudahLapor                          string `json:"sudah_lapor"`
 	SudahLaporJam                       string `json:"sudah_lapor_jam"`
+	SudahLaporTanggal                   string `json:"sudah_lapor_tanggal"`
 	MasalahKebidanan                    string `json:"masalah_kebidanan"`
 	TujuanTarget                        string `json:"tujuan_target"`
 	KdPetugasMedis                      int64  `json:"kd_petugas_medis"`
 	NamaPetugasMedis                    string `json:"nama_petugas_medis"`
 	TipePetugasMedis                    string `json:"tipe_petugas_medis"`
+	SumberDataLainnya                   string `json:"sumber_data_lainnya"`
 }
 
 type AsesmenAwalMedisKebidananUpdate struct {
@@ -433,4 +437,6 @@ type AsesmenAwalMedisKebidananUpdate struct {
 	KdPetugasMedis                      int64  `json:"kd_petugas_medis"`
 	NamaPetugasMedis                    string `json:"nama_petugas_medis"`
 	TipePetugasMedis                    string `json:"tipe_petugas_medis"`
+	SumberDataLainnya                   string `json:"sumber_data_lainnya"`
+	SudahLaporTanggal                   string `json:"sudah_lapor_tanggal"`
 }

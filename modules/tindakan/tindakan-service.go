@@ -22,6 +22,7 @@ type TindakanService interface {
 	DeleteTindakan(id string) error
 	SendByNoReg(noReg string) error
 	SendToKasirByNoReg(noReg string) error
+	CreateTindakanAsuhanKeperawatan(input TindakanAsuhanKeperawatanCreate) (*TindakanAsuhanKeperawatan, error)
 }
 
 type tindakanService struct {
@@ -397,4 +398,75 @@ func (s *tindakanService) GetlistByIdTindakanBersama(id string) ([]TindakanBersa
 	}
 
 	return tindakanBersama, nil
+}
+
+func (s *tindakanService) CreateTindakanAsuhanKeperawatan(input TindakanAsuhanKeperawatanCreate) (*TindakanAsuhanKeperawatan, error) {
+	now := time.Now()
+
+	// Create the main tindakan
+	tindakan := &Tindakan{
+		ID:                now.Format("20060102150405"),
+		KdInstalasi:       input.Tindakan[0].KdInstalasi,
+		NamaInstalasi:     input.Tindakan[0].NamaInstalasi,
+		NoRegistrasi:      input.Tindakan[0].NoRegistrasi,
+		NoRm:              input.Tindakan[0].NoRm,
+		NamaPasien:        input.Tindakan[0].NamaPasien,
+		KdUnitLayanan:     input.Tindakan[0].KdUnitLayanan,
+		UnitLayanan:       input.Tindakan[0].UnitLayanan,
+		TipePetugas:       input.Tindakan[0].TipePetugas,
+		KdPetugasMedis:    input.Tindakan[0].KdPetugasMedis,
+		NamaPetugasMedis:  input.Tindakan[0].NamaPetugasMedis,
+		KdTindakan:        input.Tindakan[0].KdTindakan,
+		DeskripsiTindakan: input.Tindakan[0].DeskripsiTindakan,
+		Kelas:             input.Tindakan[0].Kelas,
+		StandarPelayanan:  input.Tindakan[0].StandarPelayanan,
+		Nominal:           input.Tindakan[0].Nominal,
+		TanggalTindakan:   input.Tindakan[0].TanggalTindakan,
+		JamLayanan:        input.Tindakan[0].JamLayanan,
+		TglCreated:        now.Format("02-01-2006"),
+		TglLatestModified: now.Format("02-01-2006"),
+	}
+
+	// Begin transaction
+	tx := s.db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	if err := tx.Create(tindakan).Error; err != nil {
+		tx.Rollback()
+		return nil, fmt.Errorf("gagal membuat tindakan: %w", err)
+	}
+
+	var tindakanBersamaList []TindakanBersama
+	for i, tb := range input.TindakanBersama {
+		tindakanBersama := &TindakanBersama{
+			ID:               now.Format("20060102150405") + fmt.Sprintf("%03d", i),
+			IdTindakan:       tindakan.ID,
+			TipePetugasMedis: tb.TipePetugasMedis,
+			KdPetugasMedis:   tb.KdPetugasMedis,
+			NamaPetugasMedis: tb.NamaPetugasMedis,
+		}
+
+		if err := tx.Create(tindakanBersama).Error; err != nil {
+			tx.Rollback()
+			return nil, fmt.Errorf("gagal membuat tindakan bersama: %w", err)
+		}
+
+		tindakanBersamaList = append(tindakanBersamaList, *tindakanBersama)
+	}
+
+	// Commit transaction
+	if err := tx.Commit().Error; err != nil {
+		return nil, fmt.Errorf("gagal menyimpan perubahan: %w", err)
+	}
+
+	result := &TindakanAsuhanKeperawatan{
+		Tindakan:        *tindakan,
+		TindakanBersama: tindakanBersamaList,
+	}
+
+	return result, nil
 }
