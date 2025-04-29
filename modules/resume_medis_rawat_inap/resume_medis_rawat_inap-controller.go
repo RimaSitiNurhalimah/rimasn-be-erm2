@@ -139,7 +139,12 @@ func (c *ResumeMedisRawatInapController) UpdateStatusVerifikator(ctx *gin.Contex
 		return
 	}
 
-	result, err := c.service.UpdateStatusVerifikator(noRegistrasi, request.StatusVerifikator)
+	result, err := c.service.UpdateStatusVerifikator(
+		noRegistrasi,
+		strconv.FormatInt(request.KdPetugasVerifikator, 10),
+		request.NamaPetugasVerifikator,
+		request.TipePetugasVerifikator,
+	)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
@@ -148,5 +153,25 @@ func (c *ResumeMedisRawatInapController) UpdateStatusVerifikator(ctx *gin.Contex
 	ctx.JSON(http.StatusOK, gin.H{
 		"data":    result,
 		"message": "Status verifikator berhasil diubah",
+	})
+}
+
+func (c *ResumeMedisRawatInapController) CekVerifikator(ctx *gin.Context) {
+	noRegistrasi := ctx.Param("noRegistrasi")
+	kdInstalasi := ctx.Param("kd_instalasi")
+
+	if noRegistrasi == "" || kdInstalasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi dan kd_instalasi harus diisi"})
+		return
+	}
+
+	status, err := c.service.CekVerifikator(noRegistrasi, kdInstalasi)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"status_verifikator": status,
 	})
 }

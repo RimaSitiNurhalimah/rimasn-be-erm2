@@ -66,4 +66,6 @@ func (s *PasienRawatJalanServer) Init() {
 	{
 		pasienRawatJalanAntrianRouter.GET("/count-all", pasienRawatJalanController.GetAllPatientsCount)
 	}
+
+	
 }

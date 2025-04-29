@@ -229,12 +229,44 @@ func (s *pasienInsentiveCareService) UpdateStatus(noRegistrasi string, status Pa
 		Updates(updates)
 
 	if result.Error != nil {
-		return fmt.Errorf("gagal mengupdate status: %v", result.Error)
+		return fmt.Errorf("gagal mengupdate status pasien_insentive_care: %v", result.Error)
 	}
 
 	if result.RowsAffected == 0 {
-		return fmt.Errorf("no_registrasi %s tidak ditemukan", noRegistrasi)
+		return fmt.Errorf("no_registrasi %s tidak ditemukan di pasien_insentive_care", noRegistrasi)
 	}
+
+	tables := []string{
+		"erm.pasien_rawat_jalan",
+		"erm.pasien_hemodialisa",
+		"erm.pasien_kemoterapi",
+		"erm.pasien_rehabilitasi_medis",
+		"erm.pasien_radioterapi",
+		"erm.pasien_igd",
+		"erm.pasien_mcu",
+		"erm.pasien_konsul",
+	}
+
+	for _, table := range tables {
+		result := s.db.Table(table).
+			Where("no_registrasi = ?", noRegistrasi).
+			Updates(map[string]interface{}{
+				"status_selesai_layanan": true,
+				"waktu_selesai_layanan":  time.Now().Format("2006-01-02 15:04:05"),
+				"tanggal_pulang":         status.TanggalPulang,
+				"nomor_surat_meninggal":  status.NomorSuratMeninggal,
+				"tanggal_meninggal":      status.TanggalMeninggal,
+				"nomor_lp":               status.NomorLp,
+				"keterangan":             status.Keterangan,
+				"sebab_meninggal":        status.SebabMeninggal,
+				"status_pulang":          status.StatusPulang,
+			})
+
+		if result.Error != nil {
+			return fmt.Errorf("gagal mengupdate status di tabel %s: %v", table, result.Error)
+		}
+	}
+
 	return nil
 }
 
@@ -247,7 +279,7 @@ func (s *pasienInsentiveCareService) GetByNoRegistrasi(noRegistrasi string) (*Pa
 	err := s.db.Model(&PasienInsentiveCare{}).
 		Where("no_registrasi = ?", noRegistrasi).
 		First(&pasien).Error
-
+                 
 	if err != nil {
 		if err == gorm.ErrRecordNotFound {
 			return nil, fmt.Errorf("no_registrasi %s tidak ditemukan", noRegistrasi)

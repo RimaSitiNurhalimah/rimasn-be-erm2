@@ -209,5 +209,8 @@ type ResumeMedisRawatInapUpdate struct {
 }
 
 type UpdateStatusVerifikatorRequest struct {
-	StatusVerifikator bool `json:"status_verifikator" binding:"required"`
+	KdInstalasi            int64  `json:"kd_instalasi" binding:"required"`
+	KdPetugasVerifikator   int64  `json:"kd_petugas_verifikator" binding:"required"`
+	NamaPetugasVerifikator string `json:"nama_petugas_verifikator" binding:"required"`
+	TipePetugasVerifikator string `json:"tipe_petugas_verifikator" binding:"required"`
 }
