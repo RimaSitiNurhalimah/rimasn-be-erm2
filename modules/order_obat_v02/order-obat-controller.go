@@ -506,6 +506,7 @@ func (db *OrderObatController) GetListDetail(c *gin.Context) {
 	search := c.Query("search")
 	statusOrder := c.Query("status_order")
 	idBilling := c.Query("id_billing")
+	kdInstalasi := c.Query("kd_instalasi")
 
 	limit := 10
 	offset := 0
@@ -532,7 +533,7 @@ func (db *OrderObatController) GetListDetail(c *gin.Context) {
 		}
 	}
 
-	details, err := db.service.GetListDetail(noRegistrasi, limit, offset, page, search, statusOrder, idBilling)
+	details, err := db.service.GetListDetail(noRegistrasi, limit, offset, page, search, statusOrder, idBilling, kdInstalasi)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return

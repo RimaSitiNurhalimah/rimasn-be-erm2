@@ -41,7 +41,7 @@ type OrderObatService interface {
 	PublishOrderObat(nomorResep string) error
 	PublishOrderObatBilling(nomorResep string) error
 	CreateBulkTindakanLabRacikan(inputs []TindakanLabRacikanCreate) ([]TindakanLabRacikan, error)
-	GetListDetail(noReg string, limit, offset, page int, search string, statusOrder string, idBilling string) (map[string]interface{}, error)
+	GetListDetail(noReg string, limit, offset, page int, search string, statusOrder string, idBilling string, kdInstalasi string) (map[string]interface{}, error)
 	DeleteOrderObat(nomorResep string) error
 	GetListResepRacikanFavorite(kdPetugasMedis string) ([]RacikanWithTindakan, error)
 	GetListByKodeBooking(kodeBooking string, limit, offset, page int, search, statusOrder, idBilling string) (map[string]interface{}, error)
@@ -921,7 +921,7 @@ func (s *orderObatService) DeleteTindakanLabRacikan(idLabRacikan string) error {
 	return nil
 }
 
-func (s *orderObatService) GetListDetail(noReg string, limit, offset, page int, search string, statusOrder string, idBilling string) (map[string]interface{}, error) {
+func (s *orderObatService) GetListDetail(noReg string, limit, offset, page int, search string, statusOrder string, idBilling string, kdInstalasi string) (map[string]interface{}, error) {
 	var orders []OrderObat
 	var totalRow int64
 
@@ -935,6 +935,10 @@ func (s *orderObatService) GetListDetail(noReg string, limit, offset, page int, 
 
 	if search != "" {
 		query = query.Where("nomor_resep LIKE ?", "%"+search+"%")
+	}
+
+	if kdInstalasi != "" {
+		query = query.Where("kd_instalasi = ?", kdInstalasi)
 	}
 
 	if idBilling != "" {
