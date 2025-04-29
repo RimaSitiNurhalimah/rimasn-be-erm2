@@ -62,6 +62,9 @@ type PasienRehabilitasiMedis struct {
 	StatusVerifikator       bool      `json:"status_verifikator" gorm:"type:boolean;default:false"`
 	WaktuMulaiVerifikator   string    `json:"waktu_mulai_verifikator"`
 	WaktuSelesaiVerifikator string    `json:"waktu_selesai_verifikator"`
+	KdPetugasVerifikator    int64     `json:"kd_petugas_verifikator"`
+	NamaPetugasVerifikator  string    `json:"nama_petugas_verifikator"`
+	TipePetugasVerifikator  string    `json:"tipe_petugas_verifikator"`
 }
 
 type PasienRehabilitasiMedisStatus struct {
