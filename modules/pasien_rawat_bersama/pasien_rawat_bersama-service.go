@@ -153,8 +153,7 @@ func (s *pasienRawatBersamaService) GetListPasienRawatBersamaPengirim(params Lis
 			(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rawat_bersama.no_registrasi)
 		) as koding
 		`).
-		Where("status_selesai_layanan = ?", false).
-		Where("status_invite IN (?)", []string{"terkirim", "selesai"})
+		Where("status_selesai_layanan = ?", false)
 
 	if params.NoRegistrasi != "" {
 		query = query.Where("no_registrasi = ?", params.NoRegistrasi)

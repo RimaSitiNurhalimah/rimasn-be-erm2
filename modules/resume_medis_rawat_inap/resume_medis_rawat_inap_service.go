@@ -16,7 +16,7 @@ type ResumeMedisRawatInapService interface {
 	GetByNoRegistrasi(noRegistrasi string, statusVerifikator *bool) ([]ResumeMedisRawatInap, error)
 	GetById(id string) (*ResumeMedisRawatInap, error)
 	GetByNoRegistrasiVerified(noRegistrasi string) ([]ResumeMedisRawatInap, error)
-	UpdateStatusVerifikator(noRegistrasi string, kdPetugasVerifikator, namaPetugasVerifikator, tipePetugasVerifikator string) (*ResumeMedisRawatInap, error)
+	UpdateStatusVerifikator(noRegistrasi string, kdPetugasVerifikator, namaPetugasVerifikator, tipePetugasVerifikator string) (*PatientVerifikatorResponse, error)
 	CekVerifikator(noRegistrasi string, kdInstalasi string) (bool, error)
 }
 
@@ -473,8 +473,7 @@ func (s *resumeMedisRawatInapService) GetByNoRegistrasiVerified(noRegistrasi str
 	return resumeMedisList, nil
 }
 
-func (s *resumeMedisRawatInapService) UpdateStatusVerifikator(noRegistrasi string, kdPetugasVerifikator, namaPetugasVerifikator, tipePetugasVerifikator string) (*ResumeMedisRawatInap, error) {
-	var resumeMedis ResumeMedisRawatInap
+func (s *resumeMedisRawatInapService) UpdateStatusVerifikator(noRegistrasi string, kdPetugasVerifikator, namaPetugasVerifikator, tipePetugasVerifikator string) (*PatientVerifikatorResponse, error) {
 	trimmedNoReg := strings.TrimSpace(noRegistrasi)
 
 	tables := []string{
@@ -488,13 +487,15 @@ func (s *resumeMedisRawatInapService) UpdateStatusVerifikator(noRegistrasi strin
 	}
 
 	var kdInstalasi string
+	var foundTable string
 	for _, tableName := range tables {
 		err := s.db.Table(tableName).Where("TRIM(no_registrasi) = ?", trimmedNoReg).Select("kd_instalasi").Scan(&kdInstalasi).Error
 		if err == nil && kdInstalasi != "" {
+			foundTable = tableName
 			break
 		}
 	}
-	
+
 	if kdInstalasi == "" {
 		return nil, fmt.Errorf("no_registrasi %s tidak ditemukan di semua tabel", trimmedNoReg)
 	}
@@ -517,6 +518,7 @@ func (s *resumeMedisRawatInapService) UpdateStatusVerifikator(noRegistrasi strin
 	}
 
 	// Update only status in resume table
+	var resumeMedis ResumeMedisRawatInap
 	if err := s.db.Where("TRIM(no_registrasi) = ?", trimmedNoReg).First(&resumeMedis).Error; err != nil {
 		return nil, fmt.Errorf("gagal mengambil data resume: %w", err)
 	}
@@ -525,7 +527,19 @@ func (s *resumeMedisRawatInapService) UpdateStatusVerifikator(noRegistrasi strin
 		return nil, fmt.Errorf("gagal mengupdate status verifikator di resume: %w", err)
 	}
 
-	return &resumeMedis, nil
+	// Return patient data
+	response := &PatientVerifikatorResponse{
+		NoRegistrasi:           trimmedNoReg,
+		KdInstalasi:            kdInstalasi,
+		StatusVerifikator:      true,
+		KdPetugasVerifikator:   kdPetugasVerifikator,
+		NamaPetugasVerifikator: namaPetugasVerifikator,
+		TipePetugasVerifikator: tipePetugasVerifikator,
+		WaktuVerifikator:       now,
+		TableName:              foundTable,
+	}
+
+	return response, nil
 }
 
 func (s *resumeMedisRawatInapService) CekVerifikator(noRegistrasi string, kdInstalasi string) (bool, error) {
