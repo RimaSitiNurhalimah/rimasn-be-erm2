@@ -89,6 +89,9 @@ type PasienRawatInap struct {
 	NoAntrian                   string    `json:"no_antrian" gorm:"column:no_antrian;type:varchar(255);"`
 	WaktuMulaiVerifikator       string    `json:"waktu_mulai_verifikator"`
 	WaktuSelesaiVerifikator     string    `json:"waktu_selesai_verifikator"`
+	KdPetugasVerifikator        int64     `json:"kd_petugas_verifikator"`
+	NamaPetugasVerifikator      string    `json:"nama_petugas_verifikator"`
+	TipePetugasVerifikator      string    `json:"tipe_petugas_verifikator"`
 }
 
 type PasienRawatInapStatus struct {
