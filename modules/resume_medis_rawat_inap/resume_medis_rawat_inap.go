@@ -214,3 +214,14 @@ type UpdateStatusVerifikatorRequest struct {
 	NamaPetugasVerifikator string `json:"nama_petugas_verifikator" binding:"required"`
 	TipePetugasVerifikator string `json:"tipe_petugas_verifikator" binding:"required"`
 }
+
+type PatientVerifikatorResponse struct {
+	NoRegistrasi           string `json:"no_registrasi"`
+	KdInstalasi            string `json:"kd_instalasi"`
+	StatusVerifikator      bool   `json:"status_verifikator"`
+	KdPetugasVerifikator   string `json:"kd_petugas_verifikator"`
+	NamaPetugasVerifikator string `json:"nama_petugas_verifikator"`
+	TipePetugasVerifikator string `json:"tipe_petugas_verifikator"`
+	WaktuVerifikator       string `json:"waktu_verifikator"`
+	TableName              string `json:"table_name"`
+}
