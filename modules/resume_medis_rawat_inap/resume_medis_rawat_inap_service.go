@@ -521,11 +521,14 @@ func (s *resumeMedisRawatInapService) UpdateStatusVerifikator(noRegistrasi strin
 	// Update only status in resume table
 	var resumeMedis ResumeMedisRawatInap
 	if err := s.db.Where("TRIM(no_registrasi) = ?", trimmedNoReg).First(&resumeMedis).Error; err != nil {
-		return nil, fmt.Errorf("gagal mengambil data resume: %w", err)
-	}
-
-	if err := s.db.Model(&resumeMedis).Update("status_verifikator", false).Error; err != nil {
-		return nil, fmt.Errorf("gagal mengupdate status verifikator di resume: %w", err)
+		if err != gorm.ErrRecordNotFound {
+			return nil, fmt.Errorf("gagal mengambil data resume: %w", err)
+		}
+		// Jika data tidak ditemukan, lanjutkan tanpa error
+	} else {
+		if err := s.db.Model(&resumeMedis).Update("status_verifikator", false).Error; err != nil {
+			return nil, fmt.Errorf("gagal mengupdate status verifikator di resume: %w", err)
+		}
 	}
 
 	// Return patient data
@@ -615,11 +618,14 @@ func (s *resumeMedisRawatInapService) UpdateSelesaiVerifikator(noRegistrasi stri
 	// Update status in resume table
 	var resumeMedis ResumeMedisRawatInap
 	if err := s.db.Where("TRIM(no_registrasi) = ?", trimmedNoReg).First(&resumeMedis).Error; err != nil {
-		return nil, fmt.Errorf("gagal mengambil data resume: %w", err)
-	}
-
-	if err := s.db.Model(&resumeMedis).Update("status_verifikator", true).Error; err != nil {
-		return nil, fmt.Errorf("gagal mengupdate status verifikator di resume: %w", err)
+		if err != gorm.ErrRecordNotFound {
+			return nil, fmt.Errorf("gagal mengambil data resume: %w", err)
+		}
+		// Jika data tidak ditemukan, lanjutkan tanpa error
+	} else {
+		if err := s.db.Model(&resumeMedis).Update("status_verifikator", true).Error; err != nil {
+			return nil, fmt.Errorf("gagal mengupdate status verifikator di resume: %w", err)
+		}
 	}
 
 	// Get verifikator data from the found table
