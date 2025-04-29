@@ -78,16 +78,6 @@ func (s *pasienRawatJalanService) GetList(
 	(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = pasien_rawat_jalan.no_registrasi) as tindakan,
 	(SELECT COUNT(*) FROM erm.spri WHERE spri.no_registrasi = pasien_rawat_jalan.no_registrasi) as spri,
 	(SELECT COUNT(*) FROM erm.asesmen_awal_medis WHERE asesmen_awal_medis.no_registrasi = pasien_rawat_jalan.no_registrasi) as asesmen_awal_medis,
-	(SELECT CASE 
-		WHEN EXISTS (
-			SELECT 1 
-			FROM erm.resume_medis_rawat_inap 
-			WHERE resume_medis_rawat_inap.no_registrasi = pasien_rawat_jalan.no_registrasi 
-			AND resume_medis_rawat_inap.status_verifikator = true
-			LIMIT 1
-		) THEN true
-		ELSE false
-	END) as status_verifikator,
 	GREATEST(
 		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_rawat_jalan.no_registrasi),
 		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rawat_jalan.no_registrasi)
@@ -247,16 +237,6 @@ func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int,
 	(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = pasien_rawat_jalan.no_registrasi) as tindakan,
 	(SELECT COUNT(*) FROM erm.spri WHERE spri.no_registrasi = pasien_rawat_jalan.no_registrasi) as spri,
 	(SELECT COUNT(*) FROM erm.asesmen_awal_medis WHERE asesmen_awal_medis.no_registrasi = pasien_rawat_jalan.no_registrasi) as asesmen_awal_medis,
-	(SELECT CASE 
-		WHEN EXISTS (
-			SELECT 1 
-			FROM erm.resume_medis_rawat_inap 
-			WHERE resume_medis_rawat_inap.no_registrasi = pasien_rawat_jalan.no_registrasi 
-			AND resume_medis_rawat_inap.status_verifikator = true
-			LIMIT 1
-		) THEN true
-		ELSE false
-	END) as status_verifikator,
 	GREATEST(
 		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_rawat_jalan.no_registrasi),
 		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rawat_jalan.no_registrasi)
