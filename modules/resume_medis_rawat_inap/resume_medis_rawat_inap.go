@@ -222,6 +222,7 @@ type PatientVerifikatorResponse struct {
 	KdPetugasVerifikator   string `json:"kd_petugas_verifikator"`
 	NamaPetugasVerifikator string `json:"nama_petugas_verifikator"`
 	TipePetugasVerifikator string `json:"tipe_petugas_verifikator"`
-	WaktuVerifikator       string `json:"waktu_verifikator"`
+	WaktuMulaiVerifikator  string `json:"waktu_mulai_verifikator"`
+	WaktuSelesaiVerifikator string `json:"waktu_selesai_verifikator"`
 	TableName              string `json:"table_name"`
 }

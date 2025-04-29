@@ -87,6 +87,8 @@ type PasienRawatInap struct {
 	TanggalAwalCob              string    `json:"tanggal_awal_cob" gorm:"type:varchar(255)"`
 	TitipPasien                 bool      `json:"titip_pasien" gorm:"type:boolean;default:false"`
 	NoAntrian                   string    `json:"no_antrian" gorm:"column:no_antrian;type:varchar(255);"`
+	WaktuMulaiVerifikator       string    `json:"waktu_mulai_verifikator"`
+	WaktuSelesaiVerifikator     string    `json:"waktu_selesai_verifikator"`
 }
 
 type PasienRawatInapStatus struct {
