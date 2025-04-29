@@ -494,7 +494,7 @@ func (s *resumeMedisRawatInapService) UpdateStatusVerifikator(noRegistrasi strin
 			break
 		}
 	}
-	
+
 	if kdInstalasi == "" {
 		return nil, fmt.Errorf("no_registrasi %s tidak ditemukan di semua tabel", trimmedNoReg)
 	}
