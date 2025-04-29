@@ -51,6 +51,7 @@ func (s *ResumeMedisRawatInapServer) Init() {
 	resumeMedisRouter2 := s.router.Group(s.version + "/pasien")
 	{
 		resumeMedisRouter2.GET("/cek-verifikator/:noRegistrasi/:kd_instalasi", resumeMedisController.CekVerifikator)
+		resumeMedisRouter2.PUT("/update-selesai-verifikator/:noRegistrasi/:kd_instalasi", resumeMedisController.UpdateSelesaiVerifikator)
 	}
 
 }
