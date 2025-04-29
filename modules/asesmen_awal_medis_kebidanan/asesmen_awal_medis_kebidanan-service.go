@@ -165,6 +165,7 @@ func (s *asesmenAwalMedisKebidananService) Create(input *AsesmenAwalMedisKebidan
 		DiagnosaDenganLainnya:               input.DiagnosaDenganLainnya,
 		SudahLapor:                          input.SudahLapor,
 		SudahLaporJam:                       input.SudahLaporJam,
+		SudahLaporTanggal:                   input.SudahLaporTanggal,
 		MasalahKebidanan:                    input.MasalahKebidanan,
 		TujuanTarget:                        input.TujuanTarget,
 		KdPetugasMedis:                      input.KdPetugasMedis,
@@ -330,6 +331,7 @@ func (s *asesmenAwalMedisKebidananService) Update(id string, input *AsesmenAwalM
 	asesmen.NamaPetugasMedis = input.NamaPetugasMedis
 	asesmen.TipePetugasMedis = input.TipePetugasMedis
 	asesmen.SumberDataLainnya = input.SumberDataLainnya
+	asesmen.SudahLaporTanggal = input.SudahLaporTanggal
 	asesmen.UpdatedAt = time.Now()
 
 	if err := s.db.Save(&asesmen).Error; err != nil {

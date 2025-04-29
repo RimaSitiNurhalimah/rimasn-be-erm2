@@ -28,7 +28,7 @@ func NewAsesmenAwalMedisKebidananController(service AsesmenAwalMedisKebidananSer
 func (c *AsesmenAwalMedisKebidananController) Create(ctx *gin.Context) {
 	var input AsesmenAwalMedisKebidananCreate
 	if err := ctx.ShouldBindJSON(&input); err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid"})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
 		return
 	}
 
