@@ -13,7 +13,7 @@ import (
 )
 
 type PasienRadioterapiService interface {
-	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string) ([]PasienRadioterapi, int64, int64, int64, int64, int64, error)
+	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool) ([]PasienRadioterapi, int64, int64, int64, int64, int64, error)
 	UpdateStatus(noRegistrasi string, status PasienRadioterapiStatus) error
 	GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, caraBayar string, tanggalAwal, tanggalAkhir string) ([]PasienRadioterapi, int64, error)
 	GetByNoRegistrasi(noRegistrasi string) (*PasienRadioterapi, error)
@@ -34,7 +34,7 @@ func NewPasienRadioterapiService(db *gorm.DB, nc *nats.Conn, simrs *simrs_client
 	}
 }
 
-func (s *pasienRadioterapiService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string) ([]PasienRadioterapi, int64, int64, int64, int64, int64, error) {
+func (s *pasienRadioterapiService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool) ([]PasienRadioterapi, int64, int64, int64, int64, int64, error) {
 	var pasienRadioterapi []PasienRadioterapi
 	var totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai int64
 
@@ -91,7 +91,7 @@ func (s *pasienRadioterapiService) GetList(limit, offset, page int, kdDokter int
 
 	// Count selesai
 	selesaiQuery := baseQuery.Session(&gorm.Session{})
-	selesaiQuery.Where("status_selesai_layanan = ? ", true).Count(&selesai)
+	selesaiQuery.Where("status_selesai_layanan = ? AND status_kedatangan = ?", true, true).Count(&selesai)
 
 	// Main query for list
 	query := baseQuery.Session(&gorm.Session{}).
@@ -114,7 +114,13 @@ func (s *pasienRadioterapiService) GetList(limit, offset, page int, kdDokter int
 			(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_radioterapi.no_registrasi)
 		) as koding
 		`).
-		Where("status_selesai_layanan = ? AND status_kedatangan = ?", false, true)
+		Where("status_kedatangan = ?", true)
+
+	if statusSelesaiLayanan != nil {
+		query = query.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
+	} else {
+		query = query.Where("status_selesai_layanan = ?", false)
+	}
 
 	err := query.Count(&totalRow).Error
 	if err != nil {

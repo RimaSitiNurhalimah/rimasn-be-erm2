@@ -34,7 +34,7 @@ type OrderObatService interface {
 	GetListOrderObatNonRacikan(noOrder string, limit, offset, page int, search string) ([]OrderObatNonRacikan, int64, error)
 	GetListOrderObatNonList(noOrder string, limit, offset, page int, search string) ([]OrderObatNonList, int64, error)
 	GetListTindakanLabRacikan(idRacikan string, limit, offset, page int, search string) ([]TindakanLabRacikan, int64, error)
-	GetListOrderObatRacikan(noOrder string, limit, offset, page int, search string) ([]OrderObatRacikan, int64, error)
+	GetListOrderObatRacikan(noOrder string, limit, offset, page int, search string) ([]RacikanWithTindakan, int64, error)
 	UpdateRacikan(input *OrderObatRacikanUpdate) (*OrderObatRacikan, error)
 	UpdateNonRacikan(input *OrderObatNonRacikanUpdate) (*OrderObatNonRacikan, error)
 	UpdateNonList(input *OrderObatNonListUpdate) (*OrderObatNonList, error)
@@ -604,26 +604,46 @@ func (s *orderObatService) GetListOrderObatNonList(noOrder string, limit, offset
 	return tindakan_nonlist, totalRow, nil
 }
 
-func (s *orderObatService) GetListOrderObatRacikan(noOrder string, limit, offset, page int, search string) ([]OrderObatRacikan, int64, error) {
-	var obat_racikan []OrderObatRacikan
-	var totalRow int64
+func (s *orderObatService) GetListOrderObatRacikan(noOrder string, limit, offset, page int, search string) ([]RacikanWithTindakan, int64, error) {
+	var racikans []OrderObatRacikan
+	var total int64
+	var result []RacikanWithTindakan
 
-	query := s.database.Table("erm.order_obat_racikan").Model(&OrderObatRacikan{})
-	query = query.Where("nomor_resep = ?", noOrder)
+	query := s.database.Model(&OrderObatRacikan{}).Where("nomor_resep = ?", noOrder)
 
-	if err := query.Count(&totalRow).Error; err != nil {
+	if search != "" {
+		query = query.Where("nama_racikan ILIKE ?", "%"+search+"%")
+	}
+
+	err := query.Count(&total).Error
+	if err != nil {
 		return nil, 0, err
 	}
 
-	if page > 0 {
-		offset = (page - 1) * limit
+	if limit > 0 {
+		query = query.Limit(limit).Offset(offset)
 	}
 
-	if err := query.Limit(limit).Offset(offset).Find(&obat_racikan).Error; err != nil {
+	err = query.Find(&racikans).Error
+	if err != nil {
 		return nil, 0, err
 	}
 
-	return obat_racikan, totalRow, nil
+	// Get tindakan lab for each racikan
+	for _, racikan := range racikans {
+		var tindakanLabs []TindakanLabRacikan
+		err := s.database.Where("id_racikan = ?", racikan.IDRacikan).Find(&tindakanLabs).Error
+		if err != nil {
+			return nil, 0, err
+		}
+
+		result = append(result, RacikanWithTindakan{
+			OrderObatRacikan: racikan,
+			TindakanLab:      tindakanLabs,
+		})
+	}
+
+	return result, total, nil
 }
 
 func (s *orderObatService) GetListTindakanLabRacikan(idRacikan string, limit, offset, page int, search string) ([]TindakanLabRacikan, int64, error) {

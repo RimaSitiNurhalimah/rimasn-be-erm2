@@ -76,6 +76,7 @@ func (db *PasienRawatJalanController) GetList(ctx *gin.Context) {
 	tanggalRegistrasi := ctx.Query("tanggal_registrasi")
 	tanggalAwal := ctx.Query("tanggal_awal")
 	tanggalAkhir := ctx.Query("tanggal_akhir")
+	statusSelesaiLayananStr := ctx.Query("status_selesai_layanan")
 
 	limit := 10
 	offset := 0
@@ -110,10 +111,20 @@ func (db *PasienRawatJalanController) GetList(ctx *gin.Context) {
 		}
 	}
 
+	var statusSelesaiLayanan *bool
+
+	if statusSelesaiLayananStr != "" {
+		val, err := strconv.ParseBool(statusSelesaiLayananStr)
+		if err == nil {
+			statusSelesaiLayanan = &val
+		}
+	}
+
 	rawatjalan, totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai, err := db.service.GetList(
 		limit, offset, page, search, kdDokter, dokter,
 		kdDokterBpjs, kdUnitLayanan, kdInstansi,
 		tanggalAwal, tanggalAkhir, tanggalRegistrasi,
+		statusSelesaiLayanan,
 	)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})

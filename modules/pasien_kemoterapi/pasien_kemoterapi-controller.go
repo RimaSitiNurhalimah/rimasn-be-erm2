@@ -42,11 +42,22 @@ func (c *pasienKemoterapiController) GetListKemoterapi(ctx *gin.Context) {
 	tanggalRegistrasi := ctx.DefaultQuery("tanggal_registrasi", "")
 	tanggalAwal := ctx.DefaultQuery("tanggal_awal", "")
 	tanggalAkhir := ctx.DefaultQuery("tanggal_akhir", "")
+	statusSelesaiLayananStr := ctx.DefaultQuery("status_selesai_layanan", "")
+
+	var statusSelesaiLayanan *bool
+
+	if statusSelesaiLayananStr != "" {
+		val, err := strconv.ParseBool(statusSelesaiLayananStr)
+		if err == nil {
+			statusSelesaiLayanan = &val
+		}
+	}
 
 	result, totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai, err := c.service.GetListKemoterapi(
 		limit, offset, page, kdDokter, dokter, kdDokterBpjs,
 		search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi,
 		tanggalAwal, tanggalAkhir,
+		statusSelesaiLayanan,
 	)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
