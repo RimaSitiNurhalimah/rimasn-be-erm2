@@ -40,6 +40,7 @@ func (controller *pasienIGDController) GetList(c *gin.Context) {
 	tanggalAwal := c.DefaultQuery("tanggal_awal", "")
 	tanggalAkhir := c.DefaultQuery("tanggal_akhir", "")
 	statusSelesaiLayananStr := c.DefaultQuery("status_selesai_layanan", "")
+	caraBayar := c.DefaultQuery("cara_bayar", "")
 
 	kd_dokterStr := c.Query("kd_dokter")
 	var kd_dokter *int
@@ -70,6 +71,7 @@ func (controller *pasienIGDController) GetList(c *gin.Context) {
 		limit, offset, page, kd_dokter, tanggal_registrasi, search,
 		kdUnitLayanan, kdInstalasi, tanggalAwal, tanggalAkhir,
 		statusSelesaiLayanan,
+		caraBayar,
 	)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
@@ -106,7 +108,7 @@ func (controller *pasienIGDController) GetListPasienSelesai(c *gin.Context) {
 	caraBayar := c.DefaultQuery("cara_bayar", "")
 	tanggalAwal := c.DefaultQuery("tanggal_awal", "")
 	tanggalAkhir := c.DefaultQuery("tanggal_akhir", "")
-	statusSelesaiLayananStr := c.DefaultQuery("status_selesai_layanan","")
+	statusSelesaiLayananStr := c.DefaultQuery("status_selesai_layanan", "")
 
 	var statusSelesaiLayanan *bool
 

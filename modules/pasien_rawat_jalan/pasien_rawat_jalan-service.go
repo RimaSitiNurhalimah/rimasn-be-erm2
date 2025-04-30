@@ -17,7 +17,7 @@ import (
 )
 
 type PasienRawatJalanService interface {
-	GetList(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, tanggalRegistrasi string, statusSelesaiLayanan *bool) ([]PasienRawatJalan, int64, int64, int64, int64, int64, error)
+	GetList(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, tanggalRegistrasi string, statusSelesaiLayanan *bool, caraBayar string) ([]PasienRawatJalan, int64, int64, int64, int64, int64, error)
 	GetListSelesaiLayanan(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, caraBayar string, tanggalRegistrasi string, statusSelesaiLayanan *bool) ([]PasienRawatJalan, int64, error)
 	UpdateStatus(noRegistrasi string, status PasienRawatJalanStatus) error
 	GetByNoRegistrasi(noRegistrasi string) (PasienRawatJalan, error)
@@ -48,6 +48,7 @@ func (s *pasienRawatJalanService) GetList(
 	kdDokter int64,
 	dokter, kdDokterBpjs, kdUnitLayanan, kdInstansi,
 	tanggalAwal, tanggalAkhir, tanggalRegistrasi string, statusSelesaiLayanan *bool,
+	caraBayar string,
 ) ([]PasienRawatJalan, int64, int64, int64, int64, int64, error) {
 	var pasienRawatJalan []PasienRawatJalan
 	var totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai int64

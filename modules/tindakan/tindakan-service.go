@@ -139,6 +139,7 @@ func (s *tindakanService) CreateTindakan(input TindakanCreate) (*Tindakan, error
 		Kelas:             input.Kelas,
 		TanggalTindakan:   input.TanggalTindakan,
 		JamLayanan:        input.JamLayanan,
+		DukunganAnestesi:  input.DukunganAnestesi,
 		TglCreated:        now.Format("02-01-2006"),
 		TglLatestModified: now.Format("02-01-2006"),
 	}
@@ -171,6 +172,7 @@ func (s *tindakanService) UpdateTindakan(input TindakanEdit) (*Tindakan, error) 
 		"kelas":               input.Kelas,
 		"tanggal_tindakan":    input.TanggalTindakan,
 		"jam_layanan":         input.JamLayanan,
+		"dukungan_anestesi":   input.DukunganAnestesi,
 		"tgl_latest_modified": now.Format("02-01-2006"),
 	}
 
@@ -310,6 +312,7 @@ func (s *tindakanService) SendToKasirByNoReg(noReg string) error {
 			"nominal":            tindakan.Nominal,
 			"tanggal_tindakan":   tindakan.TanggalTindakan,
 			"tipe_billing":       tipeBilling,
+			"dukungan_anestesi":  tindakan.DukunganAnestesi,
 		}
 		payloads = append(payloads, payload)
 
@@ -423,6 +426,7 @@ func (s *tindakanService) CreateTindakanAsuhanKeperawatan(input TindakanAsuhanKe
 		Nominal:           input.Tindakan[0].Nominal,
 		TanggalTindakan:   input.Tindakan[0].TanggalTindakan,
 		JamLayanan:        input.Tindakan[0].JamLayanan,
+		DukunganAnestesi:  input.Tindakan[0].DukunganAnestesi,
 		TglCreated:        now.Format("02-01-2006"),
 		TglLatestModified: now.Format("02-01-2006"),
 	}
