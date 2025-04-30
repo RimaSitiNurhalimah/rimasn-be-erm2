@@ -13,7 +13,7 @@ import (
 )
 
 type PasienHemodialisaService interface {
-	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string) ([]PasienHemodialisa, int64, int64, int64, int64, int64, error)
+	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool) ([]PasienHemodialisa, int64, int64, int64, int64, int64, error)
 	UpdateStatus(noRegistrasi string, status PasienHemodialisaStatus) error
 	GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, caraBayar string, tanggalAwal, tanggalAkhir string) ([]PasienHemodialisa, int64, error)
 	GetByNoRegistrasi(noRegistrasi string) (*PasienHemodialisa, error)
@@ -34,7 +34,7 @@ func NewPasienHemodialisaService(db *gorm.DB, nc *nats.Conn, simrs *simrs_client
 	}
 }
 
-func (s *pasienHemodialisaService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string) ([]PasienHemodialisa, int64, int64, int64, int64, int64, error) {
+func (s *pasienHemodialisaService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool) ([]PasienHemodialisa, int64, int64, int64, int64, int64, error) {
 	var pasienHemodialisa []PasienHemodialisa
 	var totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai int64
 
@@ -119,6 +119,10 @@ func (s *pasienHemodialisaService) GetList(limit, offset, page int, kdDokter int
 	) as koding
 `).
 		Where("status_selesai_layanan = ? AND status_kedatangan = ?", false, true)
+
+	if statusSelesaiLayanan != nil {
+		query = query.Where("status_selesai_layanan = ?", statusSelesaiLayanan)
+	}
 
 	err := query.Count(&totalRow).Error
 	if err != nil {
