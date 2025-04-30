@@ -9,6 +9,7 @@ import (
 	"be-erm/modules/asesmen_awal_medis_kebidanan"
 	"be-erm/modules/askep_hemodialisa"
 	assesmenawalmedis "be-erm/modules/assesmen_awal_medis"
+	assesmenawalrehabmedis "be-erm/modules/assesmen_awal_rehab_medis"
 	berkasdigital "be-erm/modules/berkas_digital"
 	billingbarang "be-erm/modules/billing_barang"
 	billingrekammedis "be-erm/modules/billing_rekam_medik"
@@ -136,6 +137,7 @@ func (m *modules) Init() {
 	pasien_cathlab.NewPasienCathlabServer(api, m.db, m.nc, m.version).Init()
 	asesmen_awal_medis_kebidanan.NewAsesmenAwalMedisKebidananServer(api, m.db).Init()
 	pasieninsentivecare.NewPasienInsentiveCareServer(api, m.db, m.nc).Init()
+	assesmenawalrehabmedis.NewAsesmenAwalRehabMedisServer(api, m.db).Init()
 
 }
 
