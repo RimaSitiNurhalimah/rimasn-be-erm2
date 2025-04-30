@@ -82,7 +82,13 @@ func (s *pasienRawatJalanService) GetList(
 		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_rawat_jalan.no_registrasi),
 		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rawat_jalan.no_registrasi)
 		) as koding
-		`).Where("status_selesai_layanan = ? AND status_kedatangan = ?", false, true)
+		`).Where("status_kedatangan = ?", true)
+
+	if statusSelesaiLayanan != nil {
+		query = query.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
+	} else {
+		query = query.Where("status_selesai_layanan = ?", false)
+	}
 
 	if search != "" {
 		query = query.Where("nama_pasien ILIKE ? OR no_rm ILIKE ? OR no_registrasi ILIKE ?",
@@ -102,9 +108,6 @@ func (s *pasienRawatJalanService) GetList(
 	}
 	if kdInstansi != "" {
 		query = query.Where("kd_instalasi = ?", kdInstansi)
-	}
-	if statusSelesaiLayanan != nil {
-		query = query.Where("status_selesai_layanan = ?", statusSelesaiLayanan)
 	}
 
 	if tanggalRegistrasi != "" {

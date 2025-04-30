@@ -114,15 +114,17 @@ func (s *pasienKemoterapiService) GetListKemoterapi(limit, offset, page int, kdD
 		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_kemoterapi.no_registrasi)
 	) as koding
 `).
-		Where("status_selesai_layanan = ? AND status_kedatangan = ?", false, true)
+		Where("status_kedatangan = ?", true)
+
+	if statusSelesaiLayanan != nil {
+		query = query.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
+	} else {
+		query = query.Where("status_selesai_layanan = ?", false)
+	}
 
 	err := query.Count(&totalRow).Error
 	if err != nil {
 		return nil, 0, 0, 0, 0, 0, err
-	}
-
-	if statusSelesaiLayanan != nil {
-		query = query.Where("status_selesai_layanan = ?", statusSelesaiLayanan)
 	}
 
 	if limit > 0 {

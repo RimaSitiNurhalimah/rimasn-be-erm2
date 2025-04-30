@@ -111,7 +111,13 @@ func (service *pasienIGDService) GetList(limit, offset, page int, kd_dokter *int
 		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = erm.pasien_igd.no_registrasi)
 	) as koding
 	`).
-		Where("status_selesai_layanan = ? AND status_kedatangan = ?", false, true)
+		Where("status_kedatangan = ?", true)
+
+	if statusSelesaiLayanan != nil {
+		query = query.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
+	} else {
+		query = query.Where("status_selesai_layanan = ?", false)
+	}
 
 	// Count total rows with applied filters
 	err := query.Count(&totalRow).Error
@@ -119,9 +125,6 @@ func (service *pasienIGDService) GetList(limit, offset, page int, kd_dokter *int
 		return nil, 0, 0, 0, 0, 0, fmt.Errorf("error menghitung total data: %v", err)
 	}
 
-	if statusSelesaiLayanan != nil {
-		query = query.Where("status_selesai_layanan = ?", statusSelesaiLayanan)
-	}
 	if page > 0 {
 		offset = (page - 1) * limit
 	}

@@ -117,18 +117,21 @@ func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64
 				(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_rawat_inap.no_registrasi),
 				(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rawat_inap.no_registrasi)
 			) as koding
-		`).
-		Where("status_kedatangan = ? AND status_selesai_layanan = ?", true, false)
+		`)
+
+	query = query.Where("status_kedatangan = ?", true)
+
+	if statusSelesaiLayanan != nil {	
+		query = query.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
+	} else {
+		query = query.Where("status_selesai_layanan = ?", false)
+	}
 
 	err := query.Count(&totalRow).Error
 	if err != nil {
 		return nil, 0, 0, 0, 0, 0, err
 	}
 
-	if statusSelesaiLayanan != nil {
-		query = query.Where("status_selesai_layanan = ?", statusSelesaiLayanan)
-
-	}
 	if page > 0 {
 		offset = (page - 1) * limit
 	}
@@ -139,9 +142,6 @@ func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64
 	err = query.Order("tanggal_registrasi asc, jam_masuk asc").Find(&pasienRawatInap).Error
 	if err != nil {
 		return nil, 0, 0, 0, 0, 0, err
-	}
-	if statusSelesaiLayanan != nil {
-		query = query.Where("status_selesai_layanan = ?", statusSelesaiLayanan)
 	}
 
 	for i := range pasienRawatInap {
