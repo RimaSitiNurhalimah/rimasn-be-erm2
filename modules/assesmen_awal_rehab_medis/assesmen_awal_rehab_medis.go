@@ -1,21 +1,116 @@
 package assesmenawalrehabmedis
 
+import "time"
+
 type AsesmenAwalRehabMedis struct {
-	NoRegistrasi                       string `json:"no_registrasi"`
-	NoRm                               string `json:"no_rm"`
-	KDDokter                           string `json:"kd_dokter"`
-	NamaDokter                         string `json:"nama_dokter"`
-	NomorOrder                         string `json:"nomor_order"`
-	Anamnesa                           string `json:"anamnesa"`
-	PemeriksaanFisikDanUjiFungsi       string `json:"pemeriksaan_fisik_dan_uji_fungsi"`
-	KDDiagnosisMedis                   string `json:"kd_diagnosis_medis"`
-	DiagnosisMedis                     string `json:"diagnosis_medis"`
-	KdDiagnosisFungsi                  string `json:"kd_diagnosis_fungsi"`
-	DiagnosisFungsi                    string `json:"diagnosis_fungsi"`
-	PemeriksaanPenunjang               string `json:"pemeriksaan_penunjang"`
-	TataLaksanaKpr                     string `json:"tata_laksana_kpr"`
-	Anjuran                            string `json:"anjuran"`
-	Evaluasi                           string `json:"evaluasi"`
-	DeskripsiSuspekPenyakitAkibatKerja string `json:"deskripsi_suspek_penyakit_akibat_kerja"`
-	SuspekPenyakitAkibatKerja          string `json:"suspek_penyakit_akibat_kerja"`
+	NomorOrder                         string    `json:"nomor_order" gorm:"type:text"`
+	NoRegistrasi                       string    `json:"no_registrasi" gorm:"type:text"`
+	NoRm                               string    `json:"no_rm" gorm:"type:text"`
+	NamaPasien                         string    `json:"nama_pasien" gorm:"type:text"`
+	KDDokter                           string    `json:"kd_dokter" gorm:"type:text"`
+	NamaDokter                         string    `json:"nama_dokter" gorm:"type:text"`
+	Anamnesa                           string    `json:"anamnesa" gorm:"type:text"`
+	PemeriksaanFisikDanUjiFungsi       string    `json:"pemeriksaan_fisik_dan_uji_fungsi" gorm:"type:text"`
+	KDDiagnosisMedis                   string    `json:"kd_diagnosis_medis" gorm:"type:text"`
+	DiagnosisMedis                     string    `json:"diagnosis_medis" gorm:"type:text"`
+	KdDiagnosisFungsi                  string    `json:"kd_diagnosis_fungsi" gorm:"type:text"`
+	DiagnosisFungsi                    string    `json:"diagnosis_fungsi" gorm:"type:text"`
+	PemeriksaanPenunjang               string    `json:"pemeriksaan_penunjang" gorm:"type:text"`
+	TataLaksanaKpr                     string    `json:"tata_laksana_kpr" gorm:"type:text"`
+	Anjuran                            string    `json:"anjuran" gorm:"type:text"`
+	Evaluasi                           string    `json:"evaluasi" gorm:"type:text"`
+	DeskripsiSuspekPenyakitAkibatKerja string    `json:"deskripsi_suspek_penyakit_akibat_kerja" gorm:"type:text"`
+	SuspekPenyakitAkibatKerja          *bool     `json:"suspek_penyakit_akibat_kerja"`
+	StatusProgramTerapi                string    `json:"status_program_terapi" gorm:"type:text"`
+	CreatedAt                          time.Time `json:"created_at" gorm:"type:timestamp"`
+	UpdatedAt                          time.Time `json:"updated_at" gorm:"type:timestamp"`
+}
+
+type AsesmenAwalRehabMedisCreate struct {
+	NoRegistrasi                       string `json:"no_registrasi" gorm:"type:text"`
+	NoRm                               string `json:"no_rm" gorm:"type:text"`
+	NamaPasien                         string `json:"nama_pasien" gorm:"type:text"`
+	KDDokter                           string `json:"kd_dokter" gorm:"type:text"`
+	NamaDokter                         string `json:"nama_dokter" gorm:"type:text"`
+	Anamnesa                           string `json:"anamnesa" gorm:"type:text"`
+	PemeriksaanFisikDanUjiFungsi       string `json:"pemeriksaan_fisik_dan_uji_fungsi" gorm:"type:text"`
+	KDDiagnosisMedis                   string `json:"kd_diagnosis_medis" gorm:"type:text"`
+	DiagnosisMedis                     string `json:"diagnosis_medis" gorm:"type:text"`
+	KdDiagnosisFungsi                  string `json:"kd_diagnosis_fungsi" gorm:"type:text"`
+	DiagnosisFungsi                    string `json:"diagnosis_fungsi" gorm:"type:text"`
+	PemeriksaanPenunjang               string `json:"pemeriksaan_penunjang" gorm:"type:text"`
+	TataLaksanaKpr                     string `json:"tata_laksana_kpr" gorm:"type:text"`
+	Anjuran                            string `json:"anjuran" gorm:"type:text"`
+	Evaluasi                           string `json:"evaluasi" gorm:"type:text"`
+	DeskripsiSuspekPenyakitAkibatKerja string `json:"deskripsi_suspek_penyakit_akibat_kerja" gorm:"type:text"`
+	SuspekPenyakitAkibatKerja          *bool  `json:"suspek_penyakit_akibat_kerja"`
+	StatusProgramTerapi                string `json:"status_program_terapi" gorm:"type:text"`
+}
+
+type AsesmenAwalRehabMedisUpdate struct {
+	NomorOrder                         string `json:"nomor_order" gorm:"type:text"`
+	NoRegistrasi                       string `json:"no_registrasi" gorm:"type:text"`
+	NoRm                               string `json:"no_rm" gorm:"type:text"`
+	NamaPasien                         string `json:"nama_pasien" gorm:"type:text"`
+	KDDokter                           string `json:"kd_dokter" gorm:"type:text"`
+	NamaDokter                         string `json:"nama_dokter" gorm:"type:text"`
+	Anamnesa                           string `json:"anamnesa" gorm:"type:text"`
+	PemeriksaanFisikDanUjiFungsi       string `json:"pemeriksaan_fisik_dan_uji_fungsi" gorm:"type:text"`
+	KDDiagnosisMedis                   string `json:"kd_diagnosis_medis" gorm:"type:text"`
+	DiagnosisMedis                     string `json:"diagnosis_medis" gorm:"type:text"`
+	KdDiagnosisFungsi                  string `json:"kd_diagnosis_fungsi" gorm:"type:text"`
+	DiagnosisFungsi                    string `json:"diagnosis_fungsi" gorm:"type:text"`
+	PemeriksaanPenunjang               string `json:"pemeriksaan_penunjang" gorm:"type:text"`
+	TataLaksanaKpr                     string `json:"tata_laksana_kpr" gorm:"type:text"`
+	Anjuran                            string `json:"anjuran" gorm:"type:text"`
+	Evaluasi                           string `json:"evaluasi" gorm:"type:text"`
+	DeskripsiSuspekPenyakitAkibatKerja string `json:"deskripsi_suspek_penyakit_akibat_kerja" gorm:"type:text"`
+	SuspekPenyakitAkibatKerja          *bool  `json:"suspek_penyakit_akibat_kerja"`
+	StatusProgramTerapi                string `json:"status_program_terapi" gorm:"type:text"`
+}
+
+type TerapiPasienRehabMedis struct {
+	ID           string    `json:"id"`
+	NomorOrder   string    `json:"nomor_order" gorm:"type:text"`
+	Tanggal      string    `json:"tanggal" gorm:"type:text"`
+	KdProgram    string    `json:"kd_program"`
+	Program      string    `json:"program"`
+	KDPetugas    int64     `json:"kd_petugas"`
+	NamaPetugas  string    `json:"nama_petugas"`
+	HasilDiDapat string    `json:"hasil_di_dapat"`
+	Kesimpulan   string    `json:"kesimpulan"`
+	Rekomendasi  string    `json:"rekomendasi"`
+	CreatedAt    time.Time `json:"created_at" gorm:"type:timestamp"`
+	UpdatedAt    time.Time `json:"updated_at" gorm:"type:timestamp"`
+}
+
+type TerapiPasienRehabMedisCreate struct {
+	NomorOrder   string    `json:"nomor_order" gorm:"type:text"`
+	Tanggal      string    `json:"tanggal" gorm:"type:text"`
+	KdProgram    string    `json:"kd_program"`
+	Program      string    `json:"program"`
+	KDPetugas    int64     `json:"kd_petugas"`
+	NamaPetugas  string    `json:"nama_petugas"`
+	CreatedAt    time.Time `json:"created_at" gorm:"type:timestamp"`
+	UpdatedAt    time.Time `json:"updated_at" gorm:"type:timestamp"`
+}
+
+type TerapiPasienRehabMedisUpdate struct {
+	ID           string    `json:"id"`
+	NomorOrder   string    `json:"nomor_order" gorm:"type:text"`
+	NoRm         string    `json:"no_rm" gorm:"type:text"`
+	Tanggal      string    `json:"tanggal" gorm:"type:text"`
+	KdProgram    string    `json:"kd_program"`
+	Program      string    `json:"program"`
+	KDPetugas    int64     `json:"kd_petugas"`
+	NamaPetugas  string    `json:"nama_petugas"`
+	CreatedAt    time.Time `json:"created_at" gorm:"type:timestamp"`
+	UpdatedAt    time.Time `json:"updated_at" gorm:"type:timestamp"`
+}
+
+type TerapiPasienRehabMedisUpdateHasil struct {
+	ID           string `json:"id"`
+	HasilDiDapat string `json:"hasil_di_dapat"`
+	Kesimpulan   string `json:"kesimpulan"`
+	Rekomendasi  string `json:"rekomendasi"`
 }
