@@ -165,7 +165,7 @@ func (s *pasienRawatJalanService) GetList(
 		time.Now().Format("02-01-2006")).Count(&totalToday)
 
 	selesaiQuery := todayQuery.Session(&gorm.Session{})
-	selesaiQuery.Where("status_selesai_layanan = ? ", true).Count(&selesai)
+	selesaiQuery.Where("status_selesai_layanan = ? AND status_kedatangan = ?", true, true).Count(&selesai)
 
 	if page > 0 {
 		offset = (page - 1) * limit

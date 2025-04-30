@@ -95,7 +95,7 @@ func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64
 
 	// Count selesai
 	selesaiQuery := baseQuery.Session(&gorm.Session{})
-	selesaiQuery.Where("status_selesai_layanan = ? ", true).Count(&selesai)
+	selesaiQuery.Where("status_selesai_layanan = ? AND status_kedatangan = ?", true, true).Count(&selesai)
 
 	// Main query for list
 	query := baseQuery.Session(&gorm.Session{}).
@@ -121,7 +121,7 @@ func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64
 
 	query = query.Where("status_kedatangan = ?", true)
 
-	if statusSelesaiLayanan != nil {	
+	if statusSelesaiLayanan != nil {
 		query = query.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
 	} else {
 		query = query.Where("status_selesai_layanan = ?", false)

@@ -91,7 +91,7 @@ func (s *pasienKemoterapiService) GetListKemoterapi(limit, offset, page int, kdD
 
 	// Count selesai
 	selesaiQuery := baseQuery.Session(&gorm.Session{})
-	selesaiQuery.Where("status_selesai_layanan = ? ", true).Count(&selesai)
+	selesaiQuery.Where("status_selesai_layanan = ? AND status_kedatangan = ?", true, true).Count(&selesai)
 
 	// Main query for list
 	query := baseQuery.Session(&gorm.Session{}).
