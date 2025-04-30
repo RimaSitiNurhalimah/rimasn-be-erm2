@@ -43,6 +43,7 @@ func (c *pasienHemodialisaController) GetList(ctx *gin.Context) {
 	tanggalAwal := ctx.DefaultQuery("tanggal_awal", "")
 	tanggalAkhir := ctx.DefaultQuery("tanggal_akhir", "")
 	statusSelesaiLayananStr := ctx.DefaultQuery("status_selesai_layanan", "")
+	caraBayar := ctx.DefaultQuery("cara_bayar", "")
 
 	var statusSelesaiLayanan *bool
 
@@ -58,6 +59,7 @@ func (c *pasienHemodialisaController) GetList(ctx *gin.Context) {
 		search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi,
 		tanggalAwal, tanggalAkhir,
 		statusSelesaiLayanan,
+		caraBayar,
 	)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})

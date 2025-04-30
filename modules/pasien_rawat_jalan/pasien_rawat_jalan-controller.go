@@ -77,6 +77,7 @@ func (db *PasienRawatJalanController) GetList(ctx *gin.Context) {
 	tanggalAwal := ctx.Query("tanggal_awal")
 	tanggalAkhir := ctx.Query("tanggal_akhir")
 	statusSelesaiLayananStr := ctx.Query("status_selesai_layanan")
+	caraBayar := ctx.Query("cara_bayar")
 
 	limit := 10
 	offset := 0
@@ -125,6 +126,7 @@ func (db *PasienRawatJalanController) GetList(ctx *gin.Context) {
 		kdDokterBpjs, kdUnitLayanan, kdInstansi,
 		tanggalAwal, tanggalAkhir, tanggalRegistrasi,
 		statusSelesaiLayanan,
+		caraBayar,
 	)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
