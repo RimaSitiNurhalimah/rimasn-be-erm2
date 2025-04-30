@@ -13,7 +13,7 @@ import (
 )
 
 type PasienKemoterapiService interface {
-	GetListKemoterapi(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool) ([]PasienKemoterapi, int64, int64, int64, int64, int64, error)
+	GetListKemoterapi(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string) ([]PasienKemoterapi, int64, int64, int64, int64, int64, error)
 	UpdateStatusKemoterapi(noRegistrasi string, status PasienKemoterapiStatus) error
 	GetListSelesaiKemoterapi(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, caraBayar string, tanggalAwal, tanggalAkhir string) ([]PasienKemoterapi, int64, error)
 	GetByNoRegistrasiKemoterapi(noRegistrasi string) (*PasienKemoterapi, error)
@@ -34,7 +34,7 @@ func NewPasienKemoterapiService(db *gorm.DB, nc *nats.Conn, simrs *simrs_client.
 	}
 }
 
-func (s *pasienKemoterapiService) GetListKemoterapi(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool) ([]PasienKemoterapi, int64, int64, int64, int64, int64, error) {
+func (s *pasienKemoterapiService) GetListKemoterapi(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string) ([]PasienKemoterapi, int64, int64, int64, int64, int64, error) {
 	var pasienKemoterapi []PasienKemoterapi
 	var totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai int64
 
@@ -65,6 +65,10 @@ func (s *pasienKemoterapiService) GetListKemoterapi(limit, offset, page int, kdD
 	}
 	if kdInstalasi != "" {
 		baseQuery = baseQuery.Where("kd_instalasi = ?", kdInstalasi)
+	}
+
+	if caraBayar != "" {
+		baseQuery = baseQuery.Where("LOWER(cara_bayar) = ?", strings.ToLower(caraBayar))
 	}
 
 	if tanggalRegistrasi != "" {
