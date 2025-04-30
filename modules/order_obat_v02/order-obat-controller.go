@@ -241,8 +241,8 @@ func (db *OrderObatController) GetListOrderObatRacikanByNoResep(c *gin.Context) 
 	}
 
 	response := struct {
-		TotalRow int64              `json:"total_row"`
-		Data     []OrderObatRacikan `json:"data"`
+		TotalRow int64                 `json:"total_row"`
+		Data     []RacikanWithTindakan `json:"data"`
 	}{
 		TotalRow: totalRow,
 		Data:     list,
