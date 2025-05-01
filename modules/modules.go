@@ -30,6 +30,7 @@ import (
 	"be-erm/modules/peresepan_hemodialisa"
 	"be-erm/modules/rencana_kontrol"
 	resumemedisrawatinap "be-erm/modules/resume_medis_rawat_inap"
+	verifikasiclaimbpjs "be-erm/modules/verifikasi_claim_bpjs"
 	"log"
 
 	// "be-erm/modules/order_lab_mi"
@@ -138,6 +139,7 @@ func (m *modules) Init() {
 	asesmen_awal_medis_kebidanan.NewAsesmenAwalMedisKebidananServer(api, m.db).Init()
 	pasieninsentivecare.NewPasienInsentiveCareServer(api, m.db, m.nc).Init()
 	assesmenawalrehabmedis.NewAsesmenAwalRehabMedisServer(api, m.db).Init()
+	verifikasiclaimbpjs.NewVerifikasiClaimBPJSServer(api, m.db).Init()
 
 }
 
