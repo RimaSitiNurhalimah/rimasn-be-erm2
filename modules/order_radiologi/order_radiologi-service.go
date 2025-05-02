@@ -20,7 +20,7 @@ type OrderRadiologiService interface {
 	PublishOrder(nomorOrder string) error
 	CreateTindakanOrderRadiologi(input *TindakanOrderRadiologiCreate) (*TindakanOrderRadiologi, error)
 	DeleteTindakanOrderRadiologi(id string) error
-	GetListTindakanOrderRadiologi(nomorOrder string, limit, offset, page int) ([]TindakanOrderRadiologi, int64, error)
+	GetListTindakanOrderRadiologi(nomorOrder string, limit, offset, page int) ([]TindakanOrderRadiologiResponse, int64, error)
 	PublishBillingRadiologi(nomorOrderOrNoRegistrasi string) error
 	DeleteOrderRadiologi(nomorOrder string) error
 	CreateTindakanBersamaRadiologi(input *TindakanBersamaRadiologiCreate) (*TindakanBersamaRadiologi, error)
@@ -485,7 +485,7 @@ func (s *orderRadiologiService) DeleteTindakanOrderRadiologi(id string) error {
 	return nil
 }
 
-func (s *orderRadiologiService) GetListTindakanOrderRadiologi(nomorOrder string, limit, offset, page int) ([]TindakanOrderRadiologi, int64, error) {
+func (s *orderRadiologiService) GetListTindakanOrderRadiologi(nomorOrder string, limit, offset, page int) ([]TindakanOrderRadiologiResponse, int64, error) {
 	var tindakans []TindakanOrderRadiologi
 	var totalRow int64
 
@@ -504,7 +504,26 @@ func (s *orderRadiologiService) GetListTindakanOrderRadiologi(nomorOrder string,
 		return nil, 0, fmt.Errorf("gagal mengambil data tindakan radiologi: %v", err)
 	}
 
-	return tindakans, totalRow, nil
+	// Convert to response struct and get tindakan_bersama for each tindakan
+	var response []TindakanOrderRadiologiResponse
+	for _, tindakan := range tindakans {
+		tindakanBersama, err := s.GetListTindakanBersamaRadiologi(tindakan.IdTindakan)
+		if err != nil {
+			return nil, 0, fmt.Errorf("gagal mengambil data tindakan bersama: %v", err)
+		}
+
+		response = append(response, TindakanOrderRadiologiResponse{
+			IdTindakan:       tindakan.IdTindakan,
+			NomorOrder:       tindakan.NomorOrder,
+			KodeTindakan:     tindakan.KodeTindakan,
+			NamaTindakan:     tindakan.NamaTindakan,
+			Biaya:            tindakan.Biaya,
+			DukunganAnestesi: tindakan.DukunganAnestesi,
+			TindakanBersama:  tindakanBersama,
+		})
+	}
+
+	return response, totalRow, nil
 }
 
 func (s *orderRadiologiService) PublishBillingRadiologi(nomorOrderOrNoRegistrasi string) error {
