@@ -10,7 +10,7 @@ import (
 
 type ResumeMedisRawatInapService interface {
 	Create(data *ResumeMedisRawatInapCreate) (*ResumeMedisRawatInap, error)
-	Update(id string, data *ResumeMedisRawatInapUpdate) (*ResumeMedisRawatInap, error)
+	Update(noRegistrasi string, data *ResumeMedisRawatInapUpdate) (*ResumeMedisRawatInap, error)
 	Delete(id string) error
 	GetList(limit, offset, page int, noRegistrasi string, search string, noRm string) ([]ResumeMedisRawatInap, int64, error)
 	GetByNoRegistrasi(noRegistrasi string, statusVerifikator *bool) ([]ResumeMedisRawatInap, error)
@@ -166,232 +166,97 @@ func (s *resumeMedisRawatInapService) Create(input *ResumeMedisRawatInapCreate) 
 	return resumeMedis, nil
 }
 
-func (s *resumeMedisRawatInapService) Update(id string, input *ResumeMedisRawatInapUpdate) (*ResumeMedisRawatInap, error) {
+func (s *resumeMedisRawatInapService) Update(noRegistrasi string, input *ResumeMedisRawatInapUpdate) (*ResumeMedisRawatInap, error) {
+	if noRegistrasi == "" {
+		return nil, fmt.Errorf("no_registrasi tidak boleh kosong")
+	}
+
 	tx := s.db.Begin()
 	now := time.Now()
 
 	var existingData ResumeMedisRawatInap
-	err := tx.Where("id = ? OR no_registrasi = ?",
-		id, input.NoRegistrasi).First(&existingData).Error
+	err := tx.Where("no_registrasi = ?", noRegistrasi).First(&existingData).Error
 
-	if err == nil {
-		if err := tx.Model(&existingData).Updates(map[string]interface{}{
-			"no_rm":                       input.NoRm,
-			"no_telepon":                  input.NoTelepon,
-			"no_registrasi":               input.NoRegistrasi,
-			"nama":                        input.Nama,
-			"tanggal_lahir":               input.TanggalLahir,
-			"jenis_kelamin":               input.JenisKelamin,
-			"no_identitas":                input.NoIdentitas,
-			"alamat":                      input.Alamat,
-			"ruang_perawatan":             input.RuangPerawatan,
-			"jumlah_hari_rawat":           input.JumlahHariRawat,
-			"no_sep":                      input.NoSEP,
-			"no_kartu":                    input.NoKartu,
-			"indikasi_mrs":                input.IndikasiMrs,
-			"tanggal_mrs":                 input.TanggalMRS,
-			"tanggal_krs":                 input.TanggalKRS,
-			"tanggal_dijamin_sep":         input.TanggalDijaminSEP,
-			"keluhan_utama":               input.KeluhanUtama,
-			"lama_keluhan":                input.LamaKeluhan,
-			"keluhan_lain":                input.KeluhanLain,
-			"riwayat_penyakit_penyobatan": input.RiwayatPenyakitPenyobatan,
-			"fisik":                       input.Fisik,
-			"laboratorium":                input.Laboratorium,
-			"patologi_anatomi":            input.PatologiAnatomi,
-			"mikrobiologi":                input.Mikrobiologi,
-			"radiologi":                   input.Radiologi,
-			"pemeriksaan_penunjang_lain":  input.PemeriksaanPenunjangLain,
-			"diagnosis_utama":             input.DiagnosisUtama,
-			"diagnosis_sekunder":          input.DiagnosisSekunder,
-			"diagnosa_komplikasi":         input.DiagnosaKomplikasi,
-			"diagnosa_ko_morbiditas":      input.DiagnosaKoMorbiditas,
-			"diagnosis_pa":                input.DiagnosisPA,
-			"masalah_utama_yg_di_hadapi":  input.MasalahUtamaYgDiHadapi,
-			"konsultasi":                  input.Konsultasi,
-			"terapi_medis_operatif":       input.TerapiMedisOperatif,
-			"terapi_medis_non_operatif":   input.TerapiMedisNonOperatif,
-			"no_resep":                    input.NoResep,
-			"nama_obat":                   input.NamaObat,
-			"frekuensi":                   input.Frekuensi,
-			"dosis":                       input.Dosis,
-			"cara_minum":                  input.CaraMinum,
-			"waktu_minum":                 input.WaktuMinum,
-			"jumlah":                      input.Jumlah,
-			"efek_residual":               input.EfekResidual,
-			"keadaan_waktu_krs_ket":       input.KeadaanWaktuKrsKet,
-			"sebab_meninggal":             input.SebabMeninggal,
-			"waktu_meninggal":             input.WaktuMeninggal,
-			"rumah_sakit":                 input.RumahSakit,
-			"tanggal":                     input.Tanggal,
-			"poli":                        input.Poli,
-			"lain_lain":                   input.LainLain,
-			"kd_petugas_menyerahkan":      input.KDPetugasMenyerahkan,
-			"petugas_menyerahkan":         input.PetugasMenyerahkan,
-			"tanggal_menyerahkan":         input.TanggalMenyerahkan,
-			"nik":                         input.nik,
-			"nip":                         input.nip,
-			"updated_at":                  now,
-		}).Error; err != nil {
-			tx.Rollback()
-			return nil, fmt.Errorf("gagal mengupdate data: %w", err)
-		}
-
-		if err := tx.Commit().Error; err != nil {
-			tx.Rollback()
-			return nil, fmt.Errorf("gagal menyimpan perubahan: %w", err)
-		}
-
-		return &existingData, nil
+	if err != nil {
+		tx.Rollback()
+		return nil, fmt.Errorf("data dengan no registrasi %s tidak ditemukan", noRegistrasi)
 	}
 
-	// // 2. Jika tidak ditemukan, buat data baru
-	// newData := ResumeMedisRawatInap{
-	// 	ID:                        id,
-	// 	NoRm:                      input.NoRm,
-	// 	NoTelepon:                 input.NoTelepon,
-	// 	NoRegistrasi:              input.NoRegistrasi,
-	// 	Nama:                      input.Nama,
-	// 	TanggalLahir:              input.TanggalLahir,
-	// 	JenisKelamin:              input.JenisKelamin,
-	// 	NoIdentitas:               input.NoIdentitas,
-	// 	Alamat:                    input.Alamat,
-	// 	RuangPerawatan:            input.RuangPerawatan,
-	// 	JumlahHariRawat:           input.JumlahHariRawat,
-	// 	NoSEP:                     input.NoSEP,
-	// 	NoKartu:                   input.NoKartu,
-	// 	IndikasiMrs:               input.IndikasiMrs,
-	// 	TanggalMRS:                input.TanggalMRS,
-	// 	TanggalKRS:                input.TanggalKRS,
-	// 	TanggalDijaminSEP:         input.TanggalDijaminSEP,
-	// 	KeluhanUtama:              input.KeluhanUtama,
-	// 	LamaKeluhan:               input.LamaKeluhan,
-	// 	KeluhanLain:               input.KeluhanLain,
-	// 	RiwayatPenyakitPenyobatan: input.RiwayatPenyakitPenyobatan,
-	// 	Fisik:                     input.Fisik,
-	// 	Laboratorium:              input.Laboratorium,
-	// 	PatologiAnatomi:           input.PatologiAnatomi,
-	// 	Mikrobiologi:              input.Mikrobiologi,
-	// 	Radiologi:                 input.Radiologi,
-	// 	PemeriksaanPenunjangLain:  input.PemeriksaanPenunjangLain,
-	// 	DiagnosisUtama:            input.DiagnosisUtama,
-	// 	DiagnosisSekunder:         input.DiagnosisSekunder,
-	// 	DiagnosaKomplikasi:        input.DiagnosaKomplikasi,
-	// 	DiagnosaKoMorbiditas:      input.DiagnosaKoMorbiditas,
-	// 	DiagnosisPA:               input.DiagnosisPA,
-	// 	MasalahUtamaYgDiHadapi:    input.MasalahUtamaYgDiHadapi,
-	// 	Konsultasi:                input.Konsultasi,
-	// 	TerapiMedisOperatif:       input.TerapiMedisOperatif,
-	// 	TerapiMedisNonOperatif:    input.TerapiMedisNonOperatif,
-	// 	NoResep:                   input.NoResep,
-	// 	NamaObat:                  input.NamaObat,
-	// 	Frekuensi:                 input.Frekuensi,
-	// 	Dosis:                     input.Dosis,
-	// 	CaraMinum:                 input.CaraMinum,
-	// 	WaktuMinum:                input.WaktuMinum,
-	// 	Jumlah:                    input.Jumlah,
-	// 	EfekResidual:              input.EfekResidual,
-	// 	KeadaanWaktuKrsKet:        input.KeadaanWaktuKrsKet,
-	// 	SebabMeninggal:            input.SebabMeninggal,
-	// 	WaktuMeninggal:            input.WaktuMeninggal,
-	// 	RumahSakit:                input.RumahSakit,
-	// 	Tanggal:                   input.Tanggal,
-	// 	Poli:                      input.Poli,
-	// 	LainLain:                  input.LainLain,
-	// 	KDPetugasMenyerahkan:      input.KDPetugasMenyerahkan,
-	// 	PetugasMenyerahkan:        input.PetugasMenyerahkan,
-	// 	TanggalMenyerahkan:        input.TanggalMenyerahkan,
-	// 	nik:                       input.nik,
-	// 	nip:                       input.nip,
-	// 	StatusVerifikator:         input.StatusVerifikator,
-	// }
+	if err := tx.Model(&existingData).Updates(map[string]interface{}{
+		"no_rm":                       input.NoRm,
+		"no_telepon":                  input.NoTelepon,
+		"no_registrasi":               input.NoRegistrasi,
+		"nama":                        input.Nama,
+		"tanggal_lahir":               input.TanggalLahir,
+		"jenis_kelamin":               input.JenisKelamin,
+		"no_identitas":                input.NoIdentitas,
+		"alamat":                      input.Alamat,
+		"ruang_perawatan":             input.RuangPerawatan,
+		"jumlah_hari_rawat":           input.JumlahHariRawat,
+		"no_sep":                      input.NoSEP,
+		"no_kartu":                    input.NoKartu,
+		"indikasi_mrs":                input.IndikasiMrs,
+		"tanggal_mrs":                 input.TanggalMRS,
+		"tanggal_krs":                 input.TanggalKRS,
+		"tanggal_dijamin_sep":         input.TanggalDijaminSEP,
+		"keluhan_utama":               input.KeluhanUtama,
+		"lama_keluhan":                input.LamaKeluhan,
+		"keluhan_lain":                input.KeluhanLain,
+		"riwayat_penyakit_penyobatan": input.RiwayatPenyakitPenyobatan,
+		"fisik":                       input.Fisik,
+		"laboratorium":                input.Laboratorium,
+		"patologi_anatomi":            input.PatologiAnatomi,
+		"mikrobiologi":                input.Mikrobiologi,
+		"radiologi":                   input.Radiologi,
+		"pemeriksaan_penunjang_lain":  input.PemeriksaanPenunjangLain,
+		"diagnosis_utama":             input.DiagnosisUtama,
+		"diagnosis_sekunder":          input.DiagnosisSekunder,
+		"diagnosa_komplikasi":         input.DiagnosaKomplikasi,
+		"diagnosa_ko_morbiditas":      input.DiagnosaKoMorbiditas,
+		"diagnosis_pa":                input.DiagnosisPA,
+		"masalah_utama_yg_di_hadapi":  input.MasalahUtamaYgDiHadapi,
+		"konsultasi":                  input.Konsultasi,
+		"terapi_medis_operatif":       input.TerapiMedisOperatif,
+		"terapi_medis_non_operatif":   input.TerapiMedisNonOperatif,
+		"no_resep":                    input.NoResep,
+		"nama_obat":                   input.NamaObat,
+		"frekuensi":                   input.Frekuensi,
+		"dosis":                       input.Dosis,
+		"cara_minum":                  input.CaraMinum,
+		"waktu_minum":                 input.WaktuMinum,
+		"jumlah":                      input.Jumlah,
+		"efek_residual":               input.EfekResidual,
+		"keadaan_waktu_krs_ket":       input.KeadaanWaktuKrsKet,
+		"sebab_meninggal":             input.SebabMeninggal,
+		"waktu_meninggal":             input.WaktuMeninggal,
+		"rumah_sakit":                 input.RumahSakit,
+		"tanggal":                     input.Tanggal,
+		"poli":                        input.Poli,
+		"lain_lain":                   input.LainLain,
+		"kd_petugas_menyerahkan":      input.KDPetugasMenyerahkan,
+		"petugas_menyerahkan":         input.PetugasMenyerahkan,
+		"tanggal_menyerahkan":         input.TanggalMenyerahkan,
+		"nik":                         input.nik,
+		"nip":                         input.nip,
+		"updated_at":                  now,
+	}).Error; err != nil {
+		tx.Rollback()
+		return nil, fmt.Errorf("gagal mengupdate data: %w", err)
+	}
 
-	// if err := tx.Create(&newData).Error; err != nil {
-	// 	tx.Rollback()
-	// 	// Jika terjadi error duplicate, coba update berdasarkan ID
-	// 	if strings.Contains(err.Error(), "duplicate key") {
-	// 		var dataById ResumeMedisRawatInap
-	// 		if err := tx.Where("id = ? AND status_verifikator = ?",
-	// 			id, input.StatusVerifikator).First(&dataById).Error; err == nil {
-	// 			// Update data yang ditemukan berdasarkan ID
-	// 			if err := tx.Model(&dataById).Updates(map[string]interface{}{
-	// 				"no_rm":                       input.NoRm,
-	// 				"no_telepon":                  input.NoTelepon,
-	// 				"no_registrasi":               input.NoRegistrasi,
-	// 				"nama":                        input.Nama,
-	// 				"tanggal_lahir":               input.TanggalLahir,
-	// 				"jenis_kelamin":               input.JenisKelamin,
-	// 				"no_identitas":                input.NoIdentitas,
-	// 				"alamat":                      input.Alamat,
-	// 				"ruang_perawatan":             input.RuangPerawatan,
-	// 				"jumlah_hari_rawat":           input.JumlahHariRawat,
-	// 				"no_sep":                      input.NoSEP,
-	// 				"no_kartu":                    input.NoKartu,
-	// 				"indikasi_mrs":                input.IndikasiMrs,
-	// 				"tanggal_mrs":                 input.TanggalMRS,
-	// 				"tanggal_krs":                 input.TanggalKRS,
-	// 				"tanggal_dijamin_sep":         input.TanggalDijaminSEP,
-	// 				"keluhan_utama":               input.KeluhanUtama,
-	// 				"lama_keluhan":                input.LamaKeluhan,
-	// 				"keluhan_lain":                input.KeluhanLain,
-	// 				"riwayat_penyakit_penyobatan": input.RiwayatPenyakitPenyobatan,
-	// 				"fisik":                       input.Fisik,
-	// 				"laboratorium":                input.Laboratorium,
-	// 				"patologi_anatomi":            input.PatologiAnatomi,
-	// 				"mikrobiologi":                input.Mikrobiologi,
-	// 				"radiologi":                   input.Radiologi,
-	// 				"pemeriksaan_penunjang_lain":  input.PemeriksaanPenunjangLain,
-	// 				"diagnosis_utama":             input.DiagnosisUtama,
-	// 				"diagnosis_sekunder":          input.DiagnosisSekunder,
-	// 				"diagnosa_komplikasi":         input.DiagnosaKomplikasi,
-	// 				"diagnosa_ko_morbiditas":      input.DiagnosaKoMorbiditas,
-	// 				"diagnosis_pa":                input.DiagnosisPA,
-	// 				"masalah_utama_yg_di_hadapi":  input.MasalahUtamaYgDiHadapi,
-	// 				"konsultasi":                  input.Konsultasi,
-	// 				"terapi_medis_operatif":       input.TerapiMedisOperatif,
-	// 				"terapi_medis_non_operatif":   input.TerapiMedisNonOperatif,
-	// 				"no_resep":                    input.NoResep,
-	// 				"nama_obat":                   input.NamaObat,
-	// 				"frekuensi":                   input.Frekuensi,
-	// 				"dosis":                       input.Dosis,
-	// 				"cara_minum":                  input.CaraMinum,
-	// 				"waktu_minum":                 input.WaktuMinum,
-	// 				"jumlah":                      input.Jumlah,
-	// 				"efek_residual":               input.EfekResidual,
-	// 				"keadaan_waktu_krs_ket":       input.KeadaanWaktuKrsKet,
-	// 				"sebab_meninggal":             input.SebabMeninggal,
-	// 				"waktu_meninggal":             input.WaktuMeninggal,
-	// 				"rumah_sakit":                 input.RumahSakit,
-	// 				"tanggal":                     input.Tanggal,
-	// 				"poli":                        input.Poli,
-	// 				"lain_lain":                   input.LainLain,
-	// 				"kd_petugas_menyerahkan":      input.KDPetugasMenyerahkan,
-	// 				"petugas_menyerahkan":         input.PetugasMenyerahkan,
-	// 				"tanggal_menyerahkan":         input.TanggalMenyerahkan,
-	// 				"nik":                         input.nik,
-	// 				"nip":                         input.nip,
-	// 			}).Error; err != nil {
-	// 				tx.Rollback()
-	// 				return nil, fmt.Errorf("gagal mengupdate data: %w", err)
-	// 			}
-
-	// 			if err := tx.Commit().Error; err != nil {
-	// 				tx.Rollback()
-	// 				return nil, fmt.Errorf("gagal menyimpan perubahan: %w", err)
-	// 			}
-
-	// 			return &dataById, nil
-	// 		}
-	// 	}
-	// 	return nil, fmt.Errorf("gagal membuat/mengupdate data: %w", err)
-	// }
+	// Fetch updated data
+	var updatedData ResumeMedisRawatInap
+	if err := tx.Where("no_registrasi = ?", noRegistrasi).First(&updatedData).Error; err != nil {
+		tx.Rollback()
+		return nil, fmt.Errorf("gagal mengambil data yang telah diupdate: %w", err)
+	}
 
 	if err := tx.Commit().Error; err != nil {
 		tx.Rollback()
 		return nil, fmt.Errorf("gagal menyimpan perubahan: %w", err)
 	}
 
-	return &existingData, nil
+	return &updatedData, nil
 }
 
 func (s *resumeMedisRawatInapService) Delete(id string) error {
@@ -443,6 +308,10 @@ func (s *resumeMedisRawatInapService) GetList(limit, offset, page int, noRegistr
 }
 
 func (s *resumeMedisRawatInapService) GetByNoRegistrasi(noRegistrasi string, statusVerifikator *bool) ([]ResumeMedisRawatInap, error) {
+	if noRegistrasi == "" {
+		return nil, fmt.Errorf("no_registrasi tidak boleh kosong")
+	}
+
 	var resumeMedisList []ResumeMedisRawatInap
 	query := s.db.Where("no_registrasi = ?", noRegistrasi)
 

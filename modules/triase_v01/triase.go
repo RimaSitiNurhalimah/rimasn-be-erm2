@@ -38,9 +38,18 @@ type Triase struct {
 	JenisLayanan                 string    `json:"jenis_layanan" gorm:"type:varchar(255)"`
 	FotoTriase                   string    `json:"foto_triase" gorm:"type:varchar(255)"`
 	FotoURLTriase                string    `json:"foto_url_triase" gorm:"type:varchar(52550)"`
+	KDUnitLayanan                int64     `json:"kd_unit_layanan" gorm:"type:int"`
+	UnitLayanan                  string    `json:"unit_layanan" gorm:"type:varchar(255);"`
+	KDDokterBpjs                 string    `json:"kd_dokter_bpjs" gorm:"type:varchar(255)"`
+	KDInstalasi                  string    `json:"kd_instalasi" gorm:"type:varchar(255)"`
+	NamaInstalasi                string    `json:"nama_instalasi" gorm:"type:varchar(255)"`
+	KDUnitBpjs                   string    `json:"kd_unit_bpjs" gorm:"type:varchar(255)"`
+	KdCaraBayar                  int64     `json:"kd_cara_bayar" gorm:"type:int"`
+	CaraBayar                    string    `json:"cara_bayar" gorm:"type:varchar(255)"`
 	Published                    string    `json:"published" gorm:"column:published;type:varchar(255)"`
 	CreatedAt                    time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt                    time.Time `json:"-" gorm:"column:updated_at;autoUpdateTime"`
+
 }
 
 type TriaseCreate struct {
@@ -77,6 +86,7 @@ type TriaseCreate struct {
 	Saturasi                     string `json:"saturasi"`
 	FotoTriase                   string `json:"foto_triase"`
 	FotoURLTriase                string `json:"foto_url_triase"`
+	KDDokterBpjs                 string `json:"kd_dokter_bpjs"`
 }
 
 type TriaseEdit struct {
@@ -112,6 +122,7 @@ type TriaseEdit struct {
 	Saturasi                     string `json:"saturasi"`
 	FotoTriase                   string `json:"foto_triase"`
 	FotoURLTriase                string `json:"foto_url_triase"`
+	KDDokterBpjs                 string `json:"kd_dokter_bpjs"`
 }
 
 type PayloadTriase struct {
@@ -122,4 +133,14 @@ type PayloadTriase struct {
 	NIK               string `json:"nik"`
 	KdJenisKelamin    int64  `json:"kd_jenis_kelamin"`
 	JenisKelamin      string `json:"jenis_kelamin"`
+	KdUnitLayanan     int64  `json:"kd_unit_layanan"`
+	UnitLayanan       string `json:"unit_layanan"`
+	KdCaraBayar       int64  `json:"kd_cara_bayar"`
+	CaraBayar         string `json:"cara_bayar"`
+	KdDokterBpjs      string `json:"kd_dokter_bpjs"`
+	KDInstalasi       string `json:"kd_instalasi"`
+	NamaInstalasi     string `json:"nama_instalasi"`
+	KDUnitBpjs        string `json:"kd_unit_bpjs"`
+	KdDokter          int    `json:"kd_dokter"`
+	NamaDokter        string `json:"nama_dokter"`
 }

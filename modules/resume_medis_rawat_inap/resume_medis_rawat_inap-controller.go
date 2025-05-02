@@ -42,7 +42,12 @@ func (c *ResumeMedisRawatInapController) Update(ctx *gin.Context) {
 		return
 	}
 
-	result, err := c.service.Update(input.ID, &input)
+	if input.NoRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
+		return
+	}
+
+	result, err := c.service.Update(input.NoRegistrasi, &input)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
@@ -91,6 +96,11 @@ func (c *ResumeMedisRawatInapController) GetList(ctx *gin.Context) {
 
 func (c *ResumeMedisRawatInapController) GetByNoRegistrasi(ctx *gin.Context) {
 	noRegistrasi := ctx.Param("noRegistrasi")
+	if noRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
+		return
+	}
+
 	statusVerifikatorStr := ctx.Query("status_verifikator")
 
 	var statusVerifikator *bool
