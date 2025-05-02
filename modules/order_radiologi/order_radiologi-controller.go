@@ -315,6 +315,7 @@ func (c *orderRadiologiController) DeleteOrderRadiologi(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, gin.H{"message": "Order radiologi berhasil dihapus"})
 }
 
+
 func (c *orderRadiologiController) CreateTindakanBersamaRadiologi(ctx *gin.Context) {
 	var input TindakanBersamaRadiologiCreate
 	if err := ctx.ShouldBindJSON(&input); err != nil {
@@ -373,3 +374,4 @@ func (c *orderRadiologiController) DeleteTindakanBersamaRadiologi(ctx *gin.Conte
 		"message": "Tindakan bersama radiologi berhasil dihapus",
 	})
 }
+
