@@ -293,3 +293,4 @@ func (c *OrderRadiologiController) DeleteOrderRadiologi(ctx *gin.Context) {
 
 	ctx.JSON(http.StatusOK, gin.H{"message": "Order radiologi berhasil dihapus"})
 }
+//
