@@ -56,9 +56,10 @@ type OrderRadiologi struct {
 }
 
 type PayloadTindakanOrderRadiologi struct {
-	OrderRadiologi          OrderRadiologi           `json:"order_radiologi"`
-	ListOrderRadiologiItems []OrderRadiologiItems    `json:"list_radiologi_items"`
-	ListTindakanRadiologi   []TindakanOrderRadiologi `json:"list_tindakan_radiologi"`
+	OrderRadiologi          OrderRadiologi             `json:"order_radiologi"`
+	ListOrderRadiologiItems []OrderRadiologiItems      `json:"list_radiologi_items"`
+	ListTindakanRadiologi   []TindakanOrderRadiologi   `json:"list_tindakan_radiologi"`
+	ListTindakanBersama     []TindakanBersamaRadiologi `json:"list_tindakan_bersama"`
 }
 
 type OrderRadiologiItems struct {
@@ -139,16 +140,58 @@ type OrderRadiologiUpdate struct {
 }
 
 type TindakanOrderRadiologi struct {
-	IdTindakan   string `json:"id_tindakan" grom:"column:id_tindakan;primaryKey"`
-	NomorOrder   string `json:"nomor_order" grom:"column:nomor_order;"`
-	KodeTindakan int64  `json:"kode_tindakan"  gorm:"column:kode_tindakan;type:int;"`
-	NamaTindakan string `json:"nama_tindakan" gorm:"column:nama_tindakan;type:varchar(255);"`
-	Biaya        int64  `json:"biaya"`
+	IdTindakan       string                     `json:"id_tindakan" grom:"column:id_tindakan;primaryKey"`
+	NomorOrder       string                     `json:"nomor_order" grom:"column:nomor_order;"`
+	KodeTindakan     int64                      `json:"kode_tindakan"  gorm:"column:kode_tindakan;type:int;"`
+	NamaTindakan     string                     `json:"nama_tindakan" gorm:"column:nama_tindakan;type:varchar(255);"`
+	Biaya            int64                      `json:"biaya"`
+	DukunganAnestesi string                     `json:"dukungan_anestesi" gorm:"column:dukungan_anestesi;type:varchar(255);"`
+	TindakanBersama  []TindakanBersamaRadiologi `json:"tindakan_bersama" gorm:"-"`
 }
 
 type TindakanOrderRadiologiCreate struct {
-	NomorOrder   string `json:"nomor_order"`
-	KodeTindakan int64  `json:"kode_tindakan"`
-	NamaTindakan string `json:"nama_tindakan"`
-	Biaya        int64  `json:"biaya"`
+	NomorOrder       string `json:"nomor_order"`
+	KodeTindakan     int64  `json:"kode_tindakan"`
+	NamaTindakan     string `json:"nama_tindakan"`
+	Biaya            int64  `json:"biaya"`
+	DukunganAnestesi string `json:"dukungan_anestesi" gorm:"column:dukungan_anestesi;type:varchar(255);"`
+}
+
+type TindakanBersamaRadiologi struct {
+	Id               string    `json:"id" gorm:"column:id;primaryKey"`
+	IdTindakan       string    `json:"id_tindakan" gorm:"column:id_tindakan;"`
+	NomorOrder       string    `json:"nomor_order" gorm:"column:nomor_order;"`
+	TipePetugasMedis string    `json:"tipe_petugas_medis" gorm:"column:tipe_petugas_medis;type:varchar(255);"`
+	KdPetugasMedis   int64     `json:"kd_petugas_medis" gorm:"column:kd_petugas_medis;type:int;"`
+	NamaPetugasMedis string    `json:"nama_petugas_medis" gorm:"column:nama_petugas_medis;type:varchar(255);"`
+	CreatedAt        time.Time `json:"created_at" gorm:"autoCreateTime"`
+	UpdatedAt        time.Time `json:"updated_at" gorm:"autoUpdateTime"`
+}
+
+type TindakanBersamaRadiologiCreate struct {
+	IdTindakan       string `json:"id_tindakan"`
+	NomorOrder       string `json:"nomor_order"`
+	TipePetugasMedis string `json:"tipe_petugas_medis"`
+	KdPetugasMedis   int64  `json:"kd_petugas_medis"`
+	NamaPetugasMedis string `json:"nama_petugas_medis"`
+}
+
+type TindakanRadiologiAsuhanKeperawatan struct {
+	Tindakan        TindakanOrderRadiologi     `json:"tindakan"`
+	TindakanBersama []TindakanBersamaRadiologi `json:"tindakan_bersama"`
+}
+
+type TindakanRadiologiAsuhanKeperawatanCreate struct {
+	Tindakan        []TindakanOrderRadiologi   `json:"tindakan"`
+	TindakanBersama []TindakanBersamaRadiologi `json:"tindakan_bersama"`
+}
+
+type TindakanOrderRadiologiResponse struct {
+	IdTindakan       string                     `json:"id_tindakan"`
+	NomorOrder       string                     `json:"nomor_order"`
+	KodeTindakan     int64                      `json:"kode_tindakan"`
+	NamaTindakan     string                     `json:"nama_tindakan"`
+	Biaya            int64                      `json:"biaya"`
+	DukunganAnestesi string                     `json:"dukungan_anestesi"`
+	TindakanBersama  []TindakanBersamaRadiologi `json:"tindakan_bersama"`
 }
