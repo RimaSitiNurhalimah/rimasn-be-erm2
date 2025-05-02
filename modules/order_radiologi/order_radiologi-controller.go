@@ -278,8 +278,8 @@ func (c *orderRadiologiController) GetListTindakanOrderRadiologi(ctx *gin.Contex
 	}
 
 	response := struct {
-		TotalRow int64                    `json:"total_row"`
-		Data     []TindakanOrderRadiologi `json:"data"`
+		TotalRow int64                            `json:"total_row"`
+		Data     []TindakanOrderRadiologiResponse `json:"data"`
 	}{
 		TotalRow: totalRow,
 		Data:     tindakans,
@@ -373,4 +373,3 @@ func (c *orderRadiologiController) DeleteTindakanBersamaRadiologi(ctx *gin.Conte
 		"message": "Tindakan bersama radiologi berhasil dihapus",
 	})
 }
-

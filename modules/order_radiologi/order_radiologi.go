@@ -140,12 +140,13 @@ type OrderRadiologiUpdate struct {
 }
 
 type TindakanOrderRadiologi struct {
-	IdTindakan       string `json:"id_tindakan" grom:"column:id_tindakan;primaryKey"`
-	NomorOrder       string `json:"nomor_order" grom:"column:nomor_order;"`
-	KodeTindakan     int64  `json:"kode_tindakan"  gorm:"column:kode_tindakan;type:int;"`
-	NamaTindakan     string `json:"nama_tindakan" gorm:"column:nama_tindakan;type:varchar(255);"`
-	Biaya            int64  `json:"biaya"`
-	DukunganAnestesi string `json:"dukungan_anestesi" gorm:"column:dukungan_anestesi;type:varchar(255);"`
+	IdTindakan       string                     `json:"id_tindakan" grom:"column:id_tindakan;primaryKey"`
+	NomorOrder       string                     `json:"nomor_order" grom:"column:nomor_order;"`
+	KodeTindakan     int64                      `json:"kode_tindakan"  gorm:"column:kode_tindakan;type:int;"`
+	NamaTindakan     string                     `json:"nama_tindakan" gorm:"column:nama_tindakan;type:varchar(255);"`
+	Biaya            int64                      `json:"biaya"`
+	DukunganAnestesi string                     `json:"dukungan_anestesi" gorm:"column:dukungan_anestesi;type:varchar(255);"`
+	TindakanBersama  []TindakanBersamaRadiologi `json:"tindakan_bersama" gorm:"-"`
 }
 
 type TindakanOrderRadiologiCreate struct {
@@ -185,5 +186,12 @@ type TindakanRadiologiAsuhanKeperawatanCreate struct {
 	TindakanBersama []TindakanBersamaRadiologi `json:"tindakan_bersama"`
 }
 
-
-
+type TindakanOrderRadiologiResponse struct {
+	IdTindakan       string                     `json:"id_tindakan"`
+	NomorOrder       string                     `json:"nomor_order"`
+	KodeTindakan     int64                      `json:"kode_tindakan"`
+	NamaTindakan     string                     `json:"nama_tindakan"`
+	Biaya            int64                      `json:"biaya"`
+	DukunganAnestesi string                     `json:"dukungan_anestesi"`
+	TindakanBersama  []TindakanBersamaRadiologi `json:"tindakan_bersama"`
+}
