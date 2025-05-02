@@ -23,6 +23,10 @@ type OrderRadiologiService interface {
 	GetListTindakanOrderRadiologi(nomorOrder string, limit, offset, page int) ([]TindakanOrderRadiologi, int64, error)
 	PublishBillingRadiologi(nomorOrderOrNoRegistrasi string) error
 	DeleteOrderRadiologi(nomorOrder string) error
+	CreateTindakanBersamaRadiologi(input *TindakanBersamaRadiologiCreate) (*TindakanBersamaRadiologi, error)
+	GetListTindakanBersamaRadiologi(idTindakan string) ([]TindakanBersamaRadiologi, error)
+	DeleteTindakanBersamaRadiologi(id string) error
+	GetTindakanBersamaRadiologiById(id string) (*TindakanBersamaRadiologi, error)
 }
 
 type orderRadiologiService struct {
@@ -423,11 +427,12 @@ func (s *orderRadiologiService) CreateTindakanOrderRadiologi(input *TindakanOrde
 		idTindakan := now.Format("20060102150405")
 
 		tindakan := TindakanOrderRadiologi{
-			IdTindakan:   idTindakan,
-			NomorOrder:   input.NomorOrder,
-			KodeTindakan: input.KodeTindakan,
-			NamaTindakan: input.NamaTindakan,
-			Biaya:        input.Biaya,
+			IdTindakan:       idTindakan,
+			NomorOrder:       input.NomorOrder,
+			KodeTindakan:     input.KodeTindakan,
+			NamaTindakan:     input.NamaTindakan,
+			Biaya:            input.Biaya,
+			DukunganAnestesi: input.DukunganAnestesi,
 		}
 
 		err := s.database.Table("erm.tindakan_order_radiologi").Create(&tindakan).Error
@@ -444,11 +449,12 @@ func (s *orderRadiologiService) CreateTindakanOrderRadiologi(input *TindakanOrde
 	idTindakan := now.Format("20060102150405") + fmt.Sprintf("%03d", now.Nanosecond()/1e6)
 
 	tindakan := TindakanOrderRadiologi{
-		IdTindakan:   idTindakan,
-		NomorOrder:   input.NomorOrder,
-		KodeTindakan: input.KodeTindakan,
-		NamaTindakan: input.NamaTindakan,
-		Biaya:        input.Biaya,
+		IdTindakan:       idTindakan,
+		NomorOrder:       input.NomorOrder,
+		KodeTindakan:     input.KodeTindakan,
+		NamaTindakan:     input.NamaTindakan,
+		Biaya:            input.Biaya,
+		DukunganAnestesi: input.DukunganAnestesi,
 	}
 
 	if err := s.database.Table("erm.tindakan_order_radiologi").Create(&tindakan).Error; err != nil {
@@ -537,6 +543,13 @@ func (s *orderRadiologiService) PublishBillingRadiologi(nomorOrderOrNoRegistrasi
 			return fmt.Errorf("gagal mencari data order radiologi items: %v", err)
 		}
 
+		var listTindakanBersama []TindakanBersamaRadiologi
+		if err := s.database.Table("erm.tindakan_bersama_radiologi").
+			Where("nomor_order = ?", orderRadiologi.NomorOrder).
+			Find(&listTindakanBersama).Error; err != nil {
+			return fmt.Errorf("gagal mencari data tindakan bersama radiologi: %v", err)
+		}
+
 		now := time.Now()
 		payload := PayloadTindakanOrderRadiologi{
 			OrderRadiologi: OrderRadiologi{
@@ -585,6 +598,7 @@ func (s *orderRadiologiService) PublishBillingRadiologi(nomorOrderOrNoRegistrasi
 			},
 			ListTindakanRadiologi:   listTindakanRadiologi,
 			ListOrderRadiologiItems: listOrderRadiologiItems,
+			ListTindakanBersama:     listTindakanBersama,
 		}
 
 		logData := fmt.Sprintf(`
@@ -681,4 +695,94 @@ func (s *orderRadiologiService) DeleteOrderRadiologi(nomorOrder string) error {
 	}
 
 	return nil
+}
+
+func (s *orderRadiologiService) CreateTindakanBersamaRadiologi(input *TindakanBersamaRadiologiCreate) (*TindakanBersamaRadiologi, error) {
+	now := time.Now()
+	idTindakan := now.Format("20060102150405")
+
+	tindakanBersama := &TindakanBersamaRadiologi{
+		Id:               idTindakan,
+		IdTindakan:       input.IdTindakan,
+		NomorOrder:       input.NomorOrder,
+		TipePetugasMedis: input.TipePetugasMedis,
+		KdPetugasMedis:   input.KdPetugasMedis,
+		NamaPetugasMedis: input.NamaPetugasMedis,
+		CreatedAt:        now,
+		UpdatedAt:        now,
+	}
+
+	if err := s.database.Table("erm.tindakan_bersama_radiologi").Create(tindakanBersama).Error; err != nil {
+		return nil, err
+	}
+
+	return tindakanBersama, nil
+}
+
+func (s *orderRadiologiService) GetListTindakanBersamaRadiologi(idTindakan string) ([]TindakanBersamaRadiologi, error) {
+	var tindakanBersama []TindakanBersamaRadiologi
+	err := s.database.Table("erm.tindakan_bersama_radiologi").
+		Where("id_tindakan = ?", idTindakan).
+		Find(&tindakanBersama).Error
+	if err != nil {
+		return nil, err
+	}
+
+	return tindakanBersama, nil
+}
+
+func (s *orderRadiologiService) DeleteTindakanBersamaRadiologi(id string) error {
+	// Validate input
+	if id == "" {
+		return fmt.Errorf("id tidak boleh kosong")
+	}
+
+	// Check if record exists first
+	var tindakanBersama TindakanBersamaRadiologi
+	if err := s.database.Table("erm.tindakan_bersama_radiologi").
+		Where("id = ?", id).
+		First(&tindakanBersama).Error; err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return fmt.Errorf("tindakan bersama radiologi dengan id %s tidak ditemukan", id)
+		}
+		return fmt.Errorf("gagal mencari tindakan bersama radiologi: %w", err)
+	}
+
+	// Begin transaction
+	tx := s.database.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	// Delete the record within transaction
+	if err := tx.Table("erm.tindakan_bersama_radiologi").
+		Where("id = ?", id).
+		Delete(nil).Error; err != nil {
+		tx.Rollback()
+		return fmt.Errorf("gagal menghapus tindakan bersama radiologi: %w", err)
+	}
+
+	// Commit transaction
+	if err := tx.Commit().Error; err != nil {
+		return fmt.Errorf("gagal menyimpan perubahan: %w", err)
+	}
+
+	return nil
+}
+
+func (s *orderRadiologiService) GetTindakanBersamaRadiologiById(id string) (*TindakanBersamaRadiologi, error) {
+	var tindakanBersama TindakanBersamaRadiologi
+	err := s.database.Table("erm.tindakan_bersama_radiologi").
+		Where("id = ?", id).
+		First(&tindakanBersama).Error
+	if err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return nil, fmt.Errorf("tindakan bersama radiologi dengan id %s tidak ditemukan", id)
+		}
+		return nil, fmt.Errorf("gagal mencari tindakan bersama radiologi: %w", err)
+	}
+
+	return &tindakanBersama, nil
 }

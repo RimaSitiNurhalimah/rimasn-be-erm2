@@ -31,10 +31,10 @@ func (s *OrderRadiologiServer) Init() {
 		log.Fatal("Cannot load config:", err)
 	}
 	if configEnv.IsMigrate == "Y" {
-
 		err_1 := s.database.AutoMigrate(&OrderRadiologi{})
 		err_2 := s.database.AutoMigrate(&TindakanOrderRadiologi{})
-		if err_1 != nil || err_2 != nil {
+		err_3 := s.database.AutoMigrate(&TindakanBersamaRadiologi{})
+		if err_1 != nil || err_2 != nil || err_3 != nil {
 			log.Printf("Failed to auto migrate Order Radiologi: %v", err)
 		}
 	}
@@ -54,5 +54,8 @@ func (s *OrderRadiologiServer) Init() {
 		orderRadiologi.GET("/get-list-tindakan/:nomor_order", controller.GetListTindakanOrderRadiologi)
 		orderRadiologi.POST("/send-billing-radiologi/:nomor_order", controller.SendBillingRadiologi)
 		orderRadiologi.DELETE("/delete-order/:nomor_order", controller.DeleteOrderRadiologi)
+		orderRadiologi.POST("/create-tindakan-bersama", controller.CreateTindakanBersamaRadiologi)
+		orderRadiologi.GET("/get-list-tindakan-bersama/:id_tindakan", controller.GetListTindakanBersamaRadiologi)
+		orderRadiologi.DELETE("/delete-tindakan-bersama/:id", controller.DeleteTindakanBersamaRadiologi)
 	}
 }
