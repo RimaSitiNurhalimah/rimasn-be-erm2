@@ -200,7 +200,7 @@ func (c *pasienRehabilitasiMedisController) GetListKhususCasemix(ctx *gin.Contex
 		}
 	}
 
-	result, totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai, err := c.service.GetListKhususCasemix(
+	result, totalRow, err := c.service.GetListKhususCasemix(
 		limit, offset, page, kdDokter, dokter, kdDokterBpjs,
 		search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi,
 		tanggalAwal, tanggalAkhir,
@@ -214,18 +214,10 @@ func (c *pasienRehabilitasiMedisController) GetListKhususCasemix(ctx *gin.Contex
 
 	response := struct {
 		TotalRow        int64                     `json:"total_row"`
-		TotalToday      int64                     `json:"total_today"`
-		BelumKonfirmasi int64                     `json:"belum_konfirmasi"`
-		SudahKonfirmasi int64                     `json:"sudah_konfirmasi"`
-		Selesai         int64                     `json:"selesai"`
 		Data            []PasienRehabilitasiMedis `json:"data"`
 	}{
-		TotalRow:        totalRow,
-		TotalToday:      totalToday,
-		BelumKonfirmasi: belumKonfirmasi,
-		SudahKonfirmasi: sudahKonfirmasi,
-		Selesai:         selesai,
-		Data:            result,
+		TotalRow: totalRow,
+		Data:     result,
 	}
 
 	ctx.JSON(http.StatusOK, response)

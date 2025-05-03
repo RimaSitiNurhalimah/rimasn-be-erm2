@@ -18,7 +18,7 @@ type PasienRawatInapService interface {
 	GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, caraBayar string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool) ([]PasienRawatInap, int64, error)
 	GetByNoRegistrasi(noRegistrasi string) (*PasienRawatInap, error)
 	SendStatus(noRegistrasi string) error
-	GetListKhususCasemix(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string) ([]PasienRawatInap, int64, int64, int64, int64, int64, error)
+	GetListKhususCasemix(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string) ([]PasienRawatInap, int64, error)
 }
 
 type pasienRawatInapService struct {
@@ -376,9 +376,9 @@ func (s *pasienRawatInapService) SendStatus(noRegistrasi string) error {
 	return nil
 }
 
-func (s *pasienRawatInapService) GetListKhususCasemix(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string) ([]PasienRawatInap, int64, int64, int64, int64, int64, error) {
+func (s *pasienRawatInapService) GetListKhususCasemix(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string) ([]PasienRawatInap, int64, error) {
 	var pasienRawatInap []PasienRawatInap
-	var totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai int64
+	var totalRow int64
 
 	// Base query for all counts
 	baseQuery := s.db.Model(&PasienRawatInap{})
@@ -421,44 +421,17 @@ func (s *pasienRawatInapService) GetListKhususCasemix(limit, offset, page int, k
 		baseQuery = baseQuery.Where("tanggal_registrasi = ?", tanggalRegistrasi)
 	} else if tanggalAwal != "" || tanggalAkhir != "" {
 		if tanggalAwal == "" || tanggalAkhir == "" {
-			return nil, 0, 0, 0, 0, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
+			return nil, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
 		}
 		baseQuery = baseQuery.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
 			tanggalAwal, tanggalAkhir)
 	}
 
-	// Count today's total
-	todayQuery := baseQuery.Session(&gorm.Session{})
-	todayQuery.Where("tanggal_registrasi = ?", time.Now().Format("02-01-2006")).Count(&totalToday)
-
-	// Count belum konfirmasi
-	belumKonfirmasiQuery := baseQuery.Session(&gorm.Session{})
-	belumKonfirmasiQuery.Where("status_kedatangan = ?", false).Count(&belumKonfirmasi)
-
-	// Count sudah konfirmasi
-	sudahKonfirmasiQuery := baseQuery.Session(&gorm.Session{})
-	sudahKonfirmasiQuery.Where("status_kedatangan = ?", true).Count(&sudahKonfirmasi)
-
-	// Count selesai
-	selesaiQuery := baseQuery.Session(&gorm.Session{})
-	selesaiQuery.Where("status_selesai_layanan = ? AND status_kedatangan = ?", true, true).Count(&selesai)
 
 	// Main query for list
 	query := baseQuery.Session(&gorm.Session{}).
 		Select(`
 			pasien_rawat_inap.*,
-			(SELECT COUNT(*) FROM erm.cppt WHERE cppt.no_registrasi = pasien_rawat_inap.no_registrasi) as cppt,
-			(SELECT COUNT(*) FROM erm.order_radiologi WHERE order_radiologi.no_registrasi = pasien_rawat_inap.no_registrasi) as order_radiologi,
-			(SELECT COUNT(*) FROM erm.order_lab WHERE order_lab.no_registrasi = pasien_rawat_inap.no_registrasi) as order_lab,
-			(SELECT COUNT(*) FROM erm.order_obat WHERE order_obat.no_registrasi = pasien_rawat_inap.no_registrasi) as order_obat,
-			(SELECT COUNT(*) FROM erm.diagnosa_sekunder WHERE diagnosa_sekunder.noregistrasi = pasien_rawat_inap.no_registrasi) as diagnosa_dokter,
-			(SELECT COUNT(*) FROM erm.diagnosa_sekunder_perawat WHERE diagnosa_sekunder_perawat.noregistrasi = pasien_rawat_inap.no_registrasi) as diagnosa_perawat,
-			(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter WHERE tindakan_cppt_dokter.noregistrasi = pasien_rawat_inap.no_registrasi) as tindakan_cppt_dokter,
-			(SELECT COUNT(*) FROM erm.tindakan_cppt_perawat WHERE tindakan_cppt_perawat.noregistrasi = pasien_rawat_inap.no_registrasi) as tindakan_cppt_perawat,
-			(SELECT COUNT(*) FROM erm.order_bhp WHERE order_bhp.no_registrasi = pasien_rawat_inap.no_registrasi) as order_bhp,
-			(SELECT COUNT(*) FROM erm.order_amhp WHERE order_amhp.no_registrasi = pasien_rawat_inap.no_registrasi) as order_amhp,
-			(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = pasien_rawat_inap.no_registrasi) as tindakan,
-			(SELECT COUNT(*) FROM erm.asesmen_awal_medis WHERE asesmen_awal_medis.no_registrasi = pasien_rawat_inap.no_registrasi) as asesmen_awal_medis,
 			GREATEST(
 				(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_rawat_inap.no_registrasi),
 				(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rawat_inap.no_registrasi)
@@ -473,7 +446,7 @@ func (s *pasienRawatInapService) GetListKhususCasemix(limit, offset, page int, k
 
 	err := query.Count(&totalRow).Error
 	if err != nil {
-		return nil, 0, 0, 0, 0, 0, err
+		return nil, 0, err
 	}
 
 	if page > 0 {
@@ -485,7 +458,7 @@ func (s *pasienRawatInapService) GetListKhususCasemix(limit, offset, page int, k
 
 	err = query.Order("tanggal_registrasi asc, jam_masuk asc").Find(&pasienRawatInap).Error
 	if err != nil {
-		return nil, 0, 0, 0, 0, 0, err
+		return nil, 0, err
 	}
 
 	for i := range pasienRawatInap {
@@ -506,5 +479,5 @@ func (s *pasienRawatInapService) GetListKhususCasemix(limit, offset, page int, k
 		}
 	}
 
-	return pasienRawatInap, totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai, nil
+	return pasienRawatInap, totalRow, nil
 }
