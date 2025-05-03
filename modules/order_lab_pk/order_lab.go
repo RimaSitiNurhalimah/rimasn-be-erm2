@@ -201,18 +201,39 @@ type OrderLabItemsUpdate struct {
 }
 
 type TindakanLab struct {
-	IdTindakanLab string `json:"id_tindakan_lab" gorm:"column:id_tindakan_lab;primaryKey"`
-	NomorOrder    string `json:"nomor_order" gorm:"column:nomor_order;"`
-	KodeTindakan  int64  `json:"kode_tindakan"`
-	NamaTindakan  string `json:"nama_tindakan"`
-	Biaya         int64  `json:"biaya"`
+	IdTindakanLab    string `json:"id_tindakan_lab" gorm:"column:id_tindakan_lab;primaryKey"`
+	NomorOrder       string `json:"nomor_order" gorm:"column:nomor_order;"`
+	KodeTindakan     int64  `json:"kode_tindakan"`
+	NamaTindakan     string `json:"nama_tindakan"`
+	Biaya            int64  `json:"biaya"`
+	DukunganAnestesi string `json:"dukungan_anestesi" gorm:"column:dukungan_anestesi;type:varchar(255);"`
 }
 
 type TindakanLabCreate struct {
-	NomorOrder   string `json:"nomor_order" gorm:"column:nomor_order;"`
-	KodeTindakan int64  `json:"kode_tindakan"`
-	NamaTindakan string `json:"nama_tindakan"`
-	Biaya        int64  `json:"biaya"`
+	NomorOrder       string `json:"nomor_order" gorm:"column:nomor_order;"`
+	KodeTindakan     int64  `json:"kode_tindakan"`
+	NamaTindakan     string `json:"nama_tindakan"`
+	Biaya            int64  `json:"biaya"`
+	DukunganAnestesi string `json:"dukungan_anestesi" gorm:"column:dukungan_anestesi;type:varchar(255);"`
+}
+
+type TindakanBersamaLab struct {
+	Id               string    `json:"id" gorm:"column:id;primaryKey"`
+	IdTindakanLab    string    `json:"id_tindakan_lab" gorm:"column:id_tindakan_lab;"`
+	NomorOrder       string    `json:"nomor_order" gorm:"column:nomor_order;"`
+	KDPetugasMedis   int64     `json:"kd_petugas_medis" gorm:"column:kd_petugas_medis;"`
+	NamaPetugasMedis string    `json:"nama_petugas_medis" gorm:"column:nama_petugas_medis;"`
+	TipePetugasMedis string    `json:"tipe_petugas_medis" gorm:"column:tipe_petugas_medis;"`
+	CreatedAt        time.Time `json:"created_at" gorm:"autoCreateTime"`
+	UpdatedAt        time.Time `json:"updated_at" gorm:"autoUpdateTime"`
+}
+
+type TindakanBersamaLabCreate struct {
+	NomorOrder       string `json:"nomor_order" gorm:"column:nomor_order;"`
+	IdTindakanLab    string `json:"id_tindakan_lab" gorm:"column:id_tindakan_lab;"`
+	KDPetugasMedis   int64  `json:"kd_petugas_medis" gorm:"column:kd_petugas_medis;"`
+	NamaPetugasMedis string `json:"nama_petugas_medis" gorm:"column:nama_petugas_medis;"`
+	TipePetugasMedis string `json:"tipe_petugas_medis" gorm:"column:tipe_petugas_medis;"`
 }
 
 type SampleLabMk struct {
@@ -231,4 +252,14 @@ type SampleCreate struct {
 	Nama                   string `json:"nama"`
 	Specimen               string `json:"specimen"`
 	WaktuPengambilanSample string `json:"waktu_pengambilan_sample"`
+}
+
+type TindakanLabResponse struct {
+	IdTindakanLab    string               `json:"id_tindakan_lab" gorm:"column:id_tindakan_lab;primaryKey"`
+	NomorOrder       string               `json:"nomor_order" gorm:"column:nomor_order;"`
+	KodeTindakan     int64                `json:"kode_tindakan"`
+	NamaTindakan     string               `json:"nama_tindakan"`
+	Biaya            int64                `json:"biaya"`
+	DukunganAnestesi string               `json:"dukungan_anestesi" gorm:"column:dukungan_anestesi;type:varchar(255);"`
+	TindakanBersama  []TindakanBersamaLab `json:"tindakan_bersama"`
 }

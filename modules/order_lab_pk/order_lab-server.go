@@ -31,7 +31,7 @@ func (s *OrderLabServer) Init() {
 		log.Fatal("Cannot load config:", err)
 	}
 	if configEnv.IsMigrate == "Y" {
-		err := s.database.AutoMigrate(&OrderLab{}, &OrderLabItems{})
+		err := s.database.AutoMigrate(&OrderLab{}, &OrderLabItems{}, &TindakanBersamaLab{})
 		if err != nil {
 			log.Printf("Failed to auto migrate Order Lab: %v", err)
 		}
@@ -58,5 +58,8 @@ func (s *OrderLabServer) Init() {
 		orderLab.POST("/create-sample", controller.CreateSample)
 		orderLab.DELETE("/delete-sample/:id", controller.DeleteSample)
 		orderLab.GET("/get-list-sample/:nomor_order", controller.GetListSample)
+		orderLab.POST("/create-tindakan-bersama-lab", controller.CreateTindakanBersamaLab)
+		orderLab.DELETE("/delete-tindakan-bersama-lab/:id", controller.DeleteTindakanBersamaLab)
+		orderLab.GET("/get-list-tindakan-bersama-lab/:nomor_order", controller.GetListTindakanBersamaLab)
 	}
 }
