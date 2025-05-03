@@ -123,10 +123,11 @@ type OrderLabUpdate struct {
 }
 
 type PayloadOrderLab struct {
-	OrderLab          OrderLab        `json:"order_lab"`
-	ListOrderLabItems []OrderLabItems `json:"list_order_lab_items"`
-	ListTindakanLab   []TindakanLab   `json:"list_tindakan_lab"`
-	ListSampleLabMk   []SampleLabMk   `json:"list_sample_lab_mk"`
+	OrderLab            OrderLab             `json:"order_lab"`
+	ListOrderLabItems   []OrderLabItems      `json:"list_order_lab_items"`
+	ListTindakanLab     []TindakanLab        `json:"list_tindakan_lab"`
+	ListSampleLabMk     []SampleLabMk        `json:"list_sample_lab_mk"`
+	ListTindakanBersama []TindakanBersamaLab `json:"list_tindakan_bersama"`
 }
 
 type OrderLabItems struct {

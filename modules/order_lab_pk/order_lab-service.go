@@ -621,6 +621,7 @@ func (s *orderLabService) PublishTindakanLab(nomorOrderOrNoRegistrasi string) er
 		var listTindakanLab []TindakanLab
 		var listOrderLabItems []OrderLabItems
 		var listSampleLabMk []SampleLabMk
+		var listTindakanBersama []TindakanBersamaLab
 
 		// Get tindakan lab
 		if err := s.database.Table("erm.tindakan_lab").
@@ -634,6 +635,13 @@ func (s *orderLabService) PublishTindakanLab(nomorOrderOrNoRegistrasi string) er
 			Where("nomor_order = ?", orderLab.NomorOrder).
 			Find(&listOrderLabItems).Error; err != nil {
 			return fmt.Errorf("gagal mencari data order lab items: %v", err)
+		}
+
+		// Get tindakan bersama lab
+		if err := s.database.Table("erm.tindakan_bersama_lab").
+			Where("nomor_order = ?", orderLab.NomorOrder).
+			Find(&listTindakanBersama).Error; err != nil {
+			return fmt.Errorf("gagal mencari data tindakan bersama lab: %v", err)
 		}
 
 		// Get sample lab mk
@@ -703,9 +711,10 @@ func (s *orderLabService) PublishTindakanLab(nomorOrderOrNoRegistrasi string) er
 				Diterima:              now.Format("15:04:05"),
 				Selesai:               now.Format("15:04:05"),
 			},
-			ListTindakanLab:   listTindakanLab,
-			ListOrderLabItems: listOrderLabItems,
-			ListSampleLabMk:   listSampleLabMk,
+			ListTindakanLab:     listTindakanLab,
+			ListOrderLabItems:   listOrderLabItems,
+			ListSampleLabMk:     listSampleLabMk,
+			ListTindakanBersama: listTindakanBersama,
 		}
 
 		logData := fmt.Sprintf(`
@@ -870,10 +879,11 @@ func (s *orderLabService) GetListTindakanLab(nomorOrder string, limit, offset, p
 }
 
 type PayloadTindakanLab struct {
-	OrderLab          OrderLab        `json:"order_lab"`
-	ListTindakanLab   []TindakanLab   `json:"list_tindakan_lab"`
-	ListOrderLabItems []OrderLabItems `json:"list_order_lab_items"`
-	ListSampleLabMk   []SampleLabMk   `json:"list_sample_lab_mk"`
+	OrderLab            OrderLab             `json:"order_lab"`
+	ListTindakanLab     []TindakanLab        `json:"list_tindakan_lab"`
+	ListOrderLabItems   []OrderLabItems      `json:"list_order_lab_items"`
+	ListSampleLabMk     []SampleLabMk        `json:"list_sample_lab_mk"`
+	ListTindakanBersama []TindakanBersamaLab `json:"list_tindakan_bersama"`
 }
 
 func (s *orderLabService) DeleteOrderLab(nomorOrder string) error {

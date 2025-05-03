@@ -348,6 +348,11 @@ func (s *pasienRehabilitasiMedisService) GetListKhususCasemix(limit, offset, pag
 		}
 	}
 
+	// Calculate offset based on page if page is provided
+	if page > 0 {
+		offset = (page - 1) * limit
+	}
+
 	query := s.db.Model(&PasienRehabilitasiMedis{}).
 		Select(`
 			pasien_rehabilitasi_medis.*,
@@ -393,11 +398,13 @@ func (s *pasienRehabilitasiMedisService) GetListKhususCasemix(limit, offset, pag
 			tanggalAwal, tanggalAkhir)
 	}
 
+	// Get total count before applying limit and offset
 	err := query.Count(&totalRow).Error
 	if err != nil {
 		return nil, 0, err
 	}
 
+	// Apply limit and offset for paging
 	if limit > 0 {
 		query = query.Limit(limit).Offset(offset)
 	}
