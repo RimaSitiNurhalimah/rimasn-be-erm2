@@ -14,6 +14,7 @@ type PasienHemodialisaController interface {
 	UpdateStatus(ctx *gin.Context)
 	GetListSelesaiLayanan(ctx *gin.Context)
 	GetByNoRegistrasi(ctx *gin.Context)
+	GetListKhususCasemix(ctx *gin.Context)
 }
 
 type pasienHemodialisaController struct {
@@ -170,4 +171,61 @@ func (c *pasienHemodialisaController) GetByNoRegistrasi(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, gin.H{
 		"data": pasien,
 	})
+}
+
+func (c *pasienHemodialisaController) GetListKhususCasemix(ctx *gin.Context) {
+	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
+	offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
+	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
+
+	kdDokter, _ := strconv.ParseInt(ctx.DefaultQuery("kd_dokter", "0"), 10, 64)
+	dokter := ctx.DefaultQuery("dokter", "")
+	kdDokterBpjs := ctx.DefaultQuery("kd_dokter_bpjs", "")
+	search := ctx.DefaultQuery("search", "")
+	kdUnitLayanan := ctx.DefaultQuery("kd_unit_layanan", "")
+	kdInstalasi := ctx.DefaultQuery("kd_instalasi", "")
+	tanggalRegistrasi := ctx.DefaultQuery("tanggal_registrasi", "")
+	tanggalAwal := ctx.DefaultQuery("tanggal_awal", "")
+	tanggalAkhir := ctx.DefaultQuery("tanggal_akhir", "")
+	statusSelesaiLayananStr := ctx.DefaultQuery("status_selesai_layanan", "")
+	caraBayar := ctx.DefaultQuery("cara_bayar", "")
+
+	var statusSelesaiLayanan *bool
+
+	if statusSelesaiLayananStr != "" {
+		val, err := strconv.ParseBool(statusSelesaiLayananStr)
+		if err == nil {
+			statusSelesaiLayanan = &val
+		}
+	}
+
+	result, totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai, err := c.service.GetListKhususCasemix(
+		limit, offset, page, kdDokter, dokter, kdDokterBpjs,
+		search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi,
+		tanggalAwal, tanggalAkhir,
+		statusSelesaiLayanan,
+		caraBayar,
+	)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	response := struct {
+		TotalRow        int64               `json:"total_row"`
+		TotalToday      int64               `json:"total_today"`
+		BelumKonfirmasi int64               `json:"belum_konfirmasi"`
+		SudahKonfirmasi int64               `json:"sudah_konfirmasi"`
+		Selesai         int64               `json:"selesai"`
+		Data            []PasienHemodialisa `json:"data"`
+	}{
+		TotalRow:        totalRow,
+		TotalToday:      totalToday,
+		BelumKonfirmasi: belumKonfirmasi,
+		SudahKonfirmasi: sudahKonfirmasi,
+		Selesai:         selesai,
+		Data:            result,
+	}
+
+	ctx.JSON(http.StatusOK, response)
 }

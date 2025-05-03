@@ -50,6 +50,7 @@ func (s *PasienRawatJalanServer) Init() {
 	pasienRawatJalanRouter := s.router.Group(s.version + "/pasien-rawat-jalan")
 	{
 		pasienRawatJalanRouter.GET("/getlist", pasienRawatJalanController.GetList)
+		pasienRawatJalanRouter.GET("/getlist-all", pasienRawatJalanController.GetListKhususCasemix)
 		pasienRawatJalanRouter.PUT("/update/status/:no_registrasi", pasienRawatJalanController.UpdateStatus)
 		pasienRawatJalanRouter.GET("/getlist/selesai-layanan", pasienRawatJalanController.GetListSelesaiLayanan)
 		pasienRawatJalanRouter.GET("/getlist/by-no-registrasi/:no_registrasi", pasienRawatJalanController.GetByNoRegistrasi)
@@ -67,5 +68,4 @@ func (s *PasienRawatJalanServer) Init() {
 		pasienRawatJalanAntrianRouter.GET("/count-all", pasienRawatJalanController.GetAllPatientsCount)
 	}
 
-	
 }
