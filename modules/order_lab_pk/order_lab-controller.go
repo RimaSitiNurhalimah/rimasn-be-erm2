@@ -285,8 +285,8 @@ func (c *OrderLabController) GetListTindakanLab(ctx *gin.Context) {
 	}
 
 	response := struct {
-		TotalRow int64         `json:"total_row"`
-		Data     []TindakanLab `json:"data"`
+		TotalRow int64                 `json:"total_row"`
+		Data     []TindakanLabResponse `json:"data"`
 	}{
 		TotalRow: totalRow,
 		Data:     tindakans,
@@ -396,4 +396,79 @@ func (c *OrderLabController) GetListSample(ctx *gin.Context) {
 
 	ctx.JSON(http.StatusOK, response)
 
+}
+
+func (c *OrderLabController) CreateTindakanBersamaLab(ctx *gin.Context) {
+	var input TindakanBersamaLabCreate
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	tindakanBersama, err := c.service.CreateTindakanBersamaLab(&input)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, tindakanBersama)
+}
+
+func (c *OrderLabController) DeleteTindakanBersamaLab(ctx *gin.Context) {
+	id := ctx.Param("id")
+
+	if err := c.service.DeleteTindakanBersamaLab(id); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"message": "Tindakan bersama lab berhasil dihapus"})
+}
+
+func (c *OrderLabController) GetListTindakanBersamaLab(ctx *gin.Context) {
+	nomorOrder := ctx.Param("nomor_order")
+	limitStr := ctx.Query("limit")
+	offsetStr := ctx.Query("offset")
+	pageStr := ctx.Query("page")
+
+	limit := 10
+	offset := 0
+	page := 0
+
+	if limitStr != "" {
+		l, err := strconv.Atoi(limitStr)
+		if err == nil {
+			limit = l
+		}
+	}
+
+	if offsetStr != "" {
+		o, err := strconv.Atoi(offsetStr)
+		if err == nil {
+			offset = o
+		}
+	}
+
+	if pageStr != "" {
+		p, err := strconv.Atoi(pageStr)
+		if err == nil {
+			page = p
+		}
+	}
+
+	tindakans, totalRow, err := c.service.GetListTindakanBersamaLab(nomorOrder, limit, offset, page)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	response := struct {
+		TotalRow int64                `json:"total_row"`
+		Data     []TindakanBersamaLab `json:"data"`
+	}{
+		TotalRow: totalRow,
+		Data:     tindakans,
+	}
+
+	ctx.JSON(http.StatusOK, response)
 }
