@@ -705,6 +705,11 @@ func (s *orderObatService) PublishOrderObat(nomorResep string) error {
 		listTindakanLabRacikan = append(listTindakanLabRacikan, tindakanLab...)
 	}
 
+	// Check if there's at least one item among the three types
+	if len(listOrderObatRacikan) == 0 && len(listOrderObatNonRacikan) == 0 && len(listTindakanLabRacikan) == 0 {
+		return fmt.Errorf("tidak dapat mengirim order obat ke farmasi karena tidak ada item (racikan, non-racikan, atau tindakan lab racikan)")
+	}
+
 	now := time.Now()
 	formattedTime := now.Format("02-01-2006 15:04:05")
 
@@ -822,6 +827,11 @@ func (s *orderObatService) PublishOrderObatBilling(nomorResep string) error {
 	dataJson, err_mars := json.Marshal(payload)
 	if err_mars != nil {
 		return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err_mars)
+	}
+
+	// Check if there's at least one item among the three types
+	if len(listOrderObatRacikan) == 0 && len(listOrderObatNonRacikan) == 0 && len(listTindakanLabRacikan) == 0 {
+		return fmt.Errorf("tidak dapat mengirim order obat ke farmasi karena tidak ada item (racikan, non-racikan, atau tindakan lab racikan)")
 	}
 
 	fmt.Println("Data JSON yang akan dikirim:", string(dataJson))
