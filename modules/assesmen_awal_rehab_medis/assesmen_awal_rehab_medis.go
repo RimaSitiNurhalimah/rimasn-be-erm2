@@ -70,42 +70,45 @@ type AsesmenAwalRehabMedisUpdate struct {
 }
 
 type TerapiPasienRehabMedis struct {
-	ID           string    `json:"id"`
-	NomorOrder   string    `json:"nomor_order" gorm:"type:text"`
-	Tanggal      string    `json:"tanggal" gorm:"type:text"`
-	KdProgram    string    `json:"kd_program"`
-	Program      string    `json:"program"`
-	KDPetugas    int64     `json:"kd_petugas"`
-	NamaPetugas  string    `json:"nama_petugas"`
-	HasilDiDapat string    `json:"hasil_di_dapat"`
-	Kesimpulan   string    `json:"kesimpulan"`
-	Rekomendasi  string    `json:"rekomendasi"`
-	CreatedAt    time.Time `json:"created_at" gorm:"type:timestamp"`
-	UpdatedAt    time.Time `json:"updated_at" gorm:"type:timestamp"`
+	ID            string    `json:"id"`
+	NomorOrder    string    `json:"nomor_order" gorm:"type:text"`
+	Tanggal       string    `json:"tanggal" gorm:"type:text"`
+	KdProgram     string    `json:"kd_program"`
+	Program       string    `json:"program"`
+	KDPetugas     int64     `json:"kd_petugas"`
+	NamaPetugas   string    `json:"nama_petugas"`
+	HasilDiDapat  string    `json:"hasil_di_dapat"`
+	Kesimpulan    string    `json:"kesimpulan"`
+	Rekomendasi   string    `json:"rekomendasi"`
+	DilakukanOleh string    `json:"dilakukan_oleh"`
+	CreatedAt     time.Time `json:"created_at" gorm:"type:timestamp"`
+	UpdatedAt     time.Time `json:"updated_at" gorm:"type:timestamp"`
 }
 
 type TerapiPasienRehabMedisCreate struct {
-	NomorOrder   string    `json:"nomor_order" gorm:"type:text"`
-	Tanggal      string    `json:"tanggal" gorm:"type:text"`
-	KdProgram    string    `json:"kd_program"`
-	Program      string    `json:"program"`
-	KDPetugas    int64     `json:"kd_petugas"`
-	NamaPetugas  string    `json:"nama_petugas"`
-	CreatedAt    time.Time `json:"created_at" gorm:"type:timestamp"`
-	UpdatedAt    time.Time `json:"updated_at" gorm:"type:timestamp"`
+	NomorOrder    string    `json:"nomor_order" gorm:"type:text"`
+	Tanggal       string    `json:"tanggal" gorm:"type:text"`
+	KdProgram     string    `json:"kd_program"`
+	Program       string    `json:"program"`
+	KDPetugas     int64     `json:"kd_petugas"`
+	NamaPetugas   string    `json:"nama_petugas"`
+	DilakukanOleh string    `json:"dilakukan_oleh"`
+	CreatedAt     time.Time `json:"created_at" gorm:"type:timestamp"`
+	UpdatedAt     time.Time `json:"updated_at" gorm:"type:timestamp"`
 }
 
 type TerapiPasienRehabMedisUpdate struct {
-	ID           string    `json:"id"`
-	NomorOrder   string    `json:"nomor_order" gorm:"type:text"`
-	NoRm         string    `json:"no_rm" gorm:"type:text"`
-	Tanggal      string    `json:"tanggal" gorm:"type:text"`
-	KdProgram    string    `json:"kd_program"`
-	Program      string    `json:"program"`
-	KDPetugas    int64     `json:"kd_petugas"`
-	NamaPetugas  string    `json:"nama_petugas"`
-	CreatedAt    time.Time `json:"created_at" gorm:"type:timestamp"`
-	UpdatedAt    time.Time `json:"updated_at" gorm:"type:timestamp"`
+	ID            string    `json:"id"`
+	NomorOrder    string    `json:"nomor_order" gorm:"type:text"`
+	NoRm          string    `json:"no_rm" gorm:"type:text"`
+	Tanggal       string    `json:"tanggal" gorm:"type:text"`
+	KdProgram     string    `json:"kd_program"`
+	Program       string    `json:"program"`
+	KDPetugas     int64     `json:"kd_petugas"`
+	NamaPetugas   string    `json:"nama_petugas"`
+	DilakukanOleh string    `json:"dilakukan_oleh"`
+	CreatedAt     time.Time `json:"created_at" gorm:"type:timestamp"`
+	UpdatedAt     time.Time `json:"updated_at" gorm:"type:timestamp"`
 }
 
 type TerapiPasienRehabMedisUpdateHasil struct {

@@ -67,6 +67,7 @@ type PasienHemodialisa struct {
 	KdPetugasVerifikator    int64     `json:"kd_petugas_verifikator"`
 	NamaPetugasVerifikator  string    `json:"nama_petugas_verifikator"`
 	TipePetugasVerifikator  string    `json:"tipe_petugas_verifikator"`
+	StatusPasien            string    `json:"status_pasien"`
 }
 
 type PasienHemodialisaStatus struct {
