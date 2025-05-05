@@ -199,15 +199,16 @@ func (s *asesmenAwalRehabMedisService) UpdateStatusProgramTerapi(nomorOrder stri
 func (s *asesmenAwalRehabMedisService) CreateTerapiPasienRehabMedis(data *TerapiPasienRehabMedisCreate) (*TerapiPasienRehabMedis, error) {
 	now := time.Now()
 	terapiPasien := &TerapiPasienRehabMedis{
-		ID:          now.Format("20060102150405"),
-		NomorOrder:  data.NomorOrder,
-		Tanggal:     data.Tanggal,
-		KdProgram:   data.KdProgram,
-		Program:     data.Program,
-		KDPetugas:   data.KDPetugas,
-		NamaPetugas: data.NamaPetugas,
-		CreatedAt:   now,
-		UpdatedAt:   now,
+		ID:            now.Format("20060102150405"),
+		NomorOrder:    data.NomorOrder,
+		Tanggal:       data.Tanggal,
+		KdProgram:     data.KdProgram,
+		Program:       data.Program,
+		KDPetugas:     data.KDPetugas,
+		NamaPetugas:   data.NamaPetugas,
+		DilakukanOleh: data.DilakukanOleh,
+		CreatedAt:     now,
+		UpdatedAt:     now,
 	}
 
 	if err := s.db.Create(terapiPasien).Error; err != nil {
@@ -288,6 +289,7 @@ func (s *asesmenAwalRehabMedisService) UpdateTerapiPasienRehabMedis(id string, d
 	terapiPasien.Program = data.Program
 	terapiPasien.KDPetugas = data.KDPetugas
 	terapiPasien.NamaPetugas = data.NamaPetugas
+	terapiPasien.DilakukanOleh = data.DilakukanOleh
 	terapiPasien.UpdatedAt = time.Now()
 
 	if err := s.db.Save(&terapiPasien).Error; err != nil {

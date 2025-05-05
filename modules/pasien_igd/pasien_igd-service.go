@@ -403,7 +403,6 @@ func (service *pasienIGDService) GetListKhususCasemix(limit, offset, page int, k
 			tanggalAwal, tanggalAkhir)
 	}
 
-	
 	query := baseQuery.Session(&gorm.Session{}).
 		Select(`
 	erm.pasien_igd.*,
