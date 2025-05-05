@@ -100,14 +100,19 @@ func (c *AsesmenAwalRehabMedisController) GetByNoRm(ctx *gin.Context) {
 		return
 	}
 
-	asesmenAwalRehabMedis, err := c.service.GetByNoRm(noRm, statusProgramTerapi)
+	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
+	offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
+	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
+
+	asesmenAwalRehabMedis, totalRow, err := c.service.GetByNoRm(noRm, statusProgramTerapi, limit, offset, page)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
 	ctx.JSON(http.StatusOK, gin.H{
-		"data": asesmenAwalRehabMedis,
+		"data":      asesmenAwalRehabMedis,
+		"total_row": totalRow,
 	})
 }
 
@@ -167,14 +172,19 @@ func (c *AsesmenAwalRehabMedisController) GetTerapiPasienRehabMedisByNomorOrder(
 		return
 	}
 
-	terapiPasien, err := c.service.GetTerapiPasienRehabMedisByNomorOrder(nomorOrder)
+	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
+	offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
+	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
+
+	terapiPasien, totalRow, err := c.service.GetTerapiPasienRehabMedisByNomorOrder(nomorOrder, limit, offset, page)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
 	ctx.JSON(http.StatusOK, gin.H{
-		"data": terapiPasien,
+		"data":      terapiPasien,
+		"total_row": totalRow,
 	})
 }
 
