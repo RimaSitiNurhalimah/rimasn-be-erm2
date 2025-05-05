@@ -13,14 +13,14 @@ type AsesmenAwalRehabMedisService interface {
 	Update(nomorOrder string, data *AsesmenAwalRehabMedisUpdate) (*AsesmenAwalRehabMedis, error)
 	Delete(nomorOrder string) error
 	GetList(limit, offset, page int, noRegistrasi string, search string, noRm string, statusProgramTerapi string) ([]AsesmenAwalRehabMedis, int64, error)
-	GetByNoRm(noRm string, statusProgramTerapi string) ([]AsesmenAwalRehabMedis, error)
+	GetByNoRm(noRm string, statusProgramTerapi string, limit, offset, page int) ([]AsesmenAwalRehabMedis, int64, error)
 	// Terapi Pasien Rehab Medis
 	UpdateStatusProgramTerapi(nomorOrder string) (*AsesmenAwalRehabMedis, error)
 	CreateTerapiPasienRehabMedis(data *TerapiPasienRehabMedisCreate) (*TerapiPasienRehabMedis, error)
 	UpdateTerapiPasienRehabMedis(id string, data *TerapiPasienRehabMedisUpdate) (*TerapiPasienRehabMedis, error)
 	DeleteTerapiPasienRehabMedis(id string) error
 	UpdateHasilTerapiPasienRehabMedis(id string, data *TerapiPasienRehabMedisUpdateHasil) (*TerapiPasienRehabMedis, error)
-	GetTerapiPasienRehabMedisByNomorOrder(nomorOrder string) ([]TerapiPasienRehabMedis, error)
+	GetTerapiPasienRehabMedisByNomorOrder(nomorOrder string, limit, offset, page int) ([]TerapiPasienRehabMedis, int64, error)
 }
 
 type asesmenAwalRehabMedisService struct {
@@ -163,20 +163,32 @@ func (s *asesmenAwalRehabMedisService) GetList(limit, offset, page int, noRegist
 	return asesmenAwalRehabMedisList, totalRow, nil
 }
 
-func (s *asesmenAwalRehabMedisService) GetByNoRm(noRm string, statusProgramTerapi string) ([]AsesmenAwalRehabMedis, error) {
+func (s *asesmenAwalRehabMedisService) GetByNoRm(noRm string, statusProgramTerapi string, limit, offset, page int) ([]AsesmenAwalRehabMedis, int64, error) {
 	var asesmenAwalRehabMedis []AsesmenAwalRehabMedis
+	var totalRow int64
 
-	query := s.db.Where("no_rm = ?", noRm)
+	query := s.db.Model(&AsesmenAwalRehabMedis{}).Where("no_rm = ?", noRm)
 
 	if statusProgramTerapi != "" {
 		query = query.Where("status_program_terapi = ?", statusProgramTerapi)
 	}
 
-	if err := query.Order("nomor_order desc").Find(&asesmenAwalRehabMedis).Error; err != nil {
-		return nil, fmt.Errorf("data dengan no rm %s tidak ditemukan: %w", noRm, err)
+	if err := query.Count(&totalRow).Error; err != nil {
+		return nil, 0, fmt.Errorf("gagal menghitung total data: %w", err)
 	}
 
-	return asesmenAwalRehabMedis, nil
+	if limit <= 0 {
+		limit = 10
+	}
+	if page > 0 {
+		offset = (page-1)*limit + offset
+	}
+
+	if err := query.Order("nomor_order desc").Limit(limit).Offset(offset).Find(&asesmenAwalRehabMedis).Error; err != nil {
+		return nil, 0, fmt.Errorf("data dengan no rm %s tidak ditemukan: %w", noRm, err)
+	}
+
+	return asesmenAwalRehabMedis, totalRow, nil
 }
 
 func (s *asesmenAwalRehabMedisService) UpdateStatusProgramTerapi(nomorOrder string) (*AsesmenAwalRehabMedis, error) {
@@ -238,17 +250,25 @@ func (s *asesmenAwalRehabMedisService) DeleteTerapiPasienRehabMedis(id string) e
 	return nil
 }
 
-func (s *asesmenAwalRehabMedisService) GetTerapiPasienRehabMedisByNomorOrder(nomorOrder string) ([]TerapiPasienRehabMedis, error) {
+func (s *asesmenAwalRehabMedisService) GetTerapiPasienRehabMedisByNomorOrder(nomorOrder string, limit, offset, page int) ([]TerapiPasienRehabMedis, int64, error) {
 	var terapiPasien []TerapiPasienRehabMedis
+	var totalRow int64
 
-	if err := s.db.Where("nomor_order = ?", nomorOrder).Order("tanggal desc").Find(&terapiPasien).Error; err != nil {
-		if err == gorm.ErrRecordNotFound {
-			return nil, fmt.Errorf("data terapi pasien dengan nomor order %s tidak ditemukan", nomorOrder)
-		}
-		return nil, fmt.Errorf("gagal mengambil data terapi pasien: %w", err)
+	query := s.db.Model(&TerapiPasienRehabMedis{}).Where("nomor_order = ?", nomorOrder)
+	if err := query.Count(&totalRow).Error; err != nil {
+		return nil, 0, fmt.Errorf("gagal menghitung total data: %w", err)
 	}
 
-	return terapiPasien, nil
+	if limit <= 0 {
+		limit = 10
+	}
+	if page > 0 {
+		offset = (page-1)*limit + offset
+	}
+	if err := query.Order("tanggal desc").Limit(limit).Offset(offset).Find(&terapiPasien).Error; err != nil {
+		return nil, 0, fmt.Errorf("gagal mengambil data terapi pasien: %w", err)
+	}
+	return terapiPasien, totalRow, nil
 }
 
 func (s *asesmenAwalRehabMedisService) UpdateHasilTerapiPasienRehabMedis(id string, data *TerapiPasienRehabMedisUpdateHasil) (*TerapiPasienRehabMedis, error) {
