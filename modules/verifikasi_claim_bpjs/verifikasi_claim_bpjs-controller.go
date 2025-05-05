@@ -66,7 +66,7 @@ func (c *VerifikasiClaimBPJSController) GetList(ctx *gin.Context) {
 	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
 	noSep := ctx.Query("no_sep")
 	search := ctx.Query("search")
-	noMr := ctx.Query("no_mr")
+	noMr := ctx.Query("no_rm")
 
 	verifikasiClaimBPJS, totalRow, err := c.service.GetList(limit, offset, page, noSep, search, noMr)
 	if err != nil {
