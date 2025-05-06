@@ -41,6 +41,7 @@ func (s *AsesmenAwalRehabMedisServer) Init() {
 	{
 		asesmenAwalRehabMedisRouter.POST("/create-asesmen-awal", asesmenAwalRehabMedisController.Create)
 		asesmenAwalRehabMedisRouter.PUT("/update-asesmen-awal", asesmenAwalRehabMedisController.Update)
+		asesmenAwalRehabMedisRouter.GET("/getlist-asesmen-awal", asesmenAwalRehabMedisController.GetList)
 		asesmenAwalRehabMedisRouter.DELETE("/delete-asesmen-awal/:nomor_order", asesmenAwalRehabMedisController.Delete)
 		asesmenAwalRehabMedisRouter.PUT("/update-status-program-terapi/:nomor_order", asesmenAwalRehabMedisController.UpdateStatusProgramTerapi)
 		asesmenAwalRehabMedisRouter.GET("/get-asesmen-awal-by-no-rm/:no_rm", asesmenAwalRehabMedisController.GetByNoRm)
