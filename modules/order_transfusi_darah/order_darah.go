@@ -108,11 +108,39 @@ type OrderJasaTransfusiDarahUpdate struct {
 }
 
 type OrderTransfusiDarahWithJasaResponse struct {
-	OrderTransfusiDarah     OrderTransfusiDarah       `json:"order_transfusi_darah"`
-	OrderJasaTransfusiDarah []OrderJasaTransfusiDarah `json:"order_jasa_transfusi_darah"`
+	OrderTransfusiDarah      OrderTransfusiDarah        `json:"order_transfusi_darah"`
+	OrderJasaTransfusiDarah  []OrderJasaTransfusiDarah  `json:"order_jasa_transfusi_darah"`
+	OrderItemsTransfusiDarah []OrderItemsTransfusiDarah `json:"order_items_transfusi_darah"`
 }
 
 type PayloadOrderTransfusiDarah struct {
-	OrderTransfusiDarah     OrderTransfusiDarah       `json:"order_transfusi_darah"`
-	OrderJasaTransfusiDarah []OrderJasaTransfusiDarah `json:"order_jasa_transfusi_darah"`
+	OrderTransfusiDarah      OrderTransfusiDarah        `json:"order_transfusi_darah"`
+	OrderJasaTransfusiDarah  []OrderJasaTransfusiDarah  `json:"order_jasa_transfusi_darah"`
+	OrderItemsTransfusiDarah []OrderItemsTransfusiDarah `json:"order_items_transfusi_darah"`
+}
+
+type OrderItemsTransfusiDarah struct {
+	ID               string    `json:"id" gorm:"column:id;primaryKey"`
+	NomorOrder       string    `json:"nomor_order" gorm:"column:nomor_order"`
+	IDItem           int64     `json:"id_item"  gorm:"column:id_item;type:int"`
+	NamaItem         string    `json:"nama_item" gorm:"column:nama_item;type:varchar(255)"`
+	JumlahTd         int64     `json:"jumlah_td" gorm:"column:jumlah_td;type:int;"`
+	JumlahTdDipenuhi int64     `json:"jumlah_td_dipenuhi" gorm:"column:jumlah_td_dipenuhi;type:int;"`
+	CreatedAt        time.Time `json:"-" gorm:"autoCreateTime"`
+	UpdatedAt        time.Time `json:"-" gorm:"autoUpdateTime"`
+}
+
+type OrderItemsTransfusiDarahCreate struct {
+	NomorOrder string `json:"nomor_order"`
+	IDItem     int64  `json:"id_item"`
+	NamaItem   string `json:"nama_item"`
+	JumlahTd   int64  `json:"jumlah_td"`
+}
+
+type OrderItemsTransfusiDarahUpdate struct {
+	ID         string `json:"id"`
+	NomorOrder string `json:"nomor_order"`
+	IDItem     int64  `json:"id_item"`
+	NamaItem   string `json:"nama_item"`
+	JumlahTd   int64  `json:"jumlah_td"`
 }

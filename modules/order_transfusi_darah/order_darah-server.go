@@ -59,5 +59,9 @@ func (s *orderTransfusiDarahServer) Init() {
 		orderTransfusiDarah.POST("/send-order-transfusi-darah/:nomor_order", controller.SendOrderTransfusiDarah)
 		orderTransfusiDarah.GET("/getlist-order-transfusi-darah-jasa/:no_registrasi", controller.GetListOrderTransfusiDarahJasaStatus)
 		orderTransfusiDarah.PUT("/update-order-jasa-transfusi-darah", controller.UpdateOrderJasaTransfusiDarah)
+		orderTransfusiDarah.POST("/create-order-items-transfusi-darah", controller.CreateOrderItemsTransfusiDarah)
+		orderTransfusiDarah.PUT("/update-order-items-transfusi-darah", controller.UpdateOrderItemsTransfusiDarah)
+		orderTransfusiDarah.DELETE("/delete-order-items-transfusi-darah/:id", controller.DeleteOrderItemsTransfusiDarah)
+		orderTransfusiDarah.GET("/get-order-items-transfusi-darah-by-nomor-order/:nomor_order", controller.GetOrderItemsTransfusiDarahByNomorOrder)
 	}
 }
