@@ -802,9 +802,7 @@ func (s *orderTransfusiDarahService) GetOrderItemsTransfusiDarahByNomorOrder(nom
 		return nil, err
 	}
 
-	if len(orderItemsTransfusiDarah) == 0 {
-		return nil, fmt.Errorf("data dengan nomor order %s tidak ditemukan", nomorOrder)
-	}
+
 
 	return orderItemsTransfusiDarah, nil
 }

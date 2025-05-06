@@ -45,6 +45,17 @@ func NewOrderLabService(database *gorm.DB, nc *nats.Conn) OrderLabService {
 }
 
 func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, error) {
+	// Check for existing order with same no_registrasi, same day, and same tipe_lab
+	var existingOrder OrderLab
+
+	if err := s.database.Table("erm.order_lab").
+		Where("no_registrasi = ? AND tipe_lab = ? AND tanggal_rencana_periksa = ?",
+			input.NoRegistrasi, input.TipeLab, input.TanggalRencanaPeriksa).
+		First(&existingOrder).Error; err == nil {
+		return nil, fmt.Errorf("sudah ada order lab dengan no_registrasi %s dan tipe_lab %s di hari yang sama",
+			input.NoRegistrasi, input.TipeLab)
+	}
+
 	// Tambah logika retry dengan delay kecil
 	maxRetries := 3
 	for i := 0; i < maxRetries; i++ {
@@ -190,6 +201,15 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, erro
 }
 
 func (s *orderLabService) CreateOrderLabItems(input *OrderLabItemsCreate) (*OrderLabItems, error) {
+	// Check for existing item with same nomor_order and id_item
+	var existingItem OrderLabItems
+	if err := s.database.Table("erm.order_lab_items").
+		Where("nomor_order = ? AND id_item = ?", input.NomorOrder, input.IDItem).
+		First(&existingItem).Error; err == nil {
+		return nil, fmt.Errorf("sudah ada item dengan id_item %s untuk nomor_order %s",
+			input.IDItem, input.NomorOrder)
+	}
+
 	// Tambah logika retry dengan delay kecil
 	maxRetries := 3
 	for i := 0; i < maxRetries; i++ {
