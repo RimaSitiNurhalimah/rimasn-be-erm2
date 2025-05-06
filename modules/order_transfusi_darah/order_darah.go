@@ -37,6 +37,10 @@ type OrderTransfusiDarah struct {
 	KirimKeTd          string    `json:"kirim_ke_td" gorm:"column:kirim_ke_td;type:varchar(255);"`
 	TanggalRegistrasi  string    `json:"tanggal_registrasi" gorm:"column:tanggal_registrasi;type:varchar(255);"`
 	NoAntrian          string    `json:"no_antrian" gorm:"column:no_antrian;type:varchar(255);"`
+	StandarPelayanan   string    `json:"standar_pelayanan" gorm:"column:standar_pelayanan;type:varchar(255);"`
+	Kelas              string    `json:"kelas" gorm:"column:kelas;type:varchar(255);"`
+	TanggalLahir       string    `json:"tanggal_lahir" gorm:"column:tanggal_lahir;type:varchar(255);"`
+	JenisKelamin       string    `json:"jenis_kelamin" gorm:"column:jenis_kelamin;type:varchar(255);"`
 	CreatedAt          time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt          time.Time `json:"-" gorm:"autoCreateTime"`
 }
@@ -75,6 +79,10 @@ type OrderTransfusiDarahCreate struct {
 	KirimKeTd          string `json:"kirim_ke_td" gorm:"column:kirim_ke_td;type:varchar(255);"`
 	TanggalRegistrasi  string `json:"tanggal_registrasi" gorm:"column:tanggal_registrasi;type:varchar(255);"`
 	NoAntrian          string `json:"no_antrian" gorm:"column:no_antrian;type:varchar(255);"`
+	StandarPelayanan   string `json:"standar_pelayanan" gorm:"column:standar_pelayanan;type:varchar(255);"`
+	Kelas              string `json:"kelas" gorm:"column:kelas;type:varchar(255);"`
+	TanggalLahir       string `json:"tanggal_lahir" gorm:"column:tanggal_lahir;type:varchar(255);"`
+	JenisKelamin       string `json:"jenis_kelamin" gorm:"column:jenis_kelamin;type:varchar(255);"`
 }
 
 type OrderJasaTransfusiDarah struct {

@@ -122,6 +122,10 @@ func (s *orderTransfusiDarahService) CreateOrderTransfusiDarah(input *OrderTrans
 			TanggalPengambilan: input.TanggalPengambilan,
 			WaktuPengambilan:   input.WaktuPengambilan,
 			TanggalRegistrasi:  input.TanggalRegistrasi,
+			StandarPelayanan:   input.StandarPelayanan,
+			Kelas:              input.Kelas,
+			TanggalLahir:       input.TanggalLahir,
+			JenisKelamin:       input.JenisKelamin,
 			StatusOrder:        "draft",
 			KirimKeTd:          now.Format("2006-01-02 15:04:05"),
 			NoAntrian:          input.NoAntrian,
@@ -172,6 +176,10 @@ func (s *orderTransfusiDarahService) CreateOrderTransfusiDarah(input *OrderTrans
 		NoAntrian:          input.NoAntrian,
 		CreatedAt:          now,
 		TanggalRegistrasi:  input.TanggalRegistrasi,
+		StandarPelayanan:   input.StandarPelayanan,
+		Kelas:              input.Kelas,
+		TanggalLahir:       input.TanggalLahir,
+		JenisKelamin:       input.JenisKelamin,
 		UpdatedAt:          now,
 	}
 
@@ -413,8 +421,8 @@ func (s *orderTransfusiDarahService) SendOrderTransfusiDarah(nomorOrder string) 
 	}
 
 	payload := PayloadOrderTransfusiDarah{
-		OrderTransfusiDarah:     orderTransfusiDarah,
-		OrderJasaTransfusiDarah: listOrderJasaTransfusiDarah,
+		OrderTransfusiDarah:      orderTransfusiDarah,
+		OrderJasaTransfusiDarah:  listOrderJasaTransfusiDarah,
 		OrderItemsTransfusiDarah: listOrderItemsTransfusiDarah,
 	}
 
@@ -496,6 +504,10 @@ func (s *orderTransfusiDarahService) SendBillingTransfusiDarah(nomorOrder string
 			Bed:                orderTransfusiDarah.Bed,
 			Diterima:           orderTransfusiDarah.Diterima,
 			Selesai:            orderTransfusiDarah.Selesai,
+			StandarPelayanan:   orderTransfusiDarah.StandarPelayanan,
+			Kelas:              orderTransfusiDarah.Kelas,
+			TanggalLahir:       orderTransfusiDarah.TanggalLahir,
+			JenisKelamin:       orderTransfusiDarah.JenisKelamin,
 			StatusOrder:        "selesai",
 			KirimKeTd:          orderTransfusiDarah.KirimKeTd,
 			TanggalRegistrasi:  orderTransfusiDarah.TanggalRegistrasi,
@@ -598,6 +610,10 @@ func (s *orderTransfusiDarahService) CreateOrderTransfusiDarahBilling(input *Ord
 			StatusOrder:        "draft",
 			KirimKeTd:          input.TanggalOrder,
 			TanggalRegistrasi:  input.TanggalRegistrasi,
+			StandarPelayanan:   input.StandarPelayanan,
+			Kelas:              input.Kelas,
+			TanggalLahir:       input.TanggalLahir,
+			JenisKelamin:       input.JenisKelamin,
 			CreatedAt:          now,
 			UpdatedAt:          now,
 		}
@@ -647,6 +663,10 @@ func (s *orderTransfusiDarahService) CreateOrderTransfusiDarahBilling(input *Ord
 		Diterima:           input.WaktuPelaksanaan,
 		Selesai:            input.WaktuPengambilan,
 		KirimKeTd:          input.TanggalOrder,
+		StandarPelayanan:   input.StandarPelayanan,
+		Kelas:              input.Kelas,
+		TanggalLahir:       input.TanggalLahir,
+		JenisKelamin:       input.JenisKelamin,
 		CreatedAt:          now,
 		UpdatedAt:          now,
 	}
