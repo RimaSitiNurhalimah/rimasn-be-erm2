@@ -447,6 +447,13 @@ func (s *orderTransfusiDarahService) SendBillingTransfusiDarah(nomorOrder string
 		return fmt.Errorf("gagal mencari data jasa transfusi: %v", err)
 	}
 
+	var listOrderItemsTransfusiDarah []OrderItemsTransfusiDarah
+	if err := s.db.Table("erm.order_items_transfusi_darah").
+		Where("nomor_order = ?", nomorOrder).
+		Find(&listOrderItemsTransfusiDarah).Error; err != nil {
+		return fmt.Errorf("gagal mencari data items transfusi: %v", err)
+	}
+
 	now := time.Now()
 
 	payload := PayloadOrderTransfusiDarah{
@@ -486,6 +493,7 @@ func (s *orderTransfusiDarahService) SendBillingTransfusiDarah(nomorOrder string
 			TanggalRegistrasi:  orderTransfusiDarah.TanggalRegistrasi,
 		},
 		OrderJasaTransfusiDarah: listOrderJasaTransfusiDarah,
+		OrderItemsTransfusiDarah: listOrderItemsTransfusiDarah,
 	}
 
 	dataJson, err := json.Marshal(payload)
