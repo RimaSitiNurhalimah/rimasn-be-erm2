@@ -77,9 +77,11 @@ func (c *AsesmenAwalRehabMedisController) GetList(ctx *gin.Context) {
 	noRegistrasi := ctx.Query("no_registrasi")
 	search := ctx.Query("search")
 	noRm := ctx.Query("no_rm")
+	jenisKelamin := ctx.Query("jenis_kelamin")
+	carabayar := ctx.Query("carabayar")
 	statusProgramTerapi := ctx.Query("status_program_terapi")
 
-	asesmenAwalRehabMedis, totalRow, err := c.service.GetList(limit, offset, page, noRegistrasi, search, noRm, statusProgramTerapi)
+	asesmenAwalRehabMedis, totalRow, err := c.service.GetList(limit, offset, page, noRegistrasi, search, noRm, statusProgramTerapi, jenisKelamin, carabayar)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return

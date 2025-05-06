@@ -12,7 +12,7 @@ type AsesmenAwalRehabMedisService interface {
 	Create(data *AsesmenAwalRehabMedisCreate) (*AsesmenAwalRehabMedis, error)
 	Update(nomorOrder string, data *AsesmenAwalRehabMedisUpdate) (*AsesmenAwalRehabMedis, error)
 	Delete(nomorOrder string) error
-	GetList(limit, offset, page int, noRegistrasi string, search string, noRm string, statusProgramTerapi string) ([]AsesmenAwalRehabMedis, int64, error)
+	GetList(limit, offset, page int, noRegistrasi string, search string, noRm string, statusProgramTerapi string, jenisKelamin string, carabayar string) ([]AsesmenAwalRehabMedis, int64, error)
 	GetByNoRm(noRm string, statusProgramTerapi string, limit, offset, page int) ([]AsesmenAwalRehabMedis, int64, error)
 	// Terapi Pasien Rehab Medis
 	UpdateStatusProgramTerapi(nomorOrder string) (*AsesmenAwalRehabMedis, error)
@@ -54,6 +54,8 @@ func (s *asesmenAwalRehabMedisService) Create(input *AsesmenAwalRehabMedisCreate
 		DeskripsiSuspekPenyakitAkibatKerja: input.DeskripsiSuspekPenyakitAkibatKerja,
 		SuspekPenyakitAkibatKerja:          input.SuspekPenyakitAkibatKerja,
 		NamaPasien:                         input.NamaPasien,
+		JenisKelamin:                       input.JenisKelamin,
+		CaraBayar:                          input.CaraBayar,
 		StatusProgramTerapi:                "Belum Aktif",
 		CreatedAt:                          now,
 		UpdatedAt:                          now,
@@ -91,6 +93,8 @@ func (s *asesmenAwalRehabMedisService) Update(nomorOrder string, input *AsesmenA
 	asesmenAwalRehabMedis.DeskripsiSuspekPenyakitAkibatKerja = input.DeskripsiSuspekPenyakitAkibatKerja
 	asesmenAwalRehabMedis.SuspekPenyakitAkibatKerja = input.SuspekPenyakitAkibatKerja
 	asesmenAwalRehabMedis.NamaPasien = input.NamaPasien
+	asesmenAwalRehabMedis.JenisKelamin = input.JenisKelamin
+	asesmenAwalRehabMedis.CaraBayar = input.CaraBayar
 	asesmenAwalRehabMedis.UpdatedAt = time.Now()
 
 	if err := s.db.Where("nomor_order = ?", nomorOrder).Save(&asesmenAwalRehabMedis).Error; err != nil {
@@ -120,7 +124,7 @@ func (s *asesmenAwalRehabMedisService) Delete(nomorOrder string) error {
 	return nil
 }
 
-func (s *asesmenAwalRehabMedisService) GetList(limit, offset, page int, noRegistrasi string, search string, noRm string, statusProgramTerapi string) ([]AsesmenAwalRehabMedis, int64, error) {
+func (s *asesmenAwalRehabMedisService) GetList(limit, offset, page int, noRegistrasi string, search string, noRm string, statusProgramTerapi string, jenisKelamin string, carabayar string) ([]AsesmenAwalRehabMedis, int64, error) {
 	var asesmenAwalRehabMedisList []AsesmenAwalRehabMedis
 	var totalRow int64
 
@@ -128,6 +132,14 @@ func (s *asesmenAwalRehabMedisService) GetList(limit, offset, page int, noRegist
 
 	if noRm != "" && noRegistrasi == "" {
 		return nil, 0, fmt.Errorf("no registrasi harus diisi jika no rm diisi")
+	}
+
+	if jenisKelamin != "" {
+		query = query.Where("jenis_kelamin = ?", jenisKelamin)
+	}
+
+	if carabayar != "" {
+		query = query.Where("cara_bayar = ?", carabayar)
 	}
 
 	if noRm != "" && noRegistrasi != "" {
