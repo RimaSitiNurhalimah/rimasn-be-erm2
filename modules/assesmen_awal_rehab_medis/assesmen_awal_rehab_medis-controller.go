@@ -78,7 +78,7 @@ func (c *AsesmenAwalRehabMedisController) GetList(ctx *gin.Context) {
 	search := ctx.Query("search")
 	noRm := ctx.Query("no_rm")
 	jenisKelamin := ctx.Query("jenis_kelamin")
-	carabayar := ctx.Query("carabayar")
+	carabayar := ctx.Query("cara_bayar")
 	statusProgramTerapi := ctx.Query("status_program_terapi")
 
 	asesmenAwalRehabMedis, totalRow, err := c.service.GetList(limit, offset, page, noRegistrasi, search, noRm, statusProgramTerapi, jenisKelamin, carabayar)

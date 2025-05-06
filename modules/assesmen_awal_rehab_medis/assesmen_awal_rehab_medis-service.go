@@ -135,11 +135,11 @@ func (s *asesmenAwalRehabMedisService) GetList(limit, offset, page int, noRegist
 	}
 
 	if jenisKelamin != "" {
-		query = query.Where("jenis_kelamin = ?", jenisKelamin)
+		query = query.Where("LOWER(jenis_kelamin) = ?", strings.ToLower(jenisKelamin))
 	}
 
 	if carabayar != "" {
-		query = query.Where("cara_bayar = ?", carabayar)
+		query = query.Where("LOWER(cara_bayar) = ?", strings.ToLower(carabayar))
 	}
 
 	if noRm != "" && noRegistrasi != "" {
