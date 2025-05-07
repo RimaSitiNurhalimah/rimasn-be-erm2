@@ -258,7 +258,7 @@ type OrderObatRacikan struct {
 	// SatuanKonsumsiApoteker    string  `json:"satuan_konsumsi_apoteker"`
 	// TotalHariKonsumsiApoteker int64   `json:"total_hari_konsumsi_apoteker"`
 	// CatatanApoteker           string  `json:"catatan_apoteker"`
-	ExpiryDate                string  `json:"expiry_date"`
+	// ExpiryDate                string  `json:"expiry_date"`
 
 	CreatedAt time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt time.Time `json:"-" gorm:"autoUpdateTime"`
@@ -275,7 +275,7 @@ type OrderObatRacikanCreate struct {
 	SatuanKonsumsi    string  `json:"satuan_konsumsi" gorm:"column:satuan_konsumsi;type:varchar(255);"`
 	KdAturanPakai     int64   `json:"kd_aturan_pakai"`
 	AturanPakai       string  `json:"aturan_pakai" gorm:"column:aturan_pakai;type:varchar(255);"`
-	ExpiryDate        string  `json:"expiry_date"`
+	// ExpiryDate        string  `json:"expiry_date"`
 }
 
 type OrderObatRacikanUpdate struct {
@@ -290,7 +290,7 @@ type OrderObatRacikanUpdate struct {
 	SatuanKonsumsi    string  `json:"satuan_konsumsi" gorm:"column:satuan_konsumsi;type:varchar(255);"`
 	KdAturanPakai     int64   `json:"kd_aturan_pakai"`
 	AturanPakai       string  `json:"aturan_pakai" gorm:"column:aturan_pakai;type:varchar(255);"`
-	ExpiryDate        string  `json:"expiry_date"`
+	// ExpiryDate        string  `json:"expiry_date"`
 }
 
 type TindakanLabRacikan struct {

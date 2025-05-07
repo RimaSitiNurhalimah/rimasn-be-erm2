@@ -100,7 +100,7 @@ func (s *orderObatService) UpdateRacikan(input *OrderObatRacikanUpdate) (*OrderO
 	orderracikan.SatuanKonsumsi = input.SatuanKonsumsi
 	orderracikan.KdAturanPakai = input.KdAturanPakai
 	orderracikan.AturanPakai = input.AturanPakai
-	orderracikan.ExpiryDate = input.ExpiryDate
+	// orderracikan.ExpiryDate = input.ExpiryDate
 
 	if err := s.database.Table("erm.order_obat_racikan").
 		Where("id_racikan = ?", input.IDRacikan).
