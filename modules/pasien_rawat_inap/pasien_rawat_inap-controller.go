@@ -15,6 +15,8 @@ type PasienRawatInapController interface {
 	GetListSelesaiLayanan(ctx *gin.Context)
 	GetByNoRegistrasi(ctx *gin.Context)
 	GetListKhususCasemix(ctx *gin.Context)
+	BukaLayanan(ctx *gin.Context)
+	BatalLayanan(ctx *gin.Context)
 }
 
 type pasienRawatInapController struct {
@@ -232,4 +234,42 @@ func (c *pasienRawatInapController) GetListKhususCasemix(ctx *gin.Context) {
 	}
 
 	ctx.JSON(http.StatusOK, response)
+}
+
+func (c *pasienRawatInapController) BukaLayanan(ctx *gin.Context) {
+	noRegistrasi := ctx.Param("no_registrasi")
+
+	if noRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
+		return
+	}
+
+	err := c.service.BukaLayanan(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"message": "Layanan berhasil dibuka",
+	})
+}
+
+func (c *pasienRawatInapController) BatalLayanan(ctx *gin.Context) {
+	noRegistrasi := ctx.Param("no_registrasi")
+
+	if noRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
+		return
+	}
+
+	err := c.service.BatalLayanan(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"message": "Layanan berhasil dibatalkan",
+	})
 }

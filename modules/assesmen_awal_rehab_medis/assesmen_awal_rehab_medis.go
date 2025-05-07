@@ -5,6 +5,7 @@ import "time"
 type AsesmenAwalRehabMedis struct {
 	NomorOrder                         string    `json:"nomor_order" gorm:"type:text"`
 	NoRegistrasi                       string    `json:"no_registrasi" gorm:"type:text"`
+	NoSep                              string    `json:"no_sep" gorm:"type:text"`
 	NoRm                               string    `json:"no_rm" gorm:"type:text"`
 	JenisKelamin                       string    `json:"jenis_kelamin" gorm:"type:text"`
 	CaraBayar                          string    `json:"cara_bayar" gorm:"type:text"`
@@ -30,6 +31,7 @@ type AsesmenAwalRehabMedis struct {
 
 type AsesmenAwalRehabMedisCreate struct {
 	NoRegistrasi                       string `json:"no_registrasi" gorm:"type:text"`
+	NoSep                              string `json:"no_sep" gorm:"type:text"`
 	CaraBayar                          string `json:"cara_bayar" gorm:"type:text"`
 	JenisKelamin                       string `json:"jenis_kelamin" gorm:"type:text"`
 	NoRm                               string `json:"no_rm" gorm:"type:text"`
@@ -55,6 +57,7 @@ type AsesmenAwalRehabMedisCreate struct {
 type AsesmenAwalRehabMedisUpdate struct {
 	NomorOrder                         string `json:"nomor_order" gorm:"type:text"`
 	NoRegistrasi                       string `json:"no_registrasi" gorm:"type:text"`
+	NoSep                              string `json:"no_sep" gorm:"type:text"`
 	CaraBayar                          string `json:"cara_bayar" gorm:"type:text"`
 	JenisKelamin                       string `json:"jenis_kelamin" gorm:"type:text"`
 	NoRm                               string `json:"no_rm" gorm:"type:text"`
@@ -78,6 +81,8 @@ type AsesmenAwalRehabMedisUpdate struct {
 
 type TerapiPasienRehabMedis struct {
 	ID            string    `json:"id"`
+	NoSep         string    `json:"no_sep" gorm:"type:text"`
+	// Status        string    `json:"status" gorm:"type:text"`
 	NomorOrder    string    `json:"nomor_order" gorm:"type:text"`
 	Tanggal       string    `json:"tanggal" gorm:"type:text"`
 	KdProgram     string    `json:"kd_program"`
@@ -93,6 +98,7 @@ type TerapiPasienRehabMedis struct {
 }
 
 type TerapiPasienRehabMedisCreate struct {
+	NoSep         string    `json:"no_sep" gorm:"type:text"`
 	NomorOrder    string    `json:"nomor_order" gorm:"type:text"`
 	Tanggal       string    `json:"tanggal" gorm:"type:text"`
 	KdProgram     string    `json:"kd_program"`
@@ -106,6 +112,7 @@ type TerapiPasienRehabMedisCreate struct {
 
 type TerapiPasienRehabMedisUpdate struct {
 	ID            string    `json:"id"`
+	NoSep         string    `json:"no_sep" gorm:"type:text"`
 	NomorOrder    string    `json:"nomor_order" gorm:"type:text"`
 	NoRm          string    `json:"no_rm" gorm:"type:text"`
 	Tanggal       string    `json:"tanggal" gorm:"type:text"`
@@ -123,4 +130,9 @@ type TerapiPasienRehabMedisUpdateHasil struct {
 	HasilDiDapat string `json:"hasil_di_dapat"`
 	Kesimpulan   string `json:"kesimpulan"`
 	Rekomendasi  string `json:"rekomendasi"`
+}
+
+type TerapiPasienRehabMedisUpdateStatus struct {
+	ID     string `json:"id"`
+	Status string `json:"status"`
 }
