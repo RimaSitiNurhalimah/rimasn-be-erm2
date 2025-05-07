@@ -15,7 +15,7 @@ type AsesmenAwalRehabMedisService interface {
 	GetList(limit, offset, page int, noRegistrasi string, search string, noRm string, statusProgramTerapi string, jenisKelamin string, carabayar string) ([]AsesmenAwalRehabMedis, int64, error)
 	GetByNoRm(noRm string, statusProgramTerapi string, limit, offset, page int) ([]AsesmenAwalRehabMedis, int64, error)
 	// Terapi Pasien Rehab Medis
-	UpdateStatusProgramTerapi(nomorOrder string) (*AsesmenAwalRehabMedis, error)
+	UpdateStatusProgramTerapi(nomorOrder string, data *AsesmenAwalRehabMedisUpdateStatus) (*AsesmenAwalRehabMedis, error)
 	CreateTerapiPasienRehabMedis(data *TerapiPasienRehabMedisCreate) (*TerapiPasienRehabMedis, error)
 	UpdateTerapiPasienRehabMedis(id string, data *TerapiPasienRehabMedisUpdate) (*TerapiPasienRehabMedis, error)
 	DeleteTerapiPasienRehabMedis(id string) error
@@ -34,6 +34,12 @@ func NewAsesmenAwalRehabMedisService(db *gorm.DB) AsesmenAwalRehabMedisService {
 }
 
 func (s *asesmenAwalRehabMedisService) Create(input *AsesmenAwalRehabMedisCreate) (*AsesmenAwalRehabMedis, error) {
+	// Check if there's an active or pending program therapy for this patient
+	var existingRecord AsesmenAwalRehabMedis
+	if err := s.db.Where("no_rm = ? AND status_program_terapi IN (?, ?)", input.NoRm, "Aktif").First(&existingRecord).Error; err == nil {
+		return nil, fmt.Errorf("pasien dengan no RM %s masih memiliki program terapi yang aktif", input.NoRm)
+	}
+
 	now := time.Now()
 	asesmenAwalRehabMedis := &AsesmenAwalRehabMedis{
 		NomorOrder:                         now.Format("20060102150405"),
@@ -56,6 +62,7 @@ func (s *asesmenAwalRehabMedisService) Create(input *AsesmenAwalRehabMedisCreate
 		NamaPasien:                         input.NamaPasien,
 		JenisKelamin:                       input.JenisKelamin,
 		CaraBayar:                          input.CaraBayar,
+		NoSep:                              input.NoSep,
 		StatusProgramTerapi:                "Belum Aktif",
 		CreatedAt:                          now,
 		UpdatedAt:                          now,
@@ -203,14 +210,18 @@ func (s *asesmenAwalRehabMedisService) GetByNoRm(noRm string, statusProgramTerap
 	return asesmenAwalRehabMedis, totalRow, nil
 }
 
-func (s *asesmenAwalRehabMedisService) UpdateStatusProgramTerapi(nomorOrder string) (*AsesmenAwalRehabMedis, error) {
+type AsesmenAwalRehabMedisUpdateStatus struct {
+	StatusProgramTerapi string `json:"status_program_terapi"`
+}
+
+func (s *asesmenAwalRehabMedisService) UpdateStatusProgramTerapi(nomorOrder string, data *AsesmenAwalRehabMedisUpdateStatus) (*AsesmenAwalRehabMedis, error) {
 	var asesmenAwalRehabMedis AsesmenAwalRehabMedis
 
 	if err := s.db.Where("nomor_order = ?", nomorOrder).First(&asesmenAwalRehabMedis).Error; err != nil {
 		return nil, fmt.Errorf("data dengan nomor order %s tidak ditemukan: %w", nomorOrder, err)
 	}
 
-	asesmenAwalRehabMedis.StatusProgramTerapi = "Aktif"
+	asesmenAwalRehabMedis.StatusProgramTerapi = data.StatusProgramTerapi
 	asesmenAwalRehabMedis.UpdatedAt = time.Now()
 
 	if err := s.db.Where("nomor_order = ?", nomorOrder).Save(&asesmenAwalRehabMedis).Error; err != nil {
@@ -231,6 +242,7 @@ func (s *asesmenAwalRehabMedisService) CreateTerapiPasienRehabMedis(data *Terapi
 		KDPetugas:     data.KDPetugas,
 		NamaPetugas:   data.NamaPetugas,
 		DilakukanOleh: data.DilakukanOleh,
+		NoSep:         data.NoSep,
 		CreatedAt:     now,
 		UpdatedAt:     now,
 	}

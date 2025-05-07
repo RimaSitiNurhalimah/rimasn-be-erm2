@@ -126,7 +126,18 @@ func (c *AsesmenAwalRehabMedisController) UpdateStatusProgramTerapi(ctx *gin.Con
 		return
 	}
 
-	asesmenAwalRehabMedis, err := c.service.UpdateStatusProgramTerapi(nomorOrder)
+	var input AsesmenAwalRehabMedisUpdateStatus
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
+		return
+	}
+
+	if input.StatusProgramTerapi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Status program terapi tidak boleh kosong"})
+		return
+	}
+
+	asesmenAwalRehabMedis, err := c.service.UpdateStatusProgramTerapi(nomorOrder, &input)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal memperbarui status program terapi: " + err.Error()})
 		return
