@@ -60,9 +60,8 @@ func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64
 	}
 	var kdUnitLayananArray []string
 	if kdUnitLayanan != "" {
-		// Split the kdUnitLayanan string by comma and create an array of values
+
 		kdUnitLayananArray = strings.Split(kdUnitLayanan, ",")
-		// Trim spaces from each value
 		for i, v := range kdUnitLayananArray {
 			kdUnitLayananArray[i] = strings.TrimSpace(v)
 		}
@@ -77,7 +76,6 @@ func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64
 		baseQuery = baseQuery.Where("LOWER(cara_bayar) = ?", strings.ToLower(caraBayar))
 	}
 
-	// Handle date filtering
 	if tanggalRegistrasi != "" {
 		baseQuery = baseQuery.Where("tanggal_registrasi = ?", tanggalRegistrasi)
 	} else if tanggalAwal != "" || tanggalAkhir != "" {
@@ -88,7 +86,6 @@ func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64
 			tanggalAwal, tanggalAkhir)
 	}
 
-	// Count today's total
 	todayQuery := baseQuery.Session(&gorm.Session{})
 	todayQuery.Where("tanggal_registrasi = ?", time.Now().Format("02-01-2006")).Count(&totalToday)
 
