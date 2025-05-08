@@ -219,3 +219,60 @@ func (c *OrderTransfusiDarahController) CreateOrderTransfusiDarahBillingJasa(ctx
 
 	ctx.JSON(http.StatusOK, gin.H{"data": orderJasaTransfusiDarah})
 }
+
+func (c *OrderTransfusiDarahController) CreateOrderItemsTransfusiDarah(ctx *gin.Context) {
+	var input OrderItemsTransfusiDarahCreate
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	orderItemsTransfusiDarah, err := c.service.CreateOrderItemsTransfusiDarah(&input)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"data": orderItemsTransfusiDarah})
+}
+
+func (c *OrderTransfusiDarahController) UpdateOrderItemsTransfusiDarah(ctx *gin.Context) {
+	var input OrderItemsTransfusiDarahUpdate
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	orderItemsTransfusiDarah, err := c.service.UpdateOrderItemsTransfusiDarah(&input)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"data": orderItemsTransfusiDarah})
+}
+
+func (c *OrderTransfusiDarahController) DeleteOrderItemsTransfusiDarah(ctx *gin.Context) {
+	id := ctx.Param("id")
+
+	err := c.service.DeleteOrderItemsTransfusiDarah(id)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"message": "Data berhasil dihapus"})
+}
+
+func (c *OrderTransfusiDarahController) GetOrderItemsTransfusiDarahByNomorOrder(ctx *gin.Context) {
+	nomorOrder := ctx.Param("nomor_order")
+
+	orderItemsTransfusiDarah, err := c.service.GetOrderItemsTransfusiDarahByNomorOrder(nomorOrder)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"data": orderItemsTransfusiDarah})
+}

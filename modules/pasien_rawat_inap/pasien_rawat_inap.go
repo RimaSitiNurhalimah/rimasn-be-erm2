@@ -92,6 +92,8 @@ type PasienRawatInap struct {
 	KdPetugasVerifikator        int64     `json:"kd_petugas_verifikator"`
 	NamaPetugasVerifikator      string    `json:"nama_petugas_verifikator"`
 	TipePetugasVerifikator      string    `json:"tipe_petugas_verifikator"`
+	StatusPasien                string    `json:"status_pasien"`
+	StatusLayanan               string    `json:"status_layanan"`
 }
 
 type PasienRawatInapStatus struct {
@@ -115,4 +117,9 @@ type PasienRawatInapStatus struct {
 	Keterangan           string `json:"keterangan" gorm:"type:text"`
 	SebabMeninggal       string `json:"sebab_meninggal" gorm:"type:varchar(255)"`
 	StatusPulang         string `json:"status_pulang" gorm:"type:varchar(255)"`
+}
+
+type PasienRawatInapStatusLayanan struct {
+	NoRegistrasi  string `json:"no_registrasi"`
+	StatusLayanan string `json:"status_layanan"`
 }

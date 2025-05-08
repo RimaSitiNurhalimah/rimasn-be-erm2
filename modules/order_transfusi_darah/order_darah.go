@@ -37,6 +37,10 @@ type OrderTransfusiDarah struct {
 	KirimKeTd          string    `json:"kirim_ke_td" gorm:"column:kirim_ke_td;type:varchar(255);"`
 	TanggalRegistrasi  string    `json:"tanggal_registrasi" gorm:"column:tanggal_registrasi;type:varchar(255);"`
 	NoAntrian          string    `json:"no_antrian" gorm:"column:no_antrian;type:varchar(255);"`
+	StandarPelayanan   string    `json:"standar_pelayanan" gorm:"column:standar_pelayanan;type:varchar(255);"`
+	Kelas              string    `json:"kelas" gorm:"column:kelas;type:varchar(255);"`
+	TanggalLahir       string    `json:"tanggal_lahir" gorm:"column:tanggal_lahir;type:varchar(255);"`
+	JenisKelamin       string    `json:"jenis_kelamin" gorm:"column:jenis_kelamin;type:varchar(255);"`
 	CreatedAt          time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt          time.Time `json:"-" gorm:"autoCreateTime"`
 }
@@ -75,6 +79,10 @@ type OrderTransfusiDarahCreate struct {
 	KirimKeTd          string `json:"kirim_ke_td" gorm:"column:kirim_ke_td;type:varchar(255);"`
 	TanggalRegistrasi  string `json:"tanggal_registrasi" gorm:"column:tanggal_registrasi;type:varchar(255);"`
 	NoAntrian          string `json:"no_antrian" gorm:"column:no_antrian;type:varchar(255);"`
+	StandarPelayanan   string `json:"standar_pelayanan" gorm:"column:standar_pelayanan;type:varchar(255);"`
+	Kelas              string `json:"kelas" gorm:"column:kelas;type:varchar(255);"`
+	TanggalLahir       string `json:"tanggal_lahir" gorm:"column:tanggal_lahir;type:varchar(255);"`
+	JenisKelamin       string `json:"jenis_kelamin" gorm:"column:jenis_kelamin;type:varchar(255);"`
 }
 
 type OrderJasaTransfusiDarah struct {
@@ -108,11 +116,39 @@ type OrderJasaTransfusiDarahUpdate struct {
 }
 
 type OrderTransfusiDarahWithJasaResponse struct {
-	OrderTransfusiDarah     OrderTransfusiDarah       `json:"order_transfusi_darah"`
-	OrderJasaTransfusiDarah []OrderJasaTransfusiDarah `json:"order_jasa_transfusi_darah"`
+	OrderTransfusiDarah      OrderTransfusiDarah        `json:"order_transfusi_darah"`
+	OrderJasaTransfusiDarah  []OrderJasaTransfusiDarah  `json:"order_jasa_transfusi_darah"`
+	OrderItemsTransfusiDarah []OrderItemsTransfusiDarah `json:"order_items_transfusi_darah"`
 }
 
 type PayloadOrderTransfusiDarah struct {
-	OrderTransfusiDarah     OrderTransfusiDarah       `json:"order_transfusi_darah"`
-	OrderJasaTransfusiDarah []OrderJasaTransfusiDarah `json:"order_jasa_transfusi_darah"`
+	OrderTransfusiDarah      OrderTransfusiDarah        `json:"order_transfusi_darah"`
+	OrderJasaTransfusiDarah  []OrderJasaTransfusiDarah  `json:"order_jasa_transfusi_darah"`
+	OrderItemsTransfusiDarah []OrderItemsTransfusiDarah `json:"order_items_transfusi_darah"`
+}
+
+type OrderItemsTransfusiDarah struct {
+	ID               string    `json:"id" gorm:"column:id;primaryKey"`
+	NomorOrder       string    `json:"nomor_order" gorm:"column:nomor_order"`
+	IDItem           int64     `json:"id_item"  gorm:"column:id_item;type:int"`
+	NamaItem         string    `json:"nama_item" gorm:"column:nama_item;type:varchar(255)"`
+	JumlahTd         int64     `json:"jumlah_td" gorm:"column:jumlah_td;type:int;"`
+	JumlahTdDipenuhi int64     `json:"jumlah_td_dipenuhi" gorm:"column:jumlah_td_dipenuhi;type:int;"`
+	CreatedAt        time.Time `json:"-" gorm:"autoCreateTime"`
+	UpdatedAt        time.Time `json:"-" gorm:"autoUpdateTime"`
+}
+
+type OrderItemsTransfusiDarahCreate struct {
+	NomorOrder string `json:"nomor_order"`
+	IDItem     int64  `json:"id_item"`
+	NamaItem   string `json:"nama_item"`
+	JumlahTd   int64  `json:"jumlah_td"`
+}
+
+type OrderItemsTransfusiDarahUpdate struct {
+	ID         string `json:"id"`
+	NomorOrder string `json:"nomor_order"`
+	IDItem     int64  `json:"id_item"`
+	NamaItem   string `json:"nama_item"`
+	JumlahTd   int64  `json:"jumlah_td"`
 }

@@ -77,9 +77,11 @@ func (c *AsesmenAwalRehabMedisController) GetList(ctx *gin.Context) {
 	noRegistrasi := ctx.Query("no_registrasi")
 	search := ctx.Query("search")
 	noRm := ctx.Query("no_rm")
+	jenisKelamin := ctx.Query("jenis_kelamin")
+	carabayar := ctx.Query("cara_bayar")
 	statusProgramTerapi := ctx.Query("status_program_terapi")
 
-	asesmenAwalRehabMedis, totalRow, err := c.service.GetList(limit, offset, page, noRegistrasi, search, noRm, statusProgramTerapi)
+	asesmenAwalRehabMedis, totalRow, err := c.service.GetList(limit, offset, page, noRegistrasi, search, noRm, statusProgramTerapi, jenisKelamin, carabayar)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
@@ -100,14 +102,19 @@ func (c *AsesmenAwalRehabMedisController) GetByNoRm(ctx *gin.Context) {
 		return
 	}
 
-	asesmenAwalRehabMedis, err := c.service.GetByNoRm(noRm, statusProgramTerapi)
+	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
+	offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
+	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
+
+	asesmenAwalRehabMedis, totalRow, err := c.service.GetByNoRm(noRm, statusProgramTerapi, limit, offset, page)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
 	ctx.JSON(http.StatusOK, gin.H{
-		"data": asesmenAwalRehabMedis,
+		"data":      asesmenAwalRehabMedis,
+		"total_row": totalRow,
 	})
 }
 
@@ -119,7 +126,18 @@ func (c *AsesmenAwalRehabMedisController) UpdateStatusProgramTerapi(ctx *gin.Con
 		return
 	}
 
-	asesmenAwalRehabMedis, err := c.service.UpdateStatusProgramTerapi(nomorOrder)
+	var input AsesmenAwalRehabMedisUpdateStatus
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
+		return
+	}
+
+	if input.StatusProgramTerapi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Status program terapi tidak boleh kosong"})
+		return
+	}
+
+	asesmenAwalRehabMedis, err := c.service.UpdateStatusProgramTerapi(nomorOrder, &input)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal memperbarui status program terapi: " + err.Error()})
 		return
@@ -167,14 +185,19 @@ func (c *AsesmenAwalRehabMedisController) GetTerapiPasienRehabMedisByNomorOrder(
 		return
 	}
 
-	terapiPasien, err := c.service.GetTerapiPasienRehabMedisByNomorOrder(nomorOrder)
+	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
+	offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
+	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
+
+	terapiPasien, totalRow, err := c.service.GetTerapiPasienRehabMedisByNomorOrder(nomorOrder, limit, offset, page)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
 	ctx.JSON(http.StatusOK, gin.H{
-		"data": terapiPasien,
+		"data":      terapiPasien,
+		"total_row": totalRow,
 	})
 }
 

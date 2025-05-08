@@ -100,6 +100,7 @@ func (s *orderObatService) UpdateRacikan(input *OrderObatRacikanUpdate) (*OrderO
 	orderracikan.SatuanKonsumsi = input.SatuanKonsumsi
 	orderracikan.KdAturanPakai = input.KdAturanPakai
 	orderracikan.AturanPakai = input.AturanPakai
+	// orderracikan.ExpiryDate = input.ExpiryDate
 
 	if err := s.database.Table("erm.order_obat_racikan").
 		Where("id_racikan = ?", input.IDRacikan).
@@ -140,6 +141,7 @@ func (s *orderObatService) UpdateNonRacikan(input *OrderObatNonRacikanUpdate) (*
 	ordernonracikan.KdSatuanKonsumsi = input.KdSatuanKonsumsi
 	ordernonracikan.SatuanKonsumsi = input.SatuanKonsumsi
 	ordernonracikan.TotalHariKonsumsi = input.TotalHariKonsumsi
+	ordernonracikan.ExpiryDate = input.ExpiryDate
 
 	if err := s.database.Table("erm.order_obat_non_racikan").
 		Where("id_non_racikan = ?", input.IDNonRacikan).
@@ -341,6 +343,7 @@ func (s *orderObatService) CreateOrderObatNonRacikan(input *OrderObatNonRacikanC
 			KdSatuanKonsumsi:  input.KdSatuanKonsumsi,
 			SatuanKonsumsi:    input.SatuanKonsumsi,
 			TotalHariKonsumsi: input.TotalHariKonsumsi,
+			ExpiryDate:        input.ExpiryDate,
 			CreatedAt:         time.Now(),
 		}
 
