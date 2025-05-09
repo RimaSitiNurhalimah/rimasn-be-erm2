@@ -64,7 +64,7 @@ func (s *asesmenAwalRehabMedisService) Create(input *AsesmenAwalRehabMedisCreate
 		CaraBayar:                          input.CaraBayar,
 		NoSep:                              input.NoSep,
 		StatusProgramTerapi:                "Belum Aktif",
-		KDTataPelaksanaKpr:                 input.KDTataPelaksanaKpr,
+		KDTataLaksanaKpr:                  input.KDTataLaksanaKpr,
 		CreatedAt:                          now,
 		UpdatedAt:                          now,
 	}
@@ -104,7 +104,7 @@ func (s *asesmenAwalRehabMedisService) Update(nomorOrder string, input *AsesmenA
 	asesmenAwalRehabMedis.JenisKelamin = input.JenisKelamin
 	asesmenAwalRehabMedis.CaraBayar = input.CaraBayar
 	asesmenAwalRehabMedis.UpdatedAt = time.Now()
-	asesmenAwalRehabMedis.KDTataPelaksanaKpr = input.KDTataPelaksanaKpr
+	asesmenAwalRehabMedis.KDTataLaksanaKpr = input.KDTataLaksanaKpr
 
 	if err := s.db.Where("nomor_order = ?", nomorOrder).Save(&asesmenAwalRehabMedis).Error; err != nil {
 		return nil, fmt.Errorf("gagal menyimpan perubahan untuk nomor order %s: %w", nomorOrder, err)
