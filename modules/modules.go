@@ -20,6 +20,7 @@ import (
 	orderamhp "be-erm/modules/order_amhp"
 	orderbhp "be-erm/modules/order_bhp"
 	"be-erm/modules/order_cathlab"
+	order_forensik_v01 "be-erm/modules/order_forensik"
 	order_lab "be-erm/modules/order_lab_pk"
 	billingdarah "be-erm/modules/order_transfusi_darah"
 	"be-erm/modules/pasien_cathlab"
@@ -140,6 +141,7 @@ func (m *modules) Init() {
 	pasieninsentivecare.NewPasienInsentiveCareServer(api, m.db, m.nc).Init()
 	assesmenawalrehabmedis.NewAsesmenAwalRehabMedisServer(api, m.db).Init()
 	verifikasiclaimbpjs.NewVerifikasiClaimBPJSServer(api, m.db).Init()
+	order_forensik_v01.NewOrderForensikServer(api, m.db, m.nc, m.version).Init()
 
 }
 
