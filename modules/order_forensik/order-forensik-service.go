@@ -334,7 +334,8 @@ Jumlah Item: %d
 	}
 	formattedTime := time.Now().Format("02-01-2006 15:04:05")
 	updateQuery := `UPDATE erm.order_forensik
-          SET kirim_ke_forensik = ?
+          SET kirim_ke_forensik = ?,
+		  status_order = 'terkirim'
           WHERE nomor_order = ?`
 
 	if err := s.database.Exec(updateQuery,
