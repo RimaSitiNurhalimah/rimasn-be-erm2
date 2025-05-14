@@ -233,7 +233,7 @@ func (s *orderForensikService) CreateOrderForensikItems(input *OrderForensikItem
 func (s *orderForensikService) Publish(nomorOrderForensik string) error {
 	var orderForensik OrderForensik
 	var listOrderForensikItems []OrderForensikItems
-	var listTindakanOrderForensik []TindakanOrderForensik
+	// var listTindakanOrderForensik []TindakanOrderForensik
 
 	if err := s.database.Table("erm.order_forensik").Where("nomor_order = ?", nomorOrderForensik).First(&orderForensik).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -248,11 +248,11 @@ func (s *orderForensikService) Publish(nomorOrderForensik string) error {
 		return fmt.Errorf("gagal mencari data di database: %v", err2)
 	}
 
-	queryTindakan := s.database.Table("erm.tindakan_order_forensik").Model(&TindakanOrderForensik{})
-	queryTindakan = queryTindakan.Where("nomor_order = ?", nomorOrderForensik)
-	if err3 := queryTindakan.Find(&listTindakanOrderForensik).Error; err3 != nil {
-		return fmt.Errorf("gagal mencari data di database: %v", err3)
-	}
+	// queryTindakan := s.database.Table("erm.tindakan_order_forensik").Model(&TindakanOrderForensik{})
+	// queryTindakan = queryTindakan.Where("nomor_order = ?", nomorOrderForensik)
+	// if err3 := queryTindakan.Find(&listTindakanOrderForensik).Error; err3 != nil {
+	// 	return fmt.Errorf("gagal mencari data di database: %v", err3)
+	// }
 
 	now := time.Now()
 	payload := PayloadTindakanOrderForensik{
@@ -300,7 +300,7 @@ func (s *orderForensikService) Publish(nomorOrderForensik string) error {
 			JenisPemeriksaan:      orderForensik.JenisPemeriksaan,
 		},
 		ListOrderForensikItems: listOrderForensikItems,
-		ListTindakanOrderForensik: listTindakanOrderForensik,
+		// ListTindakanOrderForensik: listTindakanOrderForensik,
 	}
 
 	logData := fmt.Sprintf(`
@@ -454,7 +454,7 @@ func (s *orderForensikService) GetListOrderForensik(noReg string, limit, offset,
 	}
 
 	if err := query.Count(&totalRow).Error; err != nil {
-		return nil, 0, err
+		return []OrderForensik{}, 0, err
 	}
 
 	if page > 0 {
@@ -463,7 +463,7 @@ func (s *orderForensikService) GetListOrderForensik(noReg string, limit, offset,
 
 	if err := query.Order("created_at DESC").
 		Limit(limit).Offset(offset).Find(&orders).Error; err != nil {
-		return nil, 0, err
+		return []OrderForensik{}, 0, err
 	}
 
 	return orders, totalRow, nil
@@ -478,16 +478,16 @@ func (s *orderForensikService) GetListOrderForensikItems(noOrderForensik string,
 		Where("nomor_order = ?", noOrderForensik).
 		First(&orderForensik).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, 0, fmt.Errorf("order forensik dengan nomor %s tidak ditemukan", noOrderForensik)
+			return []OrderForensikItems{}, 0, nil
 		}
-		return nil, 0, fmt.Errorf("gagal mencari order forensik: %v", err)
+		return []OrderForensikItems{}, 0, fmt.Errorf("gagal mencari order forensik: %v", err)
 	}
 
 	query := s.database.Table("erm.order_forensik_items").Model(&OrderForensikItems{})
 	query = query.Where("nomor_order = ?", noOrderForensik)
 
 	if err := query.Count(&totalRow).Error; err != nil {
-		return nil, 0, err
+		return []OrderForensikItems{}, 0, err
 	}
 
 	if page > 0 {
@@ -495,7 +495,7 @@ func (s *orderForensikService) GetListOrderForensikItems(noOrderForensik string,
 	}
 
 	if err := query.Limit(limit).Offset(offset).Find(&orders).Error; err != nil {
-		return nil, 0, err
+		return []OrderForensikItems{}, 0, err
 	}
 
 	return orders, totalRow, nil
@@ -729,7 +729,7 @@ func (s *orderForensikService) GetListTindakanForensik(nomorOrder string, limit,
 	query = query.Where("nomor_order = ?", nomorOrder)
 
 	if err := query.Count(&totalRow).Error; err != nil {
-		return nil, 0, fmt.Errorf("gagal menghitung total data: %v", err)
+		return []TindakanOrderForensik{}, 0, fmt.Errorf("gagal menghitung total data: %v", err)
 	}
 
 	if page > 0 {
@@ -737,7 +737,7 @@ func (s *orderForensikService) GetListTindakanForensik(nomorOrder string, limit,
 	}
 
 	if err := query.Limit(limit).Offset(offset).Find(&tindakans).Error; err != nil {
-		return nil, 0, fmt.Errorf("gagal mengambil data tindakan forensik: %v", err)
+		return []TindakanOrderForensik{}, 0, fmt.Errorf("gagal mengambil data tindakan forensik: %v", err)
 	}
 
 	return tindakans, totalRow, nil
