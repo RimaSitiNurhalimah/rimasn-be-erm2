@@ -138,7 +138,7 @@ func (c *orderForensikController) GetListByNoRegistrasi(ctx *gin.Context) {
 
 	response := struct {
 		TotalRow int64           `json:"total_row"`
-		Data     []OrderForensik    `json:"data"`
+		Data     []OrderForensik `json:"data"`
 	}{
 		TotalRow: totalRow,
 		Data:     nonlist,
@@ -185,7 +185,7 @@ func (c *orderForensikController) GetListOrderForensikItems(ctx *gin.Context) {
 	}
 
 	response := struct {
-		TotalRow int64           `json:"total_row"`
+		TotalRow int64                `json:"total_row"`
 		Data     []OrderForensikItems `json:"data"`
 	}{
 		TotalRow: totalRow,
@@ -304,7 +304,7 @@ func (c *orderForensikController) GetListTindakanForensik(ctx *gin.Context) {
 	}
 
 	response := struct {
-		TotalRow int64                 `json:"total_row"`
+		TotalRow int64                   `json:"total_row"`
 		Data     []TindakanOrderForensik `json:"data"`
 	}{
 		TotalRow: totalRow,
