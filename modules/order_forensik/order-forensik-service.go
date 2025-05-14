@@ -764,12 +764,12 @@ func (s *orderForensikService) DeleteOrderForensik(nomorOrder string) error {
 		return fmt.Errorf("gagal menghapus order forensik items: %v", err)
 	}
 
-	if err := tx.Table("erm.tindakan_order_forensik").
-		Where("nomor_order = ?", nomorOrder).
-		Delete(nil).Error; err != nil {
-		tx.Rollback()
-		return fmt.Errorf("gagal menghapus tindakan forensik: %v", err)
-	}
+	// if err := tx.Table("erm.tindakan_order_forensik").
+	// 	Where("nomor_order = ?", nomorOrder).
+	// 	Delete(nil).Error; err != nil {
+	// 	tx.Rollback()
+	// 	return fmt.Errorf("gagal menghapus tindakan forensik: %v", err)
+	// }
 
 	if err := tx.Table("erm.order_forensik").
 		Where("nomor_order = ?", nomorOrder).
