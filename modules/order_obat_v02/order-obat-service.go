@@ -30,7 +30,7 @@ type OrderObatService interface {
 	CreateOrderObatNonList(input *OrderObatNonListCreate) (*OrderObatNonList, error)
 	CreateOrderObatRacikan(input *OrderObatRacikanCreate) (*OrderObatRacikan, error)
 	CreateTindakanLabRacikan(input *TindakanLabRacikanCreate) (*TindakanLabRacikan, error)
-	GetListOrderObat(noReg string, limit, offset, page int, search string, statusOrder string, idBilling string, noRm string) ([]OrderObat, int64, error)
+	GetListOrderObat(noReg string, limit, offset, page int, search string, statusOrder string, idBilling string, noRm string, tanggalOrder string) ([]OrderObat, int64, error)
 	GetListOrderObatNonRacikan(noOrder string, limit, offset, page int, search string) ([]OrderObatNonRacikan, int64, error)
 	GetListOrderObatNonList(noOrder string, limit, offset, page int, search string) ([]OrderObatNonList, int64, error)
 	GetListTindakanLabRacikan(idRacikan string, limit, offset, page int, search string) ([]TindakanLabRacikan, int64, error)
@@ -344,6 +344,7 @@ func (s *orderObatService) CreateOrderObatNonRacikan(input *OrderObatNonRacikanC
 			SatuanKonsumsi:    input.SatuanKonsumsi,
 			TotalHariKonsumsi: input.TotalHariKonsumsi,
 			ExpiryDate:        input.ExpiryDate,
+			DibuatOleh:        input.DibuatOleh,
 			CreatedAt:         time.Now(),
 		}
 
@@ -424,6 +425,7 @@ func (s *orderObatService) CreateOrderObatRacikan(input *OrderObatRacikanCreate)
 			SatuanKonsumsi:    input.SatuanKonsumsi,
 			KdAturanPakai:     input.KdAturanPakai,
 			AturanPakai:       input.AturanPakai,
+			DibuatOleh:        input.DibuatOleh,
 			CreatedAt:         now,
 		}
 
@@ -466,6 +468,7 @@ func (s *orderObatService) CreateTindakanLabRacikan(input *TindakanLabRacikanCre
 			KdSatuanObat:      input.KdSatuanObat,
 			SatuanObat:        input.SatuanObat,
 			HargaJual:         input.HargaJual,
+			DibuatOleh:        input.DibuatOleh,
 			CreatedAt:         now,
 		}
 
@@ -506,6 +509,7 @@ func (s *orderObatService) CreateBulkTindakanLabRacikan(inputs []TindakanLabRaci
 			KdSatuanObat:      input.KdSatuanObat,
 			SatuanObat:        input.SatuanObat,
 			HargaJual:         input.HargaJual,
+			DibuatOleh:        input.DibuatOleh,
 			CreatedAt:         now,
 		}
 
@@ -524,7 +528,7 @@ func (s *orderObatService) CreateBulkTindakanLabRacikan(inputs []TindakanLabRaci
 	return results, nil
 }
 
-func (s *orderObatService) GetListOrderObat(noReg string, limit, offset, page int, search string, statusOrder string, idBilling string, noRm string) ([]OrderObat, int64, error) {
+func (s *orderObatService) GetListOrderObat(noReg string, limit, offset, page int, search string, statusOrder string, idBilling string, noRm string, tanggalOrder string) ([]OrderObat, int64, error) {
 	var orders []OrderObat
 	var totalRow int64
 
@@ -546,6 +550,10 @@ func (s *orderObatService) GetListOrderObat(noReg string, limit, offset, page in
 
 	if search != "" {
 		query = query.Where("nomor_resep ILIKE ?", "%"+search+"%")
+	}	
+
+	if tanggalOrder != "" {
+		query = query.Where("tanggal_order = ?", tanggalOrder)
 	}
 
 	if err := query.Count(&totalRow).Error; err != nil {
@@ -819,8 +827,8 @@ func (s *orderObatService) PublishOrderObatBilling(nomorResep string) error {
 			WaktuPelaksanaan:    orderObat.WaktuPelaksanaan,
 			TanggalPengambilan:  orderObat.TanggalPengambilan,
 			WaktuPengambilan:    orderObat.WaktuPengambilan,
-			Selesai:             now.Format("15:04:05"),
-			Diterima:            now.Format("15:04:05"),
+			// Selesai:             now.Format("15:04:05"),
+			// Diterima:            now.Format("15:04:05"),
 		},
 		OrderObatRacikanList:    listOrderObatRacikan,
 		OrderObatNonRacikanList: listOrderObatNonRacikan,
