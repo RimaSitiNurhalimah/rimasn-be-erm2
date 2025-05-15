@@ -108,6 +108,7 @@ func (db *OrderObatController) GetListByNoRegistrasi(c *gin.Context) {
 	search = c.Query("search")
 	idBilling := c.Query("id_billing")
 	noRm := c.Query("no_rm")
+	tanggalOrder := c.Query("tanggal_order")
 
 	limit := 10
 	offset := 0
@@ -134,7 +135,7 @@ func (db *OrderObatController) GetListByNoRegistrasi(c *gin.Context) {
 		}
 	}
 
-	orders, totalRow, err := db.service.GetListOrderObat(noRegistrasi, limit, offset, page, search, statusOrder, idBilling, noRm)
+	orders, totalRow, err := db.service.GetListOrderObat(noRegistrasi, limit, offset, page, search, statusOrder, idBilling, noRm, tanggalOrder)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
