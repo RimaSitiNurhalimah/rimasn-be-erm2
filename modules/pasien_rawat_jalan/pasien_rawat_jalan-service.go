@@ -419,7 +419,7 @@ func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string, status Pasie
 		statusPendaftaran, err := s.simrs.GetStatusPendaftaran(1)
 		if err != nil {
 			log.Printf("[ERROR] Gagal mendapatkan status pendaftaran: %v", err)
-		} else if statusPendaftaran.Status == "on" || statusPendaftaran.Status == "On" {
+		} else if statusPendaftaran.Status == "on" || statusPendaftaran.Status == "On" && strings.ToLower(pasien.CaraBayar) == "bpjs" {
 			payload := simrs_client.UpdateWaktuAntrianPayload{
 				Kodebooking: pasien.KodeBooking,
 				Taskid:      5,
