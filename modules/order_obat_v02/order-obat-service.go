@@ -31,10 +31,10 @@ type OrderObatService interface {
 	CreateOrderObatRacikan(input *OrderObatRacikanCreate) (*OrderObatRacikan, error)
 	CreateTindakanLabRacikan(input *TindakanLabRacikanCreate) (*TindakanLabRacikan, error)
 	GetListOrderObat(noReg string, limit, offset, page int, search string, statusOrder string, idBilling string, noRm string, tanggalOrder string) ([]OrderObat, int64, error)
-	GetListOrderObatNonRacikan(noOrder string, limit, offset, page int, search string) ([]OrderObatNonRacikan, int64, error)
+	GetListOrderObatNonRacikan(noOrder string, limit, offset, page int, search string, tanggalCreated string) ([]OrderObatNonRacikan, int64, error)
 	GetListOrderObatNonList(noOrder string, limit, offset, page int, search string) ([]OrderObatNonList, int64, error)
-	GetListTindakanLabRacikan(idRacikan string, limit, offset, page int, search string) ([]TindakanLabRacikan, int64, error)
-	GetListOrderObatRacikan(noOrder string, limit, offset, page int, search string) ([]RacikanWithTindakan, int64, error)
+	GetListTindakanLabRacikan(idRacikan string, limit, offset, page int, search string, tanggalCreated string) ([]TindakanLabRacikan, int64, error)
+	GetListOrderObatRacikan(noOrder string, limit, offset, page int, search string, tanggalCreated string) ([]RacikanWithTindakan, int64, error)
 	UpdateRacikan(input *OrderObatRacikanUpdate) (*OrderObatRacikan, error)
 	UpdateNonRacikan(input *OrderObatNonRacikanUpdate) (*OrderObatNonRacikan, error)
 	UpdateNonList(input *OrderObatNonListUpdate) (*OrderObatNonList, error)
@@ -550,7 +550,7 @@ func (s *orderObatService) GetListOrderObat(noReg string, limit, offset, page in
 
 	if search != "" {
 		query = query.Where("nomor_resep ILIKE ?", "%"+search+"%")
-	}	
+	}
 
 	if tanggalOrder != "" {
 		query = query.Where("tanggal_order = ?", tanggalOrder)
@@ -571,12 +571,16 @@ func (s *orderObatService) GetListOrderObat(noReg string, limit, offset, page in
 	return orders, totalRow, nil
 }
 
-func (s *orderObatService) GetListOrderObatNonRacikan(noOrder string, limit, offset, page int, search string) ([]OrderObatNonRacikan, int64, error) {
+func (s *orderObatService) GetListOrderObatNonRacikan(noOrder string, limit, offset, page int, search string, tanggalCreated string) ([]OrderObatNonRacikan, int64, error) {
 	var tindakan_nonracikan []OrderObatNonRacikan
 	var totalRow int64
 
 	query := s.database.Table("erm.order_obat_non_racikan").Model(&OrderObatNonRacikan{})
 	query = query.Where("nomor_resep = ?", noOrder)
+
+	if tanggalCreated != "" {
+		query = query.Where("DATE(created_at) = ?", tanggalCreated)
+	}
 
 	if err := query.Count(&totalRow).Error; err != nil {
 		return nil, 0, err
@@ -615,7 +619,7 @@ func (s *orderObatService) GetListOrderObatNonList(noOrder string, limit, offset
 	return tindakan_nonlist, totalRow, nil
 }
 
-func (s *orderObatService) GetListOrderObatRacikan(noOrder string, limit, offset, page int, search string) ([]RacikanWithTindakan, int64, error) {
+func (s *orderObatService) GetListOrderObatRacikan(noOrder string, limit, offset, page int, search string, tanggalCreated string) ([]RacikanWithTindakan, int64, error) {
 	var racikans []OrderObatRacikan
 	var total int64
 	var result []RacikanWithTindakan
@@ -624,6 +628,10 @@ func (s *orderObatService) GetListOrderObatRacikan(noOrder string, limit, offset
 
 	if search != "" {
 		query = query.Where("nama_racikan ILIKE ?", "%"+search+"%")
+	}
+
+	if tanggalCreated != "" {
+		query = query.Where("DATE(created_at) = ?", tanggalCreated)
 	}
 
 	err := query.Count(&total).Error
@@ -657,12 +665,16 @@ func (s *orderObatService) GetListOrderObatRacikan(noOrder string, limit, offset
 	return result, total, nil
 }
 
-func (s *orderObatService) GetListTindakanLabRacikan(idRacikan string, limit, offset, page int, search string) ([]TindakanLabRacikan, int64, error) {
+func (s *orderObatService) GetListTindakanLabRacikan(idRacikan string, limit, offset, page int, search string, tanggalCreated string) ([]TindakanLabRacikan, int64, error) {
 	var lab_racikan []TindakanLabRacikan
 	var totalRow int64
 
 	query := s.database.Table("erm.tindakan_lab_racikan").Model(&TindakanLabRacikan{})
 	query = query.Where("id_racikan = ?", idRacikan)
+
+	if tanggalCreated != "" {
+		query = query.Where("DATE(created_at) = ?", tanggalCreated)
+	}
 
 	if err := query.Count(&totalRow).Error; err != nil {
 		return nil, 0, err
@@ -1006,12 +1018,12 @@ func (s *orderObatService) GetListDetail(noReg string, limit, offset, page int, 
 		nomorResep := order.NomorResep
 		log.Printf("Processing nomor resep: %s", nomorResep)
 
-		nonRacikan, _, err := s.GetListOrderObatNonRacikan(nomorResep, 100, 0, 0, "")
+		nonRacikan, _, err := s.GetListOrderObatNonRacikan(nomorResep, 100, 0, 0, "", "")
 		if err != nil {
 			return nil, fmt.Errorf("failed to get non-racikan orders: %v", err)
 		}
 
-		racikan, _, err := s.GetListOrderObatRacikan(nomorResep, 100, 0, 0, "")
+		racikan, _, err := s.GetListOrderObatRacikan(nomorResep, 100, 0, 0, "", "")
 		if err != nil {
 			return nil, fmt.Errorf("failed to get racikan orders: %v", err)
 		}
@@ -1023,7 +1035,7 @@ func (s *orderObatService) GetListDetail(noReg string, limit, offset, page int, 
 
 		var allLabRacikan []TindakanLabRacikan
 		for _, r := range racikan {
-			labRacikan, _, err := s.GetListTindakanLabRacikan(r.IDRacikan, 100, 0, 0, "")
+			labRacikan, _, err := s.GetListTindakanLabRacikan(r.IDRacikan, 100, 0, 0, "", "")
 			if err != nil {
 				return nil, fmt.Errorf("failed to get lab racikan: %v", err)
 			}
