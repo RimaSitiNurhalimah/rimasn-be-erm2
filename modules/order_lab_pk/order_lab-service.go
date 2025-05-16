@@ -49,8 +49,8 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, erro
 	var existingOrder OrderLab
 
 	if err := s.database.Table("erm.order_lab").
-		Where("no_registrasi = ? AND tipe_lab = ? AND tanggal_rencana_periksa = ?",
-			input.NoRegistrasi, input.TipeLab, input.TanggalRencanaPeriksa).
+		Where("no_registrasi = ? AND tanggal_rencana_periksa = ? AND tipe_lab = ?",
+			input.NoRegistrasi, input.TanggalRencanaPeriksa, "lab_pa").
 		First(&existingOrder).Error; err == nil {
 		return nil, fmt.Errorf("sudah ada order lab dengan no_registrasi %s dan tipe_lab %s di hari yang sama",
 			input.NoRegistrasi, input.TipeLab)
