@@ -48,6 +48,7 @@ func (c *pasienRawatInapController) GetList(ctx *gin.Context) {
 	tanggalAkhir := ctx.DefaultQuery("tanggal_akhir", "")
 	statusSelesaiLayananStr := ctx.DefaultQuery("status_selesai_layanan", "")
 	caraBayar := ctx.DefaultQuery("cara_bayar", "")
+	statusLayanan := ctx.DefaultQuery("status_layanan", "")
 
 	var statusSelesaiLayanan *bool
 
@@ -64,6 +65,7 @@ func (c *pasienRawatInapController) GetList(ctx *gin.Context) {
 		tanggalRegistrasi, tanggalAwal, tanggalAkhir,
 		statusSelesaiLayanan,
 		caraBayar,
+		statusLayanan,
 	)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
@@ -137,6 +139,7 @@ func (c *pasienRawatInapController) GetListSelesaiLayanan(ctx *gin.Context) {
 	tanggalAwal := ctx.DefaultQuery("tanggal_awal", "")
 	tanggalAkhir := ctx.DefaultQuery("tanggal_akhir", "")
 	statusSelesaiLayananStr := ctx.DefaultQuery("status_selesai_layanan", "")
+	statusLayanan := ctx.DefaultQuery("status_layanan", "")
 
 	var statusSelesaiLayanan *bool
 
@@ -147,7 +150,7 @@ func (c *pasienRawatInapController) GetListSelesaiLayanan(ctx *gin.Context) {
 		}
 	}
 
-	result, totalRow, err := c.service.GetListSelesaiLayanan(limit, offset, page, kdDokter, dokter, kdDokterBpjs, search, kd_ruangan, kdUnitLayanan, kdInstalasi, tanggalRegistrasi, caraBayar, tanggalAwal, tanggalAkhir, statusSelesaiLayanan)
+	result, totalRow, err := c.service.GetListSelesaiLayanan(limit, offset, page, kdDokter, dokter, kdDokterBpjs, search, kd_ruangan, kdUnitLayanan, kdInstalasi, tanggalRegistrasi, caraBayar, tanggalAwal, tanggalAkhir, statusSelesaiLayanan, statusLayanan)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -203,6 +206,7 @@ func (c *pasienRawatInapController) GetListKhususCasemix(ctx *gin.Context) {
 	tanggalAkhir := ctx.DefaultQuery("tanggal_akhir", "")
 	statusSelesaiLayananStr := ctx.DefaultQuery("status_selesai_layanan", "")
 	caraBayar := ctx.DefaultQuery("cara_bayar", "")
+	statusLayanan := ctx.DefaultQuery("status_layanan", "")
 
 	var statusSelesaiLayanan *bool
 
@@ -219,6 +223,7 @@ func (c *pasienRawatInapController) GetListKhususCasemix(ctx *gin.Context) {
 		tanggalRegistrasi, tanggalAwal, tanggalAkhir,
 		statusSelesaiLayanan,
 		caraBayar,
+		statusLayanan,
 	)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
@@ -250,6 +255,12 @@ func (c *pasienRawatInapController) BukaLayanan(ctx *gin.Context) {
 		return
 	}
 
+	err = c.service.SendStatus(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
 	ctx.JSON(http.StatusOK, gin.H{
 		"message": "Layanan berhasil dibuka",
 	})
@@ -264,6 +275,12 @@ func (c *pasienRawatInapController) BatalLayanan(ctx *gin.Context) {
 	}
 
 	err := c.service.BatalLayanan(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	err = c.service.SendStatus(noRegistrasi)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
