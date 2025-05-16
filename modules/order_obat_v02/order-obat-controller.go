@@ -108,6 +108,7 @@ func (db *OrderObatController) GetListByNoRegistrasi(c *gin.Context) {
 	search = c.Query("search")
 	idBilling := c.Query("id_billing")
 	noRm := c.Query("no_rm")
+	tanggalOrder := c.Query("tanggal_order")
 
 	limit := 10
 	offset := 0
@@ -134,7 +135,7 @@ func (db *OrderObatController) GetListByNoRegistrasi(c *gin.Context) {
 		}
 	}
 
-	orders, totalRow, err := db.service.GetListOrderObat(noRegistrasi, limit, offset, page, search, statusOrder, idBilling, noRm)
+	orders, totalRow, err := db.service.GetListOrderObat(noRegistrasi, limit, offset, page, search, statusOrder, idBilling, noRm, tanggalOrder)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
@@ -158,6 +159,7 @@ func (db *OrderObatController) GetListOrderObatNonRacikanByNoResep(c *gin.Contex
 	offsetStr := c.Query("offset")
 	pageStr := c.Query("page")
 	search := c.Query("search")
+	tanggalCreated := c.Query("tanggal_created")
 
 	limit := 10
 	offset := 0
@@ -184,7 +186,7 @@ func (db *OrderObatController) GetListOrderObatNonRacikanByNoResep(c *gin.Contex
 		}
 	}
 
-	list, totalRow, err := db.service.GetListOrderObatNonRacikan(noResep, limit, offset, page, search)
+	list, totalRow, err := db.service.GetListOrderObatNonRacikan(noResep, limit, offset, page, search, tanggalCreated)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
@@ -208,6 +210,7 @@ func (db *OrderObatController) GetListOrderObatRacikanByNoResep(c *gin.Context) 
 	offsetStr := c.Query("offset")
 	pageStr := c.Query("page")
 	search := c.Query("search")
+	tanggalCreated := c.Query("tanggal_created")
 
 	limit := 10
 	offset := 0
@@ -234,7 +237,7 @@ func (db *OrderObatController) GetListOrderObatRacikanByNoResep(c *gin.Context) 
 		}
 	}
 
-	list, totalRow, err := db.service.GetListOrderObatRacikan(noResep, limit, offset, page, search)
+	list, totalRow, err := db.service.GetListOrderObatRacikan(noResep, limit, offset, page, search, tanggalCreated)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
@@ -308,6 +311,7 @@ func (db *OrderObatController) GetListOrderObatLabRacikanByIdTindakan(c *gin.Con
 	offsetStr := c.Query("offset")
 	pageStr := c.Query("page")
 	search := c.Query("search")
+	tanggalCreated := c.Query("tanggal_created")
 
 	limit := 10
 	offset := 0
@@ -334,7 +338,7 @@ func (db *OrderObatController) GetListOrderObatLabRacikanByIdTindakan(c *gin.Con
 		}
 	}
 
-	list, totalRow, err := db.service.GetListTindakanLabRacikan(idLabRacikan, limit, offset, page, search)
+	list, totalRow, err := db.service.GetListTindakanLabRacikan(idLabRacikan, limit, offset, page, search, tanggalCreated)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return

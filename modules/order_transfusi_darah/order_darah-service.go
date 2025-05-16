@@ -726,6 +726,28 @@ func (s *orderTransfusiDarahService) CreateOrderTransfusiDarahBillingJasa(input 
 }
 
 func (s *orderTransfusiDarahService) CreateOrderItemsTransfusiDarah(input *OrderItemsTransfusiDarahCreate) (*OrderItemsTransfusiDarah, error) {
+	// Check if item already exists for this order
+	var existingItem OrderItemsTransfusiDarah
+	err := s.db.Table("erm.order_items_transfusi_darah").
+		Where("nomor_order = ? AND id_item = ?", input.NomorOrder, input.IDItem).
+		First(&existingItem).Error
+
+	if err == nil {
+		// Item exists, update quantity
+		existingItem.JumlahTd += input.JumlahTd
+		existingItem.UpdatedAt = time.Now()
+
+		if err := s.db.Save(&existingItem).Error; err != nil {
+			return nil, fmt.Errorf("gagal mengupdate jumlah item: %v", err)
+		}
+
+		return &existingItem, nil
+	} else if !errors.Is(err, gorm.ErrRecordNotFound) {
+		// Error other than not found
+		return nil, fmt.Errorf("gagal mencari item: %v", err)
+	}
+
+	// Item doesn't exist, create new
 	maxRetries := 4
 	for i := 0; i < maxRetries; i++ {
 		now := time.Now().Add(time.Duration(i) * time.Second)
@@ -753,21 +775,25 @@ func (s *orderTransfusiDarahService) CreateOrderItemsTransfusiDarah(input *Order
 }
 
 func (s *orderTransfusiDarahService) UpdateOrderItemsTransfusiDarah(input *OrderItemsTransfusiDarahUpdate) (*OrderItemsTransfusiDarah, error) {
-	orderItemsTransfusiDarah := OrderItemsTransfusiDarah{
-		ID:         input.ID,
-		NomorOrder: input.NomorOrder,
-		IDItem:     input.IDItem,
-		NamaItem:   input.NamaItem,
-		JumlahTd:   input.JumlahTd,
-		UpdatedAt:  time.Now(),
+	var existingItem OrderItemsTransfusiDarah
+	if err := s.db.Table("erm.order_items_transfusi_darah").
+		Where("id = ?", input.ID).
+		First(&existingItem).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, fmt.Errorf("item dengan id %s tidak ditemukan", input.ID)
+		}
+		return nil, fmt.Errorf("gagal mencari item: %v", err)
 	}
 
-	err := s.db.Model(&orderItemsTransfusiDarah).Where("id = ?", input.ID).Updates(&orderItemsTransfusiDarah).Error
-	if err != nil {
-		return nil, err
+	existingItem.NamaItem = input.NamaItem
+	existingItem.JumlahTd = input.JumlahTd
+	existingItem.UpdatedAt = time.Now()
+
+	if err := s.db.Save(&existingItem).Error; err != nil {
+		return nil, fmt.Errorf("gagal mengupdate item: %v", err)
 	}
 
-	return &orderItemsTransfusiDarah, nil
+	return &existingItem, nil
 }
 
 func (s *orderTransfusiDarahService) DeleteOrderItemsTransfusiDarah(id string) error {
@@ -799,10 +825,8 @@ func (s *orderTransfusiDarahService) GetOrderItemsTransfusiDarahByNomorOrder(nom
 	if err := s.db.Table("erm.order_items_transfusi_darah").
 		Where("nomor_order = ?", nomorOrder).
 		Find(&orderItemsTransfusiDarah).Error; err != nil {
-		return nil, err
+		return []OrderItemsTransfusiDarah{}, err
 	}
-
-
 
 	return orderItemsTransfusiDarah, nil
 }
