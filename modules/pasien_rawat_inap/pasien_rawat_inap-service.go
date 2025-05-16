@@ -13,12 +13,12 @@ import (
 )
 
 type PasienRawatInapService interface {
-	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string) ([]PasienRawatInap, int64, int64, int64, int64, int64, error)
+	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) ([]PasienRawatInap, int64, int64, int64, int64, int64, error)
 	UpdateStatus(noRegistrasi string, status PasienRawatInapStatus) error
-	GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, caraBayar string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool) ([]PasienRawatInap, int64, error)
+	GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, caraBayar string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, statusLayanan string) ([]PasienRawatInap, int64, error)
 	GetByNoRegistrasi(noRegistrasi string) (*PasienRawatInap, error)
 	SendStatus(noRegistrasi string) error
-	GetListKhususCasemix(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string) ([]PasienRawatInap, int64, error)
+	GetListKhususCasemix(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) ([]PasienRawatInap, int64, error)
 	BukaLayanan(noRegistrasi string) error
 	BatalLayanan(noRegistrasi string) error
 }
@@ -37,11 +37,10 @@ func NewPasienRawatInapService(db *gorm.DB, nc *nats.Conn, simrs *simrs_client.C
 	}
 }
 
-func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string) ([]PasienRawatInap, int64, int64, int64, int64, int64, error) {
+func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) ([]PasienRawatInap, int64, int64, int64, int64, int64, error) {
 	var pasienRawatInap []PasienRawatInap
 	var totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai int64
 
-	// Base query for all counts
 	baseQuery := s.db.Model(&PasienRawatInap{})
 	if kdDokter > 0 {
 		baseQuery = baseQuery.Where("kd_dokter = ?", kdDokter)
@@ -89,19 +88,15 @@ func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64
 	todayQuery := baseQuery.Session(&gorm.Session{})
 	todayQuery.Where("tanggal_registrasi = ?", time.Now().Format("02-01-2006")).Count(&totalToday)
 
-	// Count belum konfirmasi
 	belumKonfirmasiQuery := baseQuery.Session(&gorm.Session{})
 	belumKonfirmasiQuery.Where("status_kedatangan = ?", false).Count(&belumKonfirmasi)
 
-	// Count sudah konfirmasi
 	sudahKonfirmasiQuery := baseQuery.Session(&gorm.Session{})
 	sudahKonfirmasiQuery.Where("status_kedatangan = ?", true).Count(&sudahKonfirmasi)
 
-	// Count selesai
 	selesaiQuery := baseQuery.Session(&gorm.Session{})
 	selesaiQuery.Where("status_selesai_layanan = ? AND status_kedatangan = ? ", true, true).Count(&selesai)
 
-	// Main query for list
 	query := baseQuery.Session(&gorm.Session{}).
 		Select(`
 			pasien_rawat_inap.*,
@@ -125,12 +120,22 @@ func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64
 
 	query = query.Where("status_kedatangan = ?", true)
 
+	// if statusSelesaiLayanan != nil {
+	// 	if *statusSelesaiLayanan == true {
+	// 		query = query.Where("status_selesai_layanan = ? AND status_layanan = ?", true, "selesai")
+	// 	} else if *statusSelesaiLayanan == false {
+	// 		query = query.Where("status_selesai_layanan = ? AND status_layanan = ?", false, "proses")
+	// 	}
+	// }
+
 	if statusSelesaiLayanan != nil {
-		if *statusSelesaiLayanan == true {
-			query = query.Where("status_selesai_layanan = ? AND status_layanan = ?", true, "selesai")
-		} else {
-			query = query.Where("status_selesai_layanan = ? AND status_layanan = ?", false, "proses")
-		}
+		query = query.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
+	} else {
+		query = query.Where("status_selesai_layanan = ? OR status_layanan = ?", false, "proses")
+	}
+
+	if statusLayanan != "" {
+		query = query.Where("status_layanan = ?", statusLayanan)
 	}
 
 	err := query.Count(&totalRow).Error
@@ -171,7 +176,7 @@ func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64
 	return pasienRawatInap, totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai, nil
 }
 
-func (s *pasienRawatInapService) GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, caraBayar string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool) ([]PasienRawatInap, int64, error) {
+func (s *pasienRawatInapService) GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, caraBayar string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, statusLayanan string) ([]PasienRawatInap, int64, error) {
 	var pasienRawatInap []PasienRawatInap
 	var totalRow int64
 
@@ -179,7 +184,6 @@ func (s *pasienRawatInapService) GetListSelesaiLayanan(limit, offset, page int, 
 		offset = (page - 1) * limit
 	}
 
-	// Build base query with all filters
 	query := s.db.Model(&PasienRawatInap{}).
 		Select(`
 	pasien_rawat_inap.*,
@@ -199,13 +203,17 @@ func (s *pasienRawatInapService) GetListSelesaiLayanan(limit, offset, page int, 
 		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_rawat_inap.no_registrasi),
 		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rawat_inap.no_registrasi)
 	) as koding
-`).Where("status_selesai_layanan = ?", true)
+`).Where("status_selesai_layanan = ? OR status_layanan = ?", true, "selesai")
+	// Where("status_selesai_layanan = ? AND status_layanan = ?", true, "selesai")
 
 	if kdDokter > 0 {
 		query = query.Where("kd_dokter = ?", kdDokter)
 	}
 	if dokter != "" {
 		query = query.Where("dokter ILIKE ?", "%"+dokter+"%")
+	}
+	if statusLayanan != "" {
+		query = query.Where("status_layanan = ?", statusLayanan)
 	}
 	if kdDokterBpjs != "" {
 		query = query.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
@@ -232,13 +240,13 @@ func (s *pasienRawatInapService) GetListSelesaiLayanan(limit, offset, page int, 
 		query = query.Where("kd_instalasi = ?", kdInstalasi)
 	}
 
-	if statusSelesaiLayanan != nil {
-		if *statusSelesaiLayanan == true {
-			query = query.Where("status_selesai_layanan = ? AND status_layanan = ?", true, "selesai")
-		} else {
-			query = query.Where("status_selesai_layanan = ? AND status_layanan = ?", false, "proses")
-		}
-	}
+	// if statusSelesaiLayanan != nil {
+	// 	if *statusSelesaiLayanan == true {
+	// 		query = query.Where("status_selesai_layanan = ? AND status_layanan = ?", true, "selesai")
+	// 	} else if *statusSelesaiLayanan == false {
+	// 		query = query.Where("status_selesai_layanan = ? AND status_layanan = ?", false, "proses")
+	// 	}
+	// }
 
 	if tanggalRegistrasi != "" {
 		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
@@ -269,7 +277,6 @@ func (s *pasienRawatInapService) GetListSelesaiLayanan(limit, offset, page int, 
 		return nil, 0, err
 	}
 
-	// Tambahkan pengecekan status billing di sini
 	for i := range pasienRawatInap {
 		billingResp, err := s.simrs.GetBillingStatus(pasienRawatInap[i].NoRegistrasi)
 		if err != nil {
@@ -367,6 +374,7 @@ func (s *pasienRawatInapService) SendStatus(noRegistrasi string) error {
 		KdBed:                pasien.KdBed,
 		Bed:                  pasien.Bed,
 		WaktuSelesaiLayanan:  pasien.WaktuSelesaiLayanan,
+		StatusLayanan:        pasien.StatusLayanan,
 	}
 
 	dataJson, err := json.Marshal(payload)
@@ -382,11 +390,10 @@ func (s *pasienRawatInapService) SendStatus(noRegistrasi string) error {
 	return nil
 }
 
-func (s *pasienRawatInapService) GetListKhususCasemix(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string) ([]PasienRawatInap, int64, error) {
+func (s *pasienRawatInapService) GetListKhususCasemix(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) ([]PasienRawatInap, int64, error) {
 	var pasienRawatInap []PasienRawatInap
 	var totalRow int64
 
-	// Base query for all counts
 	baseQuery := s.db.Model(&PasienRawatInap{})
 	if kdDokter > 0 {
 		baseQuery = baseQuery.Where("kd_dokter = ?", kdDokter)
@@ -405,9 +412,7 @@ func (s *pasienRawatInapService) GetListKhususCasemix(limit, offset, page int, k
 	}
 	var kdUnitLayananArray []string
 	if kdUnitLayanan != "" {
-		// Split the kdUnitLayanan string by comma and create an array of values
 		kdUnitLayananArray = strings.Split(kdUnitLayanan, ",")
-		// Trim spaces from each value
 		for i, v := range kdUnitLayananArray {
 			kdUnitLayananArray[i] = strings.TrimSpace(v)
 		}
@@ -422,7 +427,10 @@ func (s *pasienRawatInapService) GetListKhususCasemix(limit, offset, page int, k
 		baseQuery = baseQuery.Where("LOWER(cara_bayar) = ?", strings.ToLower(caraBayar))
 	}
 
-	// Handle date filtering
+	if statusLayanan != "" {
+		baseQuery = baseQuery.Where("status_layanan = ?", statusLayanan)
+	}
+
 	if tanggalRegistrasi != "" {
 		baseQuery = baseQuery.Where("tanggal_registrasi = ?", tanggalRegistrasi)
 	} else if tanggalAwal != "" || tanggalAkhir != "" {
@@ -433,7 +441,6 @@ func (s *pasienRawatInapService) GetListKhususCasemix(limit, offset, page int, k
 			tanggalAwal, tanggalAkhir)
 	}
 
-	// Main query for list
 	query := baseQuery.Session(&gorm.Session{}).
 		Select(`
 			pasien_rawat_inap.*,
@@ -443,14 +450,20 @@ func (s *pasienRawatInapService) GetListKhususCasemix(limit, offset, page int, k
 			) as koding
 		`)
 
-	query = query.Where("status_kedatangan = ?", true)
+	query = query.Where("status_kedatangan = ? AND", true).Where("status_layanan = ?", "proses").Where("status_layanan = ?", "selesai")
+
+	// if statusSelesaiLayanan != nil {
+	// 	if *statusSelesaiLayanan == true {
+	// 		query = query.Where("status_selesai_layanan = ? AND status_layanan = ?", true, "selesai")
+	// 	} else if *statusSelesaiLayanan == false {
+	// 		query = query.Where("status_selesai_layanan = ? AND status_layanan = ?", false, "proses")
+	// 	}
+	// }
 
 	if statusSelesaiLayanan != nil {
-		if *statusSelesaiLayanan == true {
-			query = query.Where("status_selesai_layanan = ? AND status_layanan = ?", true, "selesai")
-		} else {
-			query = query.Where("status_selesai_layanan = ? AND status_layanan = ?", false, "proses")
-		}
+		query = query.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
+	} else {
+		query = query.Where("status_selesai_layanan = ? OR status_layanan = ?", false, "proses")
 	}
 
 	err := query.Count(&totalRow).Error
