@@ -66,7 +66,17 @@ func (c *CpptController) GetListBy(ctx *gin.Context) {
 	noRm := ctx.Query("no_rm")
 	kdInstalasi := ctx.Query("kd_instalasi")
 	kdUnitLayanan := ctx.Query("kd_unit_layanan")
-	tglCreated := ctx.Query("date_created")
+	tglCreated := ctx.Query("tanggal_cppt")
+	kdPetugasMedis := ctx.Query("kd_petugas_medis")
+	var kdPetugasMedisInt int64
+	if kdPetugasMedis != "" {
+		var err error
+		kdPetugasMedisInt, err = strconv.ParseInt(kdPetugasMedis, 10, 64)
+		if err != nil {
+			ctx.JSON(http.StatusBadRequest, gin.H{"error": "kd_petugas_medis harus angka"})
+			return
+		}
+	}
 
 	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
 	offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
@@ -82,7 +92,7 @@ func (c *CpptController) GetListBy(ctx *gin.Context) {
 		page = 0
 	}
 
-	result, totalRow, err := c.service.GetListBy(noRegistrasi, nikPetugasMedis, noRm, kdInstalasi, kdUnitLayanan, tglCreated, limit, offset, page)
+	result, totalRow, err := c.service.GetListBy(noRegistrasi, nikPetugasMedis, noRm, kdInstalasi, kdUnitLayanan, tglCreated, kdPetugasMedisInt, limit, offset, page)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -541,7 +551,7 @@ func (c *CpptController) UpdateDiagnosaSekunderRekamMedik(ctx *gin.Context) {
 		return
 	}
 
-	result, err := c.service.UpdateDiagnosaSekunderRekamMedik(&input)	
+	result, err := c.service.UpdateDiagnosaSekunderRekamMedik(&input)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
