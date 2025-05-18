@@ -244,7 +244,7 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 		}
 
 		if input.TanggalResep == "" {
-			orderObat.TanggalResep = now.Format("02-01-2006 15:04:05")
+			orderObat.TanggalResep = now.Format("02-01-2006")
 		} else {
 			orderObat.TanggalResep = input.TanggalResep
 		}
@@ -312,6 +312,32 @@ func (s *orderObatService) CreateBilling(input *OrderObatCreate) (*OrderObat, er
 func (s *orderObatService) CreateOrderObatNonRacikan(input *OrderObatNonRacikanCreate) (*OrderObatNonRacikan, error) {
 	if input.Qty <= 0 {
 		return nil, fmt.Errorf("qty tidak boleh 0 atau kurang dari 0")
+	}
+
+	var existingOrder OrderObatNonRacikan
+	err := s.database.Table("erm.order_obat_non_racikan").
+		Where("nomor_resep = ? AND kode_obat = ?", input.NomorResep, input.KodeObat).
+		First(&existingOrder).Error
+
+	if err == nil {
+		existingOrder.Qty += input.Qty
+		existingOrder.JumlahObat += input.JumlahObat
+		existingOrder.QtyDipenuhi += input.QtyDipenuhi
+
+		if err := s.database.Table("erm.order_obat_non_racikan").
+			Where("id_non_racikan = ?", existingOrder.IDNonRacikan).
+			Updates(map[string]interface{}{
+				"qty":          existingOrder.Qty,
+				"jumlah_obat":  existingOrder.JumlahObat,
+				"qty_dipenuhi": existingOrder.QtyDipenuhi,
+				"updated_at":   time.Now(),
+			}).Error; err != nil {
+			return nil, fmt.Errorf("gagal mengupdate qty obat: %v", err)
+		}
+
+		return &existingOrder, nil
+	} else if !errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, fmt.Errorf("gagal memeriksa data yang ada: %v", err)
 	}
 
 	rand.Seed(time.Now().UnixNano())
@@ -444,6 +470,30 @@ func (s *orderObatService) CreateOrderObatRacikan(input *OrderObatRacikanCreate)
 func (s *orderObatService) CreateTindakanLabRacikan(input *TindakanLabRacikanCreate) (*TindakanLabRacikan, error) {
 	if input.Qty <= 0 {
 		return nil, fmt.Errorf("qty tidak boleh 0 atau kurang dari 0")
+	}
+
+	var existingTindakan TindakanLabRacikan
+	err := s.database.Table("erm.tindakan_lab_racikan").
+		Where("id_racikan = ? AND kode_obat = ?", input.IDRacikan, input.KodeObat).
+		First(&existingTindakan).Error
+
+	if err == nil {
+		existingTindakan.Qty += input.Qty
+		existingTindakan.QtyDipenuhi += input.QtyDipenuhi
+
+		if err := s.database.Table("erm.tindakan_lab_racikan").
+			Where("id_lab_racikan = ?", existingTindakan.IDLabRacikan).
+			Updates(map[string]interface{}{
+				"qty":          existingTindakan.Qty,
+				"qty_dipenuhi": existingTindakan.QtyDipenuhi,
+				"updated_at":   time.Now(),
+			}).Error; err != nil {
+			return nil, fmt.Errorf("gagal mengupdate qty tindakan lab: %v", err)
+		}
+
+		return &existingTindakan, nil
+	} else if !errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, fmt.Errorf("gagal memeriksa data yang ada: %v", err)
 	}
 
 	rand.Seed(time.Now().UnixNano())

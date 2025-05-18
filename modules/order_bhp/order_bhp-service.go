@@ -81,7 +81,7 @@ func (s *orderBhpService) CreateOrderBhp(input *OrderBhpCreate) (*OrderBhp, erro
 	}
 
 	if input.TanggalOrder == "" {
-		orderBhp.TanggalOrder = now.Format("02-01-2006 15:04:05")
+		orderBhp.TanggalOrder = now.Format("02-01-2006")
 	} else {
 		orderBhp.TanggalOrder = input.TanggalOrder
 	}
