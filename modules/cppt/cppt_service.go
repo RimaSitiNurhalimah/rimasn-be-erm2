@@ -12,7 +12,7 @@ import (
 
 type CpptService interface {
 	GetListAll(limit int, offset int, page int) (*ListResponse, error)
-	GetListBy(NoRegistrasi, NIKPetugasMedis, NoRm, KDInstalasi, KDUnitLayanan, TglCreated string, limit, offset, page int) ([]Cppt, int64, error)
+	GetListBy(NoRegistrasi, NIKPetugasMedis, NoRm, KDInstalasi,  KDUnitLayanan, TglCreated string, KdPetugasMedis int64, limit, offset, page int) ([]Cppt, int64, error)
 	Create(data *CpptCreate) (*Cppt, error)
 	Update(data *CpptUpdate) (*Cppt, error)
 	UpdateDiagnosaPrimer(input *CpptEdit) (*Cppt, error)
@@ -197,7 +197,7 @@ func (s *cpptService) GetListAll(limit, offset, page int) (*ListResponse, error)
 	}, nil
 }
 
-func (s *cpptService) GetListBy(NoRegistrasi, NIKPetugasMedis, NoRm, KDInstalasi, KDUnitLayanan, tglCreated string, limit, offset, page int) ([]Cppt, int64, error) {
+func (s *cpptService) GetListBy(NoRegistrasi, NIKPetugasMedis, NoRm, KDInstalasi, KDUnitLayanan, tglCreated string, KdPetugasMedis int64, limit, offset, page int) ([]Cppt, int64, error) {
 	var cppts []Cppt
 	var totalRow int64
 
@@ -227,7 +227,10 @@ func (s *cpptService) GetListBy(NoRegistrasi, NIKPetugasMedis, NoRm, KDInstalasi
 		query = query.Where("kd_unit_layanan = ?", KDUnitLayanan)
 	}
 	if tglCreated != "" {
-		query = query.Where("tgl_created = ?", tglCreated)
+		query = query.Where("tanggal_cppt = ?", tglCreated)
+	}
+	if KdPetugasMedis != 0 {
+		query = query.Where("kd_petugas_medis = ?", KdPetugasMedis)
 	}
 
 	if err := query.Count(&totalRow).Error; err != nil {
