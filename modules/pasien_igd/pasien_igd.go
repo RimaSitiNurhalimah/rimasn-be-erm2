@@ -69,6 +69,7 @@ type PasienIgd struct {
 	NamaPetugasVerifikator  string    `json:"nama_petugas_verifikator"`
 	TipePetugasVerifikator  string    `json:"tipe_petugas_verifikator"`
 	StatusPasien            string    `json:"status_pasien"`
+	StatusLayanan           string    `json:"status_layanan"`
 	CreatedAt               time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt               time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -88,6 +89,7 @@ type PasienIgdStatus struct {
 	Keterangan           string `json:"keterangan" gorm:"type:text"`
 	SebabMeninggal       string `json:"sebab_meninggal" gorm:"type:varchar(255)"`
 	StatusPulang         string `json:"status_pulang" gorm:"type:varchar(255)"`
+	StatusLayanan        string `json:"status_layanan"`
 }
 
 type PasienIgdStatusSpri struct {

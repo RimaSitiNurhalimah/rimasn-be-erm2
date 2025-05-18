@@ -16,6 +16,8 @@ type PasienIGDController interface {
 	GetPasienByNoRegistrasiHandler(ctx *gin.Context)
 	UpdateStatusSpri(c *gin.Context)
 	GetListKhususCasemix(ctx *gin.Context)
+	BukaLayanan(ctx *gin.Context)
+	BatalLayanan(ctx *gin.Context)
 }
 
 type pasienIGDController struct {
@@ -42,6 +44,7 @@ func (controller *pasienIGDController) GetList(c *gin.Context) {
 	tanggalAkhir := c.DefaultQuery("tanggal_akhir", "")
 	statusSelesaiLayananStr := c.DefaultQuery("status_selesai_layanan", "")
 	caraBayar := c.DefaultQuery("cara_bayar", "")
+	statusLayanan := c.DefaultQuery("status_layanan", "")
 
 	kd_dokterStr := c.Query("kd_dokter")
 	var kd_dokter *int
@@ -73,6 +76,7 @@ func (controller *pasienIGDController) GetList(c *gin.Context) {
 		kdUnitLayanan, kdInstalasi, tanggalAwal, tanggalAkhir,
 		statusSelesaiLayanan,
 		caraBayar,
+		statusLayanan,
 	)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
@@ -110,6 +114,7 @@ func (controller *pasienIGDController) GetListPasienSelesai(c *gin.Context) {
 	tanggalAwal := c.DefaultQuery("tanggal_awal", "")
 	tanggalAkhir := c.DefaultQuery("tanggal_akhir", "")
 	statusSelesaiLayananStr := c.DefaultQuery("status_selesai_layanan", "")
+	statusLayanan := c.DefaultQuery("status_layanan", "")
 
 	var statusSelesaiLayanan *bool
 
@@ -124,7 +129,7 @@ func (controller *pasienIGDController) GetListPasienSelesai(c *gin.Context) {
 		offset = (page - 1) * limit
 	}
 
-	pasienIgd, totalRow, err := controller.service.GetListPasienSelesai(limit, offset, page, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi, caraBayar, tanggalAwal, tanggalAkhir, statusSelesaiLayanan)
+	pasienIgd, totalRow, err := controller.service.GetListPasienSelesai(limit, offset, page, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi, caraBayar, tanggalAwal, tanggalAkhir, statusSelesaiLayanan, statusLayanan)
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -232,6 +237,7 @@ func (controller *pasienIGDController) GetListKhususCasemix(ctx *gin.Context) {
 	tanggalAkhir := ctx.DefaultQuery("tanggal_akhir", "")
 	statusSelesaiLayananStr := ctx.DefaultQuery("status_selesai_layanan", "")
 	caraBayar := ctx.DefaultQuery("cara_bayar", "")
+	statusLayanan := ctx.DefaultQuery("status_layanan", "")
 
 	var statusSelesaiLayanan *bool
 
@@ -248,6 +254,7 @@ func (controller *pasienIGDController) GetListKhususCasemix(ctx *gin.Context) {
 		tanggalRegistrasi, tanggalAwal, tanggalAkhir,
 		statusSelesaiLayanan,
 		caraBayar,
+		statusLayanan,
 	)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
@@ -263,4 +270,54 @@ func (controller *pasienIGDController) GetListKhususCasemix(ctx *gin.Context) {
 	}
 
 	ctx.JSON(http.StatusOK, response)
+}
+
+func (controller *pasienIGDController) BukaLayanan(ctx *gin.Context) {
+	noRegistrasi := ctx.Param("no_registrasi")
+
+	if noRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
+		return
+	}
+
+	err := controller.service.BukaLayanan(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	err = controller.service.SendStatus(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"message": "Layanan berhasil dibuka",
+	})
+}
+
+func (controller *pasienIGDController) BatalLayanan(ctx *gin.Context) {
+	noRegistrasi := ctx.Param("no_registrasi")
+
+	if noRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
+		return
+	}
+
+	err := controller.service.BatalLayanan(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	err = controller.service.SendStatus(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"message": "Layanan berhasil dibatalkan",
+	})
 }

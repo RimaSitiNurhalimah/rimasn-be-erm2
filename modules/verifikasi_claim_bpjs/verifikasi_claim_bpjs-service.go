@@ -26,7 +26,6 @@ func NewVerifikasiClaimBPJSService(db *gorm.DB) VerifikasiClaimBPJSService {
 }
 
 func (s *verifikasiClaimBPJSService) Create(input *VerifikasiClaimBPJSCreate) (*VerifikasiClaimBPJS, error) {
-	// Check for duplicate no_sep
 	var existingRecord VerifikasiClaimBPJS
 	if err := s.db.Where("no_sep = ?", input.NoSep).First(&existingRecord).Error; err == nil {
 		return nil, fmt.Errorf("nomor SEP %s sudah terverifikasi", input.NoSep)

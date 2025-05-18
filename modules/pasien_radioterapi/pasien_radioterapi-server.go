@@ -54,5 +54,7 @@ func (s *PasienRadioterapiServer) Init() {
 		pasienRadioterapiRouter.GET("/getlist/selesai-layanan", pasienRadioterapiController.GetListSelesaiLayanan)
 		pasienRadioterapiRouter.GET("/getlist/by-no-registrasi/:no_registrasi", pasienRadioterapiController.GetByNoRegistrasi)
 		pasienRadioterapiRouter.GET("/getlist-all", pasienRadioterapiController.GetListKhususCasemix)
+		pasienRadioterapiRouter.PUT("/buka-layanan/:no_registrasi", pasienRadioterapiController.BukaLayanan)
+		pasienRadioterapiRouter.PUT("/batal-layanan/:no_registrasi", pasienRadioterapiController.BatalLayanan)
 	}
 }
