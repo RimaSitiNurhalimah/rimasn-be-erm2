@@ -55,5 +55,7 @@ func (s *PasienIGDServer) Init() {
 		pasienIGDRouter.GET("/getlist/by-no-registrasi/:no_registrasi", pasienIGDController.GetPasienByNoRegistrasiHandler)
 		pasienIGDRouter.PUT("/update-status-spri/:no_sep", pasienIGDController.UpdateStatusSpri)
 		pasienIGDRouter.GET("/getlist-all", pasienIGDController.GetListKhususCasemix)
+		pasienIGDRouter.PUT("/buka-layanan/:no_registrasi", pasienIGDController.BukaLayanan)
+		pasienIGDRouter.PUT("/batal-layanan/:no_registrasi", pasienIGDController.BatalLayanan)
 	}
 }

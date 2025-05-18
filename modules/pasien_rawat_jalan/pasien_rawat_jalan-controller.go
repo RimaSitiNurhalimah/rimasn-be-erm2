@@ -18,6 +18,8 @@ type PasienRawatJalanControllerInterface interface {
 	GetByKodeBooking(ctx *gin.Context)
 	UpdateStatusSpri(ctx *gin.Context)
 	UpdateKirimCasemix(ctx *gin.Context)
+	BukaLayanan(ctx *gin.Context)
+	BatalLayanan(ctx *gin.Context)
 }
 
 type PasienRawatJalanController struct {
@@ -36,7 +38,6 @@ func (c *PasienRawatJalanController) UpdateStatus(ctx *gin.Context) {
 	noRegistrasi := ctx.Param("no_registrasi")
 	var status PasienRawatJalanStatus
 
-	// Bind JSON request body ke struct status
 	if err := ctx.ShouldBindJSON(&status); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
 		return
@@ -79,6 +80,7 @@ func (db *PasienRawatJalanController) GetList(ctx *gin.Context) {
 	tanggalAkhir := ctx.Query("tanggal_akhir")
 	statusSelesaiLayananStr := ctx.Query("status_selesai_layanan")
 	caraBayar := ctx.Query("cara_bayar")
+	statusLayanan := ctx.Query("status_layanan")
 
 	limit := 10
 	offset := 0
@@ -127,6 +129,7 @@ func (db *PasienRawatJalanController) GetList(ctx *gin.Context) {
 		kdDokterBpjs, kdUnitLayanan, kdInstansi,
 		tanggalAwal, tanggalAkhir, tanggalRegistrasi,
 		statusSelesaiLayanan,
+		statusLayanan,
 		caraBayar,
 	)
 	if err != nil {
@@ -168,6 +171,7 @@ func (db *PasienRawatJalanController) GetListSelesaiLayanan(c *gin.Context) {
 	caraBayar := c.Query("cara_bayar")
 	tanggalRegistrasi := c.Query("tanggal_registrasi")
 	statusSelesaiLayananStr := c.Query("status_selesai_layanan")
+	statusLayanan := c.Query("status_layanan")
 
 	var statusSelesaiLayanan *bool
 
@@ -216,6 +220,7 @@ func (db *PasienRawatJalanController) GetListSelesaiLayanan(c *gin.Context) {
 		kdDokterBpjs, kdUnitLayanan, kdInstansi,
 		tanggalAwal, tanggalAkhir, caraBayar,
 		tanggalRegistrasi, statusSelesaiLayanan,
+		statusLayanan,
 	)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -366,7 +371,7 @@ func (db *PasienRawatJalanController) GetListKhususCasemix(ctx *gin.Context) {
 	tanggalAkhir := ctx.Query("tanggal_akhir")
 	statusSelesaiLayananStr := ctx.Query("status_selesai_layanan")
 	caraBayar := ctx.Query("cara_bayar")
-
+	statusLayanan := ctx.Query("status_layanan")
 	limit := 10
 	offset := 0
 	page := 0
@@ -414,6 +419,7 @@ func (db *PasienRawatJalanController) GetListKhususCasemix(ctx *gin.Context) {
 		kdDokterBpjs, kdUnitLayanan, kdInstansi,
 		tanggalAwal, tanggalAkhir, tanggalRegistrasi,
 		statusSelesaiLayanan,
+		statusLayanan,
 		caraBayar,
 	)
 	if err != nil {
@@ -430,4 +436,54 @@ func (db *PasienRawatJalanController) GetListKhususCasemix(ctx *gin.Context) {
 	}
 
 	ctx.JSON(http.StatusOK, response)
+}
+
+func (c *PasienRawatJalanController) BukaLayanan(ctx *gin.Context) {
+	noRegistrasi := ctx.Param("no_registrasi")
+
+	if noRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
+		return
+	}
+
+	err := c.service.BukaLayanan(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	err = c.service.SendStatus(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"message": "Layanan berhasil dibuka",
+	})
+}
+
+func (c *PasienRawatJalanController) BatalLayanan(ctx *gin.Context) {
+	noRegistrasi := ctx.Param("no_registrasi")
+
+	if noRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
+		return
+	}
+
+	err := c.service.BatalLayanan(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	err = c.service.SendStatus(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"message": "Layanan berhasil dibatalkan",
+	})
 }

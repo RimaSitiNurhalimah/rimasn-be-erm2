@@ -110,11 +110,9 @@ func (s *orderRadiologiService) CreateOrderRadiologi(input *OrderRadiologiCreate
 			return &orderRadiologi, nil
 		}
 
-		// Jika duplikat, tunggu sebentar sebelum mencoba lagi
 		time.Sleep(time.Second)
 	}
 
-	// Jika semua retry gagal, buat dengan tambahan milidetik
 	now := time.Now()
 	nomorOrder := now.Format("20060102150405") + fmt.Sprintf("%03d", now.Nanosecond()/1e6)
 

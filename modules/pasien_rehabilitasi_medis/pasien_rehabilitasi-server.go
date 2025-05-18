@@ -54,5 +54,7 @@ func (s *PasienRehabilitasiMedisServer) Init() {
 		pasienRehabilitasiMedisRouter.GET("/getlist/selesai-layanan", pasienRehabilitasiMedisController.GetListSelesaiLayanan)
 		pasienRehabilitasiMedisRouter.GET("/getlist/by-no-registrasi/:no_registrasi", pasienRehabilitasiMedisController.GetByNoRegistrasi)
 		pasienRehabilitasiMedisRouter.GET("/getlist-all", pasienRehabilitasiMedisController.GetListKhususCasemix)
+		pasienRehabilitasiMedisRouter.PUT("/buka-layanan/:no_registrasi", pasienRehabilitasiMedisController.BukaLayanan)
+		pasienRehabilitasiMedisRouter.PUT("/batal-layanan/:no_registrasi", pasienRehabilitasiMedisController.BatalLayanan)
 	}
 }

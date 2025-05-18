@@ -17,8 +17,8 @@ import (
 )
 
 type PasienRawatJalanService interface {
-	GetList(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, tanggalRegistrasi string, statusSelesaiLayanan *bool, caraBayar string) ([]PasienRawatJalan, int64, int64, int64, int64, int64, error)
-	GetListSelesaiLayanan(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, caraBayar string, tanggalRegistrasi string, statusSelesaiLayanan *bool) ([]PasienRawatJalan, int64, error)
+	GetList(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, tanggalRegistrasi string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) ([]PasienRawatJalan, int64, int64, int64, int64, int64, error)
+	GetListSelesaiLayanan(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, caraBayar string, tanggalRegistrasi string, statusSelesaiLayanan *bool, statusLayanan string) ([]PasienRawatJalan, int64, error)
 	UpdateStatus(noRegistrasi string, status PasienRawatJalanStatus) error
 	GetByNoRegistrasi(noRegistrasi string) (PasienRawatJalan, error)
 	SendStatus(noRegistrasi string) error
@@ -26,7 +26,9 @@ type PasienRawatJalanService interface {
 	GetByKodeBooking(kodeBooking, noRegistrasi string, statusKedatangan, statusSelesaiLayanan *bool) (PasienRawatJalan, error)
 	UpdateStatusSpri(noSep string, statusSpri PasienRawatJalanStatusSpri) error
 	UpdateKirimCasemix(payload UpdateKirimCasemixPayload) error
-	GetListKhususCasemix(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, tanggalRegistrasi string, statusSelesaiLayanan *bool, caraBayar string) ([]PasienRawatJalan, int64, error)
+	GetListKhususCasemix(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, tanggalRegistrasi string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) ([]PasienRawatJalan, int64, error)
+	BukaLayanan(noRegistrasi string) error
+	BatalLayanan(noRegistrasi string) error
 }
 
 type pasienRawatJalanService struct {
@@ -49,6 +51,7 @@ func (s *pasienRawatJalanService) GetList(
 	kdDokter int64,
 	dokter, kdDokterBpjs, kdUnitLayanan, kdInstansi,
 	tanggalAwal, tanggalAkhir, tanggalRegistrasi string, statusSelesaiLayanan *bool,
+	statusLayanan string,
 	caraBayar string,
 ) ([]PasienRawatJalan, int64, int64, int64, int64, int64, error) {
 	var pasienRawatJalan []PasienRawatJalan
@@ -56,9 +59,7 @@ func (s *pasienRawatJalanService) GetList(
 	var kdUnitLayananArray []string
 
 	if kdUnitLayanan != "" {
-		// Split the kdUnitLayanan string by comma and create an array of values
 		kdUnitLayananArray = strings.Split(kdUnitLayanan, ",")
-		// Trim spaces from each value
 		for i, v := range kdUnitLayananArray {
 			kdUnitLayananArray[i] = strings.TrimSpace(v)
 		}
@@ -89,7 +90,7 @@ func (s *pasienRawatJalanService) GetList(
 	if statusSelesaiLayanan != nil {
 		query = query.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
 	} else {
-		query = query.Where("status_selesai_layanan = ?", false)
+		query = query.Where("status_selesai_layanan = ? OR status_layanan = ? AND status_layanan != ?", false, "proses", "batal")
 	}
 
 	if search != "" {
@@ -110,6 +111,9 @@ func (s *pasienRawatJalanService) GetList(
 	}
 	if kdInstansi != "" {
 		query = query.Where("kd_instalasi = ?", kdInstansi)
+	}
+	if statusLayanan != "" {
+		query = query.Where("status_layanan = ?", statusLayanan)
 	}
 
 	if tanggalRegistrasi != "" {
@@ -149,11 +153,13 @@ func (s *pasienRawatJalanService) GetList(
 		todayQuery = todayQuery.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
 	}
 	if kdUnitLayanan != "" {
-		// Use the same kdUnitLayananArray that was created earlier
 		todayQuery = todayQuery.Where("kd_unit_layanan IN ?", kdUnitLayananArray)
 	}
 	if kdInstansi != "" {
 		todayQuery = todayQuery.Where("kd_instalasi = ?", kdInstansi)
+	}
+	if statusLayanan != "" {
+		todayQuery = todayQuery.Where("status_layanan = ?", statusLayanan)
 	}
 
 	belumKonfirmasiQuery := todayQuery.Session(&gorm.Session{})
@@ -167,7 +173,7 @@ func (s *pasienRawatJalanService) GetList(
 		time.Now().Format("02-01-2006")).Count(&totalToday)
 
 	selesaiQuery := todayQuery.Session(&gorm.Session{})
-	selesaiQuery.Where("status_selesai_layanan = ? AND status_kedatangan = ?", true, true).Count(&selesai)
+	selesaiQuery.Where("status_selesai_layanan = ? OR status_layanan = ? AND status_kedatangan = ?", true, "selesai", true).Count(&selesai)
 
 	if page > 0 {
 		offset = (page - 1) * limit
@@ -177,7 +183,6 @@ func (s *pasienRawatJalanService) GetList(
 		return nil, 0, 0, 0, 0, 0, err
 	}
 
-	// Cek status billing untuk setiap pasien
 	for i := range pasienRawatJalan {
 		if pasienRawatJalan[i].NoRegistrasi == "" {
 			log.Printf("[WARN] Skipping empty NoRegistrasi at index %d", i)
@@ -198,7 +203,6 @@ func (s *pasienRawatJalanService) GetList(
 			continue
 		}
 
-		// Cek apakah ada data billing
 		if len(billingResp.Data) > 0 {
 			if billingResp.Data[0].KirimKasir != "" {
 				pasienRawatJalan[i].StatusBilling = "lengkap"
@@ -213,7 +217,7 @@ func (s *pasienRawatJalanService) GetList(
 	return pasienRawatJalan, totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai, nil
 }
 
-func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, caraBayar string, tanggalRegistrasi string, statusSelesaiLayanan *bool) ([]PasienRawatJalan, int64, error) {
+func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, caraBayar string, tanggalRegistrasi string, statusSelesaiLayanan *bool, statusLayanan string) ([]PasienRawatJalan, int64, error) {
 	var admLayanans []PasienRawatJalan
 	var totalRow int64
 	var kdUnitLayananArray []string
@@ -249,7 +253,7 @@ func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int,
 		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_rawat_jalan.no_registrasi),
 		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rawat_jalan.no_registrasi)
 	) as koding
-`).Where("status_selesai_layanan = ?", true)
+`).Where("status_selesai_layanan = ? OR status_layanan = ?", true, "selesai")
 
 	if search != "" {
 		query = query.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
@@ -288,6 +292,10 @@ func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int,
 
 	if caraBayar != "" {
 		query = query.Where("LOWER(cara_bayar) = ?", strings.ToLower(caraBayar))
+	}
+
+	if statusLayanan != "" {
+		query = query.Where("status_layanan = ?", statusLayanan)
 	}
 
 	err := query.Count(&totalRow).Error
@@ -360,6 +368,7 @@ func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string, status Pasie
 		"keterangan":             status.Keterangan,
 		"sebab_meninggal":        status.SebabMeninggal,
 		"status_pulang":          status.StatusPulang,
+		"status_layanan":         "selesai",
 	}
 
 	jenisResep := ""
@@ -419,7 +428,7 @@ func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string, status Pasie
 		statusPendaftaran, err := s.simrs.GetStatusPendaftaran(1)
 		if err != nil {
 			log.Printf("[ERROR] Gagal mendapatkan status pendaftaran: %v", err)
-		} else if statusPendaftaran.Status == "on" || statusPendaftaran.Status == "On" {
+		} else if statusPendaftaran.Status == "on" || statusPendaftaran.Status == "On" && strings.ToLower(pasien.CaraBayar) == "bpjs" {
 			payload := simrs_client.UpdateWaktuAntrianPayload{
 				Kodebooking: pasien.KodeBooking,
 				Taskid:      5,
@@ -496,7 +505,6 @@ func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string, status Pasie
 
 			if err := s.simrs.TambahAntrianFarmasi(payload); err != nil {
 				log.Printf("[ERROR] Gagal tambah antrian farmasi: %v", err)
-				// Continue execution despite the error
 			} else {
 				log.Printf("[INFO] Berhasil menambahkan antrian farmasi")
 			}
@@ -543,6 +551,7 @@ func (s *pasienRawatJalanService) SendStatus(noRegistrasi string) error {
 		StatusSelesaiLayanan: pasien.StatusSelesaiLayanan,
 		KodeBooking:          pasien.KodeBooking,
 		WaktuSelesaiLayanan:  pasien.WaktuSelesaiLayanan,
+		StatusLayanan:        pasien.StatusLayanan,
 	}
 
 	dataJson, err := json.Marshal(payload)
@@ -626,9 +635,7 @@ func (s *pasienRawatJalanService) GetAllPatientsCount(kdUnitBpjs, kdDokterBpjs, 
 func filterByParams(kdUnitBpjs, kdDokterBpjs, tanggalRegistrasi string) func(db *gorm.DB) *gorm.DB {
 	return func(db *gorm.DB) *gorm.DB {
 		if kdUnitBpjs != "" {
-			// Split the kdUnitBpjs string by comma and create an array of values
 			kdUnitBpjsArray := strings.Split(kdUnitBpjs, ",")
-			// Trim spaces from each value
 			for i, v := range kdUnitBpjsArray {
 				kdUnitBpjsArray[i] = strings.TrimSpace(v)
 			}
@@ -654,9 +661,7 @@ func (s *pasienRawatJalanService) GetByKodeBooking(kodeBooking, noRegistrasi str
 	query := s.db.Model(&PasienRawatJalan{})
 
 	if kodeBooking != "" {
-		// Split the kodeBooking string by comma and create an array of values
 		kodeBookingArray := strings.Split(kodeBooking, ",")
-		// Trim spaces from each value
 		for i, v := range kodeBookingArray {
 			kodeBookingArray[i] = strings.TrimSpace(v)
 		}
@@ -664,9 +669,7 @@ func (s *pasienRawatJalanService) GetByKodeBooking(kodeBooking, noRegistrasi str
 	}
 
 	if noRegistrasi != "" {
-		// Split the noRegistrasi string by comma and create an array of values
 		noRegistrasiArray := strings.Split(noRegistrasi, ",")
-		// Trim spaces from each value
 		for i, v := range noRegistrasiArray {
 			noRegistrasiArray[i] = strings.TrimSpace(v)
 		}
@@ -717,14 +720,12 @@ func (s *pasienRawatJalanService) UpdateStatusSpri(noSep string, statusSpri Pasi
 	return nil
 }
 
-// Add this struct for the payload
 type UpdateKirimCasemixPayload struct {
 	NoSep             string `json:"no_sep"`
 	KirimCasemix      string `json:"kirim_casemix"`
 	KeteranganKoreksi string `json:"keterangan_koreksi"`
 }
 
-// Update the service implementation
 func (s *pasienRawatJalanService) UpdateKirimCasemix(payload UpdateKirimCasemixPayload) error {
 	if payload.NoSep == "" {
 		return fmt.Errorf("no_sep tidak boleh kosong")
@@ -740,7 +741,6 @@ func (s *pasienRawatJalanService) UpdateKirimCasemix(payload UpdateKirimCasemixP
 
 	tables := []string{"erm.pasien_rawat_jalan", "erm.pasien_rawat_inap", "erm.pasien_igd", "erm.pasien_hemodialisa", "erm.pasien_kemoterapi", "erm.pasien_rehabilitasi_medis", "erm.pasien_radioterapi"}
 
-	// Track if any records were found
 	anyRecordsFound := false
 
 	for _, table := range tables {
@@ -787,6 +787,7 @@ func (s *pasienRawatJalanService) GetListKhususCasemix(
 	dokter, kdDokterBpjs, kdUnitLayanan, kdInstansi,
 	tanggalAwal, tanggalAkhir, tanggalRegistrasi string, statusSelesaiLayanan *bool,
 	caraBayar string,
+	statusLayanan string,
 ) ([]PasienRawatJalan, int64, error) {
 	var pasienRawatJalan []PasienRawatJalan
 	var totalRow int64
@@ -806,7 +807,7 @@ func (s *pasienRawatJalanService) GetListKhususCasemix(
 		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_rawat_jalan.no_registrasi),
 		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rawat_jalan.no_registrasi)
 		) as koding
-		`).Where("status_kedatangan = ?", true)
+		`).Where("status_kedatangan = ? AND status_layanan != ?", true, "batal")
 
 	if statusSelesaiLayanan != nil {
 		query = query.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
@@ -874,6 +875,9 @@ func (s *pasienRawatJalanService) GetListKhususCasemix(
 	if kdInstansi != "" {
 		todayQuery = todayQuery.Where("kd_instalasi = ?", kdInstansi)
 	}
+	if statusLayanan != "" {
+		todayQuery = todayQuery.Where("status_layanan = ?", statusLayanan)
+	}
 
 	if page > 0 {
 		offset = (page - 1) * limit
@@ -883,7 +887,6 @@ func (s *pasienRawatJalanService) GetListKhususCasemix(
 		return nil, 0, err
 	}
 
-	// Cek status billing untuk setiap pasien
 	for i := range pasienRawatJalan {
 		if pasienRawatJalan[i].NoRegistrasi == "" {
 			log.Printf("[WARN] Skipping empty NoRegistrasi at index %d", i)
@@ -904,7 +907,6 @@ func (s *pasienRawatJalanService) GetListKhususCasemix(
 			continue
 		}
 
-		// Cek apakah ada data billing
 		if len(billingResp.Data) > 0 {
 			if billingResp.Data[0].KirimKasir != "" {
 				pasienRawatJalan[i].StatusBilling = "lengkap"
@@ -917,4 +919,46 @@ func (s *pasienRawatJalanService) GetListKhususCasemix(
 	}
 
 	return pasienRawatJalan, totalRow, nil
+}
+
+func (s *pasienRawatJalanService) BukaLayanan(noRegistrasi string) error {
+	if noRegistrasi == "" {
+		return fmt.Errorf("no_registrasi tidak boleh kosong")
+	}
+
+	updates := map[string]interface{}{
+		"status_layanan":    "proses",
+		"status_kedatangan": true,
+	}
+
+	result := s.db.Model(&PasienRawatJalan{}).
+		Where("no_registrasi = ?", noRegistrasi).
+		Updates(updates)
+
+	if result.Error != nil {
+		return fmt.Errorf("gagal mengupdate status: %v", result.Error)
+	}
+
+	return nil
+}
+
+func (s *pasienRawatJalanService) BatalLayanan(noRegistrasi string) error {
+	if noRegistrasi == "" {
+		return fmt.Errorf("no_registrasi tidak boleh kosong")
+	}
+
+	updates := map[string]interface{}{
+		"status_layanan":         "batal",
+		"status_selesai_layanan": false,
+	}
+
+	result := s.db.Model(&PasienRawatJalan{}).
+		Where("no_registrasi = ?", noRegistrasi).
+		Updates(updates)
+
+	if result.Error != nil {
+		return fmt.Errorf("gagal mengupdate status: %v", result.Error)
+	}
+
+	return nil
 }
