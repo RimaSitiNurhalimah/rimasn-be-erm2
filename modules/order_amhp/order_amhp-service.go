@@ -79,7 +79,7 @@ func (s *orderAmhpService) CreateOrderAmhp(input *OrderAmhpCreate) (*OrderAmhp, 
 	}
 
 	if input.TanggalOrder == "" {
-		orderAmhp.TanggalOrder = now.Format("02-01-2006 15:04:05")
+		orderAmhp.TanggalOrder = now.Format("02-01-2006")
 	} else {
 		orderAmhp.TanggalOrder = input.TanggalOrder
 	}

@@ -244,7 +244,7 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 		}
 
 		if input.TanggalResep == "" {
-			orderObat.TanggalResep = now.Format("02-01-2006 15:04:05")
+			orderObat.TanggalResep = now.Format("02-01-2006")
 		} else {
 			orderObat.TanggalResep = input.TanggalResep
 		}
