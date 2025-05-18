@@ -67,6 +67,7 @@ type PasienRawatJalan struct {
 	NamaPetugasVerifikator  string    `json:"nama_petugas_verifikator"`
 	TipePetugasVerifikator  string    `json:"tipe_petugas_verifikator"`
 	StatusPasien            string    `json:"status_pasien"`
+	Daftar                  string    `json:"daftar"`
 	CreatedAt               time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt               time.Time `json:"-" gorm:"autoUpdateTime"`
 }
