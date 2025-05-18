@@ -71,7 +71,7 @@ func (s *pasienHemodialisaService) GetList(limit, offset, page int, kdDokter int
 	}
 
 	if caraBayar != "" {
-		baseQuery = baseQuery.Where("LOWER(cara_bayar) = ?", strings.ToLower(caraBayar))
+		baseQuery = baseQuery.Where("LOWER(cara_bayar) = ? ", strings.ToLower(caraBayar))
 	}
 
 	if statusLayanan != "" {

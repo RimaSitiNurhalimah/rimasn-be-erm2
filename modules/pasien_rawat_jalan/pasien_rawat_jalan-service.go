@@ -90,7 +90,7 @@ func (s *pasienRawatJalanService) GetList(
 	if statusSelesaiLayanan != nil {
 		query = query.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
 	} else {
-		query = query.Where("status_selesai_layanan = ? OR status_layanan = ?", false, "proses")
+		query = query.Where("status_selesai_layanan = ? OR status_layanan = ? AND status_layanan != ?", false, "proses", "batal")
 	}
 
 	if search != "" {
@@ -807,7 +807,7 @@ func (s *pasienRawatJalanService) GetListKhususCasemix(
 		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_rawat_jalan.no_registrasi),
 		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rawat_jalan.no_registrasi)
 		) as koding
-		`).Where("status_kedatangan = ?", true)
+		`).Where("status_kedatangan = ? AND status_layanan != ?", true, "batal")
 
 	if statusSelesaiLayanan != nil {
 		query = query.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
