@@ -284,7 +284,7 @@ func (s *pasienRadioterapiService) UpdateStatus(noRegistrasi string, status Pasi
 		"status_pulang":          status.StatusPulang,
 		"status_layanan":         "selesai",
 	}
-
+       
 	result := s.db.Model(&PasienRadioterapi{}).
 		Where("no_registrasi = ?", noRegistrasi).
 		Updates(updates)
