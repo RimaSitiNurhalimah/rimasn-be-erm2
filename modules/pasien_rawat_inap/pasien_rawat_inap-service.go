@@ -450,7 +450,7 @@ func (s *pasienRawatInapService) GetListKhususCasemix(limit, offset, page int, k
 			) as koding
 		`)
 
-	query = query.Where("status_kedatangan = ? AND", true).Where("status_layanan = ?", "proses").Where("status_layanan = ?", "selesai")
+	query = query.Where("status_kedatangan = ? AND status_layanan != ?", true, "batal")
 
 	// if statusSelesaiLayanan != nil {
 	// 	if *statusSelesaiLayanan == true {
