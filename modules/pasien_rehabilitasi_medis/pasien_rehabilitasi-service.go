@@ -269,6 +269,7 @@ func (s *pasienRehabilitasiMedisService) UpdateStatus(noRegistrasi string, statu
 		"keterangan":             status.Keterangan,
 		"sebab_meninggal":        status.SebabMeninggal,
 		"status_pulang":          status.StatusPulang,
+		"status_layanan":         "selesai",
 	}
 
 	result := s.db.Model(&PasienRehabilitasiMedis{}).
