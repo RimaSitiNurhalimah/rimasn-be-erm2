@@ -46,15 +46,15 @@ func NewOrderLabService(database *gorm.DB, nc *nats.Conn) OrderLabService {
 
 func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, error) {
 	// Check for existing order with same no_registrasi, same day, and same tipe_lab
-	var existingOrder OrderLab
+	// var existingOrder OrderLab
 
-	if err := s.database.Table("erm.order_lab").
-		Where("no_registrasi = ? AND tanggal_rencana_periksa = ? AND tipe_lab = ?",
-			input.NoRegistrasi, input.TanggalRencanaPeriksa, "lab_pa").
-		First(&existingOrder).Error; err == nil {
-		return nil, fmt.Errorf("sudah ada order lab dengan no_registrasi %s dan tipe_lab lab_pa di hari yang sama",
-			input.NoRegistrasi)
-	}
+	// if err := s.database.Table("erm.order_lab").
+	// 	Where("no_registrasi = ? AND tanggal_rencana_periksa = ? AND tipe_lab = ?",
+	// 		input.NoRegistrasi, input.TanggalRencanaPeriksa, "lab_pa").
+	// 	First(&existingOrder).Error; err == nil {
+	// 	return nil, fmt.Errorf("sudah ada order lab dengan no_registrasi %s dan tipe_lab lab_pa di hari yang sama",
+	// 		input.NoRegistrasi)
+	// }
 
 	// Tambah logika retry dengan delay kecil
 	maxRetries := 3
