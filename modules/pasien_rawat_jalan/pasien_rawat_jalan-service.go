@@ -416,11 +416,11 @@ func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string, status Pasie
 		log.Printf("[INFO] Mencoba update waktu antrian untuk kode booking: %s", pasien.KodeBooking)
 		log.Printf("[INFO] JenisResep yang akan dikirim ke update waktu: '%s'", jenisResep)
 
-		statusPendaftaran, err := s.simrs.GetStatusPendaftaran(1)
-		if err != nil {
-			log.Printf("[ERROR] Gagal mendapatkan status pendaftaran: %v", err)
-		} else if statusPendaftaran.Status == "on" || statusPendaftaran.Status == "On" {
-			if pasien.Daftar == "onsite" || pasien.Daftar == "Onsite" {
+		if pasien.Daftar == "onsite" || pasien.Daftar == "Onsite" {
+			statusPendaftaran, err := s.simrs.GetStatusPendaftaran(1)
+			if err != nil {
+				log.Printf("[ERROR] Gagal mendapatkan status pendaftaran: %v", err)
+			} else if statusPendaftaran.Status == "on" || statusPendaftaran.Status == "On" {
 				// cek history antrian
 				historyResp, err := s.simrs.GetCekHistoryTambahAntrian(pasien.KodeBooking)
 				if err != nil {
@@ -428,7 +428,7 @@ func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string, status Pasie
 				}
 
 				// kirim task 5 jika ada history
-				if historyResp.TotalRow > 0 {
+				if historyResp.TotalRow > 0 && historyResp.Data[0].Code == 200 {
 					payload := simrs_client.UpdateWaktuAntrianPayload{
 						Kodebooking: pasien.KodeBooking,
 						Taskid:      5,
@@ -511,7 +511,13 @@ func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string, status Pasie
 						log.Printf("[INFO] Skip tambah antrian farmasi karena sudah ada di history antrian (total_row: %d)", historyResp.TotalRow)
 					}
 				}
-			} else {
+			}
+		} else {
+			// Untuk non-onsite, cek status pendaftaran dengan parameter 2
+			statusPendaftaran, err := s.simrs.GetStatusPendaftaran(2)
+			if err != nil {
+				log.Printf("[ERROR] Gagal mendapatkan status pendaftaran: %v", err)
+			} else if statusPendaftaran.Status == "on" || statusPendaftaran.Status == "On" {
 				// Untuk non-onsite, langsung kirim task 5 tanpa cek history
 				payload := simrs_client.UpdateWaktuAntrianPayload{
 					Kodebooking: pasien.KodeBooking,

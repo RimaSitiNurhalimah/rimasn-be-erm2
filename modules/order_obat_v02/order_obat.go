@@ -46,6 +46,7 @@ type OrderObat struct {
 	StatusOrder         string    `json:"status_order" gorm:"column:status_order;type:varchar(225);"`
 	NomorAntrianFarmasi string    `json:"nomor_antrian_farmasi" gorm:"column:nomor_antrian_farmasi;type:varchar(225);"`
 	Diagnosa            string    `json:"diagnosa"`
+	Daftar              string    `json:"daftar"`
 	CreatedAt           time.Time `json:"-"`
 	UpdatedAt           time.Time `json:"-"`
 }
@@ -87,6 +88,7 @@ type OrderObatCreate struct {
 	Draf                string `json:"draf"`
 	Diagnosa            string `json:"diagnosa"`
 	NomorAntrianFarmasi string `json:"nomor_antrian_farmasi" gorm:"column:nomor_antrian_farmasi;type:varchar(225);"`
+	Daftar              string `json:"daftar"`
 }
 
 type PayloadOrderObat struct {
