@@ -448,13 +448,13 @@ func (c *PasienRawatJalanController) BukaLayanan(ctx *gin.Context) {
 
 	err := c.service.BukaLayanan(noRegistrasi)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
 	err = c.service.SendStatus(noRegistrasi)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -473,13 +473,13 @@ func (c *PasienRawatJalanController) BatalLayanan(ctx *gin.Context) {
 
 	err := c.service.BatalLayanan(noRegistrasi)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
 	err = c.service.SendStatus(noRegistrasi)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
