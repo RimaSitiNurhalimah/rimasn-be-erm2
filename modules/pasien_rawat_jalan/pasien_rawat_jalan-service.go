@@ -1046,6 +1046,20 @@ func (s *pasienRawatJalanService) BatalLayanan(noRegistrasi string) error {
 		return fmt.Errorf("no_registrasi tidak boleh kosong")
 	}
 
+	var pasien PasienRawatJalan
+	if err := s.db.Where("no_registrasi = ?", noRegistrasi).First(&pasien).Error; err != nil {
+		return fmt.Errorf("gagal mendapatkan data pasien: %v", err)
+	}
+
+	response, err := s.simrs.BatalPendaftaranRawatJalan(pasien.NoRegistrasi)
+	if err != nil {
+		return err
+	}
+
+	if response == nil {
+		return fmt.Errorf("response dari SIMRS kosong")
+	}
+
 	updates := map[string]interface{}{
 		"status_layanan":         "batal",
 		"status_selesai_layanan": false,
@@ -1056,7 +1070,7 @@ func (s *pasienRawatJalanService) BatalLayanan(noRegistrasi string) error {
 		Updates(updates)
 
 	if result.Error != nil {
-		return fmt.Errorf("gagal mengupdate status: %v", result.Error)
+		return fmt.Errorf("gagal mengupdate status di database lokal: %v", result.Error)
 	}
 
 	return nil

@@ -71,6 +71,7 @@ func (s *orderBhpService) CreateOrderBhp(input *OrderBhpCreate) (*OrderBhp, erro
 		WaktuPelaksanaan:    input.WaktuPelaksanaan,
 		TanggalPengambilan:  input.TanggalPengambilan,
 		WaktuPengambilan:    input.WaktuPengambilan,
+		TipeOrder:           input.TipeOrder,
 		CreatedAt:           now,
 	}
 
@@ -155,6 +156,7 @@ func (s *orderBhpService) UpdateOrderBhp(input *OrderBhpUpdate) (*OrderBhp, erro
 	orderBhp.KategoriKamar = input.KategoriKamar
 	orderBhp.KDBed = input.KDBed
 	orderBhp.Bed = input.Bed
+	orderBhp.TipeOrder = input.TipeOrder
 	orderBhp.UpdatedAt = time.Now()
 
 	if err := s.db.Save(&orderBhp).Error; err != nil {
@@ -393,6 +395,7 @@ func (s *orderBhpService) SendOrderBhp(nomorOrder string) error {
 			WaktuPelaksanaan:   orderBhp.WaktuPelaksanaan,
 			TanggalPengambilan: orderBhp.TanggalPengambilan,
 			WaktuPengambilan:   orderBhp.WaktuPengambilan,
+			TipeOrder:          orderBhp.TipeOrder,
 		},
 		OrderBarangBhpList: listOrderBarangBhp,
 	}
@@ -473,6 +476,7 @@ func (s *orderBhpService) SendBillingBhp(nomorOrder string) error {
 			WaktuPelaksanaan:    orderBhp.WaktuPelaksanaan,
 			TanggalPengambilan:  orderBhp.TanggalPengambilan,
 			WaktuPengambilan:    orderBhp.WaktuPengambilan,
+			TipeOrder:           orderBhp.TipeOrder,
 			Diterima:            now.Format("15:04:05"),
 			Selesai:             now.Format("15:04:05"),
 			KirimKeFarmasi:      now.Format("02-01-2006 15:04:05"),

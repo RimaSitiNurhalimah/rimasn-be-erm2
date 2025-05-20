@@ -235,6 +235,7 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 			WaktuPengambilan:    input.WaktuPengambilan,
 			NomorAntrianFarmasi: input.NomorAntrianFarmasi,
 			Daftar:              input.Daftar,
+			TipeOrder:           input.TipeOrder,
 			CreatedAt:           now,
 		}
 
@@ -891,6 +892,7 @@ func (s *orderObatService) PublishOrderObatBilling(nomorResep string) error {
 			TanggalPengambilan:  orderObat.TanggalPengambilan,
 			WaktuPengambilan:    orderObat.WaktuPengambilan,
 			Daftar:              orderObat.Daftar,
+			TipeOrder:           orderObat.TipeOrder,
 			Selesai:             now.Format("15:04:05"),
 			Diterima:            now.Format("15:04:05"),
 		},

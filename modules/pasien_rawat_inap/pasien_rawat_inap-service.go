@@ -532,6 +532,15 @@ func (s *pasienRawatInapService) BatalLayanan(noRegistrasi string) error {
 		return fmt.Errorf("no_registrasi tidak boleh kosong")
 	}
 
+	response, err := s.simrs.BatalPendaftaranRawatInap(noRegistrasi)
+	if err != nil {
+		return fmt.Errorf("gagal membatalkan pendaftaran: %v", err)
+	}
+
+	if response == nil {
+		return fmt.Errorf("response dari SIMRS kosong")
+	}
+
 	result := s.db.Model(&PasienRawatInap{}).
 		Where("no_registrasi = ?", noRegistrasi).
 		Updates(map[string]interface{}{
