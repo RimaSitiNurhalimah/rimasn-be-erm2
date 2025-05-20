@@ -69,6 +69,7 @@ type PasienRawatJalan struct {
 	StatusPasien            string    `json:"status_pasien"`
 	StatusLayanan           string    `json:"status_layanan"`
 	Daftar                  string    `json:"daftar"`
+	JenisPesertaBpjs        string    `json:"jenis_peserta_bpjs" gorm:"type:varchar(255)"`
 	CreatedAt               time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt               time.Time `json:"-" gorm:"autoUpdateTime"`
 }

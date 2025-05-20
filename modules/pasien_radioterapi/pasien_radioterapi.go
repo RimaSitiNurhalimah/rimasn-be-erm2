@@ -68,7 +68,8 @@ type PasienRadioterapi struct {
 	NamaPetugasVerifikator  string    `json:"nama_petugas_verifikator"`
 	TipePetugasVerifikator  string    `json:"tipe_petugas_verifikator"`
 	StatusPasien            string    `json:"status_pasien"`
-	StatusLayanan           string    `json:"status_layanan"`	
+	StatusLayanan           string    `json:"status_layanan"`
+	JenisPesertaBpjs        string    `json:"jenis_peserta_bpjs" gorm:"type:varchar(255)"`
 }
 
 type PasienRadioterapiStatus struct {
