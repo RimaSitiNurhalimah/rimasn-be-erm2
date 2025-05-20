@@ -69,6 +69,7 @@ func (s *orderAmhpService) CreateOrderAmhp(input *OrderAmhpCreate) (*OrderAmhp, 
 		WaktuPelaksanaan:    input.WaktuPelaksanaan,
 		TanggalPengambilan:  input.TanggalPengambilan,
 		WaktuPengambilan:    input.WaktuPengambilan,
+		TipeOrder:           input.TipeOrder,
 		CreatedAt:           now,
 	}
 
@@ -153,6 +154,7 @@ func (s *orderAmhpService) UpdateOrderAmhp(input *OrderAmhpUpdate) (*OrderAmhp, 
 	orderAmhp.KategoriKamar = input.KategoriKamar
 	orderAmhp.KDBed = input.KDBed
 	orderAmhp.Bed = input.Bed
+	orderAmhp.TipeOrder = input.TipeOrder
 	orderAmhp.UpdatedAt = time.Now()
 
 	if err := s.db.Save(&orderAmhp).Error; err != nil {
@@ -443,6 +445,7 @@ func (s *orderAmhpService) SendBillingAmhp(nomorOrder string) error {
 			WaktuPelaksanaan:    orderAmhp.WaktuPelaksanaan,
 			TanggalPengambilan:  orderAmhp.TanggalPengambilan,
 			WaktuPengambilan:    orderAmhp.WaktuPengambilan,
+			TipeOrder:           orderAmhp.TipeOrder,
 			Diterima:            now.Format("15:04:05"),
 			Selesai:             now.Format("15:04:05"),
 			KirimKeFarmasi:      now.Format("02-01-2006 15:04:05"),
