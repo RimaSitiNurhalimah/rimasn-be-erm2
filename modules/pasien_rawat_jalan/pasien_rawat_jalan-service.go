@@ -90,7 +90,7 @@ func (s *pasienRawatJalanService) GetList(
 	if statusSelesaiLayanan != nil {
 		query = query.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
 	} else {
-		query = query.Where("status_selesai_layanan = ? OR status_layanan = ? AND status_layanan != ?", false, "proses", "batal")
+		query = query.Where("status_selesai_layanan = ? AND (status_layanan != ? OR status_layanan IS NULL OR status_layanan = '' OR status_layanan = 'proses')", false, "batal")
 	}
 
 	if search != "" {
@@ -173,7 +173,7 @@ func (s *pasienRawatJalanService) GetList(
 		time.Now().Format("02-01-2006")).Count(&totalToday)
 
 	selesaiQuery := todayQuery.Session(&gorm.Session{})
-	selesaiQuery.Where("status_selesai_layanan = ? OR status_layanan = ? AND status_kedatangan = ?", true, "selesai", true).Count(&selesai)
+	selesaiQuery.Where("(status_selesai_layanan = ? OR status_layanan = ?) AND status_kedatangan = ?", true, "selesai", true).Count(&selesai)
 
 	if page > 0 {
 		offset = (page - 1) * limit
@@ -253,7 +253,7 @@ func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int,
 		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_rawat_jalan.no_registrasi),
 		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rawat_jalan.no_registrasi)
 	) as koding
-`).Where("status_selesai_layanan = ? OR status_layanan = ?", true, "selesai")
+`).Where("(status_selesai_layanan = ? OR status_layanan = ?) AND status_kedatangan = ?", true, "selesai", true)
 
 	if search != "" {
 		query = query.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
@@ -906,7 +906,7 @@ func (s *pasienRawatJalanService) GetListKhususCasemix(
 		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_rawat_jalan.no_registrasi),
 		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rawat_jalan.no_registrasi)
 		) as koding
-		`).Where("status_kedatangan = ? AND status_layanan != ?", true, "batal")
+		`).Where("status_kedatangan = ? AND (status_layanan != ? OR status_layanan IS NULL OR status_layanan = '' OR status_layanan = 'proses')", true, "batal")
 
 	if statusSelesaiLayanan != nil {
 		query = query.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)

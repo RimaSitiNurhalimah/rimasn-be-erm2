@@ -110,7 +110,7 @@ type OrderObatNonRacikan struct {
 	NamaObatPengganti string  `json:"nama_obat_pengganti" gorm:"column:nama_obat_pengganti;type:varchar(255);"`
 	JumlahObat        float64 `json:"jumlah_obat" gorm:"column:jumlah_obat;"`
 	Qty               float64 `json:"qty" gorm:"column:qty;"`
-	QtyDipenuhi       float64 `json:"qty_di_penuhi" gorm:"column:qty_di_penuhi;"`
+	QtyDiPenuhi       float64 `json:"qty_di_penuhi" gorm:"column:qty_di_penuhi;"`
 	FrekuensiX        float64 `json:"frekuensi_x" gorm:"column:frekuensi_x;"`
 	FrekuensiHari     float64 `json:"frekuensi_hari" gorm:"column:frekuensi_hari;"`
 	KdAturanPakai     int64   `json:"kd_aturan_pakai"`
@@ -155,7 +155,7 @@ type OrderObatNonRacikanCreate struct {
 	Qty               float64 `json:"qty" gorm:"column:qty;"`
 	KodeObatPengganti int64   `json:"kode_obat_pengganti" gorm:"column:kode_obat_pengganti;type:int8;"`
 	NamaObatPengganti string  `json:"nama_obat_pengganti" gorm:"column:nama_obat_pengganti;type:varchar(255);"`
-	QtyDipenuhi       float64 `json:"qty_di_penuhi" gorm:"column:qty_di_penuhi;"`
+	QtyDiPenuhi       float64 `json:"qty_di_penuhi" gorm:"column:qty_di_penuhi;"`
 	FrekuensiX        float64 `json:"frekuensi_x" gorm:"column:frekuensi_x;"`
 	FrekuensiHari     float64 `json:"frekuensi_hari" gorm:"column:frekuensi_hari;"`
 	KdAturanPakai     int64   `json:"kd_aturan_pakai"`
@@ -313,7 +313,7 @@ type TindakanLabRacikan struct {
 	KodeObatPengganti int64   `json:"kode_obat_pengganti" gorm:"column:kode_obat_pengganti;type:int8;"`
 	NamaObatPengganti string  `json:"nama_obat_pengganti" gorm:"column:nama_obat_pengganti;type:varchar(255);"`
 	Qty               float64 `json:"qty" gorm:"column:qty;"`
-	QtyDipenuhi       float64 `json:"qty_di_penuhi" gorm:"column:qty_di_penuhi;"`
+	QtyDiPenuhi       float64 `json:"qty_di_penuhi" gorm:"column:qty_di_penuhi;"`
 	KdSatuanObat      int64   `json:"kd_satuan_obat" gorm:"column:kd_satuan_obat;type:int8;"`
 	SatuanObat        string  `json:"satuan_obat" gorm:"column:satuan_obat;type:varchar(255);"`
 	HargaJual         float64 `json:"harga_jual"`
@@ -346,7 +346,7 @@ type TindakanLabRacikanCreate struct {
 	HargaJual         float64 `json:"harga_jual"`
 	KodeObatPengganti int64   `json:"kode_obat_pengganti" gorm:"column:kode_obat_pengganti;type:int8;"`
 	NamaObatPengganti string  `json:"nama_obat_pengganti" gorm:"column:nama_obat_pengganti;type:varchar(255);"`
-	QtyDipenuhi       float64 `json:"qty_di_penuhi" gorm:"column:qty_di_penuhi;"`
+	QtyDiPenuhi       float64 `json:"qty_di_penuhi" gorm:"column:qty_di_penuhi;"`
 	ExpiryDate        string  `json:"expiry_date"`
 	DibuatOleh        string  `json:"dibuat_oleh"`
 }

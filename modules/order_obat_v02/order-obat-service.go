@@ -324,14 +324,14 @@ func (s *orderObatService) CreateOrderObatNonRacikan(input *OrderObatNonRacikanC
 	if err == nil {
 		existingOrder.Qty += input.Qty
 		existingOrder.JumlahObat += input.JumlahObat
-		existingOrder.QtyDipenuhi += input.QtyDipenuhi
+		existingOrder.QtyDiPenuhi += input.QtyDiPenuhi
 
 		if err := s.database.Table("erm.order_obat_non_racikan").
 			Where("id_non_racikan = ?", existingOrder.IDNonRacikan).
 			Updates(map[string]interface{}{
 				"qty":          existingOrder.Qty,
 				"jumlah_obat":  existingOrder.JumlahObat,
-				"qty_dipenuhi": existingOrder.QtyDipenuhi,
+				"qty_di_penuhi": existingOrder.QtyDiPenuhi,
 				"updated_at":   time.Now(),
 			}).Error; err != nil {
 			return nil, fmt.Errorf("gagal mengupdate qty obat: %v", err)
@@ -359,7 +359,7 @@ func (s *orderObatService) CreateOrderObatNonRacikan(input *OrderObatNonRacikanC
 			Qty:               input.Qty,
 			KodeObatPengganti: input.KodeObatPengganti,
 			NamaObatPengganti: input.NamaObatPengganti,
-			QtyDipenuhi:       input.QtyDipenuhi,
+			QtyDiPenuhi:       input.QtyDiPenuhi,
 			FrekuensiX:        input.FrekuensiX,
 			FrekuensiHari:     input.FrekuensiHari,
 			KdAturanPakai:     input.KdAturanPakai,
@@ -481,13 +481,13 @@ func (s *orderObatService) CreateTindakanLabRacikan(input *TindakanLabRacikanCre
 
 	if err == nil {
 		existingTindakan.Qty += input.Qty
-		existingTindakan.QtyDipenuhi += input.QtyDipenuhi
+		existingTindakan.QtyDiPenuhi += input.QtyDiPenuhi
 
 		if err := s.database.Table("erm.tindakan_lab_racikan").
 			Where("id_lab_racikan = ?", existingTindakan.IDLabRacikan).
 			Updates(map[string]interface{}{
 				"qty":          existingTindakan.Qty,
-				"qty_dipenuhi": existingTindakan.QtyDipenuhi,
+				"qty_di_penuhi": existingTindakan.QtyDiPenuhi,
 				"updated_at":   time.Now(),
 			}).Error; err != nil {
 			return nil, fmt.Errorf("gagal mengupdate qty tindakan lab: %v", err)
@@ -514,7 +514,7 @@ func (s *orderObatService) CreateTindakanLabRacikan(input *TindakanLabRacikanCre
 			KodeObat:          input.KodeObat,
 			NamaObat:          input.NamaObat,
 			Qty:               input.Qty,
-			QtyDipenuhi:       input.QtyDipenuhi,
+			QtyDiPenuhi:       input.QtyDiPenuhi,
 			KodeObatPengganti: input.KodeObatPengganti,
 			NamaObatPengganti: input.NamaObatPengganti,
 			KdSatuanObat:      input.KdSatuanObat,
@@ -557,7 +557,7 @@ func (s *orderObatService) CreateBulkTindakanLabRacikan(inputs []TindakanLabRaci
 			Qty:               input.Qty,
 			KodeObatPengganti: input.KodeObatPengganti,
 			NamaObatPengganti: input.NamaObatPengganti,
-			QtyDipenuhi:       input.QtyDipenuhi,
+			QtyDiPenuhi:       input.QtyDiPenuhi,
 			KdSatuanObat:      input.KdSatuanObat,
 			SatuanObat:        input.SatuanObat,
 			HargaJual:         input.HargaJual,
