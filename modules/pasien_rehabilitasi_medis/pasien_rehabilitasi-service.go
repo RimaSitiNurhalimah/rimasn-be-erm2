@@ -70,7 +70,7 @@ func (s *pasienRehabilitasiMedisService) GetList(limit, offset, page int, kdDokt
 	if statusSelesaiLayanan != nil {
 		query = query.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
 	} else {
-		query = query.Where("status_selesai_layanan = ? OR status_layanan = ? AND status_layanan != ?", false, "proses", "batal")
+		query = query.Where("status_selesai_layanan = ? AND (status_layanan != ? OR status_layanan IS NULL OR status_layanan = '' OR status_layanan = 'proses')", false, "batal")
 	}
 
 	if kdDokter > 0 {
@@ -108,17 +108,17 @@ func (s *pasienRehabilitasiMedisService) GetList(limit, offset, page int, kdDokt
 			tanggalAwal, tanggalAkhir)
 	}
 
-	todayQuery := query.Session(&gorm.Session{})
+	todayQuery := s.db.Model(&PasienRehabilitasiMedis{})
 	todayQuery.Where("tanggal_registrasi = ?", time.Now().Format("02-01-2006")).Count(&totalToday)
 
-	belumKonfirmasiQuery := query.Session(&gorm.Session{})
+	belumKonfirmasiQuery := s.db.Model(&PasienRehabilitasiMedis{})
 	belumKonfirmasiQuery.Where("status_kedatangan = ?", false).Count(&belumKonfirmasi)
 
-	sudahKonfirmasiQuery := query.Session(&gorm.Session{})
+	sudahKonfirmasiQuery := s.db.Model(&PasienRehabilitasiMedis{})
 	sudahKonfirmasiQuery.Where("status_kedatangan = ?", true).Count(&sudahKonfirmasi)
 
-	selesaiQuery := query.Session(&gorm.Session{})
-	selesaiQuery.Where("status_selesai_layanan = ? OR status_layanan = ? AND status_kedatangan = ?", true, "selesai", true).Count(&selesai)
+	selesaiQuery := s.db.Model(&PasienRehabilitasiMedis{})
+	selesaiQuery.Where("(status_selesai_layanan = ? OR status_layanan = ?) AND status_kedatangan = ?", true, "selesai", true).Count(&selesai)
 
 	err := query.Count(&totalRow).Error
 	if err != nil {
@@ -182,7 +182,7 @@ func (s *pasienRehabilitasiMedisService) GetListSelesaiLayanan(limit, offset, pa
 		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_rehabilitasi_medis.no_registrasi),
 		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rehabilitasi_medis.no_registrasi)
 	) as koding
-`).Where("status_selesai_layanan = ? OR status_layanan = ?", true, "selesai")
+`).Where("(status_selesai_layanan = ? OR status_layanan = ?) AND status_kedatangan = ?", true, "selesai", true)
 
 	if kdDokter > 0 {
 		query = query.Where("kd_dokter = ?", kdDokter)
@@ -358,8 +358,7 @@ func (s *pasienRehabilitasiMedisService) GetListKhususCasemix(limit, offset, pag
 				(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_rehabilitasi_medis.no_registrasi),
 				(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rehabilitasi_medis.no_registrasi)
 			) as koding
-		`).
-		Where("status_kedatangan = ? AND status_layanan != ?", true, "batal")
+		`).Where("status_kedatangan = ? AND (status_layanan != ? OR status_layanan IS NULL OR status_layanan = '' OR status_layanan = 'proses')", true, "batal")
 
 	if statusSelesaiLayanan != nil {
 		query = query.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
