@@ -95,7 +95,7 @@ func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64
 	sudahKonfirmasiQuery.Where("status_kedatangan = ?", true).Count(&sudahKonfirmasi)
 
 	selesaiQuery := baseQuery.Session(&gorm.Session{})
-	selesaiQuery.Where("status_selesai_layanan = ? AND status_kedatangan = ? ", true, true).Count(&selesai)
+	selesaiQuery.Where("(status_selesai_layanan = ? OR status_layanan = ?) AND status_kedatangan = ?", true, "selesai", true).Count(&selesai)
 
 	query := baseQuery.Session(&gorm.Session{}).
 		Select(`
@@ -131,7 +131,7 @@ func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64
 	if statusSelesaiLayanan != nil {
 		query = query.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
 	} else {
-		query = query.Where("status_selesai_layanan = ? OR status_layanan = ?", false, "proses")
+		query = query.Where("status_selesai_layanan = ? AND (status_layanan != ? OR status_layanan IS NULL OR status_layanan = '' OR status_layanan = 'proses')", false, "batal")
 	}
 
 	if statusLayanan != "" {
@@ -203,8 +203,7 @@ func (s *pasienRawatInapService) GetListSelesaiLayanan(limit, offset, page int, 
 		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_rawat_inap.no_registrasi),
 		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rawat_inap.no_registrasi)
 	) as koding
-`).Where("status_selesai_layanan = ? OR status_layanan = ?", true, "selesai")
-	// Where("status_selesai_layanan = ? AND status_layanan = ?", true, "selesai")
+`).Where("(status_selesai_layanan = ? OR status_layanan = ?) AND status_kedatangan = ?", true, "selesai", true)
 
 	if kdDokter > 0 {
 		query = query.Where("kd_dokter = ?", kdDokter)
@@ -450,7 +449,7 @@ func (s *pasienRawatInapService) GetListKhususCasemix(limit, offset, page int, k
 			) as koding
 		`)
 
-	query = query.Where("status_kedatangan = ? AND status_layanan != ?", true, "batal")
+	query = query.Where("status_kedatangan = ? AND (status_layanan != ? OR status_layanan IS NULL OR status_layanan = '' OR status_layanan = 'proses')", true, "batal")
 
 	// if statusSelesaiLayanan != nil {
 	// 	if *statusSelesaiLayanan == true {
@@ -462,8 +461,6 @@ func (s *pasienRawatInapService) GetListKhususCasemix(limit, offset, page int, k
 
 	if statusSelesaiLayanan != nil {
 		query = query.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
-	} else {
-		query = query.Where("status_selesai_layanan = ? OR status_layanan = ?", false, "proses")
 	}
 
 	err := query.Count(&totalRow).Error

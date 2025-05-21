@@ -98,7 +98,7 @@ func (s *pasienHemodialisaService) GetList(limit, offset, page int, kdDokter int
 	sudahKonfirmasiQuery.Where("status_kedatangan = ?", true).Count(&sudahKonfirmasi)
 
 	selesaiQuery := baseQuery.Session(&gorm.Session{})
-	selesaiQuery.Where("status_selesai_layanan = ? OR status_layanan = ? AND status_kedatangan = ?", true, "selesai", true).Count(&selesai)
+	selesaiQuery.Where("(status_selesai_layanan = ? OR status_layanan = ?) AND status_kedatangan = ?", true, "selesai", true).Count(&selesai)
 
 	query := baseQuery.Session(&gorm.Session{}).
 		Select(`
@@ -120,13 +120,12 @@ func (s *pasienHemodialisaService) GetList(limit, offset, page int, kdDokter int
 		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = erm.pasien_hemodialisa.no_registrasi)
 	) as koding
 `).
-		Where("status_kedatangan = ?", true).
-		Where("status_layanan != ? AND status_layanan != ?", "batal", "selesai")
+		Where("status_kedatangan = ?", true)
 
 	if statusSelesaiLayanan != nil {
 		query = query.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
 	} else {
-		query = query.Where("status_selesai_layanan = ?", false)
+		query = query.Where("status_selesai_layanan = ? AND (status_layanan != ? OR status_layanan IS NULL OR status_layanan = '' OR status_layanan = 'proses')", false, "batal")
 	}
 
 	err := query.Count(&totalRow).Error
@@ -192,7 +191,8 @@ func (s *pasienHemodialisaService) GetListSelesaiLayanan(limit, offset, page int
 		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = erm.pasien_hemodialisa.no_registrasi),
 		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = erm.pasien_hemodialisa.no_registrasi)
 	) as koding
-`).Where("status_selesai_layanan = ? OR status_layanan = ? AND status_layanan != ?", true, "selesai", "batal")
+`).
+		Where("(status_selesai_layanan = ? OR status_layanan = ?) AND status_kedatangan = ?", true, "selesai", true)
 
 	if kdDokter > 0 {
 		query = query.Where("kd_dokter = ?", kdDokter)
@@ -406,8 +406,7 @@ func (s *pasienHemodialisaService) GetListKhususCasemix(limit, offset, page int,
 		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = erm.pasien_hemodialisa.no_registrasi),
 		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = erm.pasien_hemodialisa.no_registrasi)
 	) as koding
-`).
-		Where("status_kedatangan = ? AND status_layanan != ?", true, "batal")
+`).Where("status_kedatangan = ? AND (status_layanan != ? OR status_layanan IS NULL OR status_layanan = '' OR status_layanan = 'proses')", true, "batal")
 
 	if statusSelesaiLayanan != nil {
 		query = query.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
