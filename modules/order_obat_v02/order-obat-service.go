@@ -188,10 +188,8 @@ func (s *orderObatService) UpdateNonList(input *OrderObatNonListUpdate) (*OrderO
 }
 
 func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, error) {
-	// Initialize random seed
 	rand.Seed(time.Now().UnixNano())
 
-	// Try up to 5 times to generate a unique ID
 	maxRetries := 5
 	var lastError error
 
@@ -199,7 +197,6 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 		nomorResep := generateUniqueID()
 		now := time.Now()
 
-		// Check if nomor_resep already exists
 		var count int64
 		if err := s.database.Table("erm.order_obat").Where("nomor_resep = ?", nomorResep).Count(&count).Error; err != nil {
 			return nil, fmt.Errorf("gagal memeriksa nomor resep: %v", err)

@@ -330,6 +330,11 @@ func (s *orderRadiologiService) PublishOrder(nomorOrder string) error {
 		return fmt.Errorf("gagal mencari data di database: %v", err2)
 	}
 
+	// Add validation for items
+	if len(orderRadiologiItems) == 0 {
+		return fmt.Errorf("order radiologi harus memiliki minimal 1 item")
+	}
+
 	payload := PayloadTindakanOrderRadiologi{
 		OrderRadiologi: OrderRadiologi{
 			NomorOrder:            orderRadiologi.NomorOrder,
@@ -554,6 +559,11 @@ func (s *orderRadiologiService) PublishBillingRadiologi(nomorOrderOrNoRegistrasi
 			Where("nomor_order = ?", orderRadiologi.NomorOrder).
 			Find(&listTindakanRadiologi).Error; err != nil {
 			return fmt.Errorf("gagal mencari data tindakan radiologi: %v", err)
+		}
+
+		// Add validation for tindakan
+		if len(listTindakanRadiologi) == 0 {
+			return fmt.Errorf("order radiologi dengan nomor %s harus memiliki minimal 1 tindakan", orderRadiologi.NomorOrder)
 		}
 
 		if err := s.database.Table("erm.order_radiologi_items").
