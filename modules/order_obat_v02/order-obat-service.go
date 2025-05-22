@@ -328,6 +328,10 @@ func (s *orderObatService) CreateOrderObatNonRacikan(input *OrderObatNonRacikanC
 		return nil, fmt.Errorf("qty tidak boleh 0 atau kurang dari 0")
 	}
 
+	if input.NomorResep == "" {
+		return nil, fmt.Errorf("nomor resep tidak boleh kosong")
+	}
+
 	rand.Seed(time.Now().UnixNano())
 
 	maxRetries := 5
@@ -418,6 +422,11 @@ func (s *orderObatService) CreateOrderObatNonList(input *OrderObatNonListCreate)
 }
 
 func (s *orderObatService) CreateOrderObatRacikan(input *OrderObatRacikanCreate) (*OrderObatRacikan, error) {
+
+	if input.NomorResep == "" {
+		return nil, fmt.Errorf("nomor resep tidak boleh kosong")
+	}
+
 	rand.Seed(time.Now().UnixNano())
 
 	maxRetries := 5
@@ -456,6 +465,10 @@ func (s *orderObatService) CreateOrderObatRacikan(input *OrderObatRacikanCreate)
 }
 
 func (s *orderObatService) CreateTindakanLabRacikan(input *TindakanLabRacikanCreate) (*TindakanLabRacikan, error) {
+	if input.NomorResep == "" {
+		return nil, fmt.Errorf("nomor resep tidak boleh kosong")
+	}
+
 	if input.Qty <= 0 {
 		return nil, fmt.Errorf("qty tidak boleh 0 atau kurang dari 0")
 	}
