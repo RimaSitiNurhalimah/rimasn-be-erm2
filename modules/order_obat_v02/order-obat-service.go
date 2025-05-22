@@ -69,14 +69,14 @@ func generateUniqueID() string {
 
 	if currentNano == atomic.LoadInt64(&lastTime) {
 		counter := atomic.AddUint32(&idCounter, 1)
-		return fmt.Sprintf("%s%02d", now.Format("200601021504"), counter%100)
+		return fmt.Sprintf("%s%03d", now.Format("20060102150405"), counter%1000)
 	}
 
 	atomic.StoreUint32(&idCounter, 0)
 	atomic.StoreInt64(&lastTime, currentNano)
 
-	nanoSeconds := now.Nanosecond() / 10000000
-	return fmt.Sprintf("%s%02d", now.Format("200601021504"), nanoSeconds)
+	nanoSeconds := now.Nanosecond() / 1000000
+	return fmt.Sprintf("%s%03d", now.Format("20060102150405"), nanoSeconds)
 }
 
 func (s *orderObatService) UpdateRacikan(input *OrderObatRacikanUpdate) (*OrderObatRacikan, error) {
@@ -198,6 +198,17 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 	for i := 0; i < maxRetries; i++ {
 		nomorResep := generateUniqueID()
 		now := time.Now()
+
+		// Check if nomor_resep already exists
+		var count int64
+		if err := s.database.Table("erm.order_obat").Where("nomor_resep = ?", nomorResep).Count(&count).Error; err != nil {
+			return nil, fmt.Errorf("gagal memeriksa nomor resep: %v", err)
+		}
+		if count > 0 {
+			lastError = fmt.Errorf("nomor resep %s sudah ada", nomorResep)
+			time.Sleep(time.Duration(rand.Intn(100)) * time.Millisecond)
+			continue
+		}
 
 		orderObat := OrderObat{
 			NomorResep:          nomorResep,
