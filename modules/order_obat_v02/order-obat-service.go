@@ -520,6 +520,7 @@ func (s *orderObatService) CreateTindakanLabRacikan(input *TindakanLabRacikanCre
 			KdSatuanObat:      input.KdSatuanObat,
 			SatuanObat:        input.SatuanObat,
 			HargaJual:         input.HargaJual,
+			DosisObat:         input.DosisObat,
 			DibuatOleh:        input.DibuatOleh,
 			CreatedAt:         now,
 		}
