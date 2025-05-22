@@ -45,16 +45,24 @@ func NewOrderLabService(database *gorm.DB, nc *nats.Conn) OrderLabService {
 }
 
 func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, error) {
-	// Check for existing order with same no_registrasi, same day, and same tipe_lab
-	var existingOrder OrderLab
-
-	if err := s.database.Table("erm.order_lab").
-		Where("no_registrasi = ? AND tipe_lab = ? AND tanggal_rencana_periksa = ?",
-			input.NoRegistrasi, "lab_pa", input.TanggalRencanaPeriksa).
-		First(&existingOrder).Error; err == nil {
-		return nil, fmt.Errorf("sudah ada order lab dengan no_registrasi %s dan tipe_lab %s di hari yang sama",
-			input.NoRegistrasi, input.TipeLab)
+	// Check if tanggal order is today (only if TanggalOrder is provided)
+	if input.TanggalOrder != "" {
+		today := time.Now().Format("02-01-2006")
+		if input.TanggalOrder == today {
+			return nil, fmt.Errorf("tidak dapat membuat order lab untuk tanggal order hari ini, fitur ini hanya untuk backdate ,Harap input order Lewat Aplikasi ERM")
+		}
 	}
+
+	// Check for existing order with same no_registrasi, same day, and same tipe_lab
+	// var existingOrder OrderLab
+
+	// if err := s.database.Table("erm.order_lab").
+	// 	Where("no_registrasi = ? AND tanggal_rencana_periksa = ? AND tipe_lab = ?",
+	// 		input.NoRegistrasi, input.TanggalRencanaPeriksa, "lab_pa").
+	// 	First(&existingOrder).Error; err == nil {
+	// 	return nil, fmt.Errorf("sudah ada order lab dengan no_registrasi %s dan tipe_lab lab_pa di hari yang sama",
+	// 		input.NoRegistrasi)
+	// }
 
 	// Tambah logika retry dengan delay kecil
 	maxRetries := 3
@@ -104,7 +112,6 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, erro
 			Lokasi:                input.Lokasi,
 			TanggalRegistrasi:     input.TanggalRegistrasi,
 			NoAntrian:             input.NoAntrian,
-			JenisPesertaBpjs:      input.JenisPesertaBpjs,
 			WaktuOrder:            now.Format("15:04:05"),
 			Draf:                  now.Format("02-01-2006 15:04:05"),
 			TanggalOrder:          now.Format("02-01-2006"),
@@ -177,7 +184,6 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, erro
 		Lokasi:                input.Lokasi,
 		TanggalRegistrasi:     input.TanggalRegistrasi,
 		NoAntrian:             input.NoAntrian,
-		JenisPesertaBpjs:      input.JenisPesertaBpjs,
 		WaktuOrder:            now.Format("15:04:05"),
 		Draf:                  now.Format("02-01-2006 15:04:05"),
 		TanggalOrder:          now.Format("02-01-2006"),
@@ -312,8 +318,25 @@ func (s *orderLabService) Publish(nomorOrderLab string) error {
 		return fmt.Errorf("gagal mencari data di database: %v", err)
 	}
 
+	// Get order lab items first to check if there are any items
+	query := s.database.Table("erm.order_lab_items").Model(&OrderLabItems{})
+	query = query.Where("nomor_order = ?", nomorOrderLab)
+	if err := query.Find(&listOrderLabItems).Error; err != nil {
+		return fmt.Errorf("gagal mencari data order lab items: %v", err)
+	}
+
+	// Validate that there is at least one item
+	if len(listOrderLabItems) == 0 {
+		return fmt.Errorf("tidak dapat mengirim order lab karena tidak ada item yang dipilih")
+	}
+
 	if err := s.database.Table("erm.sample_lab_mk").Where("nomor_order = ?", nomorOrderLab).Find(&listSampleLabMk).Error; err != nil {
 		return fmt.Errorf("gagal mencari data sample lab mk: %v", err)
+	}
+
+	// Validate that there is at least one sample for lab_mi
+	if orderObat.TipeLab == "lab_mi" && len(listSampleLabMk) == 0 {
+		return fmt.Errorf("tidak dapat mengirim order lab mi karena tidak ada sample yang dipilih")
 	}
 
 	var topic string
@@ -326,12 +349,6 @@ func (s *orderLabService) Publish(nomorOrderLab string) error {
 		topic = "terima.order.lab.pa"
 	default:
 		return fmt.Errorf("tipe lab tidak valid: %s", orderObat.TipeLab)
-	}
-
-	query := s.database.Table("erm.order_lab_items").Model(&OrderLabItems{})
-	query = query.Where("nomor_order = ?", nomorOrderLab)
-	if err2 := query.Find(&listOrderLabItems).Error; err2 != nil {
-		return fmt.Errorf("gagal mencari data di database: %v", err2)
 	}
 
 	now := time.Now()
@@ -378,7 +395,6 @@ func (s *orderLabService) Publish(nomorOrderLab string) error {
 			TanggalRegistrasi:     orderObat.TanggalRegistrasi,
 			WaktuPemeriksaan:      orderObat.WaktuPemeriksaan,
 			NoAntrian:             orderObat.NoAntrian,
-			JenisPesertaBpjs:      orderObat.JenisPesertaBpjs,
 			KirimKeLab:            now.Format("02-01-2006 15:04:05"),
 		},
 		ListOrderLabItems: listOrderLabItems,
@@ -653,6 +669,11 @@ func (s *orderLabService) PublishTindakanLab(nomorOrderOrNoRegistrasi string) er
 			return fmt.Errorf("gagal mencari data tindakan lab: %v", err)
 		}
 
+		// Add validation for tindakan
+		if len(listTindakanLab) == 0 {
+			return fmt.Errorf("order lab dengan nomor %s harus memiliki minimal 1 tindakan", orderLab.NomorOrder)
+		}
+
 		// Get order lab items
 		if err := s.database.Table("erm.order_lab_items").
 			Where("nomor_order = ?", orderLab.NomorOrder).
@@ -730,7 +751,6 @@ func (s *orderLabService) PublishTindakanLab(nomorOrderOrNoRegistrasi string) er
 				NamaDokterLab:         orderLab.NamaDokterLab,
 				WaktuPemeriksaan:      orderLab.WaktuPemeriksaan,
 				TanggalRegistrasi:     orderLab.TanggalRegistrasi,
-				JenisPesertaBpjs:      orderLab.JenisPesertaBpjs,
 				KirimKeLab:            now.Format("02-01-2006 15:04:05"),
 				Diterima:              now.Format("15:04:05"),
 				Selesai:               now.Format("15:04:05"),
