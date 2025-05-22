@@ -42,6 +42,14 @@ func NewOrderRadiologiService(database *gorm.DB, nc *nats.Conn) OrderRadiologiSe
 }
 
 func (s *orderRadiologiService) CreateOrderRadiologi(input *OrderRadiologiCreate) (*OrderRadiologi, error) {
+
+	if input.TanggalOrder != "" {
+		today := time.Now().Format("02-01-2006")
+		if input.TanggalOrder == today {
+			return nil, fmt.Errorf("tidak dapat membuat order radiologi untuk tanggal order hari ini, fitur ini hanya untuk backdate ,Harap input order Lewat Aplikasi ERM")
+		}
+	}
+
 	// Tambah logika retry dengan delay kecil
 	maxRetries := 3
 	for i := 0; i < maxRetries; i++ {
@@ -110,9 +118,11 @@ func (s *orderRadiologiService) CreateOrderRadiologi(input *OrderRadiologiCreate
 			return &orderRadiologi, nil
 		}
 
+		// Jika duplikat, tunggu sebentar sebelum mencoba lagi
 		time.Sleep(time.Second)
 	}
 
+	// Jika semua retry gagal, buat dengan tambahan milidetik
 	now := time.Now()
 	nomorOrder := now.Format("20060102150405") + fmt.Sprintf("%03d", now.Nanosecond()/1e6)
 
@@ -326,6 +336,11 @@ func (s *orderRadiologiService) PublishOrder(nomorOrder string) error {
 	query = query.Where("nomor_order = ?", nomorOrder)
 	if err2 := query.Find(&orderRadiologiItems).Error; err2 != nil {
 		return fmt.Errorf("gagal mencari data di database: %v", err2)
+	}
+
+	// Add validation for items
+	if len(orderRadiologiItems) == 0 {
+		return fmt.Errorf("order radiologi harus memiliki minimal 1 item")
 	}
 
 	payload := PayloadTindakanOrderRadiologi{
@@ -552,6 +567,11 @@ func (s *orderRadiologiService) PublishBillingRadiologi(nomorOrderOrNoRegistrasi
 			Where("nomor_order = ?", orderRadiologi.NomorOrder).
 			Find(&listTindakanRadiologi).Error; err != nil {
 			return fmt.Errorf("gagal mencari data tindakan radiologi: %v", err)
+		}
+
+		// Add validation for tindakan
+		if len(listTindakanRadiologi) == 0 {
+			return fmt.Errorf("order radiologi dengan nomor %s harus memiliki minimal 1 tindakan", orderRadiologi.NomorOrder)
 		}
 
 		if err := s.database.Table("erm.order_radiologi_items").
