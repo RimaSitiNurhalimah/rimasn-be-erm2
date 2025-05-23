@@ -253,6 +253,10 @@ func (s *orderLabService) CreateOrderLabItems(input *OrderLabItemsCreate) (*Orde
 			KeteranganLebih:  input.KeteranganLebih,
 			TanggalHasil:     input.TanggalHasil,
 			WaktuHasil:       input.WaktuHasil,
+
+			Topografi: input.Topografi,
+			Primer:    input.Primer,
+			Morfologi: input.Morfologi,
 		}
 
 		err := s.database.Table("erm.order_lab_items").Create(&orderLabItem).Error
@@ -297,6 +301,10 @@ func (s *orderLabService) CreateOrderLabItems(input *OrderLabItemsCreate) (*Orde
 		KeteranganLebih:  input.KeteranganLebih,
 		TanggalHasil:     input.TanggalHasil,
 		WaktuHasil:       input.WaktuHasil,
+
+		Topografi: input.Topografi,
+		Primer:    input.Primer,
+		Morfologi: input.Morfologi,
 	}
 
 	if err := s.database.Table("erm.order_lab_items").Create(&orderLabItem).Error; err != nil {

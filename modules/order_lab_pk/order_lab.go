@@ -165,6 +165,10 @@ type OrderLabItems struct {
 	Catatan                    string `json:"catatan"`
 	Saran                      string `json:"saran"`
 	Kesimpulan                 string `json:"kesimpulan"`
+
+	Topografi string `json:"topografi" gorm:"column:topografi;type:text;"`
+	Primer    string `json:"primer" gorm:"column:primer;type:text;"`
+	Morfologi string `json:"morfologi" gorm:"column:morfologi;type:text;"`
 }
 
 type OrderLabItemsCreate struct {
@@ -184,6 +188,10 @@ type OrderLabItemsCreate struct {
 	KeteranganLebih  string `json:"keterangan_lebih"`
 	TanggalHasil     string `json:"tanggal_hasil" gorm:"column:tanggal_hasil"`
 	WaktuHasil       string `json:"waktu_hasil" gorm:"column:waktu_hasil"`
+
+	Topografi string `json:"topografi" gorm:"column:topografi;type:text;"`
+	Primer    string `json:"primer" gorm:"column:primer;type:text;"`
+	Morfologi string `json:"morfologi" gorm:"column:morfologi;type:text;"`
 }
 
 type OrderLabItemsUpdate struct {
@@ -201,6 +209,10 @@ type OrderLabItemsUpdate struct {
 	KeteranganNormal string `json:"keterangan_normal"`
 	TanggalHasil     string `json:"tanggal_hasil" gorm:"column:tanggal_hasil"`
 	WaktuHasil       string `json:"waktu_hasil" gorm:"column:waktu_hasil"`
+
+	Topografi string `json:"topografi" gorm:"column:topografi;type:text;"`
+	Primer    string `json:"primer" gorm:"column:primer;type:text;"`
+	Morfologi string `json:"morfologi" gorm:"column:morfologi;type:text;"`
 }
 
 type TindakanLab struct {
