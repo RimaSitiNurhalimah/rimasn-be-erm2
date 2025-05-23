@@ -329,10 +329,10 @@ func (s *orderObatService) CreateOrderObatNonRacikan(input *OrderObatNonRacikanC
 		if err := s.database.Table("erm.order_obat_non_racikan").
 			Where("id_non_racikan = ?", existingOrder.IDNonRacikan).
 			Updates(map[string]interface{}{
-				"qty":          existingOrder.Qty,
-				"jumlah_obat":  existingOrder.JumlahObat,
+				"qty":           existingOrder.Qty,
+				"jumlah_obat":   existingOrder.JumlahObat,
 				"qty_di_penuhi": existingOrder.QtyDiPenuhi,
-				"updated_at":   time.Now(),
+				"updated_at":    time.Now(),
 			}).Error; err != nil {
 			return nil, fmt.Errorf("gagal mengupdate qty obat: %v", err)
 		}
@@ -486,9 +486,9 @@ func (s *orderObatService) CreateTindakanLabRacikan(input *TindakanLabRacikanCre
 		if err := s.database.Table("erm.tindakan_lab_racikan").
 			Where("id_lab_racikan = ?", existingTindakan.IDLabRacikan).
 			Updates(map[string]interface{}{
-				"qty":          existingTindakan.Qty,
+				"qty":           existingTindakan.Qty,
 				"qty_di_penuhi": existingTindakan.QtyDiPenuhi,
-				"updated_at":   time.Now(),
+				"updated_at":    time.Now(),
 			}).Error; err != nil {
 			return nil, fmt.Errorf("gagal mengupdate qty tindakan lab: %v", err)
 		}
