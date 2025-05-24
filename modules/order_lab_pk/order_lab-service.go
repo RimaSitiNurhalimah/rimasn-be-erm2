@@ -46,8 +46,12 @@ func NewOrderLabService(database *gorm.DB, nc *nats.Conn) OrderLabService {
 
 func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, error) {
 	// Check if tanggal order is today (only if TanggalOrder is provided)
-	if input.TanggalOrder != "" {
-		today := time.Now().Format("02-01-2006")
+	if input.TanggalOrder == "" {
+		return nil, fmt.Errorf("tanggal order tidak boleh kosong")
+	}
+
+	if input.Backdate == "ya" || input.Backdate == "Ya" || input.Backdate == "YA" {
+		today := time.Now().Format("2006-01-02")
 		if input.TanggalOrder == today {
 			return nil, fmt.Errorf("tidak dapat membuat order lab untuk tanggal order hari ini, fitur ini hanya untuk backdate ,Harap input order Lewat Aplikasi ERM")
 		}
@@ -114,15 +118,12 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, erro
 			NoAntrian:             input.NoAntrian,
 			WaktuOrder:            now.Format("15:04:05"),
 			Draf:                  now.Format("02-01-2006 15:04:05"),
-			TanggalOrder:          now.Format("02-01-2006"),
+			Backdate:              input.Backdate,
+			// TanggalOrder:          now.Format("02-01-2006"),
 		}
 
 		if input.WaktuOrder != "" {
 			orderLab.WaktuOrder = input.WaktuOrder
-		}
-
-		if input.TanggalOrder != "" {
-			orderLab.TanggalOrder = input.TanggalOrder
 		}
 
 		if input.Draf != "" {
@@ -134,11 +135,9 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, erro
 			return &orderLab, nil
 		}
 
-		// Jika duplikat, tunggu sebentar sebelum mencoba lagi
 		time.Sleep(time.Second)
 	}
 
-	// Jika semua retry gagal, buat dengan tambahan milidetik
 	now := time.Now()
 	nomorOrder := now.Format("20060102150405") + fmt.Sprintf("%03d", now.Nanosecond()/1e6)
 

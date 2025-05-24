@@ -43,8 +43,12 @@ func NewOrderRadiologiService(database *gorm.DB, nc *nats.Conn) OrderRadiologiSe
 
 func (s *orderRadiologiService) CreateOrderRadiologi(input *OrderRadiologiCreate) (*OrderRadiologi, error) {
 
-	if input.TanggalOrder != "" {
-		today := time.Now().Format("02-01-2006")
+	if input.TanggalOrder == "" {
+		return nil, fmt.Errorf("tanggal order tidak boleh kosong")
+	}
+
+	if input.Backdate == "ya" || input.Backdate == "Ya" || input.Backdate == "YA" {
+		today := time.Now().Format("2006-01-02")
 		if input.TanggalOrder == today {
 			return nil, fmt.Errorf("tidak dapat membuat order radiologi untuk tanggal order hari ini, fitur ini hanya untuk backdate ,Harap input order Lewat Aplikasi ERM")
 		}
@@ -99,15 +103,16 @@ func (s *orderRadiologiService) CreateOrderRadiologi(input *OrderRadiologiCreate
 			JenisKelamin:          input.JenisKelamin,
 			TanggalRegistrasi:     input.TanggalRegistrasi,
 			NoAntrian:             input.NoAntrian,
+			Backdate:              input.Backdate,
 		}
 
 		if input.WaktuOrder == "" {
 			orderRadiologi.WaktuOrder = now.Format("15:04:05")
 		}
 
-		if input.TanggalOrder == "" {
-			orderRadiologi.TanggalOrder = now.Format("02-01-2006")
-		}
+		// if input.TanggalOrder == "" {
+		// 	orderRadiologi.TanggalOrder = now.Format("02-01-2006")
+		// }
 
 		if input.Draf == "" {
 			orderRadiologi.Draf = now.Format("02-01-2006")

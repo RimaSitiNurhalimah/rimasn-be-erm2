@@ -54,11 +54,13 @@ type OrderLab struct {
 	TanggalRegistrasi     string    `json:"tanggal_registrasi" gorm:"column:tanggal_registrasi;type:varchar(225);"`
 	NoAntrian             string    `json:"no_antrian" gorm:"column:no_antrian;type:varchar(225);"`
 	JenisPesertaBpjs      string    `json:"jenis_peserta_bpjs" gorm:"type:varchar(255)"`
+	Backdate              string    `json:"backdate" gorm:"column:backdate;type:varchar(225);"`
 	CreatedAt             time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt             time.Time `json:"-" gorm:"autoUpdateTime"`
 }
 
 type OrderLabCreate struct {
+	NomorOrder            string `json:"nomor_order" gorm:"column:nomor_order;primaryKey"`
 	TanggalLahir          string `json:"tanggal_lahir" gorm:"column:tanggal_lahir;"`
 	TujuanOrder           string `json:"tujuan_order" gorm:"column:tujuan_order;type:varchar(255);"`
 	JenisKelamin          string `json:"jenis_kelamin" gorm:"column:jenis_kelamin;type:varchar(255);"`
@@ -105,6 +107,7 @@ type OrderLabCreate struct {
 	TanggalRegistrasi     string `json:"tanggal_registrasi" gorm:"column:tanggal_registrasi;type:varchar(225);"`
 	NoAntrian             string `json:"no_antrian" gorm:"column:no_antrian;type:varchar(225);"`
 	JenisPesertaBpjs      string `json:"jenis_peserta_bpjs" gorm:"type:varchar(255)"`
+	Backdate              string `json:"backdate" gorm:"column:backdate;type:varchar(225);"`
 }
 
 type OrderLabUpdate struct {
