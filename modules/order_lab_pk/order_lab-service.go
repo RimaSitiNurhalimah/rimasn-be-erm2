@@ -45,10 +45,6 @@ func NewOrderLabService(database *gorm.DB, nc *nats.Conn) OrderLabService {
 }
 
 func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, error) {
-	// Check if tanggal order is today (only if TanggalOrder is provided)
-	if input.TanggalOrder == "" {
-		return nil, fmt.Errorf("tanggal order tidak boleh kosong")
-	}
 
 	if input.Backdate == "ya" || input.Backdate == "Ya" || input.Backdate == "YA" {
 		today := time.Now().Format("2006-01-02")
@@ -119,7 +115,11 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, erro
 			WaktuOrder:            now.Format("15:04:05"),
 			Draf:                  now.Format("02-01-2006 15:04:05"),
 			Backdate:              input.Backdate,
-			// TanggalOrder:          now.Format("02-01-2006"),
+			TanggalOrder:          input.TanggalOrder,
+		}
+
+		if input.TanggalOrder == "" {
+			orderLab.TanggalOrder = now.Format("2006-01-02")
 		}
 
 		if input.WaktuOrder != "" {
@@ -185,11 +185,15 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, erro
 		NoAntrian:             input.NoAntrian,
 		WaktuOrder:            now.Format("15:04:05"),
 		Draf:                  now.Format("02-01-2006 15:04:05"),
-		TanggalOrder:          now.Format("02-01-2006"),
+		TanggalOrder:          input.TanggalOrder,
 	}
 
 	if input.WaktuOrder != "" {
 		orderLab.WaktuOrder = input.WaktuOrder
+	}
+
+	if input.TanggalOrder == "" {
+		orderLab.TanggalOrder = now.Format("2006-01-02")
 	}
 
 	if input.TanggalOrder != "" {
