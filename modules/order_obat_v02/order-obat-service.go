@@ -1049,6 +1049,10 @@ func (s *orderObatService) GetListDetail(noReg string, limit, offset, page int, 
 		query = query.Where("kd_instalasi = ?", kdInstalasi)
 	}
 
+	if statusOrder == "farmasi" || statusOrder == "Farmasi" {
+		query = query.Where("status_order = ? OR status_order = ?", "selesai", "diterima")
+	}
+
 	if idBilling != "" {
 		query = query.Where("id_billing = ?", idBilling)
 	}
