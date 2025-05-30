@@ -55,6 +55,9 @@ type OrderLab struct {
 	NoAntrian             string    `json:"no_antrian" gorm:"column:no_antrian;type:varchar(225);"`
 	JenisPesertaBpjs      string    `json:"jenis_peserta_bpjs" gorm:"type:varchar(255)"`
 	Backdate              string    `json:"backdate" gorm:"column:backdate;type:varchar(225);"`
+	AlamatIdentitas       string    `json:"alamat_identitas" gorm:"column:alamat_identitas;type:varchar(255);"`
+	TelpIdentitas         string    `json:"telp_identitas" gorm:"column:telp_identitas;type:varchar(255);"`
+	Agama                 string    `json:"agama" gorm:"column:agama;type:varchar(255);"`
 	CreatedAt             time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt             time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -108,6 +111,9 @@ type OrderLabCreate struct {
 	NoAntrian             string `json:"no_antrian" gorm:"column:no_antrian;type:varchar(225);"`
 	JenisPesertaBpjs      string `json:"jenis_peserta_bpjs" gorm:"type:varchar(255)"`
 	Backdate              string `json:"backdate" gorm:"column:backdate;type:varchar(225);"`
+	AlamatIdentitas       string `json:"alamat_identitas" gorm:"column:alamat_identitas;type:varchar(255);"`
+	TelpIdentitas         string `json:"telp_identitas" gorm:"column:telp_identitas;type:varchar(255);"`
+	Agama                 string `json:"agama" gorm:"column:agama;type:varchar(255);"`
 }
 
 type OrderLabUpdate struct {

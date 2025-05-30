@@ -116,6 +116,9 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, erro
 			Draf:                  now.Format("02-01-2006 15:04:05"),
 			Backdate:              input.Backdate,
 			TanggalOrder:          input.TanggalOrder,
+			AlamatIdentitas:       input.AlamatIdentitas,
+			TelpIdentitas:         input.TelpIdentitas,
+			Agama:                 input.Agama,
 		}
 
 		if input.TanggalOrder == "" {
@@ -186,6 +189,9 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, erro
 		WaktuOrder:            now.Format("15:04:05"),
 		Draf:                  now.Format("02-01-2006 15:04:05"),
 		TanggalOrder:          input.TanggalOrder,
+		AlamatIdentitas:       input.AlamatIdentitas,
+		TelpIdentitas:         input.TelpIdentitas,
+		Agama:                 input.Agama,
 	}
 
 	if input.WaktuOrder != "" {
@@ -406,6 +412,9 @@ func (s *orderLabService) Publish(nomorOrderLab string) error {
 			TanggalRegistrasi:     orderObat.TanggalRegistrasi,
 			WaktuPemeriksaan:      orderObat.WaktuPemeriksaan,
 			NoAntrian:             orderObat.NoAntrian,
+			AlamatIdentitas:       orderObat.AlamatIdentitas,
+			TelpIdentitas:         orderObat.TelpIdentitas,
+			Agama:                 orderObat.Agama,
 			KirimKeLab:            now.Format("02-01-2006 15:04:05"),
 		},
 		ListOrderLabItems: listOrderLabItems,
@@ -763,6 +772,9 @@ func (s *orderLabService) PublishTindakanLab(nomorOrderOrNoRegistrasi string) er
 				NamaDokterLab:         orderLab.NamaDokterLab,
 				WaktuPemeriksaan:      orderLab.WaktuPemeriksaan,
 				TanggalRegistrasi:     orderLab.TanggalRegistrasi,
+				AlamatIdentitas:       orderLab.AlamatIdentitas,
+				TelpIdentitas:         orderLab.TelpIdentitas,
+				Agama:                 orderLab.Agama,
 				KirimKeLab:            now.Format("02-01-2006 15:04:05"),
 				Diterima:              now.Format("15:04:05"),
 				Selesai:               now.Format("15:04:05"),
