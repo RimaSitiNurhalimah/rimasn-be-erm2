@@ -58,6 +58,8 @@ type OrderLab struct {
 	AlamatIdentitas       string    `json:"alamat_identitas" gorm:"column:alamat_identitas;type:varchar(255);"`
 	TelpIdentitas         string    `json:"telp_identitas" gorm:"column:telp_identitas;type:varchar(255);"`
 	Agama                 string    `json:"agama" gorm:"column:agama;type:varchar(255);"`
+	Bangsa                string    `json:"bangsa"`
+	Suku                  string    `json:"suku"`
 	CreatedAt             time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt             time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -114,6 +116,8 @@ type OrderLabCreate struct {
 	AlamatIdentitas       string `json:"alamat_identitas" gorm:"column:alamat_identitas;type:varchar(255);"`
 	TelpIdentitas         string `json:"telp_identitas" gorm:"column:telp_identitas;type:varchar(255);"`
 	Agama                 string `json:"agama" gorm:"column:agama;type:varchar(255);"`
+	Bangsa                string `json:"bangsa"`
+	Suku                  string `json:"suku"`
 }
 
 type OrderLabUpdate struct {
