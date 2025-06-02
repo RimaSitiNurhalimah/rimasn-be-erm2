@@ -316,6 +316,7 @@ type TindakanLabRacikan struct {
 	KdSatuanObat      int64   `json:"kd_satuan_obat" gorm:"column:kd_satuan_obat;type:int8;"`
 	SatuanObat        string  `json:"satuan_obat" gorm:"column:satuan_obat;type:varchar(255);"`
 	HargaJual         float64 `json:"harga_jual"`
+	DosisObat         float64 `json:"dosis_obat"`
 
 	ExpiryDate string `json:"expiry_date"`
 
@@ -348,6 +349,7 @@ type TindakanLabRacikanCreate struct {
 	QtyDipenuhi       float64 `json:"qty_di_penuhi" gorm:"column:qty_di_penuhi;"`
 	ExpiryDate        string  `json:"expiry_date"`
 	DibuatOleh        string  `json:"dibuat_oleh"`
+	DosisObat         float64 `json:"dosis_obat"`
 }
 
 type TindakanLabRacikanUpdate struct {
@@ -361,5 +363,6 @@ type TindakanLabRacikanUpdate struct {
 	SatuanObat   string  `json:"satuan_obat" gorm:"column:satuan_obat;type:varchar(255);"`
 	HargaJual    float64 `json:"harga_jual"`
 	ExpiryDate   string  `json:"expiry_date"`
+	DosisObat    float64 `json:"dosis_obat"`
 	DibuatOleh   string  `json:"dibuat_oleh"`
 }
