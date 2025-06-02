@@ -109,7 +109,7 @@ func (c *tindakanController) GetTindakanBy(ctx *gin.Context) {
 
 	ctx.JSON(http.StatusOK, gin.H{
 		"data":      result,
-		"total_row": len(result),
+		"total_row": totalRow,
 	})
 }
 
