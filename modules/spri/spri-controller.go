@@ -49,11 +49,10 @@ func (c *SpriController) Create(ctx *gin.Context) {
 		Keterangan:        input.Keterangan,
 	}
 
-	if input.KategoriPasien != "bpjs" {
+	if input.KategoriPasien != "bpjs" && input.KategoriPasien != "Bpjs" && input.KategoriPasien != "BPJS" {
 		dokterStr := fmt.Sprintf("%03d", input.KdDokter)
 		unitStr := fmt.Sprintf("%03s", input.KdUnitLayanan)
 		currentDate := time.Now().Format("060102")
-
 
 		lastSpri, err := c.service.GetLastSpri(dokterStr + unitStr + currentDate)
 		if err != nil {
@@ -65,9 +64,9 @@ func (c *SpriController) Create(ctx *gin.Context) {
 
 			newspri.NoSpri = dokterStr + unitStr + currentDate + newUrut
 		}
-	} else if input.KategoriPasien == "bpjs" {
+	} else if input.KategoriPasien == "bpjs" || input.KategoriPasien == "Bpjs" || input.KategoriPasien == "BPJS" {
 		if input.NoSpri == "" {
-			ctx.JSON(http.StatusBadRequest, gin.H{"error": "Nomor SPRI harus diisi untuk jenis BPJS"})
+			ctx.JSON(http.StatusBadRequest, gin.H{"error": "Nomor SPRI harus diisi untuk kategori pasien BPJS"})
 			return
 		}
 		newspri.NoSpri = input.NoSpri
