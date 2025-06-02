@@ -75,8 +75,8 @@ func (c *tindakanController) GetAllTindakan(ctx *gin.Context) {
 func (c *tindakanController) GetTindakanBy(ctx *gin.Context) {
 	noRegistrasi := ctx.Query("no_registrasi")
 	noRm := ctx.Query("no_rm")
-	kdInstalasi := ctx.Query("kd_instalasi")
-	kdUnitLayanan := ctx.Query("kd_unit_layanan")
+	kdInstalasi, _ := strconv.ParseInt(ctx.Query("kd_instalasi"), 10, 64)
+	kdUnitLayanan, _ := strconv.ParseInt(ctx.Query("kd_unit_layanan"), 10, 64)
 	tglCreated := ctx.Query("date_created")
 
 	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
@@ -101,7 +101,6 @@ func (c *tindakanController) GetTindakanBy(ctx *gin.Context) {
 
 	if len(result) == 0 {
 		ctx.JSON(http.StatusOK, gin.H{
-			"message":   "Data tidak ditemukan",
 			"data":      []Tindakan{},
 			"total_row": totalRow,
 		})
@@ -110,7 +109,7 @@ func (c *tindakanController) GetTindakanBy(ctx *gin.Context) {
 
 	ctx.JSON(http.StatusOK, gin.H{
 		"data":      result,
-		"total_row": totalRow,
+		"total_row": len(result),
 	})
 }
 

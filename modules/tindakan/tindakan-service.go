@@ -12,7 +12,7 @@ import (
 
 type TindakanService interface {
 	GetAllTindakan(limit, offset, page int) ([]Tindakan, int64, error)
-	GetTindakanBy(noRegistrasi, noRm, kdInstalasi, kdUnitLayanan, tglCreated string, limit, offset, page int) ([]Tindakan, int64, error)
+	GetTindakanBy(noRegistrasi, noRm string, kdInstalasi, kdUnitLayanan int64, tglCreated string, limit, offset, page int) ([]Tindakan, int64, error)
 	GetTindakanByParameter(tipePetugas string, kdUnitLayanan, kdPetugasMedis int64, noRegistrasi, kdInstalasi string, limit, offset, page int) ([]Tindakan, int64, error)
 	CreateTindakan(input TindakanCreate) (*Tindakan, error)
 	UpdateTindakan(input TindakanEdit) (*Tindakan, error)
@@ -62,7 +62,7 @@ func (s *tindakanService) GetAllTindakan(limit, offset, page int) ([]Tindakan, i
 	return tindakans, totalRow, nil
 }
 
-func (s *tindakanService) GetTindakanBy(noRegistrasi, noRm, kdInstalasi, kdUnitLayanan, tglCreated string, limit, offset, page int) ([]Tindakan, int64, error) {
+func (s *tindakanService) GetTindakanBy(noRegistrasi, noRm string, kdInstalasi, kdUnitLayanan int64, tglCreated string, limit, offset, page int) ([]Tindakan, int64, error) {
 	var tindakans []Tindakan
 	var totalRow int64
 
@@ -82,10 +82,10 @@ func (s *tindakanService) GetTindakanBy(noRegistrasi, noRm, kdInstalasi, kdUnitL
 	if noRm != "" {
 		query = query.Where("no_rm = ?", noRm)
 	}
-	if kdInstalasi != "" {
+	if kdInstalasi > 0 {
 		query = query.Where("kd_instalasi = ?", kdInstalasi)
 	}
-	if kdUnitLayanan != "" {
+	if kdUnitLayanan > 0 {
 		query = query.Where("kd_unit_layanan = ?", kdUnitLayanan)
 	}
 	if tglCreated != "" {
