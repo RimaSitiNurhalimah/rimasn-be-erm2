@@ -176,6 +176,9 @@ type OrderObatNonRacikanUpdate struct {
 	NomorResep        string  `json:"nomor_resep" gorm:"column:nomor_resep;type:varchar(255);"`
 	KodeObat          int64   `json:"kode_obat" gorm:"column:kode_obat;type:int8;"`
 	NamaObat          string  `json:"nama_obat" gorm:"column:nama_obat;type:varchar(255);"`
+	KodeObatPengganti int64   `json:"kode_obat_pengganti" gorm:"column:kode_obat_pengganti;type:int8;"`
+	NamaObatPengganti string  `json:"nama_obat_pengganti" gorm:"column:nama_obat_pengganti;type:varchar(255);"`
+	QtyDipenuhi       float64 `json:"qty_di_penuhi" gorm:"column:qty_di_penuhi;"`
 	JumlahObat        float64 `json:"jumlah_obat" gorm:"column:jumlah_obat;"`
 	Qty               float64 `json:"qty" gorm:"column:qty;"`
 	FrekuensiX        float64 `json:"frekuensi_x" gorm:"column:frekuensi_x;"`

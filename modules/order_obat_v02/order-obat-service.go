@@ -136,6 +136,10 @@ func (s *orderObatService) UpdateNonRacikan(input *OrderObatNonRacikanUpdate) (*
 	ordernonracikan.KdAturanPakai = input.KdAturanPakai
 	ordernonracikan.KdSatuanObat = input.KdSatuanObat
 	ordernonracikan.SatuanObat = input.SatuanObat
+	ordernonracikan.AturanPakai = input.AturanPakai
+	ordernonracikan.KodeObatPengganti = input.KodeObatPengganti
+	ordernonracikan.NamaObatPengganti = input.NamaObatPengganti
+	ordernonracikan.QtyDipenuhi = input.QtyDipenuhi
 	ordernonracikan.Catatan = input.Catatan
 	ordernonracikan.HargaJual = input.HargaJual
 	ordernonracikan.KdSatuanKonsumsi = input.KdSatuanKonsumsi
