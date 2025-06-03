@@ -95,7 +95,7 @@ func (s *spriService) GetList(TglRencanaKontrol string) ([]Spri, int64, error) {
 }
 
 func (s *spriService) Update(spri *Spri) error {
-	if err := s.db.Save(spri).Error; err != nil {
+	if err := s.db.Model(&Spri{}).Where("no_registrasi = ?", spri.NoRegistrasi).Updates(spri).Error; err != nil {
 		return fmt.Errorf("gagal memperbarui SPRI: %v", err)
 	}
 	return nil
