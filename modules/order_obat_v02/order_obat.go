@@ -356,16 +356,19 @@ type TindakanLabRacikanCreate struct {
 }
 
 type TindakanLabRacikanUpdate struct {
-	IDLabRacikan string  `json:"id_lab_racikan" gorm:"primary key;column:id_lab_racikan;type:varchar(14);"`
-	NomorResep   string  `json:"nomor_resep" gorm:"column:nomor_resep;type:varchar(255);"`
-	IDRacikan    string  `json:"id_racikan" gorm:"primary key;column:id_racikan;type:varchar(14);"`
-	KodeObat     int64   `json:"kode_obat" gorm:"column:kode_obat;type:int8;"`
-	NamaObat     string  `json:"nama_obat" gorm:"column:nama_obat;type:varchar(255);"`
-	Qty          float64 `json:"qty" gorm:"column:qty;"`
-	KdSatuanObat int64   `json:"kd_satuan_obat" gorm:"column:kd_satuan_obat;type:int8;"`
-	SatuanObat   string  `json:"satuan_obat" gorm:"column:satuan_obat;type:varchar(255);"`
-	HargaJual    float64 `json:"harga_jual"`
-	ExpiryDate   string  `json:"expiry_date"`
-	DosisObat    float64 `json:"dosis_obat"`
-	DibuatOleh   string  `json:"dibuat_oleh"`
+	IDLabRacikan      string  `json:"id_lab_racikan" gorm:"primary key;column:id_lab_racikan;type:varchar(14);"`
+	NomorResep        string  `json:"nomor_resep" gorm:"column:nomor_resep;type:varchar(255);"`
+	IDRacikan         string  `json:"id_racikan" gorm:"primary key;column:id_racikan;type:varchar(14);"`
+	KodeObat          int64   `json:"kode_obat" gorm:"column:kode_obat;type:int8;"`
+	NamaObat          string  `json:"nama_obat" gorm:"column:nama_obat;type:varchar(255);"`
+	Qty               float64 `json:"qty" gorm:"column:qty;"`
+	KdSatuanObat      int64   `json:"kd_satuan_obat" gorm:"column:kd_satuan_obat;type:int8;"`
+	SatuanObat        string  `json:"satuan_obat" gorm:"column:satuan_obat;type:varchar(255);"`
+	HargaJual         float64 `json:"harga_jual"`
+	ExpiryDate        string  `json:"expiry_date"`
+	KodeObatPengganti int64   `json:"kode_obat_pengganti" gorm:"column:kode_obat_pengganti;type:int8;"`
+	NamaObatPengganti string  `json:"nama_obat_pengganti" gorm:"column:nama_obat_pengganti;type:varchar(255);"`
+	QtyDipenuhi       float64 `json:"qty_di_penuhi" gorm:"column:qty_di_penuhi;"`
+	DosisObat         float64 `json:"dosis_obat"`
+	DibuatOleh        string  `json:"dibuat_oleh"`
 }
