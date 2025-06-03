@@ -140,40 +140,42 @@ func (c *SpriController) GetByNoRm(ctx *gin.Context) {
 }
 
 func (c *SpriController) GetList(ctx *gin.Context) {
-	limit, err := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
-	if err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Parameter limit tidak valid"})
-		return
-	}
+	// limit, err := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
+	// if err != nil {
+	// 	ctx.JSON(http.StatusBadRequest, gin.H{"error": "Parameter limit tidak valid"})
+	// 	return
+	// }
 
-	offset, err := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
-	if err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Parameter offset tidak valid"})
-		return
-	}
+	// offset, err := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
+	// if err != nil {
+	// 	ctx.JSON(http.StatusBadRequest, gin.H{"error": "Parameter offset tidak valid"})
+	// 	return
+	// }
 
-	page, err := strconv.Atoi(ctx.DefaultQuery("page", "0"))
-	if err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Parameter page tidak valid"})
-		return
-	}
+	TglRencanaKontrol := ctx.DefaultQuery("tanggal_rencana_kontrol", "")
 
-	if limit < 0 {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Parameter limit tidak boleh negatif"})
-		return
-	}
+	// page, err := strconv.Atoi(ctx.DefaultQuery("page", "0"))
+	// if err != nil {
+	// 	ctx.JSON(http.StatusBadRequest, gin.H{"error": "Parameter page tidak valid"})
+	// 	return
+	// }
 
-	if offset < 0 {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Parameter offset tidak boleh negatif"})
-		return
-	}
+	// if limit < 0 {
+	// 	ctx.JSON(http.StatusBadRequest, gin.H{"error": "Parameter limit tidak boleh negatif"})
+	// 	return
+	// }
 
-	if page < 0 {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Parameter page tidak boleh negatif"})
-		return
-	}
+	// if offset < 0 {
+	// 	ctx.JSON(http.StatusBadRequest, gin.H{"error": "Parameter offset tidak boleh negatif"})
+	// 	return
+	// }
 
-	result, totalRow, err := c.service.GetList(limit, offset, page)
+	// if page < 0 {
+	// 	ctx.JSON(http.StatusBadRequest, gin.H{"error": "Parameter page tidak boleh negatif"})
+	// 	return
+	// }
+
+	result, totalRow, err := c.service.GetList(TglRencanaKontrol)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Terjadi kesalahan saat mengambil data SPRI"})
 		return
@@ -200,12 +202,12 @@ func (c *SpriController) Update(ctx *gin.Context) {
 		return
 	}
 
-	if input.NoSpri == "" {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Nomor SPRI harus diisi di body"})
+	if input.NoRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Nomor registrasi harus diisi di body"})
 		return
 	}
 
-	spri, err := c.service.GetByNoSpri(input.NoSpri)
+	spri, err := c.service.GetByNoRegistrasi(input.NoRegistrasi)
 	if err != nil {
 		ctx.JSON(http.StatusNotFound, gin.H{"error": "Data SPRI tidak ditemukan"})
 		return
@@ -213,6 +215,7 @@ func (c *SpriController) Update(ctx *gin.Context) {
 
 	spri.NoRegistrasi = input.NoRegistrasi
 	spri.NoKartu = input.NoKartu
+	spri.NoSpri = input.NoSpri
 	spri.NoRm = input.NoRm
 	spri.KdDokter = input.KdDokter
 	spri.NamaDokter = input.NamaDokter
@@ -225,7 +228,7 @@ func (c *SpriController) Update(ctx *gin.Context) {
 	spri.Keterangan = input.Keterangan
 	spri.TglSpri = input.TglSpri
 	spri.TglRencanaKontrol = input.TglRencanaKontrol
-	spri.NoRm = input.NoRm
+	spri.NoSep = input.NoSep
 
 	if err := c.service.Update(spri); err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal memperbarui SPRI"})

@@ -11,10 +11,11 @@ import (
 type SpriService interface {
 	Create(spri *Spri) error
 	GetByNoSpri(noSpri string) (*Spri, error)
-	GetList(limit, offset, page int) ([]Spri, int64, error)
+	GetList(TglRencanaKontrol string) ([]Spri, int64, error)
 	GetByNoRm(noRm string) ([]Spri, error)
 	Update(spri *Spri) error
 	GetLastSpri(prefix string) (*Spri, error)
+	GetByNoRegistrasi(noRegistrasi string) (*Spri, error)
 }
 
 type spriService struct {
@@ -68,23 +69,25 @@ func (s *spriService) GetByNoRm(noRm string) ([]Spri, error) {
 	return spris, nil
 }
 
-func (s *spriService) GetList(limit, offset, page int) ([]Spri, int64, error) {
+func (s *spriService) GetList(TglRencanaKontrol string) ([]Spri, int64, error) {
 	var spris []Spri
 	var totalRow int64
+	query := s.db.Model(&Spri{})
 
-	if limit <= 0 {
-		limit = 10
+	if TglRencanaKontrol != "" {
+		tgls := strings.Split(TglRencanaKontrol, ",")
+		for i := range tgls {
+			tgls[i] = strings.TrimSpace(tgls[i])
+		}
+		query = query.Where("tgl_rencana_kontrol IN ?", tgls)
 	}
 
-	if page > 0 {
-		offset = (page-1)*limit + offset
-	}
 
-	if err := s.db.Model(&Spri{}).Count(&totalRow).Error; err != nil {
+	if err := query.Count(&totalRow).Error; err != nil {
 		return nil, 0, fmt.Errorf("gagal menghitung total data")
 	}
 
-	if err := s.db.Order("tgl_spri DESC").Limit(limit).Offset(offset).Find(&spris).Error; err != nil {
+	if err := query.Order("tgl_spri DESC").Find(&spris).Error; err != nil {
 		return nil, 0, fmt.Errorf("gagal mengambil data")
 	}
 
@@ -103,6 +106,16 @@ func (s *spriService) GetLastSpri(prefix string) (*Spri, error) {
 	err := s.db.Where("no_spri LIKE ?", prefix+"%").Order("no_spri DESC").First(&spri).Error
 	if err != nil {
 		return nil, err
+	}
+	return &spri, nil
+}
+
+func (s *spriService) GetByNoRegistrasi(noRegistrasi string) (*Spri, error) {
+	var spri Spri
+	cleanNoRegistrasi := strings.TrimSpace(noRegistrasi)
+
+	if err := s.db.Where("TRIM(no_registrasi) LIKE TRIM(?)", cleanNoRegistrasi).First(&spri).Error; err != nil {
+		return nil, fmt.Errorf("nomor registrasi tidak ditemukan")
 	}
 	return &spri, nil
 }
