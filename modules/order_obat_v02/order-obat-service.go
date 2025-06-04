@@ -209,6 +209,10 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 		return nil, fmt.Errorf("kd petugas medis tidak boleh 0")
 	}
 
+	if input.TipeOrder == "" {
+		return nil, fmt.Errorf("tipe order tidak boleh kosong")
+	}
+
 	for i := 0; i < maxRetries; i++ {
 		nomorResep := generateUniqueID()
 		now := time.Now()
