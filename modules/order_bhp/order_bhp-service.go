@@ -392,10 +392,11 @@ func (s *orderBhpService) SendOrderBhp(nomorOrder string) error {
 	payload := PayloadOrderBhp{
 		OrderBhp: OrderBhp{
 			NomorOrder:         orderBhp.NomorOrder,
+			NoRegistrasi:       orderBhp.NoRegistrasi,
+			NoRm:               orderBhp.NoRm,
+			NamaPasien:         orderBhp.NamaPasien,
 			KdPoli:             orderBhp.KdPoli,
 			NamaPoli:           orderBhp.NamaPoli,
-			NoRegistrasi:       orderBhp.NoRegistrasi,
-			NamaPasien:         orderBhp.NamaPasien,
 			CaraBayar:          orderBhp.CaraBayar,
 			KdInstalasi:        orderBhp.KdInstalasi,
 			NamaInstalasi:      orderBhp.NamaInstalasi,
@@ -403,6 +404,7 @@ func (s *orderBhpService) SendOrderBhp(nomorOrder string) error {
 			NamaUnitPelayanan:  orderBhp.NamaUnitPelayanan,
 			TipePetugasMedis:   orderBhp.TipePetugasMedis,
 			KdPetugasMedis:     orderBhp.KdPetugasMedis,
+			NamaPetugasMedis:   orderBhp.NamaPetugasMedis,
 			KdTujuanOrder:      orderBhp.KdTujuanOrder,
 			TujuanOrder:        orderBhp.TujuanOrder,
 			TanggalOrder:       orderBhp.TanggalOrder,
@@ -417,7 +419,6 @@ func (s *orderBhpService) SendOrderBhp(nomorOrder string) error {
 			KategoriKamar:      orderBhp.KategoriKamar,
 			KDBed:              orderBhp.KDBed,
 			Bed:                orderBhp.Bed,
-			NoRm:               orderBhp.NoRm,
 			TanggalPelaksanaan: orderBhp.TanggalPelaksanaan,
 			WaktuPelaksanaan:   orderBhp.WaktuPelaksanaan,
 			TanggalPengambilan: orderBhp.TanggalPengambilan,
@@ -482,6 +483,7 @@ func (s *orderBhpService) SendBillingBhp(nomorOrder string) error {
 			NamaUnitPelayanan:   orderBhp.NamaUnitPelayanan,
 			TipePetugasMedis:    orderBhp.TipePetugasMedis,
 			KdPetugasMedis:      orderBhp.KdPetugasMedis,
+			NamaPetugasMedis:    orderBhp.NamaPetugasMedis,
 			KdTujuanOrder:       orderBhp.KdTujuanOrder,
 			TujuanOrder:         orderBhp.TujuanOrder,
 			TanggalOrder:        orderBhp.TanggalOrder,
@@ -527,8 +529,8 @@ func (s *orderBhpService) SendBillingBhp(nomorOrder string) error {
 			  diterima = ?,
 			  selesai = ?
 		  WHERE nomor_order = ?`
-	formattedTime := time.Now().Format("02-01-2006 15:04:05")
-	formattedTimeShort := time.Now().Format("15:04:05")
+	formattedTime := now.Format("02-01-2006 15:04:05")
+	formattedTimeShort := now.Format("15:04:05")
 
 	if err := s.db.Exec(query2, formattedTime, formattedTimeShort, formattedTimeShort, nomorOrder).Error; err != nil {
 		return fmt.Errorf("gagal update status selesai: %v", err)

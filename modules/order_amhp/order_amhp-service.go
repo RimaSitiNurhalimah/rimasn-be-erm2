@@ -432,6 +432,7 @@ func (s *orderAmhpService) SendBillingAmhp(nomorOrder string) error {
 		OrderAmhp: OrderAmhp{
 			NomorOrder:          orderAmhp.NomorOrder,
 			NoRegistrasi:        orderAmhp.NoRegistrasi,
+			NoRm:                orderAmhp.NoRm,
 			NamaPasien:          orderAmhp.NamaPasien,
 			CaraBayar:           orderAmhp.CaraBayar,
 			KdInstalasi:         orderAmhp.KdInstalasi,
@@ -440,6 +441,7 @@ func (s *orderAmhpService) SendBillingAmhp(nomorOrder string) error {
 			NamaUnitPelayanan:   orderAmhp.NamaUnitPelayanan,
 			TipePetugasMedis:    orderAmhp.TipePetugasMedis,
 			KdPetugasMedis:      orderAmhp.KdPetugasMedis,
+			NamaPetugasMedis:    orderAmhp.NamaPetugasMedis,
 			KdTujuanOrder:       orderAmhp.KdTujuanOrder,
 			TujuanOrder:         orderAmhp.TujuanOrder,
 			TanggalOrder:        orderAmhp.TanggalOrder,
@@ -456,7 +458,6 @@ func (s *orderAmhpService) SendBillingAmhp(nomorOrder string) error {
 			Bed:                 orderAmhp.Bed,
 			KdPetugasApoteker:   orderAmhp.KdPetugasApoteker,
 			NamaPetugasApoteker: orderAmhp.NamaPetugasApoteker,
-			NoRm:                orderAmhp.NoRm,
 			TanggalPelaksanaan:  orderAmhp.TanggalPelaksanaan,
 			WaktuPelaksanaan:    orderAmhp.WaktuPelaksanaan,
 			TanggalPengambilan:  orderAmhp.TanggalPengambilan,
@@ -465,6 +466,7 @@ func (s *orderAmhpService) SendBillingAmhp(nomorOrder string) error {
 			Diterima:            now.Format("15:04:05"),
 			Selesai:             now.Format("15:04:05"),
 			KirimKeFarmasi:      now.Format("02-01-2006 15:04:05"),
+			// StatusOrder:         orderAmhp.StatusOrder,
 		},
 		OrderBarangAmhpList: listOrderBarangAmhp,
 	}
@@ -485,8 +487,8 @@ func (s *orderAmhpService) SendBillingAmhp(nomorOrder string) error {
 			  diterima = ?,
 			  selesai = ?
 		  WHERE nomor_order = ?`
-	formattedTime := time.Now().Format("02-01-2006 15:04:05")
-	formattedTimeShort := time.Now().Format("15:04:05")
+	formattedTime := now.Format("02-01-2006 15:04:05")
+	formattedTimeShort := now.Format("15:04:05")
 
 	if err := s.db.Exec(query2, formattedTime, formattedTimeShort, formattedTimeShort, nomorOrder).Error; err != nil {
 		return fmt.Errorf("gagal update status selesai: %v", err)
