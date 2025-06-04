@@ -424,6 +424,7 @@ func (s *orderAmhpService) SendBillingAmhp(nomorOrder string) error {
 			NamaUnitPelayanan:   orderAmhp.NamaUnitPelayanan,
 			TipePetugasMedis:    orderAmhp.TipePetugasMedis,
 			KdPetugasMedis:      orderAmhp.KdPetugasMedis,
+			NamaPetugasMedis:    orderAmhp.NamaPetugasMedis,
 			KdTujuanOrder:       orderAmhp.KdTujuanOrder,
 			TujuanOrder:         orderAmhp.TujuanOrder,
 			TanggalOrder:        orderAmhp.TanggalOrder,
