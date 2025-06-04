@@ -372,4 +372,3 @@ type TindakanLabRacikanUpdate struct {
 	DosisObat         float64 `json:"dosis_obat"`
 	DibuatOleh        string  `json:"dibuat_oleh"`
 }
-

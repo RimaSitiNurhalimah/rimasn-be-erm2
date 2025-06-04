@@ -49,6 +49,10 @@ func (s *orderAmhpService) CreateOrderAmhp(input *OrderAmhpCreate) (*OrderAmhp, 
 		return nil, fmt.Errorf("kd petugas medis tidak boleh 0")
 	}
 
+	if input.TipeOrder == "" {
+		return nil, fmt.Errorf("tipe order tidak boleh kosong")
+	}
+
 	now := time.Now()
 	orderAmhp := OrderAmhp{
 		NomorOrder:          now.Format("20060102150405"),
