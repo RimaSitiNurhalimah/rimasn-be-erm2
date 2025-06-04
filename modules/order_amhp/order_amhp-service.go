@@ -37,6 +37,18 @@ func NewOrderAmhpService(db *gorm.DB, nc *nats.Conn) OrderAmhpService {
 }
 
 func (s *orderAmhpService) CreateOrderAmhp(input *OrderAmhpCreate) (*OrderAmhp, error) {
+	if input.TujuanOrder == "" {
+		return nil, fmt.Errorf("tujuan order tidak boleh kosong")
+	}
+
+	if input.NamaPetugasMedis == "" {
+		return nil, fmt.Errorf("nama petugas medis tidak boleh kosong")
+	}
+
+	if input.KdPetugasMedis == 0 {
+		return nil, fmt.Errorf("kd petugas medis tidak boleh 0")
+	}
+
 	now := time.Now()
 	orderAmhp := OrderAmhp{
 		NomorOrder:          now.Format("20060102150405"),
@@ -93,6 +105,10 @@ func (s *orderAmhpService) CreateOrderAmhp(input *OrderAmhpCreate) (*OrderAmhp, 
 }
 
 func (s *orderAmhpService) CreateOrderBarangAmhp(input *OrderBarangAmhpCreate) (*OrderBarangAmhp, error) {
+	if input.NomorOrder == "" {
+		return nil, fmt.Errorf("nomor order tidak boleh kosong")
+	}
+
 	now := time.Now()
 	orderBarangAmhp := OrderBarangAmhp{
 		IDBarangAmhp:         now.Format("20060102150405"),
@@ -416,6 +432,7 @@ func (s *orderAmhpService) SendBillingAmhp(nomorOrder string) error {
 		OrderAmhp: OrderAmhp{
 			NomorOrder:          orderAmhp.NomorOrder,
 			NoRegistrasi:        orderAmhp.NoRegistrasi,
+			NoRm:                orderAmhp.NoRm,
 			NamaPasien:          orderAmhp.NamaPasien,
 			CaraBayar:           orderAmhp.CaraBayar,
 			KdInstalasi:         orderAmhp.KdInstalasi,
@@ -441,7 +458,6 @@ func (s *orderAmhpService) SendBillingAmhp(nomorOrder string) error {
 			Bed:                 orderAmhp.Bed,
 			KdPetugasApoteker:   orderAmhp.KdPetugasApoteker,
 			NamaPetugasApoteker: orderAmhp.NamaPetugasApoteker,
-			NoRm:                orderAmhp.NoRm,
 			TanggalPelaksanaan:  orderAmhp.TanggalPelaksanaan,
 			WaktuPelaksanaan:    orderAmhp.WaktuPelaksanaan,
 			TanggalPengambilan:  orderAmhp.TanggalPengambilan,
@@ -450,6 +466,7 @@ func (s *orderAmhpService) SendBillingAmhp(nomorOrder string) error {
 			Diterima:            now.Format("15:04:05"),
 			Selesai:             now.Format("15:04:05"),
 			KirimKeFarmasi:      now.Format("02-01-2006 15:04:05"),
+			// StatusOrder:         orderAmhp.StatusOrder,
 		},
 		OrderBarangAmhpList: listOrderBarangAmhp,
 	}
@@ -470,8 +487,8 @@ func (s *orderAmhpService) SendBillingAmhp(nomorOrder string) error {
 			  diterima = ?,
 			  selesai = ?
 		  WHERE nomor_order = ?`
-	formattedTime := time.Now().Format("02-01-2006 15:04:05")
-	formattedTimeShort := time.Now().Format("15:04:05")
+	formattedTime := now.Format("02-01-2006 15:04:05")
+	formattedTimeShort := now.Format("15:04:05")
 
 	if err := s.db.Exec(query2, formattedTime, formattedTimeShort, formattedTimeShort, nomorOrder).Error; err != nil {
 		return fmt.Errorf("gagal update status selesai: %v", err)

@@ -69,14 +69,14 @@ func generateUniqueID() string {
 
 	if currentNano == atomic.LoadInt64(&lastTime) {
 		counter := atomic.AddUint32(&idCounter, 1)
-		return fmt.Sprintf("%s%02d", now.Format("200601021504"), counter%100)
+		return fmt.Sprintf("%s%03d", now.Format("20060102150405"), counter%1000)
 	}
 
 	atomic.StoreUint32(&idCounter, 0)
 	atomic.StoreInt64(&lastTime, currentNano)
 
-	nanoSeconds := now.Nanosecond() / 10000000
-	return fmt.Sprintf("%s%02d", now.Format("200601021504"), nanoSeconds)
+	nanoSeconds := now.Nanosecond() / 1000000
+	return fmt.Sprintf("%s%03d", now.Format("20060102150405"), nanoSeconds)
 }
 
 func (s *orderObatService) UpdateRacikan(input *OrderObatRacikanUpdate) (*OrderObatRacikan, error) {
@@ -136,6 +136,10 @@ func (s *orderObatService) UpdateNonRacikan(input *OrderObatNonRacikanUpdate) (*
 	ordernonracikan.KdAturanPakai = input.KdAturanPakai
 	ordernonracikan.KdSatuanObat = input.KdSatuanObat
 	ordernonracikan.SatuanObat = input.SatuanObat
+	ordernonracikan.AturanPakai = input.AturanPakai
+	ordernonracikan.KodeObatPengganti = input.KodeObatPengganti
+	ordernonracikan.NamaObatPengganti = input.NamaObatPengganti
+	ordernonracikan.QtyDipenuhi = input.QtyDipenuhi
 	ordernonracikan.Catatan = input.Catatan
 	ordernonracikan.HargaJual = input.HargaJual
 	ordernonracikan.KdSatuanKonsumsi = input.KdSatuanKonsumsi
@@ -188,16 +192,37 @@ func (s *orderObatService) UpdateNonList(input *OrderObatNonListUpdate) (*OrderO
 }
 
 func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, error) {
-	// Initialize random seed
 	rand.Seed(time.Now().UnixNano())
 
-	// Try up to 5 times to generate a unique ID
 	maxRetries := 5
 	var lastError error
+
+	if input.TujuanOrder == "" {
+		return nil, fmt.Errorf("tujuan order tidak boleh kosong")
+	}
+
+	if input.NamaPetugasMedis == "" {
+		return nil, fmt.Errorf("nama petugas medis tidak boleh kosong")
+	}
+
+	if input.KdPetugasMedis == 0 {
+		return nil, fmt.Errorf("kd petugas medis tidak boleh 0")
+	}
+
 
 	for i := 0; i < maxRetries; i++ {
 		nomorResep := generateUniqueID()
 		now := time.Now()
+
+		var count int64
+		if err := s.database.Table("erm.order_obat").Where("nomor_resep = ?", nomorResep).Count(&count).Error; err != nil {
+			return nil, fmt.Errorf("gagal memeriksa nomor resep: %v", err)
+		}
+		if count > 0 {
+			lastError = fmt.Errorf("nomor resep %s sudah ada", nomorResep)
+			time.Sleep(time.Duration(rand.Intn(100)) * time.Millisecond)
+			continue
+		}
 
 		orderObat := OrderObat{
 			NomorResep:          nomorResep,
@@ -301,6 +326,7 @@ func (s *orderObatService) CreateBilling(input *OrderObatCreate) (*OrderObat, er
 		WaktuOrder:          now.Format("15:04:05"),
 		TanggalResep:        now.Format("02-01-2006"),
 		Draf:                now.Format("02-01-2006 15:04:05"),
+		TipeOrder:           input.TipeOrder,
 		CreatedAt:           time.Now(),
 	}
 
@@ -340,6 +366,10 @@ func (s *orderObatService) CreateOrderObatNonRacikan(input *OrderObatNonRacikanC
 		return &existingOrder, nil
 	} else if !errors.Is(err, gorm.ErrRecordNotFound) {
 		return nil, fmt.Errorf("gagal memeriksa data yang ada: %v", err)
+
+	if input.NomorResep == "" {
+		return nil, fmt.Errorf("nomor resep tidak boleh kosong")
+
 	}
 
 	rand.Seed(time.Now().UnixNano())
@@ -432,6 +462,11 @@ func (s *orderObatService) CreateOrderObatNonList(input *OrderObatNonListCreate)
 }
 
 func (s *orderObatService) CreateOrderObatRacikan(input *OrderObatRacikanCreate) (*OrderObatRacikan, error) {
+
+	if input.NomorResep == "" {
+		return nil, fmt.Errorf("nomor resep tidak boleh kosong")
+	}
+
 	rand.Seed(time.Now().UnixNano())
 
 	maxRetries := 5
@@ -470,6 +505,10 @@ func (s *orderObatService) CreateOrderObatRacikan(input *OrderObatRacikanCreate)
 }
 
 func (s *orderObatService) CreateTindakanLabRacikan(input *TindakanLabRacikanCreate) (*TindakanLabRacikan, error) {
+	if input.NomorResep == "" {
+		return nil, fmt.Errorf("nomor resep tidak boleh kosong")
+	}
+
 	if input.Qty <= 0 {
 		return nil, fmt.Errorf("qty tidak boleh 0 atau kurang dari 0")
 	}
@@ -562,6 +601,7 @@ func (s *orderObatService) CreateBulkTindakanLabRacikan(inputs []TindakanLabRaci
 			KdSatuanObat:      input.KdSatuanObat,
 			SatuanObat:        input.SatuanObat,
 			HargaJual:         input.HargaJual,
+			DosisObat:         input.DosisObat,
 			DibuatOleh:        input.DibuatOleh,
 			CreatedAt:         now,
 		}

@@ -350,6 +350,10 @@ func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string, status Pasie
 		return fmt.Errorf("gagal mendapatkan data pasien: %v", err)
 	}
 
+	if status.TanggalPulang == "" {
+		return fmt.Errorf("tanggal pulang tidak boleh kosong")
+	}
+
 	tx := s.db.Begin()
 	defer func() {
 		if r := recover(); r != nil {
@@ -900,8 +904,7 @@ func (s *pasienRawatJalanService) GetListKhususCasemix(
 	}
 
 	query := s.db.Model(&PasienRawatJalan{}).
-		Select(`
-	pasien_rawat_jalan.*,
+		Select(`	pasien_rawat_jalan.*,
 	GREATEST(
 		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_rawat_jalan.no_registrasi),
 		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rawat_jalan.no_registrasi)
