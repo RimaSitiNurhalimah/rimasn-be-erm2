@@ -262,6 +262,10 @@ func (s *pasienRehabilitasiMedisService) UpdateStatus(noRegistrasi string, statu
 		return fmt.Errorf("no_registrasi tidak boleh kosong")
 	}
 
+	if status.TanggalPulang == "" {
+		return fmt.Errorf("tanggal pulang tidak boleh kosong")
+	}
+
 	updates := map[string]interface{}{
 		"status_selesai_layanan": true,
 		"waktu_selesai_layanan":  time.Now().Format("2006-01-02 15:04:05"),

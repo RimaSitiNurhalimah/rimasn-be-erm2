@@ -342,6 +342,10 @@ func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string, status Pasie
 		return fmt.Errorf("gagal mendapatkan data pasien: %v", err)
 	}
 
+	if status.TanggalPulang == "" {
+		return fmt.Errorf("tanggal pulang tidak boleh kosong")
+	}
+
 	tx := s.db.Begin()
 	defer func() {
 		if r := recover(); r != nil {

@@ -37,6 +37,18 @@ func NewOrderAmhpService(db *gorm.DB, nc *nats.Conn) OrderAmhpService {
 }
 
 func (s *orderAmhpService) CreateOrderAmhp(input *OrderAmhpCreate) (*OrderAmhp, error) {
+	if input.TujuanOrder == "" {
+		return nil, fmt.Errorf("tujuan order tidak boleh kosong")
+	}
+
+	if input.NamaPetugasMedis == "" {
+		return nil, fmt.Errorf("nama petugas medis tidak boleh kosong")
+	}
+
+	if input.KdPetugasMedis == 0 {
+		return nil, fmt.Errorf("kd petugas medis tidak boleh 0")
+	}
+
 	now := time.Now()
 	orderAmhp := OrderAmhp{
 		NomorOrder:          now.Format("20060102150405"),
@@ -93,6 +105,10 @@ func (s *orderAmhpService) CreateOrderAmhp(input *OrderAmhpCreate) (*OrderAmhp, 
 }
 
 func (s *orderAmhpService) CreateOrderBarangAmhp(input *OrderBarangAmhpCreate) (*OrderBarangAmhp, error) {
+	if input.NomorOrder == "" {
+		return nil, fmt.Errorf("nomor order tidak boleh kosong")
+	}
+
 	now := time.Now()
 	orderBarangAmhp := OrderBarangAmhp{
 		IDBarangAmhp:         now.Format("20060102150405"),

@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"strings"
 	"time"
 
 	"github.com/nats-io/nats.go"
@@ -38,6 +39,29 @@ func NewOrderBhpService(db *gorm.DB, nc *nats.Conn) OrderBhpService {
 
 func (s *orderBhpService) CreateOrderBhp(input *OrderBhpCreate) (*OrderBhp, error) {
 	now := time.Now()
+
+	if input.TujuanOrder == "" {
+		return nil, fmt.Errorf("tujuan order tidak boleh kosong")
+	}
+
+	if input.NamaPetugasMedis == "" {
+		return nil, fmt.Errorf("nama petugas medis tidak boleh kosong")
+	}
+
+	if input.KdPetugasMedis == 0 {
+		return nil, fmt.Errorf("kd petugas medis tidak boleh 0")
+	}
+
+	if strings.ToLower(input.TujuanOrder) == "poli" {
+		if input.KdPoli == 0 || input.NamaPoli == "" {
+			return nil, fmt.Errorf("Untuk tujuan poli, KdPoli dan NamaPoli tidak boleh kosong")
+		}
+	} else if strings.ToLower(input.TujuanOrder) == "ruangan" {
+		if input.KDRuangan == 0 || input.Ruangan == "" {
+			return nil, fmt.Errorf("Untuk tujuan ruangan, KdRuangan dan Ruangan tidak boleh kosong")
+		}
+	}
+
 	orderBhp := OrderBhp{
 		NomorOrder:          now.Format("20060102150405"),
 		NoRegistrasi:        input.NoRegistrasi,
@@ -95,6 +119,9 @@ func (s *orderBhpService) CreateOrderBhp(input *OrderBhpCreate) (*OrderBhp, erro
 }
 
 func (s *orderBhpService) CreateOrderBarangBhp(input *OrderBarangBhpCreate) (*OrderBarangBhp, error) {
+	if input.NomorOrder == "" {
+		return nil, fmt.Errorf("nomor order tidak boleh kosong")
+	}
 	now := time.Now()
 	orderBarangBhp := OrderBarangBhp{
 		IDBarangBhp:          now.Format("20060102150405"),

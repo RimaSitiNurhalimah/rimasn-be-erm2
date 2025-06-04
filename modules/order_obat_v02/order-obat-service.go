@@ -197,6 +197,19 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 	maxRetries := 5
 	var lastError error
 
+	if input.TujuanOrder == "" {
+		return nil, fmt.Errorf("tujuan order tidak boleh kosong")
+	}
+
+	if input.NamaPetugasMedis == "" {
+		return nil, fmt.Errorf("nama petugas medis tidak boleh kosong")
+	}
+
+	if input.KdPetugasMedis == 0 {
+		return nil, fmt.Errorf("kd petugas medis tidak boleh 0")
+	}
+
+
 	for i := 0; i < maxRetries; i++ {
 		nomorResep := generateUniqueID()
 		now := time.Now()
