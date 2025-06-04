@@ -455,6 +455,7 @@ func (s *orderBhpService) SendBillingBhp(nomorOrder string) error {
 			NamaUnitPelayanan:   orderBhp.NamaUnitPelayanan,
 			TipePetugasMedis:    orderBhp.TipePetugasMedis,
 			KdPetugasMedis:      orderBhp.KdPetugasMedis,
+			NamaPetugasMedis:    orderBhp.NamaPetugasMedis,
 			KdTujuanOrder:       orderBhp.KdTujuanOrder,
 			TujuanOrder:         orderBhp.TujuanOrder,
 			TanggalOrder:        orderBhp.TanggalOrder,
