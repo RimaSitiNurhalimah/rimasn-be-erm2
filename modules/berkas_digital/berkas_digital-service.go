@@ -84,6 +84,18 @@ func (service *berkasDigitalService) GetList(limit, offset, page int64, search s
 		return nil, 0, fmt.Errorf("gagal mengambil data: %w", err)
 	}
 
+	// Generate Minio URLs for each record
+	for i := range berkas {
+		if berkas[i].File != "" {
+			url, err := helper.GetMinioURL(berkas[i].File, helper.BERKAS_DIGITAL)
+			if err != nil {
+				log.Printf("error: Tidak dapat mengambil URL file untuk ID %s: %v", berkas[i].ID, err)
+			} else {
+				berkas[i].UrlFile = url
+			}
+		}
+	}
+
 	return berkas, totalData, nil
 }
 
@@ -147,6 +159,18 @@ func (service *berkasDigitalService) GetByNoRM(noRM string) ([]BerkasDigital, er
 		return []BerkasDigital{}, nil
 	}
 
+	// Generate Minio URLs for each record
+	for i := range hasil {
+		if hasil[i].File != "" {
+			url, err := helper.GetMinioURL(hasil[i].File, helper.BERKAS_DIGITAL)
+			if err != nil {
+				log.Printf("error: Tidak dapat mengambil URL file untuk ID %s: %v", hasil[i].ID, err)
+			} else {
+				hasil[i].UrlFile = url
+			}
+		}
+	}
+
 	return hasil, nil
 }
 
@@ -161,6 +185,18 @@ func (service *berkasDigitalService) GetByNoRegistrasi(noRegistrasi string) ([]B
 
 	if len(hasil) == 0 {
 		return []BerkasDigital{}, nil
+	}
+
+	// Generate Minio URLs for each record
+	for i := range hasil {
+		if hasil[i].File != "" {
+			url, err := helper.GetMinioURL(hasil[i].File, helper.BERKAS_DIGITAL)
+			if err != nil {
+				log.Printf("error: Tidak dapat mengambil URL file untuk ID %s: %v", hasil[i].ID, err)
+			} else {
+				hasil[i].UrlFile = url
+			}
+		}
 	}
 
 	return hasil, nil

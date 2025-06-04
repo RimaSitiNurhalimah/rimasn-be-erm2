@@ -6,6 +6,7 @@ import (
 	"io"
 	"log"
 	"mime/multipart"
+
 	// "path/filepath"
 	"time"
 
@@ -117,7 +118,6 @@ func UploadToMinio(file *multipart.FileHeader, jenis string) (string, error) {
 
 	return filename, nil
 }
-
 
 func DeleteFromMinio(filename string, jenis string) error {
 	config, err := LoadConfig(".")
@@ -337,7 +337,7 @@ func GetMinioURL(filename string, jenis string) (string, error) {
 	presignedURL, err := minioClient.PresignedGetObject(context.Background(),
 		bucketName,
 		objectName,
-		time.Hour*12,
+		time.Hour*24*7,
 		nil,
 	)
 	if err != nil {
