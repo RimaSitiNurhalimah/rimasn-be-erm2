@@ -143,6 +143,11 @@ type OrderObatNonRacikan struct {
 	ExpiryDate                string  `json:"expiry_date"`
 	DibuatOleh                string  `json:"dibuat_oleh"`
 
+	TotalJumlahObat         float64 `json:"total_jumlah_obat" gorm:"column:total_jumlah_obat;"`
+	CaraPenggunaan          string  `json:"cara_penggunaan" gorm:"column:cara_penggunaan;"`
+	TotalJumlahObatApoteker float64 `json:"total_jumlah_obat_apoteker" gorm:"column:total_jumlah_obat_apoteker;"`
+	CaraPenggunaanApoteker  string  `json:"cara_penggunaan_apoteker" gorm:"column:cara_penggunaan_apoteker;"`
+
 	CreatedAt time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt time.Time `json:"-" gorm:"autoCreateTime"`
 }
@@ -169,6 +174,11 @@ type OrderObatNonRacikanCreate struct {
 	TotalHariKonsumsi int64   `json:"total_hari_konsumsi" gorm:"column:total_hari_konsumsi;type:int8;"`
 	ExpiryDate        string  `json:"expiry_date"`
 	DibuatOleh        string  `json:"dibuat_oleh"`
+
+	TotalJumlahObat         float64 `json:"total_jumlah_obat" gorm:"column:total_jumlah_obat;"`
+	CaraPenggunaan          string  `json:"cara_penggunaan" gorm:"column:cara_penggunaan;"`
+	TotalJumlahObatApoteker float64 `json:"total_jumlah_obat_apoteker" gorm:"column:total_jumlah_obat_apoteker;"`
+	CaraPenggunaanApoteker  string  `json:"cara_penggunaan_apoteker" gorm:"column:cara_penggunaan_apoteker;"`
 }
 
 type OrderObatNonRacikanUpdate struct {
@@ -194,6 +204,11 @@ type OrderObatNonRacikanUpdate struct {
 	TotalHariKonsumsi int64   `json:"total_hari_konsumsi" gorm:"column:total_hari_konsumsi;type:int8;"`
 	ExpiryDate        string  `json:"expiry_date"`
 	DibuatOleh        string  `json:"dibuat_oleh"`
+
+	TotalJumlahObat         float64 `json:"total_jumlah_obat" gorm:"column:total_jumlah_obat;"`
+	CaraPenggunaan          string  `json:"cara_penggunaan" gorm:"column:cara_penggunaan;"`
+	TotalJumlahObatApoteker float64 `json:"total_jumlah_obat_apoteker" gorm:"column:total_jumlah_obat_apoteker;"`
+	CaraPenggunaanApoteker  string  `json:"cara_penggunaan_apoteker" gorm:"column:cara_penggunaan_apoteker;"`
 
 	UpdatedAt time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -270,6 +285,8 @@ type OrderObatRacikan struct {
 	CatatanApoteker           string  `json:"catatan_apoteker"`
 	ExpiryDate                string  `json:"expiry_date"`
 	DibuatOleh                string  `json:"dibuat_oleh"`
+	CaraPenggunaan            string  `json:"cara_penggunaan" gorm:"column:cara_penggunaan;"`
+	CaraPenggunaanApoteker    string  `json:"cara_penggunaan_apoteker" gorm:"column:cara_penggunaan_apoteker;"`
 
 	CreatedAt time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt time.Time `json:"-" gorm:"autoUpdateTime"`
@@ -287,7 +304,9 @@ type OrderObatRacikanCreate struct {
 	KdAturanPakai     int64   `json:"kd_aturan_pakai"`
 	AturanPakai       string  `json:"aturan_pakai" gorm:"column:aturan_pakai;type:varchar(255);"`
 	// ExpiryDate        string  `json:"expiry_date"`
-	DibuatOleh string `json:"dibuat_oleh"`
+	DibuatOleh             string `json:"dibuat_oleh"`
+	CaraPenggunaan         string `json:"cara_penggunaan" gorm:"column:cara_penggunaan;"`
+	CaraPenggunaanApoteker string `json:"cara_penggunaan_apoteker" gorm:"column:cara_penggunaan_apoteker;"`
 }
 
 type OrderObatRacikanUpdate struct {
@@ -303,7 +322,9 @@ type OrderObatRacikanUpdate struct {
 	KdAturanPakai     int64   `json:"kd_aturan_pakai"`
 	AturanPakai       string  `json:"aturan_pakai" gorm:"column:aturan_pakai;type:varchar(255);"`
 	// ExpiryDate        string  `json:"expiry_date"`
-	DibuatOleh string `json:"dibuat_oleh"`
+	DibuatOleh             string `json:"dibuat_oleh"`
+	CaraPenggunaan         string `json:"cara_penggunaan" gorm:"column:cara_penggunaan;"`
+	CaraPenggunaanApoteker string `json:"cara_penggunaan_apoteker" gorm:"column:cara_penggunaan_apoteker;"`
 }
 
 type TindakanLabRacikan struct {
@@ -334,6 +355,11 @@ type TindakanLabRacikan struct {
 	CatatanApoteker       string  `json:"catatan_apoteker"`
 	DibuatOleh            string  `json:"dibuat_oleh"`
 
+	TotalJumlahObat         float64 `json:"total_jumlah_obat" gorm:"column:total_jumlah_obat;"`
+	CaraPenggunaan          string  `json:"cara_penggunaan" gorm:"column:cara_penggunaan;"`
+	TotalJumlahObatApoteker float64 `json:"total_jumlah_obat_apoteker" gorm:"column:total_jumlah_obat_apoteker;"`
+	CaraPenggunaanApoteker  string  `json:"cara_penggunaan_apoteker" gorm:"column:cara_penggunaan_apoteker;"`
+
 	CreatedAt time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -353,6 +379,11 @@ type TindakanLabRacikanCreate struct {
 	ExpiryDate        string  `json:"expiry_date"`
 	DibuatOleh        string  `json:"dibuat_oleh"`
 	DosisObat         float64 `json:"dosis_obat"`
+
+	TotalJumlahObat         float64 `json:"total_jumlah_obat" gorm:"column:total_jumlah_obat;"`
+	CaraPenggunaan          string  `json:"cara_penggunaan" gorm:"column:cara_penggunaan;"`
+	TotalJumlahObatApoteker float64 `json:"total_jumlah_obat_apoteker" gorm:"column:total_jumlah_obat_apoteker;"`
+	CaraPenggunaanApoteker  string  `json:"cara_penggunaan_apoteker" gorm:"column:cara_penggunaan_apoteker;"`
 }
 
 type TindakanLabRacikanUpdate struct {
@@ -371,4 +402,9 @@ type TindakanLabRacikanUpdate struct {
 	QtyDipenuhi       float64 `json:"qty_di_penuhi" gorm:"column:qty_di_penuhi;"`
 	DosisObat         float64 `json:"dosis_obat"`
 	DibuatOleh        string  `json:"dibuat_oleh"`
+
+	TotalJumlahObat         float64 `json:"total_jumlah_obat" gorm:"column:total_jumlah_obat;"`
+	CaraPenggunaan          string  `json:"cara_penggunaan" gorm:"column:cara_penggunaan;"`
+	TotalJumlahObatApoteker float64 `json:"total_jumlah_obat_apoteker" gorm:"column:total_jumlah_obat_apoteker;"`
+	CaraPenggunaanApoteker  string  `json:"cara_penggunaan_apoteker" gorm:"column:cara_penggunaan_apoteker;"`
 }
