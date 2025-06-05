@@ -827,6 +827,7 @@ func (s *orderLabService) CreateTindakanLab(input *TindakanLabCreate) (*Tindakan
 			NamaTindakan:     input.NamaTindakan,
 			Biaya:            input.Biaya,
 			DukunganAnestesi: input.DukunganAnestesi,
+			
 		}
 
 		err := s.database.Table("erm.tindakan_lab").Create(&tindakan).Error
