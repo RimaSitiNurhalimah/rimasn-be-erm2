@@ -47,7 +47,7 @@ func NewOrderLabService(database *gorm.DB, nc *nats.Conn) OrderLabService {
 func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, error) {
 	// Check if tanggal order is today (only if TanggalOrder is provided)
 	if input.TanggalOrder != "" {
-		today := time.Now().Format("02-01-2006")
+		today := time.Now().Format("2006-01-02")
 		if input.TanggalOrder == today {
 			return nil, fmt.Errorf("tidak dapat membuat order lab untuk tanggal order hari ini, fitur ini hanya untuk backdate ,Harap input order Lewat Aplikasi ERM")
 		}
@@ -63,7 +63,6 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, erro
 	// 	return nil, fmt.Errorf("sudah ada order lab dengan no_registrasi %s dan tipe_lab lab_pa di hari yang sama",
 	// 		input.NoRegistrasi)
 	// }
-
 
 	// Check for existing order with same no_registrasi, same day, and same tipe_lab
 	// var existingOrder OrderLab
