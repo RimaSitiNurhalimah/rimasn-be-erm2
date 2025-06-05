@@ -102,6 +102,8 @@ func (s *orderObatService) UpdateRacikan(input *OrderObatRacikanUpdate) (*OrderO
 	orderracikan.AturanPakai = input.AturanPakai
 	orderracikan.CaraPenggunaan = input.CaraPenggunaan
 	orderracikan.CaraPenggunaanApoteker = input.CaraPenggunaanApoteker
+	orderracikan.TotalJumlahObat = input.TotalJumlahObat
+	orderracikan.TotalJumlahObatApoteker = input.TotalJumlahObatApoteker
 	// orderracikan.ExpiryDate = input.ExpiryDate
 
 	if err := s.database.Table("erm.order_obat_racikan").
@@ -464,21 +466,23 @@ func (s *orderObatService) CreateOrderObatRacikan(input *OrderObatRacikanCreate)
 		now := time.Now()
 
 		orderObat := OrderObatRacikan{
-			IDRacikan:              idRacikan,
-			NomorResep:             input.NomorResep,
-			NamaRacikan:            input.NamaRacikan,
-			FrekuensiX:             input.FrekuensiX,
-			FrekuensiHari:          input.FrekuensiHari,
-			Catatan:                input.Catatan,
-			TotalHariKonsumsi:      input.TotalHariKonsumsi,
-			KdSatuanKonsumsi:       input.KdSatuanKonsumsi,
-			SatuanKonsumsi:         input.SatuanKonsumsi,
-			KdAturanPakai:          input.KdAturanPakai,
-			AturanPakai:            input.AturanPakai,
-			DibuatOleh:             input.DibuatOleh,
-			CaraPenggunaan:         input.CaraPenggunaan,
-			CaraPenggunaanApoteker: input.CaraPenggunaanApoteker,
-			CreatedAt:              now,
+			IDRacikan:               idRacikan,
+			NomorResep:              input.NomorResep,
+			NamaRacikan:             input.NamaRacikan,
+			FrekuensiX:              input.FrekuensiX,
+			FrekuensiHari:           input.FrekuensiHari,
+			Catatan:                 input.Catatan,
+			TotalHariKonsumsi:       input.TotalHariKonsumsi,
+			KdSatuanKonsumsi:        input.KdSatuanKonsumsi,
+			SatuanKonsumsi:          input.SatuanKonsumsi,
+			KdAturanPakai:           input.KdAturanPakai,
+			AturanPakai:             input.AturanPakai,
+			DibuatOleh:              input.DibuatOleh,
+			CaraPenggunaan:          input.CaraPenggunaan,
+			CaraPenggunaanApoteker:  input.CaraPenggunaanApoteker,
+			TotalJumlahObat:         input.TotalJumlahObat,
+			TotalJumlahObatApoteker: input.TotalJumlahObatApoteker,
+			CreatedAt:               now,
 		}
 
 		err := s.database.Table("erm.order_obat_racikan").Create(&orderObat).Error
