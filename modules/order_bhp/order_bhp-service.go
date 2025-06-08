@@ -44,6 +44,10 @@ func (s *orderBhpService) CreateOrderBhp(input *OrderBhpCreate) (*OrderBhp, erro
 		return nil, fmt.Errorf("tujuan order tidak boleh kosong")
 	}
 
+	if input.TipeOrder == "" {
+		return nil, fmt.Errorf("tipe order tidak boleh kosong")
+	}
+
 	if input.NamaPetugasMedis == "" {
 		return nil, fmt.Errorf("nama petugas medis tidak boleh kosong")
 	}

@@ -43,12 +43,12 @@ func NewOrderRadiologiService(database *gorm.DB, nc *nats.Conn) OrderRadiologiSe
 
 func (s *orderRadiologiService) CreateOrderRadiologi(input *OrderRadiologiCreate) (*OrderRadiologi, error) {
 
-	if input.TanggalOrder != "" {
-		today := time.Now().Format("2006-01-02")
-		if input.TanggalOrder == today {
-			return nil, fmt.Errorf("tidak dapat membuat order radiologi untuk tanggal order hari ini, fitur ini hanya untuk backdate ,Harap input order Lewat Aplikasi ERM")
-		}
-	}
+	// if input.TanggalOrder != "" {
+	// 	today := time.Now().Format("2006-01-02")
+	// 	if input.TanggalOrder == today {
+	// 		return nil, fmt.Errorf("tidak dapat membuat order radiologi untuk tanggal order hari ini, fitur ini hanya untuk backdate ,Harap input order Lewat Aplikasi ERM")
+	// 	}
+	// }
 
 	// Tambah logika retry dengan delay kecil
 	maxRetries := 3
