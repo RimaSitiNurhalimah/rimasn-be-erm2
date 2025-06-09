@@ -53,11 +53,19 @@ type OrderLab struct {
 	StatusOrder           string    `json:"status_order" gorm:"column:status_order;type:varchar(225);"`
 	TanggalRegistrasi     string    `json:"tanggal_registrasi" gorm:"column:tanggal_registrasi;type:varchar(225);"`
 	NoAntrian             string    `json:"no_antrian" gorm:"column:no_antrian;type:varchar(225);"`
+	JenisPesertaBpjs      string    `json:"jenis_peserta_bpjs" gorm:"type:varchar(255)"`
+	Backdate              string    `json:"backdate" gorm:"column:backdate;type:varchar(225);"`
+	AlamatIdentitas       string    `json:"alamat_identitas" gorm:"column:alamat_identitas;type:varchar(255);"`
+	TelpIdentitas         string    `json:"telp_identitas" gorm:"column:telp_identitas;type:varchar(255);"`
+	Agama                 string    `json:"agama" gorm:"column:agama;type:varchar(255);"`
+	Bangsa                string    `json:"bangsa"`
+	Suku                  string    `json:"suku"`
 	CreatedAt             time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt             time.Time `json:"-" gorm:"autoUpdateTime"`
 }
 
 type OrderLabCreate struct {
+	NomorOrder            string `json:"nomor_order" gorm:"column:nomor_order;primaryKey"`
 	TanggalLahir          string `json:"tanggal_lahir" gorm:"column:tanggal_lahir;"`
 	TujuanOrder           string `json:"tujuan_order" gorm:"column:tujuan_order;type:varchar(255);"`
 	JenisKelamin          string `json:"jenis_kelamin" gorm:"column:jenis_kelamin;type:varchar(255);"`
@@ -103,6 +111,13 @@ type OrderLabCreate struct {
 	Draf                  string `json:"draf"`
 	TanggalRegistrasi     string `json:"tanggal_registrasi" gorm:"column:tanggal_registrasi;type:varchar(225);"`
 	NoAntrian             string `json:"no_antrian" gorm:"column:no_antrian;type:varchar(225);"`
+	JenisPesertaBpjs      string `json:"jenis_peserta_bpjs" gorm:"type:varchar(255)"`
+	Backdate              string `json:"backdate" gorm:"column:backdate;type:varchar(225);"`
+	AlamatIdentitas       string `json:"alamat_identitas" gorm:"column:alamat_identitas;type:varchar(255);"`
+	TelpIdentitas         string `json:"telp_identitas" gorm:"column:telp_identitas;type:varchar(255);"`
+	Agama                 string `json:"agama" gorm:"column:agama;type:varchar(255);"`
+	Bangsa                string `json:"bangsa"`
+	Suku                  string `json:"suku"`
 }
 
 type OrderLabUpdate struct {
@@ -163,6 +178,10 @@ type OrderLabItems struct {
 	Catatan                    string `json:"catatan"`
 	Saran                      string `json:"saran"`
 	Kesimpulan                 string `json:"kesimpulan"`
+
+	Topografi string `json:"topografi" gorm:"column:topografi;type:text;"`
+	Primer    string `json:"primer" gorm:"column:primer;type:text;"`
+	Morfologi string `json:"morfologi" gorm:"column:morfologi;type:text;"`
 }
 
 type OrderLabItemsCreate struct {
@@ -182,6 +201,10 @@ type OrderLabItemsCreate struct {
 	KeteranganLebih  string `json:"keterangan_lebih"`
 	TanggalHasil     string `json:"tanggal_hasil" gorm:"column:tanggal_hasil"`
 	WaktuHasil       string `json:"waktu_hasil" gorm:"column:waktu_hasil"`
+
+	Topografi string `json:"topografi" gorm:"column:topografi;type:text;"`
+	Primer    string `json:"primer" gorm:"column:primer;type:text;"`
+	Morfologi string `json:"morfologi" gorm:"column:morfologi;type:text;"`
 }
 
 type OrderLabItemsUpdate struct {
@@ -199,6 +222,10 @@ type OrderLabItemsUpdate struct {
 	KeteranganNormal string `json:"keterangan_normal"`
 	TanggalHasil     string `json:"tanggal_hasil" gorm:"column:tanggal_hasil"`
 	WaktuHasil       string `json:"waktu_hasil" gorm:"column:waktu_hasil"`
+
+	Topografi string `json:"topografi" gorm:"column:topografi;type:text;"`
+	Primer    string `json:"primer" gorm:"column:primer;type:text;"`
+	Morfologi string `json:"morfologi" gorm:"column:morfologi;type:text;"`
 }
 
 type TindakanLab struct {
@@ -264,3 +291,88 @@ type TindakanLabResponse struct {
 	DukunganAnestesi string               `json:"dukungan_anestesi" gorm:"column:dukungan_anestesi;type:varchar(255);"`
 	TindakanBersama  []TindakanBersamaLab `json:"tindakan_bersama"`
 }
+
+type OrderLabSubItems struct {
+	ID                         string    `json:"id" gorm:"column:id;primaryKey"`
+	NomorOrder                 string    `json:"nomor_order" gorm:"column:nomor_order"`
+	TipeLab                    string    `json:"tipe_lab" gorm:"column:tipe_lab;type:varchar(255);"`
+	IDOrderItems               string    `json:"id_order_items" gorm:"column:id_order_items"`
+	KdInduk                    int64     `json:"kd_induk" gorm:"column:kd_induk;type:int"`
+	IDItem                     int64     `json:"id_item"  gorm:"column:id_item;type:int"`
+	NamaItem                   string    `json:"nama_item" gorm:"column:nama_item;type:varchar(255)"`
+	KategoriItem               string    `json:"kategori_item"  gorm:"column:kategori_item;type:varchar(255)"`
+	Hasil                      string    `json:"hasil" gorm:"column:hasil;type:varchar(255)"`
+	Satuan                     string    `json:"satuan" gorm:"column:satuan;type:varchar(255)"`
+	NilaiRujukan               string    `json:"nilai_rujukan" gorm:"column:nilai_rujukan;type:varchar(255)"`
+	NilaiRujukanMin            string    `json:"nilai_rujukan_min" gorm:"column:nilai_rujukan_min;type:varchar(255)"`
+	NilaiRujukanMax            string    `json:"nilai_rujukan_max" gorm:"column:nilai_rujukan_max;type:varchar(255)"`
+	KeteranganKurang           string    `json:"keterangan_kurang" gorm:"column:keterangan_kurang;type:varchar(255)"`
+	KeteranganNormal           string    `json:"keterangan_normal" gorm:"column:keterangan_normal;type:varchar(255)"`
+	KeteranganLebih            string    `json:"keterangan_lebih" gorm:"column:keterangan_lebih;type:varchar(255)"`
+	Metode                     string    `json:"metode" gorm:"column:metode;type:varchar(255)"`
+	IDItemDisesuaikan          int64     `json:"id_item_disesuaikan" gorm:"column:id_item_disesuaikan;type:int"`
+	NamaItemDisesuaikan        string    `json:"nama_item_disesuaikan" gorm:"column:nama_item_disesuaikan;type:varchar(255)"`
+	KategoriItemDisesuaikan    string    `json:"kategori_item_disesuaikan" gorm:"column:kategori_item_disesuaikan;type:varchar(255)"`
+	PencatatanHasilPemeriksaan string    `json:"pencatatan_hasil_pemeriksaan" gorm:"column:pencatatan_hasil_pemeriksaan;type:text"`
+	HasilFoto                  string    `json:"hasil_foto" gorm:"column:hasil_foto;type:text"`
+	FotoHasilTindakan          string    `json:"foto_hasil_tindakan" gorm:"column:foto_hasil_tindakan;type:text"`
+	FotoUrlHasilTindakan       string    `json:"foto_url_hasil_tindakan" gorm:"column:foto_url_hasil_tindakan;type:text"`
+	TanggalHasil               string    `json:"tanggal_hasil"  gorm:"column:tanggal_hasil;type:varchar(255)"`
+	WaktuHasil                 string    `json:"waktu_hasil"  gorm:"column:waktu_hasil;type:varchar(255)"`
+	CreatedAt                  time.Time `json:"-" gorm:"autoCreateTime"`
+	UpdatedAt                  time.Time `json:"-" gorm:"autoUpdateTime"`
+}
+
+type OrderLabSubItemsCreate struct {
+	NomorOrder                 string `json:"nomor_order" gorm:"column:nomor_order"`
+	TipeLab                    string `json:"tipe_lab" gorm:"column:tipe_lab;type:varchar(255);"`
+	IDOrderItems               string `json:"id_order_items" gorm:"column:id_order_items"`
+	KdInduk                    int64  `json:"kd_induk" gorm:"column:kd_induk;type:int"`
+	IDItem                     int64  `json:"id_item"  gorm:"column:id_item;type:int"`
+	NamaItem                   string `json:"nama_item" gorm:"column:nama_item;type:varchar(255)"`
+	KategoriItem               string `json:"kategori_item"  gorm:"column:kategori_item;type:varchar(255)"`
+	Hasil                      string `json:"hasil" gorm:"column:hasil;type:varchar(255)"`
+	Satuan                     string `json:"satuan" gorm:"column:satuan;type:varchar(255)"`
+	NilaiRujukan               string `json:"nilai_rujukan" gorm:"column:nilai_rujukan;type:varchar(255)"`
+	NilaiRujukanMin            string `json:"nilai_rujukan_min" gorm:"column:nilai_rujukan_min;type:varchar(255)"`
+	NilaiRujukanMax            string `json:"nilai_rujukan_max" gorm:"column:nilai_rujukan_max;type:varchar(255)"`
+	KeteranganKurang           string `json:"keterangan_kurang" gorm:"column:keterangan_kurang;type:varchar(255)"`
+	KeteranganNormal           string `json:"keterangan_normal" gorm:"column:keterangan_normal;type:varchar(255)"`
+	KeteranganLebih            string `json:"keterangan_lebih" gorm:"column:keterangan_lebih;type:varchar(255)"`
+	Metode                     string `json:"metode" gorm:"column:metode;type:varchar(255)"`
+	IDItemDisesuaikan          int64  `json:"id_item_disesuaikan" gorm:"column:id_item_disesuaikan;type:int"`
+	NamaItemDisesuaikan        string `json:"nama_item_disesuaikan" gorm:"column:nama_item_disesuaikan;type:varchar(255)"`
+	KategoriItemDisesuaikan    string `json:"kategori_item_disesuaikan" gorm:"column:kategori_item_disesuaikan;type:varchar(255)"`
+	PencatatanHasilPemeriksaan string `json:"pencatatan_hasil_pemeriksaan" gorm:"column:pencatatan_hasil_pemeriksaan;type:text"`
+	HasilFoto                  string `json:"hasil_foto" gorm:"column:hasil_foto;type:text"`
+	FotoHasilTindakan          string `json:"foto_hasil_tindakan" gorm:"column:foto_hasil_tindakan;type:text"`
+	FotoUrlHasilTindakan       string `json:"foto_url_hasil_tindakan" gorm:"column:foto_url_hasil_tindakan;type:text"`
+	TanggalHasil               string `json:"tanggal_hasil"  gorm:"column:tanggal_hasil;type:varchar(255)"`
+	WaktuHasil                 string `json:"waktu_hasil"  gorm:"column:waktu_hasil;type:varchar(255)"`
+}
+
+
+type OrderLabItemsResponse struct {
+	ID               string          `json:"id"`
+	IDItem           int64           `json:"id_item"`
+	TipeLab          string          `json:"tipe_lab"`
+	NomorOrder       string          `json:"nomor_order"`
+	NamaItem         string          `json:"nama_item"`
+	KategoriItem     string          `json:"kategori_item"`
+	Satuan           string          `json:"satuan"`
+	Metode           string          `json:"metode"`
+	NilaiRujukan     string          `json:"nilai_rujukan"`
+	NilaiRujukanMax  string          `json:"nilai_rujukan_max"`
+	NilaiRujukanMin  string          `json:"nilai_rujukan_min"`
+	KeteranganKurang string          `json:"keterangan_kurang"`
+	KeteranganNormal string          `json:"keterangan_normal"`
+	KeteranganMax    string          `json:"keterangan_max"`
+	KeteranganLebih  string          `json:"keterangan_lebih"`
+	TanggalHasil     string          `json:"tanggal_hasil"`
+	WaktuHasil       string          `json:"waktu_hasil"`
+	Topografi        string          `json:"topografi"`
+	Primer           string          `json:"primer"`
+	Morfologi        string          `json:"morfologi"`
+	SubItems         []OrderLabSubItems `json:"sub_items"`
+}
+
