@@ -61,5 +61,8 @@ func (s *OrderLabServer) Init() {
 		orderLab.POST("/create-tindakan-bersama-lab", controller.CreateTindakanBersamaLab)
 		orderLab.DELETE("/delete-tindakan-bersama-lab/:id", controller.DeleteTindakanBersamaLab)
 		orderLab.GET("/get-list-tindakan-bersama-lab/:nomor_order", controller.GetListTindakanBersamaLab)
+		orderLab.POST("/create-sub-items", controller.CreateOrderLabSubItems)
+		orderLab.DELETE("/delete-sub-items/:id", controller.DeleteOrderLabSubItems)
+		orderLab.GET("/get-list-sub-items/:nomor_order", controller.GetListOrderLabSubItems)
 	}
 }
