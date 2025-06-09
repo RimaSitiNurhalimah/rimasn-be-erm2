@@ -48,6 +48,16 @@ func NewOrderLabService(database *gorm.DB, nc *nats.Conn) OrderLabService {
 }
 
 func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, error) {
+	if input.NoRegistrasi == "" {
+		return nil, fmt.Errorf("no registrasi tidak boleh kosong")
+	}
+	if input.KdDokter == 0 {
+		return nil, fmt.Errorf("kd dokter tidak boleh kosong")
+	}
+	if input.NamaDokter == "" {
+		return nil, fmt.Errorf("nama dokter tidak boleh kosong")
+	}
+
 	maxRetries := 3
 	for i := 0; i < maxRetries; i++ {
 		now := time.Now().Add(time.Duration(i) * time.Second)
@@ -205,7 +215,13 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, erro
 }
 
 func (s *orderLabService) CreateOrderLabItems(input *OrderLabItemsCreate) (*OrderLabItems, error) {
-	// Check for existing item with same nomor_order and id_item
+	if input.NomorOrder == "" {
+		return nil, fmt.Errorf("nomor order tidak boleh kosong")
+	}
+	if input.IDItem == 0 {
+		return nil, fmt.Errorf("id item tidak boleh kosong")
+	}
+
 	var existingItem OrderLabItems
 	if err := s.database.Table("erm.order_lab_items").
 		Where("nomor_order = ? AND id_item = ?", input.NomorOrder, input.IDItem).
@@ -214,13 +230,11 @@ func (s *orderLabService) CreateOrderLabItems(input *OrderLabItemsCreate) (*Orde
 			input.IDItem, input.NomorOrder)
 	}
 
-	// Tambah logika retry dengan delay kecil
 	maxRetries := 3
 	for i := 0; i < maxRetries; i++ {
 		now := time.Now().Add(time.Duration(i) * time.Second)
 		id := now.Format("20060102150405")
 
-		// Check order lab first to get tipe_lab
 		var orderLab OrderLab
 		if err := s.database.Table("erm.order_lab").
 			Where("nomor_order = ?", input.NomorOrder).
@@ -249,10 +263,9 @@ func (s *orderLabService) CreateOrderLabItems(input *OrderLabItemsCreate) (*Orde
 			KeteranganLebih:  input.KeteranganLebih,
 			TanggalHasil:     input.TanggalHasil,
 			WaktuHasil:       input.WaktuHasil,
-
-			Topografi: input.Topografi,
-			Primer:    input.Primer,
-			Morfologi: input.Morfologi,
+			Topografi:        input.Topografi,
+			Primer:           input.Primer,
+			Morfologi:        input.Morfologi,
 		}
 
 		err := s.database.Table("erm.order_lab_items").Create(&orderLabItem).Error
@@ -913,7 +926,16 @@ func (s *orderLabService) PublishTindakanLab(nomorOrderOrNoRegistrasi string) er
 }
 
 func (s *orderLabService) CreateTindakanLab(input *TindakanLabCreate) (*TindakanLab, error) {
-	// Tambah logika retry dengan delay kecil
+	if input.NomorOrder == "" {
+		return nil, fmt.Errorf("nomor order tidak boleh kosong")
+	}
+	if input.KodeTindakan == 0 {
+		return nil, fmt.Errorf("kode tindakan tidak boleh kosong")
+	}
+	if input.NamaTindakan == "" {
+		return nil, fmt.Errorf("tindakan tidak boleh kosong")
+	}
+
 	maxRetries := 3
 	for i := 0; i < maxRetries; i++ {
 		now := time.Now().Add(time.Duration(i) * time.Second)
@@ -933,11 +955,9 @@ func (s *orderLabService) CreateTindakanLab(input *TindakanLabCreate) (*Tindakan
 			return &tindakan, nil
 		}
 
-		// Jika duplikat, tunggu sebentar sebelum mencoba lagi
 		time.Sleep(time.Second)
 	}
 
-	// Jika semua retry gagal, buat dengan tambahan milidetik
 	now := time.Now()
 	idTindakanLab := now.Format("20060102150405") + fmt.Sprintf("%03d", now.Nanosecond()/1e6)
 
@@ -1072,7 +1092,15 @@ func (s *orderLabService) DeleteOrderLab(nomorOrder string) error {
 }
 
 func (s *orderLabService) CreateSample(input *SampleCreate) (*SampleLabMk, error) {
-	// Tambah logika retry dengan delay kecil
+	if input.NomorOrder == "" {
+		return nil, fmt.Errorf("nomor order tidak boleh kosong")
+	}
+	if input.IDSample == 0 {
+		return nil, fmt.Errorf("id sample tidak boleh kosong")
+	}
+	if input.Nama == "" {
+		return nil, fmt.Errorf("nama sample tidak boleh kosong")
+	}
 	maxRetries := 3
 	for i := 0; i < maxRetries; i++ {
 		now := time.Now().Add(time.Duration(i) * time.Second)
@@ -1159,6 +1187,22 @@ func (s *orderLabService) GetListSample(nomorOrder string, limit, offset, page i
 }
 
 func (s *orderLabService) CreateTindakanBersamaLab(input *TindakanBersamaLabCreate) (*TindakanBersamaLab, error) {
+	if input.IdTindakanLab == "" {
+		return nil, fmt.Errorf("id tindakan lab tidak boleh kosong")
+	}
+	if input.NomorOrder == "" {
+		return nil, fmt.Errorf("nomor order tidak boleh kosong")
+	}
+	if input.KDPetugasMedis == 0 {
+		return nil, fmt.Errorf("kd petugas medis tidak boleh kosong")
+	}
+	if input.NamaPetugasMedis == "" {
+		return nil, fmt.Errorf("nama petugas medis tidak boleh kosong")
+	}
+	if input.TipePetugasMedis == "" {
+		return nil, fmt.Errorf("tipe petugas medis tidak boleh kosong")
+	}
+
 	now := time.Now()
 	tindakanBersama := TindakanBersamaLab{
 		Id:               now.Format("20060102150405"),
