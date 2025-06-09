@@ -48,6 +48,7 @@ func NewOrderLabService(database *gorm.DB, nc *nats.Conn) OrderLabService {
 }
 
 func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, error) {
+
 	if input.NoRegistrasi == "" {
 		return nil, fmt.Errorf("no registrasi tidak boleh kosong")
 	}
@@ -57,6 +58,7 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, erro
 	if input.NamaDokter == "" {
 		return nil, fmt.Errorf("nama dokter tidak boleh kosong")
 	}
+
 
 	maxRetries := 3
 	for i := 0; i < maxRetries; i++ {
@@ -948,6 +950,7 @@ func (s *orderLabService) CreateTindakanLab(input *TindakanLabCreate) (*Tindakan
 			NamaTindakan:     input.NamaTindakan,
 			Biaya:            input.Biaya,
 			DukunganAnestesi: input.DukunganAnestesi,
+			
 		}
 
 		err := s.database.Table("erm.tindakan_lab").Create(&tindakan).Error

@@ -42,6 +42,7 @@ func NewOrderRadiologiService(database *gorm.DB, nc *nats.Conn) OrderRadiologiSe
 }
 
 func (s *orderRadiologiService) CreateOrderRadiologi(input *OrderRadiologiCreate) (*OrderRadiologi, error) {
+
 	if input.NoRegistrasi == "" {
 		return nil, fmt.Errorf("no registrasi tidak boleh kosong")
 	}
@@ -50,7 +51,8 @@ func (s *orderRadiologiService) CreateOrderRadiologi(input *OrderRadiologiCreate
 	}
 	if input.NamaDokter == "" {
 		return nil, fmt.Errorf("nama dokter tidak boleh kosong")
-	}
+  }
+
 
 	maxRetries := 3
 	for i := 0; i < maxRetries; i++ {
