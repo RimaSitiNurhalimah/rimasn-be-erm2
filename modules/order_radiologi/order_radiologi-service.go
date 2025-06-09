@@ -43,14 +43,17 @@ func NewOrderRadiologiService(database *gorm.DB, nc *nats.Conn) OrderRadiologiSe
 
 func (s *orderRadiologiService) CreateOrderRadiologi(input *OrderRadiologiCreate) (*OrderRadiologi, error) {
 
-	// if input.TanggalOrder != "" {
-	// 	today := time.Now().Format("2006-01-02")
-	// 	if input.TanggalOrder == today {
-	// 		return nil, fmt.Errorf("tidak dapat membuat order radiologi untuk tanggal order hari ini, fitur ini hanya untuk backdate ,Harap input order Lewat Aplikasi ERM")
-	// 	}
-	// }
+	if input.NoRegistrasi == "" {
+		return nil, fmt.Errorf("no registrasi tidak boleh kosong")
+	}
+	if input.KdDokter == 0 {
+		return nil, fmt.Errorf("kd dokter tidak boleh kosong")
+	}
+	if input.NamaDokter == "" {
+		return nil, fmt.Errorf("nama dokter tidak boleh kosong")
+  }
 
-	// Tambah logika retry dengan delay kecil
+
 	maxRetries := 3
 	for i := 0; i < maxRetries; i++ {
 		now := time.Now().Add(time.Duration(i) * time.Second)
@@ -118,11 +121,9 @@ func (s *orderRadiologiService) CreateOrderRadiologi(input *OrderRadiologiCreate
 			return &orderRadiologi, nil
 		}
 
-		// Jika duplikat, tunggu sebentar sebelum mencoba lagi
 		time.Sleep(time.Second)
 	}
 
-	// Jika semua retry gagal, buat dengan tambahan milidetik
 	now := time.Now()
 	nomorOrder := now.Format("20060102150405") + fmt.Sprintf("%03d", now.Nanosecond()/1e6)
 
@@ -282,7 +283,15 @@ func (s *orderRadiologiService) GetListOrderRadiologiItems(noOrder string, limit
 }
 
 func (s *orderRadiologiService) CreateOrderRadiologiItems(input *OrderRadiologiItemsCreate) (*OrderRadiologiItems, error) {
-
+	if input.NomorOrder == "" {
+		return nil, fmt.Errorf("nomor order tidak boleh kosong")
+	}
+	if input.IDItem == 0 {
+		return nil, fmt.Errorf("id item tidak boleh kosong")
+	}
+	if input.NamaItem == "" {
+		return nil, fmt.Errorf("nama item tidak boleh kosong")
+	}
 	now := time.Now()
 	orderRadiologiItems := OrderRadiologiItems{
 		ID:            now.Format("20060102150405"),
@@ -433,7 +442,16 @@ func (s *orderRadiologiService) PublishOrder(nomorOrder string) error {
 }
 
 func (s *orderRadiologiService) CreateTindakanOrderRadiologi(input *TindakanOrderRadiologiCreate) (*TindakanOrderRadiologi, error) {
-	// Tambah logika retry dengan delay kecil
+	if input.NomorOrder == "" {
+		return nil, fmt.Errorf("nomor order tidak boleh kosong")
+	}
+	if input.KodeTindakan == 0 {
+		return nil, fmt.Errorf("kode tindakan tidak boleh kosong")
+	}
+	if input.NamaTindakan == "" {
+		return nil, fmt.Errorf("tindakan tidak boleh kosong")
+	}
+
 	maxRetries := 4
 	for i := 0; i < maxRetries; i++ {
 		now := time.Now().Add(time.Duration(i) * time.Second)
@@ -453,11 +471,9 @@ func (s *orderRadiologiService) CreateTindakanOrderRadiologi(input *TindakanOrde
 			return &tindakan, nil
 		}
 
-		// Jika duplikat, tunggu sebentar sebelum mencoba lagi
 		time.Sleep(time.Second)
 	}
 
-	// Jika semua retry gagal, buat dengan tambahan milidetik
 	now := time.Now()
 	idTindakan := now.Format("20060102150405") + fmt.Sprintf("%03d", now.Nanosecond()/1e6)
 
@@ -737,6 +753,21 @@ func (s *orderRadiologiService) DeleteOrderRadiologi(nomorOrder string) error {
 func (s *orderRadiologiService) CreateTindakanBersamaRadiologi(input *TindakanBersamaRadiologiCreate) (*TindakanBersamaRadiologi, error) {
 	now := time.Now()
 	idTindakan := now.Format("20060102150405")
+	if input.IdTindakan == "" {
+		return nil, fmt.Errorf("id tindakan tidak boleh kosong")
+	}
+	if input.NomorOrder == "" {
+		return nil, fmt.Errorf("nomor order tidak boleh kosong")
+	}
+	if input.TipePetugasMedis == "" {
+		return nil, fmt.Errorf("tipe petugas medis tidak boleh kosong")
+	}
+	if input.KdPetugasMedis == 0 {
+		return nil, fmt.Errorf("kd petugas medis tidak boleh kosong")
+	}
+	if input.NamaPetugasMedis == "" {
+		return nil, fmt.Errorf("nama petugas medis tidak boleh kosong")
+	}
 
 	tindakanBersama := &TindakanBersamaRadiologi{
 		Id:               idTindakan,
