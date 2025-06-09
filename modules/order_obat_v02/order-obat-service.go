@@ -583,6 +583,7 @@ func (s *orderObatService) CreateTindakanLabRacikan(input *TindakanLabRacikanCre
 			QtyDipenuhi:             input.QtyDipenuhi,
 			KodeObatPengganti:       input.KodeObatPengganti,
 			NamaObatPengganti:       input.NamaObatPengganti,
+			ExpiryDate:              input.ExpiryDate,
 			KdSatuanObat:            input.KdSatuanObat,
 			SatuanObat:              input.SatuanObat,
 			HargaJual:               input.HargaJual,

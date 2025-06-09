@@ -166,8 +166,8 @@ func (db *OrderLabController) GetListOrderLabItems(c *gin.Context) {
 	}
 
 	response := struct {
-		TotalRow int64           `json:"total_row"`
-		Data     []OrderLabItems `json:"data"`
+		TotalRow int64                   `json:"total_row"`
+		Data     []OrderLabItemsResponse `json:"data"`
 	}{
 		TotalRow: totalRow,
 		Data:     nonlist,
@@ -468,6 +468,81 @@ func (c *OrderLabController) GetListTindakanBersamaLab(ctx *gin.Context) {
 	}{
 		TotalRow: totalRow,
 		Data:     tindakans,
+	}
+
+	ctx.JSON(http.StatusOK, response)
+}
+
+func (c *OrderLabController) CreateOrderLabSubItems(ctx *gin.Context) {
+	var input OrderLabSubItemsCreate
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	orderLabSubItems, err := c.service.CreateOrderLabSubItems(&input)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, orderLabSubItems)
+}
+
+func (c *OrderLabController) DeleteOrderLabSubItems(ctx *gin.Context) {
+	id := ctx.Param("id")
+
+	if err := c.service.DeleteOrderLabSubItems(id); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"message": "Order lab sub items berhasil dihapus"})
+}
+
+func (c *OrderLabController) GetListOrderLabSubItems(ctx *gin.Context) {
+	nomorOrder := ctx.Param("nomor_order")
+	limitStr := ctx.Query("limit")
+	offsetStr := ctx.Query("offset")
+	pageStr := ctx.Query("page")
+
+	limit := 10
+	offset := 0
+	page := 0
+
+	if limitStr != "" {
+		l, err := strconv.Atoi(limitStr)
+		if err == nil {
+			limit = l
+		}
+	}
+
+	if offsetStr != "" {
+		o, err := strconv.Atoi(offsetStr)
+		if err == nil {
+			offset = o
+		}
+	}
+
+	if pageStr != "" {
+		p, err := strconv.Atoi(pageStr)
+		if err == nil {
+			page = p
+		}
+	}
+
+	orderLabSubItems, totalRow, err := c.service.GetListOrderLabSubItems(nomorOrder, limit, offset, page)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	response := struct {
+		TotalRow int64              `json:"total_row"`
+		Data     []OrderLabSubItems `json:"data"`
+	}{
+		TotalRow: totalRow,
+		Data:     orderLabSubItems,
 	}
 
 	ctx.JSON(http.StatusOK, response)
