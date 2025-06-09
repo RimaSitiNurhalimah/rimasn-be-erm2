@@ -143,6 +143,7 @@ type PayloadOrderLab struct {
 	ListTindakanLab     []TindakanLab        `json:"list_tindakan_lab"`
 	ListSampleLabMk     []SampleLabMk        `json:"list_sample_lab_mk"`
 	ListTindakanBersama []TindakanBersamaLab `json:"list_tindakan_bersama"`
+	ListSubItems        []OrderLabSubItems   `json:"list_sub_items"`
 }
 
 type OrderLabItems struct {
@@ -351,28 +352,26 @@ type OrderLabSubItemsCreate struct {
 	WaktuHasil                 string `json:"waktu_hasil"  gorm:"column:waktu_hasil;type:varchar(255)"`
 }
 
-
 type OrderLabItemsResponse struct {
-	ID               string          `json:"id"`
-	IDItem           int64           `json:"id_item"`
-	TipeLab          string          `json:"tipe_lab"`
-	NomorOrder       string          `json:"nomor_order"`
-	NamaItem         string          `json:"nama_item"`
-	KategoriItem     string          `json:"kategori_item"`
-	Satuan           string          `json:"satuan"`
-	Metode           string          `json:"metode"`
-	NilaiRujukan     string          `json:"nilai_rujukan"`
-	NilaiRujukanMax  string          `json:"nilai_rujukan_max"`
-	NilaiRujukanMin  string          `json:"nilai_rujukan_min"`
-	KeteranganKurang string          `json:"keterangan_kurang"`
-	KeteranganNormal string          `json:"keterangan_normal"`
-	KeteranganMax    string          `json:"keterangan_max"`
-	KeteranganLebih  string          `json:"keterangan_lebih"`
-	TanggalHasil     string          `json:"tanggal_hasil"`
-	WaktuHasil       string          `json:"waktu_hasil"`
-	Topografi        string          `json:"topografi"`
-	Primer           string          `json:"primer"`
-	Morfologi        string          `json:"morfologi"`
+	ID               string             `json:"id"`
+	IDItem           int64              `json:"id_item"`
+	TipeLab          string             `json:"tipe_lab"`
+	NomorOrder       string             `json:"nomor_order"`
+	NamaItem         string             `json:"nama_item"`
+	KategoriItem     string             `json:"kategori_item"`
+	Satuan           string             `json:"satuan"`
+	Metode           string             `json:"metode"`
+	NilaiRujukan     string             `json:"nilai_rujukan"`
+	NilaiRujukanMax  string             `json:"nilai_rujukan_max"`
+	NilaiRujukanMin  string             `json:"nilai_rujukan_min"`
+	KeteranganKurang string             `json:"keterangan_kurang"`
+	KeteranganNormal string             `json:"keterangan_normal"`
+	KeteranganMax    string             `json:"keterangan_max"`
+	KeteranganLebih  string             `json:"keterangan_lebih"`
+	TanggalHasil     string             `json:"tanggal_hasil"`
+	WaktuHasil       string             `json:"waktu_hasil"`
+	Topografi        string             `json:"topografi"`
+	Primer           string             `json:"primer"`
+	Morfologi        string             `json:"morfologi"`
 	SubItems         []OrderLabSubItems `json:"sub_items"`
 }
-
