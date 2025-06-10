@@ -467,6 +467,11 @@ func (s *pasienRehabilitasiMedisService) BatalLayanan(noRegistrasi string) error
 		return fmt.Errorf("no_registrasi tidak boleh kosong")
 	}
 
+	_, err := s.simrs.BatalPendaftaranRehab(noRegistrasi)
+	if err != nil {
+		return fmt.Errorf("gagal membatalkan pendaftaran di SIMRS: %v", err)
+	}
+
 	updates := map[string]interface{}{
 		"status_layanan":    "batal",
 		"status_kedatangan": false,

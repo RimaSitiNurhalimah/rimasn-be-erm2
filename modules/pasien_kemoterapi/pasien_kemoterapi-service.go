@@ -483,6 +483,11 @@ func (s *pasienKemoterapiService) BatalLayanan(noRegistrasi string) error {
 		"status_selesai_layanan": false,
 	}
 
+	_, err := s.simrs.BatalPendaftaranKemoterapi(noRegistrasi)
+	if err != nil {
+		return fmt.Errorf("gagal membatalkan pendaftaran di SIMRS: %v", err)
+	}
+
 	result := s.db.Model(&PasienKemoterapi{}).
 		Where("no_registrasi = ?", noRegistrasi).
 		Updates(updates)
