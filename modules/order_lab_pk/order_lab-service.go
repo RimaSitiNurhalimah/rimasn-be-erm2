@@ -59,7 +59,6 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, erro
 		return nil, fmt.Errorf("nama dokter tidak boleh kosong")
 	}
 
-
 	maxRetries := 3
 	for i := 0; i < maxRetries; i++ {
 		now := time.Now().Add(time.Duration(i) * time.Second)
@@ -265,9 +264,9 @@ func (s *orderLabService) CreateOrderLabItems(input *OrderLabItemsCreate) (*Orde
 			KeteranganLebih:  input.KeteranganLebih,
 			TanggalHasil:     input.TanggalHasil,
 			WaktuHasil:       input.WaktuHasil,
-			Topografi:        input.Topografi,
-			Primer:           input.Primer,
-			Morfologi:        input.Morfologi,
+			Topografi: input.Topografi,
+			Primer:    input.Primer,
+			Morfologi: input.Morfologi,
 		}
 
 		err := s.database.Table("erm.order_lab_items").Create(&orderLabItem).Error
@@ -950,7 +949,6 @@ func (s *orderLabService) CreateTindakanLab(input *TindakanLabCreate) (*Tindakan
 			NamaTindakan:     input.NamaTindakan,
 			Biaya:            input.Biaya,
 			DukunganAnestesi: input.DukunganAnestesi,
-			
 		}
 
 		err := s.database.Table("erm.tindakan_lab").Create(&tindakan).Error
