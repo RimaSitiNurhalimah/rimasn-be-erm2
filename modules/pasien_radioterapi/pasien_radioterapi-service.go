@@ -288,7 +288,7 @@ func (s *pasienRadioterapiService) UpdateStatus(noRegistrasi string, status Pasi
 		"status_pulang":          status.StatusPulang,
 		"status_layanan":         "selesai",
 	}
-       
+
 	result := s.db.Model(&PasienRadioterapi{}).
 		Where("no_registrasi = ?", noRegistrasi).
 		Updates(updates)
@@ -409,7 +409,7 @@ func (s *pasienRadioterapiService) GetListKhususCasemix(limit, offset, page int,
 			(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_radioterapi.no_registrasi)
 		) as koding
 		`).
-	Where("status_kedatangan = ? AND (status_layanan != ? OR status_layanan IS NULL OR status_layanan = '' OR status_layanan = 'proses')", true, "batal")
+		Where("status_kedatangan = ? AND (status_layanan != ? OR status_layanan IS NULL OR status_layanan = '' OR status_layanan = 'proses')", true, "batal")
 
 	if statusSelesaiLayanan != nil {
 		query = query.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
@@ -479,6 +479,12 @@ func (s *pasienRadioterapiService) BukaLayanan(noRegistrasi string) error {
 func (s *pasienRadioterapiService) BatalLayanan(noRegistrasi string) error {
 	if noRegistrasi == "" {
 		return fmt.Errorf("no_registrasi tidak boleh kosong")
+	}
+
+	// Panggil API SIMRS untuk membatalkan pendaftaran
+	_, err := s.simrs.BatalPendaftaranRadioterapi(noRegistrasi)
+	if err != nil {
+		return fmt.Errorf("gagal membatalkan pendaftaran di SIMRS: %v", err)
 	}
 
 	updates := map[string]interface{}{

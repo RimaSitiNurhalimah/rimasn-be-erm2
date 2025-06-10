@@ -413,7 +413,7 @@ func (service *pasienIGDService) GetListKhususCasemix(limit, offset, page int, k
 		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = erm.pasien_igd.no_registrasi)
 	) as koding
 	`).
-	Where("status_kedatangan = ? AND (status_layanan != ? OR status_layanan IS NULL OR status_layanan = '' OR status_layanan = 'proses')", true, "batal")
+		Where("status_kedatangan = ? AND (status_layanan != ? OR status_layanan IS NULL OR status_layanan = '' OR status_layanan = 'proses')", true, "batal")
 
 	if statusSelesaiLayanan != nil {
 		query = query.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
@@ -478,6 +478,12 @@ func (s *pasienIGDService) BukaLayanan(noRegistrasi string) error {
 func (s *pasienIGDService) BatalLayanan(noRegistrasi string) error {
 	if noRegistrasi == "" {
 		return fmt.Errorf("no_registrasi tidak boleh kosong")
+	}
+
+	// Panggil API SIMRS untuk membatalkan pendaftaran
+	_, err := s.simrs.BatalPendaftaranIGD(noRegistrasi)
+	if err != nil {
+		return fmt.Errorf("gagal membatalkan pendaftaran di SIMRS: %v", err)
 	}
 
 	updates := map[string]interface{}{
