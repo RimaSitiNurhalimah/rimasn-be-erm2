@@ -389,6 +389,21 @@ func (s *orderObatService) CreateOrderObatNonRacikan(input *OrderObatNonRacikanC
 		return nil, fmt.Errorf("nomor resep tidak boleh kosong")
 	}
 
+	if input.KodeObat == 0 {
+		return nil, fmt.Errorf("kode obat tidak boleh kosong")
+	}
+
+	if input.NamaObat == "" {
+		return nil, fmt.Errorf("nama obat tidak boleh kosong")
+	}
+
+	var existingOrder OrderObatNonRacikan
+	if err := s.database.Table("erm.order_obat_non_racikan").
+		Where("nomor_resep = ? AND kode_obat = ?", input.NomorResep, input.KodeObat).
+		First(&existingOrder).Error; err == nil {
+		return nil, fmt.Errorf("nama obat %s sudah ada dalam order ini , silahkan update qty jika ingin menambahkan obat", input.NamaObat)
+	}
+
 	rand.Seed(time.Now().UnixNano())
 
 	maxRetries := 5
@@ -504,6 +519,10 @@ func (s *orderObatService) CreateOrderObatRacikan(input *OrderObatRacikanCreate)
 		return nil, fmt.Errorf("nomor resep tidak boleh kosong")
 	}
 
+	if input.NamaRacikan == "" {
+		return nil, fmt.Errorf("nama racikan tidak boleh kosong")
+	}
+
 	rand.Seed(time.Now().UnixNano())
 
 	maxRetries := 5
@@ -560,6 +579,14 @@ func (s *orderObatService) CreateTindakanLabRacikan(input *TindakanLabRacikanCre
 		return nil, fmt.Errorf("nomor resep tidak boleh kosong")
 	}
 
+	if input.KodeObat == 0 {
+		return nil, fmt.Errorf("kode obat tidak boleh kosong")
+	}
+
+	if input.NamaObat == "" {
+		return nil, fmt.Errorf("nama obat tidak boleh kosong")
+	}
+
 	if input.Qty <= 0 {
 		return nil, fmt.Errorf("qty tidak boleh 0 atau kurang dari 0")
 	}
@@ -568,6 +595,13 @@ func (s *orderObatService) CreateTindakanLabRacikan(input *TindakanLabRacikanCre
 
 	maxRetries := 5
 	var lastError error
+
+	var existingOrder TindakanLabRacikan
+	if err := s.database.Table("erm.tindakan_lab_racikan").
+		Where("nomor_resep = ? AND kode_obat = ?", input.NomorResep, input.KodeObat).
+		First(&existingOrder).Error; err == nil {
+		return nil, fmt.Errorf("nama obat %s sudah ada dalam order ini , silahkan update qty jika ingin menambahkan obat", input.NamaObat)
+	}
 
 	for i := 0; i < maxRetries; i++ {
 		idLabRacikan := generateUniqueID()
