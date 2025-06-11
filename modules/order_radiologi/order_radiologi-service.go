@@ -51,8 +51,7 @@ func (s *orderRadiologiService) CreateOrderRadiologi(input *OrderRadiologiCreate
 	}
 	if input.NamaDokter == "" {
 		return nil, fmt.Errorf("nama dokter tidak boleh kosong")
-  }
-
+	}
 
 	maxRetries := 3
 	for i := 0; i < maxRetries; i++ {
@@ -451,6 +450,26 @@ func (s *orderRadiologiService) CreateTindakanOrderRadiologi(input *TindakanOrde
 	if input.NamaTindakan == "" {
 		return nil, fmt.Errorf("tindakan tidak boleh kosong")
 	}
+	if input.Qty == 0 {
+		return nil, fmt.Errorf("qty tidak boleh kosong")
+	}
+
+	var existingTindakan TindakanOrderRadiologi
+	err := s.database.Table("erm.tindakan_order_radiologi").
+		Where("nomor_order = ? AND kode_tindakan = ?", input.NomorOrder, input.KodeTindakan).
+		First(&existingTindakan).Error
+
+	if err == nil {
+		existingTindakan.Qty += input.Qty
+		if err := s.database.Table("erm.tindakan_order_radiologi").
+			Where("id_tindakan = ?", existingTindakan.IdTindakan).
+			Updates(&existingTindakan).Error; err != nil {
+			return nil, fmt.Errorf("gagal mengupdate qty tindakan: %v", err)
+		}
+		return &existingTindakan, nil
+	} else if !errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, fmt.Errorf("gagal mencari tindakan yang sudah ada: %v", err)
+	}
 
 	maxRetries := 4
 	for i := 0; i < maxRetries; i++ {
@@ -464,6 +483,7 @@ func (s *orderRadiologiService) CreateTindakanOrderRadiologi(input *TindakanOrde
 			NamaTindakan:     input.NamaTindakan,
 			Biaya:            input.Biaya,
 			DukunganAnestesi: input.DukunganAnestesi,
+			Qty:              input.Qty,
 		}
 
 		err := s.database.Table("erm.tindakan_order_radiologi").Create(&tindakan).Error
@@ -484,6 +504,7 @@ func (s *orderRadiologiService) CreateTindakanOrderRadiologi(input *TindakanOrde
 		NamaTindakan:     input.NamaTindakan,
 		Biaya:            input.Biaya,
 		DukunganAnestesi: input.DukunganAnestesi,
+		Qty:              input.Qty,
 	}
 
 	if err := s.database.Table("erm.tindakan_order_radiologi").Create(&tindakan).Error; err != nil {
