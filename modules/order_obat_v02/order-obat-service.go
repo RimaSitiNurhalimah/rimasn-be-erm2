@@ -608,7 +608,7 @@ func (s *orderObatService) CreateTindakanLabRacikan(input *TindakanLabRacikanCre
 	if err := s.database.Table("erm.tindakan_lab_racikan").
 		Where("nomor_resep = ? AND kode_obat = ?", input.NomorResep, input.KodeObat).
 		First(&existingOrder).Error; err == nil {
-		return nil, fmt.Errorf("nama obat %s sudah ada dalam order ini", input.NamaObat)
+		return nil, fmt.Errorf("Obat %s sudah ada dalam daftar. Jika ada kesalahan input, silakan hapus dulu obat tersebut sebelum menambahkan ulang", input.NamaObat)
 	}
 
 	for i := 0; i < maxRetries; i++ {
