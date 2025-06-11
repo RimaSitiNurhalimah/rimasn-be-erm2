@@ -12,7 +12,7 @@ import (
 
 type CpptService interface {
 	GetListAll(limit int, offset int, page int) (*ListResponse, error)
-	GetListBy(NoRegistrasi, NIKPetugasMedis, NoRm, KDInstalasi,  KDUnitLayanan, TglCreated string, KdPetugasMedis int64, limit, offset, page int) ([]Cppt, int64, error)
+	GetListBy(NoRegistrasi, NIKPetugasMedis, NoRm, KDInstalasi, KDUnitLayanan, TglCreated string, KdPetugasMedis int64, limit, offset, page int) ([]Cppt, int64, error)
 	Create(data *CpptCreate) (*Cppt, error)
 	Update(data *CpptUpdate) (*Cppt, error)
 	UpdateDiagnosaPrimer(input *CpptEdit) (*Cppt, error)
@@ -322,13 +322,13 @@ func (s *cpptService) RiwayatCppt(noRegistrasi, noRm string) ([]Cppt, error) {
 
 	if exists {
 		if err := s.db.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi).
-			Order("tanggal_cppt DESC, waktu_cppt DESC").
+			Order("tgl_created DESC").
 			Find(&cppts).Error; err != nil {
 			return []Cppt{}, nil
 		}
 	} else {
 		if err := s.db.Where("no_rm = ?", noRm).
-			Order("tanggal_cppt DESC, waktu_cppt DESC").
+			Order("tgl_created DESC").
 			Find(&cppts).Error; err != nil {
 			return []Cppt{}, nil
 		}
