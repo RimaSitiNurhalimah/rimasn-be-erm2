@@ -130,6 +130,14 @@ func (s *orderBhpService) CreateOrderBarangBhp(input *OrderBarangBhpCreate) (*Or
 	if input.NomorOrder == "" {
 		return nil, fmt.Errorf("nomor order tidak boleh kosong")
 	}
+
+	var existingOrder OrderBarangBhp
+	if err := s.db.Table("erm.order_barang_bhp").
+		Where("nomor_order = ? AND kode_barang = ?", input.NomorOrder, input.KodeBarang).
+		First(&existingOrder).Error; err == nil {
+		return nil, fmt.Errorf("nama barang %s sudah ada dalam order ini , silahkan update jumlah barang jika ingin menambahkan barang", input.NamaBarang)
+	}
+
 	now := time.Now()
 	orderBarangBhp := OrderBarangBhp{
 		IDBarangBhp:          now.Format("20060102150405"),
