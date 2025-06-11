@@ -1134,6 +1134,10 @@ func (s *orderObatService) GetListDetail(noReg string, limit, offset, page int, 
 		query = query.Where("no_registrasi = ?", noReg)
 	}
 
+	if kdPetugasMedis != "" {
+		query = query.Where("kd_petugas_medis = ?", kdPetugasMedis)
+	}
+
 	if search != "" {
 		query = query.Where("nomor_resep LIKE ?", "%"+search+"%")
 	}

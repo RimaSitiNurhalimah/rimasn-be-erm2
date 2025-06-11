@@ -15,6 +15,8 @@ type PasienKemoterapiController interface {
 	GetListSelesaiKemoterapi(ctx *gin.Context)
 	GetByNoRegistrasiKemoterapi(ctx *gin.Context)
 	GetListKhususCasemix(ctx *gin.Context)
+	BukaLayanan(ctx *gin.Context)
+	BatalLayanan(ctx *gin.Context)	
 }
 
 type pasienKemoterapiController struct {
@@ -45,6 +47,7 @@ func (c *pasienKemoterapiController) GetListKemoterapi(ctx *gin.Context) {
 	tanggalAkhir := ctx.DefaultQuery("tanggal_akhir", "")
 	statusSelesaiLayananStr := ctx.DefaultQuery("status_selesai_layanan", "")
 	caraBayar := ctx.DefaultQuery("cara_bayar", "")
+	statusLayanan := ctx.DefaultQuery("status_layanan", "")
 
 	var statusSelesaiLayanan *bool
 
@@ -61,6 +64,7 @@ func (c *pasienKemoterapiController) GetListKemoterapi(ctx *gin.Context) {
 		tanggalAwal, tanggalAkhir,
 		statusSelesaiLayanan,
 		caraBayar,
+		statusLayanan,
 	)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
@@ -90,7 +94,6 @@ func (c *pasienKemoterapiController) UpdateStatusKemoterapi(ctx *gin.Context) {
 	noRegistrasi := ctx.Param("no_registrasi")
 	var status PasienKemoterapiStatus
 
-	// Bind JSON request body ke struct status
 	if err := ctx.ShouldBindJSON(&status); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
 		return
@@ -132,8 +135,9 @@ func (c *pasienKemoterapiController) GetListSelesaiKemoterapi(ctx *gin.Context) 
 	caraBayar := ctx.DefaultQuery("cara_bayar", "")
 	tanggalAwal := ctx.DefaultQuery("tanggal_awal", "")
 	tanggalAkhir := ctx.DefaultQuery("tanggal_akhir", "")
+	statusLayanan := ctx.DefaultQuery("status_layanan", "")
 
-	result, totalRow, err := c.service.GetListSelesaiKemoterapi(limit, offset, page, kdDokter, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi, caraBayar, tanggalAwal, tanggalAkhir)
+	result, totalRow, err := c.service.GetListSelesaiKemoterapi(limit, offset, page, kdDokter, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi, caraBayar, tanggalAwal, tanggalAkhir, statusLayanan)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
@@ -188,6 +192,7 @@ func (c *pasienKemoterapiController) GetListKhususCasemix(ctx *gin.Context) {
 	tanggalAkhir := ctx.DefaultQuery("tanggal_akhir", "")
 	statusSelesaiLayananStr := ctx.DefaultQuery("status_selesai_layanan", "")
 	caraBayar := ctx.DefaultQuery("cara_bayar", "")
+	statusLayanan := ctx.DefaultQuery("status_layanan", "")
 
 	var statusSelesaiLayanan *bool
 
@@ -204,6 +209,7 @@ func (c *pasienKemoterapiController) GetListKhususCasemix(ctx *gin.Context) {
 		tanggalRegistrasi, tanggalAwal, tanggalAkhir,
 		statusSelesaiLayanan,
 		caraBayar,
+		statusLayanan,
 	)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
@@ -220,3 +226,53 @@ func (c *pasienKemoterapiController) GetListKhususCasemix(ctx *gin.Context) {
 
 	ctx.JSON(http.StatusOK, response)
 }
+
+func (c *pasienKemoterapiController) BukaLayanan(ctx *gin.Context) {
+	noRegistrasi := ctx.Param("no_registrasi")
+
+	if noRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
+		return
+	}
+
+	err := c.service.BukaLayanan(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	err = c.service.SendStatus(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"message": "Layanan berhasil dibuka",
+	})
+}
+
+func (c *pasienKemoterapiController) BatalLayanan(ctx *gin.Context) {
+	noRegistrasi := ctx.Param("no_registrasi")
+
+	if noRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
+		return
+	}
+
+	err := c.service.BatalLayanan(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	err = c.service.SendStatus(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"message": "Layanan berhasil dibatalkan",
+	})
+}	

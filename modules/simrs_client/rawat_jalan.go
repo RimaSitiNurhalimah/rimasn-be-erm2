@@ -24,15 +24,13 @@ func NewClient(baseURL string) *Client {
 	}
 }
 
-// Payload untuk tambah antrian farmasi
 type TambahAntrianFarmasiPayload struct {
 	Kodebooking  string `json:"kodebooking"`
-	Jenisresep   string `json:"jenisresep"` // "racikan" or "non racikan"
+	Jenisresep   string `json:"jenisresep"`
 	Nomorantrean int    `json:"nomorantrean"`
 	Keterangan   string `json:"keterangan"`
 }
 
-// Payload untuk update waktu antrian
 type UpdateWaktuAntrianPayload struct {
 	Kodebooking string `json:"kodebooking"`
 	Taskid      int    `json:"taskid"`
@@ -40,7 +38,6 @@ type UpdateWaktuAntrianPayload struct {
 	Jenisresep  string `json:"jenisresep"`
 }
 
-// Struktur response yang umum digunakan
 type ResponseMetadata struct {
 	Metadata struct {
 		Message string `json:"message"`

@@ -56,6 +56,10 @@ func (s *orderBhpService) CreateOrderBhp(input *OrderBhpCreate) (*OrderBhp, erro
 		return nil, fmt.Errorf("kd petugas medis tidak boleh 0")
 	}
 
+	if input.TipeOrder == "" {
+		return nil, fmt.Errorf("tipe order tidak boleh kosong")
+	}
+
 	if strings.ToLower(input.TujuanOrder) == "poli" {
 		if input.KdPoli == 0 || input.NamaPoli == "" {
 			return nil, fmt.Errorf("Untuk tujuan poli, KdPoli dan NamaPoli tidak boleh kosong")
