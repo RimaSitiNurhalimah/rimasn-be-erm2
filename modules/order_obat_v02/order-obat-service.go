@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log"
 	"math/rand"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -524,6 +525,13 @@ func (s *orderObatService) CreateOrderObatRacikan(input *OrderObatRacikanCreate)
 	}
 
 	rand.Seed(time.Now().UnixNano())
+
+	var existingOrder OrderObatRacikan
+	if err := s.database.Table("erm.order_obat_racikan").
+		Where("nomor_resep = ? AND lower(nama_racikan) = ?", input.NomorResep, strings.ToLower(input.NamaRacikan)).
+		First(&existingOrder).Error; err == nil {
+		return nil, fmt.Errorf("nama racikan %s sudah ada dalam order ini , silahkan update jika ada perubahan", input.NamaRacikan)
+	}
 
 	maxRetries := 5
 	var lastError error
