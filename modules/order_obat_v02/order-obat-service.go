@@ -446,7 +446,7 @@ func (s *orderObatService) CreateOrderObatNonRacikan(input *OrderObatNonRacikanC
 			StatusVerifikator:         input.StatusVerifikator,
 			HargaJualApoteker:         input.HargaJualApoteker,
 			JumlahObatApoteker:        input.JumlahObatApoteker,
-			FrekuensiXApoteker:        input.FrekuensiHariApoteker,
+			FrekuensiXApoteker:        input.FrekuensiXApoteker,
 			FrekuensiHariApoteker:     input.FrekuensiHariApoteker,
 			KdAturanPakaiApoteker:     input.KdAturanPakaiApoteker,
 			AturanPakaiApoteker:       input.AturanPakaiApoteker,
