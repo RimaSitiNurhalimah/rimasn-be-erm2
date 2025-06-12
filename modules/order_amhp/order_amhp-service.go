@@ -126,23 +126,31 @@ func (s *orderAmhpService) CreateOrderBarangAmhp(input *OrderBarangAmhpCreate) (
 
 	now := time.Now()
 	orderBarangAmhp := OrderBarangAmhp{
-		IDBarangAmhp:         now.Format("20060102150405"),
-		NomorOrder:           input.NomorOrder,
-		KodeBarang:           input.KodeBarang,
-		NamaBarang:           input.NamaBarang,
-		KodeBarangPengganti:  input.KodeBarangPengganti,
-		NamaBarangPengganti:  input.NamaBarangPengganti,
-		JumlahBarang:         input.JumlahBarang,
-		JumlahBarangDipenuhi: input.JumlahBarangDipenuhi,
-		HargaJual:            input.HargaJual,
-		FrekuensiHari:        input.FrekuensiHari,
-		KdAturanPakai:        input.KdAturanPakai,
-		AturanPakai:          input.AturanPakai,
-		KdSatuan:             input.KdSatuan,
-		Satuan:               input.Satuan,
-		Catatan:              input.Catatan,
-		CreatedAt:            now,
-		UpdatedAt:            now,
+		IDBarangAmhp:          now.Format("20060102150405"),
+		NomorOrder:            input.NomorOrder,
+		KodeBarang:            input.KodeBarang,
+		NamaBarang:            input.NamaBarang,
+		KodeBarangPengganti:   input.KodeBarangPengganti,
+		NamaBarangPengganti:   input.NamaBarangPengganti,
+		JumlahBarang:          input.JumlahBarang,
+		JumlahBarangDipenuhi:  input.JumlahBarangDipenuhi,
+		HargaJual:             input.HargaJual,
+		FrekuensiHari:         input.FrekuensiHari,
+		KdAturanPakai:         input.KdAturanPakai,
+		AturanPakai:           input.AturanPakai,
+		KdSatuan:              input.KdSatuan,
+		Satuan:                input.Satuan,
+		Catatan:               input.Catatan,
+		DibuatOleh:            input.DibuatOleh,
+		HargaJualApoteker:     input.HargaJualApoteker,
+		FrekuensiHariApoteker: input.FrekuensiHariApoteker,
+		KdAturanPakaiApoteker: input.KdAturanPakaiApoteker,
+		AturanPakaiApoteker:   input.AturanPakaiApoteker,
+		KdSatuanApoteker:      input.KdSatuanApoteker,
+		SatuanApoteker:        input.SatuanApoteker,
+		CatatanApoteker:       input.CatatanApoteker,
+		CreatedAt:             now,
+		UpdatedAt:             now,
 	}
 
 	if err := s.db.Create(&orderBarangAmhp).Error; err != nil {
@@ -221,6 +229,14 @@ func (s *orderAmhpService) UpdateOrderBarangAmhp(input *OrderBarangAmhpUpdate) (
 	orderBarangAmhp.KdSatuan = input.KdSatuan
 	orderBarangAmhp.Satuan = input.Satuan
 	orderBarangAmhp.Catatan = input.Catatan
+	orderBarangAmhp.DibuatOleh = input.DibuatOleh
+	orderBarangAmhp.HargaJualApoteker = input.HargaJualApoteker
+	orderBarangAmhp.FrekuensiHariApoteker = input.FrekuensiHariApoteker
+	orderBarangAmhp.KdAturanPakaiApoteker = input.KdAturanPakaiApoteker
+	orderBarangAmhp.AturanPakaiApoteker = input.AturanPakaiApoteker
+	orderBarangAmhp.KdSatuanApoteker = input.KdSatuanApoteker
+	orderBarangAmhp.SatuanApoteker = input.SatuanApoteker
+	orderBarangAmhp.CatatanApoteker = input.CatatanApoteker
 	orderBarangAmhp.UpdatedAt = time.Now()
 
 	if err := s.db.Save(&orderBarangAmhp).Error; err != nil {

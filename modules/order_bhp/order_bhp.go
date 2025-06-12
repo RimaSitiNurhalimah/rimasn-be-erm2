@@ -113,58 +113,84 @@ type OrderBhpUpdate struct {
 }
 
 type OrderBarangBhp struct {
-	IDBarangBhp          string    `json:"id_barang_bhp" gorm:"primaryKey;column:id_barang_bhp;type:varchar(14);"`
-	NomorOrder           string    `json:"nomor_order" gorm:"column:nomor_order;type:varchar(255);"`
-	KodeBarang           int64     `json:"kode_barang" gorm:"column:kode_barang;type:int8;"`
-	NamaBarang           string    `json:"nama_barang" gorm:"column:nama_barang;type:varchar(255);"`
-	KodeBarangPengganti  int64     `json:"kode_barang_pengganti" gorm:"column:kode_barang_pengganti;type:int8;"`
-	NamaBarangPengganti  string    `json:"nama_barang_pengganti" gorm:"column:nama_barang_pengganti;type:varchar(255);"`
-	JumlahBarang         int64     `json:"jumlah_barang" gorm:"column:jumlah_barang;"`
-	JumlahBarangDipenuhi int64     `json:"jumlah_barang_dipenuhi" gorm:"column:jumlah_barang_dipenuhi;"`
-	HargaJual            float64   `json:"harga_jual" gorm:"type:float8;"`
-	FrekuensiHari        int64     `json:"frekuensi_hari" gorm:"column:frekuensi_hari;"`
-	KdAturanPakai        int64     `json:"kd_aturan_pakai" gorm:"column:kd_aturan_pakai;type:int8;"`
-	AturanPakai          string    `json:"aturan_pakai" gorm:"column:aturan_pakai;type:varchar(255);"`
-	KdSatuan             int64     `json:"kd_satuan" gorm:"column:kd_satuan;type:int8;"`
-	Satuan               string    `json:"satuan" gorm:"column:satuan;type:varchar(255);"`
-	Catatan              string    `json:"catatan" gorm:"column:catatan;type:text;"`
-	CreatedAt            time.Time `json:"-" gorm:"autoCreateTime"`
-	UpdatedAt            time.Time `json:"-" gorm:"autoCreateTime"`
-}
-
-type OrderBarangBhpCreate struct {
-	NomorOrder           string  `json:"nomor_order" gorm:"column:nomor_order;type:varchar(255);"`
-	KodeBarang           int64   `json:"kode_barang" gorm:"column:kode_barang;type:int8;"`
-	NamaBarang           string  `json:"nama_barang" gorm:"column:nama_barang;type:varchar(255);"`
-	KodeBarangPengganti  int64   `json:"kode_barang_pengganti" gorm:"column:kode_barang_pengganti;type:int8;"`
-	NamaBarangPengganti  string  `json:"nama_barang_pengganti" gorm:"column:nama_barang_pengganti;type:varchar(255);"`
-	JumlahBarang         int64   `json:"jumlah_barang" gorm:"column:jumlah_barang;"`
-	JumlahBarangDipenuhi int64   `json:"jumlah_barang_dipenuhi" gorm:"column:jumlah_barang_dipenuhi;"`
-	HargaJual            float64 `json:"harga_jual" gorm:"type:float8;"`
-	FrekuensiHari        int64   `json:"frekuensi_hari" gorm:"column:frekuensi_hari;"`
-	KdAturanPakai        int64   `json:"kd_aturan_pakai" gorm:"column:kd_aturan_pakai;type:int8;"`
-	AturanPakai          string  `json:"aturan_pakai" gorm:"column:aturan_pakai;type:varchar(255);"`
-	KdSatuan             int64   `json:"kd_satuan" gorm:"column:kd_satuan;type:int8;"`
-	Satuan               string  `json:"satuan" gorm:"column:satuan;type:varchar(255);"`
-	Catatan              string  `json:"catatan" gorm:"column:catatan;type:text;"`
-}
-
-type OrderBarangBhpUpdate struct {
 	IDBarangBhp          string  `json:"id_barang_bhp" gorm:"primaryKey;column:id_barang_bhp;type:varchar(14);"`
 	NomorOrder           string  `json:"nomor_order" gorm:"column:nomor_order;type:varchar(255);"`
 	KodeBarang           int64   `json:"kode_barang" gorm:"column:kode_barang;type:int8;"`
 	NamaBarang           string  `json:"nama_barang" gorm:"column:nama_barang;type:varchar(255);"`
 	KodeBarangPengganti  int64   `json:"kode_barang_pengganti" gorm:"column:kode_barang_pengganti;type:int8;"`
 	NamaBarangPengganti  string  `json:"nama_barang_pengganti" gorm:"column:nama_barang_pengganti;type:varchar(255);"`
-	JumlahBarang         int64   `json:"jumlah_barang" gorm:"column:jumlah_barang;"`
-	JumlahBarangDipenuhi int64   `json:"jumlah_barang_dipenuhi" gorm:"column:jumlah_barang_dipenuhi;"`
+	JumlahBarang         int64   `json:"jumlah_barang" gorm:"column:jumlah_barang;type:int;"`
+	JumlahBarangDipenuhi int64   `json:"jumlah_barang_dipenuhi" gorm:"column:jumlah_barang_dipenuhi;type:int;"`
 	HargaJual            float64 `json:"harga_jual" gorm:"type:float8;"`
-	FrekuensiHari        int64   `json:"frekuensi_hari" gorm:"column:frekuensi_hari;"`
-	KdAturanPakai        int64   `json:"kd_aturan_pakai" gorm:"column:kd_aturan_pakai;type:int8;"`
+	FrekuensiHari        int64   `json:"frekuensi_hari" gorm:"column:frekuensi_hari;type:int;"`
+	KdAturanPakai        int64   `json:"kd_aturan_pakai" gorm:"column:kd_aturan_pakai;type:int;"`
 	AturanPakai          string  `json:"aturan_pakai" gorm:"column:aturan_pakai;type:varchar(255);"`
-	KdSatuan             int64   `json:"kd_satuan" gorm:"column:kd_satuan;type:int8;"`
+	KdSatuan             int64   `json:"kd_satuan" gorm:"column:kd_satuan;type:int;"`
 	Satuan               string  `json:"satuan" gorm:"column:satuan;type:varchar(255);"`
 	Catatan              string  `json:"catatan" gorm:"column:catatan;type:text;"`
+
+	// tambahan field
+	HargaJualApoteker     float64   `json:"harga_jual_apoteker" gorm:"type:float8;"`
+	FrekuensiHariApoteker int64     `json:"frekuensi_hari_apoteker" gorm:"column:frekuensi_hari_apoteker;type:int;"`
+	KdAturanPakaiApoteker int64     `json:"kd_aturan_pakai_apoteker" gorm:"column:kd_aturan_pakai_apoteker;type:int;"`
+	AturanPakaiApoteker   string    `json:"aturan_pakai_apoteker" gorm:"column:aturan_pakai_apoteker;type:varchar(255);"`
+	KdSatuanApoteker      int64     `json:"kd_satuan_apoteker" gorm:"column:kd_satuan_apoteker;type:int;"`
+	SatuanApoteker        string    `json:"satuan_apoteker" gorm:"column:satuan_apoteker;type:varchar(255);"`
+	CatatanApoteker       string    `json:"catatan_apoteker" gorm:"column:catatan_apoteker;type:text;"`
+	DibuatOleh            string    `json:"dibuat_oleh" gorm:"column:dibuat_oleh;type:varchar(255);"`
+	CreatedAt             time.Time `json:"-" gorm:"autoCreateTime"`
+	UpdatedAt             time.Time `json:"-" gorm:"autoUpdateTime"`
+}
+
+type OrderBarangBhpCreate struct {
+	NomorOrder            string  `json:"nomor_order" gorm:"column:nomor_order;type:varchar(255);"`
+	KodeBarang            int64   `json:"kode_barang" gorm:"column:kode_barang;type:int8;"`
+	NamaBarang            string  `json:"nama_barang" gorm:"column:nama_barang;type:varchar(255);"`
+	KodeBarangPengganti   int64   `json:"kode_barang_pengganti" gorm:"column:kode_barang_pengganti;type:int8;"`
+	NamaBarangPengganti   string  `json:"nama_barang_pengganti" gorm:"column:nama_barang_pengganti;type:varchar(255);"`
+	JumlahBarang          int64   `json:"jumlah_barang" gorm:"column:jumlah_barang;"`
+	JumlahBarangDipenuhi  int64   `json:"jumlah_barang_dipenuhi" gorm:"column:jumlah_barang_dipenuhi;"`
+	HargaJual             float64 `json:"harga_jual" gorm:"type:float8;"`
+	FrekuensiHari         int64   `json:"frekuensi_hari" gorm:"column:frekuensi_hari;"`
+	KdAturanPakai         int64   `json:"kd_aturan_pakai" gorm:"column:kd_aturan_pakai;type:int8;"`
+	AturanPakai           string  `json:"aturan_pakai" gorm:"column:aturan_pakai;type:varchar(255);"`
+	KdSatuan              int64   `json:"kd_satuan" gorm:"column:kd_satuan;type:int8;"`
+	Satuan                string  `json:"satuan" gorm:"column:satuan;type:varchar(255);"`
+	Catatan               string  `json:"catatan" gorm:"column:catatan;type:text;"`
+	HargaJualApoteker     float64 `json:"harga_jual_apoteker" gorm:"type:float8;"`
+	FrekuensiHariApoteker int64   `json:"frekuensi_hari_apoteker" gorm:"column:frekuensi_hari_apoteker;type:int;"`
+	KdAturanPakaiApoteker int64   `json:"kd_aturan_pakai_apoteker" gorm:"column:kd_aturan_pakai_apoteker;type:int;"`
+	AturanPakaiApoteker   string  `json:"aturan_pakai_apoteker" gorm:"column:aturan_pakai_apoteker;type:varchar(255);"`
+	KdSatuanApoteker      int64   `json:"kd_satuan_apoteker" gorm:"column:kd_satuan_apoteker;type:int;"`
+	SatuanApoteker        string  `json:"satuan_apoteker" gorm:"column:satuan_apoteker;type:varchar(255);"`
+	CatatanApoteker       string  `json:"catatan_apoteker" gorm:"column:catatan_apoteker;type:text;"`
+	DibuatOleh            string  `json:"dibuat_oleh" gorm:"column:dibuat_oleh;type:varchar(255);"`
+}
+
+type OrderBarangBhpUpdate struct {
+	IDBarangBhp           string  `json:"id_barang_bhp" gorm:"primaryKey;column:id_barang_bhp;type:varchar(14);"`
+	NomorOrder            string  `json:"nomor_order" gorm:"column:nomor_order;type:varchar(255);"`
+	KodeBarang            int64   `json:"kode_barang" gorm:"column:kode_barang;type:int8;"`
+	NamaBarang            string  `json:"nama_barang" gorm:"column:nama_barang;type:varchar(255);"`
+	KodeBarangPengganti   int64   `json:"kode_barang_pengganti" gorm:"column:kode_barang_pengganti;type:int8;"`
+	NamaBarangPengganti   string  `json:"nama_barang_pengganti" gorm:"column:nama_barang_pengganti;type:varchar(255);"`
+	JumlahBarang          int64   `json:"jumlah_barang" gorm:"column:jumlah_barang;"`
+	JumlahBarangDipenuhi  int64   `json:"jumlah_barang_dipenuhi" gorm:"column:jumlah_barang_dipenuhi;"`
+	HargaJual             float64 `json:"harga_jual" gorm:"type:float8;"`
+	FrekuensiHari         int64   `json:"frekuensi_hari" gorm:"column:frekuensi_hari;"`
+	KdAturanPakai         int64   `json:"kd_aturan_pakai" gorm:"column:kd_aturan_pakai;type:int8;"`
+	AturanPakai           string  `json:"aturan_pakai" gorm:"column:aturan_pakai;type:varchar(255);"`
+	KdSatuan              int64   `json:"kd_satuan" gorm:"column:kd_satuan;type:int8;"`
+	Satuan                string  `json:"satuan" gorm:"column:satuan;type:varchar(255);"`
+	Catatan               string  `json:"catatan" gorm:"column:catatan;type:text;"`
+	HargaJualApoteker     float64 `json:"harga_jual_apoteker" gorm:"type:float8;"`
+	FrekuensiHariApoteker int64   `json:"frekuensi_hari_apoteker" gorm:"column:frekuensi_hari_apoteker;type:int;"`
+	KdAturanPakaiApoteker int64   `json:"kd_aturan_pakai_apoteker" gorm:"column:kd_aturan_pakai_apoteker;type:int;"`
+	AturanPakaiApoteker   string  `json:"aturan_pakai_apoteker" gorm:"column:aturan_pakai_apoteker;type:varchar(255);"`
+	KdSatuanApoteker      int64   `json:"kd_satuan_apoteker" gorm:"column:kd_satuan_apoteker;type:int;"`
+	SatuanApoteker        string  `json:"satuan_apoteker" gorm:"column:satuan_apoteker;type:varchar(255);"`
+	CatatanApoteker       string  `json:"catatan_apoteker" gorm:"column:catatan_apoteker;type:text;"`
+	DibuatOleh            string  `json:"dibuat_oleh" gorm:"column:dibuat_oleh;type:varchar(255);"`
 }
 
 type PayloadOrderBhp struct {
