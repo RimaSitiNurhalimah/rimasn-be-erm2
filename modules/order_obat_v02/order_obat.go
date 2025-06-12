@@ -52,6 +52,8 @@ type OrderObat struct {
 	RuanganFarmasi      string    `json:"ruangan_farmasi" gorm:"type:varchar(100)"`
 	KdPoliFarmasi       int64     `json:"kd_poli_farmasi" gorm:"type:int"`
 	PoliFarmasi         string    `json:"poli_farmasi" gorm:"type:varchar(100)"`
+	Iterasi             string    `json:"iterasi" gorm:"column:iterasi;type:varchar(225);"`
+	JumlahIterasi       int64     `json:"jumlah_iterasi" gorm:"column:jumlah_iterasi;type:int;"`
 	CreatedAt           time.Time `json:"-"`
 	UpdatedAt           time.Time `json:"-"`
 }
@@ -99,6 +101,8 @@ type OrderObatCreate struct {
 	RuanganFarmasi      string `json:"ruangan_farmasi" gorm:"type:varchar(100)"`
 	KdPoliFarmasi       int64  `json:"kd_poli_farmasi" gorm:"type:int"`
 	PoliFarmasi         string `json:"poli_farmasi" gorm:"type:varchar(100)"`
+	Iterasi             string `json:"iterasi" gorm:"column:iterasi;type:varchar(225);"`
+	JumlahIterasi       int64  `json:"jumlah_iterasi" gorm:"column:jumlah_iterasi;type:int;"`
 }
 
 type PayloadOrderObat struct {
