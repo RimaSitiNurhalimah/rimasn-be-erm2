@@ -52,6 +52,7 @@ func (s *ResumeMedisRawatInapServer) Init() {
 	{
 		resumeMedisRouter2.GET("/cek-verifikator/:noRegistrasi/:kd_instalasi", resumeMedisController.CekVerifikator)
 		resumeMedisRouter2.PUT("/update-selesai-verifikator/:noRegistrasi/:kd_instalasi", resumeMedisController.UpdateSelesaiVerifikator)
+		resumeMedisRouter2.PUT("/update-khusus-status-verifikator/:noRegistrasi/:kd_instalasi", resumeMedisController.UpdateStatusVerifikatorSaja)
 	}
 
 }
