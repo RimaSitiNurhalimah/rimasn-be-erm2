@@ -186,7 +186,7 @@ func (s *cpptService) GetListAll(limit, offset, page int) (*ListResponse, error)
 		return nil, err
 	}
 
-	query := s.db.Order("tgl_created desc")
+	query := s.db.Order("id desc")
 	if err := query.Limit(limit).Offset(offset).Find(&cppt).Error; err != nil {
 		return nil, err
 	}
@@ -237,7 +237,7 @@ func (s *cpptService) GetListBy(NoRegistrasi, NIKPetugasMedis, NoRm, KDInstalasi
 		return nil, 0, err
 	}
 
-	err := query.Order("tgl_created desc").
+	err := query.Order("id desc").
 		Limit(limit).
 		Offset(offset).
 		Find(&cppts).Error
@@ -322,13 +322,13 @@ func (s *cpptService) RiwayatCppt(noRegistrasi, noRm string) ([]Cppt, error) {
 
 	if exists {
 		if err := s.db.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi).
-			Order("tgl_created DESC").
+			Order("id DESC").
 			Find(&cppts).Error; err != nil {
 			return []Cppt{}, nil
 		}
 	} else {
 		if err := s.db.Where("no_rm = ?", noRm).
-			Order("tgl_created DESC").
+			Order("id DESC").
 			Find(&cppts).Error; err != nil {
 			return []Cppt{}, nil
 		}
@@ -338,13 +338,11 @@ func (s *cpptService) RiwayatCppt(noRegistrasi, noRm string) ([]Cppt, error) {
 }
 
 func (s *cpptService) CreateDiagnosaSekunder(input *DiagnosaSekunderCreate) (*DiagnosaSekunder, error) {
-	// Check if a primary diagnosis already exists for this registration
 	if input.Kategori == "primer" {
 		var existing DiagnosaSekunder
 		result := s.db.Where("noregistrasi = ? AND kategori = 'primer'", input.Noregistrasi).First(&existing)
 
 		if result.Error == nil {
-			// Update existing primary diagnosis
 			updates := map[string]interface{}{
 				"kd_icd_10":   input.KdICD_10,
 				"nama_icd_10": input.NamaICD_10,
@@ -394,13 +392,11 @@ func (s *cpptService) CreateTindakanCpptDokter(input *TindakanCpptDokterCreate) 
 }
 
 func (s *cpptService) CreateDiagnosaSekunderPerawat(input *DiagnosaSekunderPerawatCreate) (*DiagnosaSekunderPerawat, error) {
-	// Check if a primary diagnosis already exists for this registration
 	if input.Kategori == "primer" {
 		var existing DiagnosaSekunderPerawat
 		result := s.db.Where("noregistrasi = ? AND kategori = 'primer'", input.Noregistrasi).First(&existing)
 
 		if result.Error == nil {
-			// Update existing primary diagnosis
 			updates := map[string]interface{}{
 				"kd_skdi":   input.KdSkdi,
 				"nama_skdi": input.NamaSkdi,
@@ -414,7 +410,6 @@ func (s *cpptService) CreateDiagnosaSekunderPerawat(input *DiagnosaSekunderPeraw
 		}
 	}
 
-	// Create new diagnosis (for non-primary or if primary doesn't exist)
 	now := time.Now()
 	diagnosaSekunderPerawat := &DiagnosaSekunderPerawat{
 		Id:           now.Format("20060102150405"),
