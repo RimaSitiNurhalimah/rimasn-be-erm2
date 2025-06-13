@@ -19,6 +19,7 @@ type ResumeMedisRawatInapService interface {
 	UpdateStatusVerifikator(noRegistrasi string, kdPetugasVerifikator, namaPetugasVerifikator, tipePetugasVerifikator string) (*PatientVerifikatorResponse, error)
 	CekVerifikator(noRegistrasi string, kdInstalasi string) (bool, error)
 	UpdateSelesaiVerifikator(noRegistrasi string, kdInstalasi string) (*PatientVerifikatorResponse, error)
+	UpdateStatusVerifikatorSaja(noRegistrasi string, kdInstalasi string, status bool) (*ResumeMedisRawatInap, error)
 }
 
 type resumeMedisRawatInapService struct {
@@ -526,4 +527,61 @@ func (s *resumeMedisRawatInapService) UpdateSelesaiVerifikator(noRegistrasi stri
 	}
 
 	return response, nil
+}
+
+func (s *resumeMedisRawatInapService) UpdateStatusVerifikatorSaja(noRegistrasi string, kdInstalasi string, status bool) (*ResumeMedisRawatInap, error) {
+	trimmedNoReg := strings.TrimSpace(noRegistrasi)
+
+	tables := []string{
+		"erm.pasien_rawat_inap",
+		"erm.pasien_igd",
+		"erm.pasien_rawat_jalan",
+		"erm.pasien_radioterapi",
+		"erm.pasien_kemoterapi",
+		"erm.pasien_hemodialisa",
+		"erm.pasien_rehabilitasi_medis",
+	}
+
+	// Update status di semua tabel pasien
+	updateData := map[string]interface{}{
+		"status_verifikator": status,
+	}
+
+	updateCount := 0
+	for _, tableName := range tables {
+		result := s.db.Table(tableName).Where("TRIM(no_registrasi) = ? AND kd_instalasi = ?", trimmedNoReg, kdInstalasi).Updates(updateData)
+		if result.Error != nil {
+			return nil, fmt.Errorf("gagal mengupdate status verifikator di %s: %w", tableName, result.Error)
+		}
+
+		if result.RowsAffected > 0 {
+			updateCount++
+		}
+	}
+
+	if updateCount == 0 {
+		return nil, fmt.Errorf("no_registrasi %s dengan kd_instalasi %s tidak ditemukan di semua tabel", trimmedNoReg, kdInstalasi)
+	}
+
+	// Update status di tabel resume
+	var resumeMedis ResumeMedisRawatInap
+	if err := s.db.Where("TRIM(no_registrasi) = ?", trimmedNoReg).First(&resumeMedis).Error; err != nil {
+		if err != gorm.ErrRecordNotFound {
+			return nil, fmt.Errorf("gagal mengambil data resume: %w", err)
+		}
+		// Jika data tidak ditemukan di resume, kita tetap mengembalikan sukses karena sudah berhasil update di tabel pasien
+		return nil, nil
+	}
+
+	if err := s.db.Model(&resumeMedis).Update("status_verifikator", status).Error; err != nil {
+		return nil, fmt.Errorf("gagal mengupdate status verifikator di resume: %w", err)
+	}
+
+	// Ambil data yang sudah diupdate
+	var updatedResumeMedis ResumeMedisRawatInap
+	if err := s.db.Where("TRIM(no_registrasi) = ?", trimmedNoReg).First(&updatedResumeMedis).Error; err != nil {
+		return nil, fmt.Errorf("gagal mengambil data yang telah diupdate: %w", err)
+	}
+
+	return &updatedResumeMedis, nil
 }

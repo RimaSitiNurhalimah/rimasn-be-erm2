@@ -206,3 +206,33 @@ func (c *ResumeMedisRawatInapController) UpdateSelesaiVerifikator(ctx *gin.Conte
 		"message": "Status verifikator berhasil diubah menjadi true",
 	})
 }
+
+type UpdateStatusVerifikatorSajaRequest struct {
+	StatusVerifikator bool `json:"status_verifikator"`
+}
+
+func (c *ResumeMedisRawatInapController) UpdateStatusVerifikatorSaja(ctx *gin.Context) {
+	noRegistrasi := ctx.Param("noRegistrasi")
+	kdInstalasi := ctx.Param("kd_instalasi")
+
+	if noRegistrasi == "" || kdInstalasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi dan kd_instalasi harus diisi"})
+		return
+	}
+
+	var request UpdateStatusVerifikatorSajaRequest
+	if err := ctx.ShouldBindJSON(&request); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	_, err := c.service.UpdateStatusVerifikatorSaja(noRegistrasi, kdInstalasi, request.StatusVerifikator)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"message": "Status verifikator berhasil diubah",
+	})
+}
