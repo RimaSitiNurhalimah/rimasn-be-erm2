@@ -87,7 +87,6 @@ type ResumeMedisRawatInap struct {
 	UpdatedAt time.Time `gorm:"autoUpdateTime"`
 }
 
-// Add these structs after your existing ResumeMedisRawatInap struct
 
 type ResumeMedisRawatInapCreate struct {
 	NoRm                      string `json:"no_rm"`
