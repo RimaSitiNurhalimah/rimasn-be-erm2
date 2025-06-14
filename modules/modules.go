@@ -32,6 +32,7 @@ import (
 	"be-erm/modules/rencana_kontrol"
 	"be-erm/modules/rencana_kontrol_pasien_umum"
 	resumemedisrawatinap "be-erm/modules/resume_medis_rawat_inap"
+	"be-erm/modules/riwayat_kunjungan"
 	"be-erm/modules/surat_rujukan"
 	verifikasiclaimbpjs "be-erm/modules/verifikasi_claim_bpjs"
 	"log"
@@ -146,6 +147,7 @@ func (m *modules) Init() {
 	order_forensik_v01.NewOrderForensikServer(api, m.db, m.nc, m.version).Init()
 	surat_rujukan.NewSuratRujukanServer(api, m.db, m.nc).Init()
 	rencana_kontrol_pasien_umum.NewRencanaKontrolPasienUmumServer(api, m.db, m.nc).Init()
+	riwayat_kunjungan.NewRiwayatKunjunganServer(api, m.db).Init()
 }
 
 type Version interface {
