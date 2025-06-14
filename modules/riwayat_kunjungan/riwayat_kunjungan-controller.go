@@ -88,8 +88,7 @@ func (c *RiwayatKunjunganController) GetByNoRm(ctx *gin.Context) {
 	noRm := ctx.Param("noRm")
 	if noRm == "" {
 		ctx.JSON(http.StatusBadRequest, gin.H{
-			"status":  false,
-			"message": "Nomor RM tidak boleh kosong",
+			"error": "Nomor RM tidak boleh kosong",
 		})
 		return
 	}
@@ -108,8 +107,7 @@ func (c *RiwayatKunjunganController) GetByNoRm(ctx *gin.Context) {
 	riwayatList, _, err := c.service.GetByNoRm(noRm, tanggalRegistrasiSatu, tanggalRegistrasiDua, kdInstalasiSatu, tanggalPulang, noRegistrasiSatu, noRegistrasiDua, limit, offset, page)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"status":  false,
-			"message": err.Error(),
+			"error": err.Error(),
 		})
 		return
 	}
