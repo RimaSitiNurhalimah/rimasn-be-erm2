@@ -378,6 +378,7 @@ func (s *pasienRawatInapService) SendStatus(noRegistrasi string) error {
 		Bed:                  pasien.Bed,
 		WaktuSelesaiLayanan:  pasien.WaktuSelesaiLayanan,
 		StatusLayanan:        pasien.StatusLayanan,
+		TanggalPulang:        pasien.TanggalPulang,
 	}
 
 	dataJson, err := json.Marshal(payload)
@@ -388,6 +389,11 @@ func (s *pasienRawatInapService) SendStatus(noRegistrasi string) error {
 	_, err = s.nc.Request("rawat.inap.status", dataJson, 500*time.Millisecond)
 	if err != nil {
 		return fmt.Errorf("gagal mengirim status ke rawat.inap.status: %v", err)
+	}
+
+	_, err = s.nc.Request("riwayat.kunjungan.status.pulang", dataJson, 500*time.Millisecond)
+	if err != nil {
+		return fmt.Errorf("gagal mengirim status pulang ke riwayat.kunjungan.status.pulang: %v", err)
 	}
 
 	return nil
@@ -453,9 +459,7 @@ func (s *pasienRawatInapService) GetListKhususCasemix(limit, offset, page int, k
 			) as koding
 		`)
 
-
 	query = query.Where("status_kedatangan = ? AND (status_layanan != ? OR status_layanan IS NULL OR status_layanan = '' OR status_layanan = 'proses')", true, "batal")
-
 
 	// if statusSelesaiLayanan != nil {
 	// 	if *statusSelesaiLayanan == true {
