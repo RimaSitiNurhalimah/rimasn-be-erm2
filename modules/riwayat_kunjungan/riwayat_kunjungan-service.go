@@ -191,7 +191,7 @@ func (s *riwayatKunjunganService) GetByNoRm(noRm string, tanggalRegistrasiSatu, 
 		offset = (page-1)*limit + offset
 	}
 
-	if err := query.Order("created_at desc").Limit(limit).Offset(offset).Find(&riwayatList).Error; err != nil {
+	if err := query.Order("tanggal_registrasi_satu desc").Limit(limit).Offset(offset).Find(&riwayatList).Error; err != nil {
 		return nil, 0, fmt.Errorf("gagal mengambil data: %w", err)
 	}
 
