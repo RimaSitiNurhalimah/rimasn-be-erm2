@@ -324,6 +324,7 @@ func (s *pasienIGDService) SendStatus(noRegistrasi string) error {
 		StatusSelesaiLayanan: pasien.StatusSelesaiLayanan,
 		WaktuSelesaiLayanan:  pasien.WaktuSelesaiLayanan,
 		StatusLayanan:        pasien.StatusLayanan,
+		TanggalPulang:        pasien.TanggalPulang,
 	}
 
 	dataJson, err := json.Marshal(payload)
@@ -334,6 +335,11 @@ func (s *pasienIGDService) SendStatus(noRegistrasi string) error {
 	_, err = s.nc.Request("igd.status", dataJson, 500*time.Millisecond)
 	if err != nil {
 		return fmt.Errorf("gagal mengirim status ke igd.status: %v", err)
+	}
+
+	_, err = s.nc.Request("riwayat.kunjungan.status.pulang", dataJson, 500*time.Millisecond)
+	if err != nil {
+		return fmt.Errorf("gagal mengirim status pulang ke riwayat.kunjungan.status.pulang: %v", err)
 	}
 
 	return nil
