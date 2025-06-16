@@ -64,7 +64,7 @@ func (s *asesmenAwalRehabMedisService) Create(input *AsesmenAwalRehabMedisCreate
 		CaraBayar:                          input.CaraBayar,
 		NoSep:                              input.NoSep,
 		StatusProgramTerapi:                "Belum Aktif",
-		KDTataLaksanaKpr:                  input.KDTataLaksanaKpr,
+		KDTataLaksanaKpr:                   input.KDTataLaksanaKpr,
 		CreatedAt:                          now,
 		UpdatedAt:                          now,
 	}
