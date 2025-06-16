@@ -655,6 +655,7 @@ func (s *pasienRawatJalanService) SendStatus(noRegistrasi string) error {
 		KodeBooking:          pasien.KodeBooking,
 		WaktuSelesaiLayanan:  pasien.WaktuSelesaiLayanan,
 		StatusLayanan:        pasien.StatusLayanan,
+		TanggalPulang:        pasien.TanggalPulang,
 	}
 
 	dataJson, err := json.Marshal(payload)
@@ -665,6 +666,11 @@ func (s *pasienRawatJalanService) SendStatus(noRegistrasi string) error {
 	_, err = s.nc.Request("rawat.jalan.status", dataJson, 500*time.Millisecond)
 	if err != nil {
 		return fmt.Errorf("gagal mengirim status ke rawat.jalan.status: %v", err)
+	}
+
+	_, err = s.nc.Request("riwayat.kunjungan.status.pulang", dataJson, 500*time.Millisecond)
+	if err != nil {
+		return fmt.Errorf("gagal mengirim status pulang ke riwayat.kunjungan.status.pulang: %v", err)
 	}
 
 	return nil
