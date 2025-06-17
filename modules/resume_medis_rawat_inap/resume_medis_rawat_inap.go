@@ -30,7 +30,7 @@ type ResumeMedisRawatInap struct {
 	// Anamnesa
 	KeluhanUtama              string `json:"keluhan_utama"`
 	LamaKeluhan               string `json:"lama_keluhan"`
-	KeluhanLain               string `json:"keluhan_lain"`
+	RiwayatPenyakitSekarang   string `json:"riwayat_penyakit_sekarang"`
 	RiwayatPenyakitPenyobatan string `json:"riwayat_penyakit_penyobatan"`
 
 	// Pemeriksaan Penting
@@ -87,7 +87,6 @@ type ResumeMedisRawatInap struct {
 	UpdatedAt time.Time `gorm:"autoUpdateTime"`
 }
 
-
 type ResumeMedisRawatInapCreate struct {
 	NoRm                      string `json:"no_rm"`
 	NoTelepon                 string `json:"no_telepon"`
@@ -107,7 +106,7 @@ type ResumeMedisRawatInapCreate struct {
 	TanggalDijaminSEP         string `json:"tanggal_dijamin_sep"`
 	KeluhanUtama              string `json:"keluhan_utama"`
 	LamaKeluhan               string `json:"lama_keluhan"`
-	KeluhanLain               string `json:"keluhan_lain"`
+	RiwayatPenyakitSekarang   string `json:"riwayat_penyakit_sekarang"`
 	RiwayatPenyakitPenyobatan string `json:"riwayat_penyakit_penyobatan"`
 	Fisik                     string `json:"fisik"`
 	Laboratorium              string `json:"laboratorium"`
@@ -167,7 +166,7 @@ type ResumeMedisRawatInapUpdate struct {
 	TanggalDijaminSEP         string `json:"tanggal_dijamin_sep"`
 	KeluhanUtama              string `json:"keluhan_utama"`
 	LamaKeluhan               string `json:"lama_keluhan"`
-	KeluhanLain               string `json:"keluhan_lain"`
+	RiwayatPenyakitSekarang   string `json:"riwayat_penyakit_sekarang"`
 	RiwayatPenyakitPenyobatan string `json:"riwayat_penyakit_penyobatan"`
 	Fisik                     string `json:"fisik"`
 	Laboratorium              string `json:"laboratorium"`
@@ -215,13 +214,13 @@ type UpdateStatusVerifikatorRequest struct {
 }
 
 type PatientVerifikatorResponse struct {
-	NoRegistrasi           string `json:"no_registrasi"`
-	KdInstalasi            string `json:"kd_instalasi"`
-	StatusVerifikator      bool   `json:"status_verifikator"`
-	KdPetugasVerifikator   string `json:"kd_petugas_verifikator"`
-	NamaPetugasVerifikator string `json:"nama_petugas_verifikator"`
-	TipePetugasVerifikator string `json:"tipe_petugas_verifikator"`
-	WaktuMulaiVerifikator  string `json:"waktu_mulai_verifikator"`
+	NoRegistrasi            string `json:"no_registrasi"`
+	KdInstalasi             string `json:"kd_instalasi"`
+	StatusVerifikator       bool   `json:"status_verifikator"`
+	KdPetugasVerifikator    string `json:"kd_petugas_verifikator"`
+	NamaPetugasVerifikator  string `json:"nama_petugas_verifikator"`
+	TipePetugasVerifikator  string `json:"tipe_petugas_verifikator"`
+	WaktuMulaiVerifikator   string `json:"waktu_mulai_verifikator"`
 	WaktuSelesaiVerifikator string `json:"waktu_selesai_verifikator"`
-	TableName              string `json:"table_name"`
+	TableName               string `json:"table_name"`
 }
