@@ -69,6 +69,18 @@ func (s *pasienKonsulService) CreatePasienKonsul(input *PasienKonsulCreate) (*Pa
 		return nil, fmt.Errorf("kategori_pasien tidak boleh kosong")
 	}
 
+	if input.KdUnitLayananTujuan == 0 {
+		return nil, fmt.Errorf("kd_instalasi_tujuan tidak boleh kosong")
+	}
+
+	if input.KdDokterBpjsTujuan == "" {
+		return nil, fmt.Errorf("kd_dokter_bpjs_tujuan tidak boleh kosong")
+	}
+
+	if input.KdDokterTujuan == 0 {
+		return nil, fmt.Errorf("kd_dokter_tujuan tidak boleh kosong")
+	}
+
 	var tableName string
 	kategori := strings.ToLower(input.KategoriPasien)
 	var pasienData Pasien
