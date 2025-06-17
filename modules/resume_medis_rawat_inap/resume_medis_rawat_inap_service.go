@@ -306,7 +306,7 @@ func (s *resumeMedisRawatInapService) GetByNoRegistrasi(noRegistrasi string, sta
 	}
 
 	var resumeMedisList []ResumeMedisRawatInap
-	query := s.db.Where("no_registrasi = ?", noRegistrasi)
+	query := s.db.Where("no_registrasi = ?", noRegistrasi).Where("status_verifikator = ?", false)
 
 	if statusVerifikator != nil {
 		query = query.Where("status_verifikator = ?", *statusVerifikator)
