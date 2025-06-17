@@ -29,11 +29,6 @@ func NewPasienKonsulServer(apiR *gin.RouterGroup, db *gorm.DB, ver string, nc *n
 }
 
 func (s *pasienKonsulServer) Init() {
-	// err := s.database.AutoMigrate(&PasienKonsul{})
-	// if err != nil {
-	// 	log.Printf("Failed to auto migrate Pasien Konsul: %v", err)
-	// }
-
 	service := NewPasienKonsulService(s.database, s.nc)
 	tindakanService := tindakan.NewTindakanService(s.database, s.nc)
 	controller := NewPasienKonsulController(service, tindakanService)
