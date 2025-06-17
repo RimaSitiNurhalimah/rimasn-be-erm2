@@ -1174,7 +1174,7 @@ func (s *orderObatService) GetListDetail(noReg string, limit, offset, page int, 
 	var orders []OrderObat
 	var totalRow int64
 
-	query := s.database.Table("erm.order_obat").Model(&OrderObat{})
+	query := s.database.Table("erm.order_obat").Model(&OrderObat{}).Where("status_order != ?", "dibatalkan")
 
 	log.Printf("GetListDetail params - noReg: %s, search: %s", noReg, search)
 
