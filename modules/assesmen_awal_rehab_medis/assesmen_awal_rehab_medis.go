@@ -24,7 +24,7 @@ type AsesmenAwalRehabMedis struct {
 	Evaluasi                           string    `json:"evaluasi" gorm:"type:text"`
 	DeskripsiSuspekPenyakitAkibatKerja string    `json:"deskripsi_suspek_penyakit_akibat_kerja" gorm:"type:text"`
 	SuspekPenyakitAkibatKerja          *bool     `json:"suspek_penyakit_akibat_kerja"`
-	KDTataLaksanaKpr                  string    `json:"kd_tata_laksana_kpr"`
+	KDTataLaksanaKpr                   string    `json:"kd_tata_laksana_kpr"`
 	StatusProgramTerapi                string    `json:"status_program_terapi" gorm:"type:text"`
 	CreatedAt                          time.Time `json:"created_at" gorm:"type:timestamp"`
 	UpdatedAt                          time.Time `json:"updated_at" gorm:"type:timestamp"`
@@ -53,7 +53,7 @@ type AsesmenAwalRehabMedisCreate struct {
 	SuspekPenyakitAkibatKerja          *bool  `json:"suspek_penyakit_akibat_kerja"`
 	StatusProgramTerapi                string `json:"status_program_terapi" gorm:"type:text"`
 	Jenis                              string `json:"jenis" gorm:"type:text"`
-	KDTataLaksanaKpr                  string `json:"kd_tata_laksana_kpr"`
+	KDTataLaksanaKpr                   string `json:"kd_tata_laksana_kpr"`
 }
 
 type AsesmenAwalRehabMedisUpdate struct {
@@ -79,7 +79,7 @@ type AsesmenAwalRehabMedisUpdate struct {
 	DeskripsiSuspekPenyakitAkibatKerja string `json:"deskripsi_suspek_penyakit_akibat_kerja" gorm:"type:text"`
 	SuspekPenyakitAkibatKerja          *bool  `json:"suspek_penyakit_akibat_kerja"`
 	StatusProgramTerapi                string `json:"status_program_terapi" gorm:"type:text"`
-	KDTataLaksanaKpr                  string `json:"kd_tata_laksana_kpr"`
+	KDTataLaksanaKpr                   string `json:"kd_tata_laksana_kpr"`
 }
 
 type TerapiPasienRehabMedis struct {
