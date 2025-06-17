@@ -73,10 +73,6 @@ func (s *pasienKonsulService) CreatePasienKonsul(input *PasienKonsulCreate) (*Pa
 		return nil, fmt.Errorf("kd_instalasi_tujuan tidak boleh kosong")
 	}
 
-	if input.KdDokterBpjsTujuan == "" {
-		return nil, fmt.Errorf("kd_dokter_bpjs_tujuan tidak boleh kosong")
-	}
-
 	if input.KdDokterTujuan == 0 {
 		return nil, fmt.Errorf("kd_dokter_tujuan tidak boleh kosong")
 	}
@@ -260,10 +256,6 @@ func (s *pasienKonsulService) GetListPasienKonsulPenerima(params ListPasienKonsu
 
 	if len(params.KdUnitLayananTujuan) == 0 {
 		return nil, 0, fmt.Errorf("parameter kd_unit_layanan_tujuan harus diisi")
-	}
-
-	if params.KdDokterBpjsTujuan == "" {
-		return nil, 0, fmt.Errorf("parameter kd_dokter_bpjs_tujuan harus diisi")
 	}
 
 	query := s.database.Table("erm.pasien_konsul").
