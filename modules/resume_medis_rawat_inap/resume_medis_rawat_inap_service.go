@@ -41,9 +41,12 @@ type PatientTable struct {
 func (s *resumeMedisRawatInapService) Create(input *ResumeMedisRawatInapCreate) (*ResumeMedisRawatInap, error) {
 	tx := s.db.Begin()
 
-	// Check if record exists with same no_registrasi and status_verifikator = false
 	var existingResume ResumeMedisRawatInap
-	result := tx.Where("no_registrasi = ? AND status_verifikator = ?", input.NoRegistrasi, false).First(&existingResume)
+	err := tx.Where("no_registrasi = ? AND status_verifikator = ?", input.NoRegistrasi, input.StatusVerifikator).First(&existingResume).Error
+	if err == nil {
+		tx.Rollback()
+		return nil, fmt.Errorf("data dengan no registrasi %s sudah ada", input.NoRegistrasi)
+	}
 
 	now := time.Now()
 	resumeMedis := &ResumeMedisRawatInap{
@@ -103,25 +106,14 @@ func (s *resumeMedisRawatInapService) Create(input *ResumeMedisRawatInapCreate) 
 		TanggalMenyerahkan:        input.TanggalMenyerahkan,
 		nik:                       input.nik,
 		nip:                       input.nip,
-		StatusVerifikator:         false,
+		StatusVerifikator:         input.StatusVerifikator,
 		CreatedAt:                 now,
 		UpdatedAt:                 now,
 	}
 
-	if result.Error == nil {
-		resumeMedis.ID = existingResume.ID
-		if err := tx.Model(&existingResume).Updates(resumeMedis).Error; err != nil {
-			tx.Rollback()
-			return nil, fmt.Errorf("gagal mengupdate data: %w", err)
-		}
-	} else if result.Error == gorm.ErrRecordNotFound {
-		if err := tx.Create(resumeMedis).Error; err != nil {
-			tx.Rollback()
-			return nil, fmt.Errorf("gagal membuat data: %w", err)
-		}
-	} else {
+	if err := tx.Create(resumeMedis).Error; err != nil {
 		tx.Rollback()
-		return nil, fmt.Errorf("error saat mencari data: %w", result.Error)
+		return nil, fmt.Errorf("gagal membuat data: %w", err)
 	}
 
 	tables := []string{
@@ -176,7 +168,7 @@ func (s *resumeMedisRawatInapService) Update(noRegistrasi string, input *ResumeM
 	now := time.Now()
 
 	var existingData ResumeMedisRawatInap
-	err := tx.Where("no_registrasi = ?", noRegistrasi).First(&existingData).Error
+	err := tx.Where("no_registrasi = ? AND status_verifikator = ?", noRegistrasi, input.StatusVerifikator).First(&existingData).Error
 
 	if err != nil {
 		tx.Rollback()
