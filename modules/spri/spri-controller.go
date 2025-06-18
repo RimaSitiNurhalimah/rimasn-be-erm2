@@ -256,3 +256,21 @@ func (c *SpriController) Update(ctx *gin.Context) {
 		},
 	})
 }
+
+func (c *SpriController) GetByNoRegistrasi(ctx *gin.Context) {
+	noRegistrasi := ctx.Param("no_registrasi")
+	if noRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Nomor registrasi harus diisi"})
+		return
+	}
+
+	result, err := c.service.GetByNoRegistrasi(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusNotFound, gin.H{"error": "Data SPRI tidak ditemukan"})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"data": result,
+	})
+}
