@@ -41,6 +41,10 @@ type PatientTable struct {
 func (s *resumeMedisRawatInapService) Create(input *ResumeMedisRawatInapCreate) (*ResumeMedisRawatInap, error) {
 	tx := s.db.Begin()
 
+	if input.StatusVerifikator == nil {
+		return nil, fmt.Errorf("status_verifikator tidak boleh kosong")
+	}
+
 	var existingResume ResumeMedisRawatInap
 	err := tx.Where("no_registrasi = ? AND status_verifikator = ?", input.NoRegistrasi, input.StatusVerifikator).First(&existingResume).Error
 	if err == nil {
@@ -106,7 +110,7 @@ func (s *resumeMedisRawatInapService) Create(input *ResumeMedisRawatInapCreate) 
 		TanggalMenyerahkan:        input.TanggalMenyerahkan,
 		nik:                       input.nik,
 		nip:                       input.nip,
-		StatusVerifikator:         input.StatusVerifikator,
+		StatusVerifikator:         *input.StatusVerifikator,
 		CreatedAt:                 now,
 		UpdatedAt:                 now,
 	}
@@ -162,6 +166,10 @@ func (s *resumeMedisRawatInapService) Create(input *ResumeMedisRawatInapCreate) 
 func (s *resumeMedisRawatInapService) Update(noRegistrasi string, input *ResumeMedisRawatInapUpdate) (*ResumeMedisRawatInap, error) {
 	if noRegistrasi == "" {
 		return nil, fmt.Errorf("no_registrasi tidak boleh kosong")
+	}
+
+	if input.StatusVerifikator == nil {
+		return nil, fmt.Errorf("status_verifikator tidak boleh kosong")
 	}
 
 	tx := s.db.Begin()
@@ -239,7 +247,7 @@ func (s *resumeMedisRawatInapService) Update(noRegistrasi string, input *ResumeM
 
 	// Fetch updated data
 	var updatedData ResumeMedisRawatInap
-	if err := tx.Where("no_registrasi = ?", noRegistrasi).First(&updatedData).Error; err != nil {
+	if err := tx.Where("no_registrasi = ? AND status_verifikator = ?", noRegistrasi, input.StatusVerifikator).First(&updatedData).Error; err != nil {
 		tx.Rollback()
 		return nil, fmt.Errorf("gagal mengambil data yang telah diupdate: %w", err)
 	}

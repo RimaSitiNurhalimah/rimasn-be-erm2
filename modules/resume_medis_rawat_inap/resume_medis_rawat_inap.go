@@ -143,7 +143,7 @@ type ResumeMedisRawatInapCreate struct {
 	TanggalMenyerahkan        string `json:"tanggal_menyerahkan"`
 	nik                       string `json:"nik"`
 	nip                       string `json:"nip"`
-	StatusVerifikator         bool   `json:"status_verifikator"`
+	StatusVerifikator         *bool  `json:"status_verifikator"`
 }
 
 type ResumeMedisRawatInapUpdate struct {
@@ -203,7 +203,7 @@ type ResumeMedisRawatInapUpdate struct {
 	TanggalMenyerahkan        string `json:"tanggal_menyerahkan"`
 	nik                       string `json:"nik"`
 	nip                       string `json:"nip"`
-	StatusVerifikator         bool   `json:"status_verifikator"`
+	StatusVerifikator         *bool  `json:"status_verifikator"`
 }
 
 type UpdateStatusVerifikatorRequest struct {
