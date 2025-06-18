@@ -111,6 +111,7 @@ func (s *resumeMedisRawatInapService) Create(input *ResumeMedisRawatInapCreate) 
 		nik:                       input.nik,
 		nip:                       input.nip,
 		StatusVerifikator:         *input.StatusVerifikator,
+		CentangObat:               input.CentangObat,
 		CreatedAt:                 now,
 		UpdatedAt:                 now,
 	}
@@ -239,6 +240,7 @@ func (s *resumeMedisRawatInapService) Update(noRegistrasi string, input *ResumeM
 		"tanggal_menyerahkan":         input.TanggalMenyerahkan,
 		"nik":                         input.nik,
 		"nip":                         input.nip,
+		"centang_obat":                input.CentangObat,
 		"updated_at":                  now,
 	}).Error; err != nil {
 		tx.Rollback()

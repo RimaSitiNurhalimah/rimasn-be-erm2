@@ -82,6 +82,7 @@ type ResumeMedisRawatInap struct {
 	nik                  string `json:"nik"`
 	nip                  string `json:"nip"`
 	StatusVerifikator    bool   `json:"status_verifikator"`
+	CentangObat          string `json:"centang_obat"`
 
 	CreatedAt time.Time `gorm:"autoCreateTime"`
 	UpdatedAt time.Time `gorm:"autoUpdateTime"`
@@ -144,6 +145,7 @@ type ResumeMedisRawatInapCreate struct {
 	nik                       string `json:"nik"`
 	nip                       string `json:"nip"`
 	StatusVerifikator         *bool  `json:"status_verifikator"`
+	CentangObat               string `json:"centang_obat"`
 }
 
 type ResumeMedisRawatInapUpdate struct {
@@ -204,6 +206,7 @@ type ResumeMedisRawatInapUpdate struct {
 	nik                       string `json:"nik"`
 	nip                       string `json:"nip"`
 	StatusVerifikator         *bool  `json:"status_verifikator"`
+	CentangObat               string `json:"centang_obat"`
 }
 
 type UpdateStatusVerifikatorRequest struct {
