@@ -59,6 +59,7 @@ func (s *SpriServer) Init() {
 		spriRouter.GET("/get-by-no-rm/:no_rm", spriController.GetByNoRm)
 		spriRouter.GET("/getlist", spriController.GetList)
 		spriRouter.PUT("/update", spriController.Update)
+		spriRouter.GET("/get-by-no-registrasi/:no_registrasi", spriController.GetByNoRegistrasi)
 
 	}
 }
