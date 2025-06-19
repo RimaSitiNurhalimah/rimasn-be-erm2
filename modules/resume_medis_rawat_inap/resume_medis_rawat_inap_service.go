@@ -327,6 +327,7 @@ func (s *resumeMedisRawatInapService) GetByNoRegistrasi(noRegistrasi string, sta
 	if err := query.Find(&resumeMedisList).Error; err != nil {
 		return nil, err
 	}
+
 	return resumeMedisList, nil
 }
 
@@ -335,6 +336,7 @@ func (s *resumeMedisRawatInapService) GetById(id string) (*ResumeMedisRawatInap,
 	if err := s.db.Where("id = ?", id).First(&resumeMedis).Error; err != nil {
 		return nil, err
 	}
+
 	return &resumeMedis, nil
 }
 
@@ -345,6 +347,7 @@ func (s *resumeMedisRawatInapService) GetByNoRegistrasiVerified(noRegistrasi str
 	if err := query.Find(&resumeMedisList).Error; err != nil {
 		return nil, err
 	}
+
 	return resumeMedisList, nil
 }
 
@@ -362,11 +365,9 @@ func (s *resumeMedisRawatInapService) UpdateStatusVerifikator(noRegistrasi strin
 	}
 
 	var kdInstalasi string
-	var foundTable string
 	for _, tableName := range tables {
 		err := s.db.Table(tableName).Where("TRIM(no_registrasi) = ?", trimmedNoReg).Select("kd_instalasi").Scan(&kdInstalasi).Error
 		if err == nil && kdInstalasi != "" {
-			foundTable = tableName
 			break
 		}
 	}
@@ -414,7 +415,6 @@ func (s *resumeMedisRawatInapService) UpdateStatusVerifikator(noRegistrasi strin
 		NamaPetugasVerifikator: namaPetugasVerifikator,
 		TipePetugasVerifikator: tipePetugasVerifikator,
 		WaktuMulaiVerifikator:  now,
-		TableName:              foundTable,
 	}
 
 	return response, nil
@@ -471,7 +471,6 @@ func (s *resumeMedisRawatInapService) UpdateSelesaiVerifikator(noRegistrasi stri
 		"waktu_selesai_verifikator": now,
 	}
 
-	var foundTable string
 	updateCount := 0
 	for _, tableName := range tables {
 		result := s.db.Table(tableName).Where("TRIM(no_registrasi) = ? AND kd_instalasi = ?", trimmedNoReg, kdInstalasi).Updates(updateData)
@@ -480,7 +479,6 @@ func (s *resumeMedisRawatInapService) UpdateSelesaiVerifikator(noRegistrasi stri
 		}
 
 		if result.RowsAffected > 0 {
-			foundTable = tableName
 			updateCount++
 		}
 	}
@@ -502,7 +500,7 @@ func (s *resumeMedisRawatInapService) UpdateSelesaiVerifikator(noRegistrasi stri
 		}
 	}
 
-	// Get verifikator data from the found table
+	// Get verifikator data from the first table that has data
 	type VerifikatorData struct {
 		KdPetugasVerifikator   string
 		NamaPetugasVerifikator string
@@ -511,10 +509,12 @@ func (s *resumeMedisRawatInapService) UpdateSelesaiVerifikator(noRegistrasi stri
 	}
 
 	var verifikatorData VerifikatorData
-	if err := s.db.Table(foundTable).Where("TRIM(no_registrasi) = ? AND kd_instalasi = ?", trimmedNoReg, kdInstalasi).
-		Select("kd_petugas_verifikator, nama_petugas_verifikator, tipe_petugas_verifikator, waktu_mulai_verifikator").
-		Scan(&verifikatorData).Error; err != nil {
-		return nil, fmt.Errorf("gagal mengambil data verifikator: %w", err)
+	for _, tableName := range tables {
+		if err := s.db.Table(tableName).Where("TRIM(no_registrasi) = ? AND kd_instalasi = ?", trimmedNoReg, kdInstalasi).
+			Select("kd_petugas_verifikator, nama_petugas_verifikator, tipe_petugas_verifikator, waktu_mulai_verifikator").
+			Scan(&verifikatorData).Error; err == nil {
+			break
+		}
 	}
 
 	// Return patient data
@@ -527,7 +527,6 @@ func (s *resumeMedisRawatInapService) UpdateSelesaiVerifikator(noRegistrasi stri
 		TipePetugasVerifikator:  verifikatorData.TipePetugasVerifikator,
 		WaktuMulaiVerifikator:   verifikatorData.WaktuMulaiVerifikator,
 		WaktuSelesaiVerifikator: now,
-		TableName:               foundTable,
 	}
 
 	return response, nil
@@ -588,4 +587,17 @@ func (s *resumeMedisRawatInapService) UpdateStatusVerifikatorSaja(noRegistrasi s
 	}
 
 	return &updatedResumeMedis, nil
+}
+
+// Helper function untuk menghitung resume_open
+func calculateResumeOpen(tanggalKRS string) bool {
+	if tanggalKRS == "" {
+		return false
+	}
+	tanggal, err := time.Parse("2006-01-02", tanggalKRS)
+	if err != nil {
+		return false
+	}
+	now := time.Now()
+	return tanggal.Before(now) || tanggal.Equal(now)
 }
