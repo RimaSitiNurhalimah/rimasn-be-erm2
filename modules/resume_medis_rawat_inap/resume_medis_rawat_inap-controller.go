@@ -1,8 +1,10 @@
 package resumemedisrawatinap
 
 import (
+	"encoding/json"
 	"net/http"
 	"strconv"
+	"time"
 
 	"github.com/gin-gonic/gin"
 )
@@ -59,7 +61,6 @@ func (c *ResumeMedisRawatInapController) Update(ctx *gin.Context) {
 func (c *ResumeMedisRawatInapController) Delete(ctx *gin.Context) {
 	id := ctx.Param("id")
 
-	// Check if data exists first
 	_, err := c.service.GetById(id)
 	if err != nil {
 		ctx.JSON(http.StatusNotFound, gin.H{"error": "Data tidak ditemukan"})
@@ -88,9 +89,32 @@ func (c *ResumeMedisRawatInapController) GetList(ctx *gin.Context) {
 		return
 	}
 
+	response := make([]map[string]interface{}, len(results))
+	now := time.Now()
+	for i, data := range results {
+		b, _ := json.Marshal(data)
+		m := make(map[string]interface{})
+		_ = json.Unmarshal(b, &m)
+		resumeOpen := true
+		if data.TanggalKRS != "" {
+			tanggalKRS, err := time.Parse("2006-01-02 15:04:05", data.TanggalKRS)
+			if err != nil {
+				tanggalKRS, err = time.Parse("2006-01-02", data.TanggalKRS)
+			}
+			if err == nil {
+				selisih := int(now.Sub(tanggalKRS).Hours() / 24)
+				if selisih > 1 {
+					resumeOpen = false
+				}
+			}
+		}
+		m["resume_open"] = resumeOpen
+		response[i] = m
+	}
+
 	ctx.JSON(http.StatusOK, gin.H{
-		"data":  results,
-		"total": total,
+		"data":        response,
+		"total_row":   total,
 	})
 }
 
@@ -119,8 +143,31 @@ func (c *ResumeMedisRawatInapController) GetByNoRegistrasi(ctx *gin.Context) {
 		return
 	}
 
+	response := make([]map[string]interface{}, len(result))
+	now := time.Now()
+	for i, data := range result {
+		b, _ := json.Marshal(data)
+		m := make(map[string]interface{})
+		_ = json.Unmarshal(b, &m)
+		resumeOpen := true
+		if data.TanggalKRS != "" {
+			tanggalKRS, err := time.Parse("2006-01-02 15:04:05", data.TanggalKRS)
+			if err != nil {
+				tanggalKRS, err = time.Parse("2006-01-02", data.TanggalKRS)
+			}
+			if err == nil {
+				selisih := int(now.Sub(tanggalKRS).Hours() / 24)
+				if selisih > 1 {
+					resumeOpen = false
+				}
+			}
+		}
+		m["resume_open"] = resumeOpen
+		response[i] = m
+	}
+
 	ctx.JSON(http.StatusOK, gin.H{
-		"data": result,
+		"data": response,
 	})
 }
 
@@ -135,8 +182,31 @@ func (c *ResumeMedisRawatInapController) GetByNoRegistrasiVerified(ctx *gin.Cont
 		return
 	}
 
+	response := make([]map[string]interface{}, len(resumeMedisList))
+	now := time.Now()
+	for i, data := range resumeMedisList {
+		b, _ := json.Marshal(data)
+		m := make(map[string]interface{})
+		_ = json.Unmarshal(b, &m)
+		resumeOpen := true
+		if data.TanggalKRS != "" {
+			tanggalKRS, err := time.Parse("2006-01-02 15:04:05", data.TanggalKRS)
+			if err != nil {
+				tanggalKRS, err = time.Parse("2006-01-02", data.TanggalKRS)
+			}
+			if err == nil {
+				selisih := int(now.Sub(tanggalKRS).Hours() / 24)
+				if selisih > 1 {
+					resumeOpen = false
+				}
+			}
+		}
+		m["resume_open"] = resumeOpen
+		response[i] = m
+	}
+
 	ctx.JSON(http.StatusOK, gin.H{
-		"data": resumeMedisList,
+		"data": response,
 	})
 }
 
