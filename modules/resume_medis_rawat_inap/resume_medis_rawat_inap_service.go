@@ -41,9 +41,16 @@ type PatientTable struct {
 func (s *resumeMedisRawatInapService) Create(input *ResumeMedisRawatInapCreate) (*ResumeMedisRawatInap, error) {
 	tx := s.db.Begin()
 
-	// Check if record exists with same no_registrasi and status_verifikator = false
+	if input.StatusVerifikator == nil {
+		return nil, fmt.Errorf("status_verifikator tidak boleh kosong")
+	}
+
 	var existingResume ResumeMedisRawatInap
-	result := tx.Where("no_registrasi = ? AND status_verifikator = ?", input.NoRegistrasi, false).First(&existingResume)
+	err := tx.Where("no_registrasi = ? AND status_verifikator = ?", input.NoRegistrasi, input.StatusVerifikator).First(&existingResume).Error
+	if err == nil {
+		tx.Rollback()
+		return nil, fmt.Errorf("data dengan no registrasi %s sudah ada", input.NoRegistrasi)
+	}
 
 	now := time.Now()
 	resumeMedis := &ResumeMedisRawatInap{
@@ -103,25 +110,16 @@ func (s *resumeMedisRawatInapService) Create(input *ResumeMedisRawatInapCreate) 
 		TanggalMenyerahkan:        input.TanggalMenyerahkan,
 		nik:                       input.nik,
 		nip:                       input.nip,
-		StatusVerifikator:         false,
+		StatusVerifikator:         *input.StatusVerifikator,
+		CentangObat:               input.CentangObat,
+		CentangObatDua:            input.CentangObatDua,
 		CreatedAt:                 now,
 		UpdatedAt:                 now,
 	}
 
-	if result.Error == nil {
-		resumeMedis.ID = existingResume.ID
-		if err := tx.Model(&existingResume).Updates(resumeMedis).Error; err != nil {
-			tx.Rollback()
-			return nil, fmt.Errorf("gagal mengupdate data: %w", err)
-		}
-	} else if result.Error == gorm.ErrRecordNotFound {
-		if err := tx.Create(resumeMedis).Error; err != nil {
-			tx.Rollback()
-			return nil, fmt.Errorf("gagal membuat data: %w", err)
-		}
-	} else {
+	if err := tx.Create(resumeMedis).Error; err != nil {
 		tx.Rollback()
-		return nil, fmt.Errorf("error saat mencari data: %w", result.Error)
+		return nil, fmt.Errorf("gagal membuat data: %w", err)
 	}
 
 	tables := []string{
@@ -172,11 +170,15 @@ func (s *resumeMedisRawatInapService) Update(noRegistrasi string, input *ResumeM
 		return nil, fmt.Errorf("no_registrasi tidak boleh kosong")
 	}
 
+	if input.StatusVerifikator == nil {
+		return nil, fmt.Errorf("status_verifikator tidak boleh kosong")
+	}
+
 	tx := s.db.Begin()
 	now := time.Now()
 
 	var existingData ResumeMedisRawatInap
-	err := tx.Where("no_registrasi = ?", noRegistrasi).First(&existingData).Error
+	err := tx.Where("no_registrasi = ? AND status_verifikator = ?", noRegistrasi, input.StatusVerifikator).First(&existingData).Error
 
 	if err != nil {
 		tx.Rollback()
@@ -239,6 +241,8 @@ func (s *resumeMedisRawatInapService) Update(noRegistrasi string, input *ResumeM
 		"tanggal_menyerahkan":         input.TanggalMenyerahkan,
 		"nik":                         input.nik,
 		"nip":                         input.nip,
+		"centang_obat":                input.CentangObat,
+		"centang_obat_dua":            input.CentangObatDua,
 		"updated_at":                  now,
 	}).Error; err != nil {
 		tx.Rollback()
@@ -247,7 +251,7 @@ func (s *resumeMedisRawatInapService) Update(noRegistrasi string, input *ResumeM
 
 	// Fetch updated data
 	var updatedData ResumeMedisRawatInap
-	if err := tx.Where("no_registrasi = ?", noRegistrasi).First(&updatedData).Error; err != nil {
+	if err := tx.Where("no_registrasi = ? AND status_verifikator = ?", noRegistrasi, input.StatusVerifikator).First(&updatedData).Error; err != nil {
 		tx.Rollback()
 		return nil, fmt.Errorf("gagal mengambil data yang telah diupdate: %w", err)
 	}
@@ -314,7 +318,7 @@ func (s *resumeMedisRawatInapService) GetByNoRegistrasi(noRegistrasi string, sta
 	}
 
 	var resumeMedisList []ResumeMedisRawatInap
-	query := s.db.Where("no_registrasi = ?", noRegistrasi)
+	query := s.db.Where("no_registrasi = ?", noRegistrasi).Where("status_verifikator = ?", false)
 
 	if statusVerifikator != nil {
 		query = query.Where("status_verifikator = ?", *statusVerifikator)
@@ -323,6 +327,7 @@ func (s *resumeMedisRawatInapService) GetByNoRegistrasi(noRegistrasi string, sta
 	if err := query.Find(&resumeMedisList).Error; err != nil {
 		return nil, err
 	}
+
 	return resumeMedisList, nil
 }
 
@@ -331,6 +336,7 @@ func (s *resumeMedisRawatInapService) GetById(id string) (*ResumeMedisRawatInap,
 	if err := s.db.Where("id = ?", id).First(&resumeMedis).Error; err != nil {
 		return nil, err
 	}
+
 	return &resumeMedis, nil
 }
 
@@ -341,6 +347,7 @@ func (s *resumeMedisRawatInapService) GetByNoRegistrasiVerified(noRegistrasi str
 	if err := query.Find(&resumeMedisList).Error; err != nil {
 		return nil, err
 	}
+
 	return resumeMedisList, nil
 }
 
@@ -358,11 +365,9 @@ func (s *resumeMedisRawatInapService) UpdateStatusVerifikator(noRegistrasi strin
 	}
 
 	var kdInstalasi string
-	var foundTable string
 	for _, tableName := range tables {
 		err := s.db.Table(tableName).Where("TRIM(no_registrasi) = ?", trimmedNoReg).Select("kd_instalasi").Scan(&kdInstalasi).Error
 		if err == nil && kdInstalasi != "" {
-			foundTable = tableName
 			break
 		}
 	}
@@ -410,7 +415,6 @@ func (s *resumeMedisRawatInapService) UpdateStatusVerifikator(noRegistrasi strin
 		NamaPetugasVerifikator: namaPetugasVerifikator,
 		TipePetugasVerifikator: tipePetugasVerifikator,
 		WaktuMulaiVerifikator:  now,
-		TableName:              foundTable,
 	}
 
 	return response, nil
@@ -467,7 +471,6 @@ func (s *resumeMedisRawatInapService) UpdateSelesaiVerifikator(noRegistrasi stri
 		"waktu_selesai_verifikator": now,
 	}
 
-	var foundTable string
 	updateCount := 0
 	for _, tableName := range tables {
 		result := s.db.Table(tableName).Where("TRIM(no_registrasi) = ? AND kd_instalasi = ?", trimmedNoReg, kdInstalasi).Updates(updateData)
@@ -476,7 +479,6 @@ func (s *resumeMedisRawatInapService) UpdateSelesaiVerifikator(noRegistrasi stri
 		}
 
 		if result.RowsAffected > 0 {
-			foundTable = tableName
 			updateCount++
 		}
 	}
@@ -498,7 +500,7 @@ func (s *resumeMedisRawatInapService) UpdateSelesaiVerifikator(noRegistrasi stri
 		}
 	}
 
-	// Get verifikator data from the found table
+	// Get verifikator data from the first table that has data
 	type VerifikatorData struct {
 		KdPetugasVerifikator   string
 		NamaPetugasVerifikator string
@@ -507,10 +509,12 @@ func (s *resumeMedisRawatInapService) UpdateSelesaiVerifikator(noRegistrasi stri
 	}
 
 	var verifikatorData VerifikatorData
-	if err := s.db.Table(foundTable).Where("TRIM(no_registrasi) = ? AND kd_instalasi = ?", trimmedNoReg, kdInstalasi).
-		Select("kd_petugas_verifikator, nama_petugas_verifikator, tipe_petugas_verifikator, waktu_mulai_verifikator").
-		Scan(&verifikatorData).Error; err != nil {
-		return nil, fmt.Errorf("gagal mengambil data verifikator: %w", err)
+	for _, tableName := range tables {
+		if err := s.db.Table(tableName).Where("TRIM(no_registrasi) = ? AND kd_instalasi = ?", trimmedNoReg, kdInstalasi).
+			Select("kd_petugas_verifikator, nama_petugas_verifikator, tipe_petugas_verifikator, waktu_mulai_verifikator").
+			Scan(&verifikatorData).Error; err == nil {
+			break
+		}
 	}
 
 	// Return patient data
@@ -523,7 +527,6 @@ func (s *resumeMedisRawatInapService) UpdateSelesaiVerifikator(noRegistrasi stri
 		TipePetugasVerifikator:  verifikatorData.TipePetugasVerifikator,
 		WaktuMulaiVerifikator:   verifikatorData.WaktuMulaiVerifikator,
 		WaktuSelesaiVerifikator: now,
-		TableName:               foundTable,
 	}
 
 	return response, nil
@@ -584,4 +587,17 @@ func (s *resumeMedisRawatInapService) UpdateStatusVerifikatorSaja(noRegistrasi s
 	}
 
 	return &updatedResumeMedis, nil
+}
+
+// Helper function untuk menghitung resume_open
+func calculateResumeOpen(tanggalKRS string) bool {
+	if tanggalKRS == "" {
+		return false
+	}
+	tanggal, err := time.Parse("2006-01-02", tanggalKRS)
+	if err != nil {
+		return false
+	}
+	now := time.Now()
+	return tanggal.Before(now) || tanggal.Equal(now)
 }

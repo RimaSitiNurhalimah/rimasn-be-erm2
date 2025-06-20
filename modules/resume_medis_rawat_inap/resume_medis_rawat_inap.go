@@ -82,9 +82,11 @@ type ResumeMedisRawatInap struct {
 	nik                  string `json:"nik"`
 	nip                  string `json:"nip"`
 	StatusVerifikator    bool   `json:"status_verifikator"`
+	CentangObat          string `json:"centang_obat"`
+	CentangObatDua       string `json:"centang_obat_dua"`
 
-	CreatedAt time.Time `gorm:"autoCreateTime"`
-	UpdatedAt time.Time `gorm:"autoUpdateTime"`
+	CreatedAt time.Time `json:"_" gorm:"autoCreateTime"`
+	UpdatedAt time.Time `json:"_" gorm:"autoUpdateTime"`
 }
 
 type ResumeMedisRawatInapCreate struct {
@@ -143,7 +145,9 @@ type ResumeMedisRawatInapCreate struct {
 	TanggalMenyerahkan        string `json:"tanggal_menyerahkan"`
 	nik                       string `json:"nik"`
 	nip                       string `json:"nip"`
-	StatusVerifikator         bool   `json:"status_verifikator"`
+	StatusVerifikator         *bool  `json:"status_verifikator"`
+	CentangObat               string `json:"centang_obat"`
+	CentangObatDua            string `json:"centang_obat_dua"`
 }
 
 type ResumeMedisRawatInapUpdate struct {
@@ -203,7 +207,9 @@ type ResumeMedisRawatInapUpdate struct {
 	TanggalMenyerahkan        string `json:"tanggal_menyerahkan"`
 	nik                       string `json:"nik"`
 	nip                       string `json:"nip"`
-	StatusVerifikator         bool   `json:"status_verifikator"`
+	StatusVerifikator         *bool  `json:"status_verifikator"`
+	CentangObat               string `json:"centang_obat"`
+	CentangObatDua            string `json:"centang_obat_dua"`
 }
 
 type UpdateStatusVerifikatorRequest struct {
@@ -222,5 +228,9 @@ type PatientVerifikatorResponse struct {
 	TipePetugasVerifikator  string `json:"tipe_petugas_verifikator"`
 	WaktuMulaiVerifikator   string `json:"waktu_mulai_verifikator"`
 	WaktuSelesaiVerifikator string `json:"waktu_selesai_verifikator"`
-	TableName               string `json:"table_name"`
+	ResumeOpen              bool   `json:"resume_open"`
+}
+type ResumeMedisRawatInapResponse struct {
+	ResumeMedisRawatInap
+	ResumeOpen bool `json:"resume_open"`
 }
