@@ -17,6 +17,7 @@ type PasienRawatInapController interface {
 	GetListKhususCasemix(ctx *gin.Context)
 	BukaLayanan(ctx *gin.Context)
 	BatalLayanan(ctx *gin.Context)
+	GetByNoReferensi(ctx *gin.Context)
 }
 
 type pasienRawatInapController struct {
@@ -288,5 +289,24 @@ func (c *pasienRawatInapController) BatalLayanan(ctx *gin.Context) {
 
 	ctx.JSON(http.StatusOK, gin.H{
 		"message": "Layanan berhasil dibatalkan",
+	})
+}
+
+func (c *pasienRawatInapController) GetByNoReferensi(ctx *gin.Context) {
+	noReferensi := ctx.Param("no_referensi")
+
+	if noReferensi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_referensi tidak boleh kosong"})
+		return
+	}
+
+	pasien, err := c.service.GetByNoReferensi(noReferensi)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"data": pasien,
 	})
 }

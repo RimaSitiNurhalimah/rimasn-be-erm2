@@ -80,6 +80,7 @@ type ResumeMedisRawatInap struct {
 	PetugasMenyerahkan   string `json:"petugas_menyerahkan"`
 	TanggalMenyerahkan   string `json:"tanggal_menyerahkan"`
 	nik                  string `json:"nik"`
+	KeluhanLain          string `json:"keluhan_lain"`
 	nip                  string `json:"nip"`
 	StatusVerifikator    bool   `json:"status_verifikator"`
 	CentangObat          string `json:"centang_obat"`
@@ -148,6 +149,7 @@ type ResumeMedisRawatInapCreate struct {
 	StatusVerifikator         *bool  `json:"status_verifikator"`
 	CentangObat               string `json:"centang_obat"`
 	CentangObatDua            string `json:"centang_obat_dua"`
+	KeluhanLain               string `json:"keluhan_lain"`
 }
 
 type ResumeMedisRawatInapUpdate struct {
@@ -210,6 +212,7 @@ type ResumeMedisRawatInapUpdate struct {
 	StatusVerifikator         *bool  `json:"status_verifikator"`
 	CentangObat               string `json:"centang_obat"`
 	CentangObatDua            string `json:"centang_obat_dua"`
+	KeluhanLain               string `json:"keluhan_lain"`
 }
 
 type UpdateStatusVerifikatorRequest struct {
