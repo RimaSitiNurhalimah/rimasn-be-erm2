@@ -271,9 +271,16 @@ func (s *pasienHemodialisaService) UpdateStatus(noRegistrasi string, status Pasi
 		return fmt.Errorf("no_registrasi tidak boleh kosong")
 	}
 
+	// Ambil data pasien terlebih dahulu untuk mengecek waktu_selesai_layanan
+	var pasien PasienHemodialisa
+	if err := s.db.Where("no_registrasi = ?", noRegistrasi).First(&pasien).Error; err != nil {
+		return fmt.Errorf("gagal mendapatkan data pasien: %v", err)
+	}
+
+	// Cek apakah waktu_selesai_layanan sudah ada di database
+	waktuSelesai := time.Now().Format("2006-01-02 15:04:05")
 	updates := map[string]interface{}{
 		"status_selesai_layanan": true,
-		"waktu_selesai_layanan":  time.Now().Format("2006-01-02 15:04:05"),
 		"tanggal_pulang":         status.TanggalPulang,
 		"nomor_surat_meninggal":  status.NomorSuratMeninggal,
 		"tanggal_meninggal":      status.TanggalMeninggal,
@@ -282,6 +289,14 @@ func (s *pasienHemodialisaService) UpdateStatus(noRegistrasi string, status Pasi
 		"sebab_meninggal":        status.SebabMeninggal,
 		"status_pulang":          status.StatusPulang,
 		"status_layanan":         "selesai",
+	}
+
+	// Hanya update waktu_selesai_layanan jika belum ada di database
+	if pasien.WaktuSelesaiLayanan == "" || pasien.WaktuSelesaiLayanan == "0001-01-01 00:00:00" {
+		updates["waktu_selesai_layanan"] = waktuSelesai
+		log.Printf("[INFO] Update waktu_selesai_layanan untuk no_registrasi %s: %s", noRegistrasi, waktuSelesai)
+	} else {
+		log.Printf("[INFO] Skip update waktu_selesai_layanan untuk no_registrasi %s karena sudah ada: %s", noRegistrasi, pasien.WaktuSelesaiLayanan)
 	}
 
 	result := s.db.Model(&PasienHemodialisa{}).
