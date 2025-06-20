@@ -56,6 +56,7 @@ func (s *PasienRawatInapServer) Init() {
 		pasienRawatInapRouter.GET("/getlist/selesai-layanan", pasienRawatInapController.GetListSelesaiLayanan)
 		pasienRawatInapRouter.GET("/getlist/by-no-registrasi/:no_registrasi", pasienRawatInapController.GetByNoRegistrasi)
 		pasienRawatInapRouter.GET("/getlist-all", pasienRawatInapController.GetListKhususCasemix)
+		pasienRawatInapRouter.GET("/get-by-no-referensi/:no_referensi", pasienRawatInapController.GetByNoReferensi)
 		pasienRawatInapRouter.PUT("/buka-layanan/:no_registrasi", pasienRawatInapController.BukaLayanan)
 		pasienRawatInapRouter.PUT("/batal-layanan/:no_registrasi", pasienRawatInapController.BatalLayanan)
 	}

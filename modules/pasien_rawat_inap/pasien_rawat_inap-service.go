@@ -21,6 +21,7 @@ type PasienRawatInapService interface {
 	GetListKhususCasemix(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) ([]PasienRawatInap, int64, error)
 	BukaLayanan(noRegistrasi string) error
 	BatalLayanan(noRegistrasi string) error
+	GetByNoReferensi(noReferensi string) (*PasienRawatInap, error)
 }
 
 type pasienRawatInapService struct {
@@ -579,4 +580,24 @@ func (s *pasienRawatInapService) BatalLayanan(noRegistrasi string) error {
 	}
 
 	return s.SendStatus(noRegistrasi)
+}
+
+func (s *pasienRawatInapService) GetByNoReferensi(noReferensi string) (*PasienRawatInap, error) {
+	if noReferensi == "" {
+		return nil, fmt.Errorf("no_referensi tidak boleh kosong")
+	}
+
+	var pasien PasienRawatInap
+	err := s.db.Model(&PasienRawatInap{}).
+		Where("no_referensi = ?", noReferensi).
+		First(&pasien).Error
+
+	if err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return nil, fmt.Errorf("no_referensi %s tidak ditemukan", noReferensi)
+		}
+		return nil, fmt.Errorf("gagal mengambil data: %v", err)
+	}
+
+	return &pasien, nil
 }
