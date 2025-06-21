@@ -70,6 +70,7 @@ type PasienRawatJalan struct {
 	StatusLayanan           string    `json:"status_layanan"`
 	Daftar                  string    `json:"daftar"`
 	JenisPesertaBpjs        string    `json:"jenis_peserta_bpjs" gorm:"type:varchar(255)"`
+	SelesaiDengan           string    `json:"selesai_dengan" gorm:"type:varchar(255)"`
 	CreatedAt               time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt               time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -87,6 +88,7 @@ type PasienRawatJalanStatus struct {
 	SebabMeninggal       string `json:"sebab_meninggal" gorm:"type:varchar(255)"`
 	StatusPulang         string `json:"status_pulang" gorm:"type:varchar(255)"`
 	StatusLayanan        string `json:"status_layanan"`
+	SelesaiDengan        string `json:"selesai_dengan" gorm:"type:varchar(255)"`
 }
 
 type PasienRawatJalanStatusSpri struct {
