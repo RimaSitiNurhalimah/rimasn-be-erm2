@@ -280,6 +280,7 @@ func (s *pasienRehabilitasiMedisService) UpdateStatus(noRegistrasi string, statu
 		"keterangan":             status.Keterangan,
 		"sebab_meninggal":        status.SebabMeninggal,
 		"status_pulang":          status.StatusPulang,
+		"selesai_dengan":         status.SelesaiDengan,
 		"status_layanan":         "selesai",
 	}
 
