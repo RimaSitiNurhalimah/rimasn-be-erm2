@@ -52,6 +52,7 @@ type OrderRadiologi struct {
 	TanggalRegistrasi     string    `json:"tanggal_registrasi" gorm:"column:tanggal_registrasi;type:varchar(255);"`
 	NoAntrian             string    `json:"no_antrian" gorm:"column:no_antrian;type:varchar(225);"`
 	Backdate              string    `json:"backdate" gorm:"column:backdate;type:varchar(225);"`
+	Keterangan            string    `json:"keterangan"`
 	CreatedAt             time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt             time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -70,6 +71,7 @@ type OrderRadiologiItems struct {
 	NamaItem      string `json:"nama_item"`
 	KategoriItem  string `json:"kategori_item"`
 	KodeModalitas string `json:"kode_modalitas"`
+	Qty           int64  `json:"qty"`
 }
 
 type OrderRadiologiItemsCreate struct {
@@ -81,6 +83,7 @@ type OrderRadiologiItemsCreate struct {
 	NamaItemDisesuaikan     string `json:"nama_item_disesuaikan" gorm:"column:nama_item_disesuaikan;type:varchar(255);"`
 	KategoriItemDisesuaikan string `json:"kategori_item_disesuaikan" gorm:"column:kategori_item_disesuaikan;type:varchar(255);"`
 	KodeModalitas           string `json:"kode_modalitas"`
+	Qty                     int64  `json:"qty"`
 }
 
 type OrderRadiologiCreate struct {
@@ -126,6 +129,7 @@ type OrderRadiologiCreate struct {
 	NoAntrian             string `json:"no_antrian" gorm:"column:no_antrian;type:varchar(225);"`
 	Backdate              string `json:"backdate" gorm:"column:backdate;type:varchar(225);"`
 	TanggalOrder          string `json:"tanggal_order"`
+	Keterangan            string `json:"keterangan"`
 }
 
 type OrderRadiologiUpdate struct {
@@ -139,6 +143,7 @@ type OrderRadiologiUpdate struct {
 	TanggalRencanaPeriksa string `json:"tanggal_rencana_periksa"`
 	WaktuPemeriksaan      string `json:"waktu_pemeriksaan"`
 	Rujukan               string `json:"rujukan"`
+	Keterangan            string `json:"keterangan"`
 }
 
 type TindakanOrderRadiologi struct {
