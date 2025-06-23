@@ -103,7 +103,7 @@ func (c *ResumeMedisRawatInapController) GetList(ctx *gin.Context) {
 			}
 			if err == nil {
 				selisih := int(now.Sub(tanggalKRS).Hours() / 24)
-				if selisih > 1 {
+				if selisih > 7 {
 					resumeOpen = false
 				}
 			}
@@ -113,8 +113,8 @@ func (c *ResumeMedisRawatInapController) GetList(ctx *gin.Context) {
 	}
 
 	ctx.JSON(http.StatusOK, gin.H{
-		"data":        response,
-		"total_row":   total,
+		"data":      response,
+		"total_row": total,
 	})
 }
 
@@ -157,7 +157,7 @@ func (c *ResumeMedisRawatInapController) GetByNoRegistrasi(ctx *gin.Context) {
 			}
 			if err == nil {
 				selisih := int(now.Sub(tanggalKRS).Hours() / 24)
-				if selisih > 1 {
+				if selisih > 7 {
 					resumeOpen = false
 				}
 			}
@@ -196,7 +196,7 @@ func (c *ResumeMedisRawatInapController) GetByNoRegistrasiVerified(ctx *gin.Cont
 			}
 			if err == nil {
 				selisih := int(now.Sub(tanggalKRS).Hours() / 24)
-				if selisih > 1 {
+				if selisih > 7 {
 					resumeOpen = false
 				}
 			}
