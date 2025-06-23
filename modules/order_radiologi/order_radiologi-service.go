@@ -101,6 +101,7 @@ func (s *orderRadiologiService) CreateOrderRadiologi(input *OrderRadiologiCreate
 			JenisKelamin:          input.JenisKelamin,
 			TanggalRegistrasi:     input.TanggalRegistrasi,
 			NoAntrian:             input.NoAntrian,
+			Keterangan:            input.Keterangan,
 		}
 
 		if input.WaktuOrder == "" {
@@ -169,6 +170,7 @@ func (s *orderRadiologiService) CreateOrderRadiologi(input *OrderRadiologiCreate
 		JenisKelamin:          input.JenisKelamin,
 		TanggalRegistrasi:     input.TanggalRegistrasi,
 		NoAntrian:             input.NoAntrian,
+		Keterangan:            input.Keterangan,
 	}
 
 	if input.WaktuOrder == "" {
@@ -249,6 +251,7 @@ func (s *orderRadiologiService) UpdateOrder(input *OrderRadiologiUpdate) (*Order
 	orderRadiologi.Kelas = input.Kelas
 	orderRadiologi.TanggalRencanaPeriksa = input.TanggalRencanaPeriksa
 	orderRadiologi.Rujukan = input.Rujukan
+	orderRadiologi.Keterangan = input.Keterangan
 
 	if err := s.database.Table("erm.order_radiologi").
 		Where("nomor_order = ?", input.NomorOrder).
@@ -291,6 +294,26 @@ func (s *orderRadiologiService) CreateOrderRadiologiItems(input *OrderRadiologiI
 	if input.NamaItem == "" {
 		return nil, fmt.Errorf("nama item tidak boleh kosong")
 	}
+
+	// Cek apakah sudah ada item dengan nomor order dan id item yang sama
+	var existingItem OrderRadiologiItems
+	err := s.database.Table("erm.order_radiologi_items").
+		Where("nomor_order = ? AND id_item = ?", input.NomorOrder, input.IDItem).
+		First(&existingItem).Error
+
+	if err == nil {
+		// Jika sudah ada, update qty
+		existingItem.Qty += input.Qty
+		if err := s.database.Table("erm.order_radiologi_items").
+			Where("id = ?", existingItem.ID).
+			Updates(&existingItem).Error; err != nil {
+			return nil, fmt.Errorf("gagal mengupdate qty item: %v", err)
+		}
+		return &existingItem, nil
+	} else if !errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, fmt.Errorf("gagal mencari item yang sudah ada: %v", err)
+	}
+
 	now := time.Now()
 	orderRadiologiItems := OrderRadiologiItems{
 		ID:            now.Format("20060102150405"),
@@ -299,6 +322,7 @@ func (s *orderRadiologiService) CreateOrderRadiologiItems(input *OrderRadiologiI
 		NamaItem:      input.NamaItem,
 		KategoriItem:  input.KategoriItem,
 		KodeModalitas: input.KodeModalitas,
+		Qty:           input.Qty,
 	}
 
 	if err := s.database.Table("erm.order_radiologi_items").Create(&orderRadiologiItems).Error; err != nil {
@@ -392,6 +416,7 @@ func (s *orderRadiologiService) PublishOrder(nomorOrder string) error {
 			TanggalRencanaPeriksa: orderRadiologi.TanggalRencanaPeriksa,
 			TanggalRegistrasi:     orderRadiologi.TanggalRegistrasi,
 			NoAntrian:             orderRadiologi.NoAntrian,
+			Keterangan:            orderRadiologi.Keterangan,
 		},
 		ListOrderRadiologiItems: orderRadiologiItems,
 	}
@@ -667,6 +692,7 @@ func (s *orderRadiologiService) PublishBillingRadiologi(nomorOrderOrNoRegistrasi
 				WaktuHasil:          orderRadiologi.WaktuHasil,
 				WaktuPemeriksaan:    orderRadiologi.WaktuPemeriksaan,
 				TanggalRegistrasi:   orderRadiologi.TanggalRegistrasi,
+				Keterangan:          orderRadiologi.Keterangan,
 				KirimKeRadiologi:    now.Format("02-01-2006 15:04:05"),
 				Diterima:            now.Format("15:04:05"),
 				Selesai:             now.Format("15:04:05"),
