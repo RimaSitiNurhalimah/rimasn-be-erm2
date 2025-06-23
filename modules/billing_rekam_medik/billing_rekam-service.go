@@ -88,6 +88,13 @@ func (s *billingRekamMedikService) GetBillingRekamMedikBy(noRegistrasi string, l
 
 func (s *billingRekamMedikService) CreateBillingRekamMedik(input BillingRekamMedikCreate) (*BillingRekamMedik, error) {
 	now := time.Now()
+
+	if input.KodeTindakan == "" {
+		return nil, fmt.Errorf("KodeTindakan tidak boleh kosong")
+	}
+	if input.Nominal == 0 {
+		return nil, fmt.Errorf("Nominal tidak boleh kosong atau nol")
+	}
 	billingRekamMedik := &BillingRekamMedik{
 		ID:                now.Format("20060102150405"),
 		IDBilling:         input.IDBilling,
