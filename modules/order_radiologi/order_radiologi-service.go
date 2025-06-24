@@ -101,6 +101,7 @@ func (s *orderRadiologiService) CreateOrderRadiologi(input *OrderRadiologiCreate
 			JenisKelamin:          input.JenisKelamin,
 			TanggalRegistrasi:     input.TanggalRegistrasi,
 			NoAntrian:             input.NoAntrian,
+			AlamatIdentitas:       input.AlamatIdentitas,
 		}
 
 		if input.WaktuOrder == "" {
@@ -169,6 +170,7 @@ func (s *orderRadiologiService) CreateOrderRadiologi(input *OrderRadiologiCreate
 		JenisKelamin:          input.JenisKelamin,
 		TanggalRegistrasi:     input.TanggalRegistrasi,
 		NoAntrian:             input.NoAntrian,
+		AlamatIdentitas:       input.AlamatIdentitas,
 	}
 
 	if input.WaktuOrder == "" {
@@ -404,6 +406,7 @@ func (s *orderRadiologiService) PublishOrder(nomorOrder string) error {
 			TanggalRencanaPeriksa: orderRadiologi.TanggalRencanaPeriksa,
 			TanggalRegistrasi:     orderRadiologi.TanggalRegistrasi,
 			NoAntrian:             orderRadiologi.NoAntrian,
+			AlamatIdentitas:       orderRadiologi.AlamatIdentitas,
 		},
 		ListOrderRadiologiItems: orderRadiologiItems,
 	}
@@ -679,6 +682,7 @@ func (s *orderRadiologiService) PublishBillingRadiologi(nomorOrderOrNoRegistrasi
 				WaktuHasil:          orderRadiologi.WaktuHasil,
 				WaktuPemeriksaan:    orderRadiologi.WaktuPemeriksaan,
 				TanggalRegistrasi:   orderRadiologi.TanggalRegistrasi,
+				AlamatIdentitas:     orderRadiologi.AlamatIdentitas,
 				KirimKeRadiologi:    now.Format("02-01-2006 15:04:05"),
 				Diterima:            now.Format("15:04:05"),
 				Selesai:             now.Format("15:04:05"),
