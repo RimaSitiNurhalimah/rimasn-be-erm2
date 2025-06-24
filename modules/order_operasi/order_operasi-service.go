@@ -50,6 +50,22 @@ func (s *orderOperasiService) CreateOrderOperasi(input *OrderOperasiCreate) (*Or
 		return nil, fmt.Errorf("sudah ada order operasi untuk dokter operator ini pada tanggal dan jam tersebut")
 	}
 
+	if input.KdDokterOperator == 0 {
+		return nil, fmt.Errorf("kd_dokter_operator harus diisi")
+	}
+
+	if input.TanggalOperasi == "" {
+		return nil, fmt.Errorf("tanggal_operasi harus diisi")
+	}
+
+	if input.JamMulai == "" {
+		return nil, fmt.Errorf("jam_mulai harus diisi")
+	}
+
+	if input.JamSelesai == "" {
+		return nil, fmt.Errorf("jam_selesai harus diisi")
+	}
+
 	var completedOperationsCount int64
 	if err := s.database.Table("erm.order_operasi").
 		Where("no_rm = ? AND status_order = 'selesai'", input.NoRm).
