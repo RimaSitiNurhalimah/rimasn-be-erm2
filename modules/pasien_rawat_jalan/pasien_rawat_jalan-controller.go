@@ -14,6 +14,7 @@ type PasienRawatJalanControllerInterface interface {
 	GetListKhususCasemix(ctx *gin.Context)
 	GetListSelesaiLayanan(ctx *gin.Context)
 	GetByNoRegistrasi(ctx *gin.Context)
+	GetByNoRegistrasiALL(ctx *gin.Context)
 	GetAllPatientsCount(ctx *gin.Context)
 	GetByKodeBooking(ctx *gin.Context)
 	UpdateStatusSpri(ctx *gin.Context)
@@ -255,6 +256,23 @@ func (c *PasienRawatJalanController) GetByNoRegistrasi(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, gin.H{
 		"data": pasien,
 	})
+}
+
+func (c *PasienRawatJalanController) GetByNoRegistrasiALL(ctx *gin.Context) {
+	noRegistrasi := ctx.Param("no_registrasi")
+
+	if noRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
+		return
+	}
+
+	result, err := c.service.GetByNoRegistrasiALL(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, result)
 }
 
 func (c *PasienRawatJalanController) GetAllPatientsCount(ctx *gin.Context) {
