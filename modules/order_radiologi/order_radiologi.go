@@ -52,6 +52,7 @@ type OrderRadiologi struct {
 	TanggalRegistrasi     string    `json:"tanggal_registrasi" gorm:"column:tanggal_registrasi;type:varchar(255);"`
 	NoAntrian             string    `json:"no_antrian" gorm:"column:no_antrian;type:varchar(225);"`
 	Backdate              string    `json:"backdate" gorm:"column:backdate;type:varchar(225);"`
+	AlamatIdentitas       string    `json:"alamat_identitas" gorm:"column:alamat_identitas;type:varchar(255);"`
 	CreatedAt             time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt             time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -128,6 +129,7 @@ type OrderRadiologiCreate struct {
 	NoAntrian             string `json:"no_antrian" gorm:"column:no_antrian;type:varchar(225);"`
 	Backdate              string `json:"backdate" gorm:"column:backdate;type:varchar(225);"`
 	TanggalOrder          string `json:"tanggal_order"`
+	AlamatIdentitas       string `json:"alamat_identitas" gorm:"column:alamat_identitas;type:varchar(255);"`
 }
 
 type OrderRadiologiUpdate struct {
