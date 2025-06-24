@@ -443,7 +443,7 @@ func (s *orderRadiologiService) PublishOrder(nomorOrder string) error {
 	}
 
 	queryU := `UPDATE erm.order_radiologi
-          SET kirim_ke_radiologi = ?
+          SET kirim_ke_radiologi = ? , status_order = 'Terkirim ke Instalasi'
           WHERE nomor_order = ?`
 
 	formattedTime := time.Now().Format("02-01-2006 15:04:05")
