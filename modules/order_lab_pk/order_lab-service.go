@@ -937,6 +937,14 @@ func (s *orderLabService) CreateTindakanLab(input *TindakanLabCreate) (*Tindakan
 		return nil, fmt.Errorf("tindakan tidak boleh kosong")
 	}
 
+	// Check for duplicate nomor_order and kode_tindakan combination
+	var existingTindakan TindakanLab
+	if err := s.database.Table("erm.tindakan_lab").
+		Where("nomor_order = ? AND kode_tindakan = ?", input.NomorOrder, input.KodeTindakan).
+		First(&existingTindakan).Error; err == nil {
+		return nil, fmt.Errorf("sudah ada tindakan %s untuk nomor order %s", input.NamaTindakan, input.NomorOrder)
+	}
+
 	maxRetries := 3
 	for i := 0; i < maxRetries; i++ {
 		now := time.Now().Add(time.Duration(i) * time.Second)
@@ -1102,6 +1110,15 @@ func (s *orderLabService) CreateSample(input *SampleCreate) (*SampleLabMk, error
 	if input.Nama == "" {
 		return nil, fmt.Errorf("nama sample tidak boleh kosong")
 	}
+
+	// Check for duplicate nomor_order and id_sample combination
+	var existingSample SampleLabMk
+	if err := s.database.Table("erm.sample_lab_mk").
+		Where("nomor_order = ? AND id_sample = ?", input.NomorOrder, input.IDSample).
+		First(&existingSample).Error; err == nil {
+		return nil, fmt.Errorf("sudah ada sample %s untuk nomor order %s", input.Nama, input.NomorOrder)
+	}
+
 	maxRetries := 3
 	for i := 0; i < maxRetries; i++ {
 		now := time.Now().Add(time.Duration(i) * time.Second)
@@ -1202,6 +1219,14 @@ func (s *orderLabService) CreateTindakanBersamaLab(input *TindakanBersamaLabCrea
 	}
 	if input.TipePetugasMedis == "" {
 		return nil, fmt.Errorf("tipe petugas medis tidak boleh kosong")
+	}
+
+	// Check for duplicate id_tindakan_lab and kd_petugas_medis combination
+	var existingTindakanBersama TindakanBersamaLab
+	if err := s.database.Table("erm.tindakan_bersama_lab").
+		Where("id_tindakan_lab = ? AND kd_petugas_medis = ?", input.IdTindakanLab, input.KDPetugasMedis).
+		First(&existingTindakanBersama).Error; err == nil {
+		return nil, fmt.Errorf("sudah ada tindakan bersama %s untuk tindakan lab %s", input.NamaPetugasMedis, input.IdTindakanLab)
 	}
 
 	now := time.Now()
