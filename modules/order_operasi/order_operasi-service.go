@@ -37,6 +37,35 @@ func NewOrderOperasiService(database *gorm.DB, nc *nats.Conn) OrderOperasiServic
 func (s *orderOperasiService) CreateOrderOperasi(input *OrderOperasiCreate) (*OrderOperasi, error) {
 	s.logger.Printf("Memulai pembuatan order operasi untuk Pasien NoRM: %s, NoRegistrasi: %s", input.NoRm, input.NoRegistrasi)
 
+	// Tambahan: Cek duplikasi order operasi untuk unit layanan dokter operator atau dokter operator yang sama pada tanggal operasi dan jam yang sama
+	var count int64
+	err := s.database.Table("erm.order_operasi").
+		Where("kd_dokter_operator = ? AND tanggal_operasi = ? AND jam_mulai = ? AND jam_selesai = ? AND status_order NOT IN ('selesai', 'batal')",
+			input.KdDokterOperator, input.TanggalOperasi, input.JamMulai, input.JamSelesai).
+		Count(&count).Error
+	if err != nil {
+		return nil, fmt.Errorf("gagal cek duplikasi order operasi: %v", err)
+	}
+	if count > 0 {
+		return nil, fmt.Errorf("sudah ada order operasi untuk dokter operator ini pada tanggal dan jam tersebut")
+	}
+
+	if input.KdDokterOperator == 0 {
+		return nil, fmt.Errorf("kd_dokter_operator harus diisi")
+	}
+
+	if input.TanggalOperasi == "" {
+		return nil, fmt.Errorf("tanggal_operasi harus diisi")
+	}
+
+	if input.JamMulai == "" {
+		return nil, fmt.Errorf("jam_mulai harus diisi")
+	}
+
+	if input.JamSelesai == "" {
+		return nil, fmt.Errorf("jam_selesai harus diisi")
+	}
+
 	var completedOperationsCount int64
 	if err := s.database.Table("erm.order_operasi").
 		Where("no_rm = ? AND status_order = 'selesai'", input.NoRm).
