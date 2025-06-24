@@ -302,16 +302,7 @@ func (s *orderRadiologiService) CreateOrderRadiologiItems(input *OrderRadiologiI
 		First(&existingItem).Error
 
 	if err == nil {
-		// Jika sudah ada, update qty
-		existingItem.Qty += input.Qty
-		if err := s.database.Table("erm.order_radiologi_items").
-			Where("id = ?", existingItem.ID).
-			Updates(&existingItem).Error; err != nil {
-			return nil, fmt.Errorf("gagal mengupdate qty item: %v", err)
-		}
-		return &existingItem, nil
-	} else if !errors.Is(err, gorm.ErrRecordNotFound) {
-		return nil, fmt.Errorf("gagal mencari item yang sudah ada: %v", err)
+		return nil, fmt.Errorf("sudah ada item %s untuk nomor order %s", input.NamaItem, input.NomorOrder)
 	}
 
 	now := time.Now()
@@ -322,7 +313,6 @@ func (s *orderRadiologiService) CreateOrderRadiologiItems(input *OrderRadiologiI
 		NamaItem:      input.NamaItem,
 		KategoriItem:  input.KategoriItem,
 		KodeModalitas: input.KodeModalitas,
-		Qty:           input.Qty,
 	}
 
 	if err := s.database.Table("erm.order_radiologi_items").Create(&orderRadiologiItems).Error; err != nil {

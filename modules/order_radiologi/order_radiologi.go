@@ -71,7 +71,6 @@ type OrderRadiologiItems struct {
 	NamaItem      string `json:"nama_item"`
 	KategoriItem  string `json:"kategori_item"`
 	KodeModalitas string `json:"kode_modalitas"`
-	Qty           int64  `json:"qty"`
 }
 
 type OrderRadiologiItemsCreate struct {
@@ -83,7 +82,6 @@ type OrderRadiologiItemsCreate struct {
 	NamaItemDisesuaikan     string `json:"nama_item_disesuaikan" gorm:"column:nama_item_disesuaikan;type:varchar(255);"`
 	KategoriItemDisesuaikan string `json:"kategori_item_disesuaikan" gorm:"column:kategori_item_disesuaikan;type:varchar(255);"`
 	KodeModalitas           string `json:"kode_modalitas"`
-	Qty                     int64  `json:"qty"`
 }
 
 type OrderRadiologiCreate struct {

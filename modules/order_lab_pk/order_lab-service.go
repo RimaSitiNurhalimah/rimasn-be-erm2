@@ -942,7 +942,7 @@ func (s *orderLabService) CreateTindakanLab(input *TindakanLabCreate) (*Tindakan
 	if err := s.database.Table("erm.tindakan_lab").
 		Where("nomor_order = ? AND kode_tindakan = ?", input.NomorOrder, input.KodeTindakan).
 		First(&existingTindakan).Error; err == nil {
-		return nil, fmt.Errorf("sudah ada tindakan dengan kode %d untuk nomor order %s", input.KodeTindakan, input.NomorOrder)
+		return nil, fmt.Errorf("sudah ada tindakan %s untuk nomor order %s", input.NamaTindakan, input.NomorOrder)
 	}
 
 	maxRetries := 3
@@ -1116,7 +1116,7 @@ func (s *orderLabService) CreateSample(input *SampleCreate) (*SampleLabMk, error
 	if err := s.database.Table("erm.sample_lab_mk").
 		Where("nomor_order = ? AND id_sample = ?", input.NomorOrder, input.IDSample).
 		First(&existingSample).Error; err == nil {
-		return nil, fmt.Errorf("sudah ada sample dengan id %d untuk nomor order %s", input.IDSample, input.NomorOrder)
+		return nil, fmt.Errorf("sudah ada sample %s untuk nomor order %s", input.Nama, input.NomorOrder)
 	}
 
 	maxRetries := 3
@@ -1226,7 +1226,7 @@ func (s *orderLabService) CreateTindakanBersamaLab(input *TindakanBersamaLabCrea
 	if err := s.database.Table("erm.tindakan_bersama_lab").
 		Where("id_tindakan_lab = ? AND kd_petugas_medis = ?", input.IdTindakanLab, input.KDPetugasMedis).
 		First(&existingTindakanBersama).Error; err == nil {
-		return nil, fmt.Errorf("sudah ada tindakan bersama dengan kd petugas medis %d untuk tindakan lab %s", input.KDPetugasMedis, input.IdTindakanLab)
+		return nil, fmt.Errorf("sudah ada tindakan bersama %s untuk tindakan lab %s", input.NamaPetugasMedis, input.IdTindakanLab)
 	}
 
 	now := time.Now()
