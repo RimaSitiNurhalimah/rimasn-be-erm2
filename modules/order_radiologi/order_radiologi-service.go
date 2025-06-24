@@ -291,6 +291,17 @@ func (s *orderRadiologiService) CreateOrderRadiologiItems(input *OrderRadiologiI
 	if input.NamaItem == "" {
 		return nil, fmt.Errorf("nama item tidak boleh kosong")
 	}
+
+	// Cek apakah sudah ada item dengan nomor order dan id item yang sama
+	var existingItem OrderRadiologiItems
+	err := s.database.Table("erm.order_radiologi_items").
+		Where("nomor_order = ? AND id_item = ?", input.NomorOrder, input.IDItem).
+		First(&existingItem).Error
+
+	if err == nil {
+		return nil, fmt.Errorf("sudah ada item %s untuk nomor order %s", input.NamaItem, input.NomorOrder)
+	}
+
 	now := time.Now()
 	orderRadiologiItems := OrderRadiologiItems{
 		ID:            now.Format("20060102150405"),
@@ -299,6 +310,7 @@ func (s *orderRadiologiService) CreateOrderRadiologiItems(input *OrderRadiologiI
 		NamaItem:      input.NamaItem,
 		KategoriItem:  input.KategoriItem,
 		KodeModalitas: input.KodeModalitas,
+		Keterangan:    input.Keterangan,
 	}
 
 	if err := s.database.Table("erm.order_radiologi_items").Create(&orderRadiologiItems).Error; err != nil {

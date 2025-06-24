@@ -70,6 +70,7 @@ type OrderRadiologiItems struct {
 	NamaItem      string `json:"nama_item"`
 	KategoriItem  string `json:"kategori_item"`
 	KodeModalitas string `json:"kode_modalitas"`
+	Keterangan    string `json:"keterangan"`
 }
 
 type OrderRadiologiItemsCreate struct {
@@ -81,6 +82,7 @@ type OrderRadiologiItemsCreate struct {
 	NamaItemDisesuaikan     string `json:"nama_item_disesuaikan" gorm:"column:nama_item_disesuaikan;type:varchar(255);"`
 	KategoriItemDisesuaikan string `json:"kategori_item_disesuaikan" gorm:"column:kategori_item_disesuaikan;type:varchar(255);"`
 	KodeModalitas           string `json:"kode_modalitas"`
+	Keterangan              string `json:"keterangan"`
 }
 
 type OrderRadiologiCreate struct {
@@ -139,6 +141,7 @@ type OrderRadiologiUpdate struct {
 	TanggalRencanaPeriksa string `json:"tanggal_rencana_periksa"`
 	WaktuPemeriksaan      string `json:"waktu_pemeriksaan"`
 	Rujukan               string `json:"rujukan"`
+	Keterangan            string `json:"keterangan"`
 }
 
 type TindakanOrderRadiologi struct {
