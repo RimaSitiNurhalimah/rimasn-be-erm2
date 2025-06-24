@@ -101,7 +101,6 @@ func (s *orderRadiologiService) CreateOrderRadiologi(input *OrderRadiologiCreate
 			JenisKelamin:          input.JenisKelamin,
 			TanggalRegistrasi:     input.TanggalRegistrasi,
 			NoAntrian:             input.NoAntrian,
-			Keterangan:            input.Keterangan,
 		}
 
 		if input.WaktuOrder == "" {
@@ -170,7 +169,6 @@ func (s *orderRadiologiService) CreateOrderRadiologi(input *OrderRadiologiCreate
 		JenisKelamin:          input.JenisKelamin,
 		TanggalRegistrasi:     input.TanggalRegistrasi,
 		NoAntrian:             input.NoAntrian,
-		Keterangan:            input.Keterangan,
 	}
 
 	if input.WaktuOrder == "" {
@@ -251,7 +249,6 @@ func (s *orderRadiologiService) UpdateOrder(input *OrderRadiologiUpdate) (*Order
 	orderRadiologi.Kelas = input.Kelas
 	orderRadiologi.TanggalRencanaPeriksa = input.TanggalRencanaPeriksa
 	orderRadiologi.Rujukan = input.Rujukan
-	orderRadiologi.Keterangan = input.Keterangan
 
 	if err := s.database.Table("erm.order_radiologi").
 		Where("nomor_order = ?", input.NomorOrder).
@@ -313,6 +310,7 @@ func (s *orderRadiologiService) CreateOrderRadiologiItems(input *OrderRadiologiI
 		NamaItem:      input.NamaItem,
 		KategoriItem:  input.KategoriItem,
 		KodeModalitas: input.KodeModalitas,
+		Keterangan:    input.Keterangan,
 	}
 
 	if err := s.database.Table("erm.order_radiologi_items").Create(&orderRadiologiItems).Error; err != nil {
@@ -406,7 +404,6 @@ func (s *orderRadiologiService) PublishOrder(nomorOrder string) error {
 			TanggalRencanaPeriksa: orderRadiologi.TanggalRencanaPeriksa,
 			TanggalRegistrasi:     orderRadiologi.TanggalRegistrasi,
 			NoAntrian:             orderRadiologi.NoAntrian,
-			Keterangan:            orderRadiologi.Keterangan,
 		},
 		ListOrderRadiologiItems: orderRadiologiItems,
 	}
@@ -682,7 +679,6 @@ func (s *orderRadiologiService) PublishBillingRadiologi(nomorOrderOrNoRegistrasi
 				WaktuHasil:          orderRadiologi.WaktuHasil,
 				WaktuPemeriksaan:    orderRadiologi.WaktuPemeriksaan,
 				TanggalRegistrasi:   orderRadiologi.TanggalRegistrasi,
-				Keterangan:          orderRadiologi.Keterangan,
 				KirimKeRadiologi:    now.Format("02-01-2006 15:04:05"),
 				Diterima:            now.Format("15:04:05"),
 				Selesai:             now.Format("15:04:05"),
