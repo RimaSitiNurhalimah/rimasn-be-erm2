@@ -180,3 +180,46 @@ func (c *RencanaKontrolController) Update(ctx *gin.Context) {
 		"data": rencanaKontrol,
 	})
 }
+
+func (c *RencanaKontrolController) GetByNoKontrol(ctx *gin.Context) {
+	noKontrol := ctx.Param("no_kontrol")
+	if noKontrol == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Nomor kontrol harus diisi"})
+		return
+	}
+
+	result, err := c.service.GetByNoKontrol(noKontrol)
+	if err != nil {
+		ctx.JSON(http.StatusNotFound, gin.H{"error": "Data rencana kontrol tidak ditemukan"})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"data": result,
+	})
+}
+
+func (c *RencanaKontrolController) Delete(ctx *gin.Context) {
+	noKontrol := ctx.Param("no_kontrol")
+	if noKontrol == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Nomor kontrol harus diisi"})
+		return
+	}
+
+	// Cek apakah data rencana kontrol ada sebelum dihapus
+	_, err := c.service.GetByNoKontrol(noKontrol)
+	if err != nil {
+		ctx.JSON(http.StatusNotFound, gin.H{"error": "Data rencana kontrol tidak ditemukan"})
+		return
+	}
+
+	// Hapus data rencana kontrol
+	if err := c.service.Delete(noKontrol); err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menghapus data rencana kontrol"})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"message": "Data rencana kontrol berhasil dihapus",
+	})
+}

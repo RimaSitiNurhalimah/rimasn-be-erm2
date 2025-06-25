@@ -59,6 +59,7 @@ func (s *RencanaKontrolServer) Init() {
 		rencanaKontrolRouter.GET("/get-by-no-rm/:no_rm", rencanaKontrolController.GetByNoRm)
 		rencanaKontrolRouter.GET("/getlist", rencanaKontrolController.GetList)
 		rencanaKontrolRouter.PUT("/update", rencanaKontrolController.Update)
-
+		rencanaKontrolRouter.GET("/get-by-no-kontrol/:no_kontrol", rencanaKontrolController.GetByNoKontrol)
+		rencanaKontrolRouter.DELETE("/delete/:no_kontrol", rencanaKontrolController.Delete)
 	}
 }

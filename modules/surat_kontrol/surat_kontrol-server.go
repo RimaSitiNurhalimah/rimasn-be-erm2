@@ -44,5 +44,6 @@ func (s *SuratKontrolServer) Init() {
 		suratKontrolRouter.POST("/create", suratKontrolController.Create)
 		suratKontrolRouter.GET("/getbynosuratkontrol/:no_suratkontrol", suratKontrolController.GetByNoSuratKontrol)
 		suratKontrolRouter.GET("/getlist", suratKontrolController.GetList)
+		suratKontrolRouter.DELETE("/delete/:no_suratkontrol", suratKontrolController.Delete)
 	}
 }

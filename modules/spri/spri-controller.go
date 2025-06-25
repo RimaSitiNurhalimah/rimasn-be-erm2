@@ -274,3 +274,28 @@ func (c *SpriController) GetByNoRegistrasi(ctx *gin.Context) {
 		"data": result,
 	})
 }
+
+func (c *SpriController) Delete(ctx *gin.Context) {
+	noSpri := ctx.Param("no_spri")
+	if noSpri == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Nomor SPRI harus diisi"})
+		return
+	}
+
+	// Cek apakah data SPRI ada sebelum dihapus
+	_, err := c.service.GetByNoSpri(noSpri)
+	if err != nil {
+		ctx.JSON(http.StatusNotFound, gin.H{"error": "Data SPRI tidak ditemukan"})
+		return
+	}
+
+	// Hapus data SPRI
+	if err := c.service.Delete(noSpri); err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menghapus data SPRI"})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"message": "Data SPRI berhasil dihapus",
+	})
+}
