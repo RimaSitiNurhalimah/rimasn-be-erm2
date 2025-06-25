@@ -11,6 +11,7 @@ type SuratKontrolService interface {
 	Create(suratKontrol *SuratKontrol) error
 	GetByNoSuratKontrol(noSuratKontrol string) (*SuratKontrol, error)
 	GetList(limit, offset, page int) ([]SuratKontrol, int64, error)
+	Delete(noSuratKontrol string) error
 }
 
 type suratKontrolService struct {
@@ -66,4 +67,11 @@ func (s *suratKontrolService) GetList(limit, offset, page int) ([]SuratKontrol, 
 	}
 
 	return suratKontrols, totalRow, nil
+}
+
+func (s *suratKontrolService) Delete(noSuratKontrol string) error {
+	if err := s.db.Where("no_suratkontrol = ?", noSuratKontrol).Delete(&SuratKontrol{}).Error; err != nil {
+		return fmt.Errorf("gagal menghapus Surat Kontrol: %v", err)
+	}
+	return nil
 }

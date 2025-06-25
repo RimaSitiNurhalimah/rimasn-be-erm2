@@ -16,6 +16,7 @@ type SpriService interface {
 	Update(spri *Spri) error
 	GetLastSpri(prefix string) (*Spri, error)
 	GetByNoRegistrasi(noRegistrasi string) (*Spri, error)
+	Delete(noSpri string) error
 }
 
 type spriService struct {
@@ -82,7 +83,6 @@ func (s *spriService) GetList(TglRencanaKontrol string) ([]Spri, int64, error) {
 		query = query.Where("tgl_rencana_kontrol IN ?", tgls)
 	}
 
-
 	if err := query.Count(&totalRow).Error; err != nil {
 		return nil, 0, fmt.Errorf("gagal menghitung total data")
 	}
@@ -118,4 +118,14 @@ func (s *spriService) GetByNoRegistrasi(noRegistrasi string) (*Spri, error) {
 		return nil, fmt.Errorf("nomor registrasi tidak ditemukan")
 	}
 	return &spri, nil
+}
+
+func (s *spriService) Delete(noSpri string) error {
+	var spri Spri
+	cleanNoSpri := strings.TrimSpace(noSpri)
+
+	if err := s.db.Where("TRIM(no_spri) LIKE TRIM(?)", cleanNoSpri).Delete(&spri).Error; err != nil {
+		return fmt.Errorf("gagal menghapus SPRI: %v", err)
+	}
+	return nil
 }
