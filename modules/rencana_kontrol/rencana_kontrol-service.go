@@ -14,6 +14,8 @@ type RencanaKontrolService interface {
 	GetList(limit, offset, page int) ([]RencanaKontrol, int64, error)
 	GetByNoRm(noRm string) ([]RencanaKontrol, error)
 	Update(rencanaKontrol *RencanaKontrol) error
+	GetByNoKontrol(noKontrol string) (*RencanaKontrol, error)
+	Delete(noKontrol string) error
 }
 
 type rencanaKontrolService struct {
@@ -93,6 +95,22 @@ func (s *rencanaKontrolService) GetList(limit, offset, page int) ([]RencanaKontr
 func (s *rencanaKontrolService) Update(rencanaKontrol *RencanaKontrol) error {
 	if err := s.db.Save(rencanaKontrol).Error; err != nil {
 		return fmt.Errorf("gagal memperbarui Rencana Kontrol: %v", err)
+	}
+	return nil
+}
+
+func (s *rencanaKontrolService) GetByNoKontrol(noKontrol string) (*RencanaKontrol, error) {
+	var rencanaKontrol RencanaKontrol
+
+	if err := s.db.Where("no_kontrol = ?", noKontrol).First(&rencanaKontrol).Error; err != nil {
+		return nil, fmt.Errorf("rencana kontrol tidak ditemukan")
+	}
+	return &rencanaKontrol, nil
+}
+
+func (s *rencanaKontrolService) Delete(noKontrol string) error {
+	if err := s.db.Where("no_kontrol = ?", noKontrol).Delete(&RencanaKontrol{}).Error; err != nil {
+		return fmt.Errorf("gagal menghapus rencana kontrol: %v", err)
 	}
 	return nil
 }

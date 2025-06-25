@@ -14,6 +14,7 @@ type SuratKontrolController interface {
 	Create(ctx *gin.Context)
 	GetByNoSuratKontrol(ctx *gin.Context)
 	GetList(ctx *gin.Context)
+	Delete(ctx *gin.Context)
 }
 
 type suratKontrolController struct {
@@ -113,5 +114,30 @@ func (c *suratKontrolController) GetList(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, gin.H{
 		"data":      result,
 		"total_row": totalRow,
+	})
+}
+
+func (c *suratKontrolController) Delete(ctx *gin.Context) {
+	noSuratKontrol := ctx.Param("no_suratkontrol")
+	if noSuratKontrol == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Nomor Surat Kontrol harus diisi"})
+		return
+	}
+
+	// Cek apakah data Surat Kontrol ada sebelum dihapus
+	_, err := c.service.GetByNoSuratKontrol(noSuratKontrol)
+	if err != nil {
+		ctx.JSON(http.StatusNotFound, gin.H{"error": "Data Surat Kontrol tidak ditemukan"})
+		return
+	}
+
+	// Hapus data Surat Kontrol
+	if err := c.service.Delete(noSuratKontrol); err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menghapus data Surat Kontrol"})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"message": "Data Surat Kontrol berhasil dihapus",
 	})
 }
