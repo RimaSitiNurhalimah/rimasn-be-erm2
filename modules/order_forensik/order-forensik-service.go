@@ -39,7 +39,7 @@ func NewOrderForensikService(database *gorm.DB, nc *nats.Conn) OrderForensikServ
 }
 
 func (s *orderForensikService) CreateOrderForensik(input *OrderForensikCreate) (*OrderForensik, error) {
-	// Tambah logika retry dengan delay kecil
+
 	maxRetries := 3
 	for i := 0; i < maxRetries; i++ {
 		now := time.Now().Add(time.Duration(i) * time.Second)
@@ -101,11 +101,9 @@ func (s *orderForensikService) CreateOrderForensik(input *OrderForensikCreate) (
 			return &orderForensik, nil
 		}
 
-		// Jika duplikat, tunggu sebentar sebelum mencoba lagi
 		time.Sleep(time.Second)
 	}
 
-	// Jika semua retry gagal, buat dengan tambahan milidetik
 	now := time.Now()
 	nomorOrder := now.Format("20060102150405") + fmt.Sprintf("%03d", now.Nanosecond()/1e6)
 
@@ -168,22 +166,29 @@ func (s *orderForensikService) CreateOrderForensik(input *OrderForensikCreate) (
 }
 
 func (s *orderForensikService) CreateOrderForensikItems(input *OrderForensikItemsCreate) (*OrderForensikItems, error) {
-	// Tambah logika retry dengan delay kecil
+	var orderForensik OrderForensik
+	if err := s.database.Table("erm.order_forensik").
+		Where("nomor_order = ?", input.NomorOrder).
+		First(&orderForensik).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, fmt.Errorf("order forensik dengan nomor %s tidak ditemukan", input.NomorOrder)
+		}
+		return nil, fmt.Errorf("gagal mencari order forensik: %v", err)
+	}
+
+	var existingItem OrderForensikItems
+	if err := s.database.Table("erm.order_forensik_items").
+		Where("nomor_order = ? AND id_item = ?", input.NomorOrder, input.IDItem).
+		First(&existingItem).Error; err == nil {
+		return nil, fmt.Errorf("item %s sudah ada untuk order %s", input.NamaItem, input.NomorOrder)
+	} else if !errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, fmt.Errorf("gagal memeriksa duplikasi item: %v", err)
+	}
+
 	maxRetries := 3
 	for i := 0; i < maxRetries; i++ {
 		now := time.Now().Add(time.Duration(i) * time.Second)
 		id := now.Format("20060102150405")
-
-		var orderForensik OrderForensik
-		if err := s.database.Table("erm.order_forensik").
-			Where("nomor_order = ?", input.NomorOrder).
-			First(&orderForensik).Error; err != nil {
-			if errors.Is(err, gorm.ErrRecordNotFound) {
-				return nil, fmt.Errorf("order forensik dengan nomor %s tidak ditemukan", input.NomorOrder)
-			}
-			return nil, fmt.Errorf("gagal mencari order forensik: %v", err)
-		}
-
 		orderForensikItem := OrderForensikItems{
 			ID:         id,
 			IDItem:     input.IDItem,
@@ -196,23 +201,11 @@ func (s *orderForensikService) CreateOrderForensikItems(input *OrderForensikItem
 			return &orderForensikItem, nil
 		}
 
-		// Jika duplikat, tunggu sebentar sebelum mencoba lagi
 		time.Sleep(time.Second)
 	}
 
-	// Jika semua retry gagal, buat dengan tambahan milidetik
 	now := time.Now()
 	id := now.Format("20060102150405") + fmt.Sprintf("%03d", now.Nanosecond()/1e6)
-
-	var orderForensik OrderForensik
-	if err := s.database.Table("erm.order_forensik").
-		Where("nomor_order = ?", input.NomorOrder).
-		First(&orderForensik).Error; err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, fmt.Errorf("order forensik dengan nomor %s tidak ditemukan", input.NomorOrder)
-		}
-		return nil, fmt.Errorf("gagal mencari order forensik: %v", err)
-	}
 
 	orderForensikItem := OrderForensikItems{
 		ID:         id,
@@ -231,7 +224,6 @@ func (s *orderForensikService) CreateOrderForensikItems(input *OrderForensikItem
 func (s *orderForensikService) Publish(nomorOrderForensik string) error {
 	var orderForensik OrderForensik
 	var listOrderForensikItems []OrderForensikItems
-	// var listTindakanOrderForensik []TindakanOrderForensik
 
 	if err := s.database.Table("erm.order_forensik").Where("nomor_order = ?", nomorOrderForensik).First(&orderForensik).Error; err != nil {
 		if errors.Is(err, gorm.ErrRecordNotFound) {
@@ -245,12 +237,6 @@ func (s *orderForensikService) Publish(nomorOrderForensik string) error {
 	if err2 := query.Find(&listOrderForensikItems).Error; err2 != nil {
 		return fmt.Errorf("gagal mencari data di database: %v", err2)
 	}
-
-	// queryTindakan := s.database.Table("erm.tindakan_order_forensik").Model(&TindakanOrderForensik{})
-	// queryTindakan = queryTindakan.Where("nomor_order = ?", nomorOrderForensik)
-	// if err3 := queryTindakan.Find(&listTindakanOrderForensik).Error; err3 != nil {
-	// 	return fmt.Errorf("gagal mencari data di database: %v", err3)
-	// }
 
 	now := time.Now()
 	payload := PayloadTindakanOrderForensik{
@@ -298,19 +284,18 @@ func (s *orderForensikService) Publish(nomorOrderForensik string) error {
 			JenisPemeriksaan:      orderForensik.JenisPemeriksaan,
 		},
 		ListOrderForensikItems: listOrderForensikItems,
-		// ListTindakanOrderForensik: listTindakanOrderForensik,
 	}
 
 	logData := fmt.Sprintf(`
-=== PUBLISH ORDER FORENSIK LOG ===
-Nomor Order: %s
-No Registrasi: %s
-Nama Pasien: %s
-Dokter: %s
-Tanggal Order: %s
-Jumlah Item: %d
-===========================
-`,
+	=== PUBLISH ORDER FORENSIK LOG ===
+	Nomor Order: %s
+	No Registrasi: %s
+	Nama Pasien: %s
+	Dokter: %s
+	Tanggal Order: %s
+	Jumlah Item: %d
+	===========================
+	`,
 		payload.OrderForensik.NomorOrder,
 		payload.OrderForensik.NoRegistrasi,
 		payload.OrderForensik.NamaPasien,
@@ -503,7 +488,6 @@ func (s *orderForensikService) GetListOrderForensikItems(noOrderForensik string,
 func (s *orderForensikService) GetOrderForensikItemByID(id string) (*OrderForensikItems, error) {
 	var orderForensikItem OrderForensikItems
 
-	// Get the item first to get nomor_order
 	if err := s.database.Table("erm.order_forensik_items").
 		Where("id = ?", id).
 		First(&orderForensikItem).Error; err != nil {
@@ -513,7 +497,6 @@ func (s *orderForensikService) GetOrderForensikItemByID(id string) (*OrderForens
 		return nil, fmt.Errorf("gagal mencari data: %v", err)
 	}
 
-	// Get updated item
 	if err := s.database.Table("erm.order_forensik_items").
 		Where("id = ?", id).
 		First(&orderForensikItem).Error; err != nil {
@@ -524,7 +507,6 @@ func (s *orderForensikService) GetOrderForensikItemByID(id string) (*OrderForens
 }
 
 func (s *orderForensikService) PublishTindakanForensik(nomorOrderOrNoRegistrasi string) error {
-	// Check if input is a registration number
 	var orderForensiks []OrderForensik
 	if err := s.database.Table("erm.order_forensik").
 		Where("no_registrasi = ?", nomorOrderOrNoRegistrasi).
@@ -532,7 +514,6 @@ func (s *orderForensikService) PublishTindakanForensik(nomorOrderOrNoRegistrasi 
 		return fmt.Errorf("gagal mencari data: %v", err)
 	}
 
-	// If no orders found with registration number, try as order number
 	if len(orderForensiks) == 0 {
 		if err := s.database.Table("erm.order_forensik").
 			Where("nomor_order = ?", nomorOrderOrNoRegistrasi).
@@ -545,7 +526,6 @@ func (s *orderForensikService) PublishTindakanForensik(nomorOrderOrNoRegistrasi 
 		return fmt.Errorf("tidak ditemukan order forensik dengan nomor %s", nomorOrderOrNoRegistrasi)
 	}
 
-	// Process each order
 	for _, orderForensik := range orderForensiks {
 		var listTindakanForensik []TindakanOrderForensik
 		var listOrderForensikItems []OrderForensikItems
@@ -556,7 +536,6 @@ func (s *orderForensikService) PublishTindakanForensik(nomorOrderOrNoRegistrasi 
 			return fmt.Errorf("gagal mencari data tindakan forensik: %v", err)
 		}
 
-		// Get order forensik items
 		if err := s.database.Table("erm.order_forensik_items").
 			Where("nomor_order = ?", orderForensik.NomorOrder).
 			Find(&listOrderForensikItems).Error; err != nil {
@@ -639,7 +618,6 @@ func (s *orderForensikService) PublishTindakanForensik(nomorOrderOrNoRegistrasi 
 			return fmt.Errorf("gagal publish ke NATS dengan topic %s: %v", "terima.tindakan.forensik", err_req)
 		}
 
-		// Update status for this order
 		formattedTime := time.Now().Format("02-01-2006 15:04:05")
 		updateForensikQuery := `UPDATE erm.order_forensik
 						  SET kirim_ke_forensik = ?,
@@ -657,7 +635,24 @@ func (s *orderForensikService) PublishTindakanForensik(nomorOrderOrNoRegistrasi 
 }
 
 func (s *orderForensikService) CreateTindakanForensik(input *TindakanOrderForensikCreate) (*TindakanOrderForensik, error) {
-	// Tambah logika retry dengan delay kecil
+	var orderForensik OrderForensik
+	if err := s.database.Table("erm.order_forensik").
+		Where("nomor_order = ?", input.NomorOrder).
+		First(&orderForensik).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, fmt.Errorf("order forensik dengan nomor %s tidak ditemukan", input.NomorOrder)
+		}
+		return nil, fmt.Errorf("gagal mencari order forensik: %v", err)
+	}
+
+	var existingTindakan TindakanOrderForensik
+	if err := s.database.Table("erm.tindakan_order_forensik").
+		Where("nomor_order = ? AND kode_tindakan = ?", input.NomorOrder, input.KodeTindakan).
+		First(&existingTindakan).Error; err == nil {
+		return nil, fmt.Errorf("tindakan %s sudah ada untuk order %s", input.NamaTindakan, input.NomorOrder)
+	} else if !errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, fmt.Errorf("gagal memeriksa duplikasi tindakan: %v", err)
+	}
 	maxRetries := 3
 	for i := 0; i < maxRetries; i++ {
 		now := time.Now().Add(time.Duration(i) * time.Second)
@@ -676,11 +671,9 @@ func (s *orderForensikService) CreateTindakanForensik(input *TindakanOrderForens
 			return &tindakan, nil
 		}
 
-		// Jika duplikat, tunggu sebentar sebelum mencoba lagi
 		time.Sleep(time.Second)
 	}
 
-	// Jika semua retry gagal, buat dengan tambahan milidetik
 	now := time.Now()
 	idTindakanForensik := now.Format("20060102150405") + fmt.Sprintf("%03d", now.Nanosecond()/1e6)
 
@@ -761,13 +754,6 @@ func (s *orderForensikService) DeleteOrderForensik(nomorOrder string) error {
 		tx.Rollback()
 		return fmt.Errorf("gagal menghapus order forensik items: %v", err)
 	}
-
-	// if err := tx.Table("erm.tindakan_order_forensik").
-	// 	Where("nomor_order = ?", nomorOrder).
-	// 	Delete(nil).Error; err != nil {
-	// 	tx.Rollback()
-	// 	return fmt.Errorf("gagal menghapus tindakan forensik: %v", err)
-	// }
 
 	if err := tx.Table("erm.order_forensik").
 		Where("nomor_order = ?", nomorOrder).

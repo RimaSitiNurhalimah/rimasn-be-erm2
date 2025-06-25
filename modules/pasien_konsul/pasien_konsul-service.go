@@ -77,6 +77,16 @@ func (s *pasienKonsulService) CreatePasienKonsul(input *PasienKonsulCreate) (*Pa
 		return nil, fmt.Errorf("kd_dokter_tujuan tidak boleh kosong")
 	}
 
+	var existingKonsul PasienKonsul
+	if err := s.database.Table("erm.pasien_konsul").
+		Where("no_registrasi = ? AND kd_dokter_tujuan = ? AND kd_dokter_bpjs_tujuan = ?",
+			input.NoRegistrasi, input.KdDokterTujuan, input.KdDokterBpjsTujuan).
+		First(&existingKonsul).Error; err == nil {
+		return nil, fmt.Errorf("konsul dengan dokter %s sudah ada untuk pasien %s dengan nomor registrasi %s", input.DokterTujuan, existingKonsul.NamaPasien, input.NoRegistrasi)
+	} else if !errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, fmt.Errorf("gagal memeriksa duplikasi konsul: %v", err)
+	}
+
 	var tableName string
 	kategori := strings.ToLower(input.KategoriPasien)
 	var pasienData Pasien
