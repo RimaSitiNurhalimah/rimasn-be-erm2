@@ -63,6 +63,17 @@ type ResumeMedisRawatInap struct {
 	WaktuMinum string `json:"waktu_minum"`
 	Jumlah     string `json:"jumlah"`
 
+	// obat racikan
+	NomorResepRacikan string `json:"nomor_resep_racikan"`
+	NamaRacikan       string `json:"nama_racikan"`
+	FrekuensiRacikan  string `json:"frekuensi_racikan"`
+	CaraMinumRacikan  string `json:"cara_minum_racikan"`
+	SatuanRacikan     string `json:"satuan_racikan"`
+	TotalHariRacikan  string `json:"total_hari_racikan"`
+	KomposisiRacikan  string `json:"komposisi_racikan"`
+	CatatanRacikan    string `json:"catatan_racikan"`
+	JumlahRacikan     string `json:"jumlah_racikan"`
+
 	// efek residual
 	EfekResidual string `json:"efek_residual"`
 
@@ -150,6 +161,16 @@ type ResumeMedisRawatInapCreate struct {
 	CentangObat               string `json:"centang_obat"`
 	CentangObatDua            string `json:"centang_obat_dua"`
 	KeluhanLain               string `json:"keluhan_lain"`
+
+	NomorResepRacikan string `json:"nomor_resep_racikan"`
+	NamaRacikan       string `json:"nama_racikan"`
+	FrekuensiRacikan  string `json:"frekuensi_racikan"`
+	CaraMinumRacikan  string `json:"cara_minum_racikan"`
+	SatuanRacikan     string `json:"satuan_racikan"`
+	TotalHariRacikan  string `json:"total_hari_racikan"`
+	KomposisiRacikan  string `json:"komposisi_racikan"`
+	CatatanRacikan    string `json:"catatan_racikan"`
+	JumlahRacikan     string `json:"jumlah_racikan"`
 }
 
 type ResumeMedisRawatInapUpdate struct {
@@ -213,6 +234,16 @@ type ResumeMedisRawatInapUpdate struct {
 	CentangObat               string `json:"centang_obat"`
 	CentangObatDua            string `json:"centang_obat_dua"`
 	KeluhanLain               string `json:"keluhan_lain"`
+
+	NomorResepRacikan string `json:"nomor_resep_racikan"`
+	NamaRacikan       string `json:"nama_racikan"`
+	FrekuensiRacikan  string `json:"frekuensi_racikan"`
+	CaraMinumRacikan  string `json:"cara_minum_racikan"`
+	SatuanRacikan     string `json:"satuan_racikan"`
+	TotalHariRacikan  string `json:"total_hari_racikan"`
+	KomposisiRacikan  string `json:"komposisi_racikan"`
+	CatatanRacikan    string `json:"catatan_racikan"`
+	JumlahRacikan     string `json:"jumlah_racikan"`
 }
 
 type UpdateStatusVerifikatorRequest struct {
