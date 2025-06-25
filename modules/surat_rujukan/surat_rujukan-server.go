@@ -59,6 +59,6 @@ func (s *SuratRujukanServer) Init() {
 		suratRujukanRouter.GET("/get-by-no-rm/:no_rm", suratRujukanController.GetByNoRm)
 		suratRujukanRouter.GET("/getlist", suratRujukanController.GetList)
 		suratRujukanRouter.PUT("/update", suratRujukanController.Update)
-
+		suratRujukanRouter.DELETE("/delete/:no_registrasi", suratRujukanController.Delete)
 	}
 }
