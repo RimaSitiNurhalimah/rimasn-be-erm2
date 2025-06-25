@@ -14,6 +14,7 @@ type SuratRujukanService interface {
 	GetList(limit, offset, page int) ([]SuratRujukan, int64, error)
 	GetByNoRm(noRm string) ([]SuratRujukan, error)
 	Update(suratRujukan *SuratRujukan) error
+	Delete(noRegistrasi string) error
 }
 
 type suratRujukanService struct {
@@ -93,6 +94,13 @@ func (s *suratRujukanService) GetList(limit, offset, page int) ([]SuratRujukan, 
 func (s *suratRujukanService) Update(suratRujukan *SuratRujukan) error {
 	if err := s.db.Save(suratRujukan).Error; err != nil {
 		return fmt.Errorf("gagal memperbarui surat rujukan: %v", err)
+	}
+	return nil
+}
+
+func (s *suratRujukanService) Delete(noRegistrasi string) error {
+	if err := s.db.Where("no_registrasi = ?", noRegistrasi).Delete(&SuratRujukan{}).Error; err != nil {
+		return fmt.Errorf("gagal menghapus surat rujukan: %v", err)
 	}
 	return nil
 }

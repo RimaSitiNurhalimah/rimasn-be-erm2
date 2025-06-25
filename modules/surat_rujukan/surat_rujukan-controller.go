@@ -195,3 +195,28 @@ func (c *SuratRujukanController) Update(ctx *gin.Context) {
 		"data": rencanaKontrol,
 	})
 }
+
+func (c *SuratRujukanController) Delete(ctx *gin.Context) {
+	noRegistrasi := ctx.Param("no_registrasi")
+	if noRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Nomor registrasi harus diisi"})
+		return
+	}
+
+	// Cek apakah data surat rujukan ada sebelum dihapus
+	_, err := c.service.GetByNoRegistrasi(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusNotFound, gin.H{"error": "Data surat rujukan tidak ditemukan"})
+		return
+	}
+
+	// Hapus data surat rujukan
+	if err := c.service.Delete(noRegistrasi); err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menghapus data surat rujukan"})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"message": "Data surat rujukan berhasil dihapus",
+	})
+}
