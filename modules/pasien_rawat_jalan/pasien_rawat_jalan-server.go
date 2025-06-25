@@ -71,4 +71,9 @@ func (s *PasienRawatJalanServer) Init() {
 		pasienRawatJalanAntrianRouter.GET("/count-all", pasienRawatJalanController.GetAllPatientsCount)
 	}
 
+	pasienRawatJalan3Router := s.router.Group(s.version + "/pasien-all")
+	{
+		pasienRawatJalan3Router.GET("/get-by-no-registrasi/:no_registrasi", pasienRawatJalanController.GetByNoRegistrasiALL)
+	}
+
 }
