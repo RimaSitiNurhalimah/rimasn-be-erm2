@@ -22,6 +22,7 @@ type PasienRawatJalanService interface {
 	UpdateStatus(noRegistrasi string, status PasienRawatJalanStatus) error
 	GetByNoRegistrasi(noRegistrasi string) (PasienRawatJalan, error)
 	GetByNoRegistrasiALL(noRegistrasi string) (PasienRawatJalan, error)
+	GetByNoReferensiALL(noReferensi string) (PasienRawatJalan, error)
 	SendStatus(noRegistrasi string) error
 	GetAllPatientsCount(kdUnitBpjs, kdDokterBpjs, tanggalRegistrasi string) (map[string]interface{}, error)
 	GetByKodeBooking(kodeBooking, noRegistrasi string, statusKedatangan, statusSelesaiLayanan *bool) (PasienRawatJalan, error)
@@ -1126,4 +1127,37 @@ func (s *pasienRawatJalanService) GetByNoRegistrasiALL(noRegistrasi string) (Pas
 	}
 
 	return PasienRawatJalan{}, fmt.Errorf("pasien dengan no_registrasi %s tidak ditemukan di semua tabel", noRegistrasi)
+}
+
+func (s *pasienRawatJalanService) GetByNoReferensiALL(noReferensi string) (PasienRawatJalan, error) {
+	if noReferensi == "" {
+		return PasienRawatJalan{}, fmt.Errorf("no_referensi tidak boleh kosong")
+	}
+
+	tables := []string{
+		"erm.pasien_rawat_jalan",
+		"erm.pasien_igd",
+		"erm.pasien_kemoterapi",
+		"erm.pasien_rehabilitasi_medis",
+		"erm.pasien_hemodialisa",
+		"erm.pasien_radioterapi",
+		"erm.pasien_rawat_inap",
+	}
+
+	for _, table := range tables {
+		var pasien PasienRawatJalan
+		err := s.db.Table(table).
+			Where("no_referensi = ?", noReferensi).
+			First(&pasien).Error
+
+		if err == nil {
+			// Return the patient data directly
+			return pasien, nil
+		} else if !errors.Is(err, gorm.ErrRecordNotFound) {
+			// If it's not a "record not found" error, log it but continue
+			log.Printf("[WARN] Error querying table %s for no_referensi %s: %v", table, noReferensi, err)
+		}
+	}
+
+	return PasienRawatJalan{}, fmt.Errorf("pasien dengan no_referensi %s tidak ditemukan di semua tabel", noReferensi)
 }
