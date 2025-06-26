@@ -36,6 +36,12 @@ func (s *OrderAmbunceServer) Init() {
 		if err_1 != nil {
 			log.Printf("Failed to auto migrate Order Ambunce: %v", err)
 		}
+
+		// Auto migrate untuk OrderAmbulanceItem
+		err_2 := s.database.AutoMigrate(&OrderAmbulanceItems{})
+		if err_2 != nil {
+			log.Printf("Failed to auto migrate Order Ambulance Item: %v", err)
+		}
 	}
 	service2 := NewOrderAmbulanceService(s.database, s.nc)
 	controller := NewOrderAmbulanceController(service2)
@@ -43,9 +49,16 @@ func (s *OrderAmbunceServer) Init() {
 	{
 		orderAmbunce.POST("/create-order", controller.CreateOrder)
 		orderAmbunce.GET("/getlist-order-by-no-registrasi/:no_registrasi", controller.GetListOrderByNoRegistrasi)
+		orderAmbunce.GET("/get-order-by-nomor-order/:nomor_order", controller.GetOrderByNomorOrder)
 		orderAmbunce.PUT("/update-order", controller.UpdateOrder)
-		orderAmbunce.POST("/send-order/:nomor_order", controller.PublishOrder)
-		orderAmbunce.DELETE("delete-order/:nomor_order",controller.DeleteOrder)
+		orderAmbunce.POST("/send-order/:nomor_order", controller.PublishOrderWithItems)
+		orderAmbunce.DELETE("delete-order/:nomor_order", controller.DeleteOrder)
+
+		// Item routes
+		orderAmbunce.POST("/create-item", controller.CreateOrderItem)
+		orderAmbunce.GET("/getlist-item-by-nomor-order/:nomor_order", controller.GetListOrderItem)
+		orderAmbunce.GET("/get-item-by-id/:id", controller.GetOrderItemByID)
+		orderAmbunce.PUT("/update-item", controller.UpdateOrderItem)
+		orderAmbunce.DELETE("/delete-item/:id", controller.DeleteOrderItem)
 	}
 }
-

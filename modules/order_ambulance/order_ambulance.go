@@ -51,3 +51,44 @@ type OrderAmbulanceUpdate struct {
 	Jam        string `json:"jam"`
 	Alamat     string `json:"alamat"`
 }
+
+// OrderAmbulanceItem struct untuk item order ambulance
+type OrderAmbulanceItems struct {
+	ID                      string    `json:"id" gorm:"column:id;primaryKey;type:varchar(30);"`
+	NomorOrder              string    `json:"nomor_order" gorm:"column:nomor_order;type:varchar(30);"`
+	IDItem                  int64     `json:"id_item" gorm:"column:id_item"`
+	NamaItem                string    `json:"nama_item" gorm:"column:nama_item;type:varchar(255)"`
+	KategoriItem            string    `json:"kategori_item" gorm:"column:kategori_item;type:varchar(255)"`
+	IDItemDisesuaikan       int64     `json:"id_item_disesuaikan" gorm:"column:id_item_disesuaikan"`
+	NamaItemDisesuaikan     string    `json:"nama_item_disesuaikan" gorm:"column:nama_item_disesuaikan;type:varchar(255)"`
+	KategoriItemDisesuaikan string    `json:"kategori_item_disesuaikan" gorm:"column:kategori_item_disesuaikan;type:varchar(255)"`
+	CreatedAt               time.Time `json:"-" gorm:"autoCreateTime"`
+	UpdatedAt               time.Time `json:"-" gorm:"autoUpdateTime"`
+}
+
+type OrderAmbulanceItemsCreate struct {
+	NomorOrder              string `json:"nomor_order"`
+	IDItem                  int64  `json:"id_item"`
+	NamaItem                string `json:"nama_item"`
+	KategoriItem            string `json:"kategori_item"`
+	IDItemDisesuaikan       int64  `json:"id_item_disesuaikan"`
+	NamaItemDisesuaikan     string `json:"nama_item_disesuaikan"`
+	KategoriItemDisesuaikan string `json:"kategori_item_disesuaikan"`
+}
+
+type OrderAmbulanceItemsUpdate struct {
+	ID                      string `json:"id"`
+	NomorOrder              string `json:"nomor_order"`
+	IDItem                  int64  `json:"id_item"`
+	NamaItem                string `json:"nama_item"`
+	KategoriItem            string `json:"kategori_item"`
+	IDItemDisesuaikan       int64  `json:"id_item_disesuaikan"`
+	NamaItemDisesuaikan     string `json:"nama_item_disesuaikan"`
+	KategoriItemDisesuaikan string `json:"kategori_item_disesuaikan"`
+}
+
+// PayloadOrderAmbulance struct untuk publish yang mencakup item
+type PayloadOrderAmbulance struct {
+	OrderAmbulance      OrderAmbulance        `json:"order_ambulance"`
+	OrderAmbulanceItems []OrderAmbulanceItems `json:"list_order_ambulance_items"`
+}
