@@ -50,6 +50,7 @@ func (s *orderAmbulanceService) CreateOrderAmbulance(input *OrderAmbulanceCreate
 	now := time.Now()
 	orderAmbulance := OrderAmbulance{
 		NomorOrder:        now.Format("20060102150405"),
+		NamaPasien:        input.NamaPasien,
 		NoRegistrasi:      input.NoRegistrasi,
 		CaraBayar:         input.CaraBayar,
 		KdInstalasi:       input.KdInstalasi,
@@ -60,7 +61,7 @@ func (s *orderAmbulanceService) CreateOrderAmbulance(input *OrderAmbulanceCreate
 		Jam:               input.Jam,
 		Alamat:            input.Alamat,
 		Draf:              now.Format("02-01-2006 12:29:01"),
-		TanggalOrder:      now.Format("02-01-2006 12:29:01"),
+		TanggalOrder:      now.Format("02-01-2006"),
 	}
 
 	if err := s.database.Table("erm.order_ambulance").Create(&orderAmbulance).Error; err != nil {
@@ -229,7 +230,7 @@ func (s *orderAmbulanceService) PublishOrderWithItems(nomorOrder string) error {
 	}
 
 	queryU := `UPDATE erm.order_ambulance
-          SET kirim_ke_Ambulance = ? , status_order = 'terkirim ke ambulance'
+          SET kirim_ke_Ambulance = ? , status_order = 'terkirim ke instalasi'
           WHERE nomor_order = ?`
 
 	formattedTime := time.Now().Format("02-01-2006 15:04:05")
