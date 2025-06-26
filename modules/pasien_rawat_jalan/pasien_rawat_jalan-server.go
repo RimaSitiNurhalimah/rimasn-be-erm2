@@ -59,12 +59,14 @@ func (s *PasienRawatJalanServer) Init() {
 		pasienRawatJalanRouter.PUT("/buka-layanan/:no_registrasi", pasienRawatJalanController.BukaLayanan)
 		pasienRawatJalanRouter.PUT("/batal-layanan/:no_registrasi", pasienRawatJalanController.BatalLayanan)
 		pasienRawatJalanRouter.GET("/get-by-no-registrasi-all/:no_registrasi", pasienRawatJalanController.GetByNoRegistrasiALL)
+		pasienRawatJalanRouter.GET("/get-by-no-referensi-all/:no_referensi", pasienRawatJalanController.GetByNoReferensiALL)
 	}
 
 	pasienRawatJalan2Router := s.router.Group(s.version + "/pasien")
 	{
-		pasienRawatJalan2Router.PUT("/update-kirim-casemix/:no_sep", pasienRawatJalanController.UpdateKirimCasemix)
+		pasienRawatJalan2Router.PUT("/update-kirim-casemix/:no_registrasi", pasienRawatJalanController.UpdateKirimCasemix)
 		pasienRawatJalan2Router.GET("/get-by-no-registrasi-all/:no_registrasi", pasienRawatJalanController.GetByNoRegistrasiALL)
+		pasienRawatJalan2Router.GET("/get-by-no-referensi-all/:no_referensi", pasienRawatJalanController.GetByNoReferensiALL)
 	}
 
 	pasienRawatJalanAntrianRouter := s.router.Group(s.version + "/pasien-antrian")
@@ -75,6 +77,7 @@ func (s *PasienRawatJalanServer) Init() {
 	pasienRawatJalan3Router := s.router.Group(s.version + "/pasien-all")
 	{
 		pasienRawatJalan3Router.GET("/get-by-no-registrasi/:no_registrasi", pasienRawatJalanController.GetByNoRegistrasiALL)
+		pasienRawatJalan3Router.GET("/get-by-no-referensi/:no_referensi", pasienRawatJalanController.GetByNoReferensiALL)
 	}
 
 }

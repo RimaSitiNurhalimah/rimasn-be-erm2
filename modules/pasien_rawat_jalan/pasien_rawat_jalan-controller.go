@@ -15,6 +15,7 @@ type PasienRawatJalanControllerInterface interface {
 	GetListSelesaiLayanan(ctx *gin.Context)
 	GetByNoRegistrasi(ctx *gin.Context)
 	GetByNoRegistrasiALL(ctx *gin.Context)
+	GetByNoReferensiALL(ctx *gin.Context)
 	GetAllPatientsCount(ctx *gin.Context)
 	GetByKodeBooking(ctx *gin.Context)
 	UpdateStatusSpri(ctx *gin.Context)
@@ -275,6 +276,25 @@ func (c *PasienRawatJalanController) GetByNoRegistrasiALL(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, result)
 }
 
+func (c *PasienRawatJalanController) GetByNoReferensiALL(ctx *gin.Context) {
+	noReferensi := ctx.Param("no_referensi")
+
+	if noReferensi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_referensi tidak boleh kosong"})
+		return
+	}
+
+	result, err := c.service.GetByNoReferensiALL(noReferensi)
+	if err != nil {
+		ctx.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"data": result,
+	})
+}
+
 func (c *PasienRawatJalanController) GetAllPatientsCount(ctx *gin.Context) {
 	kdUnitBpjs := ctx.Query("kd_unit_bpjs")
 	kdDokterBpjs := ctx.Query("kd_dokter_bpjs")
@@ -351,9 +371,9 @@ func (c *PasienRawatJalanController) UpdateStatusSpri(ctx *gin.Context) {
 }
 
 func (c *PasienRawatJalanController) UpdateKirimCasemix(ctx *gin.Context) {
-	noSep := ctx.Param("no_sep")
-	if noSep == "" {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "No SEP tidak boleh kosong"})
+	noRegistrasi := ctx.Param("no_registrasi")
+	if noRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "No Registrasi tidak boleh kosong"})
 		return
 	}
 
@@ -363,11 +383,11 @@ func (c *PasienRawatJalanController) UpdateKirimCasemix(ctx *gin.Context) {
 		return
 	}
 
-	payload.NoSep = noSep
+	payload.NoRegistrasi = noRegistrasi
 
 	err := c.service.UpdateKirimCasemix(payload)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
