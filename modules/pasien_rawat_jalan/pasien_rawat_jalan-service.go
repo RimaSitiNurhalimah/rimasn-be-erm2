@@ -841,14 +841,14 @@ func (s *pasienRawatJalanService) UpdateStatusSpri(noSep string, statusSpri Pasi
 }
 
 type UpdateKirimCasemixPayload struct {
-	NoSep             string `json:"no_sep"`
+	NoRegistrasi      string `json:"no_registrasi"`
 	KirimCasemix      string `json:"kirim_casemix"`
 	KeteranganKoreksi string `json:"keterangan_koreksi"`
 }
 
 func (s *pasienRawatJalanService) UpdateKirimCasemix(payload UpdateKirimCasemixPayload) error {
-	if payload.NoSep == "" {
-		return fmt.Errorf("no_sep tidak boleh kosong")
+	if payload.NoRegistrasi == "" {
+		return fmt.Errorf("no_registrasi tidak boleh kosong")
 	}
 
 	tx := s.db.Begin()
@@ -870,12 +870,12 @@ func (s *pasienRawatJalanService) UpdateKirimCasemix(payload UpdateKirimCasemixP
 		}
 
 		result := tx.Table(table).
-			Where("no_sep = ?", payload.NoSep).
+			Where("no_registrasi = ?", payload.NoRegistrasi).
 			Updates(updates)
 
 		if result.Error != nil {
 			tx.Rollback()
-			log.Printf("[ERROR] Gagal mengupdate %s untuk no_sep %s: %v", table, payload.NoSep, result.Error)
+			log.Printf("[ERROR] Gagal mengupdate %s untuk no_registrasi %s: %v", table, payload.NoRegistrasi, result.Error)
 			return fmt.Errorf("gagal mengupdate %s: %v", table, result.Error)
 		}
 
@@ -887,16 +887,16 @@ func (s *pasienRawatJalanService) UpdateKirimCasemix(payload UpdateKirimCasemixP
 
 	if !anyRecordsFound {
 		tx.Rollback()
-		log.Printf("[ERROR] Tidak ditemukan pasien dengan no_sep %s di semua tabel", payload.NoSep)
-		return fmt.Errorf("tidak ditemukan pasien dengan no_sep %s", payload.NoSep)
+		log.Printf("[ERROR] Tidak ditemukan pasien dengan no_registrasi %s di semua tabel", payload.NoRegistrasi)
+		return fmt.Errorf("tidak ditemukan pasien dengan no_registrasi %s", payload.NoRegistrasi)
 	}
 
 	if err := tx.Commit().Error; err != nil {
-		log.Printf("[ERROR] Gagal commit transaksi untuk no_sep %s: %v", payload.NoSep, err)
+		log.Printf("[ERROR] Gagal commit transaksi untuk no_registrasi %s: %v", payload.NoRegistrasi, err)
 		return fmt.Errorf("gagal commit transaksi: %v", err)
 	}
 
-	log.Printf("[INFO] Berhasil mengupdate kirim_casemix untuk no_sep %s", payload.NoSep)
+	log.Printf("[INFO] Berhasil mengupdate kirim_casemix untuk no_registrasi %s", payload.NoRegistrasi)
 	return nil
 }
 
