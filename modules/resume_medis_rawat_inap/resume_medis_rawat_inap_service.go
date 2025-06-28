@@ -123,6 +123,7 @@ func (s *resumeMedisRawatInapService) Create(input *ResumeMedisRawatInapCreate) 
 		KomposisiRacikan:          input.KomposisiRacikan,
 		CatatanRacikan:            input.CatatanRacikan,
 		JumlahRacikan:             input.JumlahRacikan,
+		HemodialisaPenunjang:      input.HemodialisaPenunjang,
 		CreatedAt:                 now,
 		UpdatedAt:                 now,
 	}
@@ -263,6 +264,7 @@ func (s *resumeMedisRawatInapService) Update(noRegistrasi string, input *ResumeM
 		"komposisi_racikan":           input.KomposisiRacikan,
 		"catatan_racikan":             input.CatatanRacikan,
 		"jumlah_racikan":              input.JumlahRacikan,
+		"hemodialisa_penunjang":       input.HemodialisaPenunjang,
 		"updated_at":                  now,
 	}).Error; err != nil {
 		tx.Rollback()

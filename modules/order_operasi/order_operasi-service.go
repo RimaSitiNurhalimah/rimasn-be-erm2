@@ -186,6 +186,66 @@ func (s *orderOperasiService) GetListOrderOperasi(noReg string, limit, offset, p
 	s.logger.Printf("Parameter pencarian: NoReg=%s, Limit=%d, Page=%d, Status=%s, KdDokterPengirim=%d, Search=%s",
 		noReg, limit, page, statusOrder, kdDokterPengirim, search)
 
+	// Cek terlebih dahulu apakah ada order operasi dengan no_registrasi yang diberikan
+	var orderCount int64
+	err := s.database.Table("erm.order_operasi").
+		Where("no_registrasi = ?", noReg).
+		Count(&orderCount).Error
+	if err != nil {
+		s.logger.Printf("Gagal mengecek order operasi: %v", err)
+		return nil, 0, fmt.Errorf("gagal mengecek order operasi: %v", err)
+	}
+
+	// Jika ada order operasi dengan no_registrasi tersebut, langsung cari
+	if orderCount > 0 {
+		s.logger.Printf("Ditemukan order operasi dengan no_registrasi: %s", noReg)
+	} else {
+		s.logger.Printf("Tidak ada order operasi dengan no_registrasi: %s, mencari melalui pasien_rawat_inap dan SPRI", noReg)
+
+		// Cek di tabel pasien_rawat_inap dengan no_registrasi tersebut
+		var pasienRawatInap struct {
+			NoReferensi string `json:"no_referensi"`
+		}
+		err := s.database.Table("erm.pasien_rawat_inap").
+			Select("no_referensi").
+			Where("no_registrasi = ?", noReg).
+			First(&pasienRawatInap).Error
+		if err != nil {
+			s.logger.Printf("Gagal mencari no_referensi di pasien_rawat_inap: %v", err)
+			return nil, 0, fmt.Errorf("gagal mencari no_referensi: %v", err)
+		}
+
+		if pasienRawatInap.NoReferensi == "" {
+			s.logger.Printf("No referensi kosong untuk no_registrasi: %s", noReg)
+			return nil, 0, fmt.Errorf("no referensi tidak ditemukan untuk no_registrasi %s", noReg)
+		}
+
+		s.logger.Printf("Ditemukan no_referensi: %s", pasienRawatInap.NoReferensi)
+
+		// Cek di tabel SPRI dengan no_spri = no_referensi
+		var spriData struct {
+			NoRegistrasi string `json:"no_registrasi"`
+		}
+		err = s.database.Table("erm.spri").
+			Select("no_registrasi").
+			Where("no_spri = ?", pasienRawatInap.NoReferensi).
+			First(&spriData).Error
+		if err != nil {
+			s.logger.Printf("Gagal mencari no_registrasi di SPRI: %v", err)
+			return nil, 0, fmt.Errorf("gagal mencari no_registrasi di SPRI: %v", err)
+		}
+
+		if spriData.NoRegistrasi == "" {
+			s.logger.Printf("No registrasi kosong di SPRI untuk no_spri: %s", pasienRawatInap.NoReferensi)
+			return nil, 0, fmt.Errorf("no registrasi tidak ditemukan di SPRI untuk no_spri %s", pasienRawatInap.NoReferensi)
+		}
+
+		s.logger.Printf("Ditemukan no_registrasi dari SPRI: %s", spriData.NoRegistrasi)
+
+		// Gunakan no_registrasi dari SPRI untuk mencari order operasi
+		noReg = spriData.NoRegistrasi
+	}
+
 	var orders []OrderOperasi
 	var totalRow int64
 
