@@ -263,6 +263,7 @@ func (s *resumeMedisRawatInapService) Update(noRegistrasi string, input *ResumeM
 		"komposisi_racikan":           input.KomposisiRacikan,
 		"catatan_racikan":             input.CatatanRacikan,
 		"jumlah_racikan":              input.JumlahRacikan,
+		"hemodialisa_penunjang":       input.HemodialisaPenunjang,
 		"updated_at":                  now,
 	}).Error; err != nil {
 		tx.Rollback()
