@@ -163,15 +163,16 @@ type ResumeMedisRawatInapCreate struct {
 	CentangObatDua            string `json:"centang_obat_dua"`
 	KeluhanLain               string `json:"keluhan_lain"`
 
-	NomorResepRacikan string `json:"nomor_resep_racikan"`
-	NamaRacikan       string `json:"nama_racikan"`
-	FrekuensiRacikan  string `json:"frekuensi_racikan"`
-	CaraMinumRacikan  string `json:"cara_minum_racikan"`
-	SatuanRacikan     string `json:"satuan_racikan"`
-	TotalHariRacikan  string `json:"total_hari_racikan"`
-	KomposisiRacikan  string `json:"komposisi_racikan"`
-	CatatanRacikan    string `json:"catatan_racikan"`
-	JumlahRacikan     string `json:"jumlah_racikan"`
+	NomorResepRacikan    string `json:"nomor_resep_racikan"`
+	NamaRacikan          string `json:"nama_racikan"`
+	FrekuensiRacikan     string `json:"frekuensi_racikan"`
+	CaraMinumRacikan     string `json:"cara_minum_racikan"`
+	SatuanRacikan        string `json:"satuan_racikan"`
+	TotalHariRacikan     string `json:"total_hari_racikan"`
+	KomposisiRacikan     string `json:"komposisi_racikan"`
+	CatatanRacikan       string `json:"catatan_racikan"`
+	JumlahRacikan        string `json:"jumlah_racikan"`
+	HemodialisaPenunjang string `json:"hemodialisa_penunjang"`
 }
 
 type ResumeMedisRawatInapUpdate struct {
@@ -236,15 +237,16 @@ type ResumeMedisRawatInapUpdate struct {
 	CentangObatDua            string `json:"centang_obat_dua"`
 	KeluhanLain               string `json:"keluhan_lain"`
 
-	NomorResepRacikan string `json:"nomor_resep_racikan"`
-	NamaRacikan       string `json:"nama_racikan"`
-	FrekuensiRacikan  string `json:"frekuensi_racikan"`
-	CaraMinumRacikan  string `json:"cara_minum_racikan"`
-	SatuanRacikan     string `json:"satuan_racikan"`
-	TotalHariRacikan  string `json:"total_hari_racikan"`
-	KomposisiRacikan  string `json:"komposisi_racikan"`
-	CatatanRacikan    string `json:"catatan_racikan"`
-	JumlahRacikan     string `json:"jumlah_racikan"`
+	NomorResepRacikan    string `json:"nomor_resep_racikan"`
+	NamaRacikan          string `json:"nama_racikan"`
+	FrekuensiRacikan     string `json:"frekuensi_racikan"`
+	CaraMinumRacikan     string `json:"cara_minum_racikan"`
+	SatuanRacikan        string `json:"satuan_racikan"`
+	TotalHariRacikan     string `json:"total_hari_racikan"`
+	KomposisiRacikan     string `json:"komposisi_racikan"`
+	CatatanRacikan       string `json:"catatan_racikan"`
+	JumlahRacikan        string `json:"jumlah_racikan"`
+	HemodialisaPenunjang string `json:"hemodialisa_penunjang"`
 }
 
 type UpdateStatusVerifikatorRequest struct {
