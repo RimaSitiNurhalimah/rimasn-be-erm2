@@ -223,11 +223,21 @@ func (s *orderLabService) CreateOrderLabItems(input *OrderLabItemsCreate) (*Orde
 		return nil, fmt.Errorf("id item tidak boleh kosong")
 	}
 
+	var orderLab OrderLab
+	if err := s.database.Table("erm.order_lab").
+		Where("nomor_order = ?", input.NomorOrder).
+		First(&orderLab).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, fmt.Errorf("order lab dengan nomor %s tidak ditemukan", input.NomorOrder)
+		}
+		return nil, fmt.Errorf("gagal mencari order lab: %v", err)
+	}
+
 	var existingItem OrderLabItems
 	if err := s.database.Table("erm.order_lab_items").
 		Where("nomor_order = ? AND id_item = ?", input.NomorOrder, input.IDItem).
 		First(&existingItem).Error; err == nil {
-		return nil, fmt.Errorf("sudah ada item dengan id_item %s untuk nomor_order %s",
+		return nil, fmt.Errorf("sudah ada item dengan id_item %d untuk nomor_order %s",
 			input.IDItem, input.NomorOrder)
 	}
 
@@ -235,16 +245,6 @@ func (s *orderLabService) CreateOrderLabItems(input *OrderLabItemsCreate) (*Orde
 	for i := 0; i < maxRetries; i++ {
 		now := time.Now().Add(time.Duration(i) * time.Second)
 		id := now.Format("20060102150405")
-
-		var orderLab OrderLab
-		if err := s.database.Table("erm.order_lab").
-			Where("nomor_order = ?", input.NomorOrder).
-			First(&orderLab).Error; err != nil {
-			if errors.Is(err, gorm.ErrRecordNotFound) {
-				return nil, fmt.Errorf("order lab dengan nomor %s tidak ditemukan", input.NomorOrder)
-			}
-			return nil, fmt.Errorf("gagal mencari order lab: %v", err)
-		}
 
 		orderLabItem := OrderLabItems{
 			ID:               id,
@@ -264,9 +264,9 @@ func (s *orderLabService) CreateOrderLabItems(input *OrderLabItemsCreate) (*Orde
 			KeteranganLebih:  input.KeteranganLebih,
 			TanggalHasil:     input.TanggalHasil,
 			WaktuHasil:       input.WaktuHasil,
-			Topografi: input.Topografi,
-			Primer:    input.Primer,
-			Morfologi: input.Morfologi,
+			Topografi:        input.Topografi,
+			Primer:           input.Primer,
+			Morfologi:        input.Morfologi,
 		}
 
 		err := s.database.Table("erm.order_lab_items").Create(&orderLabItem).Error
@@ -281,17 +281,6 @@ func (s *orderLabService) CreateOrderLabItems(input *OrderLabItemsCreate) (*Orde
 	// Jika semua retry gagal, buat dengan tambahan milidetik
 	now := time.Now()
 	id := now.Format("20060102150405") + fmt.Sprintf("%03d", now.Nanosecond()/1e6)
-
-	// Check order lab again for final attempt
-	var orderLab OrderLab
-	if err := s.database.Table("erm.order_lab").
-		Where("nomor_order = ?", input.NomorOrder).
-		First(&orderLab).Error; err != nil {
-		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return nil, fmt.Errorf("order lab dengan nomor %s tidak ditemukan", input.NomorOrder)
-		}
-		return nil, fmt.Errorf("gagal mencari order lab: %v", err)
-	}
 
 	orderLabItem := OrderLabItems{
 		ID:               id,
@@ -311,10 +300,9 @@ func (s *orderLabService) CreateOrderLabItems(input *OrderLabItemsCreate) (*Orde
 		KeteranganLebih:  input.KeteranganLebih,
 		TanggalHasil:     input.TanggalHasil,
 		WaktuHasil:       input.WaktuHasil,
-
-		Topografi: input.Topografi,
-		Primer:    input.Primer,
-		Morfologi: input.Morfologi,
+		Topografi:        input.Topografi,
+		Primer:           input.Primer,
+		Morfologi:        input.Morfologi,
 	}
 
 	if err := s.database.Table("erm.order_lab_items").Create(&orderLabItem).Error; err != nil {
@@ -937,12 +925,37 @@ func (s *orderLabService) CreateTindakanLab(input *TindakanLabCreate) (*Tindakan
 		return nil, fmt.Errorf("tindakan tidak boleh kosong")
 	}
 
-	// Check for duplicate nomor_order and kode_tindakan combination
+	// Cek tipe lab
+	var orderLab OrderLab
+	if err := s.database.Table("erm.order_lab").
+		Where("nomor_order = ?", input.NomorOrder).
+		First(&orderLab).Error; err != nil {
+		return nil, fmt.Errorf("gagal mencari order lab: %v", err)
+	}
+
+	if orderLab.TipeLab == "lab_pa" && input.Qty <= 0 {
+		return nil, fmt.Errorf("qty tidak boleh kosong atau 0 untuk tipe lab lab_pa")
+	}
+
 	var existingTindakan TindakanLab
 	if err := s.database.Table("erm.tindakan_lab").
 		Where("nomor_order = ? AND kode_tindakan = ?", input.NomorOrder, input.KodeTindakan).
 		First(&existingTindakan).Error; err == nil {
-		return nil, fmt.Errorf("sudah ada tindakan %s untuk nomor order %s", input.NamaTindakan, input.NomorOrder)
+		if orderLab.TipeLab == "lab_pa" {
+			totalQty := existingTindakan.Qty + input.Qty
+			updateQuery := `UPDATE erm.tindakan_lab SET qty = ? WHERE id_tindakan_lab = ?`
+			if err := s.database.Exec(updateQuery, totalQty, existingTindakan.IdTindakanLab).Error; err != nil {
+				return nil, fmt.Errorf("gagal update qty: %v", err)
+			}
+			if err := s.database.Table("erm.tindakan_lab").
+				Where("id_tindakan_lab = ?", existingTindakan.IdTindakanLab).
+				First(&existingTindakan).Error; err != nil {
+				return nil, fmt.Errorf("gagal mengambil data terupdate: %v", err)
+			}
+			return &existingTindakan, nil
+		} else {
+			return nil, fmt.Errorf("sudah ada tindakan %s untuk nomor order %s", input.NamaTindakan, input.NomorOrder)
+		}
 	}
 
 	maxRetries := 3
@@ -957,6 +970,7 @@ func (s *orderLabService) CreateTindakanLab(input *TindakanLabCreate) (*Tindakan
 			NamaTindakan:     input.NamaTindakan,
 			Biaya:            input.Biaya,
 			DukunganAnestesi: input.DukunganAnestesi,
+			Qty:              input.Qty,
 		}
 
 		err := s.database.Table("erm.tindakan_lab").Create(&tindakan).Error
@@ -976,6 +990,7 @@ func (s *orderLabService) CreateTindakanLab(input *TindakanLabCreate) (*Tindakan
 		KodeTindakan:  input.KodeTindakan,
 		NamaTindakan:  input.NamaTindakan,
 		Biaya:         input.Biaya,
+		Qty:           input.Qty,
 	}
 
 	if err := s.database.Table("erm.tindakan_lab").Create(&tindakan).Error; err != nil {
