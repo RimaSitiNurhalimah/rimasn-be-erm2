@@ -27,6 +27,7 @@ type OrderRadiologiService interface {
 	GetListTindakanBersamaRadiologi(idTindakan string) ([]TindakanBersamaRadiologi, error)
 	DeleteTindakanBersamaRadiologi(id string) error
 	GetTindakanBersamaRadiologiById(id string) (*TindakanBersamaRadiologi, error)
+	BukaStatusOrder(nomorOrder string) error
 }
 
 type orderRadiologiService struct {
@@ -891,4 +892,32 @@ func (s *orderRadiologiService) GetTindakanBersamaRadiologiById(id string) (*Tin
 	}
 
 	return &tindakanBersama, nil
+}
+
+func (s *orderRadiologiService) BukaStatusOrder(nomorOrder string) error {
+	var orderRadiologi OrderRadiologi
+	if err := s.database.Table("erm.order_radiologi").
+		Where("nomor_order = ?", nomorOrder).
+		First(&orderRadiologi).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return fmt.Errorf("order radiologi dengan nomor %s tidak ditemukan", nomorOrder)
+		}
+		return fmt.Errorf("gagal mencari order radiologi: %v", err)
+	}
+
+	// Update field status_order, kirim_ke_radiologi, diterima, dan selesai menjadi kosong
+	updates := map[string]interface{}{
+		"status_order":       "",
+		"kirim_ke_radiologi": "",
+		"diterima":           "",
+		"selesai":            "",
+	}
+
+	if err := s.database.Table("erm.order_radiologi").
+		Where("nomor_order = ?", nomorOrder).
+		Updates(updates).Error; err != nil {
+		return fmt.Errorf("gagal mengupdate status order: %v", err)
+	}
+
+	return nil
 }

@@ -547,3 +547,19 @@ func (c *OrderLabController) GetListOrderLabSubItems(ctx *gin.Context) {
 
 	ctx.JSON(http.StatusOK, response)
 }
+
+func (c *OrderLabController) BukaStatusOrder(ctx *gin.Context) {
+	nomorOrder := ctx.Param("nomor_order")
+	if nomorOrder == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Nomor order tidak boleh kosong"})
+		return
+	}
+
+	err := c.service.BukaStatusOrder(nomorOrder)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"message": "Status order berhasil dibuka"})
+}

@@ -44,6 +44,7 @@ func (s *OrderLabServer) Init() {
 	{
 		orderLab.POST("/create-order", controller.Create)
 		orderLab.POST("/create-order-lab-items", controller.CreateOrderLabItems)
+		orderLab.PUT("/buka-status-order/:nomor_order", controller.BukaStatusOrder)
 		orderLab.GET("/getlist-by-no-registrasi/:no_registrasi", controller.GetListByNoRegistrasi)
 		orderLab.GET("/getlist-by-nomor-order/:nomor_order", controller.GetListOrderLabItems)
 		orderLab.POST("/send/:nomor_order", controller.Publish)
