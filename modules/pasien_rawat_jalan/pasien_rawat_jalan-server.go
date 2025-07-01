@@ -58,6 +58,7 @@ func (s *PasienRawatJalanServer) Init() {
 		pasienRawatJalanRouter.PUT("/update-status-spri/:no_sep", pasienRawatJalanController.UpdateStatusSpri)
 		pasienRawatJalanRouter.PUT("/buka-layanan/:no_registrasi", pasienRawatJalanController.BukaLayanan)
 		pasienRawatJalanRouter.PUT("/batal-layanan/:no_registrasi", pasienRawatJalanController.BatalLayanan)
+		pasienRawatJalanRouter.PUT("/selesai-layanan/:no_registrasi", pasienRawatJalanController.SelesaiLayanan)
 		pasienRawatJalanRouter.GET("/get-by-no-registrasi-all/:no_registrasi", pasienRawatJalanController.GetByNoRegistrasiALL)
 		pasienRawatJalanRouter.GET("/get-by-no-referensi-all/:no_referensi", pasienRawatJalanController.GetByNoReferensiALL)
 	}

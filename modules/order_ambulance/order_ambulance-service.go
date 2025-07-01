@@ -103,7 +103,7 @@ func (s *orderAmbulanceService) GetListOrderAmbulance(noReg string, limit, offse
 		offset = (page - 1) * limit
 	}
 
-	if err := query.Limit(limit).Offset(offset).Find(&orders).Error; err != nil {
+	if err := query.Limit(limit).Offset(offset).Order("nomor_order DESC").Find(&orders).Error; err != nil {
 		return nil, 0, err
 	}
 
@@ -333,7 +333,7 @@ func (s *orderAmbulanceService) GetListOrderAmbulanceItem(nomorOrder string, lim
 		offset = (page - 1) * limit
 	}
 
-	if err := query.Limit(limit).Offset(offset).Find(&items).Error; err != nil {
+	if err := query.Limit(limit).Offset(offset).Order("id DESC").Find(&items).Error; err != nil {
 		return nil, 0, err
 	}
 

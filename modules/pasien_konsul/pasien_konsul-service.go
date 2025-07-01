@@ -255,7 +255,7 @@ func (s *pasienKonsulService) GetListPasienKonsulPengirim(params ListPasienKonsu
 	}
 
 	if err := query.Limit(params.Limit).Offset(params.Offset).
-		Order("created_at DESC").
+		Order("id DESC").
 		Find(&pasienKonsuls).Error; err != nil {
 		return nil, 0, fmt.Errorf("gagal mengambil data: %v", err)
 	}
@@ -336,7 +336,7 @@ func (s *pasienKonsulService) GetListPasienKonsulPenerima(params ListPasienKonsu
 	}
 
 	if err := query.Limit(params.Limit).Offset(params.Offset).
-		Order("created_at DESC").
+		Order("id DESC").
 		Find(&pasienKonsuls).Error; err != nil {
 		return nil, 0, fmt.Errorf("gagal mengambil data: %v", err)
 	}
