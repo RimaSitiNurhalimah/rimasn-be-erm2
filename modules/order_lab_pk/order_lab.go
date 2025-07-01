@@ -376,6 +376,5 @@ type OrderLabItemsResponse struct {
 	Topografi        string             `json:"topografi"`
 	Primer           string             `json:"primer"`
 	Morfologi        string             `json:"morfologi"`
-	Qty              int64              `json:"qty"`
 	SubItems         []OrderLabSubItems `json:"sub_items"`
 }

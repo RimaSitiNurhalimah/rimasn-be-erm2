@@ -269,6 +269,12 @@ func (c *PasienKonsulController) BatalkanKonsul(ctx *gin.Context) {
 		return
 	}
 
+	sendpasienkonsul := c.service.SendPasienKonsul(input.ID)
+	if sendpasienkonsul != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": sendpasienkonsul.Error()})
+		return
+	}
+
 	result, err := c.service.BatalkanKonsul(&input)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
