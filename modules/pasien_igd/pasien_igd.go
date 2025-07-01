@@ -27,7 +27,7 @@ type PasienIgd struct {
 	FotoURLIdentitas        string    `json:"foto_url_identitas" gorm:"type:varchar(5100)"`
 	FotoPasien              string    `json:"foto_pasien" gorm:"type:varchar(255)"`
 	FotoIdentitas           string    `json:"foto_identitas" gorm:"type:varchar(255)"`
-	StatusSelesaiLayanan    bool      `json:"status_selesai_layanan" gorm:"type:boolean;default:false"`
+	StatusSelesaiLayanan    *bool     `json:"status_selesai_layanan" gorm:"type:boolean;default:false"`
 	WaktuSelesaiLayanan     string    `json:"waktu_selesai_layanan"`
 	SumberKedatangan        string    `json:"sumber_kedatangan" gorm:"type:varchar(5100)"`
 	StatusKedatangan        bool      `json:"status_kedatangan" gorm:"type:boolean;default:false"`
@@ -82,7 +82,7 @@ func (PasienIgd) TableName() string {
 
 type PasienIgdStatus struct {
 	NoRegistrasi         string `json:"no_registrasi"`
-	StatusSelesaiLayanan bool   `json:"status_selesai_layanan"`
+	StatusSelesaiLayanan *bool  `json:"status_selesai_layanan"`
 	WaktuSelesaiLayanan  string `json:"waktu_selesai_layanan"`
 	TanggalPulang        string `json:"tanggal_pulang" gorm:"type:varchar(255)"`
 	NomorSuratMeninggal  string `json:"nomor_surat_meninggal" gorm:"type:varchar(255)"`

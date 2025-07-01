@@ -24,6 +24,7 @@ type PasienKonsulService interface {
 	GetPasienKonsulByNoRegistrasi(noRegistrasi string) (*PasienKonsul, error)
 	SendStatus(id string) error
 	GetPasienKonsulByID(id string) (*PasienKonsul, error)
+	BatalkanKonsul(input *PasienKonsulBatalkan) (*PasienKonsul, error)
 }
 
 type ListPasienKonsulParams struct {
@@ -247,12 +248,14 @@ func (s *pasienKonsulService) GetListPasienKonsulPengirim(params ListPasienKonsu
 			"%"+params.Search+"%", "%"+params.Search+"%", "%"+params.Search+"%")
 	}
 
+	query = query.Where("status_konsul != ?", "batal")
+
 	if err := query.Count(&total).Error; err != nil {
 		return nil, 0, fmt.Errorf("gagal menghitung total data: %v", err)
 	}
 
 	if err := query.Limit(params.Limit).Offset(params.Offset).
-		Order("created_at DESC").
+		Order("id DESC").
 		Find(&pasienKonsuls).Error; err != nil {
 		return nil, 0, fmt.Errorf("gagal mengambil data: %v", err)
 	}
@@ -289,7 +292,8 @@ func (s *pasienKonsulService) GetListPasienKonsulPenerima(params ListPasienKonsu
 	) as koding
 `).
 		Where("status_selesai_layanan = ?", false).
-		Where("status_konsul IN (?)", []string{"terkirim", "selesai"})
+		Where("status_konsul IN (?)", []string{"terkirim", "selesai"}).
+		Where("status_konsul != ?", "batal")
 
 	if params.NoRegistrasi != "" {
 		query = query.Where("no_registrasi = ?", params.NoRegistrasi)
@@ -332,7 +336,7 @@ func (s *pasienKonsulService) GetListPasienKonsulPenerima(params ListPasienKonsu
 	}
 
 	if err := query.Limit(params.Limit).Offset(params.Offset).
-		Order("created_at DESC").
+		Order("id DESC").
 		Find(&pasienKonsuls).Error; err != nil {
 		return nil, 0, fmt.Errorf("gagal mengambil data: %v", err)
 	}
@@ -449,6 +453,8 @@ func (s *pasienKonsulService) SendPasienKonsul(id string) error {
 		"keterangan_response":    pasienKonsul.KeteranganResponse,
 		"status_kedatangan":      pasienKonsul.StatusKedatangan,
 		"status_selesai_layanan": pasienKonsul.StatusSelesaiLayanan,
+		"alasan_batal":           pasienKonsul.AlasanBatal,
+		"status_konsul":          pasienKonsul.StatusKonsul,
 		"waktu_konsul_terkirim":  time.Now().Format("02-01-2006 15:04:05"),
 	}
 
@@ -593,6 +599,46 @@ func (s *pasienKonsulService) GetPasienKonsulByID(id string) (*PasienKonsul, err
 			return nil, fmt.Errorf("data konsul dengan id %s tidak ditemukan", id)
 		}
 		return nil, fmt.Errorf("gagal mengambil data konsul: %v", err)
+	}
+
+	return &pasienKonsul, nil
+}
+
+func (s *pasienKonsulService) BatalkanKonsul(input *PasienKonsulBatalkan) (*PasienKonsul, error) {
+	if input.ID == "" {
+		return nil, fmt.Errorf("id tidak boleh kosong")
+	}
+
+	if input.AlasanBatal == "" {
+		return nil, fmt.Errorf("alasan batal tidak boleh kosong")
+	}
+
+	var pasienKonsul PasienKonsul
+
+	if err := s.database.Table("erm.pasien_konsul").
+		Where("id = ?", input.ID).
+		First(&pasienKonsul).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, fmt.Errorf("data konsul dengan id %s tidak ditemukan", input.ID)
+		}
+		return nil, fmt.Errorf("gagal mengambil data konsul: %v", err)
+	}
+
+	updates := map[string]interface{}{
+		"status_konsul": "batal",
+		"alasan_batal":  input.AlasanBatal,
+	}
+
+	if err := s.database.Table("erm.pasien_konsul").
+		Where("id = ?", input.ID).
+		Updates(updates).Error; err != nil {
+		return nil, fmt.Errorf("gagal membatalkan konsul: %v", err)
+	}
+
+	if err := s.database.Table("erm.pasien_konsul").
+		Where("id = ?", input.ID).
+		First(&pasienKonsul).Error; err != nil {
+		return nil, fmt.Errorf("gagal mengambil data konsul yang sudah diupdate: %v", err)
 	}
 
 	return &pasienKonsul, nil

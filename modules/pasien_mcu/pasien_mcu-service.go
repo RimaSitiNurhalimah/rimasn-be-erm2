@@ -65,7 +65,7 @@ func (s *pasienMCUService) GetList(limit, offset, page int, kdDokter int64, dokt
 		query = query.Limit(limit).Offset(offset)
 	}
 
-	err = query.Order("no_registrasi asc").Find(&pasienMCU).Error
+	err = query.Order("created_at ASC").Find(&pasienMCU).Error
 	if err != nil {
 		return nil, 0, err
 	}
@@ -112,7 +112,7 @@ func (s *pasienMCUService) GetListSelesaiLayanan(limit, offset, page int, kdDokt
 		query = query.Limit(limit).Offset(offset)
 	}
 
-	err = query.Order("no_registrasi asc").Find(&pasienMCU).Error
+	err = query.Order("created_at ASC").Find(&pasienMCU).Error
 	if err != nil {
 		return nil, 0, err
 	}

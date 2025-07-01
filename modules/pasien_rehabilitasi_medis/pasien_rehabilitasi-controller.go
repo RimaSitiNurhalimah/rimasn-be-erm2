@@ -17,6 +17,7 @@ type PasienRehabilitasiMedisController interface {
 	GetListKhususCasemix(ctx *gin.Context)
 	BukaLayanan(ctx *gin.Context)
 	BatalLayanan(ctx *gin.Context)
+	SelesaiLayanan(ctx *gin.Context)
 }
 
 type pasienRehabilitasiMedisController struct {
@@ -277,5 +278,30 @@ func (c *pasienRehabilitasiMedisController) BatalLayanan(ctx *gin.Context) {
 
 	ctx.JSON(http.StatusOK, gin.H{
 		"message": "Layanan berhasil dibatalkan",
+	})
+}
+
+func (c *pasienRehabilitasiMedisController) SelesaiLayanan(ctx *gin.Context) {
+	noRegistrasi := ctx.Param("no_registrasi")
+
+	if noRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
+		return
+	}
+
+	err := c.service.SelesaiLayanan(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	err = c.service.SendStatus(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"message": "Layanan berhasil diselesaikan",
 	})
 }

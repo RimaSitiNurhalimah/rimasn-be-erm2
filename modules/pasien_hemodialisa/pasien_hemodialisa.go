@@ -31,7 +31,7 @@ type PasienHemodialisa struct {
 	KDDokter                int64     `json:"kd_dokter"`
 	Dokter                  string    `json:"dokter"`
 	KDDokterBpjs            string    `json:"kd_dokter_bpjs"`
-	StatusSelesaiLayanan    bool      `json:"status_selesai_layanan" gorm:"type:boolean;default:false"`
+	StatusSelesaiLayanan    *bool     `json:"status_selesai_layanan" gorm:"type:boolean;default:false"`
 	WaktuSelesaiLayanan     string    `json:"waktu_selesai_layanan"`
 	StatusKedatangan        bool      `json:"status_kedatangan" gorm:"type:boolean;default:false"`
 	NomorAntrianPoli        string    `json:"nomor_antrian_poli" gorm:"column:nomor_antrian_poli;type:varchar(255);"`
@@ -75,7 +75,7 @@ type PasienHemodialisa struct {
 
 type PasienHemodialisaStatus struct {
 	NoRegistrasi         string `json:"no_registrasi"`
-	StatusSelesaiLayanan bool   `json:"status_selesai_layanan"`
+	StatusSelesaiLayanan *bool  `json:"status_selesai_layanan"`
 	WaktuSelesaiLayanan  string `json:"waktu_selesai_layanan"`
 	TanggalPulang        string `json:"tanggal_pulang" gorm:"type:varchar(255)"`
 	NomorSuratMeninggal  string `json:"nomor_surat_meninggal" gorm:"type:varchar(255)"`

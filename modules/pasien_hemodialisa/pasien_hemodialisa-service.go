@@ -21,6 +21,7 @@ type PasienHemodialisaService interface {
 	GetListKhususCasemix(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) ([]PasienHemodialisa, int64, error)
 	BukaLayanan(noRegistrasi string) error
 	BatalLayanan(noRegistrasi string) error
+	SelesaiLayanan(noRegistrasi string) error
 }
 
 type pasienHemodialisaService struct {
@@ -137,7 +138,7 @@ func (s *pasienHemodialisaService) GetList(limit, offset, page int, kdDokter int
 		query = query.Limit(limit).Offset(offset)
 	}
 
-	err = query.Order("tanggal_registrasi asc, jam_masuk asc").Find(&pasienHemodialisa).Error
+	err = query.Order("created_at ASC").Find(&pasienHemodialisa).Error
 	if err != nil {
 		return nil, 0, 0, 0, 0, 0, err
 	}
@@ -240,7 +241,7 @@ func (s *pasienHemodialisaService) GetListSelesaiLayanan(limit, offset, page int
 		query = query.Limit(limit).Offset(offset)
 	}
 
-	err = query.Order("no_registrasi asc").Find(&pasienHemodialisa).Error
+	err = query.Order("created_at ASC").Find(&pasienHemodialisa).Error
 	if err != nil {
 		return nil, 0, err
 	}
@@ -443,7 +444,7 @@ func (s *pasienHemodialisaService) GetListKhususCasemix(limit, offset, page int,
 		query = query.Limit(limit).Offset(offset)
 	}
 
-	err = query.Order("tanggal_registrasi asc, jam_masuk asc").Find(&pasienHemodialisa).Error
+	err = query.Order("created_at ASC").Find(&pasienHemodialisa).Error
 	if err != nil {
 		return nil, 0, err
 	}
@@ -513,5 +514,41 @@ func (s *pasienHemodialisaService) BatalLayanan(noRegistrasi string) error {
 		return fmt.Errorf("gagal mengupdate status: %v", result.Error)
 	}
 
+	return nil
+}
+
+func (s *pasienHemodialisaService) SelesaiLayanan(noRegistrasi string) error {
+	if noRegistrasi == "" {
+		return fmt.Errorf("no_registrasi tidak boleh kosong")
+	}
+
+	var pasien PasienHemodialisa
+	if err := s.db.Where("no_registrasi = ?", noRegistrasi).First(&pasien).Error; err != nil {
+		return fmt.Errorf("gagal mendapatkan data pasien: %v", err)
+	}
+
+	// Cek apakah waktu_selesai_layanan sudah ada
+	if pasien.WaktuSelesaiLayanan == "" || pasien.WaktuSelesaiLayanan == "0001-01-01 00:00:00" {
+		return fmt.Errorf("tidak dapat menyelesaikan layanan dari sini karena belum pernah selesai layanan, ini untuk yang sudah pernah selesai layanan")
+	}
+
+	updates := map[string]interface{}{
+		"status_selesai_layanan": true,
+		"status_layanan":         "selesai",
+	}
+
+	result := s.db.Model(&PasienHemodialisa{}).
+		Where("no_registrasi = ?", noRegistrasi).
+		Updates(updates)
+
+	if result.Error != nil {
+		return fmt.Errorf("gagal mengupdate status: %v", result.Error)
+	}
+
+	if result.RowsAffected == 0 {
+		return fmt.Errorf("no_registrasi %s tidak ditemukan", noRegistrasi)
+	}
+
+	log.Printf("[INFO] Berhasil menyelesaikan layanan untuk no_registrasi %s", noRegistrasi)
 	return nil
 }

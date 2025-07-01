@@ -56,5 +56,6 @@ func (s *PasienHemodialisaServer) Init() {
 		pasienHemodialisaRouter.GET("/getlist-all", pasienHemodialisaController.GetListKhususCasemix)
 		pasienHemodialisaRouter.PUT("/buka-layanan/:no_registrasi", pasienHemodialisaController.BukaLayanan)
 		pasienHemodialisaRouter.PUT("/batal-layanan/:no_registrasi", pasienHemodialisaController.BatalLayanan)
+		pasienHemodialisaRouter.PUT("/selesai-layanan/:no_registrasi", pasienHemodialisaController.SelesaiLayanan)
 	}
 }

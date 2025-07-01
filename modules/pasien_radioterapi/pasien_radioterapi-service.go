@@ -21,6 +21,7 @@ type PasienRadioterapiService interface {
 	GetListKhususCasemix(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) ([]PasienRadioterapi, int64, error)
 	BukaLayanan(noRegistrasi string) error
 	BatalLayanan(noRegistrasi string) error
+	SelesaiLayanan(noRegistrasi string) error
 }
 
 type pasienRadioterapiService struct {
@@ -135,7 +136,7 @@ func (s *pasienRadioterapiService) GetList(limit, offset, page int, kdDokter int
 		query = query.Limit(limit).Offset(offset)
 	}
 
-	err = query.Order("tanggal_registrasi asc, jam_masuk asc").Find(&pasienRadioterapi).Error
+	err = query.Order("created_at ASC").Find(&pasienRadioterapi).Error
 	if err != nil {
 		return nil, 0, 0, 0, 0, 0, err
 	}
@@ -241,7 +242,7 @@ func (s *pasienRadioterapiService) GetListSelesaiLayanan(limit, offset, page int
 		query = query.Limit(limit).Offset(offset)
 	}
 
-	err = query.Order("no_registrasi asc").Find(&pasienRadioterapi).Error
+	err = query.Order("created_at ASC").Find(&pasienRadioterapi).Error
 	if err != nil {
 		return nil, 0, err
 	}
@@ -450,7 +451,7 @@ func (s *pasienRadioterapiService) GetListKhususCasemix(limit, offset, page int,
 		query = query.Limit(limit).Offset(offset)
 	}
 
-	err = query.Order("tanggal_registrasi asc, jam_masuk asc").Find(&pasienRadioterapi).Error
+	err = query.Order("created_at ASC").Find(&pasienRadioterapi).Error
 	if err != nil {
 		return nil, 0, err
 	}
@@ -503,10 +504,13 @@ func (s *pasienRadioterapiService) BatalLayanan(noRegistrasi string) error {
 		return fmt.Errorf("no_registrasi tidak boleh kosong")
 	}
 
-	// Panggil API SIMRS untuk membatalkan pendaftaran
-	_, err := s.simrs.BatalPendaftaranRadioterapi(noRegistrasi)
+	response, err := s.simrs.BatalPendaftaranRadioterapi(noRegistrasi)
 	if err != nil {
-		return fmt.Errorf("gagal membatalkan pendaftaran di SIMRS: %v", err)
+		return err
+	}
+
+	if response == nil {
+		return fmt.Errorf("response dari SIMRS kosong")
 	}
 
 	updates := map[string]interface{}{
@@ -519,8 +523,44 @@ func (s *pasienRadioterapiService) BatalLayanan(noRegistrasi string) error {
 		Updates(updates)
 
 	if result.Error != nil {
+		return fmt.Errorf("gagal mengupdate status di database lokal: %v", result.Error)
+	}
+
+	return nil
+}
+
+func (s *pasienRadioterapiService) SelesaiLayanan(noRegistrasi string) error {
+	if noRegistrasi == "" {
+		return fmt.Errorf("no_registrasi tidak boleh kosong")
+	}
+
+	var pasien PasienRadioterapi
+	if err := s.db.Where("no_registrasi = ?", noRegistrasi).First(&pasien).Error; err != nil {
+		return fmt.Errorf("gagal mendapatkan data pasien: %v", err)
+	}
+
+	// Cek apakah waktu_selesai_layanan sudah ada
+	if pasien.WaktuSelesaiLayanan == "" || pasien.WaktuSelesaiLayanan == "0001-01-01 00:00:00" {
+		return fmt.Errorf("tidak dapat menyelesaikan layanan dari sini karena belum pernah selesai layanan, ini untuk yang sudah pernah selesai layanan")
+	}
+
+	updates := map[string]interface{}{
+		"status_selesai_layanan": true,
+		"status_layanan":         "selesai",
+	}
+
+	result := s.db.Model(&PasienRadioterapi{}).
+		Where("no_registrasi = ?", noRegistrasi).
+		Updates(updates)
+
+	if result.Error != nil {
 		return fmt.Errorf("gagal mengupdate status: %v", result.Error)
 	}
 
+	if result.RowsAffected == 0 {
+		return fmt.Errorf("no_registrasi %s tidak ditemukan", noRegistrasi)
+	}
+
+	log.Printf("[INFO] Berhasil menyelesaikan layanan untuk no_registrasi %s", noRegistrasi)
 	return nil
 }

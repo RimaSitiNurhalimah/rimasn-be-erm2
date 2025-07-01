@@ -93,7 +93,7 @@ func (s *pasienRadiologiService) GetList(limit, offset, page int, kdDokter int64
 		query = query.Limit(limit).Offset(offset)
 	}
 
-	err = query.Order("tanggal_registrasi asc, jam_masuk asc").Find(&pasienRadiologi).Error
+	err = query.Order("created_at ASC").Find(&pasienRadiologi).Error
 	if err != nil {
 		return nil, 0, err
 	}
@@ -168,7 +168,7 @@ func (s *pasienRadiologiService) GetListSelesaiLayanan(limit, offset, page int, 
 		query = query.Limit(limit).Offset(offset)
 	}
 
-	err = query.Order("no_registrasi asc").Find(&pasienRadiologi).Error
+	err = query.Order("created_at ASC").Find(&pasienRadiologi).Error
 	if err != nil {
 		return nil, 0, err
 	}

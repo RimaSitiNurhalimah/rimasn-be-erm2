@@ -24,6 +24,7 @@ type OrderRadiologiController interface {
 	CreateTindakanBersamaRadiologi(ctx *gin.Context)
 	GetListTindakanBersamaRadiologi(ctx *gin.Context)
 	DeleteTindakanBersamaRadiologi(ctx *gin.Context)
+	BukaStatusOrder(ctx *gin.Context)
 }
 
 type orderRadiologiController struct {
@@ -315,7 +316,6 @@ func (c *orderRadiologiController) DeleteOrderRadiologi(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, gin.H{"message": "Order radiologi berhasil dihapus"})
 }
 
-
 func (c *orderRadiologiController) CreateTindakanBersamaRadiologi(ctx *gin.Context) {
 	var input TindakanBersamaRadiologiCreate
 	if err := ctx.ShouldBindJSON(&input); err != nil {
@@ -375,3 +375,18 @@ func (c *orderRadiologiController) DeleteTindakanBersamaRadiologi(ctx *gin.Conte
 	})
 }
 
+func (c *orderRadiologiController) BukaStatusOrder(ctx *gin.Context) {
+	nomorOrder := ctx.Param("nomor_order")
+	if nomorOrder == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nomor order tidak boleh kosong"})
+		return
+	}
+
+	err := c.service.BukaStatusOrder(nomorOrder)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"message": "Status order berhasil dibuka"})
+}

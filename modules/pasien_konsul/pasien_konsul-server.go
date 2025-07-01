@@ -41,6 +41,7 @@ func (s *pasienKonsulServer) Init() {
 		pasienKonsul.GET("/get-by-id/:id", controller.GetPasienKonsulById)
 		pasienKonsul.PUT("/update-jawaban-konsul", controller.UpdatePasienKonsulResponse)
 		pasienKonsul.PUT("/update-data-konsul", controller.UpdatePasienKonsulPengirim)
+		pasienKonsul.PUT("/batalkan-konsul", controller.BatalkanKonsul)
 		pasienKonsul.POST("/send/:id", controller.SendPasienKonsul)
 		pasienKonsul.DELETE("/delete-pasien-konsul/:id", controller.DeletePasienKonsul)
 		pasienKonsul.PUT("/update-status-selesai-layanan/:id", controller.UpdateStatusSelesaiLayanan)
