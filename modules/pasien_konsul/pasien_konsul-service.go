@@ -454,6 +454,7 @@ func (s *pasienKonsulService) SendPasienKonsul(id string) error {
 		"status_kedatangan":      pasienKonsul.StatusKedatangan,
 		"status_selesai_layanan": pasienKonsul.StatusSelesaiLayanan,
 		"alasan_batal":           pasienKonsul.AlasanBatal,
+		"status_konsul":          pasienKonsul.StatusKonsul,
 		"waktu_konsul_terkirim":  time.Now().Format("02-01-2006 15:04:05"),
 	}
 
