@@ -113,7 +113,7 @@ func (s *pasienInsentiveCareService) GetList(limit, offset, page int, kdDokter i
 		query = query.Limit(limit).Offset(offset)
 	}
 
-	err = query.Order("tanggal_registrasi asc, jam_masuk asc").Find(&pasienInsentiveCare).Error
+	err = query.Order("created_at ASC").Find(&pasienInsentiveCare).Error
 	if err != nil {
 		return nil, 0, err
 	}
@@ -199,7 +199,7 @@ func (s *pasienInsentiveCareService) GetListSelesaiLayanan(limit, offset, page i
 		query = query.Limit(limit).Offset(offset)
 	}
 
-	err = query.Order("tanggal_registrasi asc, jam_masuk asc").Find(&pasienInsentiveCare).Error
+	err = query.Order("created_at ASC").Find(&pasienInsentiveCare).Error
 	if err != nil {
 		return nil, 0, err
 	}
@@ -279,7 +279,7 @@ func (s *pasienInsentiveCareService) GetByNoRegistrasi(noRegistrasi string) (*Pa
 	err := s.db.Model(&PasienInsentiveCare{}).
 		Where("no_registrasi = ?", noRegistrasi).
 		First(&pasien).Error
-                 
+
 	if err != nil {
 		if err == gorm.ErrRecordNotFound {
 			return nil, fmt.Errorf("no_registrasi %s tidak ditemukan", noRegistrasi)

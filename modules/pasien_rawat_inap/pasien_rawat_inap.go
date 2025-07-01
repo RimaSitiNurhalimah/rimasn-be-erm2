@@ -41,7 +41,7 @@ type PasienRawatInap struct {
 	TanggalLahir                string    `json:"tanggal_lahir" gorm:"type:varchar(100)"`
 	CreatedAt                   time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt                   time.Time `json:"-" gorm:"autoUpdateTime"`
-	StatusSelesaiLayanan        bool      `json:"status_selesai_layanan" gorm:"type:boolean;default:false"`
+	StatusSelesaiLayanan        *bool     `json:"status_selesai_layanan" gorm:"type:boolean;default:false"`
 	WaktuSelesaiLayanan         string    `json:"waktu_selesai_layanan"`
 	StatusKedatangan            bool      `json:"status_kedatangan" gorm:"type:boolean;default:false"`
 	NoRegistrasiPenanggungJawab string    `json:"no_registrasi_penanggung_jawab" gorm:"type:varchar(255)"`
@@ -100,7 +100,7 @@ type PasienRawatInap struct {
 
 type PasienRawatInapStatus struct {
 	NoRegistrasi         string `json:"no_registrasi"`
-	StatusSelesaiLayanan bool   `json:"status_selesai_layanan"`
+	StatusSelesaiLayanan *bool  `json:"status_selesai_layanan"`
 	KdGedung             int64  `json:"kd_gedung" gorm:"column:kd_gedung"`
 	Gedung               string `json:"gedung" gorm:"column:gedung"`
 	KdRuangan            int64  `json:"kd_ruangan" gorm:"column:kd_ruangan"`

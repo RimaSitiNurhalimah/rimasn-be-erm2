@@ -29,7 +29,7 @@ type PasienRawatJalan struct {
 	Dokter                  string    `json:"dokter"`
 	KDDokterBpjs            string    `json:"kd_dokter_bpjs"`
 	TanggalLahir            string    `json:"tanggal_lahir" gorm:"type:varchar(100)"`
-	StatusSelesaiLayanan    bool      `json:"status_selesai_layanan" gorm:"type:boolean;default:false"`
+	StatusSelesaiLayanan    *bool     `json:"status_selesai_layanan" gorm:"type:boolean;default:false"`
 	WaktuSelesaiLayanan     string    `json:"waktu_selesai_layanan"`
 	StatusKedatangan        bool      `json:"status_kedatangan" gorm:"type:boolean;default:false"`
 	NomorAntrianPoli        string    `json:"nomor_antrian_poli" gorm:"column:nomor_antrian_poli;type:varchar(255);"`
@@ -77,7 +77,7 @@ type PasienRawatJalan struct {
 
 type PasienRawatJalanStatus struct {
 	NoRegistrasi         string `json:"no_registrasi"`
-	StatusSelesaiLayanan bool   `json:"status_selesai_layanan"`
+	StatusSelesaiLayanan *bool  `json:"status_selesai_layanan"`
 	KodeBooking          string `json:"kode_booking"`
 	WaktuSelesaiLayanan  string `json:"waktu_selesai_layanan"`
 	TanggalPulang        string `json:"tanggal_pulang" gorm:"type:varchar(255)"`

@@ -81,7 +81,7 @@ func (s *pasienCathlabService) GetListOrderCathlab(noReg string, limit, offset, 
 		s.logger.Printf("Menggunakan paginasi: page=%d, offset=%d, limit=%d", page, offset, limit)
 	}
 
-	if err := query.Limit(limit).Offset(offset).Find(&orders).Error; err != nil {
+	if err := query.Order("created_at ASC").Limit(limit).Offset(offset).Find(&orders).Error; err != nil {
 		s.logger.Printf("Gagal mengambil data order cathlab: %v", err)
 		return nil, 0, err
 	}
@@ -257,7 +257,7 @@ func (s *pasienCathlabService) GetList(limit, offset, page int, search, noRegist
 		s.logger.Printf("Menggunakan paginasi: page=%d, offset=%d, limit=%d", page, offset, limit)
 	}
 
-	if err := query.Limit(limit).Offset(offset).Find(&orders).Error; err != nil {
+	if err := query.Order("created_at ASC").Limit(limit).Offset(offset).Find(&orders).Error; err != nil {
 		s.logger.Printf("Gagal mengambil data pasien cathlab: %v", err)
 		return nil, 0, err
 	}
@@ -524,7 +524,7 @@ func (s *pasienCathlabService) GetRange(tglCathlabAwal, tglCathlabAkhir string) 
 	query := s.database.Table("erm.pasien_cathlab")
 	query = query.Where("tanggal_cathlab BETWEEN ? AND ?", tglCathlabAwal, tglCathlabAkhir)
 
-	if err := query.Find(&cathlab).Error; err != nil {
+	if err := query.Order("created_at ASC").Find(&cathlab).Error; err != nil {
 		s.logger.Printf("Error saat mencari data: %v", err)
 		return nil, fmt.Errorf("gagal mendapatkan data: %v", err)
 	}

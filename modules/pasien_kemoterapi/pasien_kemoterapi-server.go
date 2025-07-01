@@ -57,5 +57,6 @@ func (s *PasienKemoterapiServer) Init() {
 		pasienKemoterapiRouter.GET("/getlist-all", pasienKemoterapiController.GetListKhususCasemix)
 		pasienKemoterapiRouter.PUT("/buka-layanan/:no_registrasi", pasienKemoterapiController.BukaLayanan)
 		pasienKemoterapiRouter.PUT("/batal-layanan/:no_registrasi", pasienKemoterapiController.BatalLayanan)
+		pasienKemoterapiRouter.PUT("/selesai-layanan/:no_registrasi", pasienKemoterapiController.SelesaiLayanan)
 	}
 }
