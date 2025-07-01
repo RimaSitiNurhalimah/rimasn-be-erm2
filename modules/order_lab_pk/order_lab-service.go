@@ -33,6 +33,7 @@ type OrderLabService interface {
 	CreateOrderLabSubItems(input *OrderLabSubItemsCreate) (*OrderLabSubItems, error)
 	DeleteOrderLabSubItems(id string) error
 	GetListOrderLabSubItems(nomorOrder string, limit, offset, page int) ([]OrderLabSubItems, int64, error)
+	BukaStatusOrder(nomorOrder string) error
 }
 
 type orderLabService struct {
@@ -1465,4 +1466,32 @@ func (s *orderLabService) GetListOrderLabSubItems(nomorOrder string, limit, offs
 	}
 
 	return orders, totalRow, nil
+}
+
+func (s *orderLabService) BukaStatusOrder(nomorOrder string) error {
+	var orderLab OrderLab
+	if err := s.database.Table("erm.order_lab").
+		Where("nomor_order = ?", nomorOrder).
+		First(&orderLab).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return fmt.Errorf("order lab dengan nomor %s tidak ditemukan", nomorOrder)
+		}
+		return fmt.Errorf("gagal mencari order lab: %v", err)
+	}
+
+	// Update field status_order, kirim_ke_lab, diterima, dan selesai menjadi kosong
+	updates := map[string]interface{}{
+		"status_order": "",
+		"kirim_ke_lab": "",
+		"diterima":     "",
+		"selesai":      "",
+	}
+
+	if err := s.database.Table("erm.order_lab").
+		Where("nomor_order = ?", nomorOrder).
+		Updates(updates).Error; err != nil {
+		return fmt.Errorf("gagal mengupdate status order: %v", err)
+	}
+
+	return nil
 }
