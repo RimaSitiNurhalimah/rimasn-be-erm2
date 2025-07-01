@@ -1058,6 +1058,7 @@ func (s *orderLabService) GetListTindakanLab(nomorOrder string, limit, offset, p
 			NamaTindakan:     tindakan.NamaTindakan,
 			Biaya:            tindakan.Biaya,
 			DukunganAnestesi: tindakan.DukunganAnestesi,
+			Qty:              tindakan.Qty,
 			TindakanBersama:  tindakanBersama,
 		}
 		responses = append(responses, response)
