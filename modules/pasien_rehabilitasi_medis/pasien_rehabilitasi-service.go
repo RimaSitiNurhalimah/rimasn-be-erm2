@@ -343,6 +343,7 @@ func (s *pasienRehabilitasiMedisService) SendStatus(noRegistrasi string) error {
 		WaktuSelesaiLayanan:  pasien.WaktuSelesaiLayanan,
 		StatusLayanan:        pasien.StatusLayanan,
 		TanggalPulang:        pasien.TanggalPulang,
+
 	}
 
 	dataJson, err := json.Marshal(payload)
