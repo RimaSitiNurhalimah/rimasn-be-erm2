@@ -104,8 +104,20 @@ func (s *pasienKonsulService) CreatePasienKonsul(input *PasienKonsulCreate) (*Pa
 	case "igd":
 		tableName = "erm.pasien_igd"
 		KdInstalasi = 3
+	case "radioterapi":
+		tableName = "erm.pasien_radioterapi"
+		KdInstalasi = 51
+	case "kemoterapi":
+		tableName = "erm.pasien_kemoterapi"
+		KdInstalasi = 57
+	case "hemodialisa":
+		tableName = "erm.pasien_hemodialisa"
+		KdInstalasi = 32
+	case "rehab medik":
+		tableName = "erm.pasien_rehabilitasi_medis"
+		KdInstalasi = 4
 	default:
-		return nil, fmt.Errorf("kategori pasien tidak valid: %s kategori harus rawat jalan, rawat inap atau igd", input.KategoriPasien)
+		return nil, fmt.Errorf("kategori pasien tidak valid: %s kategori harus rawat jalan, rawat inap, igd, radioterapi, kemoterapi, hemodialisa atau rebah medik", input.KategoriPasien)
 	}
 
 	if err := s.database.Table(tableName).
