@@ -1048,8 +1048,9 @@ func (s *pasienRawatJalanService) BukaLayanan(noRegistrasi string) error {
 	}
 
 	updates := map[string]interface{}{
-		"status_layanan":    "proses",
-		"status_kedatangan": true,
+		"status_layanan":         "proses",
+		"status_kedatangan":      true,
+		"status_selesai_layanan": false,
 	}
 
 	result := s.db.Model(&PasienRawatJalan{}).
