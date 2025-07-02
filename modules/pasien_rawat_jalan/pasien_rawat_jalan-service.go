@@ -376,6 +376,7 @@ func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string, status Pasie
 		"sebab_meninggal":        status.SebabMeninggal,
 		"status_pulang":          status.StatusPulang,
 		"selesai_dengan":         status.SelesaiDengan,
+		"status_layanan":         "selesai",
 	}
 
 	// Hanya update waktu_selesai_layanan jika belum ada di database
