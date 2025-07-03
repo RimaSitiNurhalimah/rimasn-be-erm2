@@ -86,6 +86,15 @@ func (s *billingSaranaService) GetBillingSaranaBy(noRegistrasi string, limit, of
 }
 
 func (s *billingSaranaService) CreateBillingSarana(input BillingSaranaCreate) (*BillingSarana, error) {
+	// Validasi apakah sudah ada data dengan tanggal billing dan id billing yang sama
+	err := s.db.Where("tanggal_billing = ? AND id_billing = ?", input.TanggalBilling, input.IDBilling).First(&BillingSarana{}).Error
+	if err == nil {
+		return nil, fmt.Errorf("data billing sarana dengan tanggal billing %s dan id billing %s sudah ada", input.TanggalBilling, input.IDBilling)
+	}
+	if err != gorm.ErrRecordNotFound {
+		return nil, fmt.Errorf("error saat validasi data: %w", err)
+	}
+
 	now := time.Now()
 	billingSarana := &BillingSarana{
 		ID:                now.Format("20060102150405"),
@@ -115,6 +124,15 @@ func (s *billingSaranaService) UpdateBillingSarana(id string, input *BillingSara
 
 	if err := s.db.First(&billingSarana, "id = ?", id).Error; err != nil {
 		return nil, fmt.Errorf("data dengan ID %s tidak ditemukan: %w", id, err)
+	}
+
+	// Validasi apakah sudah ada data dengan tanggal billing dan id billing yang sama (kecuali data yang sedang diupdate)
+	err := s.db.Where("tanggal_billing = ? AND id_billing = ? AND id != ?", input.TanggalBilling, input.IDBilling, id).First(&BillingSarana{}).Error
+	if err == nil {
+		return nil, fmt.Errorf("data billing sarana dengan tanggal billing %s dan id billing %s sudah ada", input.TanggalBilling, input.IDBilling)
+	}
+	if err != gorm.ErrRecordNotFound {
+		return nil, fmt.Errorf("error saat validasi data: %w", err)
 	}
 
 	billingSarana.KdInstalasi = input.KdInstalasi
