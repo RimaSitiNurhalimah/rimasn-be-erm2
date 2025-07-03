@@ -1075,6 +1075,8 @@ func (s *orderObatService) PublishOrderObatBilling(nomorResep string) error {
 		return fmt.Errorf("gagal update status KirimKeFarmasi order obat: %v", err)
 	}
 
+	// update status order obat
+
 	return nil
 }
 
