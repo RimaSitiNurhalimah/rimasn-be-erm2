@@ -44,6 +44,7 @@ type OrderBhp struct {
 	KdPoli              int64     `json:"kd_poli" gorm:"column:kd_poli;type:int;"`
 	NamaPoli            string    `json:"nama_poli" gorm:"column:nama_poli;type:varchar(255);"`
 	TipeOrder           string    `json:"tipe_order" gorm:"column:tipe_order;type:varchar(255);"`
+	Asal                string    `json:"asal"`
 	CreatedAt           time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt           time.Time `json:"-" gorm:"autoCreateTime"`
 }
@@ -83,6 +84,7 @@ type OrderBhpCreate struct {
 	TanggalPengambilan  string `json:"tanggal_pengambilan" gorm:"column:tanggal_pengambilan;type:varchar(255);"`
 	WaktuPengambilan    string `json:"waktu_pengambilan" gorm:"column:waktu_pengambilan;type:varchar(255);"`
 	TipeOrder           string `json:"tipe_order" gorm:"column:tipe_order;type:varchar(255);"`
+	Asal                string `json:"asal"`
 }
 
 type OrderBhpUpdate struct {

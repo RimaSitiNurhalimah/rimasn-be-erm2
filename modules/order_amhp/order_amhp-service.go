@@ -90,6 +90,7 @@ func (s *orderAmhpService) CreateOrderAmhp(input *OrderAmhpCreate) (*OrderAmhp, 
 		TanggalPengambilan:  input.TanggalPengambilan,
 		WaktuPengambilan:    input.WaktuPengambilan,
 		TipeOrder:           input.TipeOrder,
+		Asal:                "ERM",
 		CreatedAt:           now,
 	}
 
@@ -494,6 +495,7 @@ func (s *orderAmhpService) SendBillingAmhp(nomorOrder string) error {
 			TanggalPengambilan:  orderAmhp.TanggalPengambilan,
 			WaktuPengambilan:    orderAmhp.WaktuPengambilan,
 			TipeOrder:           orderAmhp.TipeOrder,
+			Asal:                "ERM",
 			Diterima:            now.Format("15:04:05"),
 			Selesai:             now.Format("15:04:05"),
 			KirimKeFarmasi:      now.Format("02-01-2006 15:04:05"),
