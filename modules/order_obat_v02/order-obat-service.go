@@ -322,6 +322,11 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 		if input.TanggalResep == "" {
 			orderObat.TanggalResep = now.Format("02-01-2006")
 		} else {
+			// Validasi format tanggal resep harus dd-mm-yyyy
+			_, err := time.Parse("02-01-2006", input.TanggalResep)
+			if err != nil {
+				return nil, fmt.Errorf("format tanggal resep harus dd-mm-yyyy (contoh: 25-12-2024)")
+			}
 			orderObat.TanggalResep = input.TanggalResep
 		}
 
