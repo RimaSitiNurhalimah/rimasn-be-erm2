@@ -30,6 +30,9 @@ type OrderAmbulance struct {
 	KomponenBiaya     string    `json:"komponen_biaya" gorm:"column:komponen_biaya;type:varchar(255)"`
 	BiayaLainnya      int64     `json:"biaya_lainnya" gorm:"column:biaya_lainnya"`
 	Total             int64     `json:"total" gorm:"column:total"`
+	NoRm              string    `json:"no_rm" gorm:"column:no_rm;type:varchar(255)"`
+	Kelas             string    `json:"kelas" gorm:"column:kelas;type:varchar(255)"`
+	StandarPelayanan  string    `json:"standar_pelayanan" gorm:"column:standar_pelayanan;type:varchar(255)"`
 	CreatedAt         time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt         time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -45,6 +48,9 @@ type OrderAmbulanceCreate struct {
 	Tanggal           string `json:"tanggal"`
 	Jam               string `json:"jam"`
 	Alamat            string `json:"alamat"`
+	NoRm              string `json:"no_rm" gorm:"column:no_rm;type:varchar(255)"`
+	Kelas             string `json:"kelas" gorm:"column:kelas;type:varchar(255)"`
+	StandarPelayanan  string `json:"standar_pelayanan" gorm:"column:standar_pelayanan;type:varchar(255)"`
 }
 
 type OrderAmbulanceUpdate struct {
