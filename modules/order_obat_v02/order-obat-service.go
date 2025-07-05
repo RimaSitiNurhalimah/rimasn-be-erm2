@@ -310,6 +310,7 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 			PoliFarmasi:         input.PoliFarmasi,
 			Iterasi:             input.Iterasi,
 			JumlahIterasi:       input.JumlahIterasi,
+			Asal:                "ERM",
 			CreatedAt:           now,
 		}
 
@@ -322,6 +323,11 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 		if input.TanggalResep == "" {
 			orderObat.TanggalResep = now.Format("02-01-2006")
 		} else {
+			// Validasi format tanggal resep harus dd-mm-yyyy
+			_, err := time.Parse("02-01-2006", input.TanggalResep)
+			if err != nil {
+				return nil, fmt.Errorf("format tanggal resep harus dd-mm-yyyy (contoh: 25-12-2024)")
+			}
 			orderObat.TanggalResep = input.TanggalResep
 		}
 
@@ -729,7 +735,10 @@ func (s *orderObatService) GetListOrderObat(noReg string, limit, offset, page in
 		query = query.Where("no_registrasi = ?", noReg)
 	}
 
-	if statusOrder != "" {
+	// Kondisi khusus untuk status "farmasi" - hanya tampilkan order dengan status "diterima", "selesai", atau "disesuaikan"
+	if statusOrder == "farmasi" {
+		query = query.Where("status_order IN (?)", []string{"diterima", "selesai", "disesuaikan"})
+	} else if statusOrder != "" {
 		query = query.Where("status_order = ?", statusOrder)
 	}
 
@@ -1036,6 +1045,7 @@ func (s *orderObatService) PublishOrderObatBilling(nomorResep string) error {
 			PoliFarmasi:         orderObat.PoliFarmasi,
 			Iterasi:             orderObat.Iterasi,
 			JumlahIterasi:       orderObat.JumlahIterasi,
+			Asal:                "ERM",
 			Selesai:             now.Format("15:04:05"),
 			Diterima:            now.Format("15:04:05"),
 		},
@@ -1178,7 +1188,14 @@ func (s *orderObatService) GetListDetail(noReg string, limit, offset, page int, 
 
 	query := s.database.Table("erm.order_obat").Model(&OrderObat{}).Where("status_order != ?", "dibatalkan")
 
-	log.Printf("GetListDetail params - noReg: %s, search: %s", noReg, search)
+	log.Printf("GetListDetail params - noReg: %s, search: %s, statusOrder: %s", noReg, search, statusOrder)
+
+	// Kondisi khusus untuk status "farmasi" - hanya tampilkan order dengan status "diterima", "selesai", atau "disesuaikan"
+	if statusOrder == "farmasi" {
+		query = query.Where("status_order IN (?)", []string{"diterima", "selesai", "disesuaikan"})
+	} else if statusOrder != "" {
+		query = query.Where("status_order = ?", statusOrder)
+	}
 
 	if noReg != "" {
 		query = query.Where("no_registrasi = ?", noReg)

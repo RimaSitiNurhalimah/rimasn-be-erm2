@@ -60,6 +60,9 @@ func (s *orderAmbulanceService) CreateOrderAmbulance(input *OrderAmbulanceCreate
 		Tanggal:           input.Tanggal,
 		Jam:               input.Jam,
 		Alamat:            input.Alamat,
+		NoRm:              input.NoRm,
+		Kelas:             input.Kelas,
+		StandarPelayanan:  input.StandarPelayanan,
 		Draf:              now.Format("02-01-2006 12:29:01"),
 		TanggalOrder:      now.Format("02-01-2006"),
 	}
@@ -185,6 +188,7 @@ func (s *orderAmbulanceService) PublishOrder(nomorOrder string) error {
 
 	queryU := `UPDATE erm.order_ambulance
           SET kirim_ke_Ambulance = ?
+		  , status_order = 'terkirim ke instalasi'
           WHERE nomor_order = ?`
 
 	formattedTime := time.Now().Format("02-01-2006 15:04:05")
