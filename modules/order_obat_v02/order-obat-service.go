@@ -735,7 +735,10 @@ func (s *orderObatService) GetListOrderObat(noReg string, limit, offset, page in
 		query = query.Where("no_registrasi = ?", noReg)
 	}
 
-	if statusOrder != "" {
+	// Kondisi khusus untuk status "farmasi" - hanya tampilkan order dengan status "diterima", "selesai", atau "disesuaikan"
+	if statusOrder == "farmasi" {
+		query = query.Where("status_order IN (?)", []string{"diterima", "selesai", "disesuaikan"})
+	} else if statusOrder != "" {
 		query = query.Where("status_order = ?", statusOrder)
 	}
 
@@ -1185,7 +1188,14 @@ func (s *orderObatService) GetListDetail(noReg string, limit, offset, page int, 
 
 	query := s.database.Table("erm.order_obat").Model(&OrderObat{}).Where("status_order != ?", "dibatalkan")
 
-	log.Printf("GetListDetail params - noReg: %s, search: %s", noReg, search)
+	log.Printf("GetListDetail params - noReg: %s, search: %s, statusOrder: %s", noReg, search, statusOrder)
+
+	// Kondisi khusus untuk status "farmasi" - hanya tampilkan order dengan status "diterima", "selesai", atau "disesuaikan"
+	if statusOrder == "farmasi" {
+		query = query.Where("status_order IN (?)", []string{"diterima", "selesai", "disesuaikan"})
+	} else if statusOrder != "" {
+		query = query.Where("status_order = ?", statusOrder)
+	}
 
 	if noReg != "" {
 		query = query.Where("no_registrasi = ?", noReg)
