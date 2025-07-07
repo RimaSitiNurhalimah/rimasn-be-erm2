@@ -116,6 +116,14 @@ func (s *orderOperasiService) CreateOrderOperasi(input *OrderOperasiCreate) (*Or
 			Ruangan:                       input.Ruangan,
 			KdKamar:                       input.KdKamar,
 			Kamar:                         input.Kamar,
+			KdDokterOperatorDua:           input.KdDokterOperatorDua,
+			NamaDokterOperatorDua:         input.NamaDokterOperatorDua,
+			KdDokterOperatorTiga:          input.KdDokterOperatorTiga,
+			NamaDokterOperatorTiga:        input.NamaDokterOperatorTiga,
+			KdDokterOperatorEmpat:         input.KdDokterOperatorEmpat,
+			NamaDokterOperatorEmpat:       input.NamaDokterOperatorEmpat,
+			KdDokterOperatorLima:          input.KdDokterOperatorLima,
+			NamaDokterOperatorLima:        input.NamaDokterOperatorLima,
 			TanggalOrder:                  now.Format("02-01-2006 15:04:05"),
 		}
 
@@ -169,6 +177,14 @@ func (s *orderOperasiService) CreateOrderOperasi(input *OrderOperasiCreate) (*Or
 		Ruangan:                       input.Ruangan,
 		KdKamar:                       input.KdKamar,
 		Kamar:                         input.Kamar,
+		KdDokterOperatorDua:           input.KdDokterOperatorDua,
+		NamaDokterOperatorDua:         input.NamaDokterOperatorDua,
+		KdDokterOperatorTiga:          input.KdDokterOperatorTiga,
+		NamaDokterOperatorTiga:        input.NamaDokterOperatorTiga,
+		KdDokterOperatorEmpat:         input.KdDokterOperatorEmpat,
+		NamaDokterOperatorEmpat:       input.NamaDokterOperatorEmpat,
+		KdDokterOperatorLima:          input.KdDokterOperatorLima,
+		NamaDokterOperatorLima:        input.NamaDokterOperatorLima,
 		TanggalOrder:                  now.Format("02-01-2006 15:04:05"),
 	}
 
@@ -320,6 +336,14 @@ func (s *orderOperasiService) UpdateOrder(input *OrderOperasiUpdate) (*OrderOper
 	orderOperasi.UrgensiOperasi = input.UrgensiOperasi
 	orderOperasi.KdUnitLayananDokterOperator = input.KdUnitLayananDokterOperator
 	orderOperasi.NamaUnitLayananDokterOperator = input.NamaUnitLayananDokterOperator
+	orderOperasi.KdDokterOperatorDua = input.KdDokterOperatorDua
+	orderOperasi.NamaDokterOperatorDua = input.NamaDokterOperatorDua
+	orderOperasi.KdDokterOperatorTiga = input.KdDokterOperatorTiga
+	orderOperasi.NamaDokterOperatorTiga = input.NamaDokterOperatorTiga
+	orderOperasi.KdDokterOperatorEmpat = input.KdDokterOperatorEmpat
+	orderOperasi.NamaDokterOperatorEmpat = input.NamaDokterOperatorEmpat
+	orderOperasi.KdDokterOperatorLima = input.KdDokterOperatorLima
+	orderOperasi.NamaDokterOperatorLima = input.NamaDokterOperatorLima
 
 	if err := s.database.Table("erm.order_operasi").
 		Where("nomor_order = ?", input.NomorOrder).
@@ -380,6 +404,14 @@ func (s *orderOperasiService) PublishOrder(nomorOrder string) error {
 		TanggalOrder:                  orderOperasi.TanggalOrder,
 		KDUnitBpjs:                    orderOperasi.KDUnitBpjs,
 		OperasiKe:                     orderOperasi.OperasiKe,
+		KdDokterOperatorDua:           orderOperasi.KdDokterOperatorDua,
+		NamaDokterOperatorDua:         orderOperasi.NamaDokterOperatorDua,
+		KdDokterOperatorTiga:          orderOperasi.KdDokterOperatorTiga,
+		NamaDokterOperatorTiga:        orderOperasi.NamaDokterOperatorTiga,
+		KdDokterOperatorEmpat:         orderOperasi.KdDokterOperatorEmpat,
+		NamaDokterOperatorEmpat:       orderOperasi.NamaDokterOperatorEmpat,
+		KdDokterOperatorLima:          orderOperasi.KdDokterOperatorLima,
+		NamaDokterOperatorLima:        orderOperasi.NamaDokterOperatorLima,
 		StatusOrder:                   "diajukan",
 		Diajukan:                      now.Format("02-01-2006 15:04:05"),
 	}

@@ -39,6 +39,10 @@ func (c *PasienOperasiController) GetList(ctx *gin.Context) {
 	penataAnestesi := ctx.Query("penata_anestesi")
 	kdPenataAnestesiStr := ctx.Query("kd_penata_anestesi")
 	kdInstalasiStr := ctx.Query("kd_instalasi")
+	kdDokterOperatorDuaStr := ctx.Query("kd_dokter_operator_dua")
+	kdDokterOperatorTigaStr := ctx.Query("kd_dokter_operator_tiga")
+	kdDokterOperatorEmpatStr := ctx.Query("kd_dokter_operator_empat")
+	kdDokterOperatorLimaStr := ctx.Query("kd_dokter_operator_lima")
 
 	limit := 10
 	offset := 0
@@ -51,6 +55,10 @@ func (c *PasienOperasiController) GetList(ctx *gin.Context) {
 	var kdPerawatAsisten int64 = 0
 	var kdPenataAnestesi int64 = 0
 	var kdInstalasi int64 = 0
+	var kdDokterOperatorDua int64 = 0
+	var kdDokterOperatorTiga int64 = 0
+	var kdDokterOperatorEmpat int64 = 0
+	var kdDokterOperatorLima int64 = 0
 
 	if limitStr != "" {
 		if l, err := strconv.Atoi(limitStr); err == nil {
@@ -94,6 +102,30 @@ func (c *PasienOperasiController) GetList(ctx *gin.Context) {
 		}
 	}
 
+	if kdDokterOperatorDuaStr != "" {
+		if kd, err := strconv.ParseInt(kdDokterOperatorDuaStr, 10, 64); err == nil {
+			kdDokterOperatorDua = kd
+		}
+	}
+
+	if kdDokterOperatorTigaStr != "" {
+		if kd, err := strconv.ParseInt(kdDokterOperatorTigaStr, 10, 64); err == nil {
+			kdDokterOperatorTiga = kd
+		}
+	}
+
+	if kdDokterOperatorEmpatStr != "" {
+		if kd, err := strconv.ParseInt(kdDokterOperatorEmpatStr, 10, 64); err == nil {
+			kdDokterOperatorEmpat = kd
+		}
+	}
+
+	if kdDokterOperatorLimaStr != "" {
+		if kd, err := strconv.ParseInt(kdDokterOperatorLimaStr, 10, 64); err == nil {
+			kdDokterOperatorLima = kd
+		}
+	}
+
 	if kdRuanganStr != "" {
 		if kd, err := strconv.ParseInt(kdRuanganStr, 10, 64); err == nil {
 			kdRuangan = kd
@@ -125,7 +157,7 @@ func (c *PasienOperasiController) GetList(ctx *gin.Context) {
 		kdDokterAnestesi, kdRuangan,
 		kdPerawatInstrumen, kdPerawatAsisten,
 		kdPenataAnestesi, kdUnitLayananDokterOperator, kdUnitLayanan,
-		penataAnestesi, kdInstalasi,
+		penataAnestesi, kdInstalasi, kdDokterOperatorDua, kdDokterOperatorTiga, kdDokterOperatorEmpat, kdDokterOperatorLima,
 	)
 
 	if err != nil {
