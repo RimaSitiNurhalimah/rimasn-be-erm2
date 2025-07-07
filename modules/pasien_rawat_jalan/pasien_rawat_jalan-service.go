@@ -32,6 +32,7 @@ type PasienRawatJalanService interface {
 	BukaLayanan(noRegistrasi string) error
 	BatalLayanan(noRegistrasi string) error
 	SelesaiLayanan(noRegistrasi string) error
+	GetStatusByNoReg(noReg string) (map[string]interface{}, error)
 }
 
 type pasienRawatJalanService struct {
@@ -1199,4 +1200,72 @@ func (s *pasienRawatJalanService) SelesaiLayanan(noRegistrasi string) error {
 
 	log.Printf("[INFO] Berhasil menyelesaikan layanan untuk no_registrasi %s", noRegistrasi)
 	return nil
+}
+
+func (s *pasienRawatJalanService) GetStatusByNoReg(noReg string) (map[string]interface{}, error) {
+	if noReg == "" {
+		return nil, fmt.Errorf("nomor registrasi tidak boleh kosong")
+	}
+
+	// Daftar tabel yang akan dicek
+	tables := []string{
+		"erm.pasien_rawat_jalan",
+		"erm.pasien_rawat_inap",
+		"erm.pasien_hemodialisa",
+		"erm.pasien_kemoterapi",
+		"erm.pasien_rehabilitasi_medis",
+		"erm.pasien_radioterapi",
+		"erm.pasien_igd",
+	}
+
+	var tanggalRegistrasi string
+	var found bool
+
+	// Cek di semua tabel
+	for _, table := range tables {
+		var pasien PasienRawatJalan
+		err := s.db.Table(table).
+			Where("no_registrasi = ?", noReg).
+			First(&pasien).Error
+
+		if err == nil {
+			// Data ditemukan
+			tanggalRegistrasi = pasien.TanggalRegistrasi
+			found = true
+			log.Printf("[INFO] Data ditemukan di tabel %s untuk no_registrasi %s", table, noReg)
+			break
+		} else if !errors.Is(err, gorm.ErrRecordNotFound) {
+			// Jika bukan error "record not found", log error tapi lanjutkan
+			log.Printf("[WARN] Error querying table %s for no_registrasi %s: %v", table, noReg, err)
+		}
+	}
+
+	if !found {
+		return nil, fmt.Errorf("tidak ada data pasien untuk nomor registrasi %s di semua tabel", noReg)
+	}
+
+	// Parse tanggal registrasi (format: dd-mm-yyyy)
+	tanggalReg, err := time.Parse("02-01-2006", tanggalRegistrasi)
+	if err != nil {
+		return nil, fmt.Errorf("format tanggal registrasi tidak valid: %v", err)
+	}
+
+	// Hitung selisih hari dari tanggal registrasi sampai sekarang
+	now := time.Now()
+	selisihHari := int(now.Sub(tanggalReg).Hours() / 24)
+
+	// Tentukan status berdasarkan selisih hari
+	var status string
+	if selisihHari <= 7 {
+		status = "open"
+	} else {
+		status = "close"
+	}
+
+	result := map[string]interface{}{
+		"tanggal_registrasi": tanggalRegistrasi,
+		"status":             status,
+	}
+
+	return result, nil
 }
