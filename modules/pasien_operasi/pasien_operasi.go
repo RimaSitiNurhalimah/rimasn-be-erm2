@@ -89,6 +89,16 @@ type PasienOperasi struct {
 	AnestesiBahan       string `json:"anestesi_bahan" gorm:"column:anestesi_bahan;type:varchar(255);"`
 	KdPenataAnestesi    string `json:"kd_penata_anestesi" gorm:"column:kd_penata_anestesi;type:varchar(255);"`
 
+	// tambahan field untuk dokter operator
+	KdDokterOperatorDua     int64  `json:"kd_dokter_operator_dua"`
+	NamaDokterOperatorDua   string `json:"nama_dokter_operator_dua"`
+	KdDokterOperatorTiga    int64  `json:"kd_dokter_operator_tiga"`
+	NamaDokterOperatorTiga  string `json:"nama_dokter_operator_tiga"`
+	KdDokterOperatorEmpat   int64  `json:"kd_dokter_operator_empat"`
+	NamaDokterOperatorEmpat string `json:"nama_dokter_operator_empat"`
+	KdDokterOperatorLima    int64  `json:"kd_dokter_operator_lima"`
+	NamaDokterOperatorLima  string `json:"nama_dokter_operator_lima"`
+
 	CreatedAt time.Time `json:"created_at" gorm:"autoCreateTime"`
 	UpdatedAt time.Time `json:"updated_at" gorm:"autoUpdateTime"`
 }

@@ -25,6 +25,14 @@ type OrderOperasi struct {
 	NamaDokterPengirim            string    `json:"nama_dokter_pengirim" gorm:"column:nama_dokter_pengirim;type:varchar(255);"`
 	KdDokterOperator              int64     `json:"kd_dokter_operator" gorm:"column:kd_dokter_operator;type:int;"`
 	NamaDokterOperator            string    `json:"nama_dokter_operator" gorm:"column:nama_dokter_operator;type:varchar(255);"`
+	KdDokterOperatorDua           int64     `json:"kd_dokter_operator_dua" gorm:"column:kd_dokter_operator_dua;type:int;"`
+	NamaDokterOperatorDua         string    `json:"nama_dokter_operator_dua" gorm:"column:nama_dokter_operator_dua;type:varchar(255);"`
+	KdDokterOperatorTiga          int64     `json:"kd_dokter_operator_tiga" gorm:"column:kd_dokter_operator_tiga;type:int;"`
+	NamaDokterOperatorTiga        string    `json:"nama_dokter_operator_tiga" gorm:"column:nama_dokter_operator_tiga;type:varchar(255);"`
+	KdDokterOperatorEmpat         int64     `json:"kd_dokter_operator_empat" gorm:"column:kd_dokter_operator_empat;type:int;"`
+	NamaDokterOperatorEmpat       string    `json:"nama_dokter_operator_empat" gorm:"column:nama_dokter_operator_empat;type:varchar(255);"`
+	KdDokterOperatorLima          int64     `json:"kd_dokter_operator_lima" gorm:"column:kd_dokter_operator_lima;type:int;"`
+	NamaDokterOperatorLima        string    `json:"nama_dokter_operator_lima" gorm:"column:nama_dokter_operator_lima;type:varchar(255);"`
 	TanggalOperasi                string    `json:"tanggal_operasi" gorm:"column:tanggal_operasi;type:varchar(20);"`
 	JamMulai                      string    `json:"jam_mulai" gorm:"column:jam_mulai;type:varchar(40);"`
 	JamMulaiDisetujui             string    `json:"jam_mulai_disetujui" gorm:"column:jam_mulai_disetujui;type:varchar(40);default:null"`
@@ -90,6 +98,14 @@ type OrderOperasiCreate struct {
 	Ruangan                       string `json:"ruangan"`
 	KdKamar                       int64  `json:"kd_kamar"`
 	Kamar                         string `json:"kamar"`
+	KdDokterOperatorDua           int64  `json:"kd_dokter_operator_dua"`
+	NamaDokterOperatorDua         string `json:"nama_dokter_operator_dua"`
+	KdDokterOperatorTiga          int64  `json:"kd_dokter_operator_tiga"`
+	NamaDokterOperatorTiga        string `json:"nama_dokter_operator_tiga"`
+	KdDokterOperatorEmpat         int64  `json:"kd_dokter_operator_empat"`
+	NamaDokterOperatorEmpat       string `json:"nama_dokter_operator_empat"`
+	KdDokterOperatorLima          int64  `json:"kd_dokter_operator_lima"`
+	NamaDokterOperatorLima        string `json:"nama_dokter_operator_lima"`
 }
 
 type OrderOperasiUpdate struct {
@@ -105,4 +121,12 @@ type OrderOperasiUpdate struct {
 	GolonganOperasi               string `json:"golongan_operasi"`
 	MacamOperasi                  string `json:"macam_operasi"`
 	UrgensiOperasi                string `json:"urgensi_operasi"`
+	KdDokterOperatorDua           int64  `json:"kd_dokter_operator_dua"`
+	NamaDokterOperatorDua         string `json:"nama_dokter_operator_dua"`
+	KdDokterOperatorTiga          int64  `json:"kd_dokter_operator_tiga"`
+	NamaDokterOperatorTiga        string `json:"nama_dokter_operator_tiga"`
+	KdDokterOperatorEmpat         int64  `json:"kd_dokter_operator_empat"`
+	NamaDokterOperatorEmpat       string `json:"nama_dokter_operator_empat"`
+	KdDokterOperatorLima          int64  `json:"kd_dokter_operator_lima"`
+	NamaDokterOperatorLima        string `json:"nama_dokter_operator_lima"`
 }
