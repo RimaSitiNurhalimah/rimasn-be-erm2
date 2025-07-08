@@ -20,6 +20,7 @@ type PasienOperasiService interface {
 		kdDokterOperator, kdDokterPengirim int64,
 		kdDokterAnestesi, kdRuangan, kdPerawatInstrumen, kdPerawatAsisten int64,
 		kdPenataAnestesi int64, kdUnitLayananDokterOperator, kdUnitLayanan, penataAnestesi string,
+		kdDokterOperatorDua, kdDokterOperatorTiga, kdDokterOperatorEmpat, kdDokterOperatorLima int64,
 		kdInstalasi int64) ([]PasienOperasi, int64, error)
 	GetListOrderOperasi(noReg string, limit, offset, page int, search string, statusOrder string, kdDokterPengirim int64, noRm string) ([]PasienOperasi, int64, error)
 	UpdateDokterOperator(nomorOrder string, input *UpdateDokterOperator) (*PasienOperasi, error)
@@ -185,6 +186,7 @@ func (s *pasienOperasiService) GetList(limit, offset, page int, search, noRegist
 	kdDokterOperator, kdDokterPengirim int64,
 	kdDokterAnestesi, kdRuangan, kdPerawatInstrumen, kdPerawatAsisten int64,
 	kdPenataAnestesi int64, kdUnitLayananDokterOperator, kdUnitLayanan, penataAnestesi string,
+	kdDokterOperatorDua, kdDokterOperatorTiga, kdDokterOperatorEmpat, kdDokterOperatorLima int64,
 	kdInstalasi int64) ([]PasienOperasi, int64, error) {
 	s.logger.Printf("Memulai pencarian daftar pasien operasi...")
 	s.logger.Printf("Parameter pencarian: Limit=%d, Page=%d, Search=%s, NoReg=%s, Status=%s, KdDokterOperator=%d, KdDokterPengirim=%d, KdUnitLayananDokterOperator=%s, KdUnitLayanan=%s, KdDokterAnestesi=%d, KdRuangan=%d, KdPerawatInstrumen=%d, KdPerawatAsisten=%d, KdPenataAnestesi=%d, PenataAnestesi=%s, KdInstalasi=%d",
@@ -212,6 +214,22 @@ func (s *pasienOperasiService) GetList(limit, offset, page int, search, noRegist
 
 	if kdDokterOperator > 0 {
 		query = query.Where("kd_dokter_operator = ?", kdDokterOperator)
+	}
+
+	if kdDokterOperatorDua > 0 {
+		query = query.Where("kd_dokter_operator_dua = ?", kdDokterOperatorDua)
+	}
+
+	if kdDokterOperatorTiga > 0 {
+		query = query.Where("kd_dokter_operator_tiga = ?", kdDokterOperatorTiga)
+	}
+
+	if kdDokterOperatorEmpat > 0 {
+		query = query.Where("kd_dokter_operator_empat = ?", kdDokterOperatorEmpat)
+	}
+
+	if kdDokterOperatorLima > 0 {
+		query = query.Where("kd_dokter_operator_lima = ?", kdDokterOperatorLima)
 	}
 
 	if kdDokterPengirim > 0 {

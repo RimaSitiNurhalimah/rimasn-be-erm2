@@ -16,7 +16,7 @@ import (
 type PasienIGDService interface {
 	GetList(limit, offset, page int, kd_dokter *int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) ([]PasienIgd, int64, int64, int64, int64, int64, error)
 	UpdateStatus(no_registrasi string, status PasienIgdStatus) error
-	GetListPasienSelesai(limit, offset, page int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string, caraBayar string, tanggalAwal, tanggalAkhir string, statusSelsaiLayanan *bool, statusLayanan string) ([]PasienIgd, int64, error)
+	GetListPasienSelesai(limit, offset, page int, kd_dokter *int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string, caraBayar string, tanggalAwal, tanggalAkhir string, statusSelsaiLayanan *bool, statusLayanan string) ([]PasienIgd, int64, error)
 	GetListByNoRegistrasi(no_registrasi string) (*PasienIgd, error)
 	SendStatus(noRegistrasi string) error
 	UpdateStatusSpri(noSep string, statusSpri PasienIgdStatusSpri) error
@@ -155,7 +155,7 @@ func (service *pasienIGDService) GetList(limit, offset, page int, kd_dokter *int
 	return pasienIgd, totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai, nil
 }
 
-func (service *pasienIGDService) GetListPasienSelesai(limit, offset, page int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string, caraBayar string, tanggalAwal, tanggalAkhir string, statusSelsaiLayanan *bool, statusLayanan string) ([]PasienIgd, int64, error) {
+func (service *pasienIGDService) GetListPasienSelesai(limit, offset, page int, kd_dokter *int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string, caraBayar string, tanggalAwal, tanggalAkhir string, statusSelsaiLayanan *bool, statusLayanan string) ([]PasienIgd, int64, error) {
 	var pasienIgd []PasienIgd
 	var totalRow int64
 
@@ -190,6 +190,10 @@ func (service *pasienIGDService) GetListPasienSelesai(limit, offset, page int, t
 	}
 	if statusLayanan != "" {
 		query = query.Where("status_layanan = ?", statusLayanan)
+	}
+
+	if kd_dokter != nil {
+		query = query.Where("erm.pasien_igd.kd_dokter = ?", *kd_dokter)
 	}
 
 	if search != "" {
