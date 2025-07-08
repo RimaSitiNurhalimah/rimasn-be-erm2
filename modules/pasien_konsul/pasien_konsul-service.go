@@ -180,8 +180,8 @@ func (s *pasienKonsulService) CreatePasienKonsul(input *PasienKonsulCreate) (*Pa
 		KeteranganRequest:    input.KeteranganRequest,
 		StatusKedatangan:     false,
 		StatusSelesaiLayanan: false,
-		CreatedAt:            now.Format("2006-01-02 15:04:05"),
-		UpdatedAt:            now.Format("2006-01-02 15:04:05"),
+		CreatedAt:            now,
+		UpdatedAt:            now,
 	}
 
 	if err := s.database.Table("erm.pasien_konsul").Create(&pasienKonsul).Error; err != nil {
@@ -372,7 +372,7 @@ func (s *pasienKonsulService) UpdatePasienKonsulResponse(input *PasienKonsulResp
 
 	pasienKonsul.KeteranganResponse = input.KeteranganResponse
 	pasienKonsul.StatusKonsul = "selesai"
-	pasienKonsul.UpdatedAt = time.Now().Format("2006-01-02 15:04:05")
+	pasienKonsul.UpdatedAt = time.Now()
 	pasienKonsul.TanggalJawabanKonsul = time.Now().Format("02-01-2006 15:04:05")
 
 	if err := s.database.Table("erm.pasien_konsul").Save(&pasienKonsul).Error; err != nil {
