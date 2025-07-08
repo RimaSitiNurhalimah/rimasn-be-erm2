@@ -69,6 +69,9 @@ type PasienKonsul struct {
 	Koding               int64  `json:"koding" gorm:"type:int8;default:0"`
 	AsesmenAwalMedis     int64  `json:"asesmen_awal_medis" gorm:"type:int8;default:0"`
 	AlasanBatal          string `json:"alasan_batal" gorm:"type:text"`
+	CreatedAt            string `json:"created_at" gorm:"type:timestamp"`
+	UpdatedAt            string `json:"updated_at" gorm:"type:timestamp"`
+	TanggalJawabanKonsul string `json:"tanggal_jawaban_konsul"`
 }
 
 type PasienKonsulCreate struct {
@@ -108,6 +111,7 @@ type PasienKonsulUpdate struct {
 type PasienKonsulResponse struct {
 	ID                 string `json:"id"`
 	KeteranganResponse string `json:"keterangan_response"`
+	TanggalJawabanKonsul string `json:"tanggal_jawaban_konsul"`
 }
 
 type Pasien struct {
@@ -151,6 +155,7 @@ type Pasien struct {
 type PasienKonsulStatus struct {
 	NoRegistrasi         string `json:"no_registrasi"`
 	StatusSelesaiLayanan bool   `json:"status_selesai_layanan"`
+
 }
 
 type PasienKonsulBatalkan struct {
