@@ -1,5 +1,7 @@
 package pasienkonsul
 
+import "time"
+
 type PasienKonsul struct {
 	ID                   string `json:"id" gorm:"primary_key;"`
 	Diagnosa             string `json:"diagnosa" gorm:"type:text"`
@@ -69,8 +71,8 @@ type PasienKonsul struct {
 	Koding               int64  `json:"koding" gorm:"type:int8;default:0"`
 	AsesmenAwalMedis     int64  `json:"asesmen_awal_medis" gorm:"type:int8;default:0"`
 	AlasanBatal          string `json:"alasan_batal" gorm:"type:text"`
-	CreatedAt            string `json:"created_at" gorm:"type:timestamp"`
-	UpdatedAt            string `json:"updated_at" gorm:"type:timestamp"`
+	CreatedAt            time.Time `json:"created_at" gorm:"type:timestamp"`
+	UpdatedAt            time.Time `json:"updated_at" gorm:"type:timestamp"`
 	TanggalJawabanKonsul string `json:"tanggal_jawaban_konsul"`
 }
 
