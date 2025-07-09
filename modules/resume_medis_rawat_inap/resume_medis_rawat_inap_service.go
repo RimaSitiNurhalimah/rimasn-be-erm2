@@ -39,6 +39,7 @@ type PatientTable struct {
 }
 
 func (s *resumeMedisRawatInapService) Create(input *ResumeMedisRawatInapCreate) (*ResumeMedisRawatInap, error) {
+	time.Sleep(1 * time.Second)
 	tx := s.db.Begin()
 
 	if input.StatusVerifikator == nil {
