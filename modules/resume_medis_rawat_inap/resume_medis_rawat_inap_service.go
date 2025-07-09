@@ -10,7 +10,7 @@ import (
 
 type ResumeMedisRawatInapService interface {
 	Create(data *ResumeMedisRawatInapCreate) (*ResumeMedisRawatInap, error)
-	Update(noRegistrasi string, data *ResumeMedisRawatInapUpdate) (*ResumeMedisRawatInap, error)
+	Update(id string, data *ResumeMedisRawatInapUpdate) (*ResumeMedisRawatInap, error)
 	Delete(id string) error
 	GetList(limit, offset, page int, noRegistrasi string, search string, noRm string) ([]ResumeMedisRawatInap, int64, error)
 	GetByNoRegistrasi(noRegistrasi string, statusVerifikator *bool) ([]ResumeMedisRawatInap, error)
@@ -176,9 +176,9 @@ func (s *resumeMedisRawatInapService) Create(input *ResumeMedisRawatInapCreate) 
 	return resumeMedis, nil
 }
 
-func (s *resumeMedisRawatInapService) Update(noRegistrasi string, input *ResumeMedisRawatInapUpdate) (*ResumeMedisRawatInap, error) {
-	if noRegistrasi == "" {
-		return nil, fmt.Errorf("no_registrasi tidak boleh kosong")
+func (s *resumeMedisRawatInapService) Update(id string, input *ResumeMedisRawatInapUpdate) (*ResumeMedisRawatInap, error) {
+	if id == "" {
+		return nil, fmt.Errorf("id tidak boleh kosong")
 	}
 
 	if input.StatusVerifikator == nil {
@@ -189,11 +189,11 @@ func (s *resumeMedisRawatInapService) Update(noRegistrasi string, input *ResumeM
 	now := time.Now()
 
 	var existingData ResumeMedisRawatInap
-	err := tx.Where("no_registrasi = ? AND status_verifikator = ?", noRegistrasi, input.StatusVerifikator).First(&existingData).Error
+	err := tx.Where("id = ?", id).First(&existingData).Error
 
 	if err != nil {
 		tx.Rollback()
-		return nil, fmt.Errorf("data dengan no registrasi %s tidak ditemukan", noRegistrasi)
+		return nil, fmt.Errorf("data dengan id %s tidak ditemukan", id)
 	}
 
 	if err := tx.Model(&existingData).Updates(map[string]interface{}{
@@ -273,7 +273,7 @@ func (s *resumeMedisRawatInapService) Update(noRegistrasi string, input *ResumeM
 
 	// Fetch updated data
 	var updatedData ResumeMedisRawatInap
-	if err := tx.Where("no_registrasi = ? AND status_verifikator = ?", noRegistrasi, input.StatusVerifikator).First(&updatedData).Error; err != nil {
+	if err := tx.Where("id = ?", id).First(&updatedData).Error; err != nil {
 		tx.Rollback()
 		return nil, fmt.Errorf("gagal mengambil data yang telah diupdate: %w", err)
 	}
