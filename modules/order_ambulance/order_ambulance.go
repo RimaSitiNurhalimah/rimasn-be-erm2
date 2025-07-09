@@ -33,6 +33,7 @@ type OrderAmbulance struct {
 	NoRm              string    `json:"no_rm" gorm:"column:no_rm;type:varchar(255)"`
 	Kelas             string    `json:"kelas" gorm:"column:kelas;type:varchar(255)"`
 	StandarPelayanan  string    `json:"standar_pelayanan" gorm:"column:standar_pelayanan;type:varchar(255)"`
+	TitikPenjemputan  string    `json:"titik_penjemputan" gorm:"column:titik_penjemputan;type:varchar(255)"`
 	CreatedAt         time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt         time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -51,6 +52,7 @@ type OrderAmbulanceCreate struct {
 	NoRm              string `json:"no_rm" gorm:"column:no_rm;type:varchar(255)"`
 	Kelas             string `json:"kelas" gorm:"column:kelas;type:varchar(255)"`
 	StandarPelayanan  string `json:"standar_pelayanan" gorm:"column:standar_pelayanan;type:varchar(255)"`
+	TitikPenjemputan  string `json:"titik_penjemputan" gorm:"column:titik_penjemputan;type:varchar(255)"`
 }
 
 type OrderAmbulanceUpdate struct {
@@ -58,6 +60,7 @@ type OrderAmbulanceUpdate struct {
 	Tanggal    string `json:"tanggal"`
 	Jam        string `json:"jam"`
 	Alamat     string `json:"alamat"`
+	TitikPenjemputan string `json:"titik_penjemputan"`
 }
 
 // OrderAmbulanceItem struct untuk item order ambulance
