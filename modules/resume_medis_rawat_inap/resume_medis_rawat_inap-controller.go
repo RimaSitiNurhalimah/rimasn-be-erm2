@@ -44,8 +44,8 @@ func (c *ResumeMedisRawatInapController) Update(ctx *gin.Context) {
 		return
 	}
 
-	if input.NoRegistrasi == "" {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
+	if input.ID == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "id tidak boleh kosong"})
 		return
 	}
 
