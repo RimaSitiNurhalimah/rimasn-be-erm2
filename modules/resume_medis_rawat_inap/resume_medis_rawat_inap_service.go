@@ -340,7 +340,7 @@ func (s *resumeMedisRawatInapService) GetByNoRegistrasi(noRegistrasi string, sta
 	}
 
 	var resumeMedisList []ResumeMedisRawatInap
-	query := s.db.Where("no_registrasi = ?", noRegistrasi).Where("status_verifikator = ?", false)
+	query := s.db.Where("no_registrasi = ?", noRegistrasi).Where("status_verifikator = ?", false).Order("id desc")
 
 	if statusVerifikator != nil {
 		query = query.Where("status_verifikator = ?", *statusVerifikator)
@@ -364,7 +364,7 @@ func (s *resumeMedisRawatInapService) GetById(id string) (*ResumeMedisRawatInap,
 
 func (s *resumeMedisRawatInapService) GetByNoRegistrasiVerified(noRegistrasi string) ([]ResumeMedisRawatInap, error) {
 	var resumeMedisList []ResumeMedisRawatInap
-	query := s.db.Where("no_registrasi = ? AND status_verifikator = ?", noRegistrasi, true)
+	query := s.db.Where("no_registrasi = ? AND status_verifikator = ?", noRegistrasi, true).Order("id desc")
 
 	if err := query.Find(&resumeMedisList).Error; err != nil {
 		return nil, err
