@@ -645,3 +645,27 @@ func (c *CpptController) GetListDiagnosaAndTindakanDokterRekamMedik(ctx *gin.Con
 
 	ctx.JSON(http.StatusOK, gin.H{"data": result})
 }
+
+func (c *CpptController) UpdateCpptByOrderOperasi(ctx *gin.Context) {
+	var input UpdateCpptByOrderOperasi
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
+		return
+	}
+
+	if input.NomorOrderOperasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nomor_order_operasi tidak boleh kosong"})
+		return
+	}
+
+	result, err := c.service.UpdateCpptByOrderOperasi(&input)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"message": "CPPT berhasil diupdate berdasarkan nomor order operasi",
+		"data":    result,
+	})
+}
