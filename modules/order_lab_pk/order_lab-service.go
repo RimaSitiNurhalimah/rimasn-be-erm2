@@ -934,29 +934,27 @@ func (s *orderLabService) CreateTindakanLab(input *TindakanLabCreate) (*Tindakan
 		return nil, fmt.Errorf("gagal mencari order lab: %v", err)
 	}
 
-	if orderLab.TipeLab == "lab_pa" && input.Qty <= 0 {
-		return nil, fmt.Errorf("qty tidak boleh kosong atau 0 untuk tipe lab lab_pa")
+	if input.Qty <= 0 {
+		return nil, fmt.Errorf("qty tidak boleh kosong atau 0 untuk tipe lab %s", orderLab.TipeLab)
 	}
 
 	var existingTindakan TindakanLab
 	if err := s.database.Table("erm.tindakan_lab").
 		Where("nomor_order = ? AND kode_tindakan = ?", input.NomorOrder, input.KodeTindakan).
 		First(&existingTindakan).Error; err == nil {
-		if orderLab.TipeLab == "lab_pa" {
-			totalQty := existingTindakan.Qty + input.Qty
-			updateQuery := `UPDATE erm.tindakan_lab SET qty = ? WHERE id_tindakan_lab = ?`
-			if err := s.database.Exec(updateQuery, totalQty, existingTindakan.IdTindakanLab).Error; err != nil {
-				return nil, fmt.Errorf("gagal update qty: %v", err)
-			}
-			if err := s.database.Table("erm.tindakan_lab").
-				Where("id_tindakan_lab = ?", existingTindakan.IdTindakanLab).
-				First(&existingTindakan).Error; err != nil {
-				return nil, fmt.Errorf("gagal mengambil data terupdate: %v", err)
-			}
-			return &existingTindakan, nil
-		} else {
-			return nil, fmt.Errorf("sudah ada tindakan %s untuk nomor order %s", input.NamaTindakan, input.NomorOrder)
+
+		totalQty := existingTindakan.Qty + input.Qty
+		updateQuery := `UPDATE erm.tindakan_lab SET qty = ? WHERE id_tindakan_lab = ?`
+		if err := s.database.Exec(updateQuery, totalQty, existingTindakan.IdTindakanLab).Error; err != nil {
+			return nil, fmt.Errorf("gagal update qty: %v", err)
 		}
+		if err := s.database.Table("erm.tindakan_lab").
+			Where("id_tindakan_lab = ?", existingTindakan.IdTindakanLab).
+			First(&existingTindakan).Error; err != nil {
+			return nil, fmt.Errorf("gagal mengambil data terupdate: %v", err)
+		}
+		return &existingTindakan, nil
+		return nil, fmt.Errorf("sudah ada tindakan %s untuk nomor order %s", input.NamaTindakan, input.NomorOrder)
 	}
 
 	maxRetries := 3

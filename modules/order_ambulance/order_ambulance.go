@@ -56,10 +56,10 @@ type OrderAmbulanceCreate struct {
 }
 
 type OrderAmbulanceUpdate struct {
-	NomorOrder string `json:"nomor_order"`
-	Tanggal    string `json:"tanggal"`
-	Jam        string `json:"jam"`
-	Alamat     string `json:"alamat"`
+	NomorOrder       string `json:"nomor_order"`
+	Tanggal          string `json:"tanggal"`
+	Jam              string `json:"jam"`
+	Alamat           string `json:"alamat"`
 	TitikPenjemputan string `json:"titik_penjemputan"`
 }
 
