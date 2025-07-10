@@ -63,6 +63,7 @@ func (s *orderAmbulanceService) CreateOrderAmbulance(input *OrderAmbulanceCreate
 		NoRm:              input.NoRm,
 		Kelas:             input.Kelas,
 		StandarPelayanan:  input.StandarPelayanan,
+		TitikPenjemputan:  input.TitikPenjemputan,
 		Draf:              now.Format("02-01-2006 12:29:01"),
 		TanggalOrder:      now.Format("02-01-2006"),
 	}
@@ -141,6 +142,7 @@ func (s *orderAmbulanceService) UpdateOrder(input *OrderAmbulanceUpdate) (*Order
 	orderAmbulance.Tanggal = input.Tanggal
 	orderAmbulance.Jam = input.Jam
 	orderAmbulance.Alamat = input.Alamat
+	orderAmbulance.TitikPenjemputan = input.TitikPenjemputan
 
 	if err := s.database.Table("erm.order_ambulance").
 		Where("nomor_order = ?", input.NomorOrder).
