@@ -41,6 +41,7 @@ type CpptService interface {
 	DeleteDiagnosaSekunderRekamMedik(id string) error
 	DeleteTindakanDokterRekamMedik(id string) error
 	GetListDiagnosaAndTindakanDokterRekamMedik(noRegistrasi string) (map[string]interface{}, error)
+	UpdateCpptByOrderOperasi(input *UpdateCpptByOrderOperasi) (*Cppt, error)
 }
 
 type cpptService struct {
@@ -91,6 +92,7 @@ func (s *cpptService) Create(input *CpptCreate) (*Cppt, error) {
 		ObjectiveTekananDarah:    input.ObjectiveTekananDarah,
 		ObjectiveFreeText:        input.ObjectiveFreeText,
 		TanggalPemeriksaan:       input.TanggalPemeriksaan,
+		NomorOrderOperasi:        input.NomorOrderOperasi,
 	}
 
 	if err := s.db.Create(cppt).Error; err != nil {
@@ -723,4 +725,18 @@ func (s *cpptService) GetListDiagnosaAndTindakanDokterRekamMedik(noRegistrasi st
 		"diagnosa_sekunder": diagnosa,
 		"tindakan":          tindakan,
 	}, nil
+}
+
+func (s *cpptService) UpdateCpptByOrderOperasi(input *UpdateCpptByOrderOperasi) (*Cppt, error) {
+	updates := map[string]interface{}{
+		"planning":            input.Planning,
+		"tgl_latest_modified": time.Now().Format("02-01-2006"),
+	}
+
+	var cppt Cppt
+	if err := s.db.Model(&Cppt{}).Where("nomor_order_operasi = ?", input.NomorOrderOperasi).Updates(updates).First(&cppt).Error; err != nil {
+		return nil, err
+	}
+
+	return &cppt, nil
 }

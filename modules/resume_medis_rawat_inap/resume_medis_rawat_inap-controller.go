@@ -49,7 +49,7 @@ func (c *ResumeMedisRawatInapController) Update(ctx *gin.Context) {
 		return
 	}
 
-	result, err := c.service.Update(input.NoRegistrasi, &input)
+	result, err := c.service.Update(input.ID, &input)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return

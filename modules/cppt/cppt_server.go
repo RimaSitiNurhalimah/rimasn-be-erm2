@@ -72,5 +72,6 @@ func (s *CpptServer) Init() {
 		cpptRouter.DELETE("/delete-diagnosa-sekunder-rekam-medik/:id", cpptController.DeleteDiagnosaSekunderRekamMedik)
 		cpptRouter.DELETE("/delete-tindakan-dokter-rekam-medik/:id", cpptController.DeleteTindakanDokterRekamMedik)
 		cpptRouter.GET("/list-diagnosa-tindakan-dokter-rekam-medik/:no_registrasi", cpptController.GetListDiagnosaAndTindakanDokterRekamMedik)
+		cpptRouter.PUT("/update-by-order-operasi", cpptController.UpdateCpptByOrderOperasi)
 	}
 }
