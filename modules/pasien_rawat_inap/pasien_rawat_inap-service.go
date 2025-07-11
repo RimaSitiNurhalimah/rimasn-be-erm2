@@ -120,8 +120,6 @@ func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64
 			) as koding
 		`)
 
-	query = query.Where("status_kedatangan = ?", true)
-
 	// if statusSelesaiLayanan != nil {
 	// 	if *statusSelesaiLayanan == true {
 	// 		query = query.Where("status_selesai_layanan = ? AND status_layanan = ?", true, "selesai")
