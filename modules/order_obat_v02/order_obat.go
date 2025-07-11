@@ -14,9 +14,9 @@ type OrderObat struct {
 	CaraBayar           string    `json:"cara_bayar" gorm:"type:varchar(20)"`
 	KdInstalasi         int64     `json:"kd_instalasi" gorm:"column:kd_instalasi;type:int8;"`
 	NamaInstalasi       string    `json:"nama_instalasi" gorm:"column:nama_instalasi;type:varchar(255);"`
-	KdUnitPelayanan     int64     `json:"kd_unit_pelayanan" grom:"column:kd_unit_pelayanan"`
-	NamaUnitPelayanan   string    `json:"nama_unit_pelayanan" grom:"column:nama_unit_pelayanan"`
-	TipePetugasMedis    string    `json:"tipe_petumedis" gorm:"column:tipe_petugas_medis;type:varchar(255);"`
+	KdUnitPelayanan     int64     `json:"kd_unit_pelayanan" gorm:"column:kd_unit_pelayanan"`
+	NamaUnitPelayanan   string    `json:"nama_unit_pelayanan" gorm:"column:nama_unit_pelayanan"`
+	TipePetugasMedis    string    `json:"tipe_petugas_medis" gorm:"column:tipe_petugas_medis;type:varchar(255);"`
 	KdPetugasMedis      int64     `json:"kd_petugas_medis" gorm:"column:kd_petugas_medis;type:int;"`
 	NamaPetugasMedis    string    `json:"nama_petugas_medis" gorm:"column:nama_petugas_medis;type:varchar(255);"`
 	KdPetugasApoteker   int64     `json:"kd_petugas_apoteker" gorm:"column:kd_petugas_apoteker;type:int;"`
