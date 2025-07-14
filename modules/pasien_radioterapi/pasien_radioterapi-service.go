@@ -103,8 +103,7 @@ func (s *pasienRadioterapiService) GetList(limit, offset, page int, kdDokter int
 			(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_radioterapi.no_registrasi),
 			(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_radioterapi.no_registrasi)
 		) as koding
-		`).
-		Where("status_kedatangan = ?", true)
+		`)
 
 	if statusSelesaiLayanan != nil {
 		query = query.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)

@@ -23,7 +23,9 @@ type OrderAmbulance struct {
 	Selesai           string    `json:"selesai" gorm:"column:selesai;type:varchar(100)"`
 	StatusOrder       string    `json:"status_order" gorm:"column:status_order;type:varchar(225);"`
 	Mobil             string    `json:"mobil" gorm:"column:mobil;type:varchar(255)"`
-	Sopir             string    `json:"sopir" gorm:"column:sopir;type:varchar(255)"`
+	KDMobil           int64     `json:"kd_mobil" gorm:"column:kd_mobil"`
+	Supir             string    `json:"supir" gorm:"column:supir;type:varchar(255)"`
+	KDSupir           int64     `json:"kd_supir" gorm:"column:kd_supir"`
 	PerkiraanJarak    int       `json:"perkiraan_jarak" gorm:"column:perkiraan_jarak"`
 	JasaLayanan       string    `json:"jasa_layanan" gorm:"column:jasa_layanan;type:varchar(255)"`
 	Biaya             int64     `json:"biaya" gorm:"column:biaya"`
