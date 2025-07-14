@@ -11,6 +11,7 @@ import (
 
 type PasienKemoterapiController interface {
 	GetListKemoterapi(ctx *gin.Context)
+	GetCount(ctx *gin.Context)
 	UpdateStatusKemoterapi(ctx *gin.Context)
 	GetListSelesaiKemoterapi(ctx *gin.Context)
 	GetByNoRegistrasiKemoterapi(ctx *gin.Context)
@@ -86,6 +87,59 @@ func (c *pasienKemoterapiController) GetListKemoterapi(ctx *gin.Context) {
 		SudahKonfirmasi: sudahKonfirmasi,
 		Selesai:         selesai,
 		Data:            result,
+	}
+
+	ctx.JSON(http.StatusOK, response)
+}
+
+func (c *pasienKemoterapiController) GetCount(ctx *gin.Context) {
+	kdDokter, _ := strconv.ParseInt(ctx.DefaultQuery("kd_dokter", "0"), 10, 64)
+	dokter := ctx.DefaultQuery("dokter", "")
+	kdDokterBpjs := ctx.DefaultQuery("kd_dokter_bpjs", "")
+	search := ctx.DefaultQuery("search", "")
+	kdUnitLayanan := ctx.DefaultQuery("kd_unit_layanan", "")
+	kdInstalasi := ctx.DefaultQuery("kd_instalasi", "")
+	tanggalRegistrasi := ctx.DefaultQuery("tanggal_registrasi", "")
+	tanggalAwal := ctx.DefaultQuery("tanggal_awal", "")
+	tanggalAkhir := ctx.DefaultQuery("tanggal_akhir", "")
+	statusSelesaiLayananStr := ctx.DefaultQuery("status_selesai_layanan", "")
+	caraBayar := ctx.DefaultQuery("cara_bayar", "")
+	statusLayanan := ctx.DefaultQuery("status_layanan", "")
+
+	var statusSelesaiLayanan *bool
+
+	if statusSelesaiLayananStr != "" {
+		val, err := strconv.ParseBool(statusSelesaiLayananStr)
+		if err == nil {
+			statusSelesaiLayanan = &val
+		}
+	}
+
+	totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai, err := c.service.GetCount(
+		kdDokter, dokter, kdDokterBpjs,
+		search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi,
+		tanggalAwal, tanggalAkhir,
+		statusSelesaiLayanan,
+		caraBayar,
+		statusLayanan,
+	)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	response := struct {
+		TotalRow        int64 `json:"total_row"`
+		TotalToday      int64 `json:"total_today"`
+		BelumKonfirmasi int64 `json:"belum_konfirmasi"`
+		SudahKonfirmasi int64 `json:"sudah_konfirmasi"`
+		Selesai         int64 `json:"selesai"`
+	}{
+		TotalRow:        totalRow,
+		TotalToday:      totalToday,
+		BelumKonfirmasi: belumKonfirmasi,
+		SudahKonfirmasi: sudahKonfirmasi,
+		Selesai:         selesai,
 	}
 
 	ctx.JSON(http.StatusOK, response)

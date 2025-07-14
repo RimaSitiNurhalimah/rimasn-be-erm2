@@ -11,6 +11,7 @@ import (
 
 type PasienIGDController interface {
 	GetList(c *gin.Context)
+	GetCount(c *gin.Context)
 	UpdateStatus(c *gin.Context)
 	GetListPasienSelesai(c *gin.Context)
 	GetPasienByNoRegistrasiHandler(ctx *gin.Context)
@@ -98,6 +99,67 @@ func (controller *pasienIGDController) GetList(c *gin.Context) {
 		SudahKonfirmasi: sudahKonfirmasi,
 		Selesai:         selesai,
 		Data:            pasienIgd,
+	}
+
+	c.JSON(http.StatusOK, response)
+}
+
+func (controller *pasienIGDController) GetCount(c *gin.Context) {
+	tanggal_registrasi := c.Query("tanggal_registrasi")
+	search := c.Query("search")
+	kdUnitLayanan := c.DefaultQuery("kd_unit_layanan", "")
+	kdInstalasi := c.DefaultQuery("kd_instalasi", "")
+	tanggalAwal := c.DefaultQuery("tanggal_awal", "")
+	tanggalAkhir := c.DefaultQuery("tanggal_akhir", "")
+	statusSelesaiLayananStr := c.DefaultQuery("status_selesai_layanan", "")
+	caraBayar := c.DefaultQuery("cara_bayar", "")
+	statusLayanan := c.DefaultQuery("status_layanan", "")
+
+	kd_dokterStr := c.Query("kd_dokter")
+	var kd_dokter *int
+
+	if kd_dokterStr != "" {
+		kd_dokterValue, err := strconv.Atoi(kd_dokterStr)
+		if err != nil {
+			c.JSON(http.StatusBadRequest, gin.H{"error": "kd_dokter harus berupa angka"})
+			return
+		}
+		kd_dokter = &kd_dokterValue
+	}
+
+	var statusSelesaiLayanan *bool
+
+	if statusSelesaiLayananStr != "" {
+		val, err := strconv.ParseBool(statusSelesaiLayananStr)
+		if err == nil {
+			statusSelesaiLayanan = &val
+		}
+	}
+
+	totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai, err := controller.service.GetCount(
+		kd_dokter, tanggal_registrasi, search,
+		kdUnitLayanan, kdInstalasi, tanggalAwal, tanggalAkhir,
+		statusSelesaiLayanan,
+		caraBayar,
+		statusLayanan,
+	)
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	response := struct {
+		TotalRow        int64 `json:"total_row"`
+		TotalToday      int64 `json:"total_today"`
+		BelumKonfirmasi int64 `json:"belum_konfirmasi"`
+		SudahKonfirmasi int64 `json:"sudah_konfirmasi"`
+		Selesai         int64 `json:"selesai"`
+	}{
+		TotalRow:        totalRow,
+		TotalToday:      totalToday,
+		BelumKonfirmasi: belumKonfirmasi,
+		SudahKonfirmasi: sudahKonfirmasi,
+		Selesai:         selesai,
 	}
 
 	c.JSON(http.StatusOK, response)
