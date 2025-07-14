@@ -283,6 +283,7 @@ func (s *cpptService) SendToRmById(id string) (*Cppt, error) {
 		"objective_denyut_jantung":   cppt.ObjectiveDenyutJantung,
 		"objective_tekanan_darah":    cppt.ObjectiveTekananDarah,
 		"objective_free_text":        cppt.ObjectiveFreeText,
+		"nomor_order_operasi":        cppt.NomorOrderOperasi,
 	}
 
 	dataJson, err := json.Marshal(payload)
@@ -290,7 +291,7 @@ func (s *cpptService) SendToRmById(id string) (*Cppt, error) {
 		return nil, fmt.Errorf("gagal mengkonversi data ke JSON: %v", err)
 	}
 
-	_, err_req := s.nc.Request("erm-cppt", dataJson, 500*time.Millisecond)
+	_, err_req := s.nc.Request("cppt.update", dataJson, 500*time.Millisecond)
 	if err_req != nil {
 		return nil, fmt.Errorf("gagal update status publish: %v", err_req)
 	}
