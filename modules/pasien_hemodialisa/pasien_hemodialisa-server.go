@@ -50,6 +50,7 @@ func (s *PasienHemodialisaServer) Init() {
 	pasienHemodialisaRouter := s.router.Group(s.version + "/pasien-hemodialisa")
 	{
 		pasienHemodialisaRouter.GET("/getlist", pasienHemodialisaController.GetList)
+		pasienHemodialisaRouter.GET("/count", pasienHemodialisaController.GetCount)
 		pasienHemodialisaRouter.PUT("/update/status/:no_registrasi", pasienHemodialisaController.UpdateStatus)
 		pasienHemodialisaRouter.GET("/getlist/selesai-layanan", pasienHemodialisaController.GetListSelesaiLayanan)
 		pasienHemodialisaRouter.GET("/getlist/by-no-registrasi/:no_registrasi", pasienHemodialisaController.GetByNoRegistrasi)

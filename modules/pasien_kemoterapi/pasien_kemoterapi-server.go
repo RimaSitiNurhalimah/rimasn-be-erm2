@@ -51,6 +51,7 @@ func (s *PasienKemoterapiServer) Init() {
 	pasienKemoterapiRouter := s.router.Group(s.version + "/pasien-kemoterapi")
 	{
 		pasienKemoterapiRouter.GET("/getlist", pasienKemoterapiController.GetListKemoterapi)
+		pasienKemoterapiRouter.GET("/count", pasienKemoterapiController.GetCount)
 		pasienKemoterapiRouter.PUT("/update/status/:no_registrasi", pasienKemoterapiController.UpdateStatusKemoterapi)
 		pasienKemoterapiRouter.GET("/getlist/selesai-layanan", pasienKemoterapiController.GetListSelesaiKemoterapi)
 		pasienKemoterapiRouter.GET("/getlist/by-no-registrasi/:no_registrasi", pasienKemoterapiController.GetByNoRegistrasiKemoterapi)

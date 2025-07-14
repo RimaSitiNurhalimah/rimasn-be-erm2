@@ -50,6 +50,7 @@ func (s *PasienIGDServer) Init() {
 	pasienIGDRouter := s.router.Group(s.version + "/pasienigd")
 	{
 		pasienIGDRouter.GET("/getlist/pasienigd", pasienIGDController.GetList)
+		pasienIGDRouter.GET("/count", pasienIGDController.GetCount)
 		pasienIGDRouter.GET("/getlist/pasienselesai", pasienIGDController.GetListPasienSelesai)
 		pasienIGDRouter.PUT("/update/status/:no_registrasi", pasienIGDController.UpdateStatus)
 		pasienIGDRouter.GET("/getlist/by-no-registrasi/:no_registrasi", pasienIGDController.GetPasienByNoRegistrasiHandler)
