@@ -13,7 +13,8 @@ import (
 )
 
 type PasienHemodialisaService interface {
-	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) ([]PasienHemodialisa, int64, int64, int64, int64, int64, error)
+	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) ([]PasienHemodialisa, int64, error)
+	GetCount(kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) (int64, int64, int64, int64, int64, error)
 	UpdateStatus(noRegistrasi string, status PasienHemodialisaStatus) error
 	GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, caraBayar string, tanggalAwal, tanggalAkhir string, statusLayanan string) ([]PasienHemodialisa, int64, error)
 	GetByNoRegistrasi(noRegistrasi string) (*PasienHemodialisa, error)
@@ -38,9 +39,9 @@ func NewPasienHemodialisaService(db *gorm.DB, nc *nats.Conn, simrs *simrs_client
 	}
 }
 
-func (s *pasienHemodialisaService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) ([]PasienHemodialisa, int64, int64, int64, int64, int64, error) {
+func (s *pasienHemodialisaService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) ([]PasienHemodialisa, int64, error) {
 	var pasienHemodialisa []PasienHemodialisa
-	var totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai int64
+	var totalRow int64
 
 	if page > 0 {
 		offset = (page - 1) * limit
@@ -83,23 +84,12 @@ func (s *pasienHemodialisaService) GetList(limit, offset, page int, kdDokter int
 		baseQuery = baseQuery.Where("tanggal_registrasi = ?", tanggalRegistrasi)
 	} else if tanggalAwal != "" || tanggalAkhir != "" {
 		if tanggalAwal == "" || tanggalAkhir == "" {
-			return nil, 0, 0, 0, 0, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
+			return nil, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
 		}
 		baseQuery = baseQuery.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
 			tanggalAwal, tanggalAkhir)
 	}
 
-	todayQuery := baseQuery.Session(&gorm.Session{})
-	todayQuery.Where("tanggal_registrasi = ?", time.Now().Format("02-01-2006")).Count(&totalToday)
-
-	belumKonfirmasiQuery := baseQuery.Session(&gorm.Session{})
-	belumKonfirmasiQuery.Where("status_kedatangan = ?", false).Count(&belumKonfirmasi)
-
-	sudahKonfirmasiQuery := baseQuery.Session(&gorm.Session{})
-	sudahKonfirmasiQuery.Where("status_kedatangan = ?", true).Count(&sudahKonfirmasi)
-
-	selesaiQuery := baseQuery.Session(&gorm.Session{})
-	selesaiQuery.Where("(status_selesai_layanan = ? OR status_layanan = ?) AND status_kedatangan = ?", true, "selesai", true).Count(&selesai)
 
 	query := baseQuery.Session(&gorm.Session{}).
 		Select(`
@@ -120,8 +110,7 @@ func (s *pasienHemodialisaService) GetList(limit, offset, page int, kdDokter int
 		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = erm.pasien_hemodialisa.no_registrasi),
 		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = erm.pasien_hemodialisa.no_registrasi)
 	) as koding
-`).
-		Where("status_kedatangan = ?", true)
+	`)
 
 	if statusSelesaiLayanan != nil {
 		query = query.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
@@ -131,7 +120,7 @@ func (s *pasienHemodialisaService) GetList(limit, offset, page int, kdDokter int
 
 	err := query.Count(&totalRow).Error
 	if err != nil {
-		return nil, 0, 0, 0, 0, 0, err
+		return nil, 0, err
 	}
 
 	if limit > 0 {
@@ -140,7 +129,7 @@ func (s *pasienHemodialisaService) GetList(limit, offset, page int, kdDokter int
 
 	err = query.Order("created_at ASC").Find(&pasienHemodialisa).Error
 	if err != nil {
-		return nil, 0, 0, 0, 0, 0, err
+		return nil, 0, err
 	}
 
 	for i := range pasienHemodialisa {
@@ -161,7 +150,82 @@ func (s *pasienHemodialisaService) GetList(limit, offset, page int, kdDokter int
 		}
 	}
 
-	return pasienHemodialisa, totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai, nil
+	return pasienHemodialisa, totalRow, nil
+}
+
+func (s *pasienHemodialisaService) GetCount(kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) (int64, int64, int64, int64, int64, error) {
+	var totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai int64
+
+	baseQuery := s.db.Model(&PasienHemodialisa{})
+	if kdDokter > 0 {
+		baseQuery = baseQuery.Where("kd_dokter = ?", kdDokter)
+	}
+	if dokter != "" {
+		baseQuery = baseQuery.Where("dokter ILIKE ?", "%"+dokter+"%")
+	}
+	if kdDokterBpjs != "" {
+		baseQuery = baseQuery.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
+	}
+	if search != "" {
+		baseQuery = baseQuery.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+	}
+	var kdUnitLayananArray []string
+	if kdUnitLayanan != "" {
+		kdUnitLayananArray = strings.Split(kdUnitLayanan, ",")
+		for i, v := range kdUnitLayananArray {
+			kdUnitLayananArray[i] = strings.TrimSpace(v)
+		}
+		baseQuery = baseQuery.Where("kd_unit_layanan IN ?", kdUnitLayananArray)
+	}
+	if kdInstalasi != "" {
+		baseQuery = baseQuery.Where("kd_instalasi = ?", kdInstalasi)
+	}
+
+	if caraBayar != "" {
+		baseQuery = baseQuery.Where("LOWER(cara_bayar) = ? ", strings.ToLower(caraBayar))
+	}
+
+	if statusLayanan != "" {
+		baseQuery = baseQuery.Where("status_layanan = ?", statusLayanan)
+	}
+
+	if tanggalRegistrasi != "" {
+		baseQuery = baseQuery.Where("tanggal_registrasi = ?", tanggalRegistrasi)
+	} else if tanggalAwal != "" || tanggalAkhir != "" {
+		if tanggalAwal == "" || tanggalAkhir == "" {
+			return 0, 0, 0, 0, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
+		}
+		baseQuery = baseQuery.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
+			tanggalAwal, tanggalAkhir)
+	}
+
+	todayQuery := baseQuery.Session(&gorm.Session{})
+	todayQuery.Where("tanggal_registrasi = ?", time.Now().Format("02-01-2006")).Count(&totalToday)
+
+	belumKonfirmasiQuery := baseQuery.Session(&gorm.Session{})
+	belumKonfirmasiQuery.Where("status_kedatangan = ?", false).Count(&belumKonfirmasi)
+
+	sudahKonfirmasiQuery := baseQuery.Session(&gorm.Session{})
+	sudahKonfirmasiQuery.Where("status_kedatangan = ?", true).Count(&sudahKonfirmasi)
+
+	selesaiQuery := baseQuery.Session(&gorm.Session{})
+	selesaiQuery.Where("(status_selesai_layanan = ? OR status_layanan = ?) AND status_kedatangan = ?", true, "selesai", true).Count(&selesai)
+
+	query := baseQuery.Session(&gorm.Session{}).
+		Where("status_kedatangan = ?", true)
+
+	if statusSelesaiLayanan != nil {
+		query = query.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
+	} else {
+		query = query.Where("status_selesai_layanan = ? AND (status_layanan != ? OR status_layanan IS NULL OR status_layanan = '' OR status_layanan = 'proses')", false, "batal")
+	}
+
+	err := query.Count(&totalRow).Error
+	if err != nil {
+		return 0, 0, 0, 0, 0, err
+	}
+
+	return totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai, nil
 }
 
 func (s *pasienHemodialisaService) GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, caraBayar string, tanggalAwal, tanggalAkhir string, statusLayanan string) ([]PasienHemodialisa, int64, error) {

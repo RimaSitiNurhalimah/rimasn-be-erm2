@@ -50,6 +50,7 @@ func (s *PasienRadioterapiServer) Init() {
 	pasienRadioterapiRouter := s.router.Group(s.version + "/pasien-radioterapi")
 	{
 		pasienRadioterapiRouter.GET("/getlist", pasienRadioterapiController.GetList)
+		pasienRadioterapiRouter.GET("/count", pasienRadioterapiController.GetCount)
 		pasienRadioterapiRouter.PUT("/update/status/:no_registrasi", pasienRadioterapiController.UpdateStatus)
 		pasienRadioterapiRouter.GET("/getlist/selesai-layanan", pasienRadioterapiController.GetListSelesaiLayanan)
 		pasienRadioterapiRouter.GET("/getlist/by-no-registrasi/:no_registrasi", pasienRadioterapiController.GetByNoRegistrasi)

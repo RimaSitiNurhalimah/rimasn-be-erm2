@@ -11,6 +11,7 @@ import (
 
 type PasienRehabilitasiMedisController interface {
 	GetList(ctx *gin.Context)
+	GetCount(ctx *gin.Context)
 	UpdateStatus(ctx *gin.Context)
 	GetListSelesaiLayanan(ctx *gin.Context)
 	GetByNoRegistrasi(ctx *gin.Context)
@@ -58,7 +59,7 @@ func (c *pasienRehabilitasiMedisController) GetList(ctx *gin.Context) {
 		}
 	}
 
-	result, totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai, err := c.service.GetList(
+	result, totalRow, err := c.service.GetList(
 		limit, offset, page, kdDokter, dokter, kdDokterBpjs,
 		search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi,
 		tanggalAwal, tanggalAkhir,
@@ -72,19 +73,64 @@ func (c *pasienRehabilitasiMedisController) GetList(ctx *gin.Context) {
 	}
 
 	response := struct {
-		TotalRow        int64                     `json:"total_row"`
-		TotalToday      int64                     `json:"total_today"`
-		BelumKonfirmasi int64                     `json:"belum_konfirmasi"`
-		SudahKonfirmasi int64                     `json:"sudah_konfirmasi"`
-		Selesai         int64                     `json:"selesai"`
-		Data            []PasienRehabilitasiMedis `json:"data"`
+		TotalRow int64                     `json:"total_row"`
+		Data     []PasienRehabilitasiMedis `json:"data"`
+	}{
+		TotalRow: totalRow,
+		Data:     result,
+	}
+
+	ctx.JSON(http.StatusOK, response)
+}
+
+func (c *pasienRehabilitasiMedisController) GetCount(ctx *gin.Context) {
+	kdDokter, _ := strconv.ParseInt(ctx.DefaultQuery("kd_dokter", "0"), 10, 64)
+	dokter := ctx.DefaultQuery("dokter", "")
+	kdDokterBpjs := ctx.DefaultQuery("kd_dokter_bpjs", "")
+	search := ctx.DefaultQuery("search", "")
+	kdUnitLayanan := ctx.DefaultQuery("kd_unit_layanan", "")
+	kdInstalasi := ctx.DefaultQuery("kd_instalasi", "")
+	tanggalRegistrasi := ctx.DefaultQuery("tanggal_registrasi", "")
+	tanggalAwal := ctx.DefaultQuery("tanggal_awal", "")
+	tanggalAkhir := ctx.DefaultQuery("tanggal_akhir", "")
+	statusSelesaiLayananStr := ctx.DefaultQuery("status_selesai_layanan", "")
+	statusLayanan := ctx.DefaultQuery("status_layanan", "")
+	caraBayar := ctx.DefaultQuery("cara_bayar", "")
+
+	var statusSelesaiLayanan *bool
+
+	if statusSelesaiLayananStr != "" {
+		val, err := strconv.ParseBool(statusSelesaiLayananStr)
+		if err == nil {
+			statusSelesaiLayanan = &val
+		}
+	}
+
+	totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai, err := c.service.GetCount(
+		kdDokter, dokter, kdDokterBpjs,
+		search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi,
+		tanggalAwal, tanggalAkhir,
+		statusSelesaiLayanan,
+		caraBayar,
+		statusLayanan,
+	)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	response := struct {
+		TotalRow        int64 `json:"total_row"`
+		TotalToday      int64 `json:"total_today"`
+		BelumKonfirmasi int64 `json:"belum_konfirmasi"`
+		SudahKonfirmasi int64 `json:"sudah_konfirmasi"`
+		Selesai         int64 `json:"selesai"`
 	}{
 		TotalRow:        totalRow,
 		TotalToday:      totalToday,
 		BelumKonfirmasi: belumKonfirmasi,
 		SudahKonfirmasi: sudahKonfirmasi,
 		Selesai:         selesai,
-		Data:            result,
 	}
 
 	ctx.JSON(http.StatusOK, response)
