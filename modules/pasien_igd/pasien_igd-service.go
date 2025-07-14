@@ -14,7 +14,7 @@ import (
 )
 
 type PasienIGDService interface {
-	GetList(limit, offset, page int, kd_dokter *int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) ([]PasienIgd, int64, int64, int64, int64, int64, error)
+	GetList(limit, offset, page int, kd_dokter *int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) ([]PasienIgd, int64, error)
 	GetCount(kd_dokter *int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) (int64, int64, int64, int64, int64, error)
 	UpdateStatus(no_registrasi string, status PasienIgdStatus) error
 	GetListPasienSelesai(limit, offset, page int, kd_dokter *int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string, caraBayar string, tanggalAwal, tanggalAkhir string, statusSelsaiLayanan *bool, statusLayanan string) ([]PasienIgd, int64, error)
@@ -41,9 +41,9 @@ func NewPasienIGDService(db *gorm.DB, nc *nats.Conn, simrs *simrs_client.Client)
 	}
 }
 
-func (service *pasienIGDService) GetList(limit, offset, page int, kd_dokter *int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) ([]PasienIgd, int64, int64, int64, int64, int64, error) {
+func (service *pasienIGDService) GetList(limit, offset, page int, kd_dokter *int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) ([]PasienIgd, int64, error) {
 	var pasienIgd []PasienIgd
-	var totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai int64
+	var totalRow int64
 
 	baseQuery := service.conn.Model(&PasienIgd{})
 	if kd_dokter != nil {
@@ -74,23 +74,11 @@ func (service *pasienIGDService) GetList(limit, offset, page int, kd_dokter *int
 		baseQuery = baseQuery.Where("tanggal_registrasi = ?", tanggal_registrasi)
 	} else if tanggalAwal != "" || tanggalAkhir != "" {
 		if tanggalAwal == "" || tanggalAkhir == "" {
-			return nil, 0, 0, 0, 0, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
+			return nil, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
 		}
 		baseQuery = baseQuery.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
 			tanggalAwal, tanggalAkhir)
 	}
-
-	todayQuery := baseQuery.Session(&gorm.Session{})
-	todayQuery.Where("DATE(created_at) = CURRENT_DATE").Count(&totalToday)
-
-	belumKonfirmasiQuery := baseQuery.Session(&gorm.Session{})
-	belumKonfirmasiQuery.Where("status_kedatangan = ?", false).Count(&belumKonfirmasi)
-
-	sudahKonfirmasiQuery := baseQuery.Session(&gorm.Session{})
-	sudahKonfirmasiQuery.Where("status_kedatangan = ?", true).Count(&sudahKonfirmasi)
-
-	selesaiQuery := baseQuery.Session(&gorm.Session{})
-	selesaiQuery.Where("(status_selesai_layanan = ? OR status_layanan = ?) AND status_kedatangan = ?", true, "selesai", true).Count(&selesai)
 
 	query := baseQuery.Session(&gorm.Session{}).
 		Select(`
@@ -123,7 +111,7 @@ func (service *pasienIGDService) GetList(limit, offset, page int, kd_dokter *int
 
 	err := query.Count(&totalRow).Error
 	if err != nil {
-		return nil, 0, 0, 0, 0, 0, fmt.Errorf("error menghitung total data: %v", err)
+		return nil, 0, fmt.Errorf("error menghitung total data: %v", err)
 	}
 
 	if page > 0 {
@@ -132,7 +120,7 @@ func (service *pasienIGDService) GetList(limit, offset, page int, kd_dokter *int
 
 	err = query.Limit(limit).Offset(offset).Order("created_at ASC").Find(&pasienIgd).Error
 	if err != nil {
-		return nil, 0, 0, 0, 0, 0, fmt.Errorf("error mengambil data: %v", err)
+		return nil, 0, fmt.Errorf("error mengambil data: %v", err)
 	}
 
 	for i := range pasienIgd {
@@ -153,7 +141,7 @@ func (service *pasienIGDService) GetList(limit, offset, page int, kd_dokter *int
 		}
 	}
 
-	return pasienIgd, totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai, nil
+	return pasienIgd, totalRow, nil
 }
 
 func (service *pasienIGDService) GetCount(kd_dokter *int, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) (int64, int64, int64, int64, int64, error) {
@@ -201,7 +189,7 @@ func (service *pasienIGDService) GetCount(kd_dokter *int, tanggal_registrasi, se
 	belumKonfirmasiQuery.Where("status_kedatangan = ?", false).Count(&belumKonfirmasi)
 
 	sudahKonfirmasiQuery := baseQuery.Session(&gorm.Session{})
-	sudahKonfirmasiQuery.Where("status_kedatangan = ?", true).Count(&sudahKonfirmasi)
+	sudahKonfirmasiQuery.Where("status_kedatangan = ? AND status_layanan = ?", true, "proses").Count(&sudahKonfirmasi)
 
 	selesaiQuery := baseQuery.Session(&gorm.Session{})
 	selesaiQuery.Where("(status_selesai_layanan = ? OR status_layanan = ?) AND status_kedatangan = ?", true, "selesai", true).Count(&selesai)

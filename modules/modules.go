@@ -52,6 +52,7 @@ import (
 	"be-erm/modules/pasien_rawat_jalan"
 	pasienrehabilitasimedis "be-erm/modules/pasien_rehabilitasi_medis"
 	pengkajiananak "be-erm/modules/pengkajian_anak"
+	pengkajianawalhemodialisa "be-erm/modules/pengkajian_awal_hemodialisa"
 	pengkajianbedah "be-erm/modules/pengkajian_bedah"
 	pengkajianbidan "be-erm/modules/pengkajian_bidan"
 	"be-erm/modules/pengkajian_non_bedah"
@@ -100,6 +101,7 @@ func (m *modules) Init() {
 	suratkontrol.NewSuratKontrolServer(api, m.db, m.nc).Init()
 	triase_v01.NewTriaseServer(api, m.db, m.nc, m.version).Init()
 	pengkajiananak.NewPengkajianAnakServer(api, m.db).Init()
+	pengkajianawalhemodialisa.NewPengkajianAwalHemodialisaServer(api, m.db).Init()
 	pengkajian_non_bedah.NewPengkajianNonBedahServer(api, m.db).Init()
 	pengkajianbidan.NewPengkajianBidanServer(api, m.db, m.version).Init()
 	pengkajianbedah.NewPengkajianBedahServer(api, m.db).Init()
