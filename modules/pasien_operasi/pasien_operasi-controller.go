@@ -304,6 +304,22 @@ func (c *PasienOperasiController) UpdateDokterOperator(ctx *gin.Context) {
 		return
 	}
 
+	// Kirim instruksi post operasi jika ada
+	if input.InstruksiPostOperasi != "" {
+		instruksiInput := &UpdateIntruksiPostOperasi{
+			NomorOrder:           input.NomorOrder,
+			InstruksiPostOperasi: input.InstruksiPostOperasi,
+		}
+
+		_, errInstruksi := c.service.SendIntruksiPostOperasi(input.NomorOrder, instruksiInput)
+		if errInstruksi != nil {
+			c.logger.Printf("Warning: Gagal mengirim instruksi post operasi: %v", errInstruksi)
+			// Tidak return error karena update dokter operator sudah berhasil
+		} else {
+			c.logger.Printf("Berhasil mengirim instruksi post operasi untuk nomor order: %s", input.NomorOrder)
+		}
+	}
+
 	ctx.JSON(http.StatusOK, gin.H{"data": data})
 }
 
@@ -487,5 +503,37 @@ func (c *PasienOperasiController) GetByNomorOrder(ctx *gin.Context) {
 
 	ctx.JSON(http.StatusOK, gin.H{
 		"data": result,
+	})
+}
+
+func (c *PasienOperasiController) SendIntruksiPostOperasi(ctx *gin.Context) {
+	var input UpdateIntruksiPostOperasi
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	if input.NomorOrder == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nomor order is required"})
+		return
+	}
+
+	if input.InstruksiPostOperasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "instruksi post operasi is required"})
+		return
+	}
+
+	c.logger.Printf("Menerima request send instruksi post operasi untuk nomor order: %s", input.NomorOrder)
+
+	result, err := c.service.SendIntruksiPostOperasi(input.NomorOrder, &input)
+	if err != nil {
+		c.logger.Printf("Error saat send instruksi post operasi: %v", err)
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"data":    result,
+		"message": "Berhasil mengirim instruksi post operasi",
 	})
 }
