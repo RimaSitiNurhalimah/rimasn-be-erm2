@@ -13,7 +13,7 @@ import (
 )
 
 type PasienKemoterapiService interface {
-	GetListKemoterapi(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) ([]PasienKemoterapi, int64, int64, int64, int64, int64, error)
+	GetListKemoterapi(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) ([]PasienKemoterapi, int64, error)
 	GetCount(kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) (int64, int64, int64, int64, int64, error)
 	UpdateStatusKemoterapi(noRegistrasi string, status PasienKemoterapiStatus) error
 	GetListSelesaiKemoterapi(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, caraBayar string, tanggalAwal, tanggalAkhir string, statusLayanan string) ([]PasienKemoterapi, int64, error)
@@ -39,9 +39,9 @@ func NewPasienKemoterapiService(db *gorm.DB, nc *nats.Conn, simrs *simrs_client.
 	}
 }
 
-func (s *pasienKemoterapiService) GetListKemoterapi(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) ([]PasienKemoterapi, int64, int64, int64, int64, int64, error) {
+func (s *pasienKemoterapiService) GetListKemoterapi(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) ([]PasienKemoterapi, int64, error) {
 	var pasienKemoterapi []PasienKemoterapi
-	var totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai int64
+	var totalRow int64
 
 	if page > 0 {
 		offset = (page - 1) * limit
@@ -83,23 +83,11 @@ func (s *pasienKemoterapiService) GetListKemoterapi(limit, offset, page int, kdD
 		baseQuery = baseQuery.Where("tanggal_registrasi = ?", tanggalRegistrasi)
 	} else if tanggalAwal != "" || tanggalAkhir != "" {
 		if tanggalAwal == "" || tanggalAkhir == "" {
-			return nil, 0, 0, 0, 0, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
+			return nil, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
 		}
 		baseQuery = baseQuery.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
 			tanggalAwal, tanggalAkhir)
 	}
-
-	todayQuery := baseQuery.Session(&gorm.Session{})
-	todayQuery.Where("tanggal_registrasi = ?", time.Now().Format("02-01-2006")).Count(&totalToday)
-
-	belumKonfirmasiQuery := baseQuery.Session(&gorm.Session{})
-	belumKonfirmasiQuery.Where("status_kedatangan = ?", false).Count(&belumKonfirmasi)
-
-	sudahKonfirmasiQuery := baseQuery.Session(&gorm.Session{})
-	sudahKonfirmasiQuery.Where("status_kedatangan = ?", true).Count(&sudahKonfirmasi)
-
-	selesaiQuery := baseQuery.Session(&gorm.Session{})
-	selesaiQuery.Where("(status_selesai_layanan = ? OR status_layanan = ?) AND status_kedatangan = ?", true, "selesai", true).Count(&selesai)
 
 	query := baseQuery.Session(&gorm.Session{}).
 		Select(`
@@ -130,7 +118,7 @@ func (s *pasienKemoterapiService) GetListKemoterapi(limit, offset, page int, kdD
 
 	err := query.Count(&totalRow).Error
 	if err != nil {
-		return nil, 0, 0, 0, 0, 0, err
+		return nil, 0, err
 	}
 
 	if limit > 0 {
@@ -139,7 +127,7 @@ func (s *pasienKemoterapiService) GetListKemoterapi(limit, offset, page int, kdD
 
 	err = query.Order("created_at ASC").Find(&pasienKemoterapi).Error
 	if err != nil {
-		return nil, 0, 0, 0, 0, 0, err
+		return nil, 0, err
 	}
 
 	for i := range pasienKemoterapi {
@@ -160,7 +148,7 @@ func (s *pasienKemoterapiService) GetListKemoterapi(limit, offset, page int, kdD
 		}
 	}
 
-	return pasienKemoterapi, totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai, nil
+	return pasienKemoterapi, totalRow, nil
 }
 
 func (s *pasienKemoterapiService) GetCount(kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) (int64, int64, int64, int64, int64, error) {
