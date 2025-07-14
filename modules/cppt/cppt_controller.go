@@ -144,6 +144,24 @@ func (c *CpptController) Update(ctx *gin.Context) {
 		return
 	}
 
+	// Jika ada nomor order operasi, lakukan publish
+	if cppt.NomorOrderOperasi != "" && cppt.Planning != "" {
+		publishResult, publishErr := c.service.SendToRmById(cppt.ID)
+		if publishErr != nil {
+			ctx.JSON(http.StatusInternalServerError, gin.H{
+				"error": "CPPT berhasil diupdate tetapi gagal publish: " + publishErr.Error(),
+				"data":  cppt,
+			})
+			return
+		}
+
+		ctx.JSON(http.StatusOK, gin.H{
+			"message": "CPPT berhasil diupdate dan dipublish",
+			"data":    publishResult,
+		})
+		return
+	}
+
 	ctx.JSON(http.StatusOK, cppt)
 }
 
@@ -220,6 +238,24 @@ func (c *CpptController) UpdateEvaluasi(ctx *gin.Context) {
 	result, err := c.service.UpdateEvaluasi(&input)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	// Jika ada nomor order operasi, lakukan publish
+	if result.NomorOrderOperasi != "" {
+		publishResult, publishErr := c.service.SendToRmById(result.ID)
+		if publishErr != nil {
+			ctx.JSON(http.StatusInternalServerError, gin.H{
+				"error": "Evaluasi CPPT berhasil diupdate tetapi gagal publish: " + publishErr.Error(),
+				"data":  result,
+			})
+			return
+		}
+
+		ctx.JSON(http.StatusOK, gin.H{
+			"message": "Evaluasi CPPT berhasil diupdate dan dipublish",
+			"data":    publishResult,
+		})
 		return
 	}
 
@@ -650,11 +686,6 @@ func (c *CpptController) UpdateCpptByOrderOperasi(ctx *gin.Context) {
 	var input UpdateCpptByOrderOperasi
 	if err := ctx.ShouldBindJSON(&input); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
-		return
-	}
-
-	if input.NomorOrderOperasi == "" {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nomor_order_operasi tidak boleh kosong"})
 		return
 	}
 

@@ -173,3 +173,8 @@ type PasienOperasiByTanggal struct {
 	JamSelesaiDisetujui     string `json:"jam_selesai_disetujui"`
 	StatusOrder             string `json:"status_order"`
 }
+
+type UpdateIntruksiPostOperasi struct {
+	NomorOrder           string `json:"nomor_order" gorm:"column:nomor_order;type:varchar(255);"`
+	InstruksiPostOperasi string `json:"instruksi_post_operasi" gorm:"column:instruksi_post_operasi;type:varchar(255);"`
+}
