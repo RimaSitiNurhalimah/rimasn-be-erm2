@@ -32,6 +32,7 @@ type PasienOperasiService interface {
 	GetOperasiByTahunBulan(tahun string, bulan string) ([]DateCount, error)
 	GetOperasiByTanggal(tanggal string) ([]PasienOperasiByTanggal, error)
 	GetByNomorOrder(nomorOrder string) (*PasienOperasi, error)
+	SendIntruksiPostOperasi(nomorOrder string, input *UpdateIntruksiPostOperasi) (*PasienOperasi, error)
 }
 
 type pasienOperasiService struct {
@@ -644,4 +645,136 @@ func (s *pasienOperasiService) GetByNomorOrder(nomorOrder string) (*PasienOperas
 
 	s.logger.Printf("Berhasil mendapatkan data pasien operasi dengan Nomor Order: %s", nomorOrder)
 	return &pasienOperasi, nil
+}
+
+func (s *pasienOperasiService) SendIntruksiPostOperasi(nomorOrder string, input *UpdateIntruksiPostOperasi) (*PasienOperasi, error) {
+	s.logger.Printf("Memulai proses send instruksi post operasi dengan Nomor Order: %s", nomorOrder)
+	var orderOperasi PasienOperasi
+
+	if err := s.database.Table("erm.pasien_operasi").Where("nomor_order = ?", nomorOrder).First(&orderOperasi).Error; err != nil {
+		s.logger.Printf("Gagal mencari data order operasi: %v", err)
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, fmt.Errorf("kode order tidak ditemukan: %s", nomorOrder)
+		}
+		return nil, fmt.Errorf("gagal mencari data di database: %v", err)
+	}
+
+	orderOperasi.InstruksiPostOperasi = input.InstruksiPostOperasi
+
+	if err := s.database.Table("erm.pasien_operasi").
+		Where("nomor_order = ?", nomorOrder).
+		Updates(&orderOperasi).Error; err != nil {
+		s.logger.Printf("Gagal menyimpan perubahan instruksi post operasi: %v", err)
+		return nil, fmt.Errorf("gagal menyimpan perubahan untuk kode order %s: %v", nomorOrder, err)
+	}
+
+	payload := PasienOperasi{
+		NomorOrder:                    orderOperasi.NomorOrder,
+		KDUnitBpjs:                    orderOperasi.KDUnitBpjs,
+		NoPesertaBpjs:                 orderOperasi.NoPesertaBpjs,
+		KodeBooking:                   orderOperasi.KodeBooking,
+		NoRegistrasi:                  orderOperasi.NoRegistrasi,
+		NoRm:                          orderOperasi.NoRm,
+		NamaPasien:                    orderOperasi.NamaPasien,
+		CaraBayar:                     orderOperasi.CaraBayar,
+		JenisKelamin:                  orderOperasi.JenisKelamin,
+		TanggalLahir:                  orderOperasi.TanggalLahir,
+		KdInstalasi:                   orderOperasi.KdInstalasi,
+		NamaInstalasi:                 orderOperasi.NamaInstalasi,
+		KdUnitLayanan:                 orderOperasi.KdUnitLayanan,
+		NamaUnitLayanan:               orderOperasi.NamaUnitLayanan,
+		KdUnitLayananDokterOperator:   orderOperasi.KdUnitLayananDokterOperator,
+		NamaUnitLayananDokterOperator: orderOperasi.NamaUnitLayananDokterOperator,
+		KdDokterPengirim:              orderOperasi.KdDokterPengirim,
+		NamaDokterPengirim:            orderOperasi.NamaDokterPengirim,
+		KdDokterOperator:              orderOperasi.KdDokterOperator,
+		NamaDokterOperator:            orderOperasi.NamaDokterOperator,
+		TanggalOperasi:                orderOperasi.TanggalOperasi,
+		JamMulai:                      orderOperasi.JamMulai,
+		JamMulaiDisetujui:             orderOperasi.JamMulaiDisetujui,
+		JamSelesai:                    orderOperasi.JamSelesai,
+		JamSelesaiDisetujui:           orderOperasi.JamSelesaiDisetujui,
+		DiganosaPraBedah:              orderOperasi.DiganosaPraBedah,
+		GolonganOperasi:               orderOperasi.GolonganOperasi,
+		MacamOperasi:                  orderOperasi.MacamOperasi,
+		UrgensiOperasi:                orderOperasi.UrgensiOperasi,
+		KdGedung:                      orderOperasi.KdGedung,
+		Gedung:                        orderOperasi.Gedung,
+		KdRuangan:                     orderOperasi.KdRuangan,
+		Ruangan:                       orderOperasi.Ruangan,
+		KdKamar:                       orderOperasi.KdKamar,
+		Kamar:                         orderOperasi.Kamar,
+		Diajukan:                      orderOperasi.Diajukan,
+		TanggalOrder:                  orderOperasi.TanggalOrder,
+		Diterima:                      orderOperasi.Diterima,
+		Selesai:                       orderOperasi.Selesai,
+		KdPerawatAsisten:              orderOperasi.KdPerawatAsisten,
+		NamaPerawatAsisten:            orderOperasi.NamaPerawatAsisten,
+		KdPerawatIntrumen:             orderOperasi.KdPerawatIntrumen,
+		NamaPerawatIntrumen:           orderOperasi.NamaPerawatIntrumen,
+		NamaPetugasSirkolator:         orderOperasi.NamaPetugasSirkolator,
+		KdDokterAnestesi:              orderOperasi.KdDokterAnestesi,
+		NamaDokterAnestesi:            orderOperasi.NamaDokterAnestesi,
+		TanggalOperasiDisetujui:       orderOperasi.TanggalOperasiDisetujui,
+		StatusOrder:                   orderOperasi.StatusOrder,
+		KamarOperasi:                  orderOperasi.KamarOperasi,
+		OperasiKe:                     orderOperasi.OperasiKe,
+		KdKamarOperasi:                orderOperasi.KdKamarOperasi,
+		KdRuanganOperasi:              orderOperasi.KdRuanganOperasi,
+		NamaRuanganOperasi:            orderOperasi.NamaRuanganOperasi,
+		KdGedungOperasi:               orderOperasi.KdGedungOperasi,
+		NamaGedungOperasi:             orderOperasi.NamaGedungOperasi,
+		MutasiRuangan:                 orderOperasi.MutasiRuangan,
+		SignIn:                        orderOperasi.SignIn,
+		SignOut:                       orderOperasi.SignOut,
+		TimeOut:                       orderOperasi.TimeOut,
+		SelesaiOperasi:                orderOperasi.SelesaiOperasi,
+		DiagnosaPascaBedah:            orderOperasi.DiagnosaPascaBedah,
+		Induksi:                       orderOperasi.Induksi,
+		Extubasi:                      orderOperasi.Extubasi,
+		PosisiPasien:                  orderOperasi.PosisiPasien,
+		JumlahPendarahanDanTransfusi:  orderOperasi.JumlahPendarahanDanTransfusi,
+		UraianPembedahan:              orderOperasi.UraianPembedahan,
+		InstruksiPostOperasi:          orderOperasi.InstruksiPostOperasi,
+		UraianPembedahanKeterangan:    orderOperasi.UraianPembedahanKeterangan,
+		PenataAnestesi:                orderOperasi.PenataAnestesi,
+		TindakanOperasi:               orderOperasi.TindakanOperasi,
+		Icd9:                          orderOperasi.Icd9,
+		Icd10:                         orderOperasi.Icd10,
+		TransfusiDarah:                orderOperasi.TransfusiDarah,
+		JumlahLabuDarah:               orderOperasi.JumlahLabuDarah,
+		PA:                            orderOperasi.PA,
+		AnestesiPremedikasi:           orderOperasi.AnestesiPremedikasi,
+		AnestesiJenis:                 orderOperasi.AnestesiJenis,
+		AnestesiBahan:                 orderOperasi.AnestesiBahan,
+		KdPenataAnestesi:              orderOperasi.KdPenataAnestesi,
+		KdDokterOperatorDua:           orderOperasi.KdDokterOperatorDua,
+		NamaDokterOperatorDua:         orderOperasi.NamaDokterOperatorDua,
+		KdDokterOperatorTiga:          orderOperasi.KdDokterOperatorTiga,
+		NamaDokterOperatorTiga:        orderOperasi.NamaDokterOperatorTiga,
+		KdDokterOperatorEmpat:         orderOperasi.KdDokterOperatorEmpat,
+		NamaDokterOperatorEmpat:       orderOperasi.NamaDokterOperatorEmpat,
+		KdDokterOperatorLima:          orderOperasi.KdDokterOperatorLima,
+		NamaDokterOperatorLima:        orderOperasi.NamaDokterOperatorLima,
+	}
+
+	dataJson, err := json.Marshal(payload)
+	if err != nil {
+		return nil, fmt.Errorf("gagal mengkonversi data ke JSON: %v", err)
+	}
+
+	topic := "cppt.create.update"
+	if _, err_req := s.nc.Request(topic, dataJson, 500*time.Millisecond); err_req != nil {
+		s.logger.Printf("Gagal publish instruksi post operasi ke NATS: %v", err_req)
+		return nil, fmt.Errorf("gagal publish instruksi post operasi ke NATS: %v", err_req)
+	}
+
+	if err := s.database.Table("erm.pasien_operasi").
+		Where("nomor_order = ?", nomorOrder).
+		First(&orderOperasi).Error; err != nil {
+		return nil, fmt.Errorf("gagal mengambil data yang telah diupdate: %v", err)
+	}
+
+	s.logger.Printf("Berhasil send instruksi post operasi dengan Nomor Order: %s", nomorOrder)
+	return &orderOperasi, nil
 }
