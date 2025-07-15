@@ -317,11 +317,11 @@ type PengkajianAwalHemodialisaCreate struct {
 
 	// Skala Nyeri FLACC
 	SkalaNyeriWajah     string `json:"skala_nyeri_wajah"`
-	SkalaNyeriKaki      string    `json:"skala_nyeri_kaki"`
-	SkalaNyeriAktivitas string    `json:"skala_nyeri_aktivitas"`
-	SkalaNyeriMenangis  string    `json:"skala_nyeri_menangis"`
-	SkalaNyeriBersuara  string    `json:"skala_nyeri_bersuara"`
-	TotalSkorNyeri      string    `json:"total_skor_nyeri"`
+	SkalaNyeriKaki      string `json:"skala_nyeri_kaki"`
+	SkalaNyeriAktivitas string `json:"skala_nyeri_aktivitas"`
+	SkalaNyeriMenangis  string `json:"skala_nyeri_menangis"`
+	SkalaNyeriBersuara  string `json:"skala_nyeri_bersuara"`
+	TotalSkorNyeri      string `json:"total_skor_nyeri"`
 
 	// Nyeri Kronis
 	NyeriKronisLokasi    string `json:"nyeri_kronis_lokasi"`

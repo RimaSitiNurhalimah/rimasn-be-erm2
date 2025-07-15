@@ -24,7 +24,7 @@ type BatalPendaftaranHemodialisaResponse struct {
 	NamaAlias            string `json:"nama_alias"`
 	KdUnitLayanan        int64  `json:"kd_unit_layanan"`
 	UnitLayanan          string `json:"unit_layanan"`
-	KdInstalasi          string `json:"kd_instalasi"`
+	KdInstalasi          int64 `json:"kd_instalasi"`
 	NamaInstalasi        string `json:"nama_instalasi"`
 	KdUnitBpjs           string `json:"kd_unit_bpjs"`
 	StandarPelayanan     string `json:"standar_pelayanan"`
