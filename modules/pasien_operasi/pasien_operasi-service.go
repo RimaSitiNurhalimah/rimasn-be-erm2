@@ -317,6 +317,18 @@ func (s *pasienOperasiService) UpdateOperasi(nomorOrder string, input *UpdateOpe
 	orderOperasi.TransfusiDarah = input.TransfusiDarah
 	orderOperasi.JumlahLabuDarah = input.JumlahLabuDarah
 	orderOperasi.PA = input.PA
+	orderOperasi.UraianPembedahanOperatorDua = input.UraianPembedahanOperatorDua
+	orderOperasi.UraianPembedahanOperatorTiga = input.UraianPembedahanOperatorTiga
+	orderOperasi.UraianPembedahanOperatorEmpat = input.UraianPembedahanOperatorEmpat
+	orderOperasi.UraianPembedahanOperatorLima = input.UraianPembedahanOperatorLima
+	orderOperasi.UraianPembedahanKeteranganOperatorDua = input.UraianPembedahanKeteranganOperatorDua
+	orderOperasi.UraianPembedahanKeteranganOperatorTiga = input.UraianPembedahanKeteranganOperatorTiga
+	orderOperasi.UraianPembedahanKeteranganOperatorEmpat = input.UraianPembedahanKeteranganOperatorEmpat
+	orderOperasi.UraianPembedahanKeteranganOperatorLima = input.UraianPembedahanKeteranganOperatorLima
+	orderOperasi.TindakanOperasiOperatorDua = input.TindakanOperasiOperatorDua
+	orderOperasi.TindakanOperasiOperatorTiga = input.TindakanOperasiOperatorTiga
+	orderOperasi.TindakanOperasiOperatorEmpat = input.TindakanOperasiOperatorEmpat
+	orderOperasi.TindakanOperasiOperatorLima = input.TindakanOperasiOperatorLima
 
 	if err := s.database.Table("erm.pasien_operasi").
 		Where("nomor_order = ?", nomorOrder).
@@ -369,6 +381,18 @@ func (s *pasienOperasiService) UpdateDokterOperator(nomorOrder string, input *Up
 	orderOperasi.TransfusiDarah = input.TransfusiDarah
 	orderOperasi.JumlahLabuDarah = input.JumlahLabuDarah
 	orderOperasi.PA = input.PA
+	orderOperasi.UraianPembedahanOperatorDua = input.UraianPembedahanOperatorDua
+	orderOperasi.UraianPembedahanOperatorTiga = input.UraianPembedahanOperatorTiga
+	orderOperasi.UraianPembedahanOperatorEmpat = input.UraianPembedahanOperatorEmpat
+	orderOperasi.UraianPembedahanOperatorLima = input.UraianPembedahanOperatorLima
+	orderOperasi.UraianPembedahanKeteranganOperatorDua = input.UraianPembedahanKeteranganOperatorDua
+	orderOperasi.UraianPembedahanKeteranganOperatorTiga = input.UraianPembedahanKeteranganOperatorTiga
+	orderOperasi.UraianPembedahanKeteranganOperatorEmpat = input.UraianPembedahanKeteranganOperatorEmpat
+	orderOperasi.UraianPembedahanKeteranganOperatorLima = input.UraianPembedahanKeteranganOperatorLima
+	orderOperasi.TindakanOperasiOperatorDua = input.TindakanOperasiOperatorDua
+	orderOperasi.TindakanOperasiOperatorTiga = input.TindakanOperasiOperatorTiga
+	orderOperasi.TindakanOperasiOperatorEmpat = input.TindakanOperasiOperatorEmpat
+	orderOperasi.TindakanOperasiOperatorLima = input.TindakanOperasiOperatorLima
 
 	if err := s.database.Table("erm.pasien_operasi").
 		Where("nomor_order = ?", nomorOrder).
