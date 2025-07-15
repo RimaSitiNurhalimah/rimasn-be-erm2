@@ -189,9 +189,6 @@ func (s *pasienOperasiService) GetList(limit, offset, page int, search, noRegist
 	kdPenataAnestesi int64, kdUnitLayananDokterOperator, kdUnitLayanan, penataAnestesi string,
 	kdDokterOperatorDua, kdDokterOperatorTiga, kdDokterOperatorEmpat, kdDokterOperatorLima int64,
 	kdInstalasi int64) ([]PasienOperasi, int64, error) {
-	s.logger.Printf("Memulai pencarian daftar pasien operasi...")
-	s.logger.Printf("Parameter pencarian: Limit=%d, Page=%d, Search=%s, NoReg=%s, Status=%s, KdDokterOperator=%d, KdDokterPengirim=%d, KdUnitLayananDokterOperator=%s, KdUnitLayanan=%s, KdDokterAnestesi=%d, KdRuangan=%d, KdPerawatInstrumen=%d, KdPerawatAsisten=%d, KdPenataAnestesi=%d, PenataAnestesi=%s, KdInstalasi=%d",
-		limit, page, search, noRegistrasi, statusOrder, kdDokterOperator, kdDokterPengirim, kdUnitLayananDokterOperator, kdUnitLayanan, kdDokterAnestesi, kdRuangan, kdPerawatInstrumen, kdPerawatAsisten, kdPenataAnestesi, penataAnestesi, kdInstalasi)
 
 	var orders []PasienOperasi
 	var totalRow int64
@@ -214,23 +211,7 @@ func (s *pasienOperasiService) GetList(limit, offset, page int, search, noRegist
 	}
 
 	if kdDokterOperator > 0 {
-		query = query.Where("kd_dokter_operator = ?", kdDokterOperator)
-	}
-
-	if kdDokterOperatorDua > 0 {
-		query = query.Where("kd_dokter_operator_dua = ?", kdDokterOperatorDua)
-	}
-
-	if kdDokterOperatorTiga > 0 {
-		query = query.Where("kd_dokter_operator_tiga = ?", kdDokterOperatorTiga)
-	}
-
-	if kdDokterOperatorEmpat > 0 {
-		query = query.Where("kd_dokter_operator_empat = ?", kdDokterOperatorEmpat)
-	}
-
-	if kdDokterOperatorLima > 0 {
-		query = query.Where("kd_dokter_operator_lima = ?", kdDokterOperatorLima)
+		query = query.Where("kd_dokter_operator = ? OR kd_dokter_operator_dua = ? OR kd_dokter_operator_tiga = ? OR kd_dokter_operator_empat = ? OR kd_dokter_operator_lima = ?", kdDokterOperator, kdDokterOperator, kdDokterOperator, kdDokterOperator, kdDokterOperator)
 	}
 
 	if kdDokterPengirim > 0 {
