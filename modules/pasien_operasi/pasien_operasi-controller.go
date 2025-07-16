@@ -1,6 +1,7 @@
 package pasien_operasi
 
 import (
+	"fmt"
 	"log"
 	"net/http"
 	"os"
@@ -559,7 +560,7 @@ func (c *PasienOperasiController) UpdateDokterOperatorDua(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, gin.H{"data": data})
 }
 
-func (c *PasienOperasiController) UpdateDokterOperatorTiga(ctx *gin.Context) {	
+func (c *PasienOperasiController) UpdateDokterOperatorTiga(ctx *gin.Context) {
 	var input UpdateDokterOperatorTiga
 	if err := ctx.ShouldBindJSON(&input); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -620,4 +621,52 @@ func (c *PasienOperasiController) UpdateDokterOperatorLima(ctx *gin.Context) {
 	}
 
 	ctx.JSON(http.StatusOK, gin.H{"data": data})
+}
+
+func (c *PasienOperasiController) UpdateDokterOperatorByNumber(ctx *gin.Context) {
+	var input UpdateDokterOperatorByNumber
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	if input.NomorOrder == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nomor order is required"})
+		return
+	}
+
+	if input.DokterOperator != "satu" && input.DokterOperator != "dua" && input.DokterOperator != "tiga" && input.DokterOperator != "empat" && input.DokterOperator != "lima" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "dokter_operator harus bernilai satu, dua, tiga, empat, atau lima"})
+		return
+	}
+
+	c.logger.Printf("Menerima request update dokter operator %d untuk nomor order: %s", input.DokterOperator, input.NomorOrder)
+
+	data, err := c.service.UpdateDokterOperatorByNumber(input.NomorOrder, &input)
+	if err != nil {
+		c.logger.Printf("Error saat update dokter operator %d: %v", input.DokterOperator, err)
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	// Kirim instruksi post operasi jika ada dan dokter operator = 1
+	if input.InstruksiPostOperasi != "" && input.DokterOperator == "satu" {
+		instruksiInput := &UpdateIntruksiPostOperasi{
+			NomorOrder:           input.NomorOrder,
+			InstruksiPostOperasi: input.InstruksiPostOperasi,
+		}
+
+		_, errInstruksi := c.service.SendIntruksiPostOperasi(input.NomorOrder, instruksiInput)
+		if errInstruksi != nil {
+			c.logger.Printf("Warning: Gagal mengirim instruksi post operasi: %v", errInstruksi)
+			// Tidak return error karena update dokter operator sudah berhasil
+		} else {
+			c.logger.Printf("Berhasil mengirim instruksi post operasi untuk nomor order: %s", input.NomorOrder)
+		}
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"data":    data,
+		"message": fmt.Sprintf("Berhasil mengupdate dokter operator %d", input.DokterOperator),
+	})
 }
