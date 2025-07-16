@@ -37,14 +37,14 @@ func (s *PengkajianAwalHemodialisaServer) Init() {
 	pengkajianAwalHemodialisaService := NewPengkajianAwalHemodialisaService(s.db)
 	pengkajianAwalHemodialisaController := NewPengkajianAwalHemodialisaController(pengkajianAwalHemodialisaService)
 
-	pengkajianAwalHemodialisaRouter := s.router.Group(s.version + "/pengkajian-awal-hemodialisa")
+	pengkajianAwalHemodialisaRouter := s.router.Group(s.version + "/erm/pengkajian-awal-hemodialisa")
 	{
 		pengkajianAwalHemodialisaRouter.POST("/create", pengkajianAwalHemodialisaController.Create)
 		pengkajianAwalHemodialisaRouter.PUT("/update", pengkajianAwalHemodialisaController.Update)
 		pengkajianAwalHemodialisaRouter.DELETE("/delete/:id", pengkajianAwalHemodialisaController.Delete)
 		pengkajianAwalHemodialisaRouter.GET("/getlist", pengkajianAwalHemodialisaController.GetList)
-		pengkajianAwalHemodialisaRouter.GET("/getbyid/:id", pengkajianAwalHemodialisaController.GetByID)
-		pengkajianAwalHemodialisaRouter.GET("/getbynorm/:no_rm", pengkajianAwalHemodialisaController.GetByNoRM)
-		pengkajianAwalHemodialisaRouter.GET("/getbynoregistrasi/:no_registrasi", pengkajianAwalHemodialisaController.GetByNoRegistrasi)
+		pengkajianAwalHemodialisaRouter.GET("/get-by-id/:id", pengkajianAwalHemodialisaController.GetByID)
+		pengkajianAwalHemodialisaRouter.GET("/get-by-norm/:no_rm", pengkajianAwalHemodialisaController.GetByNoRM)
+		pengkajianAwalHemodialisaRouter.GET("/get-by-no-registrasi/:no_registrasi", pengkajianAwalHemodialisaController.GetByNoRegistrasi)
 	}
 }

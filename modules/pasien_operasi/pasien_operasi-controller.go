@@ -537,3 +537,87 @@ func (c *PasienOperasiController) SendIntruksiPostOperasi(ctx *gin.Context) {
 		"message": "Berhasil mengirim instruksi post operasi",
 	})
 }
+
+func (c *PasienOperasiController) UpdateDokterOperatorDua(ctx *gin.Context) {
+	var input UpdateDokterOperatorDua
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	if input.NomorOrder == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nomor order is required"})
+		return
+	}
+
+	data, err := c.service.UpdateDokterOperatorDua(input.NomorOrder, &input)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"data": data})
+}
+
+func (c *PasienOperasiController) UpdateDokterOperatorTiga(ctx *gin.Context) {	
+	var input UpdateDokterOperatorTiga
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	if input.NomorOrder == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nomor order is required"})
+		return
+	}
+
+	data, err := c.service.UpdateDokterOperatorTiga(input.NomorOrder, &input)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"data": data})
+}
+
+func (c *PasienOperasiController) UpdateDokterOperatorEmpat(ctx *gin.Context) {
+	var input UpdateDokterOperatorEmpat
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	if input.NomorOrder == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nomor order is required"})
+		return
+	}
+
+	data, err := c.service.UpdateDokterOperatorEmpat(input.NomorOrder, &input)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"data": data})
+}
+
+func (c *PasienOperasiController) UpdateDokterOperatorLima(ctx *gin.Context) {
+	var input UpdateDokterOperatorLima
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	if input.NomorOrder == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nomor order is required"})
+		return
+	}
+
+	data, err := c.service.UpdateDokterOperatorLima(input.NomorOrder, &input)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"data": data})
+}
