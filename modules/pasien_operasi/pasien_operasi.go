@@ -135,18 +135,6 @@ type UpdateDokterOperator struct {
 	TransfusiDarah                          string `json:"transfusi_darah"`
 	JumlahLabuDarah                         string `json:"jumlah_labu_darah"`
 	PA                                      string `json:"pa"`
-	UraianPembedahanOperatorDua             string `json:"uraian_pembedahan_operator_dua" gorm:"column:uraian_pembedahan_operator_dua;type:text;"`
-	UraianPembedahanOperatorTiga            string `json:"uraian_pembedahan_operator_tiga" gorm:"column:uraian_pembedahan_operator_tiga;type:text;"`
-	UraianPembedahanOperatorEmpat           string `json:"uraian_pembedahan_operator_empat" gorm:"column:uraian_pembedahan_operator_empat;type:text;"`
-	UraianPembedahanOperatorLima            string `json:"uraian_pembedahan_operator_lima" gorm:"column:uraian_pembedahan_operator_lima;type:text;"`
-	TindakanOperasiOperatorDua              string `json:"tindakan_operasi_operator_dua" gorm:"column:tindakan_operasi_operator_dua;type:text;"`
-	TindakanOperasiOperatorTiga             string `json:"tindakan_operasi_operator_tiga" gorm:"column:tindakan_operasi_operator_tiga;type:text;"`
-	TindakanOperasiOperatorEmpat            string `json:"tindakan_operasi_operator_empat" gorm:"column:tindakan_operasi_operator_empat;type:text;"`
-	TindakanOperasiOperatorLima             string `json:"tindakan_operasi_operator_lima" gorm:"column:tindakan_operasi_operator_lima;type:text;"`
-	UraianPembedahanKeteranganOperatorDua   string `json:"uraian_pembedahan_keterangan_operator_dua" gorm:"column:uraian_pembedahan_keterangan_operator_dua;type:text;"`
-	UraianPembedahanKeteranganOperatorTiga  string `json:"uraian_pembedahan_keterangan_operator_tiga" gorm:"column:uraian_pembedahan_keterangan_operator_tiga;type:text;"`
-	UraianPembedahanKeteranganOperatorEmpat string `json:"uraian_pembedahan_keterangan_operator_empat" gorm:"column:uraian_pembedahan_keterangan_operator_empat;type:text;"`
-	UraianPembedahanKeteranganOperatorLima  string `json:"uraian_pembedahan_keterangan_operator_lima" gorm:"column:uraian_pembedahan_keterangan_operator_lima;type:text;"`
 }
 
 type UpdateDokterAnestesi struct {
@@ -213,4 +201,32 @@ type PasienOperasiByTanggal struct {
 type UpdateIntruksiPostOperasi struct {
 	NomorOrder           string `json:"nomor_order" gorm:"column:nomor_order;type:varchar(255);"`
 	InstruksiPostOperasi string `json:"instruksi_post_operasi" gorm:"column:instruksi_post_operasi;type:varchar(255);"`
+}
+
+type UpdateDokterOperatorDua struct {
+	NomorOrder                            string `json:"nomor_order" gorm:"column:nomor_order;type:varchar(255);"`
+	UraianPembedahanOperatorDua           string `json:"uraian_pembedahan_operator_dua" gorm:"column:uraian_pembedahan_operator_dua;type:text;"`
+	TindakanOperasiOperatorDua            string `json:"tindakan_operasi_operator_dua" gorm:"column:tindakan_operasi_operator_dua;type:text;"`
+	UraianPembedahanKeteranganOperatorDua string `json:"uraian_pembedahan_keterangan_operator_dua" gorm:"column:uraian_pembedahan_keterangan_operator_dua;type:text;"`
+}
+
+type UpdateDokterOperatorTiga struct {
+	NomorOrder                             string `json:"nomor_order" gorm:"column:nomor_order;type:varchar(255);"`
+	UraianPembedahanOperatorTiga           string `json:"uraian_pembedahan_operator_tiga" gorm:"column:uraian_pembedahan_operator_tiga;type:text;"`
+	TindakanOperasiOperatorTiga            string `json:"tindakan_operasi_operator_tiga" gorm:"column:tindakan_operasi_operator_tiga;type:text;"`
+	UraianPembedahanKeteranganOperatorTiga string `json:"uraian_pembedahan_keterangan_operator_tiga" gorm:"column:uraian_pembedahan_keterangan_operator_tiga;type:text;"`
+}
+
+type UpdateDokterOperatorEmpat struct {
+	NomorOrder                              string `json:"nomor_order" gorm:"column:nomor_order;type:varchar(255);"`
+	UraianPembedahanOperatorEmpat           string `json:"uraian_pembedahan_operator_empat" gorm:"column:uraian_pembedahan_operator_empat;type:text;"`
+	TindakanOperasiOperatorEmpat            string `json:"tindakan_operasi_operator_empat" gorm:"column:tindakan_operasi_operator_empat;type:text;"`
+	UraianPembedahanKeteranganOperatorEmpat string `json:"uraian_pembedahan_keterangan_operator_empat" gorm:"column:uraian_pembedahan_keterangan_operator_empat;type:text;"`
+}
+
+type UpdateDokterOperatorLima struct {
+	NomorOrder                             string `json:"nomor_order" gorm:"column:nomor_order;type:varchar(255);"`
+	UraianPembedahanOperatorLima           string `json:"uraian_pembedahan_operator_lima" gorm:"column:uraian_pembedahan_operator_lima;type:text;"`
+	TindakanOperasiOperatorLima            string `json:"tindakan_operasi_operator_lima" gorm:"column:tindakan_operasi_operator_lima;type:text;"`
+	UraianPembedahanKeteranganOperatorLima string `json:"uraian_pembedahan_keterangan_operator_lima" gorm:"column:uraian_pembedahan_keterangan_operator_lima;type:text;"`
 }

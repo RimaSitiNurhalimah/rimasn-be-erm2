@@ -33,6 +33,10 @@ type PasienOperasiService interface {
 	GetOperasiByTanggal(tanggal string) ([]PasienOperasiByTanggal, error)
 	GetByNomorOrder(nomorOrder string) (*PasienOperasi, error)
 	SendIntruksiPostOperasi(nomorOrder string, input *UpdateIntruksiPostOperasi) (*PasienOperasi, error)
+	UpdateDokterOperatorDua(nomorOrder string, input *UpdateDokterOperatorDua) (*PasienOperasi, error)
+	UpdateDokterOperatorTiga(nomorOrder string, input *UpdateDokterOperatorTiga) (*PasienOperasi, error)
+	UpdateDokterOperatorEmpat(nomorOrder string, input *UpdateDokterOperatorEmpat) (*PasienOperasi, error)
+	UpdateDokterOperatorLima(nomorOrder string, input *UpdateDokterOperatorLima) (*PasienOperasi, error)
 }
 
 type pasienOperasiService struct {
@@ -381,18 +385,6 @@ func (s *pasienOperasiService) UpdateDokterOperator(nomorOrder string, input *Up
 	orderOperasi.TransfusiDarah = input.TransfusiDarah
 	orderOperasi.JumlahLabuDarah = input.JumlahLabuDarah
 	orderOperasi.PA = input.PA
-	orderOperasi.UraianPembedahanOperatorDua = input.UraianPembedahanOperatorDua
-	orderOperasi.UraianPembedahanOperatorTiga = input.UraianPembedahanOperatorTiga
-	orderOperasi.UraianPembedahanOperatorEmpat = input.UraianPembedahanOperatorEmpat
-	orderOperasi.UraianPembedahanOperatorLima = input.UraianPembedahanOperatorLima
-	orderOperasi.UraianPembedahanKeteranganOperatorDua = input.UraianPembedahanKeteranganOperatorDua
-	orderOperasi.UraianPembedahanKeteranganOperatorTiga = input.UraianPembedahanKeteranganOperatorTiga
-	orderOperasi.UraianPembedahanKeteranganOperatorEmpat = input.UraianPembedahanKeteranganOperatorEmpat
-	orderOperasi.UraianPembedahanKeteranganOperatorLima = input.UraianPembedahanKeteranganOperatorLima
-	orderOperasi.TindakanOperasiOperatorDua = input.TindakanOperasiOperatorDua
-	orderOperasi.TindakanOperasiOperatorTiga = input.TindakanOperasiOperatorTiga
-	orderOperasi.TindakanOperasiOperatorEmpat = input.TindakanOperasiOperatorEmpat
-	orderOperasi.TindakanOperasiOperatorLima = input.TindakanOperasiOperatorLima
 
 	if err := s.database.Table("erm.pasien_operasi").
 		Where("nomor_order = ?", nomorOrder).
@@ -781,5 +773,104 @@ func (s *pasienOperasiService) SendIntruksiPostOperasi(nomorOrder string, input 
 	}
 
 	s.logger.Printf("Berhasil send instruksi post operasi dengan Nomor Order: %s", nomorOrder)
+	return &orderOperasi, nil
+}
+
+func (s *pasienOperasiService) UpdateDokterOperatorDua(nomorOrder string, input *UpdateDokterOperatorDua) (*PasienOperasi, error) {
+	s.logger.Printf("Memulai proses update dokter operator dua dengan Nomor Order: %s", nomorOrder)
+
+	var orderOperasi PasienOperasi
+	if err := s.database.Table("erm.pasien_operasi").Where("nomor_order = ?", nomorOrder).First(&orderOperasi).Error; err != nil {
+		s.logger.Printf("Gagal mencari data order operasi: %v", err)
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, fmt.Errorf("kode order tidak ditemukan: %s", nomorOrder)
+		}
+		return nil, fmt.Errorf("gagal mencari data di database: %v", err)
+	}
+
+	orderOperasi.UraianPembedahanOperatorDua = input.UraianPembedahanOperatorDua
+	orderOperasi.TindakanOperasiOperatorDua = input.TindakanOperasiOperatorDua
+	orderOperasi.UraianPembedahanKeteranganOperatorDua = input.UraianPembedahanKeteranganOperatorDua
+
+	if err := s.database.Table("erm.pasien_operasi").Where("nomor_order = ?", nomorOrder).Updates(&orderOperasi).Error; err != nil {
+		s.logger.Printf("Gagal menyimpan perubahan dokter operator dua: %v", err)
+		return nil, fmt.Errorf("gagal menyimpan perubahan untuk kode order %s: %v", nomorOrder, err)
+	}
+
+	s.logger.Printf("Berhasil update dokter operator dua dengan Nomor Order: %s", nomorOrder)
+	return &orderOperasi, nil
+}
+
+func (s *pasienOperasiService) UpdateDokterOperatorTiga(nomorOrder string, input *UpdateDokterOperatorTiga) (*PasienOperasi, error) {
+	s.logger.Printf("Memulai proses update dokter operator tiga dengan Nomor Order: %s", nomorOrder)
+
+	var orderOperasi PasienOperasi
+	if err := s.database.Table("erm.pasien_operasi").Where("nomor_order = ?", nomorOrder).First(&orderOperasi).Error; err != nil {
+		s.logger.Printf("Gagal mencari data order operasi: %v", err)
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, fmt.Errorf("kode order tidak ditemukan: %s", nomorOrder)
+		}
+		return nil, fmt.Errorf("gagal mencari data di database: %v", err)
+	}
+
+	orderOperasi.UraianPembedahanOperatorTiga = input.UraianPembedahanOperatorTiga
+	orderOperasi.TindakanOperasiOperatorTiga = input.TindakanOperasiOperatorTiga
+	orderOperasi.UraianPembedahanKeteranganOperatorTiga = input.UraianPembedahanKeteranganOperatorTiga
+
+	if err := s.database.Table("erm.pasien_operasi").Where("nomor_order = ?", nomorOrder).Updates(&orderOperasi).Error; err != nil {
+		s.logger.Printf("Gagal menyimpan perubahan dokter operator tiga: %v", err)
+		return nil, fmt.Errorf("gagal menyimpan perubahan untuk kode order %s: %v", nomorOrder, err)
+	}
+
+	s.logger.Printf("Berhasil update dokter operator tiga dengan Nomor Order: %s", nomorOrder)
+	return &orderOperasi, nil
+}
+
+func (s *pasienOperasiService) UpdateDokterOperatorEmpat(nomorOrder string, input *UpdateDokterOperatorEmpat) (*PasienOperasi, error) {
+	s.logger.Printf("Memulai proses update dokter operator empat dengan Nomor Order: %s", nomorOrder)
+
+	var orderOperasi PasienOperasi
+	if err := s.database.Table("erm.pasien_operasi").Where("nomor_order = ?", nomorOrder).First(&orderOperasi).Error; err != nil {
+		s.logger.Printf("Gagal mencari data order operasi: %v", err)
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, fmt.Errorf("kode order tidak ditemukan: %s", nomorOrder)
+		}
+		return nil, fmt.Errorf("gagal mencari data di database: %v", err)
+	}
+
+	orderOperasi.UraianPembedahanOperatorEmpat = input.UraianPembedahanOperatorEmpat
+	orderOperasi.TindakanOperasiOperatorEmpat = input.TindakanOperasiOperatorEmpat
+	orderOperasi.UraianPembedahanKeteranganOperatorEmpat = input.UraianPembedahanKeteranganOperatorEmpat
+
+	if err := s.database.Table("erm.pasien_operasi").Where("nomor_order = ?", nomorOrder).Updates(&orderOperasi).Error; err != nil {
+		s.logger.Printf("Gagal menyimpan perubahan dokter operator empat: %v", err)
+		return nil, fmt.Errorf("gagal menyimpan perubahan untuk kode order %s: %v", nomorOrder, err)
+	}
+
+	s.logger.Printf("Berhasil update dokter operator empat dengan Nomor Order: %s", nomorOrder)
+	return &orderOperasi, nil
+}
+
+func (s *pasienOperasiService) UpdateDokterOperatorLima(nomorOrder string, input *UpdateDokterOperatorLima) (*PasienOperasi, error) {
+	s.logger.Printf("Memulai proses update dokter operator lima dengan Nomor Order: %s", nomorOrder)
+
+	var orderOperasi PasienOperasi
+	if err := s.database.Table("erm.pasien_operasi").Where("nomor_order = ?", nomorOrder).First(&orderOperasi).Error; err != nil {
+		s.logger.Printf("Gagal mencari data order operasi: %v", err)
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, fmt.Errorf("kode order tidak ditemukan: %s", nomorOrder)
+		}
+		return nil, fmt.Errorf("gagal mencari data di database: %v", err)
+	}
+	orderOperasi.UraianPembedahanOperatorLima = input.UraianPembedahanOperatorLima
+	orderOperasi.TindakanOperasiOperatorLima = input.TindakanOperasiOperatorLima
+	orderOperasi.UraianPembedahanKeteranganOperatorLima = input.UraianPembedahanKeteranganOperatorLima
+
+	if err := s.database.Table("erm.pasien_operasi").Where("nomor_order = ?", nomorOrder).Updates(&orderOperasi).Error; err != nil {
+		s.logger.Printf("Gagal menyimpan perubahan dokter operator lima: %v", err)
+		return nil, fmt.Errorf("gagal menyimpan perubahan untuk kode order %s: %v", nomorOrder, err)
+	}
+
+	s.logger.Printf("Berhasil update dokter operator lima dengan Nomor Order: %s", nomorOrder)
 	return &orderOperasi, nil
 }
