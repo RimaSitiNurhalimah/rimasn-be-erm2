@@ -116,25 +116,25 @@ type PasienOperasi struct {
 }
 
 type UpdateDokterOperator struct {
-	NomorOrder                              string `json:"nomor_order" gorm:"column:nomor_order;type:varchar(255);"`
-	SignIn                                  string `json:"sign_in" gorm:"column:sign_in;type:varchar(255);"`
-	SignOut                                 string `json:"sign_out" gorm:"column:sign_out;type:varchar(255);"`
-	TimeOut                                 string `json:"time_out" gorm:"column:time_out;type:varchar(255);"`
-	SelesaiOperasi                          string `json:"selesai_operasi" gorm:"column:selesai_operasi;type:varchar(255);"`
-	DiagnosaPascaBedah                      string `json:"diagnosa_pasca_bedah" gorm:"column:diagnosa_pasca_bedah;type:varchar(255);"`
-	Induksi                                 string `json:"induksi" gorm:"column:induksi;type:varchar(255);"`
-	Extubasi                                string `json:"extubasi" gorm:"column:extubasi;type:varchar(255);"`
-	PosisiPasien                            string `json:"posisi_pasien" gorm:"column:posisi_pasien;type:varchar(255);"`
-	JumlahPendarahanDanTransfusi            string `json:"jumlah_pendarahan_dan_transfusi" gorm:"column:jumlah_pendarahan_dan_transfusi;type:varchar(255);"`
-	UraianPembedahan                        string `json:"uraian_pembedahan" gorm:"column:uraian_pembedahan;type:varchar(255);"`
-	InstruksiPostOperasi                    string `json:"instruksi_post_operasi" gorm:"column:instruksi_post_operasi;type:varchar(255);"`
-	UraianPembedahanKeterangan              string `json:"uraian_pembedahan_keterangan" gorm:"column:uraian_pembedahan_keterangan;type:varchar(255);"`
-	TindakanOperasi                         string `json:"tindakan_operasi" gorm:"column:tindakan_operasi;type:varchar(255);"`
-	Icd9                                    string `json:"icd_9" gorm:"column:icd_9;type:varchar(255);"`
-	Icd10                                   string `json:"icd_10" gorm:"column:icd_10;type:varchar(255);"`
-	TransfusiDarah                          string `json:"transfusi_darah"`
-	JumlahLabuDarah                         string `json:"jumlah_labu_darah"`
-	PA                                      string `json:"pa"`
+	NomorOrder                   string `json:"nomor_order" gorm:"column:nomor_order;type:varchar(255);"`
+	SignIn                       string `json:"sign_in" gorm:"column:sign_in;type:varchar(255);"`
+	SignOut                      string `json:"sign_out" gorm:"column:sign_out;type:varchar(255);"`
+	TimeOut                      string `json:"time_out" gorm:"column:time_out;type:varchar(255);"`
+	SelesaiOperasi               string `json:"selesai_operasi" gorm:"column:selesai_operasi;type:varchar(255);"`
+	DiagnosaPascaBedah           string `json:"diagnosa_pasca_bedah" gorm:"column:diagnosa_pasca_bedah;type:varchar(255);"`
+	Induksi                      string `json:"induksi" gorm:"column:induksi;type:varchar(255);"`
+	Extubasi                     string `json:"extubasi" gorm:"column:extubasi;type:varchar(255);"`
+	PosisiPasien                 string `json:"posisi_pasien" gorm:"column:posisi_pasien;type:varchar(255);"`
+	JumlahPendarahanDanTransfusi string `json:"jumlah_pendarahan_dan_transfusi" gorm:"column:jumlah_pendarahan_dan_transfusi;type:varchar(255);"`
+	UraianPembedahan             string `json:"uraian_pembedahan" gorm:"column:uraian_pembedahan;type:varchar(255);"`
+	InstruksiPostOperasi         string `json:"instruksi_post_operasi" gorm:"column:instruksi_post_operasi;type:varchar(255);"`
+	UraianPembedahanKeterangan   string `json:"uraian_pembedahan_keterangan" gorm:"column:uraian_pembedahan_keterangan;type:varchar(255);"`
+	TindakanOperasi              string `json:"tindakan_operasi" gorm:"column:tindakan_operasi;type:varchar(255);"`
+	Icd9                         string `json:"icd_9" gorm:"column:icd_9;type:varchar(255);"`
+	Icd10                        string `json:"icd_10" gorm:"column:icd_10;type:varchar(255);"`
+	TransfusiDarah               string `json:"transfusi_darah"`
+	JumlahLabuDarah              string `json:"jumlah_labu_darah"`
+	PA                           string `json:"pa"`
 }
 
 type UpdateDokterAnestesi struct {
@@ -229,4 +229,41 @@ type UpdateDokterOperatorLima struct {
 	UraianPembedahanOperatorLima           string `json:"uraian_pembedahan_operator_lima" gorm:"column:uraian_pembedahan_operator_lima;type:text;"`
 	TindakanOperasiOperatorLima            string `json:"tindakan_operasi_operator_lima" gorm:"column:tindakan_operasi_operator_lima;type:text;"`
 	UraianPembedahanKeteranganOperatorLima string `json:"uraian_pembedahan_keterangan_operator_lima" gorm:"column:uraian_pembedahan_keterangan_operator_lima;type:text;"`
+}
+
+type UpdateDokterOperatorByNumber struct {
+	NomorOrder                   string `json:"nomor_order" gorm:"column:nomor_order;type:varchar(255);"`
+	DokterOperator               string `json:"dokter_operator"` // 1, 2, 3, 4, atau 5
+	SignIn                       string `json:"sign_in" gorm:"column:sign_in;type:varchar(255);"`
+	SignOut                      string `json:"sign_out" gorm:"column:sign_out;type:varchar(255);"`
+	TimeOut                      string `json:"time_out" gorm:"column:time_out;type:varchar(255);"`
+	SelesaiOperasi               string `json:"selesai_operasi" gorm:"column:selesai_operasi;type:varchar(255);"`
+	DiagnosaPascaBedah           string `json:"diagnosa_pasca_bedah" gorm:"column:diagnosa_pasca_bedah;type:varchar(255);"`
+	Induksi                      string `json:"induksi" gorm:"column:induksi;type:varchar(255);"`
+	Extubasi                     string `json:"extubasi" gorm:"column:extubasi;type:varchar(255);"`
+	PosisiPasien                 string `json:"posisi_pasien" gorm:"column:posisi_pasien;type:varchar(255);"`
+	JumlahPendarahanDanTransfusi string `json:"jumlah_pendarahan_dan_transfusi" gorm:"column:jumlah_pendarahan_dan_transfusi;type:varchar(255);"`
+	UraianPembedahan             string `json:"uraian_pembedahan" gorm:"column:uraian_pembedahan;type:varchar(255);"`
+	InstruksiPostOperasi         string `json:"instruksi_post_operasi" gorm:"column:instruksi_post_operasi;type:varchar(255);"`
+	UraianPembedahanKeterangan   string `json:"uraian_pembedahan_keterangan" gorm:"column:uraian_pembedahan_keterangan;type:varchar(255);"`
+	TindakanOperasi              string `json:"tindakan_operasi" gorm:"column:tindakan_operasi;type:varchar(255);"`
+	Icd9                         string `json:"icd_9" gorm:"column:icd_9;type:varchar(255);"`
+	Icd10                        string `json:"icd_10" gorm:"column:icd_10;type:varchar(255);"`
+	TransfusiDarah               string `json:"transfusi_darah"`
+	JumlahLabuDarah              string `json:"jumlah_labu_darah"`
+	PA                           string `json:"pa"`
+
+	UraianPembedahanOperatorDua             string `json:"uraian_pembedahan_operator_dua" gorm:"column:uraian_pembedahan_operator_dua;type:text;"`
+	UraianPembedahanOperatorTiga            string `json:"uraian_pembedahan_operator_tiga" gorm:"column:uraian_pembedahan_operator_tiga;type:text;"`
+	UraianPembedahanOperatorEmpat           string `json:"uraian_pembedahan_operator_empat" gorm:"column:uraian_pembedahan_operator_empat;type:text;"`
+	UraianPembedahanOperatorLima            string `json:"uraian_pembedahan_operator_lima" gorm:"column:uraian_pembedahan_operator_lima;type:text;"`
+	UraianPembedahanKeteranganOperatorDua   string `json:"uraian_pembedahan_keterangan_operator_dua" gorm:"column:uraian_pembedahan_keterangan_operator_dua;type:text;"`
+	UraianPembedahanKeteranganOperatorTiga  string `json:"uraian_pembedahan_keterangan_operator_tiga" gorm:"column:uraian_pembedahan_keterangan_operator_tiga;type:text;"`
+	UraianPembedahanKeteranganOperatorEmpat string `json:"uraian_pembedahan_keterangan_operator_empat" gorm:"column:uraian_pembedahan_keterangan_operator_empat;type:text;"`
+	UraianPembedahanKeteranganOperatorLima  string `json:"uraian_pembedahan_keterangan_operator_lima" gorm:"column:uraian_pembedahan_keterangan_operator_lima;type:text;"`
+	PenataAnestesi                          string `json:"penata_anestesi" gorm:"column:penata_anestesi;type:varchar(255);"`
+	TindakanOperasiOperatorDua              string `json:"tindakan_operasi_operator_dua" gorm:"column:tindakan_operasi_operator_dua;type:text;"`
+	TindakanOperasiOperatorTiga             string `json:"tindakan_operasi_operator_tiga" gorm:"column:tindakan_operasi_operator_tiga;type:text;"`
+	TindakanOperasiOperatorEmpat            string `json:"tindakan_operasi_operator_empat" gorm:"column:tindakan_operasi_operator_empat;type:text;"`
+	TindakanOperasiOperatorLima             string `json:"tindakan_operasi_operator_lima" gorm:"column:tindakan_operasi_operator_lima;type:text;"`
 }
