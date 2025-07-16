@@ -30,11 +30,23 @@ func NewPengkajianAwalHemodialisaService(db *gorm.DB) PengkajianAwalHemodialisaS
 
 func (s *pengkajianAwalHemodialisaService) Create(input *PengkajianAwalHemodialisaCreate) (*PengkajianAwalHemodialisa, error) {
 	now := time.Now()
+	if input.NoRegistrasi == "" {
+		return nil, fmt.Errorf("no registrasi tidak boleh kosong")
+	}
+
+	if input.NoRM == "" {
+		return nil, fmt.Errorf("no rm tidak boleh kosong")
+	}
+	if input.Nama == "" {
+		return nil, fmt.Errorf("nama tidak boleh kosong")
+	}
+
 	pengkajian := &PengkajianAwalHemodialisa{
 		ID: now.Format("20060102150405"),
 
 		// Identitas Pasien
 		Nama:                         input.Nama,
+		NoRegistrasi:                 input.NoRegistrasi,
 		NoRM:                         input.NoRM,
 		TglLahir:                     input.TglLahir,
 		JenisKelamin:                 input.JenisKelamin,
