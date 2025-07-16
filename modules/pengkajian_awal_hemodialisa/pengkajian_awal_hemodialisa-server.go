@@ -44,7 +44,7 @@ func (s *PengkajianAwalHemodialisaServer) Init() {
 		pengkajianAwalHemodialisaRouter.DELETE("/delete/:id", pengkajianAwalHemodialisaController.Delete)
 		pengkajianAwalHemodialisaRouter.GET("/getlist", pengkajianAwalHemodialisaController.GetList)
 		pengkajianAwalHemodialisaRouter.GET("/get-by-id/:id", pengkajianAwalHemodialisaController.GetByID)
-		pengkajianAwalHemodialisaRouter.GET("/get-by-norm/:no_rm", pengkajianAwalHemodialisaController.GetByNoRM)
+		pengkajianAwalHemodialisaRouter.GET("/get-by-no-rm/:no_rm", pengkajianAwalHemodialisaController.GetByNoRM)
 		pengkajianAwalHemodialisaRouter.GET("/get-by-no-registrasi/:no_registrasi", pengkajianAwalHemodialisaController.GetByNoRegistrasi)
 	}
 }
