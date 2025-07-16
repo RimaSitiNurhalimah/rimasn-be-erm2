@@ -51,6 +51,8 @@ func (s *orderAmbulanceService) CreateOrderAmbulance(input *OrderAmbulanceCreate
 	orderAmbulance := OrderAmbulance{
 		NomorOrder:        now.Format("20060102150405"),
 		NamaPasien:        input.NamaPasien,
+		KdPetugas:         input.KdPetugas,
+		NamaPetugas:       input.NamaPetugas,
 		NoRegistrasi:      input.NoRegistrasi,
 		CaraBayar:         input.CaraBayar,
 		KdInstalasi:       input.KdInstalasi,
@@ -176,6 +178,8 @@ func (s *orderAmbulanceService) PublishOrder(nomorOrder string) error {
 		Jam:               orderAmbulance.Jam,
 		Alamat:            orderAmbulance.Alamat,
 		TanggalOrder:      orderAmbulance.TanggalOrder,
+		KdPetugas:         orderAmbulance.KdPetugas,
+		NamaPetugas:       orderAmbulance.NamaPetugas,
 	}
 
 	payloadBytes, err := json.Marshal(payload)

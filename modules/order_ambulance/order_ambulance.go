@@ -9,6 +9,8 @@ type OrderAmbulance struct {
 	NamaPasien         string    `json:"nama_pasien" gorm:"column:nama_pasien;type:varchar(255);"`
 	NoRegistrasi       string    `json:"no_registrasi" gorm:"column:no_registrasi;type:varchar(255);"`
 	CaraBayar          string    `json:"cara_bayar" gorm:"type:varchar(20)"`
+	KdPetugas          int64     `json:"kd_petugas" gorm:"type:int"`
+	NamaPetugas        string    `json:"nama_petugas" gorm:"type:varchar(255)"`
 	KdInstalasi        int64     `json:"kd_instalasi" grom:"column:kd_instalasi"`
 	NamaInstalasi      string    `json:"nama_instalasi" grom:"column:nama_instalasi"`
 	KdUnitPelayanan    int64     `json:"kd_unit_pelayanan" grom:"column:kd_unit_pelayanan"`
@@ -47,6 +49,8 @@ type OrderAmbulanceCreate struct {
 	NamaPasien        string `json:"nama_pasien"`
 	NoRegistrasi      string `json:"no_registrasi"`
 	CaraBayar         string `json:"cara_bayar" gorm:"type:varchar(20)"`
+	KdPetugas         int64  `json:"kd_petugas"`
+	NamaPetugas       string `json:"nama_petugas"`
 	KdInstalasi       int64  `json:"kd_instalasi"`
 	NamaInstalasi     string `json:"nama_instalasi"`
 	KdUnitPelayanan   int64  `json:"kd_unit_pelayanan"`
