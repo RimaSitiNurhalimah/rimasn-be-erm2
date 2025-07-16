@@ -5,6 +5,7 @@ import "time"
 type PengkajianAwalHemodialisa struct {
 	ID                                  string `json:"id" gorm:"primaryKey;type:char(14)"`
 	Nama                                string `json:"nama" gorm:"type:text"`
+	NoRegistrasi                        string `json:"no_registrasi" gorm:"type:text"`
 	NoRM                                string `json:"no_rm" gorm:"type:text"`
 	TglLahir                            string `json:"tgl_lahir" gorm:"type:text"`
 	JenisKelamin                        string `json:"jenis_kelamin" gorm:"type:text"`
@@ -156,6 +157,7 @@ type PengkajianAwalHemodialisa struct {
 // PengkajianAwalHemodialisaCreate adalah struktur untuk membuat pengkajian baru
 type PengkajianAwalHemodialisaCreate struct {
 	Nama                                string `json:"nama" gorm:"type:text"`
+	NoRegistrasi						string `json:"no_"`
 	NoRM                                string `json:"no_rm" gorm:"type:text"`
 	TglLahir                            string `json:"tgl_lahir" gorm:"type:text"`
 	JenisKelamin                        string `json:"jenis_kelamin" gorm:"type:text"`

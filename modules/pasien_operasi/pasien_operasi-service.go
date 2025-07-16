@@ -890,10 +890,8 @@ func (s *pasienOperasiService) UpdateDokterOperatorByNumber(nomorOrder string, i
 		return nil, fmt.Errorf("gagal menemukan data: %v", err)
 	}
 
-	// Update fields berdasarkan nomor dokter operator
 	switch input.DokterOperator {
 	case "satu":
-		// Update untuk dokter operator utama (yang sudah ada)
 		orderOperasi.SignIn = input.SignIn
 		orderOperasi.SignOut = input.SignOut
 		orderOperasi.TimeOut = input.TimeOut
@@ -913,22 +911,18 @@ func (s *pasienOperasiService) UpdateDokterOperatorByNumber(nomorOrder string, i
 		orderOperasi.JumlahLabuDarah = input.JumlahLabuDarah
 		orderOperasi.PA = input.PA
 	case "dua":
-		// Update untuk dokter operator dua
 		orderOperasi.UraianPembedahanOperatorDua = input.UraianPembedahanOperatorDua
 		orderOperasi.TindakanOperasiOperatorDua = input.TindakanOperasiOperatorDua
 		orderOperasi.UraianPembedahanKeteranganOperatorDua = input.UraianPembedahanKeteranganOperatorDua
 	case "tiga":
-		// Update untuk dokter operator tiga
 		orderOperasi.UraianPembedahanOperatorTiga = input.UraianPembedahanOperatorTiga
 		orderOperasi.TindakanOperasiOperatorTiga = input.TindakanOperasiOperatorTiga
 		orderOperasi.UraianPembedahanKeteranganOperatorTiga = input.UraianPembedahanKeteranganOperatorTiga
 	case "empat":
-		// Update untuk dokter operator empat
 		orderOperasi.UraianPembedahanOperatorEmpat = input.UraianPembedahanOperatorEmpat
 		orderOperasi.TindakanOperasiOperatorEmpat = input.TindakanOperasiOperatorEmpat
 		orderOperasi.UraianPembedahanKeteranganOperatorEmpat = input.UraianPembedahanKeteranganOperatorEmpat
 	case "lima":
-		// Update untuk dokter operator lima
 		orderOperasi.UraianPembedahanOperatorLima = input.UraianPembedahanOperatorLima
 		orderOperasi.TindakanOperasiOperatorLima = input.TindakanOperasiOperatorLima
 		orderOperasi.UraianPembedahanKeteranganOperatorLima = input.UraianPembedahanKeteranganOperatorLima
@@ -943,7 +937,6 @@ func (s *pasienOperasiService) UpdateDokterOperatorByNumber(nomorOrder string, i
 		return nil, fmt.Errorf("gagal menyimpan perubahan untuk kode order %s: %v", nomorOrder, err)
 	}
 
-	// Get updated data
 	if err := s.database.Table("erm.pasien_operasi").
 		Where("nomor_order = ?", nomorOrder).
 		First(&orderOperasi).Error; err != nil {
