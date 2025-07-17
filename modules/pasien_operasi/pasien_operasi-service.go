@@ -926,8 +926,40 @@ func (s *pasienOperasiService) UpdateDokterOperatorByNumber(nomorOrder string, i
 		orderOperasi.UraianPembedahanOperatorLima = input.UraianPembedahanOperatorLima
 		orderOperasi.TindakanOperasiOperatorLima = input.TindakanOperasiOperatorLima
 		orderOperasi.UraianPembedahanKeteranganOperatorLima = input.UraianPembedahanKeteranganOperatorLima
+	case "":
+		orderOperasi.SignIn = input.SignIn
+		orderOperasi.SignOut = input.SignOut
+		orderOperasi.TimeOut = input.TimeOut
+		orderOperasi.SelesaiOperasi = input.SelesaiOperasi
+		orderOperasi.DiagnosaPascaBedah = input.DiagnosaPascaBedah
+		orderOperasi.Induksi = input.Induksi
+		orderOperasi.Extubasi = input.Extubasi
+		orderOperasi.PosisiPasien = input.PosisiPasien
+		orderOperasi.JumlahPendarahanDanTransfusi = input.JumlahPendarahanDanTransfusi
+		orderOperasi.UraianPembedahan = input.UraianPembedahan
+		orderOperasi.InstruksiPostOperasi = input.InstruksiPostOperasi
+		orderOperasi.UraianPembedahanKeterangan = input.UraianPembedahanKeterangan
+		orderOperasi.TindakanOperasi = input.TindakanOperasi
+		orderOperasi.Icd9 = input.Icd9
+		orderOperasi.Icd10 = input.Icd10
+		orderOperasi.TransfusiDarah = input.TransfusiDarah
+		orderOperasi.JumlahLabuDarah = input.JumlahLabuDarah
+		orderOperasi.PA = input.PA
+		orderOperasi.UraianPembedahanOperatorDua = input.UraianPembedahanOperatorDua
+		orderOperasi.TindakanOperasiOperatorDua = input.TindakanOperasiOperatorDua
+		orderOperasi.UraianPembedahanKeteranganOperatorDua = input.UraianPembedahanKeteranganOperatorDua
+		orderOperasi.UraianPembedahanOperatorTiga = input.UraianPembedahanOperatorTiga
+		orderOperasi.TindakanOperasiOperatorTiga = input.TindakanOperasiOperatorTiga
+		orderOperasi.UraianPembedahanKeteranganOperatorTiga = input.UraianPembedahanKeteranganOperatorTiga
+		orderOperasi.UraianPembedahanOperatorEmpat = input.UraianPembedahanOperatorEmpat
+		orderOperasi.TindakanOperasiOperatorEmpat = input.TindakanOperasiOperatorEmpat
+		orderOperasi.UraianPembedahanKeteranganOperatorEmpat = input.UraianPembedahanKeteranganOperatorEmpat
+		orderOperasi.UraianPembedahanOperatorLima = input.UraianPembedahanOperatorLima
+		orderOperasi.TindakanOperasiOperatorLima = input.TindakanOperasiOperatorLima
+		orderOperasi.UraianPembedahanKeteranganOperatorLima = input.UraianPembedahanKeteranganOperatorLima
+
 	default:
-		return nil, fmt.Errorf("nomor dokter operator tidak valid. Harus 1, 2, 3, 4, atau 5")
+		return nil, fmt.Errorf("nomor dokter operator tidak valid. Harus 1, 2, 3, 4, 5")
 	}
 
 	if err := s.database.Table("erm.pasien_operasi").

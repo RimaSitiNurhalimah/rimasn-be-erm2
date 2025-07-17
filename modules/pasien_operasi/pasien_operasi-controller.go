@@ -635,8 +635,8 @@ func (c *PasienOperasiController) UpdateDokterOperatorByNumber(ctx *gin.Context)
 		return
 	}
 
-	if input.DokterOperator != "satu" && input.DokterOperator != "dua" && input.DokterOperator != "tiga" && input.DokterOperator != "empat" && input.DokterOperator != "lima" {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "dokter_operator harus bernilai satu, dua, tiga, empat, atau lima"})
+	if input.DokterOperator != "satu" && input.DokterOperator != "dua" && input.DokterOperator != "tiga" && input.DokterOperator != "empat" && input.DokterOperator != "lima" && input.DokterOperator != "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "dokter_operator harus bernilai satu, dua, tiga, empat, lima atau kosong"})
 		return
 	}
 
