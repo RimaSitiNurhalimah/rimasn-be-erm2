@@ -5,6 +5,7 @@ import "time"
 type ResumeMedisRawatInap struct {
 	ID           string `json:"id"`
 	NoRm         string `json:"no_rm"`
+	CaraBayar    string `json:"cara_bayar"`
 	NoTelepon    string `json:"no_telepon"`
 	NoRegistrasi string `json:"no_registrasi"`
 	Nama         string `json:"nama"`
@@ -104,6 +105,7 @@ type ResumeMedisRawatInap struct {
 
 type ResumeMedisRawatInapCreate struct {
 	NoRm                      string `json:"no_rm"`
+	CaraBayar                 string `json:"cara_bayar"`
 	NoTelepon                 string `json:"no_telepon"`
 	NoRegistrasi              string `json:"no_registrasi"`
 	Nama                      string `json:"nama"`
