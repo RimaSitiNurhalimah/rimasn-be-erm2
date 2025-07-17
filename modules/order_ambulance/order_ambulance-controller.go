@@ -218,7 +218,7 @@ func (c *OrderAmbulanceController) GetListOrderItem(ctx *gin.Context) {
 	}
 
 	response := struct {
-		TotalRow int64                `json:"total_row"`
+		TotalRow int64                 `json:"total_row"`
 		Data     []OrderAmbulanceItems `json:"data"`
 	}{
 		TotalRow: totalRow,
