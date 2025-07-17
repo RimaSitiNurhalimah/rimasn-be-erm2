@@ -67,6 +67,7 @@ func (s *orderAmbulanceService) CreateOrderAmbulance(input *OrderAmbulanceCreate
 		StandarPelayanan:  input.StandarPelayanan,
 		TitikPenjemputan:  input.TitikPenjemputan,
 		TipeMobil:         input.TipeMobil,
+		WaktuOrder:        now.Format("15:04:05"),
 		Draf:              now.Format("02-01-2006 12:29:01"),
 		TanggalOrder:      now.Format("02-01-2006"),
 	}
