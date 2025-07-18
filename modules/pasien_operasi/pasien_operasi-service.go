@@ -33,6 +33,11 @@ type PasienOperasiService interface {
 	GetOperasiByTanggal(tanggal string) ([]PasienOperasiByTanggal, error)
 	GetByNomorOrder(nomorOrder string) (*PasienOperasi, error)
 	SendIntruksiPostOperasi(nomorOrder string, input *UpdateIntruksiPostOperasi) (*PasienOperasi, error)
+	UpdateDokterOperatorDua(nomorOrder string, input *UpdateDokterOperatorDua) (*PasienOperasi, error)
+	UpdateDokterOperatorTiga(nomorOrder string, input *UpdateDokterOperatorTiga) (*PasienOperasi, error)
+	UpdateDokterOperatorEmpat(nomorOrder string, input *UpdateDokterOperatorEmpat) (*PasienOperasi, error)
+	UpdateDokterOperatorLima(nomorOrder string, input *UpdateDokterOperatorLima) (*PasienOperasi, error)
+	UpdateDokterOperatorByNumber(nomorOrder string, input *UpdateDokterOperatorByNumber) (*PasienOperasi, error)
 }
 
 type pasienOperasiService struct {
@@ -317,6 +322,18 @@ func (s *pasienOperasiService) UpdateOperasi(nomorOrder string, input *UpdateOpe
 	orderOperasi.TransfusiDarah = input.TransfusiDarah
 	orderOperasi.JumlahLabuDarah = input.JumlahLabuDarah
 	orderOperasi.PA = input.PA
+	orderOperasi.UraianPembedahanOperatorDua = input.UraianPembedahanOperatorDua
+	orderOperasi.UraianPembedahanOperatorTiga = input.UraianPembedahanOperatorTiga
+	orderOperasi.UraianPembedahanOperatorEmpat = input.UraianPembedahanOperatorEmpat
+	orderOperasi.UraianPembedahanOperatorLima = input.UraianPembedahanOperatorLima
+	orderOperasi.UraianPembedahanKeteranganOperatorDua = input.UraianPembedahanKeteranganOperatorDua
+	orderOperasi.UraianPembedahanKeteranganOperatorTiga = input.UraianPembedahanKeteranganOperatorTiga
+	orderOperasi.UraianPembedahanKeteranganOperatorEmpat = input.UraianPembedahanKeteranganOperatorEmpat
+	orderOperasi.UraianPembedahanKeteranganOperatorLima = input.UraianPembedahanKeteranganOperatorLima
+	orderOperasi.TindakanOperasiOperatorDua = input.TindakanOperasiOperatorDua
+	orderOperasi.TindakanOperasiOperatorTiga = input.TindakanOperasiOperatorTiga
+	orderOperasi.TindakanOperasiOperatorEmpat = input.TindakanOperasiOperatorEmpat
+	orderOperasi.TindakanOperasiOperatorLima = input.TindakanOperasiOperatorLima
 
 	if err := s.database.Table("erm.pasien_operasi").
 		Where("nomor_order = ?", nomorOrder).
@@ -757,5 +774,207 @@ func (s *pasienOperasiService) SendIntruksiPostOperasi(nomorOrder string, input 
 	}
 
 	s.logger.Printf("Berhasil send instruksi post operasi dengan Nomor Order: %s", nomorOrder)
+	return &orderOperasi, nil
+}
+
+func (s *pasienOperasiService) UpdateDokterOperatorDua(nomorOrder string, input *UpdateDokterOperatorDua) (*PasienOperasi, error) {
+	s.logger.Printf("Memulai proses update dokter operator dua dengan Nomor Order: %s", nomorOrder)
+
+	var orderOperasi PasienOperasi
+	if err := s.database.Table("erm.pasien_operasi").Where("nomor_order = ?", nomorOrder).First(&orderOperasi).Error; err != nil {
+		s.logger.Printf("Gagal mencari data order operasi: %v", err)
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, fmt.Errorf("kode order tidak ditemukan: %s", nomorOrder)
+		}
+		return nil, fmt.Errorf("gagal mencari data di database: %v", err)
+	}
+
+	orderOperasi.UraianPembedahanOperatorDua = input.UraianPembedahanOperatorDua
+	orderOperasi.TindakanOperasiOperatorDua = input.TindakanOperasiOperatorDua
+	orderOperasi.UraianPembedahanKeteranganOperatorDua = input.UraianPembedahanKeteranganOperatorDua
+
+	if err := s.database.Table("erm.pasien_operasi").Where("nomor_order = ?", nomorOrder).Updates(&orderOperasi).Error; err != nil {
+		s.logger.Printf("Gagal menyimpan perubahan dokter operator dua: %v", err)
+		return nil, fmt.Errorf("gagal menyimpan perubahan untuk kode order %s: %v", nomorOrder, err)
+	}
+
+	s.logger.Printf("Berhasil update dokter operator dua dengan Nomor Order: %s", nomorOrder)
+	return &orderOperasi, nil
+}
+
+func (s *pasienOperasiService) UpdateDokterOperatorTiga(nomorOrder string, input *UpdateDokterOperatorTiga) (*PasienOperasi, error) {
+	s.logger.Printf("Memulai proses update dokter operator tiga dengan Nomor Order: %s", nomorOrder)
+
+	var orderOperasi PasienOperasi
+	if err := s.database.Table("erm.pasien_operasi").Where("nomor_order = ?", nomorOrder).First(&orderOperasi).Error; err != nil {
+		s.logger.Printf("Gagal mencari data order operasi: %v", err)
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, fmt.Errorf("kode order tidak ditemukan: %s", nomorOrder)
+		}
+		return nil, fmt.Errorf("gagal mencari data di database: %v", err)
+	}
+
+	orderOperasi.UraianPembedahanOperatorTiga = input.UraianPembedahanOperatorTiga
+	orderOperasi.TindakanOperasiOperatorTiga = input.TindakanOperasiOperatorTiga
+	orderOperasi.UraianPembedahanKeteranganOperatorTiga = input.UraianPembedahanKeteranganOperatorTiga
+
+	if err := s.database.Table("erm.pasien_operasi").Where("nomor_order = ?", nomorOrder).Updates(&orderOperasi).Error; err != nil {
+		s.logger.Printf("Gagal menyimpan perubahan dokter operator tiga: %v", err)
+		return nil, fmt.Errorf("gagal menyimpan perubahan untuk kode order %s: %v", nomorOrder, err)
+	}
+
+	s.logger.Printf("Berhasil update dokter operator tiga dengan Nomor Order: %s", nomorOrder)
+	return &orderOperasi, nil
+}
+
+func (s *pasienOperasiService) UpdateDokterOperatorEmpat(nomorOrder string, input *UpdateDokterOperatorEmpat) (*PasienOperasi, error) {
+	s.logger.Printf("Memulai proses update dokter operator empat dengan Nomor Order: %s", nomorOrder)
+
+	var orderOperasi PasienOperasi
+	if err := s.database.Table("erm.pasien_operasi").Where("nomor_order = ?", nomorOrder).First(&orderOperasi).Error; err != nil {
+		s.logger.Printf("Gagal mencari data order operasi: %v", err)
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, fmt.Errorf("kode order tidak ditemukan: %s", nomorOrder)
+		}
+		return nil, fmt.Errorf("gagal mencari data di database: %v", err)
+	}
+
+	orderOperasi.UraianPembedahanOperatorEmpat = input.UraianPembedahanOperatorEmpat
+	orderOperasi.TindakanOperasiOperatorEmpat = input.TindakanOperasiOperatorEmpat
+	orderOperasi.UraianPembedahanKeteranganOperatorEmpat = input.UraianPembedahanKeteranganOperatorEmpat
+
+	if err := s.database.Table("erm.pasien_operasi").Where("nomor_order = ?", nomorOrder).Updates(&orderOperasi).Error; err != nil {
+		s.logger.Printf("Gagal menyimpan perubahan dokter operator empat: %v", err)
+		return nil, fmt.Errorf("gagal menyimpan perubahan untuk kode order %s: %v", nomorOrder, err)
+	}
+
+	s.logger.Printf("Berhasil update dokter operator empat dengan Nomor Order: %s", nomorOrder)
+	return &orderOperasi, nil
+}
+
+func (s *pasienOperasiService) UpdateDokterOperatorLima(nomorOrder string, input *UpdateDokterOperatorLima) (*PasienOperasi, error) {
+	s.logger.Printf("Memulai proses update dokter operator lima dengan Nomor Order: %s", nomorOrder)
+
+	var orderOperasi PasienOperasi
+	if err := s.database.Table("erm.pasien_operasi").Where("nomor_order = ?", nomorOrder).First(&orderOperasi).Error; err != nil {
+		s.logger.Printf("Gagal mencari data order operasi: %v", err)
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, fmt.Errorf("kode order tidak ditemukan: %s", nomorOrder)
+		}
+		return nil, fmt.Errorf("gagal mencari data di database: %v", err)
+	}
+	orderOperasi.UraianPembedahanOperatorLima = input.UraianPembedahanOperatorLima
+	orderOperasi.TindakanOperasiOperatorLima = input.TindakanOperasiOperatorLima
+	orderOperasi.UraianPembedahanKeteranganOperatorLima = input.UraianPembedahanKeteranganOperatorLima
+
+	if err := s.database.Table("erm.pasien_operasi").Where("nomor_order = ?", nomorOrder).Updates(&orderOperasi).Error; err != nil {
+		s.logger.Printf("Gagal menyimpan perubahan dokter operator lima: %v", err)
+		return nil, fmt.Errorf("gagal menyimpan perubahan untuk kode order %s: %v", nomorOrder, err)
+	}
+
+	s.logger.Printf("Berhasil update dokter operator lima dengan Nomor Order: %s", nomorOrder)
+	return &orderOperasi, nil
+}
+
+func (s *pasienOperasiService) UpdateDokterOperatorByNumber(nomorOrder string, input *UpdateDokterOperatorByNumber) (*PasienOperasi, error) {
+	s.logger.Printf("Memulai update dokter operator %d dengan Nomor Order: %s", input.DokterOperator, nomorOrder)
+	var orderOperasi PasienOperasi
+
+	if err := s.database.Table("erm.pasien_operasi").
+		Where("nomor_order = ?", nomorOrder).
+		First(&orderOperasi).Error; err != nil {
+		s.logger.Printf("Gagal menemukan order operasi: %v", err)
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, fmt.Errorf("data dengan kode order %s tidak ditemukan", nomorOrder)
+		}
+		return nil, fmt.Errorf("gagal menemukan data: %v", err)
+	}
+
+	switch input.DokterOperator {
+	case "satu":
+		orderOperasi.SignIn = input.SignIn
+		orderOperasi.SignOut = input.SignOut
+		orderOperasi.TimeOut = input.TimeOut
+		orderOperasi.SelesaiOperasi = input.SelesaiOperasi
+		orderOperasi.DiagnosaPascaBedah = input.DiagnosaPascaBedah
+		orderOperasi.Induksi = input.Induksi
+		orderOperasi.Extubasi = input.Extubasi
+		orderOperasi.PosisiPasien = input.PosisiPasien
+		orderOperasi.JumlahPendarahanDanTransfusi = input.JumlahPendarahanDanTransfusi
+		orderOperasi.UraianPembedahan = input.UraianPembedahan
+		orderOperasi.InstruksiPostOperasi = input.InstruksiPostOperasi
+		orderOperasi.UraianPembedahanKeterangan = input.UraianPembedahanKeterangan
+		orderOperasi.TindakanOperasi = input.TindakanOperasi
+		orderOperasi.Icd9 = input.Icd9
+		orderOperasi.Icd10 = input.Icd10
+		orderOperasi.TransfusiDarah = input.TransfusiDarah
+		orderOperasi.JumlahLabuDarah = input.JumlahLabuDarah
+		orderOperasi.PA = input.PA
+	case "dua":
+		orderOperasi.UraianPembedahanOperatorDua = input.UraianPembedahanOperatorDua
+		orderOperasi.TindakanOperasiOperatorDua = input.TindakanOperasiOperatorDua
+		orderOperasi.UraianPembedahanKeteranganOperatorDua = input.UraianPembedahanKeteranganOperatorDua
+	case "tiga":
+		orderOperasi.UraianPembedahanOperatorTiga = input.UraianPembedahanOperatorTiga
+		orderOperasi.TindakanOperasiOperatorTiga = input.TindakanOperasiOperatorTiga
+		orderOperasi.UraianPembedahanKeteranganOperatorTiga = input.UraianPembedahanKeteranganOperatorTiga
+	case "empat":
+		orderOperasi.UraianPembedahanOperatorEmpat = input.UraianPembedahanOperatorEmpat
+		orderOperasi.TindakanOperasiOperatorEmpat = input.TindakanOperasiOperatorEmpat
+		orderOperasi.UraianPembedahanKeteranganOperatorEmpat = input.UraianPembedahanKeteranganOperatorEmpat
+	case "lima":
+		orderOperasi.UraianPembedahanOperatorLima = input.UraianPembedahanOperatorLima
+		orderOperasi.TindakanOperasiOperatorLima = input.TindakanOperasiOperatorLima
+		orderOperasi.UraianPembedahanKeteranganOperatorLima = input.UraianPembedahanKeteranganOperatorLima
+	case "":
+		orderOperasi.SignIn = input.SignIn
+		orderOperasi.SignOut = input.SignOut
+		orderOperasi.TimeOut = input.TimeOut
+		orderOperasi.SelesaiOperasi = input.SelesaiOperasi
+		orderOperasi.DiagnosaPascaBedah = input.DiagnosaPascaBedah
+		orderOperasi.Induksi = input.Induksi
+		orderOperasi.Extubasi = input.Extubasi
+		orderOperasi.PosisiPasien = input.PosisiPasien
+		orderOperasi.JumlahPendarahanDanTransfusi = input.JumlahPendarahanDanTransfusi
+		orderOperasi.UraianPembedahan = input.UraianPembedahan
+		orderOperasi.InstruksiPostOperasi = input.InstruksiPostOperasi
+		orderOperasi.UraianPembedahanKeterangan = input.UraianPembedahanKeterangan
+		orderOperasi.TindakanOperasi = input.TindakanOperasi
+		orderOperasi.Icd9 = input.Icd9
+		orderOperasi.Icd10 = input.Icd10
+		orderOperasi.TransfusiDarah = input.TransfusiDarah
+		orderOperasi.JumlahLabuDarah = input.JumlahLabuDarah
+		orderOperasi.PA = input.PA
+		orderOperasi.UraianPembedahanOperatorDua = input.UraianPembedahanOperatorDua
+		orderOperasi.TindakanOperasiOperatorDua = input.TindakanOperasiOperatorDua
+		orderOperasi.UraianPembedahanKeteranganOperatorDua = input.UraianPembedahanKeteranganOperatorDua
+		orderOperasi.UraianPembedahanOperatorTiga = input.UraianPembedahanOperatorTiga
+		orderOperasi.TindakanOperasiOperatorTiga = input.TindakanOperasiOperatorTiga
+		orderOperasi.UraianPembedahanKeteranganOperatorTiga = input.UraianPembedahanKeteranganOperatorTiga
+		orderOperasi.UraianPembedahanOperatorEmpat = input.UraianPembedahanOperatorEmpat
+		orderOperasi.TindakanOperasiOperatorEmpat = input.TindakanOperasiOperatorEmpat
+		orderOperasi.UraianPembedahanKeteranganOperatorEmpat = input.UraianPembedahanKeteranganOperatorEmpat
+		orderOperasi.UraianPembedahanOperatorLima = input.UraianPembedahanOperatorLima
+		orderOperasi.TindakanOperasiOperatorLima = input.TindakanOperasiOperatorLima
+		orderOperasi.UraianPembedahanKeteranganOperatorLima = input.UraianPembedahanKeteranganOperatorLima
+
+	default:
+		return nil, fmt.Errorf("nomor dokter operator tidak valid. Harus 1, 2, 3, 4, 5")
+	}
+
+	if err := s.database.Table("erm.pasien_operasi").
+		Where("nomor_order = ?", nomorOrder).
+		Updates(&orderOperasi).Error; err != nil {
+		s.logger.Printf("Gagal menyimpan perubahan dokter operator %d: %v", input.DokterOperator, err)
+		return nil, fmt.Errorf("gagal menyimpan perubahan untuk kode order %s: %v", nomorOrder, err)
+	}
+
+	if err := s.database.Table("erm.pasien_operasi").
+		Where("nomor_order = ?", nomorOrder).
+		First(&orderOperasi).Error; err != nil {
+		return nil, fmt.Errorf("gagal mengambil data yang telah diupdate: %v", err)
+	}
+
+	s.logger.Printf("Berhasil mengupdate dokter operator %d dengan Nomor Order: %s", input.DokterOperator, nomorOrder)
 	return &orderOperasi, nil
 }

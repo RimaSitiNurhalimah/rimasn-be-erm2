@@ -51,6 +51,8 @@ func (s *orderAmbulanceService) CreateOrderAmbulance(input *OrderAmbulanceCreate
 	orderAmbulance := OrderAmbulance{
 		NomorOrder:        now.Format("20060102150405"),
 		NamaPasien:        input.NamaPasien,
+		KdPetugas:         input.KdPetugas,
+		NamaPetugas:       input.NamaPetugas,
 		NoRegistrasi:      input.NoRegistrasi,
 		CaraBayar:         input.CaraBayar,
 		KdInstalasi:       input.KdInstalasi,
@@ -64,6 +66,8 @@ func (s *orderAmbulanceService) CreateOrderAmbulance(input *OrderAmbulanceCreate
 		Kelas:             input.Kelas,
 		StandarPelayanan:  input.StandarPelayanan,
 		TitikPenjemputan:  input.TitikPenjemputan,
+		TipeMobil:         input.TipeMobil,
+		WaktuOrder:        now.Format("15:04:05"),
 		Draf:              now.Format("02-01-2006 12:29:01"),
 		TanggalOrder:      now.Format("02-01-2006"),
 	}
@@ -143,6 +147,7 @@ func (s *orderAmbulanceService) UpdateOrder(input *OrderAmbulanceUpdate) (*Order
 	orderAmbulance.Jam = input.Jam
 	orderAmbulance.Alamat = input.Alamat
 	orderAmbulance.TitikPenjemputan = input.TitikPenjemputan
+	orderAmbulance.TipeMobil = input.TipeMobil
 
 	if err := s.database.Table("erm.order_ambulance").
 		Where("nomor_order = ?", input.NomorOrder).
@@ -176,6 +181,9 @@ func (s *orderAmbulanceService) PublishOrder(nomorOrder string) error {
 		Jam:               orderAmbulance.Jam,
 		Alamat:            orderAmbulance.Alamat,
 		TanggalOrder:      orderAmbulance.TanggalOrder,
+		KdPetugas:         orderAmbulance.KdPetugas,
+		NamaPetugas:       orderAmbulance.NamaPetugas,
+		TipeMobil:         orderAmbulance.TipeMobil,
 	}
 
 	payloadBytes, err := json.Marshal(payload)

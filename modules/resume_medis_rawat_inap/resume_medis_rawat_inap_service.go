@@ -53,6 +53,39 @@ func (s *resumeMedisRawatInapService) Create(input *ResumeMedisRawatInapCreate) 
 		return nil, fmt.Errorf("data dengan no registrasi %s sudah ada", input.NoRegistrasi)
 	}
 
+	if input.NoRegistrasi == "" {
+		tx.Rollback()
+		return nil, fmt.Errorf("no registrasi tidak boleh kosong")
+	}
+
+	if input.CaraBayar == "" {
+		tx.Rollback()
+		return nil, fmt.Errorf("cara bayar tidak boleh kosong")
+	}
+
+	if input.CaraBayar == "BPJS" || input.CaraBayar == "Bpjs" || input.CaraBayar == "bpjs" {
+		if input.NoSEP == "" {
+			tx.Rollback()
+			return nil, fmt.Errorf("no sep tidak boleh kosong")
+		}
+
+		if input.NoKartu == "" {
+			tx.Rollback()
+			return nil, fmt.Errorf("no kartu tidak boleh kosong")
+		}
+
+		if input.TanggalDijaminSEP == "" {
+			tx.Rollback()
+			return nil, fmt.Errorf("tanggal dijamin sep tidak boleh kosong")
+		}
+
+		if input.TanggalMRS == "" {
+			tx.Rollback()
+			return nil, fmt.Errorf("tanggal mrs tidak boleh kosong")
+		}
+
+	}
+
 	now := time.Now()
 	resumeMedis := &ResumeMedisRawatInap{
 		ID:                        now.Format("20060102150405"),

@@ -34,6 +34,7 @@ import (
 	resumemedisrawatinap "be-erm/modules/resume_medis_rawat_inap"
 	"be-erm/modules/riwayat_kunjungan"
 	"be-erm/modules/surat_rujukan"
+	"be-erm/modules/thallasemia"
 	verifikasiclaimbpjs "be-erm/modules/verifikasi_claim_bpjs"
 	"log"
 
@@ -150,6 +151,7 @@ func (m *modules) Init() {
 	surat_rujukan.NewSuratRujukanServer(api, m.db, m.nc).Init()
 	rencana_kontrol_pasien_umum.NewRencanaKontrolPasienUmumServer(api, m.db, m.nc).Init()
 	riwayat_kunjungan.NewRiwayatKunjunganServer(api, m.db).Init()
+	thallasemia.NewThallasemiaServer(api, m.db).Init()
 }
 
 type Version interface {
@@ -190,6 +192,7 @@ func (v *version) Run() {
 			&pengkajian_non_bedah.PengkajianNonBedah{},
 			&order_radiologi.OrderRadiologi{},
 			&order_radiologi.TindakanOrderRadiologi{},
+			&thallasemia.Thallasemia{},
 		)
 		if err != nil {
 			log.Printf("Failed to auto migrate: %v", err)

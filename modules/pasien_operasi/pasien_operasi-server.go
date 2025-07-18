@@ -46,7 +46,7 @@ func (s *PasienOperasiServer) Init() {
 		orderRadiologi.DELETE("/delete-order/:nomor_order", controller.DeleteOrder)
 		orderRadiologi.GET("/getlist", controller.GetList)
 		orderRadiologi.PUT("/update-operasi", controller.UpdateOperasi)
-		orderRadiologi.PUT("/update-dokter-operator", controller.UpdateDokterOperator)
+		orderRadiologi.PUT("/update-dokter-operator", controller.UpdateDokterOperatorByNumber)
 		orderRadiologi.PUT("/update-anestesi", controller.UpdateAnestesi)
 		orderRadiologi.PUT("/update-selesai/:nomor_order", controller.UpdateSelesai)
 		orderRadiologi.POST("/get-range", controller.GetRange)
@@ -54,5 +54,10 @@ func (s *PasienOperasiServer) Init() {
 		orderRadiologi.GET("/get-operasi-by-tanggal/:tanggal", controller.GetOperasiByTanggal)
 		orderRadiologi.GET("/get-by-nomor-order/:nomor_order", controller.GetByNomorOrder)
 		orderRadiologi.POST("/send-instruksi-post-operasi", controller.SendIntruksiPostOperasi)
+		orderRadiologi.PUT("/update-dokter-operator-dua", controller.UpdateDokterOperatorDua)
+		orderRadiologi.PUT("/update-dokter-operator-tiga", controller.UpdateDokterOperatorTiga)
+		orderRadiologi.PUT("/update-dokter-operator-empat", controller.UpdateDokterOperatorEmpat)
+		orderRadiologi.PUT("/update-dokter-operator-lima", controller.UpdateDokterOperatorLima)
+		orderRadiologi.PUT("/update-dokter-operator-by-number", controller.UpdateDokterOperatorByNumber)
 	}
 }

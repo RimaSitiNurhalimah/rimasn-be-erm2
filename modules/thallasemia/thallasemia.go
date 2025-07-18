@@ -1,0 +1,146 @@
+package thallasemia
+
+import "time"
+
+type Thallasemia struct {
+	ID                           string `json:"id" gorm:"primaryKey;type:char(14)"`
+	NoRM                         string `json:"no_rm" gorm:"type:text"`
+	Nama                         string `json:"nama" gorm:"type:text"`
+	TanggalLahir                 string `json:"tanggal_lahir" gorm:"type:text"`
+	JenisKelamin                 string `json:"jenis_kelamin" gorm:"type:text"`
+	NoRegistrasi                 string `json:"no_registrasi" gorm:"type:text"`
+	KeluhanUtama                 string `json:"keluhan_utama" gorm:"type:text"`
+	RiwayatPenyakitSekarang      string `json:"riwayat_penyakit_sekarang" gorm:"type:text"`
+	PenyakitDahulu               string `json:"penyakit_dahulu" gorm:"type:text"`
+	PenyakitDalamKeluarga        string `json:"penyakit_dalam_keluarga" gorm:"type:text"`
+	PenyakitDalamKeluargaLainnya string `json:"penyakit_dalam_keluarga_lainnya" gorm:"type:text"`
+	OrganKepala                  string `json:"organ_kepala" gorm:"type:text"`
+	OrganKepalaLainnya           string `json:"organ_kepala_lainnya" gorm:"type:text"`
+	OrganMata                    string `json:"organ_mata" gorm:"type:text"`
+	OrganMataLainnya             string `json:"organ_mata_lainnya" gorm:"type:text"`
+	OrganTHT                     string `json:"organ_tht" gorm:"type:text"`
+	OrganTHTLainnya              string `json:"organ_tht_lainnya" gorm:"type:text"`
+	OrganLeher                   string `json:"organ_leher" gorm:"type:text"`
+	OrganLeherLainnya            string `json:"organ_leher_lainnya" gorm:"type:text"`
+	OrganDada                    string `json:"organ_dada" gorm:"type:text"`
+	OrganDadaLainnya             string `json:"organ_dada_lainnya" gorm:"type:text"`
+	OrganJantung                 string `json:"organ_jantung" gorm:"type:text"`
+	OrganJantungLainnya          string `json:"organ_jantung_lainnya" gorm:"type:text"`
+	OrganAbdomen                 string `json:"organ_abdomen" gorm:"type:text"`
+	OrganAbdomenLainnya          string `json:"organ_abdomen_lainnya" gorm:"type:text"`
+	OrganPunggung                string `json:"organ_punggung" gorm:"type:text"`
+	OrganPunggungLainnya         string `json:"organ_punggung_lainnya" gorm:"type:text"`
+	OrganGenetalia               string `json:"organ_genetalia" gorm:"type:text"`
+	OrganGenetaliaLainnya        string `json:"organ_genetalia_lainnya" gorm:"type:text"`
+	OrganEkstremitas             string `json:"organ_ekstremitas" gorm:"type:text"`
+	OrganEkstremitasLainnya      string `json:"organ_ekstremitas_lainnya" gorm:"type:text"`
+	OrganRefleksFisiologi        string `json:"organ_refleks_fisiologi" gorm:"type:text"`
+	OrganRefleksFisiologiLainnya string `json:"organ_refleks_fisiologi_lainnya" gorm:"type:text"`
+	OrganRefleksPatologi         string `json:"organ_refleks_patologi" gorm:"type:text"`
+	OrganRefleksPatologiLainnya  string `json:"organ_refleks_patologi_lainnya" gorm:"type:text"`
+	StatusLokalis                string `json:"status_lokalis" gorm:"type:text"`
+	PemeriksaanPenunjang         string `json:"pemeriksaan_penunjang" gorm:"type:text"`
+	MasalahDiagnosa              string `json:"masalah_diagnosa" gorm:"type:text"`
+	RencanaTataLaksana           string `json:"rencana_tata_laksana" gorm:"type:text"`
+
+	KDDokter    int64  `json:"kd_dokter" gorm:"type:text"`
+	NamaDokter  string `json:"nama_dokter" gorm:"type:text"`
+	KDPetugas   int64  `json:"kd_petugas" gorm:"type:text"`
+	NamaPetugas string `json:"nama_petugas" gorm:"type:text"`
+
+	CreatedAt time.Time `json:"created_at" gorm:"autoCreateTime"`
+	UpdatedAt time.Time `json:"updated_at" gorm:"autoUpdateTime"`
+}
+
+type ThallasemiaCreate struct {
+	NoRM                         string `json:"no_rm" gorm:"type:text"`
+	Nama                         string `json:"nama" gorm:"type:text"`
+	TanggalLahir                 string `json:"tanggal_lahir" gorm:"type:text"`
+	JenisKelamin                 string `json:"jenis_kelamin" gorm:"type:text"`
+	NoRegistrasi                 string `json:"no_registrasi" gorm:"type:text"`
+	KeluhanUtama                 string `json:"keluhan_utama" gorm:"type:text"`
+	RiwayatPenyakitSekarang      string `json:"riwayat_penyakit_sekarang" gorm:"type:text"`
+	PenyakitDahulu               string `json:"penyakit_dahulu" gorm:"type:text"`
+	PenyakitDalamKeluarga        string `json:"penyakit_dalam_keluarga" gorm:"type:text"`
+	PenyakitDalamKeluargaLainnya string `json:"penyakit_dalam_keluarga_lainnya" gorm:"type:text"`
+	OrganKepala                  string `json:"organ_kepala" gorm:"type:text"`
+	OrganKepalaLainnya           string `json:"organ_kepala_lainnya" gorm:"type:text"`
+	OrganMata                    string `json:"organ_mata" gorm:"type:text"`
+	OrganMataLainnya             string `json:"organ_mata_lainnya" gorm:"type:text"`
+	OrganTHT                     string `json:"organ_tht" gorm:"type:text"`
+	OrganTHTLainnya              string `json:"organ_tht_lainnya" gorm:"type:text"`
+	OrganLeher                   string `json:"organ_leher" gorm:"type:text"`
+	OrganLeherLainnya            string `json:"organ_leher_lainnya" gorm:"type:text"`
+	OrganDada                    string `json:"organ_dada" gorm:"type:text"`
+	OrganDadaLainnya             string `json:"organ_dada_lainnya" gorm:"type:text"`
+	OrganJantung                 string `json:"organ_jantung" gorm:"type:text"`
+	OrganJantungLainnya          string `json:"organ_jantung_lainnya" gorm:"type:text"`
+	OrganAbdomen                 string `json:"organ_abdomen" gorm:"type:text"`
+	OrganAbdomenLainnya          string `json:"organ_abdomen_lainnya" gorm:"type:text"`
+	OrganPunggung                string `json:"organ_punggung" gorm:"type:text"`
+	OrganPunggungLainnya         string `json:"organ_punggung_lainnya" gorm:"type:text"`
+	OrganGenetalia               string `json:"organ_genetalia" gorm:"type:text"`
+	OrganGenetaliaLainnya        string `json:"organ_genetalia_lainnya" gorm:"type:text"`
+	OrganEkstremitas             string `json:"organ_ekstremitas" gorm:"type:text"`
+	OrganEkstremitasLainnya      string `json:"organ_ekstremitas_lainnya" gorm:"type:text"`
+	OrganRefleksFisiologi        string `json:"organ_refleks_fisiologi" gorm:"type:text"`
+	OrganRefleksFisiologiLainnya string `json:"organ_refleks_fisiologi_lainnya" gorm:"type:text"`
+	OrganRefleksPatologi         string `json:"organ_refleks_patologi" gorm:"type:text"`
+	OrganRefleksPatologiLainnya  string `json:"organ_refleks_patologi_lainnya" gorm:"type:text"`
+	StatusLokalis                string `json:"status_lokalis" gorm:"type:text"`
+	PemeriksaanPenunjang         string `json:"pemeriksaan_penunjang" gorm:"type:text"`
+	MasalahDiagnosa              string `json:"masalah_diagnosa" gorm:"type:text"`
+	RencanaTataLaksana           string `json:"rencana_tata_laksana" gorm:"type:text"`
+
+	KDDokter    int64  `json:"kd_dokter" gorm:"type:text"`
+	NamaDokter  string `json:"nama_dokter" gorm:"type:text"`
+	KDPetugas   int64  `json:"kd_petugas" gorm:"type:text"`
+	NamaPetugas string `json:"nama_petugas" gorm:"type:text"`
+}
+
+type ThallasemiaUpdate struct {
+	ID                           string `json:"id" binding:"required"`
+	NoRM                         string `json:"no_rm" gorm:"type:text"`
+	Nama                         string `json:"nama" gorm:"type:text"`
+	TanggalLahir                 string `json:"tanggal_lahir" gorm:"type:text"`
+	JenisKelamin                 string `json:"jenis_kelamin" gorm:"type:text"`
+	NoRegistrasi                 string `json:"no_registrasi" gorm:"type:text"`
+	KeluhanUtama                 string `json:"keluhan_utama" gorm:"type:text"`
+	RiwayatPenyakitSekarang      string `json:"riwayat_penyakit_sekarang" gorm:"type:text"`
+	PenyakitDahulu               string `json:"penyakit_dahulu" gorm:"type:text"`
+	PenyakitDalamKeluarga        string `json:"penyakit_dalam_keluarga" gorm:"type:text"`
+	PenyakitDalamKeluargaLainnya string `json:"penyakit_dalam_keluarga_lainnya" gorm:"type:text"`
+	OrganKepala                  string `json:"organ_kepala" gorm:"type:text"`
+	OrganKepalaLainnya           string `json:"organ_kepala_lainnya" gorm:"type:text"`
+	OrganMata                    string `json:"organ_mata" gorm:"type:text"`
+	OrganMataLainnya             string `json:"organ_mata_lainnya" gorm:"type:text"`
+	OrganTHT                     string `json:"organ_tht" gorm:"type:text"`
+	OrganTHTLainnya              string `json:"organ_tht_lainnya" gorm:"type:text"`
+	OrganLeher                   string `json:"organ_leher" gorm:"type:text"`
+	OrganLeherLainnya            string `json:"organ_leher_lainnya" gorm:"type:text"`
+	OrganDada                    string `json:"organ_dada" gorm:"type:text"`
+	OrganDadaLainnya             string `json:"organ_dada_lainnya" gorm:"type:text"`
+	OrganJantung                 string `json:"organ_jantung" gorm:"type:text"`
+	OrganJantungLainnya          string `json:"organ_jantung_lainnya" gorm:"type:text"`
+	OrganAbdomen                 string `json:"organ_abdomen" gorm:"type:text"`
+	OrganAbdomenLainnya          string `json:"organ_abdomen_lainnya" gorm:"type:text"`
+	OrganPunggung                string `json:"organ_punggung" gorm:"type:text"`
+	OrganPunggungLainnya         string `json:"organ_punggung_lainnya" gorm:"type:text"`
+	OrganGenetalia               string `json:"organ_genetalia" gorm:"type:text"`
+	OrganGenetaliaLainnya        string `json:"organ_genetalia_lainnya" gorm:"type:text"`
+	OrganEkstremitas             string `json:"organ_ekstremitas" gorm:"type:text"`
+	OrganEkstremitasLainnya      string `json:"organ_ekstremitas_lainnya" gorm:"type:text"`
+	OrganRefleksFisiologi        string `json:"organ_refleks_fisiologi" gorm:"type:text"`
+	OrganRefleksFisiologiLainnya string `json:"organ_refleks_fisiologi_lainnya" gorm:"type:text"`
+	OrganRefleksPatologi         string `json:"organ_refleks_patologi" gorm:"type:text"`
+	OrganRefleksPatologiLainnya  string `json:"organ_refleks_patologi_lainnya" gorm:"type:text"`
+	StatusLokalis                string `json:"status_lokalis" gorm:"type:text"`
+	PemeriksaanPenunjang         string `json:"pemeriksaan_penunjang" gorm:"type:text"`
+	MasalahDiagnosa              string `json:"masalah_diagnosa" gorm:"type:text"`
+	RencanaTataLaksana           string `json:"rencana_tata_laksana" gorm:"type:text"`
+
+	KDDokter    int64  `json:"kd_dokter" gorm:"type:text"`
+	NamaDokter  string `json:"nama_dokter" gorm:"type:text"`
+	KDPetugas   int64  `json:"kd_petugas" gorm:"type:text"`
+	NamaPetugas string `json:"nama_petugas" gorm:"type:text"`
+}
