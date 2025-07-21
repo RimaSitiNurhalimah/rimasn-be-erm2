@@ -1044,46 +1044,16 @@ func (s *pasienRawatJalanService) GetListKhususCasemix(
 			tanggalAwal, tanggalAkhir)
 	}
 
-	// Count sudah dihandle oleh API terpisah, jadi dikomentari untuk optimasi
-	// err := query.Count(&totalRow).Error
-	// if err != nil {
-	// 	return nil, 0, err
-	// }
-	// todayQuery := s.db.Model(&PasienRawatJalan{})
-
-	// if tanggalRegistrasi != "" {
-	// 	todayQuery = todayQuery.Where("tanggal_registrasi = ?", tanggalRegistrasi)
-	// } else if tanggalAwal != "" && tanggalAkhir != "" {
-	// 	todayQuery = todayQuery.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
-	// 		tanggalAwal, tanggalAkhir)
-	// }
-	// if search != "" {
-	// 	todayQuery = todayQuery.Where("nama_pasien ILIKE ? OR no_rm ILIKE ? OR no_registrasi ILIKE ?",
-	// 		"%"+search+"%", "%"+search+"%", "%"+search+"%")
-	// }
-	// if kdDokter != 0 {
-	// 	todayQuery = todayQuery.Where("kd_dokter = ?", kdDokter)
-	// }
-	// if dokter != "" {
-	// 	todayQuery = todayQuery.Where("dokter ILIKE ?", "%"+dokter+"%")
-	// }
-	// if kdDokterBpjs != "" {
-	// 	todayQuery = todayQuery.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
-	// }
-	// if kdUnitLayanan != "" {
-	// 	todayQuery = todayQuery.Where("kd_unit_layanan IN ?", kdUnitLayananArray)
-	// }
-	// if kdInstansi != "" {
-	// 	todayQuery = todayQuery.Where("kd_instalasi = ?", kdInstansi)
-	// }
-	// if statusLayanan != "" {
-	// 	todayQuery = todayQuery.Where("status_layanan = ?", statusLayanan)
-	// }
+	// Hitung totalRow sebelum Limit/Offset
+	err := query.Count(&totalRow).Error
+	if err != nil {
+		return nil, 0, err
+	}
 
 	if page > 0 {
 		offset = (page - 1) * limit
 	}
-	err := query.Order("created_at ASC").Limit(limit).Offset(offset).Find(&pasienRawatJalan).Error
+	err = query.Order("created_at ASC").Limit(limit).Offset(offset).Find(&pasienRawatJalan).Error
 	if err != nil {
 		return nil, 0, err
 	}
