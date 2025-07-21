@@ -69,6 +69,7 @@ type OrderAmbulanceCreate struct {
 	TitikPenjemputan  string `json:"titik_penjemputan" gorm:"column:titik_penjemputan;type:varchar(255)"`
 	TipeMobil         string `json:"tipe_mobil" gorm:"column:tipe_mobil;type:varchar(255)"`
 	WaktuOrder        string `json:"waktu_order" gorm:"column:waktu_order"`
+	JasaPendamping    string `json:"jasa_pendamping"`
 }
 
 type OrderAmbulanceUpdate struct {
