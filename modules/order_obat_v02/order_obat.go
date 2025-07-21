@@ -54,6 +54,7 @@ type OrderObat struct {
 	PoliFarmasi         string    `json:"poli_farmasi" gorm:"type:varchar(100)"`
 	Iterasi             string    `json:"iterasi" gorm:"column:iterasi;type:varchar(225);"`
 	JumlahIterasi       int64     `json:"jumlah_iterasi" gorm:"column:jumlah_iterasi;type:int;"`
+	NoAntrianApm        string    `json:"no_antrian_apm" gorm:"column:no_antrian_apm;type:varchar(255);"`
 	Asal                string    `json:"asal"`
 	CreatedAt           time.Time `json:"-"`
 	UpdatedAt           time.Time `json:"-"`
@@ -105,6 +106,7 @@ type OrderObatCreate struct {
 	Iterasi             string `json:"iterasi" gorm:"column:iterasi;type:varchar(225);"`
 	JumlahIterasi       int64  `json:"jumlah_iterasi" gorm:"column:jumlah_iterasi;type:int;"`
 	Asal                string `json:"asal"`
+	NoAntrianApm        string `json:"no_antrian_apm" gorm:"column:no_antrian_apm;type:varchar(255);"`
 }
 
 type PayloadOrderObat struct {

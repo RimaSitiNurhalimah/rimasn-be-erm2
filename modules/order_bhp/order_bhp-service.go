@@ -104,6 +104,7 @@ func (s *orderBhpService) CreateOrderBhp(input *OrderBhpCreate) (*OrderBhp, erro
 		TanggalPengambilan:  input.TanggalPengambilan,
 		WaktuPengambilan:    input.WaktuPengambilan,
 		TipeOrder:           input.TipeOrder,
+		NoAntrianApm:        input.NoAntrianApm,
 		Asal:                "ERM",
 		CreatedAt:           now,
 	}
@@ -457,6 +458,7 @@ func (s *orderBhpService) SendOrderBhp(nomorOrder string) error {
 			TanggalPengambilan: orderBhp.TanggalPengambilan,
 			WaktuPengambilan:   orderBhp.WaktuPengambilan,
 			TipeOrder:          orderBhp.TipeOrder,
+			NoAntrianApm:       orderBhp.NoAntrianApm,
 			Asal:               "ERM",
 		},
 		OrderBarangBhpList: listOrderBarangBhp,
@@ -540,6 +542,7 @@ func (s *orderBhpService) SendBillingBhp(nomorOrder string) error {
 			TanggalPengambilan:  orderBhp.TanggalPengambilan,
 			WaktuPengambilan:    orderBhp.WaktuPengambilan,
 			TipeOrder:           orderBhp.TipeOrder,
+			NoAntrianApm:        orderBhp.NoAntrianApm,
 			Asal:                "ERM",
 			Diterima:            now.Format("15:04:05"),
 			Selesai:             now.Format("15:04:05"),

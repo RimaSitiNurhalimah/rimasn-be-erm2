@@ -60,6 +60,7 @@ type OrderLab struct {
 	Agama                 string    `json:"agama" gorm:"column:agama;type:varchar(255);"`
 	Bangsa                string    `json:"bangsa"`
 	Suku                  string    `json:"suku"`
+	NoAntrianApm          string    `json:"no_antrian_apm" gorm:"column:no_antrian_apm;type:varchar(225);"`
 	CreatedAt             time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt             time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -118,6 +119,7 @@ type OrderLabCreate struct {
 	Agama                 string `json:"agama" gorm:"column:agama;type:varchar(255);"`
 	Bangsa                string `json:"bangsa"`
 	Suku                  string `json:"suku"`
+	NoAntrianApm          string `json:"no_antrian_apm" gorm:"column:no_antrian_apm;type:varchar(225);"`
 }
 
 type OrderLabUpdate struct {
