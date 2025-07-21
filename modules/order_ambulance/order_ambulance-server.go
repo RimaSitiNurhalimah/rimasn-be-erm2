@@ -42,6 +42,12 @@ func (s *OrderAmbunceServer) Init() {
 		if err_2 != nil {
 			log.Printf("Failed to auto migrate Order Ambulance Item: %v", err)
 		}
+
+		// Auto migrate untuk PetugasMedisAmbulance
+		err_3 := s.database.AutoMigrate(&PetugasMedisAmbulance{})
+		if err_3 != nil {
+			log.Printf("Failed to auto migrate Petugas Medis Ambulance: %v", err)
+		}
 	}
 	service2 := NewOrderAmbulanceService(s.database, s.nc)
 	controller := NewOrderAmbulanceController(service2)
@@ -60,5 +66,12 @@ func (s *OrderAmbunceServer) Init() {
 		orderAmbunce.GET("/get-item-by-id/:id", controller.GetOrderItemByID)
 		orderAmbunce.PUT("/update-item", controller.UpdateOrderItem)
 		orderAmbunce.DELETE("/delete-item/:id", controller.DeleteOrderItem)
+
+		// petugas ambulance
+		orderAmbunce.POST("/create-petugas-medis-ambulance", controller.CreatePetugasAmbulance)
+		orderAmbunce.GET("/getlist-petugas-medis-ambulance-by-nomor-order/:nomor_order", controller.GetListPetugasAmbulance)
+		orderAmbunce.GET("/get-petugas-medis-ambulance-by-id/:id", controller.GetPetugasAmbulanceByID)
+		orderAmbunce.PUT("/update-petugas-medis-ambulance", controller.UpdatePetugasAmbulance)
+		orderAmbunce.DELETE("/delete-petugas-medis-ambulance/:id", controller.DeletePetugasAmbulance)
 	}
 }

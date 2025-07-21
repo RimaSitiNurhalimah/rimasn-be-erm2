@@ -275,3 +275,116 @@ func (c *OrderAmbulanceController) DeleteOrderItem(ctx *gin.Context) {
 
 	ctx.JSON(http.StatusOK, gin.H{"message": "Item berhasil dihapus"})
 }
+
+func (c *OrderAmbulanceController) CreatePetugasAmbulance(ctx *gin.Context) {
+	var input PetugasMedisAmbulance
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
+		return
+	}
+
+	petugasMedisAmbulance, err := c.service.CreatePetugasAmbulance(&input)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal membuat petugas medis ambulance: " + err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"data": petugasMedisAmbulance})
+}
+
+func (c *OrderAmbulanceController) GetListPetugasAmbulance(ctx *gin.Context) {
+	nomorOrder := ctx.Param("nomor_order")
+	limitStr := ctx.Query("limit")
+	offsetStr := ctx.Query("offset")
+	pageStr := ctx.Query("page")
+	search := ctx.Query("search")
+
+	limit := 10
+	offset := 0
+	page := 0
+
+	if limitStr != "" {
+		l, err := strconv.Atoi(limitStr)
+		if err == nil {
+			limit = l
+		}
+	}
+
+	if offsetStr != "" {
+		o, err := strconv.Atoi(offsetStr)
+		if err == nil {
+			offset = o
+		}
+	}
+
+	if pageStr != "" {
+		p, err := strconv.Atoi(pageStr)
+		if err == nil {
+			page = p
+		}
+	}
+
+	list, totalRow, err := c.service.GetListPetugasAmbulance(nomorOrder, limit, offset, page, search)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	response := struct {
+		TotalRow int64                   `json:"total_row"`
+		Data     []PetugasMedisAmbulance `json:"data"`
+	}{
+		TotalRow: totalRow,
+		Data:     list,
+	}
+
+	ctx.JSON(http.StatusOK, response)
+}
+
+func (c *OrderAmbulanceController) GetPetugasAmbulanceByID(ctx *gin.Context) {
+	id := ctx.Param("id")
+	if id == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "id tidak boleh kosong"})
+		return
+	}
+
+	petugasMedisAmbulance, err := c.service.GetPetugasAmbulanceByID(id)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"data": petugasMedisAmbulance})
+}
+
+func (c *OrderAmbulanceController) UpdatePetugasAmbulance(ctx *gin.Context) {
+	var input PetugasMedisAmbulance
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
+		return
+	}
+
+	petugasMedisAmbulance, err := c.service.UpdatePetugasAmbulance(&input)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal memperbarui petugas medis ambulance: " + err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"data": petugasMedisAmbulance})
+}
+
+func (c *OrderAmbulanceController) DeletePetugasAmbulance(ctx *gin.Context) {
+	id := ctx.Param("id")
+	if id == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "id tidak boleh kosong"})
+		return
+	}
+
+	err := c.service.DeletePetugasAmbulance(id)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal menghapus petugas medis ambulance: " + err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"message": "Petugas medis ambulance berhasil dihapus"})
+}
