@@ -59,5 +59,6 @@ func (s *PasienOperasiServer) Init() {
 		orderRadiologi.PUT("/update-dokter-operator-empat", controller.UpdateDokterOperatorEmpat)
 		orderRadiologi.PUT("/update-dokter-operator-lima", controller.UpdateDokterOperatorLima)
 		orderRadiologi.PUT("/update-dokter-operator-by-number", controller.UpdateDokterOperatorByNumber)
+
 	}
 }
