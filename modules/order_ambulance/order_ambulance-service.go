@@ -24,6 +24,13 @@ type OrderAmbulanceService interface {
 	GetOrderAmbulanceItemByID(id string) (*OrderAmbulanceItems, error)
 	UpdateOrderAmbulanceItem(input *OrderAmbulanceItemsUpdate) (*OrderAmbulanceItems, error)
 	DeleteOrderAmbulanceItem(id string) error
+
+	// petugas ambulance
+	CreatePetugasAmbulance(input *PetugasMedisAmbulance) (*PetugasMedisAmbulance, error)
+	GetListPetugasAmbulance(nomorOrder string, limit, offset, page int, search string) ([]PetugasMedisAmbulance, int64, error)
+	GetPetugasAmbulanceByID(id string) (*PetugasMedisAmbulance, error)
+	UpdatePetugasAmbulance(input *PetugasMedisAmbulance) (*PetugasMedisAmbulance, error)
+	DeletePetugasAmbulance(id string) error
 }
 
 type orderAmbulanceService struct {
@@ -67,6 +74,7 @@ func (s *orderAmbulanceService) CreateOrderAmbulance(input *OrderAmbulanceCreate
 		StandarPelayanan:  input.StandarPelayanan,
 		TitikPenjemputan:  input.TitikPenjemputan,
 		TipeMobil:         input.TipeMobil,
+		JasaPendamping:    input.JasaPendamping,
 		WaktuOrder:        now.Format("15:04:05"),
 		Draf:              now.Format("02-01-2006 12:29:01"),
 		TanggalOrder:      now.Format("02-01-2006"),
@@ -414,6 +422,131 @@ func (s *orderAmbulanceService) DeleteOrderAmbulanceItem(id string) error {
 
 	if err := s.database.Table("erm.order_ambulance_items").Where("id = ?", id).Delete(&OrderAmbulanceItems{}).Error; err != nil {
 		return fmt.Errorf("gagal menghapus data dengan id %s: %v", id, err)
+	}
+
+	return nil
+}
+
+func (s *orderAmbulanceService) CreatePetugasAmbulance(input *PetugasMedisAmbulance) (*PetugasMedisAmbulance, error) {
+	var existingPetugas PetugasMedisAmbulance
+	err := s.database.Table("erm.petugas_medis_ambulance").
+		Where("nomor_order = ? AND tipe_petugas_medis = ? AND kd_petugas_medis = ?", input.NomorOrder, input.TipePetugasMedis, input.KDPetugasMedis).
+		First(&existingPetugas).Error
+
+	if err == nil {
+		return nil, fmt.Errorf("petugas medis dengan nomor order %s dan tipe %s sudah ada kd_petugas_medis %d", input.NomorOrder, input.TipePetugasMedis, input.KDPetugasMedis)
+	} else if !errors.Is(err, gorm.ErrRecordNotFound) {
+		return nil, fmt.Errorf("gagal mencari petugas medis: %v", err)
+	}
+
+	if input.NomorOrder == "" {
+		return nil, fmt.Errorf("nomor order tidak boleh kosong")
+	}
+
+	if input.TipePetugasMedis == "" {
+		return nil, fmt.Errorf("tipe petugas medis tidak boleh kosong")
+	}
+
+	if input.KDPetugasMedis == 0 {
+		return nil, fmt.Errorf("kd petugas medis tidak boleh 0")
+	}
+
+	if input.NamaPetugasMedis == "" {
+		return nil, fmt.Errorf("nama petugas medis tidak boleh kosong")
+	}
+
+	now := time.Now().Format("20060102150405")
+
+	petugasMedisAmbulance := PetugasMedisAmbulance{
+		ID:               now,
+		NomorOrder:       input.NomorOrder,
+		TipePetugasMedis: input.TipePetugasMedis,
+		KDPetugasMedis:   input.KDPetugasMedis,
+		NamaPetugasMedis: input.NamaPetugasMedis,
+	}
+
+	if err := s.database.Table("erm.petugas_medis_ambulance").Create(&petugasMedisAmbulance).Error; err != nil {
+		return nil, fmt.Errorf("gagal membuat petugas medis ambulance: %v", err)
+	}
+
+	return &petugasMedisAmbulance, nil
+}
+
+func (s *orderAmbulanceService) GetListPetugasAmbulance(nomorOrder string, limit, offset, page int, search string) ([]PetugasMedisAmbulance, int64, error) {
+	var petugasMedisAmbulance []PetugasMedisAmbulance
+	var totalRow int64
+
+	query := s.database.Table("erm.petugas_medis_ambulance").Model(&PetugasMedisAmbulance{})
+
+	if nomorOrder != "" {
+		query = query.Where("nomor_order = ?", nomorOrder)
+	}
+
+	if search != "" {
+		query = query.Where("nama_petugas_medis LIKE ? OR tipe_petugas_medis LIKE ?", "%"+search+"%", "%"+search+"%")
+	}
+
+	if err := query.Count(&totalRow).Error; err != nil {
+		return nil, 0, fmt.Errorf("gagal mencari petugas medis ambulance: %v", err)
+	}
+
+	if page > 0 {
+		offset = (page - 1) * limit
+	}
+
+	if err := query.Limit(limit).Offset(offset).Order("id DESC").Find(&petugasMedisAmbulance).Error; err != nil {
+		return nil, 0, fmt.Errorf("gagal mengambil data petugas medis ambulance: %v", err)
+	}
+
+	return petugasMedisAmbulance, totalRow, nil
+}
+
+func (s *orderAmbulanceService) GetPetugasAmbulanceByID(id string) (*PetugasMedisAmbulance, error) {
+	var petugasMedisAmbulance PetugasMedisAmbulance
+
+	if err := s.database.Table("erm.petugas_medis_ambulance").Where("id = ?", id).First(&petugasMedisAmbulance).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, fmt.Errorf("data dengan id %s tidak ditemukan", id)
+		}
+		return nil, fmt.Errorf("gagal mencari petugas medis ambulance: %v", err)
+	}
+
+	return &petugasMedisAmbulance, nil
+}
+
+func (s *orderAmbulanceService) UpdatePetugasAmbulance(input *PetugasMedisAmbulance) (*PetugasMedisAmbulance, error) {
+	var petugasMedisAmbulance PetugasMedisAmbulance
+
+	if err := s.database.Table("erm.petugas_medis_ambulance").
+		Where("id = ?", input.ID).
+		First(&petugasMedisAmbulance).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return nil, fmt.Errorf("data dengan id %s tidak ditemukan", input.ID)
+		}
+		return nil, fmt.Errorf("gagal menemukan data: %v", err)
+	}
+
+	petugasMedisAmbulance.NomorOrder = input.NomorOrder
+	petugasMedisAmbulance.TipePetugasMedis = input.TipePetugasMedis
+	petugasMedisAmbulance.KDPetugasMedis = input.KDPetugasMedis
+	petugasMedisAmbulance.NamaPetugasMedis = input.NamaPetugasMedis
+
+	if err := s.database.Table("erm.petugas_medis_ambulance").
+		Where("id = ?", input.ID).
+		Updates(&petugasMedisAmbulance).Error; err != nil {
+		return nil, fmt.Errorf("gagal menyimpan perubahan untuk id %s: %v", input.ID, err)
+	}
+
+	return &petugasMedisAmbulance, nil
+}
+
+func (s *orderAmbulanceService) DeletePetugasAmbulance(id string) error {
+	if id == "" {
+		return fmt.Errorf("id tidak boleh kosong")
+	}
+
+	if err := s.database.Table("erm.petugas_medis_ambulance").Where("id = ?", id).Delete(&PetugasMedisAmbulance{}).Error; err != nil {
+		return fmt.Errorf("gagal menghapus petugas medis ambulance: %v", err)
 	}
 
 	return nil

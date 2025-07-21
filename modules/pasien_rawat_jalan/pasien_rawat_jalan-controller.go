@@ -510,7 +510,7 @@ func (db *PasienRawatJalanController) GetListKhususCasemix(ctx *gin.Context) {
 		}
 	}
 
-	rawatjalan, _, err := db.service.GetListKhususCasemix(
+	rawatjalan, totalRow, err := db.service.GetListKhususCasemix(
 		limit, offset, page, search, kdDokter, dokter,
 		kdDokterBpjs, kdUnitLayanan, kdInstansi,
 		tanggalAwal, tanggalAkhir, tanggalRegistrasi,
@@ -524,9 +524,11 @@ func (db *PasienRawatJalanController) GetListKhususCasemix(ctx *gin.Context) {
 	}
 
 	response := struct {
-		Data []PasienRawatJalan `json:"data"`
+		TotalRow int64              `json:"total_row"`
+		Data     []PasienRawatJalan `json:"data"`
 	}{
-		Data: rawatjalan,
+		TotalRow: totalRow,
+		Data:     rawatjalan,
 	}
 
 	ctx.JSON(http.StatusOK, response)

@@ -45,6 +45,7 @@ type OrderAmbulance struct {
 	KdPetugasAmbulance   int64     `json:"kd_petugas_ambulance" gorm:"column:kd_petugas_ambulance;type:int"`
 	NamaPetugasAmbulance string    `json:"nama_petugas_ambulance" gorm:"column:nama_petugas_ambulance;type:varchar(255)"`
 	TipeMobil            string    `json:"tipe_mobil" gorm:"column:tipe_mobil;type:varchar(255)"`
+	JasaPendamping       string    `json:"jasa_pendamping" gorm:"column:jasa_pendamping;type:varchar(255)"`
 	CreatedAt            time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt            time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -68,6 +69,7 @@ type OrderAmbulanceCreate struct {
 	TitikPenjemputan  string `json:"titik_penjemputan" gorm:"column:titik_penjemputan;type:varchar(255)"`
 	TipeMobil         string `json:"tipe_mobil" gorm:"column:tipe_mobil;type:varchar(255)"`
 	WaktuOrder        string `json:"waktu_order" gorm:"column:waktu_order"`
+	JasaPendamping    string `json:"jasa_pendamping"`
 }
 
 type OrderAmbulanceUpdate struct {
@@ -116,6 +118,15 @@ type OrderAmbulanceItemsUpdate struct {
 
 // PayloadOrderAmbulance struct untuk publish yang mencakup item
 type PayloadOrderAmbulance struct {
-	OrderAmbulance      OrderAmbulance        `json:"order_ambulance"`
-	OrderAmbulanceItems []OrderAmbulanceItems `json:"list_order_ambulance_items"`
+	OrderAmbulance        OrderAmbulance          `json:"order_ambulance"`
+	OrderAmbulanceItems   []OrderAmbulanceItems   `json:"list_order_ambulance_items"`
+	PetugasMedisAmbulance []PetugasMedisAmbulance `json:"list_petugas_medis_ambulance"`
+}
+
+type PetugasMedisAmbulance struct {
+	ID               string `json:"id"`
+	NomorOrder       string `json:"nomor_order"`
+	TipePetugasMedis string `json:"tipe_petugas_medis"`
+	KDPetugasMedis   int64  `json:"kd_petugas_medis"`
+	NamaPetugasMedis string `json:"nama_petugas_medis"`
 }
