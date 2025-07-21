@@ -311,6 +311,7 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 			Iterasi:             input.Iterasi,
 			JumlahIterasi:       input.JumlahIterasi,
 			Asal:                "ERM",
+			NoAntrianApm:        input.NoAntrianApm,
 			CreatedAt:           now,
 		}
 
@@ -1045,6 +1046,7 @@ func (s *orderObatService) PublishOrderObatBilling(nomorResep string) error {
 			PoliFarmasi:         orderObat.PoliFarmasi,
 			Iterasi:             orderObat.Iterasi,
 			JumlahIterasi:       orderObat.JumlahIterasi,
+			NoAntrianApm:        orderObat.NoAntrianApm,
 			Asal:                "ERM",
 			Selesai:             now.Format("15:04:05"),
 			Diterima:            now.Format("15:04:05"),

@@ -34,6 +34,7 @@ type PasienRawatJalanService interface {
 	BatalLayanan(noRegistrasi string) error
 	SelesaiLayanan(noRegistrasi string) error
 	GetStatusByNoReg(noReg string) (map[string]interface{}, error)
+	BatalKirimCasemix(noRegistrasi string) error
 }
 
 type pasienRawatJalanService struct {
@@ -1307,13 +1308,11 @@ func (s *pasienRawatJalanService) GetStatusByNoReg(noReg string) (map[string]int
 			First(&pasien).Error
 
 		if err == nil {
-			// Data ditemukan
-			tanggalRegistrasi = pasien.TanggalRegistrasi
+			tanggalRegistrasi = pasien.WaktuSelesaiLayanan
 			found = true
 			log.Printf("[INFO] Data ditemukan di tabel %s untuk no_registrasi %s", table, noReg)
 			break
 		} else if !errors.Is(err, gorm.ErrRecordNotFound) {
-			// Jika bukan error "record not found", log error tapi lanjutkan
 			log.Printf("[WARN] Error querying table %s for no_registrasi %s: %v", table, noReg, err)
 		}
 	}
@@ -1322,17 +1321,28 @@ func (s *pasienRawatJalanService) GetStatusByNoReg(noReg string) (map[string]int
 		return nil, fmt.Errorf("tidak ada data pasien untuk nomor registrasi %s di semua tabel", noReg)
 	}
 
-	// Parse tanggal registrasi (format: dd-mm-yyyy)
-	tanggalReg, err := time.Parse("02-01-2006", tanggalRegistrasi)
-	if err != nil {
-		return nil, fmt.Errorf("format tanggal registrasi tidak valid: %v", err)
+	// Jika waktu_selesai_layanan kosong, status = "open"
+	if tanggalRegistrasi == "" || tanggalRegistrasi == "0001-01-01 00:00:00" {
+		result := map[string]interface{}{
+			"waktu_selesai_layanan": tanggalRegistrasi,
+			"status":                "open",
+		}
+		return result, nil
 	}
 
-	// Hitung selisih hari dari tanggal registrasi sampai sekarang
+	// Parse tanggal jika ada data
+	tanggalReg, err := time.Parse("2006-01-02 15:04:05", tanggalRegistrasi)
+	if err != nil {
+		// Coba format alternatif jika format pertama gagal
+		tanggalReg, err = time.Parse("02-01-2006", tanggalRegistrasi)
+		if err != nil {
+			return nil, fmt.Errorf("format tanggal registrasi tidak valid: %v", err)
+		}
+	}
+
 	now := time.Now()
 	selisihHari := int(now.Sub(tanggalReg).Hours() / 24)
 
-	// Tentukan status berdasarkan selisih hari
 	var status string
 	if selisihHari <= 7 {
 		status = "open"
@@ -1341,9 +1351,37 @@ func (s *pasienRawatJalanService) GetStatusByNoReg(noReg string) (map[string]int
 	}
 
 	result := map[string]interface{}{
-		"tanggal_registrasi": tanggalRegistrasi,
-		"status":             status,
+		"waktu_selesai_layanan": tanggalRegistrasi,
+		"status":                status,
 	}
 
 	return result, nil
+}
+
+func (s *pasienRawatJalanService) BatalKirimCasemix(noRegistrasi string) error {
+	if noRegistrasi == "" {
+		return fmt.Errorf("no_registrasi tidak boleh kosong")
+	}
+
+	_, err := s.simrs.DeleteCasemix(noRegistrasi)
+	if err != nil {
+		log.Printf("[ERROR] Gagal menghapus casemix dari SIMRS: %v", err)
+		return fmt.Errorf("gagal menghapus casemix dari SIMRS: %v", err)
+	}
+
+	updates := map[string]interface{}{
+		"kirim_casemix":      "",
+		"keterangan_koreksi": "",
+	}
+
+	result := s.db.Model(&PasienRawatJalan{}).
+		Where("no_registrasi = ?", noRegistrasi).
+		Updates(updates)
+
+	if result.Error != nil {
+		return fmt.Errorf("gagal mengupdate status: %v", result.Error)
+	}
+
+	log.Printf("[INFO] Berhasil membatalkan kirim casemix untuk no_registrasi %s", noRegistrasi)
+	return nil
 }

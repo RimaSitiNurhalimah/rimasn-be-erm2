@@ -43,6 +43,7 @@ type OrderAmhp struct {
 	WaktuPengambilan    string    `json:"waktu_pengambilan" gorm:"column:waktu_pengambilan;type:varchar(255);"`
 	TipeOrder           string    `json:"tipe_order" gorm:"column:tipe_order;type:varchar(255);"`
 	Asal                string    `json:"asal"`
+	NoAntrianApm        string    `json:"no_antrian_apm" gorm:"column:no_antrian_apm;type:varchar(255);"`
 	CreatedAt           time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt           time.Time `json:"-" gorm:"autoCreateTime"`
 }
@@ -81,6 +82,7 @@ type OrderAmhpCreate struct {
 	WaktuPengambilan    string `json:"waktu_pengambilan" gorm:"column:waktu_pengambilan;type:varchar(255);"`
 	TipeOrder           string `json:"tipe_order" gorm:"column:tipe_order;type:varchar(255);"`
 	Asal                string `json:"asal"`
+	NoAntrianApm        string `json:"no_antrian_apm" gorm:"column:no_antrian_apm;type:varchar(255);"`
 }
 
 type OrderAmhpUpdate struct {
