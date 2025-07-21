@@ -70,6 +70,7 @@ func (s *PasienRawatJalanServer) Init() {
 		pasienRawatJalan2Router.GET("/get-by-no-registrasi-all/:no_registrasi", pasienRawatJalanController.GetByNoRegistrasiALL)
 		pasienRawatJalan2Router.GET("/get-by-no-referensi-all/:no_referensi", pasienRawatJalanController.GetByNoReferensiALL)
 		pasienRawatJalan2Router.GET("/get-status/:no_registrasi", pasienRawatJalanController.GetStatusByNoReg)
+		pasienRawatJalan2Router.PUT("/batal-kirim-casemix/:no_registrasi", pasienRawatJalanController.BatalKirimCasemix)
 	}
 
 	pasienRawatJalanAntrianRouter := s.router.Group(s.version + "/pasien-antrian")

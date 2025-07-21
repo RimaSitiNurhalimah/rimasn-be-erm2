@@ -33,7 +33,6 @@ func (s *PasienIGDServer) Init() {
 		log.Fatal("Cannot load config:", err)
 	}
 
-	// Inisialisasi SIMRS client
 	simrsClient := simrs_client.NewClient(configEnv.SimrsBaseUrl)
 
 	if configEnv.IsMigrate == "Y" {

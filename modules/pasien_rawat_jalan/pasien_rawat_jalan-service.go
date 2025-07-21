@@ -34,6 +34,7 @@ type PasienRawatJalanService interface {
 	BatalLayanan(noRegistrasi string) error
 	SelesaiLayanan(noRegistrasi string) error
 	GetStatusByNoReg(noReg string) (map[string]interface{}, error)
+	BatalKirimCasemix(noRegistrasi string) error
 }
 
 type pasienRawatJalanService struct {
@@ -1346,4 +1347,32 @@ func (s *pasienRawatJalanService) GetStatusByNoReg(noReg string) (map[string]int
 	}
 
 	return result, nil
+}
+
+func (s *pasienRawatJalanService) BatalKirimCasemix(noRegistrasi string) error {
+	if noRegistrasi == "" {
+		return fmt.Errorf("no_registrasi tidak boleh kosong")
+	}
+
+	_, err := s.simrs.DeleteCasemix(noRegistrasi)
+	if err != nil {
+		log.Printf("[ERROR] Gagal menghapus casemix dari SIMRS: %v", err)
+		return fmt.Errorf("gagal menghapus casemix dari SIMRS: %v", err)
+	}
+
+	updates := map[string]interface{}{
+		"kirim_casemix":      "",
+		"keterangan_koreksi": "",
+	}
+
+	result := s.db.Model(&PasienRawatJalan{}).
+		Where("no_registrasi = ?", noRegistrasi).
+		Updates(updates)
+
+	if result.Error != nil {
+		return fmt.Errorf("gagal mengupdate status: %v", result.Error)
+	}
+
+	log.Printf("[INFO] Berhasil membatalkan kirim casemix untuk no_registrasi %s", noRegistrasi)
+	return nil
 }
