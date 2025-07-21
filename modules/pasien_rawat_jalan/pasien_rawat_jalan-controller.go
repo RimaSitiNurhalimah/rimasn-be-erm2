@@ -25,6 +25,7 @@ type PasienRawatJalanControllerInterface interface {
 	BatalLayanan(ctx *gin.Context)
 	SelesaiLayanan(ctx *gin.Context)
 	GetStatusByNoReg(ctx *gin.Context)
+	BatalKirimCasemix(ctx *gin.Context)
 }
 
 type PasienRawatJalanController struct {
@@ -621,4 +622,21 @@ func (c *PasienRawatJalanController) GetStatusByNoReg(ctx *gin.Context) {
 	}
 
 	ctx.JSON(http.StatusOK, gin.H{"data": result})
+}
+
+func (c *PasienRawatJalanController) BatalKirimCasemix(ctx *gin.Context) {
+	noRegistrasi := ctx.Param("no_registrasi")
+
+	if noRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
+		return
+	}
+
+	err := c.service.BatalKirimCasemix(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"message": "Berhasil membatalkan kirim casemix"})
 }
