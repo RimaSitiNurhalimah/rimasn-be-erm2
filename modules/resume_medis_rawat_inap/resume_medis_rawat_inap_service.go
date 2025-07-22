@@ -58,11 +58,6 @@ func (s *resumeMedisRawatInapService) Create(input *ResumeMedisRawatInapCreate) 
 		return nil, fmt.Errorf("no registrasi tidak boleh kosong")
 	}
 
-	if input.CaraBayar == "" {
-		tx.Rollback()
-		return nil, fmt.Errorf("cara bayar tidak boleh kosong")
-	}
-
 	if input.CaraBayar == "BPJS" || input.CaraBayar == "Bpjs" || input.CaraBayar == "bpjs" {
 		if input.NoSEP == "" {
 			tx.Rollback()
