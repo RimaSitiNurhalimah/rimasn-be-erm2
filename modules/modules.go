@@ -7,6 +7,8 @@ import (
 	asesmen_keperawatan "be-erm/modules/asesmen_awal_keperawatan_gawat_darurat"
 	asesmenawalmedisdpjp "be-erm/modules/asesmen_awal_medis_dpjp"
 	"be-erm/modules/asesmen_awal_medis_kebidanan"
+	asesmenlanjutanrawatjalandokter "be-erm/modules/asesmen_lanjutan_rawat_jalan_dokter"
+	asesmenlanjutanrawatjalanperawat "be-erm/modules/asesmen_lanjutan_rawat_jalan_perawat"
 	"be-erm/modules/askep_hemodialisa"
 	assesmenawalmedis "be-erm/modules/assesmen_awal_medis"
 	assesmenawalrehabmedis "be-erm/modules/assesmen_awal_rehab_medis"
@@ -154,6 +156,8 @@ func (m *modules) Init() {
 	riwayat_kunjungan.NewRiwayatKunjunganServer(api, m.db).Init()
 	thallasemia.NewThallasemiaServer(api, m.db).Init()
 	pengkajianawalpsikiatri.NewPengkajianAwalPsikiatriServer(api, m.db).Init()
+	asesmenlanjutanrawatjalanperawat.NewAsesmenLanjutanRawatJalanPerawatServer(api, m.db).Init()
+	asesmenlanjutanrawatjalandokter.NewAsesmenLanjutanRawatJalanDokterServer(api, m.db).Init()
 }
 
 type Version interface {
