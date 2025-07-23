@@ -1,4 +1,4 @@
-package pengkajianawalhemodialisa
+package pengkajianawalpsikiatri
 
 import (
 	"net/http"
@@ -7,18 +7,18 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-type PengkajianAwalHemodialisaController struct {
-	service PengkajianAwalHemodialisaService
+type PengkajianAwalPsikiatriController struct {
+	service PengkajianAwalPsikiatriService
 }
 
-func NewPengkajianAwalHemodialisaController(service PengkajianAwalHemodialisaService) *PengkajianAwalHemodialisaController {
-	return &PengkajianAwalHemodialisaController{
+func NewPengkajianAwalPsikiatriController(service PengkajianAwalPsikiatriService) *PengkajianAwalPsikiatriController {
+	return &PengkajianAwalPsikiatriController{
 		service: service,
 	}
 }
 
-func (c *PengkajianAwalHemodialisaController) Create(ctx *gin.Context) {
-	var input PengkajianAwalHemodialisaCreate
+func (c *PengkajianAwalPsikiatriController) Create(ctx *gin.Context) {
+	var input PengkajianAwalPsikiatriCreate
 
 	if err := ctx.ShouldBindJSON(&input); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
@@ -34,8 +34,8 @@ func (c *PengkajianAwalHemodialisaController) Create(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, pengkajian)
 }
 
-func (c *PengkajianAwalHemodialisaController) Update(ctx *gin.Context) {
-	var input PengkajianAwalHemodialisaUpdate
+func (c *PengkajianAwalPsikiatriController) Update(ctx *gin.Context) {
+	var input PengkajianAwalPsikiatriUpdate
 	if err := ctx.ShouldBindJSON(&input); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
 		return
@@ -50,7 +50,7 @@ func (c *PengkajianAwalHemodialisaController) Update(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, pengkajian)
 }
 
-func (c *PengkajianAwalHemodialisaController) Delete(ctx *gin.Context) {
+func (c *PengkajianAwalPsikiatriController) Delete(ctx *gin.Context) {
 	id := ctx.Param("id")
 	if err := c.service.Delete(id); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal menghapus data: " + err.Error()})
@@ -60,7 +60,7 @@ func (c *PengkajianAwalHemodialisaController) Delete(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, gin.H{"message": "Data berhasil dihapus"})
 }
 
-func (c *PengkajianAwalHemodialisaController) GetList(ctx *gin.Context) {
+func (c *PengkajianAwalPsikiatriController) GetList(ctx *gin.Context) {
 	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
 	offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
 	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
@@ -80,7 +80,7 @@ func (c *PengkajianAwalHemodialisaController) GetList(ctx *gin.Context) {
 	})
 }
 
-func (c *PengkajianAwalHemodialisaController) GetByID(ctx *gin.Context) {
+func (c *PengkajianAwalPsikiatriController) GetByID(ctx *gin.Context) {
 	id := ctx.Param("id")
 
 	pengkajian, err := c.service.GetByID(id)
@@ -92,7 +92,7 @@ func (c *PengkajianAwalHemodialisaController) GetByID(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, pengkajian)
 }
 
-func (c *PengkajianAwalHemodialisaController) GetByNoRM(ctx *gin.Context) {
+func (c *PengkajianAwalPsikiatriController) GetByNoRM(ctx *gin.Context) {
 	noRm := ctx.Param("no_rm")
 
 	pengkajian, err := c.service.GetByNoRM(noRm)
@@ -104,7 +104,7 @@ func (c *PengkajianAwalHemodialisaController) GetByNoRM(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, pengkajian)
 }
 
-func (c *PengkajianAwalHemodialisaController) GetByNoRegistrasi(ctx *gin.Context) {
+func (c *PengkajianAwalPsikiatriController) GetByNoRegistrasi(ctx *gin.Context) {
 	noRegistrasi := ctx.Param("no_registrasi")
 
 	pengkajian, err := c.service.GetByNoRegistrasi(noRegistrasi)
