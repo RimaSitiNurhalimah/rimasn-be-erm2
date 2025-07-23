@@ -34,6 +34,7 @@ import (
 	"be-erm/modules/peresepan_hemodialisa"
 	"be-erm/modules/rencana_kontrol"
 	"be-erm/modules/rencana_kontrol_pasien_umum"
+	resepkacamata "be-erm/modules/resep_kaca_mata"
 	resumemedisrawatinap "be-erm/modules/resume_medis_rawat_inap"
 	"be-erm/modules/riwayat_kunjungan"
 	"be-erm/modules/surat_rujukan"
@@ -158,6 +159,7 @@ func (m *modules) Init() {
 	pengkajianawalpsikiatri.NewPengkajianAwalPsikiatriServer(api, m.db).Init()
 	asesmenlanjutanrawatjalanperawat.NewAsesmenLanjutanRawatJalanPerawatServer(api, m.db).Init()
 	asesmenlanjutanrawatjalandokter.NewAsesmenLanjutanRawatJalanDokterServer(api, m.db).Init()
+	resepkacamata.NewResepKacaMataServer(api, m.db).Init()
 }
 
 type Version interface {
