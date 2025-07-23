@@ -1,7 +1,10 @@
 package pengkajianawalpsikiatri
 
+import "time"
+
 type PengkajianAwalPsikiatri struct {
 	ID                          string `json:"id" gorm:"primaryKey;type:char(14)"`
+	NoRegistrasi                string `json:"no_registrasi" gorm:"type:text"`
 	NamaPasien                  string `json:"nama_pasien" gorm:"type:text"`
 	NoRM                        string `json:"no_rm" gorm:"type:text"`
 	TanggalLahir                string `json:"tanggal_lahir" gorm:"type:text"`
@@ -97,50 +100,53 @@ type PengkajianAwalPsikiatri struct {
 	KDPerawatPelengkap          int64  `json:"kd_perawat_pelengkap"`
 	PerawatPelengkap            string `json:"perawat_pelengkap" gorm:"type:text"`
 	// Tambahan field psikiatri
-	KeluhanUtamaPerawat            string `json:"keluhan_utama_perawat" gorm:"type:text"`
-	KeluhanUtamaDokter             string `json:"keluhan_utama_dokter" gorm:"type:text"`
-	RiwayatPenyakitKeluargaPerawat string `json:"riwayat_penyakit_keluarga_perawat" gorm:"type:text"`
-	RiwayatPenyakitKeluargaDokter  string `json:"riwayat_penyakit_keluarga_dokter" gorm:"type:text"`
-	NoPerawat                      string `json:"no_perawat" gorm:"type:text"`
-	NoDokter                       string `json:"no_dokter" gorm:"type:text"`
-	FaktorPencetusan               string `json:"faktor_pencetusan" gorm:"type:text"`
-	FungsiKerja                    string `json:"fungsi_kerja" gorm:"type:text"`
-	RiwayatNapza                   string `json:"riwayat_napza" gorm:"type:text"`
-	LamaPemakaian                  string `json:"lama_pemakaian" gorm:"type:text"`
-	JenisZat                       string `json:"jenis_zat" gorm:"type:text"`
-	CaraPemakaian                  string `json:"cara_pemakaian" gorm:"type:text"`
-	LatarBelakangPemakaian         string `json:"latar_belakang_pemakaian" gorm:"type:text"`
-	FaktorPremorbid                string `json:"faktor_premorbid" gorm:"type:text"`
-	KesanUmum                      string `json:"kesan_umum" gorm:"type:text"`
-	Kesadaran                      string `json:"kesadaran" gorm:"type:text"`
-	Mood                           string `json:"mood" gorm:"type:text"`
-	ProsesPikir                    string `json:"proses_pikir" gorm:"type:text"`
-	Penyerapan                     string `json:"penyerapan" gorm:"type:text"`
-	Intelegensi                    string `json:"intelegensi" gorm:"type:text"`
-	DoronganInsting                string `json:"dorongan_insting" gorm:"type:text"`
-	Psikomotor                     string `json:"psikomotor" gorm:"type:text"`
-	Disposisi                      string `json:"disposisi" gorm:"type:text"`
-	TanggalKeluar                  string `json:"tanggal_keluar" gorm:"type:text"`
-	JamKeluar                      string `json:"jam_keluar" gorm:"type:text"`
-	KontrolPoliklinik              string `json:"kontrol_poliklinik" gorm:"type:text"`
-	KontrolPoliklinikTanggal       string `json:"kontrol_poliklinik_tanggal" gorm:"type:text"`
-	DirawatRuang                   string `json:"dirawat_ruang" gorm:"type:text"`
-	RuangLain                      string `json:"ruang_lain" gorm:"type:text"`
-	MasalahDiagnosaMedis           string `json:"masalah_diagnosa_medis" gorm:"type:text"`
-	Rencana                        string `json:"rencana" gorm:"type:text"`
-	TglPengkajianDokterPoliklinik  string `json:"tgl_pengkajian_dokter_poliklinik" gorm:"type:text"`
-	JamPengkajianDokterPoliklinik  string `json:"jam_pengkajian_dokter_poliklinik" gorm:"type:text"`
-	KDDokterPoliklinik             int64  `json:"kd_dokter_poliklinik"`
-	DokterPoliklinik               string `json:"dokter_poliklinik" gorm:"type:text"`
-	TglPengkajianDokterRuangan     string `json:"tgl_pengkajian_dokter_ruangan" gorm:"type:text"`
-	JamPengkajianDokterRuangan     string `json:"jam_pengkajian_dokter_ruangan" gorm:"type:text"`
-	KDDokterRuangan                int64  `json:"kd_dokter_ruangan"`
-	DokterRuangan                  string `json:"dokter_ruangan" gorm:"type:text"`
+	KeluhanUtamaPerawat            string    `json:"keluhan_utama_perawat" gorm:"type:text"`
+	KeluhanUtamaDokter             string    `json:"keluhan_utama_dokter" gorm:"type:text"`
+	RiwayatPenyakitKeluargaPerawat string    `json:"riwayat_penyakit_keluarga_perawat" gorm:"type:text"`
+	RiwayatPenyakitKeluargaDokter  string    `json:"riwayat_penyakit_keluarga_dokter" gorm:"type:text"`
+	NoPerawat                      string    `json:"no_perawat" gorm:"type:text"`
+	NoDokter                       string    `json:"no_dokter" gorm:"type:text"`
+	FaktorPencetusan               string    `json:"faktor_pencetusan" gorm:"type:text"`
+	FungsiKerja                    string    `json:"fungsi_kerja" gorm:"type:text"`
+	RiwayatNapza                   string    `json:"riwayat_napza" gorm:"type:text"`
+	LamaPemakaian                  string    `json:"lama_pemakaian" gorm:"type:text"`
+	JenisZat                       string    `json:"jenis_zat" gorm:"type:text"`
+	CaraPemakaian                  string    `json:"cara_pemakaian" gorm:"type:text"`
+	LatarBelakangPemakaian         string    `json:"latar_belakang_pemakaian" gorm:"type:text"`
+	FaktorPremorbid                string    `json:"faktor_premorbid" gorm:"type:text"`
+	KesanUmum                      string    `json:"kesan_umum" gorm:"type:text"`
+	Kesadaran                      string    `json:"kesadaran" gorm:"type:text"`
+	Mood                           string    `json:"mood" gorm:"type:text"`
+	ProsesPikir                    string    `json:"proses_pikir" gorm:"type:text"`
+	Penyerapan                     string    `json:"penyerapan" gorm:"type:text"`
+	Intelegensi                    string    `json:"intelegensi" gorm:"type:text"`
+	DoronganInsting                string    `json:"dorongan_insting" gorm:"type:text"`
+	Psikomotor                     string    `json:"psikomotor" gorm:"type:text"`
+	Disposisi                      string    `json:"disposisi" gorm:"type:text"`
+	TanggalKeluar                  string    `json:"tanggal_keluar" gorm:"type:text"`
+	JamKeluar                      string    `json:"jam_keluar" gorm:"type:text"`
+	KontrolPoliklinik              string    `json:"kontrol_poliklinik" gorm:"type:text"`
+	KontrolPoliklinikTanggal       string    `json:"kontrol_poliklinik_tanggal" gorm:"type:text"`
+	DirawatRuang                   string    `json:"dirawat_ruang" gorm:"type:text"`
+	RuangLain                      string    `json:"ruang_lain" gorm:"type:text"`
+	MasalahDiagnosaMedis           string    `json:"masalah_diagnosa_medis" gorm:"type:text"`
+	Rencana                        string    `json:"rencana" gorm:"type:text"`
+	TglPengkajianDokterPoliklinik  string    `json:"tgl_pengkajian_dokter_poliklinik" gorm:"type:text"`
+	JamPengkajianDokterPoliklinik  string    `json:"jam_pengkajian_dokter_poliklinik" gorm:"type:text"`
+	KDDokterPoliklinik             int64     `json:"kd_dokter_poliklinik"`
+	DokterPoliklinik               string    `json:"dokter_poliklinik" gorm:"type:text"`
+	TglPengkajianDokterRuangan     string    `json:"tgl_pengkajian_dokter_ruangan" gorm:"type:text"`
+	JamPengkajianDokterRuangan     string    `json:"jam_pengkajian_dokter_ruangan" gorm:"type:text"`
+	KDDokterRuangan                int64     `json:"kd_dokter_ruangan"`
+	DokterRuangan                  string    `json:"dokter_ruangan" gorm:"type:text"`
+	CreatedAt                      time.Time `json:"-" gorm:"autoCreateTime"`
+	UpdatedAt                      time.Time `json:"-" gorm:"autoUpdateTime"`
 }
 
 // PengkajianAwalPsikiatriCreate adalah struktur untuk membuat pengkajian baru
 type PengkajianAwalPsikiatriCreate struct {
 	NamaPasien                  string `json:"nama_pasien" gorm:"type:text"`
+	NoRegistrasi                string `json:"no_registrasi" gorm:"type:text"`
 	NoRM                        string `json:"no_rm" gorm:"type:text"`
 	TanggalLahir                string `json:"tanggal_lahir" gorm:"type:text"`
 	JenisKelamin                string `json:"jenis_kelamin" gorm:"type:text"`
@@ -233,47 +239,48 @@ type PengkajianAwalPsikiatriCreate struct {
 	JamLengkapPengkajian        string `json:"jam_lengkap_pengkajian" gorm:"type:text"`
 	PerawatPelengkap            string `json:"perawat_pelengkap" gorm:"type:text"`
 	// Tambahan field psikiatri
-	KeluhanUtamaPerawat            string `json:"keluhan_utama_perawat" gorm:"type:text"`
-	KeluhanUtamaDokter             string `json:"keluhan_utama_dokter" gorm:"type:text"`
-	RiwayatPenyakitKeluargaPerawat string `json:"riwayat_penyakit_keluarga_perawat" gorm:"type:text"`
-	RiwayatPenyakitKeluargaDokter  string `json:"riwayat_penyakit_keluarga_dokter" gorm:"type:text"`
-	NoPerawat                      string `json:"no_perawat" gorm:"type:text"`
-	NoDokter                       string `json:"no_dokter" gorm:"type:text"`
-	FaktorPencetusan               string `json:"faktor_pencetusan" gorm:"type:text"`
-	FungsiKerja                    string `json:"fungsi_kerja" gorm:"type:text"`
-	RiwayatNapza                   string `json:"riwayat_napza" gorm:"type:text"`
-	LamaPemakaian                  string `json:"lama_pemakaian" gorm:"type:text"`
-	JenisZat                       string `json:"jenis_zat" gorm:"type:text"`
-	CaraPemakaian                  string `json:"cara_pemakaian" gorm:"type:text"`
-	LatarBelakangPemakaian         string `json:"latar_belakang_pemakaian" gorm:"type:text"`
-	FaktorPremorbid                string `json:"faktor_premorbid" gorm:"type:text"`
-	KesanUmum                      string `json:"kesan_umum" gorm:"type:text"`
-	Kesadaran                      string `json:"kesadaran" gorm:"type:text"`
-	Mood                           string `json:"mood" gorm:"type:text"`
-	ProsesPikir                    string `json:"proses_pikir" gorm:"type:text"`
-	Penyerapan                     string `json:"penyerapan" gorm:"type:text"`
-	Intelegensi                    string `json:"intelegensi" gorm:"type:text"`
-	DoronganInsting                string `json:"dorongan_insting" gorm:"type:text"`
-	Psikomotor                     string `json:"psikomotor" gorm:"type:text"`
-	Disposisi                      string `json:"disposisi" gorm:"type:text"`
-	TanggalKeluar                  string `json:"tanggal_keluar" gorm:"type:text"`
-	JamKeluar                      string `json:"jam_keluar" gorm:"type:text"`
-	KontrolPoliklinik              string `json:"kontrol_poliklinik" gorm:"type:text"`
-	KontrolPoliklinikTanggal       string `json:"kontrol_poliklinik_tanggal" gorm:"type:text"`
-	DirawatRuang                   string `json:"dirawat_ruang" gorm:"type:text"`
-	RuangLain                      string `json:"ruang_lain" gorm:"type:text"`
-	MasalahDiagnosaMedis           string `json:"masalah_diagnosa_medis" gorm:"type:text"`
-	Rencana                        string `json:"rencana" gorm:"type:text"`
-	TglPengkajianDokterPoliklinik  string `json:"tgl_pengkajian_dokter_poliklinik" gorm:"type:text"`
-	JamPengkajianDokterPoliklinik  string `json:"jam_pengkajian_dokter_poliklinik" gorm:"type:text"`
-	KDDokterPoliklinik             int64  `json:"kd_dokter_poliklinik"`
-	DokterPoliklinik               string `json:"dokter_poliklinik" gorm:"type:text"`
-	TglPengkajianDokterRuangan     string `json:"tgl_pengkajian_dokter_ruangan" gorm:"type:text"`
-	JamPengkajianDokterRuangan     string `json:"jam_pengkajian_dokter_ruangan" gorm:"type:text"`
-	KDDokterRuangan                int64  `json:"kd_dokter_ruangan"`
-	DokterRuangan                  string `json:"dokter_ruangan" gorm:"type:text"`
-	KDPerawatPengkaji              int64  `json:"kd_perawat_pengkaji"`
-	KDPerawatPelengkap             int64  `json:"kd_perawat_pelengkap"`
+	KeluhanUtamaPerawat            string    `json:"keluhan_utama_perawat" gorm:"type:text"`
+	KeluhanUtamaDokter             string    `json:"keluhan_utama_dokter" gorm:"type:text"`
+	RiwayatPenyakitKeluargaPerawat string    `json:"riwayat_penyakit_keluarga_perawat" gorm:"type:text"`
+	RiwayatPenyakitKeluargaDokter  string    `json:"riwayat_penyakit_keluarga_dokter" gorm:"type:text"`
+	NoPerawat                      string    `json:"no_perawat" gorm:"type:text"`
+	NoDokter                       string    `json:"no_dokter" gorm:"type:text"`
+	FaktorPencetusan               string    `json:"faktor_pencetusan" gorm:"type:text"`
+	FungsiKerja                    string    `json:"fungsi_kerja" gorm:"type:text"`
+	RiwayatNapza                   string    `json:"riwayat_napza" gorm:"type:text"`
+	LamaPemakaian                  string    `json:"lama_pemakaian" gorm:"type:text"`
+	JenisZat                       string    `json:"jenis_zat" gorm:"type:text"`
+	CaraPemakaian                  string    `json:"cara_pemakaian" gorm:"type:text"`
+	LatarBelakangPemakaian         string    `json:"latar_belakang_pemakaian" gorm:"type:text"`
+	FaktorPremorbid                string    `json:"faktor_premorbid" gorm:"type:text"`
+	KesanUmum                      string    `json:"kesan_umum" gorm:"type:text"`
+	Kesadaran                      string    `json:"kesadaran" gorm:"type:text"`
+	Mood                           string    `json:"mood" gorm:"type:text"`
+	ProsesPikir                    string    `json:"proses_pikir" gorm:"type:text"`
+	Penyerapan                     string    `json:"penyerapan" gorm:"type:text"`
+	Intelegensi                    string    `json:"intelegensi" gorm:"type:text"`
+	DoronganInsting                string    `json:"dorongan_insting" gorm:"type:text"`
+	Psikomotor                     string    `json:"psikomotor" gorm:"type:text"`
+	Disposisi                      string    `json:"disposisi" gorm:"type:text"`
+	TanggalKeluar                  string    `json:"tanggal_keluar" gorm:"type:text"`
+	JamKeluar                      string    `json:"jam_keluar" gorm:"type:text"`
+	KontrolPoliklinik              string    `json:"kontrol_poliklinik" gorm:"type:text"`
+	KontrolPoliklinikTanggal       string    `json:"kontrol_poliklinik_tanggal" gorm:"type:text"`
+	DirawatRuang                   string    `json:"dirawat_ruang" gorm:"type:text"`
+	RuangLain                      string    `json:"ruang_lain" gorm:"type:text"`
+	MasalahDiagnosaMedis           string    `json:"masalah_diagnosa_medis" gorm:"type:text"`
+	Rencana                        string    `json:"rencana" gorm:"type:text"`
+	TglPengkajianDokterPoliklinik  string    `json:"tgl_pengkajian_dokter_poliklinik" gorm:"type:text"`
+	JamPengkajianDokterPoliklinik  string    `json:"jam_pengkajian_dokter_poliklinik" gorm:"type:text"`
+	KDDokterPoliklinik             int64     `json:"kd_dokter_poliklinik"`
+	DokterPoliklinik               string    `json:"dokter_poliklinik" gorm:"type:text"`
+	TglPengkajianDokterRuangan     string    `json:"tgl_pengkajian_dokter_ruangan" gorm:"type:text"`
+	JamPengkajianDokterRuangan     string    `json:"jam_pengkajian_dokter_ruangan" gorm:"type:text"`
+	KDDokterRuangan                int64     `json:"kd_dokter_ruangan"`
+	DokterRuangan                  string    `json:"dokter_ruangan" gorm:"type:text"`
+	KDPerawatPengkaji              int64     `json:"kd_perawat_pengkaji"`
+	KDPerawatPelengkap             int64     `json:"kd_perawat_pelengkap"`
+	CreatedAt                      time.Time `json:"-" gorm:"autoCreateTime"`
 }
 
 // PengkajianAwalPsikiatriUpdate adalah struktur untuk update pengkajian
@@ -372,41 +379,182 @@ type PengkajianAwalPsikiatriUpdate struct {
 	JamLengkapPengkajian        string `json:"jam_lengkap_pengkajian" gorm:"type:text"`
 	PerawatPelengkap            string `json:"perawat_pelengkap" gorm:"type:text"`
 	// Tambahan field psikiatri
-	KeluhanUtamaPerawat            string `json:"keluhan_utama_perawat" gorm:"type:text"`
-	KeluhanUtamaDokter             string `json:"keluhan_utama_dokter" gorm:"type:text"`
-	RiwayatPenyakitKeluargaPerawat string `json:"riwayat_penyakit_keluarga_perawat" gorm:"type:text"`
-	RiwayatPenyakitKeluargaDokter  string `json:"riwayat_penyakit_keluarga_dokter" gorm:"type:text"`
-	NoPerawat                      string `json:"no_perawat" gorm:"type:text"`
-	NoDokter                       string `json:"no_dokter" gorm:"type:text"`
-	FaktorPencetusan               string `json:"faktor_pencetusan" gorm:"type:text"`
-	FungsiKerja                    string `json:"fungsi_kerja" gorm:"type:text"`
-	RiwayatNapza                   string `json:"riwayat_napza" gorm:"type:text"`
-	LamaPemakaian                  string `json:"lama_pemakaian" gorm:"type:text"`
-	JenisZat                       string `json:"jenis_zat" gorm:"type:text"`
-	CaraPemakaian                  string `json:"cara_pemakaian" gorm:"type:text"`
-	LatarBelakangPemakaian         string `json:"latar_belakang_pemakaian" gorm:"type:text"`
-	FaktorPremorbid                string `json:"faktor_premorbid" gorm:"type:text"`
-	KesanUmum                      string `json:"kesan_umum" gorm:"type:text"`
-	Kesadaran                      string `json:"kesadaran" gorm:"type:text"`
-	Mood                           string `json:"mood" gorm:"type:text"`
-	ProsesPikir                    string `json:"proses_pikir" gorm:"type:text"`
-	Penyerapan                     string `json:"penyerapan" gorm:"type:text"`
-	Intelegensi                    string `json:"intelegensi" gorm:"type:text"`
-	DoronganInsting                string `json:"dorongan_insting" gorm:"type:text"`
-	Psikomotor                     string `json:"psikomotor" gorm:"type:text"`
-	Disposisi                      string `json:"disposisi" gorm:"type:text"`
-	TanggalKeluar                  string `json:"tanggal_keluar" gorm:"type:text"`
-	JamKeluar                      string `json:"jam_keluar" gorm:"type:text"`
-	KontrolPoliklinik              string `json:"kontrol_poliklinik" gorm:"type:text"`
-	KontrolPoliklinikTanggal       string `json:"kontrol_poliklinik_tanggal" gorm:"type:text"`
-	DirawatRuang                   string `json:"dirawat_ruang" gorm:"type:text"`
-	RuangLain                      string `json:"ruang_lain" gorm:"type:text"`
-	MasalahDiagnosaMedis           string `json:"masalah_diagnosa_medis" gorm:"type:text"`
-	Rencana                        string `json:"rencana" gorm:"type:text"`
-	TglPengkajianDokterPoliklinik  string `json:"tgl_pengkajian_dokter_poliklinik" gorm:"type:text"`
-	JamPengkajianDokterPoliklinik  string `json:"jam_pengkajian_dokter_poliklinik" gorm:"type:text"`
-	DokterPoliklinik               string `json:"dokter_poliklinik" gorm:"type:text"`
-	TglPengkajianDokterRuangan     string `json:"tgl_pengkajian_dokter_ruangan" gorm:"type:text"`
-	JamPengkajianDokterRuangan     string `json:"jam_pengkajian_dokter_ruangan" gorm:"type:text"`
-	DokterRuangan                  string `json:"dokter_ruangan" gorm:"type:text"`
+	KeluhanUtamaPerawat            string    `json:"keluhan_utama_perawat" gorm:"type:text"`
+	KeluhanUtamaDokter             string    `json:"keluhan_utama_dokter" gorm:"type:text"`
+	RiwayatPenyakitKeluargaPerawat string    `json:"riwayat_penyakit_keluarga_perawat" gorm:"type:text"`
+	RiwayatPenyakitKeluargaDokter  string    `json:"riwayat_penyakit_keluarga_dokter" gorm:"type:text"`
+	NoPerawat                      string    `json:"no_perawat" gorm:"type:text"`
+	NoDokter                       string    `json:"no_dokter" gorm:"type:text"`
+	FaktorPencetusan               string    `json:"faktor_pencetusan" gorm:"type:text"`
+	FungsiKerja                    string    `json:"fungsi_kerja" gorm:"type:text"`
+	RiwayatNapza                   string    `json:"riwayat_napza" gorm:"type:text"`
+	LamaPemakaian                  string    `json:"lama_pemakaian" gorm:"type:text"`
+	JenisZat                       string    `json:"jenis_zat" gorm:"type:text"`
+	CaraPemakaian                  string    `json:"cara_pemakaian" gorm:"type:text"`
+	LatarBelakangPemakaian         string    `json:"latar_belakang_pemakaian" gorm:"type:text"`
+	FaktorPremorbid                string    `json:"faktor_premorbid" gorm:"type:text"`
+	KesanUmum                      string    `json:"kesan_umum" gorm:"type:text"`
+	Kesadaran                      string    `json:"kesadaran" gorm:"type:text"`
+	Mood                           string    `json:"mood" gorm:"type:text"`
+	ProsesPikir                    string    `json:"proses_pikir" gorm:"type:text"`
+	Penyerapan                     string    `json:"penyerapan" gorm:"type:text"`
+	Intelegensi                    string    `json:"intelegensi" gorm:"type:text"`
+	DoronganInsting                string    `json:"dorongan_insting" gorm:"type:text"`
+	Psikomotor                     string    `json:"psikomotor" gorm:"type:text"`
+	Disposisi                      string    `json:"disposisi" gorm:"type:text"`
+	TanggalKeluar                  string    `json:"tanggal_keluar" gorm:"type:text"`
+	JamKeluar                      string    `json:"jam_keluar" gorm:"type:text"`
+	KontrolPoliklinik              string    `json:"kontrol_poliklinik" gorm:"type:text"`
+	KontrolPoliklinikTanggal       string    `json:"kontrol_poliklinik_tanggal" gorm:"type:text"`
+	DirawatRuang                   string    `json:"dirawat_ruang" gorm:"type:text"`
+	RuangLain                      string    `json:"ruang_lain" gorm:"type:text"`
+	MasalahDiagnosaMedis           string    `json:"masalah_diagnosa_medis" gorm:"type:text"`
+	Rencana                        string    `json:"rencana" gorm:"type:text"`
+	TglPengkajianDokterPoliklinik  string    `json:"tgl_pengkajian_dokter_poliklinik" gorm:"type:text"`
+	JamPengkajianDokterPoliklinik  string    `json:"jam_pengkajian_dokter_poliklinik" gorm:"type:text"`
+	DokterPoliklinik               string    `json:"dokter_poliklinik" gorm:"type:text"`
+	TglPengkajianDokterRuangan     string    `json:"tgl_pengkajian_dokter_ruangan" gorm:"type:text"`
+	JamPengkajianDokterRuangan     string    `json:"jam_pengkajian_dokter_ruangan" gorm:"type:text"`
+	DokterRuangan                  string    `json:"dokter_ruangan" gorm:"type:text"`
+	UpdatedAt                      time.Time `json:"-" gorm:"autoUpdateTime"`
 }
+
+/*
+Contoh JSON untuk Create Pengkajian Awal Psikiatri:
+
+{
+  "nama_pasien": "John Doe",
+  "no_rm": "123456789",
+  "tanggal_lahir": "1990-01-01",
+  "jenis_kelamin": "Laki-laki",
+  "tanggal": "2024-01-15",
+  "jam": "08:30",
+  "sumber_data": "Pasien",
+  "sumber_data_lainnya": "",
+  "rujukan": "Dari Puskesmas",
+  "rs": "RS Umum Daerah",
+  "diagnosa_rujukan": "Gangguan Kecemasan",
+  "cara_datang": "Jalan",
+  "keluhan_utama": "Sering merasa cemas dan gelisah",
+  "riwayat_penyakit_lalu": "Tidak ada",
+  "riwayat_penyakit_lalu_ket": "",
+  "pernah_dirawat": "Tidak",
+  "pernah_dirawat_diagnosa": "",
+  "pernah_dirawat_kapan": "",
+  "pernah_dirawat_di": "",
+  "pernah_dioperasi": "Tidak",
+  "jenis_operasi": "",
+  "pernah_dioperasi_kapan": "",
+  "dalam_pengobatan": "Ya",
+  "obat": "Alprazolam 0.5mg",
+  "riwayat_penyakit_keluarga": "Tidak ada",
+  "riwayat_penyakit_keluarga_lain": "",
+  "riwayat_alergi": "Tidak ada",
+  "riwayat_alergi_lainnya": "",
+  "reaksi": "",
+  "masalah_perkawinan": "Tidak ada",
+  "masalah_pekawinan_lain": "",
+  "kekerasa_fisik": "Tidak",
+  "mencederai": "Tidak",
+  "trauma": "Tidak",
+  "trauma_ket": "",
+  "gangguan_tidur": "Ya",
+  "gangguan_tidur_ket": "Sulit tidur, sering terbangun",
+  "konsultasi": "Ya",
+  "konsultasi_ket": "Konsultasi dengan psikiater",
+  "status_pernikahan": "Menikah",
+  "anak": "Ya",
+  "jumlah_anak": "2",
+  "umur_waktu_pertama_kawain": "25",
+  "kawin_suami_satu": "Ya",
+  "kawin_suami_dua": "Tidak",
+  "kawin_suami_tiga": "Tidak",
+  "tinggal_bersama": "Keluarga",
+  "tinggal_bersama_lain": "",
+  "tinggal_bersama_ket": "Tinggal dengan istri dan anak",
+  "kebiasaan": "Tidak ada",
+  "kebiasaan_lain": "",
+  "kebiasaan_jumlah_per_hari": "",
+  "hambatan_pembelajaran": "Tidak ada",
+  "hambatan_pembelajaran_lain": "",
+  "dibutuhkan_penerjemah": "Tidak",
+  "dibutuhkan_penerjemah_ket": "",
+  "bahasa_isyarat": "Tidak",
+  "hambatan_edukasi": "Tidak ada",
+  "ada_hambatan": "Tidak",
+  "edukasi_disukai": "Lisan",
+  "kebutuhan_edukasi": "Tentang gangguan kecemasan",
+  "kebutuhan_edukasi_lain": "",
+  "risiko_jatuh": "Rendah",
+  "aktivitas_mobilisasi": "Mandiri",
+  "perlu_bantuan": "Tidak",
+  "alat_bantu": "",
+  "nyeri": "Tidak",
+  "nyeri_kronis_lokasi": "",
+  "nyeri_kronis_frekuensi": "",
+  "nyeri_kronis_durasi": "",
+  "score_nyeri": "0",
+  "nyeri_hilang": "",
+  "nyeri_hilang_ket": "",
+  "penurunan_berat_badan": "Tidak",
+  "skor_penurunan_berat_badan": "0",
+  "asupan_makan_berkurang": "Tidak",
+  "skor_asupan_makan": "0",
+  "total_skor": "0",
+  "diagnosa_khusus": "Tidak ada",
+  "diagnosa_khusus_ket": "",
+  "diagnosa_khusus_lain": "",
+  "sudah_dilaporkan_ke_tim_gizi": "Tidak",
+  "tanggal_jam_dilaporkan": "",
+  "masalah_keperawatan": "Gangguan kecemasan",
+  "tujuan_terukur": "Pasien dapat mengatasi kecemasan",
+  "disusun_rencana_keperawatan": "Ya",
+  "tanggal_pengkajian": "2024-01-15",
+  "jam_pengkajian": "08:30",
+  "perawat_pengkaji": "Suster Sarah",
+  "tanggal_lengkap_pengkajian": "2024-01-15",
+  "jam_lengkap_pengkajian": "09:00",
+  "perawat_pelengkap": "Suster Sarah",
+  "keluhan_utama_perawat": "Pasien mengeluh sering merasa cemas dan gelisah",
+  "keluhan_utama_dokter": "Gangguan kecemasan ringan",
+  "riwayat_penyakit_keluarga_perawat": "Tidak ada riwayat gangguan jiwa dalam keluarga",
+  "riwayat_penyakit_keluarga_dokter": "Tidak ada",
+  "no_perawat": "N001",
+  "no_dokter": "D001",
+  "faktor_pencetusan": "Tekanan kerja",
+  "fungsi_kerja": "Masih dapat bekerja",
+  "riwayat_napza": "Tidak ada",
+  "lama_pemakaian": "",
+  "jenis_zat": "",
+  "cara_pemakaian": "",
+  "latar_belakang_pemakaian": "",
+  "faktor_premorbid": "Kepribadian perfeksionis",
+  "kesan_umum": "Kooperatif",
+  "kesadaran": "Compos mentis",
+  "mood": "Cemas",
+  "proses_pikir": "Logis",
+  "penyerapan": "Baik",
+  "intelegensi": "Normal",
+  "dorongan_insting": "Normal",
+  "psikomotor": "Agitasi ringan",
+  "disposisi": "Rawat jalan",
+  "tanggal_keluar": "",
+  "jam_keluar": "",
+  "kontrol_poliklinik": "Ya",
+  "kontrol_poliklinik_tanggal": "2024-01-22",
+  "dirawat_ruang": "Tidak",
+  "ruang_lain": "",
+  "masalah_diagnosa_medis": "Gangguan kecemasan ringan",
+  "rencana": "Terapi farmakologi dan psikoterapi",
+  "tgl_pengkajian_dokter_poliklinik": "2024-01-15",
+  "jam_pengkajian_dokter_poliklinik": "10:00",
+  "kd_dokter_poliklinik": 1001,
+  "dokter_poliklinik": "dr. Ahmad Sp.KJ",
+  "tgl_pengkajian_dokter_ruangan": "",
+  "jam_pengkajian_dokter_ruangan": "",
+  "kd_dokter_ruangan": 0,
+  "dokter_ruangan": "",
+  "kd_perawat_pengkaji": 2001,
+  "kd_perawat_pelengkap": 2001
+}
+*/
