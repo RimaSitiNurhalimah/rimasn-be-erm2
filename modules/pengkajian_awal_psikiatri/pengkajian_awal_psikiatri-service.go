@@ -42,6 +42,7 @@ func (s *pengkajianAwalPsikiatriService) Create(input *PengkajianAwalPsikiatriCr
 
 		// Identitas Pasien
 		NamaPasien:                    input.NamaPasien,
+		NoRegistrasi:                  input.NoRegistrasi,
 		NoRM:                          input.NoRM,
 		TanggalLahir:                  input.TanggalLahir,
 		JenisKelamin:                  input.JenisKelamin,
@@ -156,7 +157,8 @@ func (s *pengkajianAwalPsikiatriService) Create(input *PengkajianAwalPsikiatriCr
 		TglPengkajianDokterRuangan:    input.TglPengkajianDokterRuangan,
 		JamPengkajianDokterRuangan:    input.JamPengkajianDokterRuangan,
 		DokterRuangan:                 input.DokterRuangan,
-		KDPerawatPengkaji: input.KDPerawatPengkaji,
+		KDPerawatPengkaji:             input.KDPerawatPengkaji,
+		CreatedAt:                     now,
 	}
 
 	if err := s.db.Create(pengkajian).Error; err != nil {
@@ -290,6 +292,7 @@ func (s *pengkajianAwalPsikiatriService) Update(id string, input *PengkajianAwal
 	pengkajian.TglPengkajianDokterRuangan = input.TglPengkajianDokterRuangan
 	pengkajian.JamPengkajianDokterRuangan = input.JamPengkajianDokterRuangan
 	pengkajian.DokterRuangan = input.DokterRuangan
+	pengkajian.UpdatedAt = time.Now()
 
 	if err := s.db.Save(&pengkajian).Error; err != nil {
 		return nil, err

@@ -28,6 +28,7 @@ import (
 	pasienkonsul "be-erm/modules/pasien_konsul"
 	"be-erm/modules/pasien_operasi"
 	pasienrawatbersama "be-erm/modules/pasien_rawat_bersama"
+	pengkajianawalpsikiatri "be-erm/modules/pengkajian_awal_psikiatri"
 	"be-erm/modules/peresepan_hemodialisa"
 	"be-erm/modules/rencana_kontrol"
 	"be-erm/modules/rencana_kontrol_pasien_umum"
@@ -152,6 +153,7 @@ func (m *modules) Init() {
 	rencana_kontrol_pasien_umum.NewRencanaKontrolPasienUmumServer(api, m.db, m.nc).Init()
 	riwayat_kunjungan.NewRiwayatKunjunganServer(api, m.db).Init()
 	thallasemia.NewThallasemiaServer(api, m.db).Init()
+	pengkajianawalpsikiatri.NewPengkajianAwalPsikiatriServer(api, m.db).Init()
 }
 
 type Version interface {
