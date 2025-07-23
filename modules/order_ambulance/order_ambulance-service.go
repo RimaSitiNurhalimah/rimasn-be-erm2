@@ -156,6 +156,7 @@ func (s *orderAmbulanceService) UpdateOrder(input *OrderAmbulanceUpdate) (*Order
 	orderAmbulance.Alamat = input.Alamat
 	orderAmbulance.TitikPenjemputan = input.TitikPenjemputan
 	orderAmbulance.TipeMobil = input.TipeMobil
+	orderAmbulance.JasaPendamping = input.JasaPendamping
 
 	if err := s.database.Table("erm.order_ambulance").
 		Where("nomor_order = ?", input.NomorOrder).
