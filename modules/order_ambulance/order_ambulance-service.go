@@ -236,10 +236,17 @@ func (s *orderAmbulanceService) PublishOrderWithItems(nomorOrder string) error {
 		Find(&orderAmbulanceItems).Error; err != nil {
 		return fmt.Errorf("gagal mencari data items ambulance: %v", err)
 	}
+	var petugasAmbulance []PetugasMedisAmbulance
+	if err := s.database.Table("erm.petugas_medis_ambulance").
+		Where("nomor_order = ?", nomorOrder).
+		Find(&petugasAmbulance).Error; err != nil {
+		return fmt.Errorf("gagal mencari data petugas ambulance: %v", err)
+	}
 
 	payload := PayloadOrderAmbulance{
-		OrderAmbulance:      orderAmbulance,
-		OrderAmbulanceItems: orderAmbulanceItems,
+		OrderAmbulance:        orderAmbulance,
+		OrderAmbulanceItems:   orderAmbulanceItems,
+		PetugasMedisAmbulance: petugasAmbulance,
 	}
 
 	payloadBytes, err := json.Marshal(payload)
