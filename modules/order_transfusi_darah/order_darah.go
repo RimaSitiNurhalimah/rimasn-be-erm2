@@ -93,6 +93,7 @@ type OrderJasaTransfusiDarah struct {
 	Harga            float64   `json:"harga"`
 	JumlahTd         int64     `json:"jumlah_td"`
 	JumlahTdDipenuhi int64     `json:"jumlah_td_dipenuhi"`
+	CaraBayar        string    `json:"cara_bayar"`
 	CreatedAt        time.Time `json:"created_at"`
 	UpdatedAt        time.Time `json:"updated_at"`
 }
@@ -104,6 +105,7 @@ type OrderJasaTransfusiDarahCreate struct {
 	Harga            float64 `json:"harga"`
 	JumlahTd         int64   `json:"jumlah_td"`
 	JumlahTdDipenuhi int64   `json:"jumlah_td_dipenuhi"`
+	CaraBayar        string  `json:"cara_bayar"`
 }
 
 type OrderJasaTransfusiDarahUpdate struct {
@@ -113,6 +115,7 @@ type OrderJasaTransfusiDarahUpdate struct {
 	NamaTindakan string  `json:"nama_tindakan"`
 	Harga        float64 `json:"harga"`
 	JumlahTd     int64   `json:"jumlah_td"`
+	CaraBayar    string  `json:""cara_bayar`
 }
 
 type OrderTransfusiDarahWithJasaResponse struct {
