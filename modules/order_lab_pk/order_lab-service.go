@@ -930,6 +930,10 @@ func (s *orderLabService) CreateTindakanLab(input *TindakanLabCreate) (*Tindakan
 		return nil, fmt.Errorf("tindakan tidak boleh kosong")
 	}
 
+	if input.CaraBayar == "" {
+		return nil, fmt.Errorf("cara bayar tidak boleh kosong")
+	}
+
 	// Cek tipe lab
 	var orderLab OrderLab
 	if err := s.database.Table("erm.order_lab").
@@ -974,6 +978,7 @@ func (s *orderLabService) CreateTindakanLab(input *TindakanLabCreate) (*Tindakan
 			Biaya:            input.Biaya,
 			DukunganAnestesi: input.DukunganAnestesi,
 			Qty:              input.Qty,
+			CaraBayar:        input.CaraBayar,
 		}
 
 		err := s.database.Table("erm.tindakan_lab").Create(&tindakan).Error
@@ -994,6 +999,7 @@ func (s *orderLabService) CreateTindakanLab(input *TindakanLabCreate) (*Tindakan
 		NamaTindakan:  input.NamaTindakan,
 		Biaya:         input.Biaya,
 		Qty:           input.Qty,
+		CaraBayar:     input.CaraBayar,
 	}
 
 	if err := s.database.Table("erm.tindakan_lab").Create(&tindakan).Error; err != nil {

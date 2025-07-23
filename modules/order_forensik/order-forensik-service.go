@@ -645,6 +645,10 @@ func (s *orderForensikService) CreateTindakanForensik(input *TindakanOrderForens
 		return nil, fmt.Errorf("gagal mencari order forensik: %v", err)
 	}
 
+	if input.CaraBayar == "" {
+		return nil, fmt.Errorf("cara bayar tidak boleh kosong")
+	}
+
 	var existingTindakan TindakanOrderForensik
 	if err := s.database.Table("erm.tindakan_order_forensik").
 		Where("nomor_order = ? AND kode_tindakan = ?", input.NomorOrder, input.KodeTindakan).
@@ -664,6 +668,7 @@ func (s *orderForensikService) CreateTindakanForensik(input *TindakanOrderForens
 			KodeTindakan:       input.KodeTindakan,
 			NamaTindakan:       input.NamaTindakan,
 			Biaya:              input.Biaya,
+			CaraBayar:          input.CaraBayar,
 		}
 
 		err := s.database.Table("erm.tindakan_order_forensik").Create(&tindakan).Error
@@ -683,6 +688,7 @@ func (s *orderForensikService) CreateTindakanForensik(input *TindakanOrderForens
 		KodeTindakan:       input.KodeTindakan,
 		NamaTindakan:       input.NamaTindakan,
 		Biaya:              input.Biaya,
+		CaraBayar:          input.CaraBayar,
 	}
 
 	if err := s.database.Table("erm.tindakan_order_forensik").Create(&tindakan).Error; err != nil {

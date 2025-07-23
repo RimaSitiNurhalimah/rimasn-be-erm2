@@ -177,6 +177,7 @@ type TindakanOrderForensik struct {
 	KodeTindakan       int64     `json:"kode_tindakan"  gorm:"column:kode_tindakan;type:int;"`
 	NamaTindakan       string    `json:"nama_tindakan" gorm:"column:nama_tindakan;type:varchar(255);"`
 	Biaya              int64     `json:"biaya" gorm:"column:biaya;type:int8;"`
+	CaraBayar          string    `json:"cara_bayar" gorm:"column:cara_bayar;type:varchar(255);"`
 	CreatedAt          time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt          time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -186,6 +187,7 @@ type TindakanOrderForensikCreate struct {
 	KodeTindakan int64  `json:"kode_tindakan"`
 	NamaTindakan string `json:"nama_tindakan"`
 	Biaya        int64  `json:"biaya"`
+	CaraBayar    string `json:"cara_bayar"`
 }
 
 type PayloadTindakanOrderForensik struct {

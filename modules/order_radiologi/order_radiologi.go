@@ -156,6 +156,7 @@ type TindakanOrderRadiologi struct {
 	Biaya            int64                      `json:"biaya"`
 	DukunganAnestesi string                     `json:"dukungan_anestesi" gorm:"column:dukungan_anestesi;type:varchar(255);"`
 	Qty              int64                      `json:"qty" gorm:"column:qty;type:int8;"`
+	CaraBayar        string                     `json:"cara_bayar" gorm:"column:cara_bayar;type:varchar(255);"`
 	TindakanBersama  []TindakanBersamaRadiologi `json:"tindakan_bersama" gorm:"-"`
 }
 
@@ -166,6 +167,7 @@ type TindakanOrderRadiologiCreate struct {
 	Biaya            int64  `json:"biaya"`
 	DukunganAnestesi string `json:"dukungan_anestesi" gorm:"column:dukungan_anestesi;type:varchar(255);"`
 	Qty              int64  `json:"qty" gorm:"column:qty;type:int8;"`
+	CaraBayar        string `json:"cara_bayar" gorm:"column:cara_bayar;type:varchar(255);"`
 }
 
 type TindakanBersamaRadiologi struct {

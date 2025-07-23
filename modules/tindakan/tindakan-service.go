@@ -120,6 +120,12 @@ func (s *tindakanService) GetTindakanBy(noRegistrasi, noRm string, kdInstalasi, 
 func (s *tindakanService) CreateTindakan(input TindakanCreate) (*Tindakan, error) {
 	now := time.Now()
 
+	if input.KdTindakan == 0 {
+		return nil, fmt.Errorf("kd tindakan tidak boleh kosong")
+	}
+	if input.CaraBayar == "" {
+		return nil, fmt.Errorf("cara bayar tidak boleh kosong")
+	}
 	tindakan := &Tindakan{
 		ID:                now.Format("20060102150405"),
 		KdInstalasi:       input.KdInstalasi,
@@ -140,6 +146,7 @@ func (s *tindakanService) CreateTindakan(input TindakanCreate) (*Tindakan, error
 		TanggalTindakan:   input.TanggalTindakan,
 		JamLayanan:        input.JamLayanan,
 		DukunganAnestesi:  input.DukunganAnestesi,
+		CaraBayar:         input.CaraBayar,
 		TglCreated:        now.Format("02-01-2006"),
 		TglLatestModified: now.Format("02-01-2006"),
 	}
@@ -153,6 +160,14 @@ func (s *tindakanService) CreateTindakan(input TindakanCreate) (*Tindakan, error
 
 func (s *tindakanService) UpdateTindakan(input TindakanEdit) (*Tindakan, error) {
 	now := time.Now()
+
+	if input.CaraBayar == "" {
+		return nil, fmt.Errorf("cara bayar tidak boleh kosong")
+	}
+
+	if input.KdTindakan == 0 {
+		return nil, fmt.Errorf("kd tindakan tidak boleh kosong")
+	}
 
 	updates := map[string]interface{}{
 		"kd_instalasi":        input.KdInstalasi,
@@ -173,6 +188,7 @@ func (s *tindakanService) UpdateTindakan(input TindakanEdit) (*Tindakan, error) 
 		"tanggal_tindakan":    input.TanggalTindakan,
 		"jam_layanan":         input.JamLayanan,
 		"dukungan_anestesi":   input.DukunganAnestesi,
+		"cara_bayar":          input.CaraBayar,
 		"tgl_latest_modified": now.Format("02-01-2006"),
 	}
 
