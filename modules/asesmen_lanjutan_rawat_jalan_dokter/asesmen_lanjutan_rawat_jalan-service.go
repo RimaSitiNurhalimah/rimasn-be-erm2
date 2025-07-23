@@ -119,7 +119,28 @@ func (s *asesmenLanjutanRawatJalanDokterService) Update(id string, input *Asesme
 }
 
 func (s *asesmenLanjutanRawatJalanDokterService) Delete(id string) error {
-	return s.db.Where("id = ?", id).Delete(&AsesmenLanjutanRawatJalanDokter{}).Error
+	if id == "" {
+		return fmt.Errorf("id tidak boleh kosong")
+	}
+	var existingData AsesmenLanjutanRawatJalanDokter
+	if err := s.db.Where("id = ?", id).First(&existingData).Error; err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return fmt.Errorf("data dengan ID %s tidak ditemukan", id)
+		}
+		return fmt.Errorf("gagal mencari data: %w", err)
+	}
+
+	tx := s.db.Begin()
+	if tx.Error != nil {
+		return fmt.Errorf("gagal memulai transaction: %w", tx.Error)
+	}
+
+	if err := tx.Where("id = ?", id).Delete(&AsesmenLanjutanRawatJalanDokter{}).Error; err != nil {
+		tx.Rollback()
+		return fmt.Errorf("gagal menghapus data: %w", err)
+	}
+
+	return nil
 }
 
 func (s *asesmenLanjutanRawatJalanDokterService) GetList(limit, offset, page int, noRegistrasi string, search string, noRm string) ([]AsesmenLanjutanRawatJalanDokter, int64, error) {
