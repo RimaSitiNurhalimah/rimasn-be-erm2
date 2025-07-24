@@ -176,7 +176,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				
 				SELECT 
 					no_registrasi, no_rm, nama_pasien, jenis_kelamin, tanggal_lahir,
-					cara_bayar, CAST(kd_instalasi AS TEXT) as kd_instalasi, nama_instalasi, unit_layanan,
+					cara_bayar, CAST(kd_instalasi AS TEXT) as kd_instalasi, 'Rehabilitasi Medis' as nama_instalasi, unit_layanan,
 					tanggal_registrasi, tanggal_pulang, status_pulang, sebab_meninggal
 				FROM erm.pasien_rehabilitasi_medis
 				WHERE status_selesai_layanan = true
