@@ -1333,23 +1333,66 @@ func (s *pasienRawatJalanService) BatalKirimCasemix(noRegistrasi string) error {
 		return fmt.Errorf("no_registrasi tidak boleh kosong")
 	}
 
+	// Coba hapus dari SIMRS, tapi jangan berhenti jika gagal
 	_, err := s.simrs.DeleteCasemix(noRegistrasi)
 	if err != nil {
-		log.Printf("[ERROR] Gagal menghapus casemix dari SIMRS: %v", err)
-		return fmt.Errorf("gagal menghapus casemix dari SIMRS: %v", err)
+		log.Printf("[WARN] Gagal menghapus casemix dari SIMRS (akan tetap update database lokal): %v", err)
+		// Tidak return error, lanjutkan ke update database lokal
+	} else {
+		log.Printf("[INFO] Berhasil menghapus casemix dari SIMRS untuk no_registrasi %s", noRegistrasi)
 	}
 
-	updates := map[string]interface{}{
-		"kirim_casemix":      "",
-		"keterangan_koreksi": "",
+	tx := s.db.Begin()
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+			log.Printf("[ERROR] Panic recovered in BatalKirimCasemix: %v", r)
+		}
+	}()
+
+	tables := []string{
+		"erm.pasien_rawat_jalan",
+		"erm.pasien_rawat_inap",
+		"erm.pasien_igd",
+		"erm.pasien_hemodialisa",
+		"erm.pasien_kemoterapi",
+		"erm.pasien_rehabilitasi_medis",
+		"erm.pasien_radioterapi",
 	}
 
-	result := s.db.Model(&PasienRawatJalan{}).
-		Where("no_registrasi = ?", noRegistrasi).
-		Updates(updates)
+	anyRecordsFound := false
 
-	if result.Error != nil {
-		return fmt.Errorf("gagal mengupdate status: %v", result.Error)
+	for _, table := range tables {
+		updates := map[string]interface{}{
+			"kirim_casemix":      "",
+			"keterangan_koreksi": "",
+		}
+
+		result := tx.Table(table).
+			Where("no_registrasi = ?", noRegistrasi).
+			Updates(updates)
+
+		if result.Error != nil {
+			tx.Rollback()
+			log.Printf("[ERROR] Gagal mengupdate %s untuk no_registrasi %s: %v", table, noRegistrasi, result.Error)
+			return fmt.Errorf("gagal mengupdate %s: %v", table, result.Error)
+		}
+
+		if result.RowsAffected > 0 {
+			anyRecordsFound = true
+			log.Printf("[INFO] Update %s: %d baris terpengaruh", table, result.RowsAffected)
+		}
+	}
+
+	if !anyRecordsFound {
+		tx.Rollback()
+		log.Printf("[ERROR] Tidak ditemukan pasien dengan no_registrasi %s di semua tabel", noRegistrasi)
+		return fmt.Errorf("tidak ditemukan pasien dengan no_registrasi %s", noRegistrasi)
+	}
+
+	if err := tx.Commit().Error; err != nil {
+		log.Printf("[ERROR] Gagal commit transaksi untuk no_registrasi %s: %v", noRegistrasi, err)
+		return fmt.Errorf("gagal commit transaksi: %v", err)
 	}
 
 	log.Printf("[INFO] Berhasil membatalkan kirim casemix untuk no_registrasi %s", noRegistrasi)
