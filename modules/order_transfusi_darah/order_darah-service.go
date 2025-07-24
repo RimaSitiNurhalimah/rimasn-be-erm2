@@ -44,9 +44,9 @@ func NewOrderTransfusiDarahService(db *gorm.DB, nc *nats.Conn) OrderTransfusiDar
 
 func (s *orderTransfusiDarahService) CreateOrderJasaTransfusiDarah(input *OrderJasaTransfusiDarahCreate) (*OrderJasaTransfusiDarah, error) {
 	maxRetries := 4
-	if input.CaraBayar == "" {
-		return nil, fmt.Errorf("cara bayar tidak boleh kosong")
-	}
+	// if input.CaraBayar == "" {
+	// 	return nil, fmt.Errorf("cara bayar tidak boleh kosong")
+	// }
 	if input.KodeTindakan == "" {
 		return nil, fmt.Errorf("kode tindakan tidak boleh kosong")
 	}
@@ -253,9 +253,9 @@ func (s *orderTransfusiDarahService) UpdateOrderJasaTransfusiDarah(input *OrderJ
 		return nil, fmt.Errorf("gagal menemukan data: %v", err)
 	}
 
-	if input.CaraBayar == "" {
-		return nil, fmt.Errorf("cara bayar tidak boleh kosong")
-	}
+	// if input.CaraBayar == "" {
+	// 	return nil, fmt.Errorf("cara bayar tidak boleh kosong")
+	// }
 
 	orderJasaTransfusiDarah.NomorOrder = input.NomorOrder
 	orderJasaTransfusiDarah.KodeTindakan = input.KodeTindakan

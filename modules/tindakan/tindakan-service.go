@@ -123,9 +123,9 @@ func (s *tindakanService) CreateTindakan(input TindakanCreate) (*Tindakan, error
 	if input.KdTindakan == 0 {
 		return nil, fmt.Errorf("kd tindakan tidak boleh kosong")
 	}
-	if input.CaraBayar == "" {
-		return nil, fmt.Errorf("cara bayar tidak boleh kosong")
-	}
+	// if input.CaraBayar == "" {
+	// 	return nil, fmt.Errorf("cara bayar tidak boleh kosong")
+	// }
 	tindakan := &Tindakan{
 		ID:                now.Format("20060102150405"),
 		KdInstalasi:       input.KdInstalasi,
@@ -161,9 +161,9 @@ func (s *tindakanService) CreateTindakan(input TindakanCreate) (*Tindakan, error
 func (s *tindakanService) UpdateTindakan(input TindakanEdit) (*Tindakan, error) {
 	now := time.Now()
 
-	if input.CaraBayar == "" {
-		return nil, fmt.Errorf("cara bayar tidak boleh kosong")
-	}
+	// if input.CaraBayar == "" {
+	// 	return nil, fmt.Errorf("cara bayar tidak boleh kosong")
+	// }
 
 	if input.KdTindakan == 0 {
 		return nil, fmt.Errorf("kd tindakan tidak boleh kosong")

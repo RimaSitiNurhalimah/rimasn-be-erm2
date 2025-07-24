@@ -153,6 +153,7 @@ func (s *resumeMedisRawatInapService) Create(input *ResumeMedisRawatInapCreate) 
 		CatatanRacikan:            input.CatatanRacikan,
 		JumlahRacikan:             input.JumlahRacikan,
 		HemodialisaPenunjang:      input.HemodialisaPenunjang,
+		CaraBayar:                 input.CaraBayar,
 		CreatedAt:                 now,
 		UpdatedAt:                 now,
 	}

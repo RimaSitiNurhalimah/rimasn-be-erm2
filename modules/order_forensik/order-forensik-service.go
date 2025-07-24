@@ -645,9 +645,9 @@ func (s *orderForensikService) CreateTindakanForensik(input *TindakanOrderForens
 		return nil, fmt.Errorf("gagal mencari order forensik: %v", err)
 	}
 
-	if input.CaraBayar == "" {
-		return nil, fmt.Errorf("cara bayar tidak boleh kosong")
-	}
+	// if input.CaraBayar == "" {
+	// 	return nil, fmt.Errorf("cara bayar tidak boleh kosong")
+	// }
 
 	var existingTindakan TindakanOrderForensik
 	if err := s.database.Table("erm.tindakan_order_forensik").
