@@ -57,7 +57,6 @@ func (ctrl *controller) GetLaporanKemenkes(c *gin.Context) {
 		return
 	}
 
-	// Validasi KdICD10 tidak boleh kosong
 	if len(requestBody.KdICD10) == 0 {
 		log.Print("Error: array Kode ICD10 tidak boleh kosong")
 		c.JSON(http.StatusBadRequest, gin.H{"error": "kd_icd_10 tidak boleh kosong"})
