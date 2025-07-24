@@ -249,6 +249,7 @@ type ResumeMedisRawatInapUpdate struct {
 	CatatanRacikan       string `json:"catatan_racikan"`
 	JumlahRacikan        string `json:"jumlah_racikan"`
 	HemodialisaPenunjang string `json:"hemodialisa_penunjang"`
+	CaraBayar             string `json:"cara_bayar"`
 }
 
 type UpdateStatusVerifikatorRequest struct {

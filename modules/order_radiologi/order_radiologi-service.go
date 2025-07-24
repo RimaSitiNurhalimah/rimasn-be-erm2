@@ -472,9 +472,9 @@ func (s *orderRadiologiService) CreateTindakanOrderRadiologi(input *TindakanOrde
 	if input.Qty == 0 {
 		return nil, fmt.Errorf("qty tidak boleh kosong")
 	}
-	if input.CaraBayar == "" {
-		return nil, fmt.Errorf("cara bayar tidak boleh kosong")
-	}
+	// if input.CaraBayar == "" {
+	// 	return nil, fmt.Errorf("cara bayar tidak boleh kosong")
+	// }
 
 	var existingTindakan TindakanOrderRadiologi
 	err := s.database.Table("erm.tindakan_order_radiologi").

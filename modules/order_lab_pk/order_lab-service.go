@@ -930,9 +930,9 @@ func (s *orderLabService) CreateTindakanLab(input *TindakanLabCreate) (*Tindakan
 		return nil, fmt.Errorf("tindakan tidak boleh kosong")
 	}
 
-	if input.CaraBayar == "" {
-		return nil, fmt.Errorf("cara bayar tidak boleh kosong")
-	}
+	// if input.CaraBayar == "" {
+	// 	return nil, fmt.Errorf("cara bayar tidak boleh kosong")
+	// }
 
 	// Cek tipe lab
 	var orderLab OrderLab
