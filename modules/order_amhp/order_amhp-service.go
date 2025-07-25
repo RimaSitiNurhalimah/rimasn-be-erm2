@@ -151,6 +151,7 @@ func (s *orderAmhpService) CreateOrderBarangAmhp(input *OrderBarangAmhpCreate) (
 		KdSatuanApoteker:      input.KdSatuanApoteker,
 		SatuanApoteker:        input.SatuanApoteker,
 		CatatanApoteker:       input.CatatanApoteker,
+		CaraBayar:             input.CaraBayar,
 		CreatedAt:             now,
 		UpdatedAt:             now,
 	}
@@ -239,6 +240,7 @@ func (s *orderAmhpService) UpdateOrderBarangAmhp(input *OrderBarangAmhpUpdate) (
 	orderBarangAmhp.KdSatuanApoteker = input.KdSatuanApoteker
 	orderBarangAmhp.SatuanApoteker = input.SatuanApoteker
 	orderBarangAmhp.CatatanApoteker = input.CatatanApoteker
+	orderBarangAmhp.CaraBayar = input.CaraBayar
 	orderBarangAmhp.UpdatedAt = time.Now()
 
 	if err := s.db.Save(&orderBarangAmhp).Error; err != nil {
