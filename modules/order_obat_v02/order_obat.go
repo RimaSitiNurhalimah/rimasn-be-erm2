@@ -163,6 +163,7 @@ type OrderObatNonRacikan struct {
 	CaraPenggunaan          string  `json:"cara_penggunaan" gorm:"column:cara_penggunaan;"`
 	TotalJumlahObatApoteker float64 `json:"total_jumlah_obat_apoteker" gorm:"column:total_jumlah_obat_apoteker;"`
 	CaraPenggunaanApoteker  string  `json:"cara_penggunaan_apoteker" gorm:"column:cara_penggunaan_apoteker;"`
+	CaraBayar               string  `json:"cara_bayar"`
 
 	CreatedAt time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt time.Time `json:"-" gorm:"autoCreateTime"`
@@ -212,6 +213,7 @@ type OrderObatNonRacikanCreate struct {
 	CaraPenggunaan          string  `json:"cara_penggunaan" gorm:"column:cara_penggunaan;"`
 	TotalJumlahObatApoteker float64 `json:"total_jumlah_obat_apoteker" gorm:"column:total_jumlah_obat_apoteker;"`
 	CaraPenggunaanApoteker  string  `json:"cara_penggunaan_apoteker" gorm:"column:cara_penggunaan_apoteker;"`
+	CaraBayar               string  `json:"cara_bayar"`
 }
 
 type OrderObatNonRacikanUpdate struct {
@@ -259,6 +261,7 @@ type OrderObatNonRacikanUpdate struct {
 	CaraPenggunaan          string  `json:"cara_penggunaan" gorm:"column:cara_penggunaan;"`
 	TotalJumlahObatApoteker float64 `json:"total_jumlah_obat_apoteker" gorm:"column:total_jumlah_obat_apoteker;"`
 	CaraPenggunaanApoteker  string  `json:"cara_penggunaan_apoteker" gorm:"column:cara_penggunaan_apoteker;"`
+	CaraBayar               string  `json:"cara_bayar"`
 
 	UpdatedAt time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -435,6 +438,7 @@ type TindakanLabRacikan struct {
 	CaraPenggunaan          string  `json:"cara_penggunaan" gorm:"column:cara_penggunaan;"`
 	TotalJumlahObatApoteker float64 `json:"total_jumlah_obat_apoteker" gorm:"column:total_jumlah_obat_apoteker;"`
 	CaraPenggunaanApoteker  string  `json:"cara_penggunaan_apoteker" gorm:"column:cara_penggunaan_apoteker;"`
+	CaraBayar               string  `json:"cara_bayar"`
 
 	CreatedAt time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt time.Time `json:"-" gorm:"autoUpdateTime"`
@@ -469,6 +473,7 @@ type TindakanLabRacikanCreate struct {
 	CaraPenggunaan          string  `json:"cara_penggunaan" gorm:"column:cara_penggunaan;"`
 	TotalJumlahObatApoteker float64 `json:"total_jumlah_obat_apoteker" gorm:"column:total_jumlah_obat_apoteker;"`
 	CaraPenggunaanApoteker  string  `json:"cara_penggunaan_apoteker" gorm:"column:cara_penggunaan_apoteker;"`
+	CaraBayar               string  `json:"cara_bayar"`
 }
 
 type TindakanLabRacikanUpdate struct {
