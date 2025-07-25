@@ -593,6 +593,7 @@ func (s *orderRadiologiService) GetListTindakanOrderRadiologi(nomorOrder string,
 			Biaya:            tindakan.Biaya,
 			DukunganAnestesi: tindakan.DukunganAnestesi,
 			Qty:              tindakan.Qty,
+			CaraBayar:        tindakan.CaraBayar,
 			TindakanBersama:  tindakanBersama,
 		})
 	}

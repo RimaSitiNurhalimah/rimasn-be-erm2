@@ -207,5 +207,6 @@ type TindakanOrderRadiologiResponse struct {
 	Biaya            int64                      `json:"biaya"`
 	DukunganAnestesi string                     `json:"dukungan_anestesi"`
 	Qty              int64                      `json:"qty"`
+	CaraBayar        string                     `json:"cara_bayar"`
 	TindakanBersama  []TindakanBersamaRadiologi `json:"tindakan_bersama"`
 }
