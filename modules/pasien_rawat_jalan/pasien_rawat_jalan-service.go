@@ -1334,11 +1334,23 @@ func (s *pasienRawatJalanService) BatalKirimCasemix(noRegistrasi string) error {
 	}
 
 	// Coba hapus dari SIMRS, tapi jangan berhenti jika gagal
-	_, err := s.simrs.DeleteCasemix(noRegistrasi)
+	response, err := s.simrs.DeleteCasemix(noRegistrasi)
 	if err != nil {
+		// Cek apakah error mengandung pesan "sudah final claim"
+		if strings.Contains(strings.ToLower(err.Error()), "final claim") ||
+			strings.Contains(strings.ToLower(err.Error()), "sudah final") {
+			log.Printf("[WARN] Casemix sudah final claim untuk no_registrasi %s: %v", noRegistrasi, err)
+			return fmt.Errorf("tidak dapat membatalkan casemix karena sudah final claim: %v", err)
+		}
 		log.Printf("[WARN] Gagal menghapus casemix dari SIMRS (akan tetap update database lokal): %v", err)
 		// Tidak return error, lanjutkan ke update database lokal
 	} else {
+		// Cek response dari SIMRS untuk pesan "sudah final claim"
+		if response != nil && (strings.Contains(strings.ToLower(response.Message), "final claim") ||
+			strings.Contains(strings.ToLower(response.Message), "sudah final")) {
+			log.Printf("[WARN] Casemix sudah final claim untuk no_registrasi %s: %s", noRegistrasi, response.Message)
+			return fmt.Errorf("tidak dapat membatalkan casemix karena sudah final claim: %s", response.Message)
+		}
 		log.Printf("[INFO] Berhasil menghapus casemix dari SIMRS untuk no_registrasi %s", noRegistrasi)
 	}
 
