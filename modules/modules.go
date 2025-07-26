@@ -32,6 +32,7 @@ import (
 	"be-erm/modules/pasien_operasi"
 	pasienrawatbersama "be-erm/modules/pasien_rawat_bersama"
 	pengkajianawalpsikiatri "be-erm/modules/pengkajian_awal_psikiatri"
+	pengkajianawalrjpsikologi "be-erm/modules/pengkajian_awal_rj_psikologi"
 	"be-erm/modules/peresepan_hemodialisa"
 	"be-erm/modules/rencana_kontrol"
 	"be-erm/modules/rencana_kontrol_pasien_umum"
@@ -158,6 +159,7 @@ func (m *modules) Init() {
 	riwayat_kunjungan.NewRiwayatKunjunganServer(api, m.db).Init()
 	thallasemia.NewThallasemiaServer(api, m.db).Init()
 	pengkajianawalpsikiatri.NewPengkajianAwalPsikiatriServer(api, m.db).Init()
+	pengkajianawalrjpsikologi.NewPengkajianAwalRJPsiologiServer(api, m.db).Init()
 	asesmenlanjutanrawatjalanperawat.NewAsesmenLanjutanRawatJalanPerawatServer(api, m.db).Init()
 	asesmenlanjutanrawatjalandokter.NewAsesmenLanjutanRawatJalanDokterServer(api, m.db).Init()
 	resepkacamata.NewResepKacaMataServer(api, m.db).Init()
@@ -203,6 +205,7 @@ func (v *version) Run() {
 			&order_radiologi.OrderRadiologi{},
 			&order_radiologi.TindakanOrderRadiologi{},
 			&thallasemia.Thallasemia{},
+			&pengkajianawalrjpsikologi.PengkajianAwalRJPsikologi{},
 		)
 		if err != nil {
 			log.Printf("Failed to auto migrate: %v", err)
