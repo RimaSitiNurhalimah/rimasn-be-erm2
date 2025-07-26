@@ -1333,7 +1333,7 @@ func (s *pasienRawatJalanService) BatalKirimCasemix(noRegistrasi string) error {
 		return fmt.Errorf("no_registrasi tidak boleh kosong")
 	}
 
-	// Coba hapus dari SIMRS, tapi jangan berhenti jika gagal
+	// Coba hapus dari SIMRS
 	response, err := s.simrs.DeleteCasemix(noRegistrasi)
 	if err != nil {
 		// Cek apakah error mengandung pesan "sudah final claim"
@@ -1342,8 +1342,15 @@ func (s *pasienRawatJalanService) BatalKirimCasemix(noRegistrasi string) error {
 			log.Printf("[WARN] Casemix sudah final claim untuk no_registrasi %s: %v", noRegistrasi, err)
 			return fmt.Errorf("tidak dapat membatalkan casemix karena sudah final claim: %v", err)
 		}
-		log.Printf("[WARN] Gagal menghapus casemix dari SIMRS (akan tetap update database lokal): %v", err)
-		// Tidak return error, lanjutkan ke update database lokal
+		// Cek apakah error mengandung pesan "tidak ditemukan"
+		if strings.Contains(strings.ToLower(err.Error()), "tidak ditemukan") ||
+			strings.Contains(strings.ToLower(err.Error()), "not found") {
+			log.Printf("[WARN] Casemix tidak ditemukan di SIMRS untuk no_registrasi %s: %v", noRegistrasi, err)
+			// Tidak return error, lanjutkan ke update database lokal
+		} else {
+			log.Printf("[WARN] Gagal menghapus casemix dari SIMRS: %v", err)
+			return fmt.Errorf("gagal menghapus casemix dari SIMRS: %v", err)
+		}
 	} else {
 		// Cek response dari SIMRS untuk pesan "sudah final claim"
 		if response != nil && (strings.Contains(strings.ToLower(response.Message), "final claim") ||
@@ -1397,9 +1404,8 @@ func (s *pasienRawatJalanService) BatalKirimCasemix(noRegistrasi string) error {
 	}
 
 	if !anyRecordsFound {
-		tx.Rollback()
-		log.Printf("[ERROR] Tidak ditemukan pasien dengan no_registrasi %s di semua tabel", noRegistrasi)
-		return fmt.Errorf("tidak ditemukan pasien dengan no_registrasi %s", noRegistrasi)
+		log.Printf("[WARN] Tidak ditemukan pasien dengan no_registrasi %s di semua tabel", noRegistrasi)
+		// Tidak return error, lanjutkan commit transaksi
 	}
 
 	if err := tx.Commit().Error; err != nil {
