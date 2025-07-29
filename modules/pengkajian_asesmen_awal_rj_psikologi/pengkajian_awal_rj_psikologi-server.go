@@ -28,7 +28,7 @@ func (s *PengkajianAwalRJPsiologiServer) Init() {
 		log.Fatal("Cannot load config:", err)
 	}
 	if configEnv.IsMigrate == "Y" {
-		err := s.db.AutoMigrate(&PengkajianAwalRJPsikologi{})
+		err := s.db.AutoMigrate(&PengkajianAwalAsesmenRJPsikologi{})
 		if err != nil {
 			log.Printf("Failed to auto migrate PengkajianAwalRJPsiologi: %v", err)
 		}
@@ -37,14 +37,13 @@ func (s *PengkajianAwalRJPsiologiServer) Init() {
 	pengkajianAwalRJPsiologiService := NewPengkajianAwalRJPsiologiService(s.db)
 	pengkajianAwalRJPsiologiController := NewPengkajianAwalRJPsiologiController(pengkajianAwalRJPsiologiService)
 
-	pengkajianAwalRJPsiologiRouter := s.router.Group(s.version + "/erm/pengkajian-awal-rj-psikologi")
+	pengkajianAwalRJPsiologiRouter := s.router.Group(s.version + "/erm/pengkajian-awal-asesmen-rj-psikologi")
 	{
 		pengkajianAwalRJPsiologiRouter.POST("/create", pengkajianAwalRJPsiologiController.Create)
 		pengkajianAwalRJPsiologiRouter.PUT("/update", pengkajianAwalRJPsiologiController.Update)
 		pengkajianAwalRJPsiologiRouter.DELETE("/delete/:id", pengkajianAwalRJPsiologiController.Delete)
 		pengkajianAwalRJPsiologiRouter.GET("/getlist", pengkajianAwalRJPsiologiController.GetList)
 		pengkajianAwalRJPsiologiRouter.GET("/get-by-id/:id", pengkajianAwalRJPsiologiController.GetByID)
-		pengkajianAwalRJPsiologiRouter.GET("/get-by-nama/:nama", pengkajianAwalRJPsiologiController.GetByNama)
 		pengkajianAwalRJPsiologiRouter.GET("/get-by-no-rm/:no_rm", pengkajianAwalRJPsiologiController.GetByNoRM)
 		pengkajianAwalRJPsiologiRouter.GET("/get-by-no-registrasi/:no_registrasi", pengkajianAwalRJPsiologiController.GetByNoRegistrasi)
 	}
