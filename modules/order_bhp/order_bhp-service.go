@@ -165,6 +165,7 @@ func (s *orderBhpService) CreateOrderBarangBhp(input *OrderBarangBhpCreate) (*Or
 		SatuanApoteker:        input.SatuanApoteker,
 		CatatanApoteker:       input.CatatanApoteker,
 		DibuatOleh:            input.DibuatOleh,
+		CaraBayar:             input.CaraBayar,
 		CreatedAt:             now,
 		UpdatedAt:             now,
 	}
@@ -253,6 +254,7 @@ func (s *orderBhpService) UpdateOrderBarangBhp(input *OrderBarangBhpUpdate) (*Or
 	orderBarangBhp.SatuanApoteker = input.SatuanApoteker
 	orderBarangBhp.CatatanApoteker = input.CatatanApoteker
 	orderBarangBhp.DibuatOleh = input.DibuatOleh
+	orderBarangBhp.CaraBayar = input.CaraBayar
 	orderBarangBhp.UpdatedAt = time.Now()
 
 	if err := s.db.Save(&orderBarangBhp).Error; err != nil {

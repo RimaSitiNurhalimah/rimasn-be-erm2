@@ -189,6 +189,7 @@ func (c *pasienRawatInapController) GetListSelesaiLayanan(ctx *gin.Context) {
 	tanggalAkhir := ctx.DefaultQuery("tanggal_akhir", "")
 	statusSelesaiLayananStr := ctx.DefaultQuery("status_selesai_layanan", "")
 	statusLayanan := ctx.DefaultQuery("status_layanan", "")
+	tanggalPulang := ctx.DefaultQuery("tanggal_pulang", "")
 
 	var statusSelesaiLayanan *bool
 
@@ -199,7 +200,7 @@ func (c *pasienRawatInapController) GetListSelesaiLayanan(ctx *gin.Context) {
 		}
 	}
 
-	result, totalRow, err := c.service.GetListSelesaiLayanan(limit, offset, page, kdDokter, dokter, kdDokterBpjs, search, kd_ruangan, kdUnitLayanan, kdInstalasi, tanggalRegistrasi, caraBayar, tanggalAwal, tanggalAkhir, statusSelesaiLayanan, statusLayanan)
+	result, totalRow, err := c.service.GetListSelesaiLayanan(limit, offset, page, kdDokter, dokter, kdDokterBpjs, search, kd_ruangan, kdUnitLayanan, kdInstalasi, tanggalRegistrasi, caraBayar, tanggalAwal, tanggalAkhir, statusSelesaiLayanan, statusLayanan, tanggalPulang)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return

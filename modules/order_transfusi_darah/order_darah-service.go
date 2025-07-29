@@ -44,6 +44,16 @@ func NewOrderTransfusiDarahService(db *gorm.DB, nc *nats.Conn) OrderTransfusiDar
 
 func (s *orderTransfusiDarahService) CreateOrderJasaTransfusiDarah(input *OrderJasaTransfusiDarahCreate) (*OrderJasaTransfusiDarah, error) {
 	maxRetries := 4
+	// if input.CaraBayar == "" {
+	// 	return nil, fmt.Errorf("cara bayar tidak boleh kosong")
+	// }
+	if input.KodeTindakan == "" {
+		return nil, fmt.Errorf("kode tindakan tidak boleh kosong")
+	}
+	if input.NamaTindakan == "" {
+		return nil, fmt.Errorf("nama tindakan tidak boleh kosong")
+	}
+
 	for i := 0; i < maxRetries; i++ {
 		now := time.Now().Add(time.Duration(i) * time.Second)
 		orderID := now.Format("20060102150405")
@@ -55,6 +65,7 @@ func (s *orderTransfusiDarahService) CreateOrderJasaTransfusiDarah(input *OrderJ
 			NamaTindakan: input.NamaTindakan,
 			Harga:        input.Harga,
 			JumlahTd:     input.JumlahTd,
+			CaraBayar:    input.CaraBayar,
 			CreatedAt:    now,
 			UpdatedAt:    now,
 		}
@@ -77,6 +88,7 @@ func (s *orderTransfusiDarahService) CreateOrderJasaTransfusiDarah(input *OrderJ
 		NamaTindakan: input.NamaTindakan,
 		Harga:        input.Harga,
 		JumlahTd:     input.JumlahTd,
+		CaraBayar:    input.CaraBayar,
 		CreatedAt:    now,
 		UpdatedAt:    now,
 	}
@@ -241,11 +253,16 @@ func (s *orderTransfusiDarahService) UpdateOrderJasaTransfusiDarah(input *OrderJ
 		return nil, fmt.Errorf("gagal menemukan data: %v", err)
 	}
 
+	// if input.CaraBayar == "" {
+	// 	return nil, fmt.Errorf("cara bayar tidak boleh kosong")
+	// }
+
 	orderJasaTransfusiDarah.NomorOrder = input.NomorOrder
 	orderJasaTransfusiDarah.KodeTindakan = input.KodeTindakan
 	orderJasaTransfusiDarah.NamaTindakan = input.NamaTindakan
 	orderJasaTransfusiDarah.Harga = input.Harga
 	orderJasaTransfusiDarah.JumlahTd = input.JumlahTd
+	orderJasaTransfusiDarah.CaraBayar = input.CaraBayar
 	orderJasaTransfusiDarah.UpdatedAt = time.Now()
 
 	if err := s.db.Save(&orderJasaTransfusiDarah).Error; err != nil {

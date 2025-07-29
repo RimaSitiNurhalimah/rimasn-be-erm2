@@ -239,6 +239,7 @@ type TindakanLab struct {
 	Biaya            int64  `json:"biaya"`
 	DukunganAnestesi string `json:"dukungan_anestesi" gorm:"column:dukungan_anestesi;type:varchar(255);"`
 	Qty              int64  `json:"qty"`
+	CaraBayar        string `json:"cara_bayar"`
 }
 
 type TindakanLabCreate struct {
@@ -248,6 +249,7 @@ type TindakanLabCreate struct {
 	Biaya            int64  `json:"biaya"`
 	DukunganAnestesi string `json:"dukungan_anestesi" gorm:"column:dukungan_anestesi;type:varchar(255);"`
 	Qty              int64  `json:"qty"`
+	CaraBayar        string `json:"cara_bayar"`
 }
 
 type TindakanBersamaLab struct {
@@ -295,6 +297,7 @@ type TindakanLabResponse struct {
 	Biaya            int64                `json:"biaya"`
 	DukunganAnestesi string               `json:"dukungan_anestesi" gorm:"column:dukungan_anestesi;type:varchar(255);"`
 	Qty              int64                `json:"qty"`
+	CaraBayar        string               `json:"cara_bayar"`
 	TindakanBersama  []TindakanBersamaLab `json:"tindakan_bersama"`
 }
 

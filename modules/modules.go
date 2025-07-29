@@ -7,6 +7,8 @@ import (
 	asesmen_keperawatan "be-erm/modules/asesmen_awal_keperawatan_gawat_darurat"
 	asesmenawalmedisdpjp "be-erm/modules/asesmen_awal_medis_dpjp"
 	"be-erm/modules/asesmen_awal_medis_kebidanan"
+	asesmenlanjutanrawatjalandokter "be-erm/modules/asesmen_lanjutan_rawat_jalan_dokter"
+	asesmenlanjutanrawatjalanperawat "be-erm/modules/asesmen_lanjutan_rawat_jalan_perawat"
 	"be-erm/modules/askep_hemodialisa"
 	assesmenawalmedis "be-erm/modules/assesmen_awal_medis"
 	assesmenawalrehabmedis "be-erm/modules/assesmen_awal_rehab_medis"
@@ -15,6 +17,7 @@ import (
 	billingrekammedis "be-erm/modules/billing_rekam_medik"
 	billingsarana "be-erm/modules/billing_sarana"
 	"be-erm/modules/cppt"
+	laporanindekspenyakit "be-erm/modules/laporan_indeks_penyakit"
 	laporankemenkes "be-erm/modules/laporan_kemenkes"
 	"be-erm/modules/order_ambulance"
 	orderamhp "be-erm/modules/order_amhp"
@@ -28,9 +31,12 @@ import (
 	pasienkonsul "be-erm/modules/pasien_konsul"
 	"be-erm/modules/pasien_operasi"
 	pasienrawatbersama "be-erm/modules/pasien_rawat_bersama"
+	// pengkajianawalpsikiatri "be-erm/modules/pengkajian_awal_psikiatri"
+	pengkajianawalrjpsikologi "be-erm/modules/pengkajian_awal_rj_psikologi"
 	"be-erm/modules/peresepan_hemodialisa"
 	"be-erm/modules/rencana_kontrol"
 	"be-erm/modules/rencana_kontrol_pasien_umum"
+	resepkacamata "be-erm/modules/resep_kaca_mata"
 	resumemedisrawatinap "be-erm/modules/resume_medis_rawat_inap"
 	"be-erm/modules/riwayat_kunjungan"
 	"be-erm/modules/surat_rujukan"
@@ -152,6 +158,12 @@ func (m *modules) Init() {
 	rencana_kontrol_pasien_umum.NewRencanaKontrolPasienUmumServer(api, m.db, m.nc).Init()
 	riwayat_kunjungan.NewRiwayatKunjunganServer(api, m.db).Init()
 	thallasemia.NewThallasemiaServer(api, m.db).Init()
+	// pengkajianawalpsikiatri.NewPengkajianAwalPsikiatriServer(api, m.db).Init()
+	pengkajianawalrjpsikologi.NewPengkajianAwalRJPsiologiServer(api, m.db).Init()
+	asesmenlanjutanrawatjalanperawat.NewAsesmenLanjutanRawatJalanPerawatServer(api, m.db).Init()
+	asesmenlanjutanrawatjalandokter.NewAsesmenLanjutanRawatJalanDokterServer(api, m.db).Init()
+	resepkacamata.NewResepKacaMataServer(api, m.db).Init()
+	laporanindekspenyakit.NewLaporanIndeksPenyakitServer(api, m.db, m.nc).Init()
 }
 
 type Version interface {
@@ -193,6 +205,7 @@ func (v *version) Run() {
 			&order_radiologi.OrderRadiologi{},
 			&order_radiologi.TindakanOrderRadiologi{},
 			&thallasemia.Thallasemia{},
+			&pengkajianawalrjpsikologi.PengkajianAwalRJPsikologi{},
 		)
 		if err != nil {
 			log.Printf("Failed to auto migrate: %v", err)

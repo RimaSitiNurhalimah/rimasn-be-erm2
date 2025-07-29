@@ -187,6 +187,7 @@ func (s *orderObatService) UpdateNonRacikan(input *OrderObatNonRacikanUpdate) (*
 	ordernonracikan.KdSatuanKonsumsiApoteker = input.KdSatuanKonsumsiApoteker
 	ordernonracikan.SatuanKonsumsiApoteker = input.SatuanKonsumsiApoteker
 	ordernonracikan.CatatanApoteker = input.CatatanApoteker
+	ordernonracikan.CaraBayar = input.CaraBayar
 
 	if err := s.database.Table("erm.order_obat_non_racikan").
 		Where("id_non_racikan = ?", input.IDNonRacikan).
@@ -475,6 +476,7 @@ func (s *orderObatService) CreateOrderObatNonRacikan(input *OrderObatNonRacikanC
 			KdSatuanKonsumsiApoteker:  input.KdSatuanKonsumsiApoteker,
 			SatuanKonsumsiApoteker:    input.SatuanKonsumsiApoteker,
 			CatatanApoteker:           input.CatatanApoteker,
+			CaraBayar:                 input.CaraBayar,
 			CreatedAt:                 time.Now(),
 		}
 
@@ -671,6 +673,7 @@ func (s *orderObatService) CreateTindakanLabRacikan(input *TindakanLabRacikanCre
 			KdSatuanObatApoteker:    input.KdSatuanObatApoteker,
 			SatuanObatApoteker:      input.SatuanObatApoteker,
 			CatatanApoteker:         input.CatatanApoteker,
+			CaraBayar:               input.CaraBayar,
 
 			CreatedAt: now,
 		}

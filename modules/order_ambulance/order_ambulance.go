@@ -79,6 +79,7 @@ type OrderAmbulanceUpdate struct {
 	Alamat           string `json:"alamat"`
 	TitikPenjemputan string `json:"titik_penjemputan"`
 	TipeMobil        string `json:"tipe_mobil"`
+	JasaPendamping   string `json:"jasa_pendamping"`
 }
 
 // OrderAmbulanceItem struct untuk item order ambulance

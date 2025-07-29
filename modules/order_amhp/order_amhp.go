@@ -138,6 +138,7 @@ type OrderBarangAmhp struct {
 	KdSatuanApoteker      int64     `json:"kd_satuan_apoteker" gorm:"column:kd_satuan_apoteker;type:int;"`
 	SatuanApoteker        string    `json:"satuan_apoteker" gorm:"column:satuan_apoteker;type:varchar(255);"`
 	CatatanApoteker       string    `json:"catatan_apoteker" gorm:"column:catatan_apoteker;type:text;"`
+	CaraBayar             string    `json:"cara_bayar" gorm:"column:cara_bayar;type:varchar(255);"`
 	CreatedAt             time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt             time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -166,6 +167,7 @@ type OrderBarangAmhpCreate struct {
 	KdSatuanApoteker      int64   `json:"kd_satuan_apoteker" gorm:"column:kd_satuan_apoteker;type:int;"`
 	SatuanApoteker        string  `json:"satuan_apoteker" gorm:"column:satuan_apoteker;type:varchar(255);"`
 	CatatanApoteker       string  `json:"catatan_apoteker" gorm:"column:catatan_apoteker;type:text;"`
+	CaraBayar             string  `json:"cara_bayar" gorm:"column:cara_bayar;type:varchar(255);"`
 }
 
 type OrderBarangAmhpUpdate struct {
@@ -193,6 +195,7 @@ type OrderBarangAmhpUpdate struct {
 	KdSatuanApoteker      int64   `json:"kd_satuan_apoteker" gorm:"column:kd_satuan_apoteker;type:int;"`
 	SatuanApoteker        string  `json:"satuan_apoteker" gorm:"column:satuan_apoteker;type:varchar(255);"`
 	CatatanApoteker       string  `json:"catatan_apoteker" gorm:"column:catatan_apoteker;type:text;"`
+	CaraBayar             string  `json:"cara_bayar" gorm:"column:cara_bayar;type:varchar(255);"`
 }
 
 type PayloadOrderAmhp struct {

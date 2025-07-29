@@ -28,6 +28,7 @@ type Tindakan struct {
 	TglCreated        string            `json:"tgl_created" gorm:"column:tgl_created;type:varchar(10)"`
 	TglLatestModified string            `json:"tgl_latest_modified" gorm:"column:tgl_latest_modified;type:varchar(10)"`
 	DukunganAnestesi  string            `json:"dukungan_anestesi" gorm:"column:dukungan_anestesi;type:varchar(225)"`
+	CaraBayar         string            `json:"cara_bayar" gorm:"column:cara_bayar;type:varchar(225)"`
 	TindakanBersama   []TindakanBersama `json:"tindakan_bersama" gorm:"-"`
 }
 
@@ -50,6 +51,7 @@ type TindakanCreate struct {
 	Kelas             string `json:"kelas" gorm:"type:varchar(225)"`
 	StandarPelayanan  string `json:"standar_pelayanan" gorm:"type:varchar(225)"`
 	DukunganAnestesi  string `json:"dukungan_anestesi" gorm:"column:dukungan_anestesi;type:varchar(225)"`
+	CaraBayar         string `json:"cara_bayar" gorm:"column:cara_bayar;type:varchar(225)"`
 }
 
 type TindakanEdit struct {
@@ -72,6 +74,7 @@ type TindakanEdit struct {
 	JamLayanan        string `json:"jam_layanan"`
 	StandarPelayanan  string `json:"standar_pelayanan" gorm:"type:varchar(225)"`
 	DukunganAnestesi  string `json:"dukungan_anestesi" gorm:"column:dukungan_anestesi;type:varchar(225)"`
+	CaraBayar         string `json:"cara_bayar" gorm:"column:cara_bayar;type:varchar(225)"`
 }
 
 type PayloadAdm struct {

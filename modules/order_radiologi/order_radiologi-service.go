@@ -472,6 +472,9 @@ func (s *orderRadiologiService) CreateTindakanOrderRadiologi(input *TindakanOrde
 	if input.Qty == 0 {
 		return nil, fmt.Errorf("qty tidak boleh kosong")
 	}
+	// if input.CaraBayar == "" {
+	// 	return nil, fmt.Errorf("cara bayar tidak boleh kosong")
+	// }
 
 	var existingTindakan TindakanOrderRadiologi
 	err := s.database.Table("erm.tindakan_order_radiologi").
@@ -503,6 +506,7 @@ func (s *orderRadiologiService) CreateTindakanOrderRadiologi(input *TindakanOrde
 			Biaya:            input.Biaya,
 			DukunganAnestesi: input.DukunganAnestesi,
 			Qty:              input.Qty,
+			CaraBayar:        input.CaraBayar,
 		}
 
 		err := s.database.Table("erm.tindakan_order_radiologi").Create(&tindakan).Error
@@ -589,6 +593,7 @@ func (s *orderRadiologiService) GetListTindakanOrderRadiologi(nomorOrder string,
 			Biaya:            tindakan.Biaya,
 			DukunganAnestesi: tindakan.DukunganAnestesi,
 			Qty:              tindakan.Qty,
+			CaraBayar:        tindakan.CaraBayar,
 			TindakanBersama:  tindakanBersama,
 		})
 	}
