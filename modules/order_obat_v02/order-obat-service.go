@@ -70,14 +70,18 @@ func generateUniqueID() string {
 
 	if currentNano == atomic.LoadInt64(&lastTime) {
 		counter := atomic.AddUint32(&idCounter, 1)
-		return fmt.Sprintf("%s%03d", now.Format("20060102150405"), counter%1000)
+		// Tambahkan random number untuk keunikan (20 digit total)
+		randomNum := rand.Intn(999)
+		return fmt.Sprintf("%s%03d%03d", now.Format("20060102150405"), counter%1000, randomNum)
 	}
 
 	atomic.StoreUint32(&idCounter, 0)
 	atomic.StoreInt64(&lastTime, currentNano)
 
 	nanoSeconds := now.Nanosecond() / 1000000
-	return fmt.Sprintf("%s%03d", now.Format("20060102150405"), nanoSeconds)
+	// Tambahkan random number untuk keunikan (20 digit total)
+	randomNum := rand.Intn(999)
+	return fmt.Sprintf("%s%03d%03d", now.Format("20060102150405"), nanoSeconds, randomNum)
 }
 
 func (s *orderObatService) UpdateRacikan(input *OrderObatRacikanUpdate) (*OrderObatRacikan, error) {
@@ -252,7 +256,7 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 	}
 
 	// Tambahkan sleep di awal fungsi
-	time.Sleep(500 * time.Millisecond)
+	time.Sleep(1 * time.Second)
 
 	for i := 0; i < maxRetries; i++ {
 		nomorResep := generateUniqueID()
@@ -418,6 +422,9 @@ func (s *orderObatService) CreateOrderObatNonRacikan(input *OrderObatNonRacikanC
 		return nil, fmt.Errorf("nama obat %s sudah ada dalam order ini , silahkan update qty jika ingin menambahkan obat", input.NamaObat)
 	}
 
+	// Tambahkan sleep di awal fungsi
+	time.Sleep(1 * time.Second)
+
 	rand.Seed(time.Now().UnixNano())
 
 	maxRetries := 5
@@ -490,6 +497,9 @@ func (s *orderObatService) CreateOrderObatNonList(input *OrderObatNonListCreate)
 		return nil, fmt.Errorf("qty tidak boleh 0 atau kurang dari 0")
 	}
 
+	// Tambahkan sleep di awal fungsi
+	time.Sleep(1 * time.Second)
+
 	rand.Seed(time.Now().UnixNano())
 
 	maxRetries := 5
@@ -537,6 +547,9 @@ func (s *orderObatService) CreateOrderObatRacikan(input *OrderObatRacikanCreate)
 	if input.NamaRacikan == "" {
 		return nil, fmt.Errorf("nama racikan tidak boleh kosong")
 	}
+
+	// Tambahkan sleep di awal fungsi
+	time.Sleep(1 * time.Second)
 
 	rand.Seed(time.Now().UnixNano())
 
@@ -613,6 +626,9 @@ func (s *orderObatService) CreateTindakanLabRacikan(input *TindakanLabRacikanCre
 		return nil, fmt.Errorf("qty tidak boleh 0 atau kurang dari 0")
 	}
 
+	// Tambahkan sleep di awal fungsi
+	time.Sleep(1 * time.Second)
+
 	rand.Seed(time.Now().UnixNano())
 
 	maxRetries := 5
@@ -676,6 +692,9 @@ func (s *orderObatService) CreateTindakanLabRacikan(input *TindakanLabRacikanCre
 
 func (s *orderObatService) CreateBulkTindakanLabRacikan(inputs []TindakanLabRacikanCreate) ([]TindakanLabRacikan, error) {
 	var results []TindakanLabRacikan
+
+	// Tambahkan sleep di awal fungsi
+	time.Sleep(1 * time.Second)
 
 	tx := s.database.Begin()
 
