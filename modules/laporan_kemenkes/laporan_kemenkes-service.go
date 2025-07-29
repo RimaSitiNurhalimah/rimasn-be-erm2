@@ -32,105 +32,251 @@ func (s *service) GetLaporanKemenkes(filter FilterLaporan) ([]LaporanKemenkes, e
 	log.Printf("- Periode Bulan-Tahun: %s", filter.Bulan)
 	log.Printf("- Kode Instalasi: %d", filter.KdInstalasi)
 
+	// Query yang lebih fleksibel untuk testing
 	query := `
-        WITH age_ranges AS (
+        WITH requested_icd10 AS (
+            SELECT unnest($1::text[]) as kd_icd_10
+        ),
+        age_ranges AS (
             SELECT unnest(ARRAY[
                 '0-7Hr', '8-28Hr', '<1Th', '1-4Th', '5-14Th', '15-19Th',
                 '20-44Th', '45-54Th', '55-59Th', '60-69Th', '>70Th'
             ]) as kategori_umur
         ),
-    diagnosa_base AS (
-        SELECT DISTINCT 
-            no_registrasi,
-            kd_icd_10
-        FROM erm.diagnosa_sekunder_rekam_medik
-        WHERE kd_icd_10 = ANY($1::text[])
-    ),
-        pasien_diagnosa AS (
+        pasien_data AS (
+            -- Rawat Jalan
             SELECT 
                 d.kd_icd_10,
                 d.no_registrasi,
+                prj.jenis_kelamin,
                 CASE 
-                    WHEN prj.no_registrasi IS NOT NULL THEN 'Rawat Jalan'
-                    WHEN pri.no_registrasi IS NOT NULL THEN 'Rawat Inap'
-                    WHEN pig.no_registrasi IS NOT NULL THEN 'IGD'
-                    WHEN ppe.no_registrasi IS NOT NULL THEN 'Rehabilitasi Medis'
-                    WHEN ph.no_registrasi IS NOT NULL THEN 'Hemodialisa'
-                    WHEN pr.no_registrasi IS NOT NULL THEN 'Radioterapi'
-                    WHEN pk.no_registrasi IS NOT NULL THEN 'Kemoterapi'
-                END as sumber_data,
-                NULLIF(COALESCE(
-                    prj.tanggal_lahir,
-                    pri.tanggal_lahir,
-                    pig.tanggal_lahir,
-                    ppe.tanggal_lahir,
-                    ph.tanggal_lahir,
-                    pr.tanggal_lahir,
-                    pk.tanggal_lahir
-                ), '') as tanggal_lahir,
-                COALESCE(prj.jenis_kelamin, pri.jenis_kelamin, pig.jenis_kelamin,
-                         ppe.jenis_kelamin, ph.jenis_kelamin, pr.jenis_kelamin, pk.jenis_kelamin) as jenis_kelamin,
-                COALESCE(
-                    substring(prj.tanggal_registrasi, 4, 7),
-                    substring(pri.tanggal_registrasi, 4, 7),
-                    substring(pig.tanggal_registrasi, 4, 7),
-                    substring(ppe.tanggal_registrasi, 4, 7),
-                    substring(ph.tanggal_registrasi, 4, 7),
-                    substring(pr.tanggal_registrasi, 4, 7),
-                    substring(pk.tanggal_registrasi, 4, 7)
-                ) as periode
-            FROM diagnosa_base d
-            LEFT JOIN erm.pasien_rawat_jalan prj ON d.no_registrasi = prj.no_registrasi 
-                AND substring(prj.tanggal_registrasi, 4, 7) = $2 AND prj.kd_instalasi::text = $3::text
-            LEFT JOIN erm.pasien_rawat_inap pri ON d.no_registrasi = pri.no_registrasi 
-                AND substring(pri.tanggal_registrasi, 4, 7) = $2 AND pri.kd_instalasi::text = $3::text
-            LEFT JOIN erm.pasien_igd pig ON d.no_registrasi = pig.no_registrasi 
-                AND substring(pig.tanggal_registrasi, 4, 7) = $2 AND pig.kd_instalasi::text = $3::text
-            LEFT JOIN erm.pasien_rehabilitasi_medis ppe ON d.no_registrasi = ppe.no_registrasi 
-                AND substring(ppe.tanggal_registrasi, 4, 7) = $2 AND ppe.kd_instalasi::text = $3::text
-            LEFT JOIN erm.pasien_hemodialisa ph ON d.no_registrasi = ph.no_registrasi 
-                AND substring(ph.tanggal_registrasi, 4, 7) = $2 AND ph.kd_instalasi::text = $3::text
-            LEFT JOIN erm.pasien_radioterapi pr ON d.no_registrasi = pr.no_registrasi 
-                AND substring(pr.tanggal_registrasi, 4, 7) = $2 AND pr.kd_instalasi::text = $3::text
-            LEFT JOIN erm.pasien_kemoterapi pk ON d.no_registrasi = pk.no_registrasi 
-                AND substring(pk.tanggal_registrasi, 4, 7) = $2 AND pk.kd_instalasi::text = $3::text
-            WHERE 
-                COALESCE(prj.no_registrasi, pri.no_registrasi, pig.no_registrasi,
-                        ppe.no_registrasi, ph.no_registrasi, pr.no_registrasi, pk.no_registrasi) IS NOT NULL
-                AND COALESCE(prj.tanggal_lahir, pri.tanggal_lahir, pig.tanggal_lahir,
-                            ppe.tanggal_lahir, ph.tanggal_lahir, pr.tanggal_lahir, pk.tanggal_lahir) IS NOT NULL
-                AND COALESCE(prj.jenis_kelamin, pri.jenis_kelamin, pig.jenis_kelamin,
-                            ppe.jenis_kelamin, ph.jenis_kelamin, pr.jenis_kelamin, pk.jenis_kelamin) IS NOT NULL
-        ),
-        age_categories AS (
+                    WHEN age(now()::date, prj.tanggal_lahir::date) < interval '1 year' THEN
+                        CASE 
+                            WHEN age(now()::date, prj.tanggal_lahir::date) <= interval '7 days' THEN '0-7Hr'
+                            WHEN age(now()::date, prj.tanggal_lahir::date) <= interval '28 days' THEN '8-28Hr'
+                            ELSE '<1Th'
+                        END
+                    WHEN extract(year from age(now()::date, prj.tanggal_lahir::date)) BETWEEN 1 AND 4 THEN '1-4Th'
+                    WHEN extract(year from age(now()::date, prj.tanggal_lahir::date)) BETWEEN 5 AND 14 THEN '5-14Th'
+                    WHEN extract(year from age(now()::date, prj.tanggal_lahir::date)) BETWEEN 15 AND 19 THEN '15-19Th'
+                    WHEN extract(year from age(now()::date, prj.tanggal_lahir::date)) BETWEEN 20 AND 44 THEN '20-44Th'
+                    WHEN extract(year from age(now()::date, prj.tanggal_lahir::date)) BETWEEN 45 AND 54 THEN '45-54Th'
+                    WHEN extract(year from age(now()::date, prj.tanggal_lahir::date)) BETWEEN 55 AND 59 THEN '55-59Th'
+                    WHEN extract(year from age(now()::date, prj.tanggal_lahir::date)) BETWEEN 60 AND 69 THEN '60-69Th'
+                    ELSE '>70Th'
+                END as kategori_umur
+            FROM erm.diagnosa_sekunder_rekam_medik d
+            INNER JOIN erm.pasien_rawat_jalan prj ON d.no_registrasi = prj.no_registrasi 
+            WHERE d.kd_icd_10 = ANY($1::text[])
+            AND substring(prj.tanggal_registrasi, 4, 7) = $2 
+            AND prj.kd_instalasi::text = $3::text
+            AND prj.tanggal_lahir IS NOT NULL 
+            AND prj.tanggal_lahir != ''
+            AND prj.jenis_kelamin IS NOT NULL
+            
+            UNION ALL
+            
+            -- Rawat Inap
             SELECT 
                 d.kd_icd_10,
+                d.no_registrasi,
+                pri.jenis_kelamin,
+                CASE 
+                    WHEN age(now()::date, pri.tanggal_lahir::date) < interval '1 year' THEN
+                        CASE 
+                            WHEN age(now()::date, pri.tanggal_lahir::date) <= interval '7 days' THEN '0-7Hr'
+                            WHEN age(now()::date, pri.tanggal_lahir::date) <= interval '28 days' THEN '8-28Hr'
+                            ELSE '<1Th'
+                        END
+                    WHEN extract(year from age(now()::date, pri.tanggal_lahir::date)) BETWEEN 1 AND 4 THEN '1-4Th'
+                    WHEN extract(year from age(now()::date, pri.tanggal_lahir::date)) BETWEEN 5 AND 14 THEN '5-14Th'
+                    WHEN extract(year from age(now()::date, pri.tanggal_lahir::date)) BETWEEN 15 AND 19 THEN '15-19Th'
+                    WHEN extract(year from age(now()::date, pri.tanggal_lahir::date)) BETWEEN 20 AND 44 THEN '20-44Th'
+                    WHEN extract(year from age(now()::date, pri.tanggal_lahir::date)) BETWEEN 45 AND 54 THEN '45-54Th'
+                    WHEN extract(year from age(now()::date, pri.tanggal_lahir::date)) BETWEEN 55 AND 59 THEN '55-59Th'
+                    WHEN extract(year from age(now()::date, pri.tanggal_lahir::date)) BETWEEN 60 AND 69 THEN '60-69Th'
+                    ELSE '>70Th'
+                END as kategori_umur
+            FROM erm.diagnosa_sekunder_rekam_medik d
+            INNER JOIN erm.pasien_rawat_inap pri ON d.no_registrasi = pri.no_registrasi 
+            WHERE d.kd_icd_10 = ANY($1::text[])
+            AND substring(pri.tanggal_registrasi, 4, 7) = $2 
+            AND pri.kd_instalasi::text = $3::text
+            AND pri.tanggal_lahir IS NOT NULL 
+            AND pri.tanggal_lahir != ''
+            AND pri.jenis_kelamin IS NOT NULL
+            
+            UNION ALL
+            
+            -- IGD
+            SELECT 
+                d.kd_icd_10,
+                d.no_registrasi,
+                pig.jenis_kelamin,
+                CASE 
+                    WHEN age(now()::date, pig.tanggal_lahir::date) < interval '1 year' THEN
+                        CASE 
+                            WHEN age(now()::date, pig.tanggal_lahir::date) <= interval '7 days' THEN '0-7Hr'
+                            WHEN age(now()::date, pig.tanggal_lahir::date) <= interval '28 days' THEN '8-28Hr'
+                            ELSE '<1Th'
+                        END
+                    WHEN extract(year from age(now()::date, pig.tanggal_lahir::date)) BETWEEN 1 AND 4 THEN '1-4Th'
+                    WHEN extract(year from age(now()::date, pig.tanggal_lahir::date)) BETWEEN 5 AND 14 THEN '5-14Th'
+                    WHEN extract(year from age(now()::date, pig.tanggal_lahir::date)) BETWEEN 15 AND 19 THEN '15-19Th'
+                    WHEN extract(year from age(now()::date, pig.tanggal_lahir::date)) BETWEEN 20 AND 44 THEN '20-44Th'
+                    WHEN extract(year from age(now()::date, pig.tanggal_lahir::date)) BETWEEN 45 AND 54 THEN '45-54Th'
+                    WHEN extract(year from age(now()::date, pig.tanggal_lahir::date)) BETWEEN 55 AND 59 THEN '55-59Th'
+                    WHEN extract(year from age(now()::date, pig.tanggal_lahir::date)) BETWEEN 60 AND 69 THEN '60-69Th'
+                    ELSE '>70Th'
+                END as kategori_umur
+            FROM erm.diagnosa_sekunder_rekam_medik d
+            INNER JOIN erm.pasien_igd pig ON d.no_registrasi = pig.no_registrasi 
+            WHERE d.kd_icd_10 = ANY($1::text[])
+            AND substring(pig.tanggal_registrasi, 4, 7) = $2 
+            AND pig.kd_instalasi::text = $3::text
+            AND pig.tanggal_lahir IS NOT NULL 
+            AND pig.tanggal_lahir != ''
+            AND pig.jenis_kelamin IS NOT NULL
+            
+            UNION ALL
+            
+            -- Rehabilitasi Medis
+            SELECT 
+                d.kd_icd_10,
+                d.no_registrasi,
+                ppe.jenis_kelamin,
+                CASE 
+                    WHEN age(now()::date, ppe.tanggal_lahir::date) < interval '1 year' THEN
+                        CASE 
+                            WHEN age(now()::date, ppe.tanggal_lahir::date) <= interval '7 days' THEN '0-7Hr'
+                            WHEN age(now()::date, ppe.tanggal_lahir::date) <= interval '28 days' THEN '8-28Hr'
+                            ELSE '<1Th'
+                        END
+                    WHEN extract(year from age(now()::date, ppe.tanggal_lahir::date)) BETWEEN 1 AND 4 THEN '1-4Th'
+                    WHEN extract(year from age(now()::date, ppe.tanggal_lahir::date)) BETWEEN 5 AND 14 THEN '5-14Th'
+                    WHEN extract(year from age(now()::date, ppe.tanggal_lahir::date)) BETWEEN 15 AND 19 THEN '15-19Th'
+                    WHEN extract(year from age(now()::date, ppe.tanggal_lahir::date)) BETWEEN 20 AND 44 THEN '20-44Th'
+                    WHEN extract(year from age(now()::date, ppe.tanggal_lahir::date)) BETWEEN 45 AND 54 THEN '45-54Th'
+                    WHEN extract(year from age(now()::date, ppe.tanggal_lahir::date)) BETWEEN 55 AND 59 THEN '55-59Th'
+                    WHEN extract(year from age(now()::date, ppe.tanggal_lahir::date)) BETWEEN 60 AND 69 THEN '60-69Th'
+                    ELSE '>70Th'
+                END as kategori_umur
+            FROM erm.diagnosa_sekunder_rekam_medik d
+            INNER JOIN erm.pasien_rehabilitasi_medis ppe ON d.no_registrasi = ppe.no_registrasi 
+            WHERE d.kd_icd_10 = ANY($1::text[])
+            AND substring(ppe.tanggal_registrasi, 4, 7) = $2 
+            AND ppe.kd_instalasi::text = $3::text
+            AND ppe.tanggal_lahir IS NOT NULL 
+            AND ppe.tanggal_lahir != ''
+            AND ppe.jenis_kelamin IS NOT NULL
+            
+            UNION ALL
+            
+            -- Hemodialisa
+            SELECT 
+                d.kd_icd_10,
+                d.no_registrasi,
+                ph.jenis_kelamin,
+                CASE 
+                    WHEN age(now()::date, ph.tanggal_lahir::date) < interval '1 year' THEN
+                        CASE 
+                            WHEN age(now()::date, ph.tanggal_lahir::date) <= interval '7 days' THEN '0-7Hr'
+                            WHEN age(now()::date, ph.tanggal_lahir::date) <= interval '28 days' THEN '8-28Hr'
+                            ELSE '<1Th'
+                        END
+                    WHEN extract(year from age(now()::date, ph.tanggal_lahir::date)) BETWEEN 1 AND 4 THEN '1-4Th'
+                    WHEN extract(year from age(now()::date, ph.tanggal_lahir::date)) BETWEEN 5 AND 14 THEN '5-14Th'
+                    WHEN extract(year from age(now()::date, ph.tanggal_lahir::date)) BETWEEN 15 AND 19 THEN '15-19Th'
+                    WHEN extract(year from age(now()::date, ph.tanggal_lahir::date)) BETWEEN 20 AND 44 THEN '20-44Th'
+                    WHEN extract(year from age(now()::date, ph.tanggal_lahir::date)) BETWEEN 45 AND 54 THEN '45-54Th'
+                    WHEN extract(year from age(now()::date, ph.tanggal_lahir::date)) BETWEEN 55 AND 59 THEN '55-59Th'
+                    WHEN extract(year from age(now()::date, ph.tanggal_lahir::date)) BETWEEN 60 AND 69 THEN '60-69Th'
+                    ELSE '>70Th'
+                END as kategori_umur
+            FROM erm.diagnosa_sekunder_rekam_medik d
+            INNER JOIN erm.pasien_hemodialisa ph ON d.no_registrasi = ph.no_registrasi 
+            WHERE d.kd_icd_10 = ANY($1::text[])
+            AND substring(ph.tanggal_registrasi, 4, 7) = $2 
+            AND ph.kd_instalasi::text = $3::text
+            AND ph.tanggal_lahir IS NOT NULL 
+            AND ph.tanggal_lahir != ''
+            AND ph.jenis_kelamin IS NOT NULL
+            
+            UNION ALL
+            
+            -- Radioterapi
+            SELECT 
+                d.kd_icd_10,
+                d.no_registrasi,
+                pr.jenis_kelamin,
+                CASE 
+                    WHEN age(now()::date, pr.tanggal_lahir::date) < interval '1 year' THEN
+                        CASE 
+                            WHEN age(now()::date, pr.tanggal_lahir::date) <= interval '7 days' THEN '0-7Hr'
+                            WHEN age(now()::date, pr.tanggal_lahir::date) <= interval '28 days' THEN '8-28Hr'
+                            ELSE '<1Th'
+                        END
+                    WHEN extract(year from age(now()::date, pr.tanggal_lahir::date)) BETWEEN 1 AND 4 THEN '1-4Th'
+                    WHEN extract(year from age(now()::date, pr.tanggal_lahir::date)) BETWEEN 5 AND 14 THEN '5-14Th'
+                    WHEN extract(year from age(now()::date, pr.tanggal_lahir::date)) BETWEEN 15 AND 19 THEN '15-19Th'
+                    WHEN extract(year from age(now()::date, pr.tanggal_lahir::date)) BETWEEN 20 AND 44 THEN '20-44Th'
+                    WHEN extract(year from age(now()::date, pr.tanggal_lahir::date)) BETWEEN 45 AND 54 THEN '45-54Th'
+                    WHEN extract(year from age(now()::date, pr.tanggal_lahir::date)) BETWEEN 55 AND 59 THEN '55-59Th'
+                    WHEN extract(year from age(now()::date, pr.tanggal_lahir::date)) BETWEEN 60 AND 69 THEN '60-69Th'
+                    ELSE '>70Th'
+                END as kategori_umur
+            FROM erm.diagnosa_sekunder_rekam_medik d
+            INNER JOIN erm.pasien_radioterapi pr ON d.no_registrasi = pr.no_registrasi 
+            WHERE d.kd_icd_10 = ANY($1::text[])
+            AND substring(pr.tanggal_registrasi, 4, 7) = $2 
+            AND pr.kd_instalasi::text = $3::text
+            AND pr.tanggal_lahir IS NOT NULL 
+            AND pr.tanggal_lahir != ''
+            AND pr.jenis_kelamin IS NOT NULL
+            
+            UNION ALL
+            
+            -- Kemoterapi
+            SELECT 
+                d.kd_icd_10,
+                d.no_registrasi,
+                pk.jenis_kelamin,
+                CASE 
+                    WHEN age(now()::date, pk.tanggal_lahir::date) < interval '1 year' THEN
+                        CASE 
+                            WHEN age(now()::date, pk.tanggal_lahir::date) <= interval '7 days' THEN '0-7Hr'
+                            WHEN age(now()::date, pk.tanggal_lahir::date) <= interval '28 days' THEN '8-28Hr'
+                            ELSE '<1Th'
+                        END
+                    WHEN extract(year from age(now()::date, pk.tanggal_lahir::date)) BETWEEN 1 AND 4 THEN '1-4Th'
+                    WHEN extract(year from age(now()::date, pk.tanggal_lahir::date)) BETWEEN 5 AND 14 THEN '5-14Th'
+                    WHEN extract(year from age(now()::date, pk.tanggal_lahir::date)) BETWEEN 15 AND 19 THEN '15-19Th'
+                    WHEN extract(year from age(now()::date, pk.tanggal_lahir::date)) BETWEEN 20 AND 44 THEN '20-44Th'
+                    WHEN extract(year from age(now()::date, pk.tanggal_lahir::date)) BETWEEN 45 AND 54 THEN '45-54Th'
+                    WHEN extract(year from age(now()::date, pk.tanggal_lahir::date)) BETWEEN 55 AND 59 THEN '55-59Th'
+                    WHEN extract(year from age(now()::date, pk.tanggal_lahir::date)) BETWEEN 60 AND 69 THEN '60-69Th'
+                    ELSE '>70Th'
+                END as kategori_umur
+            FROM erm.diagnosa_sekunder_rekam_medik d
+            INNER JOIN erm.pasien_kemoterapi pk ON d.no_registrasi = pk.no_registrasi 
+            WHERE d.kd_icd_10 = ANY($1::text[])
+            AND substring(pk.tanggal_registrasi, 4, 7) = $2 
+            AND pk.kd_instalasi::text = $3::text
+            AND pk.tanggal_lahir IS NOT NULL 
+            AND pk.tanggal_lahir != ''
+            AND pk.jenis_kelamin IS NOT NULL
+        ),
+        final_data AS (
+            SELECT 
+                ri.kd_icd_10,
                 ar.kategori_umur,
                 COUNT(DISTINCT CASE WHEN pd.jenis_kelamin = 'Laki-laki' THEN pd.no_registrasi END) as l_count,
                 COUNT(DISTINCT CASE WHEN pd.jenis_kelamin = 'Perempuan' THEN pd.no_registrasi END) as p_count
-            FROM diagnosa_base d
+            FROM requested_icd10 ri
             CROSS JOIN age_ranges ar
-            LEFT JOIN pasien_diagnosa pd ON d.kd_icd_10 = pd.kd_icd_10 
-                AND pd.tanggal_lahir IS NOT NULL
-                AND ar.kategori_umur = (
-                    CASE 
-                        WHEN age(now()::date, pd.tanggal_lahir::date) < interval '1 year' THEN
-                            CASE 
-                                WHEN age(now()::date, pd.tanggal_lahir::date) <= interval '7 days' THEN '0-7Hr'
-                                WHEN age(now()::date, pd.tanggal_lahir::date) <= interval '28 days' THEN '8-28Hr'
-                                ELSE '<1Th'
-                            END
-                        WHEN extract(year from age(now()::date, pd.tanggal_lahir::date)) BETWEEN 1 AND 4 THEN '1-4Th'
-                        WHEN extract(year from age(now()::date, pd.tanggal_lahir::date)) BETWEEN 5 AND 14 THEN '5-14Th'
-                        WHEN extract(year from age(now()::date, pd.tanggal_lahir::date)) BETWEEN 15 AND 19 THEN '15-19Th'
-                        WHEN extract(year from age(now()::date, pd.tanggal_lahir::date)) BETWEEN 20 AND 44 THEN '20-44Th'
-                        WHEN extract(year from age(now()::date, pd.tanggal_lahir::date)) BETWEEN 45 AND 54 THEN '45-54Th'
-                        WHEN extract(year from age(now()::date, pd.tanggal_lahir::date)) BETWEEN 55 AND 59 THEN '55-59Th'
-                        WHEN extract(year from age(now()::date, pd.tanggal_lahir::date)) BETWEEN 60 AND 69 THEN '60-69Th'
-                        ELSE '>70Th'
-                    END
-                )
-            GROUP BY d.kd_icd_10, ar.kategori_umur
+            LEFT JOIN pasien_data pd ON ri.kd_icd_10 = pd.kd_icd_10 
+                AND pd.kategori_umur = ar.kategori_umur
+            GROUP BY ri.kd_icd_10, ar.kategori_umur
         )
         SELECT 
             kd_icd_10,
@@ -145,7 +291,7 @@ func (s *service) GetLaporanKemenkes(filter FilterLaporan) ([]LaporanKemenkes, e
             SUM(COALESCE(l_count, 0)) as total_l,
             SUM(COALESCE(p_count, 0)) as total_p,
             SUM(COALESCE(l_count, 0) + COALESCE(p_count, 0)) as total
-        FROM age_categories
+        FROM final_data
         GROUP BY kd_icd_10
         ORDER BY kd_icd_10
     `
@@ -154,6 +300,16 @@ func (s *service) GetLaporanKemenkes(filter FilterLaporan) ([]LaporanKemenkes, e
 	log.Printf("- Parameter 1 (KdICD10): %v", pq.Array(filter.KdICD10))
 	log.Printf("- Parameter 2 (Bulan): %s", filter.Bulan)
 	log.Printf("- Parameter 3 (KdInstalasi): %s", fmt.Sprintf("%d", filter.KdInstalasi))
+
+	// Test query sederhana dulu untuk memastikan koneksi database
+	testQuery := `SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE kd_icd_10 = ANY($1::text[])`
+	var totalDiagnosa int
+	err := s.db.QueryRow(testQuery, pq.Array(filter.KdICD10)).Scan(&totalDiagnosa)
+	if err != nil {
+		log.Printf("[ERROR] Test query error: %v", err)
+	} else {
+		log.Printf("[INFO] Total diagnosa sekunder untuk ICD10 yang diminta: %d", totalDiagnosa)
+	}
 
 	rows, err := s.db.Query(query,
 		pq.Array(filter.KdICD10),
@@ -205,86 +361,114 @@ func (s *service) GetLaporanKemenkes(filter FilterLaporan) ([]LaporanKemenkes, e
 
 	log.Printf("[INFO] GetLaporanKemenkes: Berhasil mengambil data. Total hasil: %d baris", len(result))
 
+	// Debug query untuk melihat data yang ada
 	if err == nil {
-		debugQuery := `
-			WITH diagnosa_base AS (
-				SELECT DISTINCT 
-					no_registrasi,
-					kd_icd_10
-				FROM erm.diagnosa_sekunder_rekam_medik
-				WHERE kd_icd_10 = ANY($1::text[])
-			),
-			pasien_diagnosa AS (
-				SELECT 
-					d.kd_icd_10,
-					d.no_registrasi,
-					CASE 
-						WHEN prj.no_registrasi IS NOT NULL THEN 'Rawat Jalan'
-						WHEN pri.no_registrasi IS NOT NULL THEN 'Rawat Inap'
-						WHEN pig.no_registrasi IS NOT NULL THEN 'IGD'
-						WHEN ppe.no_registrasi IS NOT NULL THEN 'Rehabilitasi Medis'
-						WHEN ph.no_registrasi IS NOT NULL THEN 'Hemodialisa'
-						WHEN pr.no_registrasi IS NOT NULL THEN 'Radioterapi'
-						WHEN pk.no_registrasi IS NOT NULL THEN 'Kemoterapi'
-					END as sumber_data,
-					COALESCE(prj.tanggal_lahir, pri.tanggal_lahir, pig.tanggal_lahir,
-							 ppe.tanggal_lahir, ph.tanggal_lahir, pr.tanggal_lahir, pk.tanggal_lahir) as tanggal_lahir,
-					COALESCE(prj.jenis_kelamin, pri.jenis_kelamin, pig.jenis_kelamin,
-							 ppe.jenis_kelamin, ph.jenis_kelamin, pr.jenis_kelamin, pk.jenis_kelamin) as jenis_kelamin,
-					COALESCE(
-						substring(prj.tanggal_registrasi, 4, 7),
-						substring(pri.tanggal_registrasi, 4, 7),
-						substring(pig.tanggal_registrasi, 4, 7),
-						substring(ppe.tanggal_registrasi, 4, 7),
-						substring(ph.tanggal_registrasi, 4, 7),
-						substring(pr.tanggal_registrasi, 4, 7),
-						substring(pk.tanggal_registrasi, 4, 7)
-					) as periode
-				FROM diagnosa_base d
-				LEFT JOIN erm.pasien_rawat_jalan prj ON d.no_registrasi = prj.no_registrasi 
-					AND substring(prj.tanggal_registrasi, 4, 7) = $2 AND prj.kd_instalasi::text = $3::text
-				LEFT JOIN erm.pasien_rawat_inap pri ON d.no_registrasi = pri.no_registrasi 
-					AND substring(pri.tanggal_registrasi, 4, 7) = $2 AND pri.kd_instalasi::text = $3::text
-				LEFT JOIN erm.pasien_igd pig ON d.no_registrasi = pig.no_registrasi 
-					AND substring(pig.tanggal_registrasi, 4, 7) = $2 AND pig.kd_instalasi::text = $3::text
-				LEFT JOIN erm.pasien_rehabilitasi_medis ppe ON d.no_registrasi = ppe.no_registrasi 
-					AND substring(ppe.tanggal_registrasi, 4, 7) = $2 AND ppe.kd_instalasi::text = $3::text
-				LEFT JOIN erm.pasien_hemodialisa ph ON d.no_registrasi = ph.no_registrasi 
-					AND substring(ph.tanggal_registrasi, 4, 7) = $2 AND ph.kd_instalasi::text = $3::text
-				LEFT JOIN erm.pasien_radioterapi pr ON d.no_registrasi = pr.no_registrasi 
-					AND substring(pr.tanggal_registrasi, 4, 7) = $2 AND pr.kd_instalasi::text = $3::text
-				LEFT JOIN erm.pasien_kemoterapi pk ON d.no_registrasi = pk.no_registrasi 
-					AND substring(pk.tanggal_registrasi, 4, 7) = $2 AND pk.kd_instalasi::text = $3::text
-			)
-			SELECT * FROM pasien_diagnosa
+		// Debug 1: Cek data diagnosa sekunder
+		debugDiagnosaQuery := `
+			SELECT 
+				kd_icd_10,
+				COUNT(DISTINCT no_registrasi) as total_pasien
+			FROM erm.diagnosa_sekunder_rekam_medik
+			WHERE kd_icd_10 = ANY($1::text[])
+			GROUP BY kd_icd_10
+			ORDER BY kd_icd_10
 		`
-		debugRows, err := s.db.Query(debugQuery, pq.Array(filter.KdICD10), filter.Bulan, fmt.Sprintf("%d", filter.KdInstalasi))
+		debugDiagnosaRows, err := s.db.Query(debugDiagnosaQuery, pq.Array(filter.KdICD10))
 		if err != nil {
-			log.Printf("[ERROR] Debug query error: %v", err)
+			log.Printf("[ERROR] Debug diagnosa query error: %v", err)
 		} else {
-			log.Printf("[DEBUG] ========= Data Diagnosa Pasien =========")
-			for debugRows.Next() {
-				var d struct {
-					KdICD10      string
-					NoRegistrasi string
-					SumberData   sql.NullString
-					TanggalLahir sql.NullString
-					JenisKelamin sql.NullString
-					Periode      sql.NullString
-				}
-				if err := debugRows.Scan(&d.KdICD10, &d.NoRegistrasi, &d.SumberData, &d.TanggalLahir, &d.JenisKelamin, &d.Periode); err != nil {
-					log.Printf("[ERROR] Debug scan error: %v", err)
+			log.Printf("[DEBUG] ========= Data Diagnosa Sekunder =========")
+			for debugDiagnosaRows.Next() {
+				var icd10 string
+				var totalPasien int
+				if err := debugDiagnosaRows.Scan(&icd10, &totalPasien); err != nil {
+					log.Printf("[ERROR] Debug diagnosa scan error: %v", err)
 					continue
 				}
-				log.Printf("[DEBUG] ICD10: %s - No.Reg: %s", d.KdICD10, d.NoRegistrasi)
-				log.Printf("  ├─ Sumber Data   : %s", getValue(d.SumberData))
+				log.Printf("[DEBUG] ICD10: %s - Total Pasien: %d", icd10, totalPasien)
+			}
+			log.Printf("[DEBUG] ==========================================")
+			debugDiagnosaRows.Close()
+		}
+
+		// Debug 2: Cek data pasien rawat jalan dengan filter
+		debugPasienQuery := `
+			SELECT 
+				d.kd_icd_10,
+				COUNT(DISTINCT d.no_registrasi) as total_pasien_valid
+			FROM erm.diagnosa_sekunder_rekam_medik d
+			INNER JOIN erm.pasien_rawat_jalan prj ON d.no_registrasi = prj.no_registrasi 
+			WHERE d.kd_icd_10 = ANY($1::text[])
+			AND substring(prj.tanggal_registrasi, 4, 7) = $2 
+			AND prj.kd_instalasi::text = $3::text
+			AND prj.tanggal_lahir IS NOT NULL 
+			AND prj.tanggal_lahir != ''
+			AND prj.jenis_kelamin IS NOT NULL
+			GROUP BY d.kd_icd_10
+			ORDER BY d.kd_icd_10
+		`
+		debugPasienRows, err := s.db.Query(debugPasienQuery, pq.Array(filter.KdICD10), filter.Bulan, fmt.Sprintf("%d", filter.KdInstalasi))
+		if err != nil {
+			log.Printf("[ERROR] Debug pasien query error: %v", err)
+		} else {
+			log.Printf("[DEBUG] ========= Data Pasien Rawat Jalan Valid =========")
+			for debugPasienRows.Next() {
+				var icd10 string
+				var totalValid int
+				if err := debugPasienRows.Scan(&icd10, &totalValid); err != nil {
+					log.Printf("[ERROR] Debug pasien scan error: %v", err)
+					continue
+				}
+				log.Printf("[DEBUG] ICD10: %s - Total Pasien Valid: %d", icd10, totalValid)
+			}
+			log.Printf("[DEBUG] ================================================")
+			debugPasienRows.Close()
+		}
+
+		// Debug 3: Cek sample data pasien
+		debugSampleQuery := `
+			SELECT 
+				d.kd_icd_10,
+				d.no_registrasi,
+				prj.tanggal_lahir,
+				prj.jenis_kelamin,
+				prj.tanggal_registrasi,
+				prj.kd_instalasi
+			FROM erm.diagnosa_sekunder_rekam_medik d
+			INNER JOIN erm.pasien_rawat_jalan prj ON d.no_registrasi = prj.no_registrasi 
+			WHERE d.kd_icd_10 = ANY($1::text[])
+			AND substring(prj.tanggal_registrasi, 4, 7) = $2 
+			AND prj.kd_instalasi::text = $3::text
+			LIMIT 5
+		`
+		debugSampleRows, err := s.db.Query(debugSampleQuery, pq.Array(filter.KdICD10), filter.Bulan, fmt.Sprintf("%d", filter.KdInstalasi))
+		if err != nil {
+			log.Printf("[ERROR] Debug sample query error: %v", err)
+		} else {
+			log.Printf("[DEBUG] ========= Sample Data Pasien =========")
+			sampleCount := 0
+			for debugSampleRows.Next() {
+				sampleCount++
+				var d struct {
+					KdICD10           string
+					NoRegistrasi      string
+					TanggalLahir      sql.NullString
+					JenisKelamin      sql.NullString
+					TanggalRegistrasi sql.NullString
+					KdInstalasi       sql.NullString
+				}
+				if err := debugSampleRows.Scan(&d.KdICD10, &d.NoRegistrasi, &d.TanggalLahir, &d.JenisKelamin, &d.TanggalRegistrasi, &d.KdInstalasi); err != nil {
+					log.Printf("[ERROR] Debug sample scan error: %v", err)
+					continue
+				}
+				log.Printf("[DEBUG] %d. ICD10: %s - No.Reg: %s", sampleCount, d.KdICD10, d.NoRegistrasi)
 				log.Printf("  ├─ Tgl Lahir     : %s", getValue(d.TanggalLahir))
 				log.Printf("  ├─ Jenis Kelamin : %s", getValue(d.JenisKelamin))
-				log.Printf("  └─ Periode       : %s", getValue(d.Periode))
-				log.Printf("  ")
+				log.Printf("  ├─ Tgl Registrasi: %s", getValue(d.TanggalRegistrasi))
+				log.Printf("  └─ Kd Instalasi  : %s", getValue(d.KdInstalasi))
 			}
 			log.Printf("[DEBUG] ======================================")
-			debugRows.Close()
+			debugSampleRows.Close()
 		}
 	}
 
