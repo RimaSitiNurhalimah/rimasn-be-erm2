@@ -61,6 +61,8 @@ func (s *orderForensikService) CreateOrderForensik(input *OrderForensikCreate) (
 			TipePetugasMedis:      input.TipePetugasMedis,
 			KdPetugasMedis:        input.KdPetugasMedis,
 			NamaPetugasMedis:      input.NamaPetugasMedis,
+			KdPetugasForensik:     input.KdPetugasForensik,
+			NamaPetugasForensik:   input.NamaPetugasForensik,
 			StandarPelayanan:      input.StandarPelayanan,
 			Kelas:                 input.Kelas,
 			KDGedung:              input.KDGedung,
@@ -133,6 +135,8 @@ func (s *orderForensikService) CreateOrderForensik(input *OrderForensikCreate) (
 		Kamar:                 input.Kamar,
 		KDBed:                 input.KDBed,
 		Bed:                   input.Bed,
+		KdPetugasForensik:     input.KdPetugasForensik,
+		NamaPetugasForensik:   input.NamaPetugasForensik,
 		CaraBayar:             input.CaraBayar,
 		TanggalOrder:          input.TanggalOrder,
 		WaktuOrder:            input.WaktuOrder,
@@ -272,6 +276,8 @@ func (s *orderForensikService) Publish(nomorOrderForensik string) error {
 			TanggalPelaksanaan:    orderForensik.TanggalPelaksanaan,
 			WaktuPelaksanaan:      orderForensik.WaktuPelaksanaan,
 			TanggalPengambilan:    orderForensik.TanggalPengambilan,
+			KdPetugasForensik:     orderForensik.KdPetugasForensik,
+			NamaPetugasForensik:   orderForensik.NamaPetugasForensik,
 			WaktuPengambilan:      orderForensik.WaktuPengambilan,
 			StatusOrder:           "draft",
 			KirimKeForensik:       now.Format("2006-01-02 15:04:05"),
@@ -357,6 +363,8 @@ func (s *orderForensikService) Update(nomorOrderForensik string, input *OrderFor
 	orderForensik.KdPetugasMedis = input.KdPetugasMedis
 	orderForensik.NamaPetugasMedis = input.NamaPetugasMedis
 	orderForensik.StandarPelayanan = input.StandarPelayanan
+	orderForensik.KdPetugasForensik = input.KdPetugasForensik
+	orderForensik.NamaPetugasForensik = input.NamaPetugasForensik
 	orderForensik.Kelas = input.Kelas
 	orderForensik.KDGedung = input.KDGedung
 	orderForensik.Gedung = input.Gedung
