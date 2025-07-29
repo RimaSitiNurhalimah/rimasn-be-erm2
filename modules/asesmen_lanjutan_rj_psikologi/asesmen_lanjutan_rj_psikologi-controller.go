@@ -1,4 +1,4 @@
-package pengkajian_awal_rj_psikologi
+package asesmen_lanjutan_rj_psikologi
 
 import (
 	"net/http"
@@ -7,50 +7,50 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-type PengkajianAwalRJPsiologiController struct {
-	service PengkajianAwalRJPsiologiService
+type AsesmenLanjutanRJPsikologiController struct {
+	service AsesmenLanjutanRJPsikologiService
 }
 
-func NewPengkajianAwalRJPsiologiController(service PengkajianAwalRJPsiologiService) *PengkajianAwalRJPsiologiController {
-	return &PengkajianAwalRJPsiologiController{
+func NewAsesmenLanjutanRJPsikologiController(service AsesmenLanjutanRJPsikologiService) *AsesmenLanjutanRJPsikologiController {
+	return &AsesmenLanjutanRJPsikologiController{
 		service: service,
 	}
 }
 
-func (c *PengkajianAwalRJPsiologiController) Create(ctx *gin.Context) {
-	var input PengkajianAwalRJPsikologiCreate
+func (c *AsesmenLanjutanRJPsikologiController) Create(ctx *gin.Context) {
+	var input AsesmenLanjutanRJPsikologiCreate
 
 	if err := ctx.ShouldBindJSON(&input); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
 		return
 	}
 
-	pengkajian, err := c.service.Create(&input)
+	asesmen, err := c.service.Create(&input)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
 
-	ctx.JSON(http.StatusOK, pengkajian)
+	ctx.JSON(http.StatusOK, asesmen)
 }
 
-func (c *PengkajianAwalRJPsiologiController) Update(ctx *gin.Context) {
-	var input PengkajianAwalRJPsikologiUpdate
+func (c *AsesmenLanjutanRJPsikologiController) Update(ctx *gin.Context) {
+	var input AsesmenLanjutanRJPsikologiUpdate
 	if err := ctx.ShouldBindJSON(&input); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
 		return
 	}
 
-	pengkajian, err := c.service.Update(input.ID, &input)
+	asesmen, err := c.service.Update(input.ID, &input)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal memperbarui data: " + err.Error()})
 		return
 	}
 
-	ctx.JSON(http.StatusOK, pengkajian)
+	ctx.JSON(http.StatusOK, asesmen)
 }
 
-func (c *PengkajianAwalRJPsiologiController) Delete(ctx *gin.Context) {
+func (c *AsesmenLanjutanRJPsikologiController) Delete(ctx *gin.Context) {
 	id := ctx.Param("id")
 
 	if id == "" {
@@ -74,7 +74,7 @@ func (c *PengkajianAwalRJPsiologiController) Delete(ctx *gin.Context) {
 	})
 }
 
-func (c *PengkajianAwalRJPsiologiController) GetList(ctx *gin.Context) {
+func (c *AsesmenLanjutanRJPsikologiController) GetList(ctx *gin.Context) {
 	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
 	offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
 	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
@@ -82,62 +82,50 @@ func (c *PengkajianAwalRJPsiologiController) GetList(ctx *gin.Context) {
 	search := ctx.Query("search")
 	noRm := ctx.Query("no_rm")
 
-	pengkajian, totalRow, err := c.service.GetList(limit, offset, page, noRegistrasi, search, noRm)
+	asesmen, totalRow, err := c.service.GetList(limit, offset, page, noRegistrasi, search, noRm)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
 	ctx.JSON(http.StatusOK, gin.H{
-		"data":      pengkajian,
+		"data":      asesmen,
 		"total_row": totalRow,
 	})
 }
 
-func (c *PengkajianAwalRJPsiologiController) GetByID(ctx *gin.Context) {
+func (c *AsesmenLanjutanRJPsikologiController) GetByID(ctx *gin.Context) {
 	id := ctx.Param("id")
 
-	pengkajian, err := c.service.GetByID(id)
+	asesmen, err := c.service.GetByID(id)
 	if err != nil {
 		ctx.JSON(http.StatusNotFound, gin.H{"error": "Data tidak ditemukan: " + err.Error()})
 		return
 	}
 
-	ctx.JSON(http.StatusOK, pengkajian)
+	ctx.JSON(http.StatusOK, asesmen)
 }
 
-func (c *PengkajianAwalRJPsiologiController) GetByNoRM(ctx *gin.Context) {
+func (c *AsesmenLanjutanRJPsikologiController) GetByNoRM(ctx *gin.Context) {
 	noRm := ctx.Param("no_rm")
 
-	pengkajian, err := c.service.GetByNoRM(noRm)
+	asesmen, err := c.service.GetByNoRM(noRm)
 	if err != nil {
 		ctx.JSON(http.StatusNotFound, gin.H{"error": "Data tidak ditemukan: " + err.Error()})
 		return
 	}
 
-	ctx.JSON(http.StatusOK, pengkajian)
+	ctx.JSON(http.StatusOK, asesmen)
 }
 
-func (c *PengkajianAwalRJPsiologiController) GetByNoRegistrasi(ctx *gin.Context) {
+func (c *AsesmenLanjutanRJPsikologiController) GetByNoRegistrasi(ctx *gin.Context) {
 	noRegistrasi := ctx.Param("no_registrasi")
 
-	pengkajian, err := c.service.GetByNoRegistrasi(noRegistrasi)
+	asesmen, err := c.service.GetByNoRegistrasi(noRegistrasi)
 	if err != nil {
 		ctx.JSON(http.StatusNotFound, gin.H{"error": "Data tidak ditemukan: " + err.Error()})
 		return
 	}
 
-	ctx.JSON(http.StatusOK, pengkajian)
-}
-
-func (c *PengkajianAwalRJPsiologiController) GetByNama(ctx *gin.Context) {
-	nama := ctx.Param("nama")
-
-	pengkajian, err := c.service.GetByNama(nama)
-	if err != nil {
-		ctx.JSON(http.StatusNotFound, gin.H{"error": "Data tidak ditemukan: " + err.Error()})
-		return
-	}
-
-	ctx.JSON(http.StatusOK, pengkajian)
+	ctx.JSON(http.StatusOK, asesmen)
 }

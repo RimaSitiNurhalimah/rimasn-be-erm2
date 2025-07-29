@@ -9,6 +9,7 @@ import (
 	"be-erm/modules/asesmen_awal_medis_kebidanan"
 	asesmenlanjutanrawatjalandokter "be-erm/modules/asesmen_lanjutan_rawat_jalan_dokter"
 	asesmenlanjutanrawatjalanperawat "be-erm/modules/asesmen_lanjutan_rawat_jalan_perawat"
+	asesmenlanjutanrjpsikologi "be-erm/modules/asesmen_lanjutan_rj_psikologi"
 	"be-erm/modules/askep_hemodialisa"
 	assesmenawalmedis "be-erm/modules/assesmen_awal_medis"
 	assesmenawalrehabmedis "be-erm/modules/assesmen_awal_rehab_medis"
@@ -31,8 +32,9 @@ import (
 	pasienkonsul "be-erm/modules/pasien_konsul"
 	"be-erm/modules/pasien_operasi"
 	pasienrawatbersama "be-erm/modules/pasien_rawat_bersama"
+
 	// pengkajianawalpsikiatri "be-erm/modules/pengkajian_awal_psikiatri"
-	pengkajianawalrjpsikologi "be-erm/modules/pengkajian_awal_rj_psikologi"
+	pengkajianasesmenawalrjpsikologi "be-erm/modules/pengkajian_asesmen_awal_rj_psikologi"
 	"be-erm/modules/peresepan_hemodialisa"
 	"be-erm/modules/rencana_kontrol"
 	"be-erm/modules/rencana_kontrol_pasien_umum"
@@ -159,7 +161,8 @@ func (m *modules) Init() {
 	riwayat_kunjungan.NewRiwayatKunjunganServer(api, m.db).Init()
 	thallasemia.NewThallasemiaServer(api, m.db).Init()
 	// pengkajianawalpsikiatri.NewPengkajianAwalPsikiatriServer(api, m.db).Init()
-	pengkajianawalrjpsikologi.NewPengkajianAwalRJPsiologiServer(api, m.db).Init()
+	pengkajianasesmenawalrjpsikologi.NewPengkajianAwalRJPsiologiServer(api, m.db).Init()
+	asesmenlanjutanrjpsikologi.NewAsesmenLanjutanRJPsikologiServer(api, m.db).Init()
 	asesmenlanjutanrawatjalanperawat.NewAsesmenLanjutanRawatJalanPerawatServer(api, m.db).Init()
 	asesmenlanjutanrawatjalandokter.NewAsesmenLanjutanRawatJalanDokterServer(api, m.db).Init()
 	resepkacamata.NewResepKacaMataServer(api, m.db).Init()
@@ -205,7 +208,8 @@ func (v *version) Run() {
 			&order_radiologi.OrderRadiologi{},
 			&order_radiologi.TindakanOrderRadiologi{},
 			&thallasemia.Thallasemia{},
-			&pengkajianawalrjpsikologi.PengkajianAwalRJPsikologi{},
+			&pengkajianasesmenawalrjpsikologi.PengkajianAwalAsesmenRJPsikologi{},
+			&asesmenlanjutanrjpsikologi.AsesmenLanjutanRJPsikologi{},
 		)
 		if err != nil {
 			log.Printf("Failed to auto migrate: %v", err)
