@@ -13,7 +13,7 @@ type LaporanIndeksPenyakit struct {
 	CaraKeluar         string   `json:"cara_keluar"`
 	DiagnosaUtama      string   `json:"diagnosa_utama"`
 	DiagnosaSekunder   []string `json:"diagnosa_sekunder"`
-	DiagnosaKomplikasi string `json:"diagnosa_komplikasi"`
+	DiagnosaKomplikasi string   `json:"diagnosa_komplikasi"`
 	PenyebabLuarCedera string   `json:"penyebab_luar_cedera"`
 	ICD9CM             []string `json:"icd_9_cm"`
 	SebabKematian      string   `json:"sebab_kematian"`
@@ -24,6 +24,7 @@ type FilterLaporan struct {
 	KdInstalasi  string `json:"kd_instalasi"`
 	TanggalAwal  string `json:"tanggal_awal"`
 	TanggalAkhir string `json:"tanggal_akhir"`
+	Search       string `json:"search"`
 	Page         int    `json:"page"`
 	Limit        int    `json:"limit"`
 }
