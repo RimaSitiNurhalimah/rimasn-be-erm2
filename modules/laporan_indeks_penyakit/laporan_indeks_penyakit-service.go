@@ -286,7 +286,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 		fmt.Printf("Tanggal filter: %s sampai %s\n", filter.TanggalAwal, filter.TanggalAkhir)
 	}
 
-	// Filter Search (No RM, ICD 10, ICD 9) - Optimized
+	// Filter Search (No RM, Nama Pasien, ICD 10, ICD 9) - Optimized
 	if filter.Search != "" {
 		// Cek apakah search adalah No RM (hanya angka)
 		isNoRm := true
@@ -303,14 +303,49 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 			args = append(args, filter.Search)
 			fmt.Printf("No RM search: exact match for %s\n", filter.Search)
 		} else {
-			// Jika bukan No RM, gunakan pencarian ICD yang lebih sederhana
-			// Coba cari dulu di diagnosa ICD 10 dari rekam medik
+			// Jika bukan No RM, cek apakah ini nama pasien atau ICD
+			// Coba cari dulu berdasarkan nama pasien - Optimized
+			// Cari berdasarkan kd_instalasi yang dipilih untuk mempercepat
+			var namaPasienQuery string
+			if filter.KdInstalasi == "2" {
+				// Hanya rawat inap
+				namaPasienQuery = `
+					SELECT DISTINCT no_registrasi 
+					FROM erm.pasien_rawat_inap
+					WHERE status_selesai_layanan = true
+					AND LOWER(nama_pasien) ILIKE LOWER(?)
+					LIMIT 50
+				`
+			} else {
+				// Rawat jalan dan lainnya
+				namaPasienQuery = `
+					SELECT DISTINCT no_registrasi 
+					FROM (
+						SELECT no_registrasi, nama_pasien FROM erm.pasien_rawat_jalan
+						WHERE status_selesai_layanan = true
+						UNION ALL
+						SELECT no_registrasi, nama_pasien FROM erm.pasien_igd
+						WHERE status_selesai_layanan = true
+					) all_pasien
+					WHERE LOWER(nama_pasien) ILIKE LOWER(?)
+					LIMIT 50
+				`
+			}
+
+			var namaPasienRegistrations []string
+			err = s.db.Raw(namaPasienQuery, "%"+filter.Search+"%").Scan(&namaPasienRegistrations).Error
+			if err != nil {
+				fmt.Printf("Error searching nama pasien: %v\n", err)
+			}
+			fmt.Printf("Nama pasien search found %d registrations\n", len(namaPasienRegistrations))
+
+			// Coba cari dulu di diagnosa ICD 10 dari rekam medik - Optimized
 			icd10QueryRekamMedik := `
 				SELECT DISTINCT no_registrasi 
 				FROM erm.diagnosa_sekunder_rekam_medik 
 				WHERE (kd_icd_10 ILIKE ? OR nama_icd_10 ILIKE ?)
 				AND (kategori = 'primer' OR kategori = 'sekunder')
-				LIMIT 100
+				LIMIT 50
 			`
 
 			var icd10RegistrationsRekamMedik []string
@@ -320,13 +355,13 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 			}
 			fmt.Printf("ICD 10 rekam medik search found %d registrations\n", len(icd10RegistrationsRekamMedik))
 
-			// Cari juga di diagnosa ICD 10 dari CPPT
+			// Cari juga di diagnosa ICD 10 dari CPPT - Optimized
 			icd10QueryCPPT := `
 				SELECT DISTINCT noregistrasi 
 				FROM erm.diagnosa_sekunder 
 				WHERE (kd_icd_10 ILIKE ? OR nama_icd_10 ILIKE ?)
 				AND (kategori = 'primer' OR kategori = 'sekunder')
-				LIMIT 100
+				LIMIT 50
 			`
 
 			var icd10RegistrationsCPPT []string
@@ -336,12 +371,12 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 			}
 			fmt.Printf("ICD 10 CPPT search found %d registrations\n", len(icd10RegistrationsCPPT))
 
-			// Cari di tindakan ICD 9
+			// Cari di tindakan ICD 9 - Optimized
 			icd9Query := `
 				SELECT DISTINCT no_registrasi 
 				FROM erm.tindakan_cppt_dokter_rekam_medik 
 				WHERE (kd_icd_9 ILIKE ? OR nama_icd_9 ILIKE ?)
-				LIMIT 100
+				LIMIT 50
 			`
 
 			var icd9Registrations []string
@@ -351,16 +386,26 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 			}
 			fmt.Printf("ICD 9 search found %d registrations\n", len(icd9Registrations))
 
-			// Gabungkan semua hasil
+			// Gabungkan semua hasil - Optimized
 			allRegistrations := make(map[string]bool)
-			for _, reg := range icd10RegistrationsRekamMedik {
-				allRegistrations[reg] = true
-			}
-			for _, reg := range icd10RegistrationsCPPT {
-				allRegistrations[reg] = true
-			}
-			for _, reg := range icd9Registrations {
-				allRegistrations[reg] = true
+
+			// Jika sudah ada hasil dari nama pasien, prioritaskan itu
+			if len(namaPasienRegistrations) > 0 {
+				for _, reg := range namaPasienRegistrations {
+					allRegistrations[reg] = true
+				}
+				fmt.Printf("Using nama pasien results: %d registrations\n", len(namaPasienRegistrations))
+			} else {
+				// Jika tidak ada nama pasien, cari di ICD
+				for _, reg := range icd10RegistrationsRekamMedik {
+					allRegistrations[reg] = true
+				}
+				for _, reg := range icd10RegistrationsCPPT {
+					allRegistrations[reg] = true
+				}
+				for _, reg := range icd9Registrations {
+					allRegistrations[reg] = true
+				}
 			}
 
 			var finalRegistrations []string
@@ -371,6 +416,12 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 			fmt.Printf("Total unique registrations found: %d\n", len(finalRegistrations))
 
 			if len(finalRegistrations) > 0 {
+				// Batasi maksimal 50 hasil untuk performa
+				if len(finalRegistrations) > 50 {
+					finalRegistrations = finalRegistrations[:50]
+					fmt.Printf("Limited to 50 registrations for performance\n")
+				}
+
 				// Gunakan IN untuk pencarian yang lebih cepat
 				placeholders := make([]string, len(finalRegistrations))
 				for i := range finalRegistrations {
@@ -381,9 +432,9 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				whereConditions = append(whereConditions, inCondition)
 				fmt.Printf("Added IN condition for %d registrations\n", len(finalRegistrations))
 			} else {
-				// Jika tidak ada hasil ICD, return empty result
+				// Jika tidak ada hasil, return empty result
 				whereConditions = append(whereConditions, "1 = 0")
-				fmt.Printf("No ICD results found, adding 1=0 condition\n")
+				fmt.Printf("No results found, adding 1=0 condition\n")
 			}
 		}
 		fmt.Printf("Search filter: %s (isNoRm: %v)\n", filter.Search, isNoRm)
@@ -510,6 +561,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 
 		noRegistrasiValue := getStringValue(noRegistrasi)
 		noRmValue := getStringValue(noRm)
+		namaPasienValue := getStringValue(namaPasien)
 		jenisKelaminValue := getStringValue(jenisKelamin)
 		smfValue := getStringValue(smf)
 		masukValue := getStringValue(masuk)
@@ -602,6 +654,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 		laporan := LaporanIndeksPenyakit{
 			NoUrut:             noUrut,
 			NoRm:               noRmValue,
+			NamaPasien:         namaPasienValue,
 			Umur:               umurCalculatedValue,
 			JenisKelamin:       jenisKelaminFormatted,
 			Kodya:              s.getKodyaFromAPI(noRmValue),
