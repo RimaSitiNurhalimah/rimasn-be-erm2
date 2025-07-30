@@ -27,6 +27,8 @@ func NewLaporanIndeksPenyakitService(db *gorm.DB) LaporanIndeksPenyakitService {
 }
 
 func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLaporan) (*ResponseLaporan, error) {
+	var err error
+
 	fmt.Printf("Filter values: cara_bayar='%s', kd_instalasi='%s', tanggal_awal='%s', tanggal_akhir='%s'\n",
 		filter.CaraBayar, filter.KdInstalasi, filter.TanggalAwal, filter.TanggalAkhir)
 
@@ -302,8 +304,8 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 			fmt.Printf("No RM search: exact match for %s\n", filter.Search)
 		} else {
 			// Jika bukan No RM, gunakan pencarian ICD yang lebih sederhana
-			// Coba cari dulu di diagnosa ICD 10
-			icd10Query := `
+			// Coba cari dulu di diagnosa ICD 10 dari rekam medik
+			icd10QueryRekamMedik := `
 				SELECT DISTINCT no_registrasi 
 				FROM erm.diagnosa_sekunder_rekam_medik 
 				WHERE (kd_icd_10 ILIKE ? OR nama_icd_10 ILIKE ?)
@@ -311,12 +313,28 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				LIMIT 100
 			`
 
-			var icd10Registrations []string
-			err := s.db.Raw(icd10Query, "%"+filter.Search+"%", "%"+filter.Search+"%").Scan(&icd10Registrations).Error
+			var icd10RegistrationsRekamMedik []string
+			err = s.db.Raw(icd10QueryRekamMedik, "%"+filter.Search+"%", "%"+filter.Search+"%").Scan(&icd10RegistrationsRekamMedik).Error
 			if err != nil {
-				fmt.Printf("Error searching ICD 10: %v\n", err)
+				fmt.Printf("Error searching ICD 10 rekam medik: %v\n", err)
 			}
-			fmt.Printf("ICD 10 search found %d registrations\n", len(icd10Registrations))
+			fmt.Printf("ICD 10 rekam medik search found %d registrations\n", len(icd10RegistrationsRekamMedik))
+
+			// Cari juga di diagnosa ICD 10 dari CPPT
+			icd10QueryCPPT := `
+				SELECT DISTINCT noregistrasi 
+				FROM erm.diagnosa_sekunder 
+				WHERE (kd_icd_10 ILIKE ? OR nama_icd_10 ILIKE ?)
+				AND (kategori = 'primer' OR kategori = 'sekunder')
+				LIMIT 100
+			`
+
+			var icd10RegistrationsCPPT []string
+			err = s.db.Raw(icd10QueryCPPT, "%"+filter.Search+"%", "%"+filter.Search+"%").Scan(&icd10RegistrationsCPPT).Error
+			if err != nil {
+				fmt.Printf("Error searching ICD 10 CPPT: %v\n", err)
+			}
+			fmt.Printf("ICD 10 CPPT search found %d registrations\n", len(icd10RegistrationsCPPT))
 
 			// Cari di tindakan ICD 9
 			icd9Query := `
@@ -333,9 +351,12 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 			}
 			fmt.Printf("ICD 9 search found %d registrations\n", len(icd9Registrations))
 
-			// Gabungkan hasil
+			// Gabungkan semua hasil
 			allRegistrations := make(map[string]bool)
-			for _, reg := range icd10Registrations {
+			for _, reg := range icd10RegistrationsRekamMedik {
+				allRegistrations[reg] = true
+			}
+			for _, reg := range icd10RegistrationsCPPT {
 				allRegistrations[reg] = true
 			}
 			for _, reg := range icd9Registrations {
@@ -418,7 +439,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 	// Gunakan count query yang sebenarnya untuk mendapatkan total yang akurat
 	fmt.Printf("Count Query: %s\n", countQuery)
 	fmt.Printf("Count Args: %v\n", args)
-	err := s.db.Raw(countQuery, args...).Scan(&totalData).Error
+	err = s.db.Raw(countQuery, args...).Scan(&totalData).Error
 	if err != nil {
 		fmt.Printf("Error in count query: %v\n", err)
 		return nil, fmt.Errorf("error menghitung total data: %v", err)
@@ -470,7 +491,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 			countDiagnosaPrimer, countDiagnosaSekunder, countTindakan              int
 		)
 
-		err := rows.Scan(
+		err = rows.Scan(
 			&noRegistrasi, &noRm, &namaPasien, &jenisKelamin, &tanggalLahir,
 			&caraBayar, &kdInstalasi, &namaInstalasi, &smf, &masuk, &keluar,
 			&caraKeluar, &sebabMeninggal, &source, &umurCalculated, &lamaRawat,
@@ -501,10 +522,17 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 			return nil, fmt.Errorf("error mengambil diagnosa utama: %v", err)
 		}
 
-		diagnosaSekunder, err := s.getDiagnosaSekunder(noRegistrasiValue)
+		diagnosaSekunderArray, err := s.getDiagnosaSekunder(noRegistrasiValue)
 		if err != nil {
 			return nil, fmt.Errorf("error mengambil diagnosa sekunder: %v", err)
 		}
+
+		// Debug: log diagnosa sekunder yang ditemukan
+		fmt.Printf("Diagnosa sekunder untuk no_registrasi %s: %v (jumlah: %d)\n",
+			noRegistrasiValue, diagnosaSekunderArray, len(diagnosaSekunderArray))
+
+		// Gunakan array diagnosa sekunder langsung
+		diagnosaSekunder := diagnosaSekunderArray
 
 		icd9CM, err := s.getTindakanICD9(noRegistrasiValue)
 		if err != nil {
@@ -642,32 +670,47 @@ func (s *laporanIndeksPenyakitService) getDiagnosaUtama(noRegistrasi string) (st
 func (s *laporanIndeksPenyakitService) getDiagnosaSekunder(noRegistrasi string) ([]string, error) {
 	var diagnosa []string
 
+	fmt.Printf("Mencari diagnosa sekunder untuk no_registrasi: %s\n", noRegistrasi)
+
 	// Coba ambil dari rekam medik dulu (prioritas)
-	err := s.db.Raw(`
+	queryRekamMedik := `
 		SELECT kd_icd_10 
 		FROM erm.diagnosa_sekunder_rekam_medik 
 		WHERE no_registrasi = ? AND kategori = 'sekunder'
 		ORDER BY created_at
-	`, noRegistrasi).Scan(&diagnosa).Error
+	`
+	fmt.Printf("Query rekam medik: %s\n", queryRekamMedik)
+
+	err := s.db.Raw(queryRekamMedik, noRegistrasi).Scan(&diagnosa).Error
 
 	if err != nil && err != gorm.ErrRecordNotFound {
+		fmt.Printf("Error query rekam medik: %v\n", err)
 		return nil, err
 	}
 
+	fmt.Printf("Hasil dari rekam medik: %v (jumlah: %d)\n", diagnosa, len(diagnosa))
+
 	// Jika tidak ada data dari rekam medik, ambil dari CPPT
 	if len(diagnosa) == 0 {
-		err = s.db.Raw(`
+		queryCPPT := `
 			SELECT kd_icd_10 
 			FROM erm.diagnosa_sekunder 
 			WHERE noregistrasi = ? AND kategori = 'sekunder'
 			ORDER BY created_at
-		`, noRegistrasi).Scan(&diagnosa).Error
+		`
+		fmt.Printf("Query CPPT: %s\n", queryCPPT)
+
+		err = s.db.Raw(queryCPPT, noRegistrasi).Scan(&diagnosa).Error
 
 		if err != nil && err != gorm.ErrRecordNotFound {
+			fmt.Printf("Error query CPPT: %v\n", err)
 			return nil, err
 		}
+
+		fmt.Printf("Hasil dari CPPT: %v (jumlah: %d)\n", diagnosa, len(diagnosa))
 	}
 
+	fmt.Printf("Total diagnosa sekunder yang ditemukan: %v (jumlah: %d)\n", diagnosa, len(diagnosa))
 	return diagnosa, nil
 }
 
