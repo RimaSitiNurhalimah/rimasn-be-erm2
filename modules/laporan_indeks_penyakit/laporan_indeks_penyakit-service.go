@@ -564,6 +564,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 		namaPasienValue := getStringValue(namaPasien)
 		jenisKelaminValue := getStringValue(jenisKelamin)
 		smfValue := getStringValue(smf)
+		namaInstalasiValue := getStringValue(namaInstalasi)
 		masukValue := getStringValue(masuk)
 		keluarValue := getStringValue(keluar)
 		caraKeluarValue := getStringValue(caraKeluar)
@@ -659,6 +660,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 			JenisKelamin:       jenisKelaminFormatted,
 			Kodya:              s.getKodyaFromAPI(noRmValue),
 			SMF:                smfValue,
+			NamaInstalasi:      namaInstalasiValue,
 			Masuk:              masukFormatted,
 			Keluar:             keluarFormatted,
 			Lama:               lamaRawatCalculated,
