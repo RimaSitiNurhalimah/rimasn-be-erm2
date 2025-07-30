@@ -8,6 +8,7 @@ type LaporanIndeksPenyakit struct {
 	JenisKelamin       string   `json:"jenis_kelamin"`
 	Kodya              string   `json:"kodya"`
 	SMF                string   `json:"smf"`
+	NamaInstalasi      string   `json:"nama_instalasi"`
 	Masuk              string   `json:"masuk"`
 	Keluar             string   `json:"keluar"`
 	Lama               int      `json:"lama"`
