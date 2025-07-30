@@ -1,8 +1,6 @@
 package laporanindekspenyakit
 
 import (
-
-
 	"github.com/gin-gonic/gin"
 	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
@@ -25,8 +23,6 @@ func NewLaporanIndeksPenyakitServer(router *gin.RouterGroup, db *gorm.DB, nc *na
 }
 
 func (s *LaporanIndeksPenyakitServer) Init() {
-
-	
 
 	laporanService := NewLaporanIndeksPenyakitService(s.db)
 	laporanController := NewLaporanIndeksPenyakitController(laporanService)

@@ -23,6 +23,7 @@ func (c *LaporanIndeksPenyakitController) GetLaporanIndeksPenyakit(ctx *gin.Cont
 	kdInstalasi := strings.TrimSpace(ctx.Query("kd_instalasi"))
 	tanggalAwal := strings.TrimSpace(ctx.Query("tanggal_awal"))
 	tanggalAkhir := strings.TrimSpace(ctx.Query("tanggal_akhir"))
+	search := strings.TrimSpace(ctx.Query("search"))
 
 	pageStr := ctx.DefaultQuery("page", "1")
 	limitStr := ctx.DefaultQuery("limit", "10")
@@ -62,6 +63,7 @@ func (c *LaporanIndeksPenyakitController) GetLaporanIndeksPenyakit(ctx *gin.Cont
 		KdInstalasi:  kdInstalasi,
 		TanggalAwal:  tanggalAwal,
 		TanggalAkhir: tanggalAkhir,
+		Search:       search,
 		Page:         page,
 		Limit:        limit,
 	}

@@ -38,6 +38,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 	filter.KdInstalasi = strings.TrimSpace(filter.KdInstalasi)
 	filter.TanggalAwal = strings.TrimSpace(filter.TanggalAwal)
 	filter.TanggalAkhir = strings.TrimSpace(filter.TanggalAkhir)
+	filter.Search = strings.TrimSpace(filter.Search)
 
 	// Tentukan query berdasarkan kd_instalasi
 	var query string
@@ -205,7 +206,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 		countQuery = `
 			SELECT COUNT(*) as total FROM (
 				SELECT 
-					no_registrasi, cara_bayar, CAST(kd_instalasi AS TEXT) as kd_instalasi, tanggal_registrasi
+					no_registrasi, no_rm, cara_bayar, CAST(kd_instalasi AS TEXT) as kd_instalasi, tanggal_registrasi
 				FROM erm.pasien_rawat_jalan
 				WHERE status_selesai_layanan = true
 				AND tanggal_registrasi IS NOT NULL 
@@ -214,7 +215,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				UNION ALL
 				
 				SELECT 
-					no_registrasi, cara_bayar, CAST(kd_instalasi AS TEXT) as kd_instalasi, tanggal_registrasi
+					no_registrasi, no_rm, cara_bayar, CAST(kd_instalasi AS TEXT) as kd_instalasi, tanggal_registrasi
 				FROM erm.pasien_igd
 				WHERE status_selesai_layanan = true
 				AND tanggal_registrasi IS NOT NULL 
@@ -223,7 +224,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				UNION ALL
 				
 				SELECT 
-					no_registrasi, cara_bayar, CAST(kd_instalasi AS TEXT) as kd_instalasi, tanggal_registrasi
+					no_registrasi, no_rm, cara_bayar, CAST(kd_instalasi AS TEXT) as kd_instalasi, tanggal_registrasi
 				FROM erm.pasien_hemodialisa
 				WHERE status_selesai_layanan = true
 				AND tanggal_registrasi IS NOT NULL 
@@ -232,7 +233,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				UNION ALL
 				
 				SELECT 
-					no_registrasi, cara_bayar, CAST(kd_instalasi AS TEXT) as kd_instalasi, tanggal_registrasi
+					no_registrasi, no_rm, cara_bayar, CAST(kd_instalasi AS TEXT) as kd_instalasi, tanggal_registrasi
 				FROM erm.pasien_kemoterapi
 				WHERE status_selesai_layanan = true
 				AND tanggal_registrasi IS NOT NULL 
@@ -241,7 +242,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				UNION ALL
 				
 				SELECT 
-					no_registrasi, cara_bayar, CAST(kd_instalasi AS TEXT) as kd_instalasi, tanggal_registrasi
+					no_registrasi, no_rm, cara_bayar, CAST(kd_instalasi AS TEXT) as kd_instalasi, tanggal_registrasi
 				FROM erm.pasien_radioterapi
 				WHERE status_selesai_layanan = true
 				AND tanggal_registrasi IS NOT NULL 
@@ -250,7 +251,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				UNION ALL
 				
 				SELECT 
-					no_registrasi, cara_bayar, CAST(kd_instalasi AS TEXT) as kd_instalasi, tanggal_registrasi
+					no_registrasi, no_rm, cara_bayar, CAST(kd_instalasi AS TEXT) as kd_instalasi, tanggal_registrasi
 				FROM erm.pasien_rehabilitasi_medis
 				WHERE status_selesai_layanan = true
 				AND tanggal_registrasi IS NOT NULL 
@@ -283,6 +284,90 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 		fmt.Printf("Tanggal filter: %s sampai %s\n", filter.TanggalAwal, filter.TanggalAkhir)
 	}
 
+	// Filter Search (No RM, ICD 10, ICD 9) - Optimized
+	if filter.Search != "" {
+		// Cek apakah search adalah No RM (hanya angka)
+		isNoRm := true
+		for _, char := range filter.Search {
+			if char < '0' || char > '9' {
+				isNoRm = false
+				break
+			}
+		}
+
+		if isNoRm {
+			// Jika search adalah No RM, gunakan pencarian exact match yang lebih cepat
+			whereConditions = append(whereConditions, "p.no_rm = ?")
+			args = append(args, filter.Search)
+			fmt.Printf("No RM search: exact match for %s\n", filter.Search)
+		} else {
+			// Jika bukan No RM, gunakan pencarian ICD yang lebih sederhana
+			// Coba cari dulu di diagnosa ICD 10
+			icd10Query := `
+				SELECT DISTINCT no_registrasi 
+				FROM erm.diagnosa_sekunder_rekam_medik 
+				WHERE (kd_icd_10 ILIKE ? OR nama_icd_10 ILIKE ?)
+				AND (kategori = 'primer' OR kategori = 'sekunder')
+				LIMIT 100
+			`
+
+			var icd10Registrations []string
+			err := s.db.Raw(icd10Query, "%"+filter.Search+"%", "%"+filter.Search+"%").Scan(&icd10Registrations).Error
+			if err != nil {
+				fmt.Printf("Error searching ICD 10: %v\n", err)
+			}
+			fmt.Printf("ICD 10 search found %d registrations\n", len(icd10Registrations))
+
+			// Cari di tindakan ICD 9
+			icd9Query := `
+				SELECT DISTINCT no_registrasi 
+				FROM erm.tindakan_cppt_dokter_rekam_medik 
+				WHERE (kd_icd_9 ILIKE ? OR nama_icd_9 ILIKE ?)
+				LIMIT 100
+			`
+
+			var icd9Registrations []string
+			err = s.db.Raw(icd9Query, "%"+filter.Search+"%", "%"+filter.Search+"%").Scan(&icd9Registrations).Error
+			if err != nil {
+				fmt.Printf("Error searching ICD 9: %v\n", err)
+			}
+			fmt.Printf("ICD 9 search found %d registrations\n", len(icd9Registrations))
+
+			// Gabungkan hasil
+			allRegistrations := make(map[string]bool)
+			for _, reg := range icd10Registrations {
+				allRegistrations[reg] = true
+			}
+			for _, reg := range icd9Registrations {
+				allRegistrations[reg] = true
+			}
+
+			var finalRegistrations []string
+			for reg := range allRegistrations {
+				finalRegistrations = append(finalRegistrations, reg)
+			}
+
+			fmt.Printf("Total unique registrations found: %d\n", len(finalRegistrations))
+
+			if len(finalRegistrations) > 0 {
+				// Gunakan IN untuk pencarian yang lebih cepat
+				placeholders := make([]string, len(finalRegistrations))
+				for i := range finalRegistrations {
+					placeholders[i] = "?"
+					args = append(args, finalRegistrations[i])
+				}
+				inCondition := fmt.Sprintf("p.no_registrasi IN (%s)", strings.Join(placeholders, ","))
+				whereConditions = append(whereConditions, inCondition)
+				fmt.Printf("Added IN condition for %d registrations\n", len(finalRegistrations))
+			} else {
+				// Jika tidak ada hasil ICD, return empty result
+				whereConditions = append(whereConditions, "1 = 0")
+				fmt.Printf("No ICD results found, adding 1=0 condition\n")
+			}
+		}
+		fmt.Printf("Search filter: %s (isNoRm: %v)\n", filter.Search, isNoRm)
+	}
+
 	// Tambahkan kondisi WHERE jika ada filter
 	if len(whereConditions) > 0 {
 		if filter.KdInstalasi == "2" {
@@ -308,19 +393,29 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 	var argsMain []interface{}
 	argsMain = append(argsMain, args...)
 
-	fmt.Printf("Where conditions: %v\n", whereConditions)
-	fmt.Printf("Args: %v\n", args)
-	fmt.Printf("Filter values: cara_bayar='%s', kd_instalasi='%s', tanggal_awal='%s', tanggal_akhir='%s'\n",
-		filter.CaraBayar, filter.KdInstalasi, filter.TanggalAwal, filter.TanggalAkhir)
+	fmt.Printf("Final WHERE conditions: %v\n", whereConditions)
+	fmt.Printf("Final args count: %d\n", len(args))
+	for i, arg := range args {
+		fmt.Printf("Arg %d: %v\n", i, arg)
+	}
+	fmt.Printf("Filter values: cara_bayar='%s', kd_instalasi='%s', tanggal_awal='%s', tanggal_akhir='%s', search='%s'\n",
+		filter.CaraBayar, filter.KdInstalasi, filter.TanggalAwal, filter.TanggalAkhir, filter.Search)
 	fmt.Printf("KdInstalasi filter value: '%s'\n", filter.KdInstalasi)
 
-	query += ` ORDER BY 
-		count_diagnosa_primer DESC,
-		count_diagnosa_sekunder DESC,
-		count_tindakan DESC,
-		p.tanggal_registrasi DESC`
+	// Optimasi: Tambahkan LIMIT untuk mengurangi data yang diproses jika ada search
+	if filter.Search != "" {
+		query += ` ORDER BY p.tanggal_registrasi DESC`
+	} else {
+		query += ` ORDER BY 
+			count_diagnosa_primer DESC,
+			count_diagnosa_sekunder DESC,
+			count_tindakan DESC,
+			p.tanggal_registrasi DESC`
+	}
 
 	var totalData int64
+
+	// Gunakan count query yang sebenarnya untuk mendapatkan total yang akurat
 	fmt.Printf("Count Query: %s\n", countQuery)
 	fmt.Printf("Count Args: %v\n", args)
 	err := s.db.Raw(countQuery, args...).Scan(&totalData).Error
@@ -328,19 +423,29 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 		fmt.Printf("Error in count query: %v\n", err)
 		return nil, fmt.Errorf("error menghitung total data: %v", err)
 	}
+	fmt.Printf("Total data found: %d\n", totalData)
 
 	if filter.Page <= 0 {
 		filter.Page = 1
 	}
-	if filter.Limit <= 0 {
+
+	// Optimasi: Kurangi limit jika ada search untuk mempercepat
+	if filter.Search != "" && filter.Limit > 50 {
+		filter.Limit = 50
+	} else if filter.Limit <= 0 {
 		filter.Limit = 10
 	}
 
 	offset := (filter.Page - 1) * filter.Limit
 	query += fmt.Sprintf(" LIMIT %d OFFSET %d", filter.Limit, offset)
 
-	fmt.Printf("Main Query: %s\n", query)
-	fmt.Printf("Main Args: %v\n", argsMain)
+	fmt.Printf("Final Query: %s\n", query)
+	fmt.Printf("Final Args count: %d\n", len(argsMain))
+	if len(argsMain) <= 10 {
+		fmt.Printf("Final Args: %v\n", argsMain)
+	} else {
+		fmt.Printf("Final Args (first 10): %v\n", argsMain[:10])
+	}
 
 	rows, err := s.db.Raw(query, argsMain...).Rows()
 	if err != nil {
@@ -351,7 +456,11 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 	var laporanData []LaporanIndeksPenyakit
 	noUrut := (filter.Page-1)*filter.Limit + 1
 
+	fmt.Printf("Starting to scan rows...\n")
+	rowCount := 0
+
 	for rows.Next() {
+		rowCount++
 		var (
 			noRegistrasi, noRm, namaPasien, jenisKelamin                           *string
 			tanggalLahir, caraBayar, namaInstalasi, smf, masuk, keluar, caraKeluar *string
@@ -484,6 +593,8 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 		laporanData = append(laporanData, laporan)
 		noUrut++
 	}
+
+	fmt.Printf("Successfully scanned %d rows, created %d laporan data\n", rowCount, len(laporanData))
 
 	totalPages := int(math.Ceil(float64(totalData) / float64(filter.Limit)))
 
