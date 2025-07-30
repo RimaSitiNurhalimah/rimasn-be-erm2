@@ -3,6 +3,7 @@ package laporanindekspenyakit
 type LaporanIndeksPenyakit struct {
 	NoUrut             int      `json:"no_urut"`
 	NoRm               string   `json:"no_rm"`
+	NamaPasien         string   `json:"nama_pasien"`
 	Umur               string   `json:"umur"`
 	JenisKelamin       string   `json:"jenis_kelamin"`
 	Kodya              string   `json:"kodya"`
