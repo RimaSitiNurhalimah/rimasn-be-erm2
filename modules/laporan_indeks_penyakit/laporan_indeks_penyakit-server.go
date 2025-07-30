@@ -32,3 +32,6 @@ func (s *LaporanIndeksPenyakitServer) Init() {
 		laporanRouter.GET("/getlist", laporanController.GetLaporanIndeksPenyakit)
 	}
 }
+
+
+// test
