@@ -279,11 +279,23 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 
 	// Filter tanggal_awal dan tanggal_akhir
 	if filter.TanggalAwal != "" && filter.TanggalAkhir != "" {
-		// Format tanggal di database adalah DD-MM-YYYY, jadi gunakan format yang sama
-		whereConditions = append(whereConditions, "p.tanggal_registrasi BETWEEN ? AND ?")
-		args = append(args, filter.TanggalAwal, filter.TanggalAkhir)
+		// Konversi format tanggal dari DD-MM-YYYY ke format yang sesuai dengan database
+		tanggalAwalConverted, err := s.convertDateFormat(filter.TanggalAwal)
+		if err != nil {
+			return nil, fmt.Errorf("format tanggal awal tidak valid: %v", err)
+		}
 
-		fmt.Printf("Tanggal filter: %s sampai %s\n", filter.TanggalAwal, filter.TanggalAkhir)
+		tanggalAkhirConverted, err := s.convertDateFormat(filter.TanggalAkhir)
+		if err != nil {
+			return nil, fmt.Errorf("format tanggal akhir tidak valid: %v", err)
+		}
+
+		// Gunakan tanggal_pulang untuk laporan indeks penyakit (pasien yang sudah selesai)
+		whereConditions = append(whereConditions, "p.tanggal_pulang BETWEEN ? AND ?")
+		args = append(args, tanggalAwalConverted, tanggalAkhirConverted)
+
+		fmt.Printf("Tanggal filter (tanggal_pulang): %s sampai %s (converted: %s sampai %s)\n",
+			filter.TanggalAwal, filter.TanggalAkhir, tanggalAwalConverted, tanggalAkhirConverted)
 	}
 
 	// Filter Search (No RM, Nama Pasien, ICD 10, ICD 9) - Optimized
@@ -468,7 +480,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 	fmt.Printf("Final WHERE conditions: %v\n", whereConditions)
 	fmt.Printf("Final args count: %d\n", len(args))
 	for i, arg := range args {
-		fmt.Printf("Arg %d: %v\n", i, arg)
+		fmt.Printf("Arg %d: %v (type: %T)\n", i, arg, arg)
 	}
 	fmt.Printf("Filter values: cara_bayar='%s', kd_instalasi='%s', tanggal_awal='%s', tanggal_akhir='%s', search='%s'\n",
 		filter.CaraBayar, filter.KdInstalasi, filter.TanggalAwal, filter.TanggalAkhir, filter.Search)
@@ -630,9 +642,16 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 		if masukErr == nil && keluarErr == nil {
 			duration := keluarTime.Sub(masukTime)
 			lamaRawatCalculated = int(duration.Hours() / 24)
-			if lamaRawatCalculated < 0 {
+
+			// Jika tanggal masuk dan keluar sama, maka lama rawat = 1 hari
+			if lamaRawatCalculated == 0 {
+				lamaRawatCalculated = 1
+			} else if lamaRawatCalculated < 0 {
 				lamaRawatCalculated = 0
 			}
+
+			fmt.Printf("Lama rawat untuk %s: masuk=%s, keluar=%s, lama=%d hari\n",
+				noRegistrasiValue, masukFormatted, keluarFormatted, lamaRawatCalculated)
 		}
 
 		umurCalculatedValue := "0 th"
@@ -864,18 +883,22 @@ func (s *laporanIndeksPenyakitService) getKodyaFromAPI(noRm string) string {
 	return kodya
 }
 
-// convertDateFormat mengkonversi format tanggal dari DD-MM-YYYY ke YYYY-MM-DD
+// convertDateFormat mengkonversi format tanggal dari DD-MM-YYYY ke format yang sesuai database
 func (s *laporanIndeksPenyakitService) convertDateFormat(dateStr string) (string, error) {
-	// Coba parse format DD-MM-YYYY
+	// Coba parse format DD-MM-YYYY (format input yang umum)
 	t, err := time.Parse("02-01-2006", dateStr)
 	if err != nil {
 		// Jika gagal, coba format YYYY-MM-DD
 		t, err = time.Parse("2006-01-02", dateStr)
 		if err != nil {
-			return "", fmt.Errorf("format tanggal tidak valid: %s", dateStr)
+			// Jika masih gagal, coba format DD/MM/YYYY
+			t, err = time.Parse("02/01/2006", dateStr)
+			if err != nil {
+				return "", fmt.Errorf("format tanggal tidak valid: %s (harus DD-MM-YYYY, YYYY-MM-DD, atau DD/MM/YYYY)", dateStr)
+			}
 		}
 	}
 
-	// Return dalam format YYYY-MM-DD
-	return t.Format("2006-01-02"), nil
+	// Return dalam format DD-MM-YYYY (sesuai dengan format database)
+	return t.Format("02-01-2006"), nil
 }
