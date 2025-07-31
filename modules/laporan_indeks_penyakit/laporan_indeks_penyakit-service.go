@@ -6,6 +6,7 @@ import (
 	"io"
 	"math"
 	"net/http"
+	"regexp"
 	"strings"
 	"time"
 
@@ -297,11 +298,6 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 	var args []interface{}
 	var whereConditions []string
 
-	// Tambahkan args untuk filter tanggal jika ada
-	if len(dateArgs) > 0 {
-		args = append(args, dateArgs...)
-	}
-
 	// Filter cara_bayar
 	if filter.CaraBayar != "" {
 		whereConditions = append(whereConditions, "LOWER(p.cara_bayar) = LOWER(?)")
@@ -472,12 +468,67 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 
 	// Tambahkan kondisi WHERE jika ada filter (hanya untuk rawat inap)
 	if len(whereConditions) > 0 && filter.KdInstalasi == "2" {
-		query += " AND " + strings.Join(whereConditions, " AND ")
+		// Cek apakah ada kondisi "1 = 0" yang berarti tidak ada hasil
+		hasNoResults := false
+		for _, condition := range whereConditions {
+			if condition == "1 = 0" {
+				hasNoResults = true
+				break
+			}
+		}
+
+		if hasNoResults {
+			// Jika ada kondisi "1 = 0", ganti seluruh WHERE clause menggunakan regex
+			wherePattern := regexp.MustCompile(`WHERE p\.status_selesai_layanan = true\s+AND p\.tanggal_registrasi IS NOT NULL\s+AND p\.tanggal_pulang IS NOT NULL`)
+			query = wherePattern.ReplaceAllString(query, "WHERE 1 = 0")
+			countQuery = wherePattern.ReplaceAllString(countQuery, "WHERE 1 = 0")
+		} else {
+			// Untuk rawat inap, query sudah memiliki WHERE clause, jadi tambahkan AND
+			// Hapus kondisi "1 = 0" dari whereConditions jika ada
+			var filteredConditions []string
+			for _, condition := range whereConditions {
+				if condition != "1 = 0" {
+					filteredConditions = append(filteredConditions, condition)
+				}
+			}
+
+			if len(filteredConditions) > 0 {
+				query += " AND " + strings.Join(filteredConditions, " AND ")
+				countQuery += " AND " + strings.Join(filteredConditions, " AND ")
+			}
+		}
 	}
 
-	// Tambahkan kondisi WHERE untuk count query (hanya untuk rawat inap)
-	if len(whereConditions) > 0 && filter.KdInstalasi == "2" {
-		countQuery += " AND " + strings.Join(whereConditions, " AND ")
+	// Tambahkan kondisi WHERE untuk query non-rawat inap jika ada filter
+	if len(whereConditions) > 0 && filter.KdInstalasi != "2" {
+		// Cek apakah ada kondisi "1 = 0" yang berarti tidak ada hasil
+		hasNoResults := false
+		for _, condition := range whereConditions {
+			if condition == "1 = 0" {
+				hasNoResults = true
+				break
+			}
+		}
+
+		if hasNoResults {
+			// Jika ada kondisi "1 = 0", tambahkan WHERE 1 = 0 di akhir query
+			query += " WHERE 1 = 0"
+			countQuery += " WHERE 1 = 0"
+		} else {
+			// Untuk query non-rawat inap, tambahkan WHERE clause baru
+			// Hapus kondisi "1 = 0" dari whereConditions jika ada
+			var filteredConditions []string
+			for _, condition := range whereConditions {
+				if condition != "1 = 0" {
+					filteredConditions = append(filteredConditions, condition)
+				}
+			}
+
+			if len(filteredConditions) > 0 {
+				query += " WHERE " + strings.Join(filteredConditions, " AND ")
+				countQuery += " WHERE " + strings.Join(filteredConditions, " AND ")
+			}
+		}
 	}
 
 	fmt.Printf("Final WHERE conditions: %v\n", whereConditions)
@@ -506,11 +557,13 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 	fmt.Printf("Count Query: %s\n", countQuery)
 	fmt.Printf("Count Args: %v\n", args)
 
-	// Buat args untuk count query (hanya tanggal filter, tanpa filter lainnya)
+	// Buat args untuk count query (tanggal filter + filter lainnya)
 	var countArgs []interface{}
 	if len(dateArgs) > 0 {
 		countArgs = append(countArgs, dateArgs...)
 	}
+	// Tambahkan args untuk filter lainnya
+	countArgs = append(countArgs, args...)
 
 	fmt.Printf("Count Query: %s\n", countQuery)
 	fmt.Printf("Count Args: %v\n", countArgs)
