@@ -100,6 +100,20 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 		`
 	} else {
 		// Semua pasien selain rawat inap (kd_instalasi = 1 atau kosong)
+		// Buat query dengan filter tanggal yang diterapkan di setiap subquery
+		dateFilterCondition := ""
+		if filter.TanggalAwal != "" && filter.TanggalAkhir != "" {
+			// Coba dengan format yang berbeda untuk memastikan filter bekerja
+			// Format database mungkin menggunakan YYYY-MM-DD
+			dateFilterCondition = fmt.Sprintf(" AND CAST(tanggal_registrasi AS DATE) >= CAST('%s' AS DATE) AND CAST(tanggal_registrasi AS DATE) <= CAST('%s' AS DATE)", filter.TanggalAwal, filter.TanggalAkhir)
+		}
+
+		fmt.Printf("=== DATE FILTER CONDITION ===\n")
+		fmt.Printf("Date filter condition: '%s'\n", dateFilterCondition)
+		fmt.Printf("Filter tanggal_awal: '%s'\n", filter.TanggalAwal)
+		fmt.Printf("Filter tanggal_akhir: '%s'\n", filter.TanggalAkhir)
+		fmt.Printf("=== END DATE FILTER CONDITION ===\n")
+
 		query = `
 			SELECT 
 				p.no_registrasi,
@@ -129,7 +143,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				FROM erm.pasien_rawat_jalan
 				WHERE status_selesai_layanan = true
 				AND tanggal_registrasi IS NOT NULL 
-				AND tanggal_pulang IS NOT NULL
+				AND tanggal_pulang IS NOT NULL` + dateFilterCondition + `
 				
 				UNION ALL
 				
@@ -140,7 +154,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				FROM erm.pasien_igd
 				WHERE status_selesai_layanan = true
 				AND tanggal_registrasi IS NOT NULL 
-				AND tanggal_pulang IS NOT NULL
+				AND tanggal_pulang IS NOT NULL` + dateFilterCondition + `
 				
 				UNION ALL
 				
@@ -151,7 +165,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				FROM erm.pasien_hemodialisa
 				WHERE status_selesai_layanan = true
 				AND tanggal_registrasi IS NOT NULL 
-				AND tanggal_pulang IS NOT NULL
+				AND tanggal_pulang IS NOT NULL` + dateFilterCondition + `
 				
 				UNION ALL
 				
@@ -162,7 +176,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				FROM erm.pasien_kemoterapi
 				WHERE status_selesai_layanan = true
 				AND tanggal_registrasi IS NOT NULL 
-				AND tanggal_pulang IS NOT NULL
+				AND tanggal_pulang IS NOT NULL` + dateFilterCondition + `
 				
 				UNION ALL
 				
@@ -173,7 +187,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				FROM erm.pasien_radioterapi
 				WHERE status_selesai_layanan = true
 				AND tanggal_registrasi IS NOT NULL 
-				AND tanggal_pulang IS NOT NULL
+				AND tanggal_pulang IS NOT NULL` + dateFilterCondition + `
 				
 				UNION ALL
 				
@@ -184,7 +198,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				FROM erm.pasien_rehabilitasi_medis
 				WHERE status_selesai_layanan = true
 				AND tanggal_registrasi IS NOT NULL 
-				AND tanggal_pulang IS NOT NULL
+				AND tanggal_pulang IS NOT NULL` + dateFilterCondition + `
 			) p
 			LEFT JOIN (
 				SELECT no_registrasi, COUNT(*) as count_diag 
@@ -212,7 +226,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				FROM erm.pasien_rawat_jalan
 				WHERE status_selesai_layanan = true
 				AND tanggal_registrasi IS NOT NULL 
-				AND tanggal_pulang IS NOT NULL
+				AND tanggal_pulang IS NOT NULL` + dateFilterCondition + `
 				
 				UNION ALL
 				
@@ -221,7 +235,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				FROM erm.pasien_igd
 				WHERE status_selesai_layanan = true
 				AND tanggal_registrasi IS NOT NULL 
-				AND tanggal_pulang IS NOT NULL
+				AND tanggal_pulang IS NOT NULL` + dateFilterCondition + `
 				
 				UNION ALL
 				
@@ -230,7 +244,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				FROM erm.pasien_hemodialisa
 				WHERE status_selesai_layanan = true
 				AND tanggal_registrasi IS NOT NULL 
-				AND tanggal_pulang IS NOT NULL
+				AND tanggal_pulang IS NOT NULL` + dateFilterCondition + `
 				
 				UNION ALL
 				
@@ -239,7 +253,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				FROM erm.pasien_kemoterapi
 				WHERE status_selesai_layanan = true
 				AND tanggal_registrasi IS NOT NULL 
-				AND tanggal_pulang IS NOT NULL
+				AND tanggal_pulang IS NOT NULL` + dateFilterCondition + `
 				
 				UNION ALL
 				
@@ -248,7 +262,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				FROM erm.pasien_radioterapi
 				WHERE status_selesai_layanan = true
 				AND tanggal_registrasi IS NOT NULL 
-				AND tanggal_pulang IS NOT NULL
+				AND tanggal_pulang IS NOT NULL` + dateFilterCondition + `
 				
 				UNION ALL
 				
@@ -257,7 +271,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				FROM erm.pasien_rehabilitasi_medis
 				WHERE status_selesai_layanan = true
 				AND tanggal_registrasi IS NOT NULL 
-				AND tanggal_pulang IS NOT NULL
+				AND tanggal_pulang IS NOT NULL` + dateFilterCondition + `
 			) p
 		`
 	}
@@ -278,24 +292,26 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 	}
 
 	// Filter tanggal_awal dan tanggal_akhir
+	var tanggalAwalConverted, tanggalAkhirConverted string
 	if filter.TanggalAwal != "" && filter.TanggalAkhir != "" {
 		// Konversi format tanggal dari DD-MM-YYYY ke format yang sesuai dengan database
-		tanggalAwalConverted, err := s.convertDateFormat(filter.TanggalAwal)
+		var err error
+		tanggalAwalConverted, err = s.convertDateFormat(filter.TanggalAwal)
 		if err != nil {
 			return nil, fmt.Errorf("format tanggal awal tidak valid: %v", err)
 		}
 
-		tanggalAkhirConverted, err := s.convertDateFormat(filter.TanggalAkhir)
+		tanggalAkhirConverted, err = s.convertDateFormat(filter.TanggalAkhir)
 		if err != nil {
 			return nil, fmt.Errorf("format tanggal akhir tidak valid: %v", err)
 		}
 
-		// Gunakan tanggal_pulang untuk laporan indeks penyakit (pasien yang sudah selesai)
-		whereConditions = append(whereConditions, "p.tanggal_pulang BETWEEN ? AND ?")
-		args = append(args, tanggalAwalConverted, tanggalAkhirConverted)
-
-		fmt.Printf("Tanggal filter (tanggal_pulang): %s sampai %s (converted: %s sampai %s)\n",
-			filter.TanggalAwal, filter.TanggalAkhir, tanggalAwalConverted, tanggalAkhirConverted)
+		fmt.Printf("=== TANGGAL FILTER DEBUG ===\n")
+		fmt.Printf("Input tanggal_awal: '%s'\n", filter.TanggalAwal)
+		fmt.Printf("Input tanggal_akhir: '%s'\n", filter.TanggalAkhir)
+		fmt.Printf("Converted tanggal_awal: '%s'\n", tanggalAwalConverted)
+		fmt.Printf("Converted tanggal_akhir: '%s'\n", tanggalAkhirConverted)
+		fmt.Printf("=== END TANGGAL FILTER DEBUG ===\n")
 	}
 
 	// Filter Search (No RM, Nama Pasien, ICD 10, ICD 9) - Optimized
@@ -452,26 +468,14 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 		fmt.Printf("Search filter: %s (isNoRm: %v)\n", filter.Search, isNoRm)
 	}
 
-	// Tambahkan kondisi WHERE jika ada filter
-	if len(whereConditions) > 0 {
-		if filter.KdInstalasi == "2" {
-			// Untuk rawat inap, tambahkan kondisi langsung
-			query += " AND " + strings.Join(whereConditions, " AND ")
-		} else {
-			// Untuk UNION query, tambahkan kondisi setelah subquery
-			query += " WHERE " + strings.Join(whereConditions, " AND ")
-		}
+	// Tambahkan kondisi WHERE jika ada filter (hanya untuk rawat inap)
+	if len(whereConditions) > 0 && filter.KdInstalasi == "2" {
+		query += " AND " + strings.Join(whereConditions, " AND ")
 	}
 
-	// Tambahkan kondisi WHERE untuk count query
-	if len(whereConditions) > 0 {
-		if filter.KdInstalasi == "2" {
-			// Untuk rawat inap, tambahkan kondisi langsung dengan alias p
-			countQuery += " AND " + strings.Join(whereConditions, " AND ")
-		} else {
-			// Untuk UNION query, tambahkan kondisi setelah subquery dengan alias p
-			countQuery += " WHERE " + strings.Join(whereConditions, " AND ")
-		}
+	// Tambahkan kondisi WHERE untuk count query (hanya untuk rawat inap)
+	if len(whereConditions) > 0 && filter.KdInstalasi == "2" {
+		countQuery += " AND " + strings.Join(whereConditions, " AND ")
 	}
 
 	var argsMain []interface{}
@@ -502,6 +506,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 	// Gunakan count query yang sebenarnya untuk mendapatkan total yang akurat
 	fmt.Printf("Count Query: %s\n", countQuery)
 	fmt.Printf("Count Args: %v\n", args)
+
 	err = s.db.Raw(countQuery, args...).Scan(&totalData).Error
 	if err != nil {
 		fmt.Printf("Error in count query: %v\n", err)
@@ -523,12 +528,41 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 	offset := (filter.Page - 1) * filter.Limit
 	query += fmt.Sprintf(" LIMIT %d OFFSET %d", filter.Limit, offset)
 
+	fmt.Printf("=== FINAL QUERY DEBUG ===\n")
 	fmt.Printf("Final Query: %s\n", query)
 	fmt.Printf("Final Args count: %d\n", len(argsMain))
 	if len(argsMain) <= 10 {
 		fmt.Printf("Final Args: %v\n", argsMain)
 	} else {
 		fmt.Printf("Final Args (first 10): %v\n", argsMain[:10])
+	}
+	fmt.Printf("=== END FINAL QUERY DEBUG ===\n")
+
+	// Debug: cek apakah ada data yang sesuai filter
+	if filter.TanggalAwal != "" && filter.TanggalAkhir != "" {
+		fmt.Printf("=== CHECKING DATA WITH FILTER ===\n")
+		fmt.Printf("Looking for data with tanggal_registrasi between '%s' and '%s'\n", filter.TanggalAwal, filter.TanggalAkhir)
+
+		// Test query untuk melihat data yang ada
+		testQuery := `
+			SELECT tanggal_registrasi, no_registrasi, nama_pasien 
+			FROM erm.pasien_rawat_jalan 
+			WHERE status_selesai_layanan = true 
+			ORDER BY tanggal_registrasi DESC 
+			LIMIT 5
+		`
+		var testResults []struct {
+			TanggalRegistrasi string `json:"tanggal_registrasi"`
+			NoRegistrasi      string `json:"no_registrasi"`
+			NamaPasien        string `json:"nama_pasien"`
+		}
+		s.db.Raw(testQuery).Scan(&testResults)
+		fmt.Printf("Sample data from database:\n")
+		for _, result := range testResults {
+			fmt.Printf("  - tanggal_registrasi: '%s', no_registrasi: '%s', nama: '%s'\n",
+				result.TanggalRegistrasi, result.NoRegistrasi, result.NamaPasien)
+		}
+		fmt.Printf("=== END CHECKING DATA ===\n")
 	}
 
 	rows, err := s.db.Raw(query, argsMain...).Rows()
@@ -619,7 +653,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				masukTime, masukErr = time.Parse("2006-01-02", masukValue)
 			}
 			if masukErr == nil {
-				masukFormatted = masukTime.Format("02/01/2006")
+				masukFormatted = masukTime.Format("02-01-2006")
 			} else {
 				masukFormatted = masukValue
 			}
@@ -632,7 +666,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				keluarTime, keluarErr = time.Parse("2006-01-02", keluarValue)
 			}
 			if keluarErr == nil {
-				keluarFormatted = keluarTime.Format("02/01/2006")
+				keluarFormatted = keluarTime.Format("02-01-2006")
 			} else {
 				keluarFormatted = keluarValue
 			}
@@ -881,6 +915,14 @@ func (s *laporanIndeksPenyakitService) getKodyaFromAPI(noRm string) string {
 	kodyaCache[noRm] = kodya
 
 	return kodya
+}
+
+// buildDateFilterCondition membuat kondisi filter tanggal untuk query
+func (s *laporanIndeksPenyakitService) buildDateFilterCondition(filter *FilterLaporan) string {
+	if filter.TanggalAwal != "" && filter.TanggalAkhir != "" {
+		return " AND tanggal_registrasi BETWEEN ? AND ?"
+	}
+	return ""
 }
 
 // convertDateFormat mengkonversi format tanggal dari DD-MM-YYYY ke format yang sesuai database
