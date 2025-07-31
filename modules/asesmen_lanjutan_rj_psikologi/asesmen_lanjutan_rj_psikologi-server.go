@@ -46,5 +46,6 @@ func (s *AsesmenLanjutanRJPsikologiServer) Init() {
 		asesmenLanjutanRJPsikologiRouter.GET("/get-by-id/:id", asesmenLanjutanRJPsikologiController.GetByID)
 		asesmenLanjutanRJPsikologiRouter.GET("/get-by-no-rm/:no_rm", asesmenLanjutanRJPsikologiController.GetByNoRM)
 		asesmenLanjutanRJPsikologiRouter.GET("/get-by-no-registrasi/:no_registrasi", asesmenLanjutanRJPsikologiController.GetByNoRegistrasi)
+		asesmenLanjutanRJPsikologiRouter.GET("/get-by-id-pengkajian-awal-asesmen/:id_pengkajian_awal_asesmen", asesmenLanjutanRJPsikologiController.GetByIDPengkajianAwalAsesmen)
 	}
 }

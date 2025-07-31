@@ -73,5 +73,6 @@ func (s *CpptServer) Init() {
 		cpptRouter.DELETE("/delete-tindakan-dokter-rekam-medik/:id", cpptController.DeleteTindakanDokterRekamMedik)
 		cpptRouter.GET("/list-diagnosa-tindakan-dokter-rekam-medik/:no_registrasi", cpptController.GetListDiagnosaAndTindakanDokterRekamMedik)
 		cpptRouter.PUT("/update-by-order-operasi", cpptController.UpdateCpptByOrderOperasi)
+		cpptRouter.GET("/get-icd10-grouped-rekam-medik", cpptController.GetIcd10GroupedByKategoriRekamMedik)
 	}
 }
