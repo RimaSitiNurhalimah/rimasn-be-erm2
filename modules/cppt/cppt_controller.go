@@ -700,3 +700,16 @@ func (c *CpptController) UpdateCpptByOrderOperasi(ctx *gin.Context) {
 		"data":    result,
 	})
 }
+
+func (c *CpptController) GetIcd10GroupedByKategoriRekamMedik(ctx *gin.Context) {
+	kdInstalasi := ctx.Query("kd_instalasi")
+	bulan := ctx.Query("bulan")
+
+	result, err := c.service.GetIcd10GroupedByKategoriRekamMedik(kdInstalasi, bulan)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, result)
+}

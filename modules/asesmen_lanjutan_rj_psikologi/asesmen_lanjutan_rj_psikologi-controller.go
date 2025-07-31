@@ -129,3 +129,15 @@ func (c *AsesmenLanjutanRJPsikologiController) GetByNoRegistrasi(ctx *gin.Contex
 
 	ctx.JSON(http.StatusOK, asesmen)
 }
+
+func (c *AsesmenLanjutanRJPsikologiController) GetByIDPengkajianAwalAsesmen(ctx *gin.Context) {
+	idPengkajianAwalAsesmen := ctx.Param("id_pengkajian_awal_asesmen")
+
+	asesmen, err := c.service.GetByIDPengkajianAwalAsesmen(idPengkajianAwalAsesmen)
+	if err != nil {
+		ctx.JSON(http.StatusNotFound, gin.H{"error": "Data tidak ditemukan: " + err.Error()})
+		return
+	}		
+
+	ctx.JSON(http.StatusOK, asesmen)
+}

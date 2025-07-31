@@ -42,6 +42,7 @@ type CpptService interface {
 	DeleteTindakanDokterRekamMedik(id string) error
 	GetListDiagnosaAndTindakanDokterRekamMedik(noRegistrasi string) (map[string]interface{}, error)
 	UpdateCpptByOrderOperasi(input *UpdateCpptByOrderOperasi) (*Cppt, error)
+	GetIcd10GroupedByKategoriRekamMedik(kdInstalasi string, bulan string) (map[string]interface{}, error)
 }
 
 type cpptService struct {
@@ -740,4 +741,83 @@ func (s *cpptService) UpdateCpptByOrderOperasi(input *UpdateCpptByOrderOperasi) 
 	}
 
 	return &cppt, nil
+}
+
+func (s *cpptService) GetIcd10GroupedByKategoriRekamMedik(kdInstalasi string, bulan string) (map[string]interface{}, error) {
+	var diagnosaRekamMedik []DiagnosaSekunderRekamMedik
+
+	// Query dengan filter berdasarkan kd_instalasi
+	query := s.db.Model(&DiagnosaSekunderRekamMedik{})
+
+	if kdInstalasi == "1" {
+		// Untuk kd_instalasi = 1, join dengan semua tabel pasien rawat jalan
+		query = query.Joins(`
+			JOIN erm.cppt ON erm.diagnosa_sekunder_rekam_medik.no_registrasi = erm.cppt.no_registrasi
+			LEFT JOIN erm.pasien_rawat_jalan prj ON erm.cppt.no_registrasi = prj.no_registrasi
+			LEFT JOIN erm.pasien_hemodialisa ph ON erm.cppt.no_registrasi = ph.no_registrasi
+			LEFT JOIN erm.pasien_kemoterapi pk ON erm.cppt.no_registrasi = pk.no_registrasi
+			LEFT JOIN erm.pasien_rehabilitasi_medis prm ON erm.cppt.no_registrasi = prm.no_registrasi
+			LEFT JOIN erm.pasien_radioterapi pr ON erm.cppt.no_registrasi = pr.no_registrasi
+			LEFT JOIN erm.pasien_igd pig ON erm.cppt.no_registrasi = pig.no_registrasi
+		`)
+		query = query.Where("erm.cppt.kd_instalasi = ?", kdInstalasi)
+	} else if kdInstalasi == "2" {
+		// Untuk kd_instalasi = 2, join dengan tabel pasien rawat inap
+		query = query.Joins(`
+			JOIN erm.cppt ON erm.diagnosa_sekunder_rekam_medik.no_registrasi = erm.cppt.no_registrasi
+			LEFT JOIN erm.pasien_rawat_inap pri ON erm.cppt.no_registrasi = pri.no_registrasi
+		`)
+		query = query.Where("erm.cppt.kd_instalasi = ?", kdInstalasi)
+	} else {
+		// Untuk kd_instalasi lainnya atau kosong, join dengan tabel CPPT saja
+		query = query.Joins("JOIN erm.cppt ON erm.diagnosa_sekunder_rekam_medik.no_registrasi = erm.cppt.no_registrasi")
+		if kdInstalasi != "" {
+			query = query.Where("erm.cppt.kd_instalasi = ?", kdInstalasi)
+		}
+	}
+
+	if bulan != "" {
+		// Filter berdasarkan bulan (format: MM-YYYY) dari tanggal_registrasi
+		if kdInstalasi == "1" {
+			// Untuk kd_instalasi = 1, filter dari semua tabel pasien rawat jalan
+			query = query.Where(`
+				(SUBSTRING(prj.tanggal_registrasi, 4, 7) = ? OR 
+				 SUBSTRING(ph.tanggal_registrasi, 4, 7) = ? OR 
+				 SUBSTRING(pk.tanggal_registrasi, 4, 7) = ? OR 
+				 SUBSTRING(prm.tanggal_registrasi, 4, 7) = ? OR 
+				 SUBSTRING(pr.tanggal_registrasi, 4, 7) = ? OR 
+				 SUBSTRING(pig.tanggal_registrasi, 4, 7) = ?)`,
+				bulan, bulan, bulan, bulan, bulan, bulan)
+		} else if kdInstalasi == "2" {
+			// Untuk kd_instalasi = 2, filter dari tabel pasien rawat inap
+			query = query.Where("SUBSTRING(pri.tanggal_registrasi, 4, 7) = ?", bulan)
+		} else {
+			// Untuk kd_instalasi lainnya, filter dari tanggal_cppt
+			query = query.Where("SUBSTRING(erm.cppt.tanggal_cppt, 4, 7) = ?", bulan)
+		}
+	}
+
+	// Ambil data diagnosa sekunder rekam medik dengan filter
+	if err := query.Find(&diagnosaRekamMedik).Error; err != nil {
+		return nil, err
+	}
+
+	// Gunakan map untuk menghilangkan duplikasi
+	uniqueIcd10 := make(map[string]bool)
+
+	for _, diagnosa := range diagnosaRekamMedik {
+		if diagnosa.KdICD_10 != "" {
+			uniqueIcd10[diagnosa.KdICD_10] = true
+		}
+	}
+
+	// Konversi map ke slice
+	var allIcd10 []string
+	for icd10 := range uniqueIcd10 {
+		allIcd10 = append(allIcd10, icd10)
+	}
+
+	return map[string]interface{}{
+		"kd_icd_10": allIcd10,
+	}, nil
 }
