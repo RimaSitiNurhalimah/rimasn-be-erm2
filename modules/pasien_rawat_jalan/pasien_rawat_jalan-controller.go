@@ -10,6 +10,7 @@ import (
 
 type PasienRawatJalanControllerInterface interface {
 	UpdateStatus(ctx *gin.Context)
+	BatchUpdateStatus(ctx *gin.Context)
 	GetList(ctx *gin.Context)
 	GetCount(ctx *gin.Context)
 	GetListKhususCasemix(ctx *gin.Context)
@@ -26,6 +27,7 @@ type PasienRawatJalanControllerInterface interface {
 	SelesaiLayanan(ctx *gin.Context)
 	GetStatusByNoReg(ctx *gin.Context)
 	BatalKirimCasemix(ctx *gin.Context)
+	GetListBelumLengkap(ctx *gin.Context)
 }
 
 type PasienRawatJalanController struct {
@@ -68,6 +70,35 @@ func (c *PasienRawatJalanController) UpdateStatus(ctx *gin.Context) {
 
 	ctx.JSON(http.StatusOK, gin.H{
 		"message": "Status berhasil diperbarui",
+	})
+}
+
+func (c *PasienRawatJalanController) BatchUpdateStatus(ctx *gin.Context) {
+	var payload BatchUpdateStatusPayload
+
+	if err := ctx.ShouldBindJSON(&payload); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
+		return
+	}
+
+	if len(payload.Data) == 0 {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Array data tidak boleh kosong"})
+		return
+	}
+
+	response, err := c.service.BatchUpdateStatus(payload)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	// Return response lengkap dengan detail success dan failed
+	ctx.JSON(http.StatusOK, gin.H{
+		"message": "Batch update status selesai",
+		"data": gin.H{
+			"berhasil":       response.Success,
+			"gagal":        response.Failed,
+		},
 	})
 }
 
@@ -641,4 +672,87 @@ func (c *PasienRawatJalanController) BatalKirimCasemix(ctx *gin.Context) {
 	}
 
 	ctx.JSON(http.StatusOK, gin.H{"message": "Berhasil membatalkan kirim casemix"})
+}
+
+func (c *PasienRawatJalanController) GetListBelumLengkap(ctx *gin.Context) {
+	limitStr := ctx.Query("limit")
+	offsetStr := ctx.Query("offset")
+	pageStr := ctx.Query("page")
+	search := ctx.Query("search")
+	kdDokterStr := ctx.Query("kd_dokter")
+	dokter := ctx.Query("dokter")
+	kdDokterBpjs := ctx.Query("kd_dokter_bpjs")
+	kdUnitLayanan := ctx.Query("kd_unit_layanan")
+	kdInstansi := ctx.Query("kd_instalasi")
+	tanggalRegistrasi := ctx.Query("tanggal_registrasi")
+	tanggalAwal := ctx.Query("tanggal_awal")
+	tanggalAkhir := ctx.Query("tanggal_akhir")
+	statusSelesaiLayananStr := ctx.Query("status_selesai_layanan")
+	caraBayar := ctx.Query("cara_bayar")
+	statusLayanan := ctx.Query("status_layanan")
+
+	limit := 5
+	offset := 0
+	page := 0
+	var kdDokter int64
+
+	if limitStr != "" {
+		l, err := strconv.Atoi(limitStr)
+		if err == nil {
+			limit = l
+		}
+	}
+
+	if offsetStr != "" {
+		o, err := strconv.Atoi(offsetStr)
+		if err == nil {
+			offset = o
+		}
+	}
+
+	if pageStr != "" {
+		p, err := strconv.Atoi(pageStr)
+		if err == nil {
+			page = p
+		}
+	}
+
+	if kdDokterStr != "" {
+		kd, err := strconv.ParseInt(kdDokterStr, 10, 64)
+		if err == nil {
+			kdDokter = kd
+		}
+	}
+
+	var statusSelesaiLayanan *bool
+
+	if statusSelesaiLayananStr != "" {
+		val, err := strconv.ParseBool(statusSelesaiLayananStr)
+		if err == nil {
+			statusSelesaiLayanan = &val
+		}
+	}
+
+	rawatjalan, totalRow, err := c.service.GetListBelumLengkap(
+		limit, offset, page, search, kdDokter, dokter,
+		kdDokterBpjs, kdUnitLayanan, kdInstansi,
+		tanggalAwal, tanggalAkhir, tanggalRegistrasi,
+		statusSelesaiLayanan,
+		statusLayanan,
+		caraBayar,
+	)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	response := struct {
+		TotalRow int64              `json:"total_row"`
+		Data     []PasienRawatJalan `json:"data"`
+	}{
+		TotalRow: totalRow,
+		Data:     rawatjalan,
+	}
+
+	ctx.JSON(http.StatusOK, response)
 }
