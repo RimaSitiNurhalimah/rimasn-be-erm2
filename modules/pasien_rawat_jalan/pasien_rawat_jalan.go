@@ -99,3 +99,36 @@ type PasienRawatJalanStatusPasien struct {
 	KirimCasemix      string `json:"kirim_casemix"`
 	KeteranganKoreksi string `json:"keterangan_koreksi"`
 }
+
+// BatchUpdateStatusPayload untuk menerima array dari data lengkap
+type BatchUpdateStatusPayload struct {
+	Data []BatchUpdateStatusItem `json:"data" binding:"required"`
+}
+
+// BatchUpdateStatusItem untuk item individual dalam batch update
+type BatchUpdateStatusItem struct {
+	NoRegistrasi        string `json:"no_registrasi" binding:"required"`
+	TanggalPulang       string `json:"tanggal_pulang" binding:"required"`
+	NomorSuratMeninggal string `json:"nomor_surat_meninggal"`
+	TanggalMeninggal    string `json:"tanggal_meninggal"`
+	NomorLp             string `json:"nomor_lp"`
+	Keterangan          string `json:"keterangan"`
+	SebabMeninggal      string `json:"sebab_meninggal"`
+	StatusPulang        string `json:"status_pulang"`
+	SelesaiDengan       string `json:"selesai_dengan"`
+}
+
+// BatchUpdateStatusResponse untuk response dari batch update
+type BatchUpdateStatusResponse struct {
+	Success      []string           `json:"success"`
+	Failed       []BatchUpdateError `json:"failed"`
+	Total        int                `json:"total"`
+	SuccessCount int                `json:"success_count"`
+	FailedCount  int                `json:"failed_count"`
+}
+
+// BatchUpdateError untuk error detail dalam batch update
+type BatchUpdateError struct {
+	NoRegistrasi string `json:"no_registrasi"`
+	Error        string `json:"error"`
+}
