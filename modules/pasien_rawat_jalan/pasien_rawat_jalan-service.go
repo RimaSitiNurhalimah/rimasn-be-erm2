@@ -313,12 +313,16 @@ func (s *pasienRawatJalanService) GetListBelumLengkap(limit, offset, page int, s
 		}
 	}
 
+	// Dapatkan tanggal hari ini dalam format DD-MM-YYYY
+	tanggalHariIni := time.Now().Format("02-01-2006")
+
 	query := s.db.Model(&PasienRawatJalan{}).Where("status_kedatangan = ?", true).Where("status_selesai_layanan = ?", false).Where("status_layanan = ?", "proses")
 
 	if search != "" {
 		query = query.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
 
+	// Filter tanggal registrasi - prioritas: tanggalRegistrasi > tanggalAwal/tanggalAkhir > hari ini
 	if tanggalRegistrasi != "" {
 		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
 	} else if tanggalAwal != "" || tanggalAkhir != "" {
@@ -328,6 +332,10 @@ func (s *pasienRawatJalanService) GetListBelumLengkap(limit, offset, page int, s
 
 		query = query.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
 			tanggalAwal, tanggalAkhir)
+	} else {
+		// Default: hanya pasien hari ini
+		query = query.Where("tanggal_registrasi = ?", tanggalHariIni)
+		log.Printf("[INFO] Filtering pasien dengan tanggal registrasi hari ini: %s", tanggalHariIni)
 	}
 
 	if KDDokter != 0 {
@@ -379,24 +387,9 @@ func (s *pasienRawatJalanService) GetListBelumLengkap(limit, offset, page int, s
 
 			hasMatchingBilling := false
 			for _, data := range billingResp.Data {
-				timeMatch := true
-				if data.CreatedAt != "" {
-					createdTime, err := time.Parse("2006-01-02 15:04:05", data.CreatedAt)
-					if err != nil {
-						log.Printf("Gagal parse waktu created_at untuk pasien %s: %v", pasien.NoRegistrasi, err)
-						timeMatch = false
-					} else {
-						timeDiff := time.Now().Sub(createdTime)
-						timeMatch = timeDiff <= 30*time.Minute
-						log.Printf("pasien %s - CreatedAt: %s, TimeDiff: %v, TimeMatch: %v",
-							pasien.NoRegistrasi, data.CreatedAt, timeDiff, timeMatch)
-					}
-				}
-
 				if data.KdPetugasMedis == KDDokter &&
 					data.TipeBilling == "tindakan" &&
-					(data.AsalBilling == "" || data.AsalBilling == "adm") &&
-					timeMatch {
+					(data.AsalBilling == "" || data.AsalBilling == "adm") {
 					hasMatchingBilling = true
 					break
 				}
