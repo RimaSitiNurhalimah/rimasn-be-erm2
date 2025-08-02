@@ -100,8 +100,13 @@ func (s *pasienRawatJalanService) GetList(
 	}
 
 	if search != "" {
-		query = query.Where("nama_pasien ILIKE ? OR no_rm ILIKE ? OR no_registrasi ILIKE ?",
-			"%"+search+"%", "%"+search+"%", "%"+search+"%")
+		if len(search) >= 10 && search[0:2] == "02" {
+			query = query.Where("no_registrasi = ? OR nama_pasien ILIKE ? OR no_rm ILIKE ? OR no_registrasi ILIKE ?",
+				search, "%"+search+"%", "%"+search+"%", "%"+search+"%")
+		} else {
+			query = query.Where("nama_pasien ILIKE ? OR no_rm ILIKE ? OR no_registrasi ILIKE ?",
+				"%"+search+"%", "%"+search+"%", "%"+search+"%")
+		}
 	}
 	if kdDokter != 0 {
 		query = query.Where("kd_dokter = ?", kdDokter)
@@ -209,8 +214,16 @@ func (s *pasienRawatJalanService) GetCount(
 	}
 
 	if search != "" {
-		query = query.Where("nama_pasien ILIKE ? OR no_rm ILIKE ? OR no_registrasi ILIKE ?",
-			"%"+search+"%", "%"+search+"%", "%"+search+"%")
+		// Cari berdasarkan nama pasien, no RM, atau no registrasi
+		// Gunakan exact match untuk no_registrasi jika formatnya sesuai
+		if len(search) >= 10 && search[0:2] == "02" {
+			// Jika search terlihat seperti no_registrasi, coba exact match dulu
+			query = query.Where("no_registrasi = ? OR nama_pasien ILIKE ? OR no_rm ILIKE ? OR no_registrasi ILIKE ?",
+				search, "%"+search+"%", "%"+search+"%", "%"+search+"%")
+		} else {
+			query = query.Where("nama_pasien ILIKE ? OR no_rm ILIKE ? OR no_registrasi ILIKE ?",
+				"%"+search+"%", "%"+search+"%", "%"+search+"%")
+		}
 	}
 	if kdDokter != 0 {
 		query = query.Where("kd_dokter = ?", kdDokter)
@@ -258,8 +271,16 @@ func (s *pasienRawatJalanService) GetCount(
 			tanggalAwal, tanggalAkhir)
 	}
 	if search != "" {
-		todayQuery = todayQuery.Where("nama_pasien ILIKE ? OR no_rm ILIKE ? OR no_registrasi ILIKE ?",
-			"%"+search+"%", "%"+search+"%", "%"+search+"%")
+		// Cari berdasarkan nama pasien, no RM, atau no registrasi
+		// Gunakan exact match untuk no_registrasi jika formatnya sesuai
+		if len(search) >= 10 && search[0:2] == "02" {
+			// Jika search terlihat seperti no_registrasi, coba exact match dulu
+			todayQuery = todayQuery.Where("no_registrasi = ? OR nama_pasien ILIKE ? OR no_rm ILIKE ? OR no_registrasi ILIKE ?",
+				search, "%"+search+"%", "%"+search+"%", "%"+search+"%")
+		} else {
+			todayQuery = todayQuery.Where("nama_pasien ILIKE ? OR no_rm ILIKE ? OR no_registrasi ILIKE ?",
+				"%"+search+"%", "%"+search+"%", "%"+search+"%")
+		}
 	}
 	if kdDokter != 0 {
 		todayQuery = todayQuery.Where("kd_dokter = ?", kdDokter)
@@ -338,7 +359,16 @@ func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int,
 `).Where("(status_selesai_layanan = ? OR status_layanan = ?) AND status_kedatangan = ?", true, "selesai", true)
 
 	if search != "" {
-		query = query.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+		// Cari berdasarkan nama pasien, no RM, atau no registrasi
+		// Gunakan exact match untuk no_registrasi jika formatnya sesuai
+		if len(search) >= 10 && search[0:2] == "02" {
+			// Jika search terlihat seperti no_registrasi, coba exact match dulu
+			query = query.Where("no_registrasi = ? OR LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?",
+				search, "%"+search+"%", "%"+search+"%", "%"+search+"%")
+		} else {
+			query = query.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?",
+				"%"+search+"%", "%"+search+"%", "%"+search+"%")
+		}
 	}
 
 	if tanggalRegistrasi != "" {
@@ -1014,8 +1044,16 @@ func (s *pasienRawatJalanService) GetListKhususCasemix(
 	}
 
 	if search != "" {
-		query = query.Where("nama_pasien ILIKE ? OR no_rm ILIKE ? OR no_registrasi ILIKE ?",
-			"%"+search+"%", "%"+search+"%", "%"+search+"%")
+		// Cari berdasarkan nama pasien, no RM, atau no registrasi
+		// Gunakan exact match untuk no_registrasi jika formatnya sesuai
+		if len(search) >= 10 && search[0:2] == "02" {
+			// Jika search terlihat seperti no_registrasi, coba exact match dulu
+			query = query.Where("no_registrasi = ? OR nama_pasien ILIKE ? OR no_rm ILIKE ? OR no_registrasi ILIKE ?",
+				search, "%"+search+"%", "%"+search+"%", "%"+search+"%")
+		} else {
+			query = query.Where("nama_pasien ILIKE ? OR no_rm ILIKE ? OR no_registrasi ILIKE ?",
+				"%"+search+"%", "%"+search+"%", "%"+search+"%")
+		}
 	}
 	if kdDokter != 0 {
 		query = query.Where("kd_dokter = ?", kdDokter)
