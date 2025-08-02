@@ -144,10 +144,16 @@ func (s *pasienRawatJalanService) GetList(
 		return nil, 0, err
 	}
 
-	if page > 0 {
-		offset = (page - 1) * limit
+	// Jika ada search, abaikan pagination dan tampilkan semua hasil
+	if search != "" {
+		err = query.Order("created_at ASC").Find(&pasienRawatJalan).Error
+	} else {
+		// Jika tidak ada search, gunakan pagination normal
+		if page > 0 {
+			offset = (page - 1) * limit
+		}
+		err = query.Order("created_at ASC").Limit(limit).Offset(offset).Find(&pasienRawatJalan).Error
 	}
-	err = query.Order("created_at ASC").Limit(limit).Offset(offset).Find(&pasienRawatJalan).Error
 	if err != nil {
 		return nil, 0, err
 	}
@@ -415,11 +421,16 @@ func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int,
 		return nil, 0, err
 	}
 
-	if limit > 0 {
-		query = query.Limit(limit).Offset(offset)
+	// Jika ada search, abaikan pagination dan tampilkan semua hasil
+	if search != "" {
+		err = query.Order("created_at asc").Find(&admLayanans).Error
+	} else {
+		// Jika tidak ada search, gunakan pagination normal
+		if limit > 0 {
+			query = query.Limit(limit).Offset(offset)
+		}
+		err = query.Order("created_at asc").Find(&admLayanans).Error
 	}
-
-	err = query.Order("created_at asc").Find(&admLayanans).Error
 	if err != nil {
 		return nil, 0, err
 	}
@@ -1088,10 +1099,16 @@ func (s *pasienRawatJalanService) GetListKhususCasemix(
 		return nil, 0, err
 	}
 
-	if page > 0 {
-		offset = (page - 1) * limit
+	// Jika ada search, abaikan pagination dan tampilkan semua hasil
+	if search != "" {
+		err = query.Order("created_at ASC").Find(&pasienRawatJalan).Error
+	} else {
+		// Jika tidak ada search, gunakan pagination normal
+		if page > 0 {
+			offset = (page - 1) * limit
+		}
+		err = query.Order("created_at ASC").Limit(limit).Offset(offset).Find(&pasienRawatJalan).Error
 	}
-	err = query.Order("created_at ASC").Limit(limit).Offset(offset).Find(&pasienRawatJalan).Error
 	if err != nil {
 		return nil, 0, err
 	}
