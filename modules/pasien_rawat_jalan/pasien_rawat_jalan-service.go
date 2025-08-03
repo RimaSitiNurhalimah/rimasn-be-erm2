@@ -18,9 +18,11 @@ import (
 
 type PasienRawatJalanService interface {
 	GetList(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, tanggalRegistrasi string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) ([]PasienRawatJalan, int64, error)
+	GetListBelumLengkap(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, tanggalRegistrasi string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) ([]PasienRawatJalan, int64, error)
 	GetCount(search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, tanggalRegistrasi string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) (int64, int64, int64, int64, int64, error)
 	GetListSelesaiLayanan(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, caraBayar string, tanggalRegistrasi string, statusSelesaiLayanan *bool, statusLayanan string) ([]PasienRawatJalan, int64, error)
 	UpdateStatus(noRegistrasi string, status PasienRawatJalanStatus) error
+	BatchUpdateStatus(payload BatchUpdateStatusPayload) (BatchUpdateStatusResponse, error)
 	GetByNoRegistrasi(noRegistrasi string) (PasienRawatJalan, error)
 	GetByNoRegistrasiALL(noRegistrasi string) (PasienRawatJalan, error)
 	GetByNoReferensiALL(noReferensi string) (PasienRawatJalan, error)
@@ -326,6 +328,150 @@ func (s *pasienRawatJalanService) GetCount(
 	return totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai, nil
 }
 
+func (s *pasienRawatJalanService) GetListBelumLengkap(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, tanggalRegistrasi string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) ([]PasienRawatJalan, int64, error) {
+	var pasienRawatJalan []PasienRawatJalan
+	var totalRow int64
+	var kdUnitLayananArray []string
+
+	if KDUnitLayanan != "" {
+		kdUnitLayananArray = strings.Split(KDUnitLayanan, ",")
+		for i, v := range kdUnitLayananArray {
+			kdUnitLayananArray[i] = strings.TrimSpace(v)
+		}
+	}
+
+	// Dapatkan tanggal hari ini dalam format DD-MM-YYYY
+	tanggalHariIni := time.Now().Format("02-01-2006")
+
+	query := s.db.Model(&PasienRawatJalan{}).Where("status_kedatangan = ?", true).Where("status_selesai_layanan = ?", false).Where("status_layanan = ?", "proses")
+
+	if search != "" {
+		query = query.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+	}
+
+	// Filter tanggal registrasi - prioritas: tanggalRegistrasi > tanggalAwal/tanggalAkhir > hari ini
+	if tanggalRegistrasi != "" {
+		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
+	} else if tanggalAwal != "" || tanggalAkhir != "" {
+		if tanggalAwal == "" || tanggalAkhir == "" {
+			return nil, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
+		}
+
+		query = query.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
+			tanggalAwal, tanggalAkhir)
+	} else {
+		// Default: hanya pasien hari ini
+		query = query.Where("tanggal_registrasi = ?", tanggalHariIni)
+		log.Printf("[INFO] Filtering pasien dengan tanggal registrasi hari ini: %s", tanggalHariIni)
+	}
+
+	if KDDokter != 0 {
+		query = query.Where("kd_dokter = ?", KDDokter)
+	}
+	if Dokter != "" {
+		query = query.Where("dokter ILIKE ?", "%"+Dokter+"%")
+	}
+	if KDDokterBpjs != "" {
+		query = query.Where("kd_dokter_bpjs = ?", KDDokterBpjs)
+	}
+	if KDUnitLayanan != "" {
+		query = query.Where("kd_unit_layanan IN ?", kdUnitLayananArray)
+	}
+	if KDInstansi != "" {
+		query = query.Where("kd_instalasi = ?", KDInstansi)
+	}
+
+	if caraBayar != "" {
+		query = query.Where("LOWER(cara_bayar) = ?", strings.ToLower(caraBayar))
+	}
+
+	if statusLayanan != "" {
+		query = query.Where("status_layanan = ?", statusLayanan)
+	}
+
+	if KDDokter != 0 {
+		log.Printf("Filtering by KDDokter: %d", KDDokter)
+
+		var allPasien []PasienRawatJalan
+		err := query.Order("created_at asc").Find(&allPasien).Error
+		if err != nil {
+			return nil, 0, err
+		}
+
+		log.Printf("Loaded %d pasien dari database, mulai cek billing status", len(allPasien))
+
+		var filteredPasien []PasienRawatJalan
+		var totalFiltered int64
+
+		for i, pasien := range allPasien {
+			log.Printf("Processing pasien [%d/%d]: %s", i+1, len(allPasien), pasien.NoRegistrasi)
+
+			billingResp, err := s.simrs.GetBillingStatus(pasien.NoRegistrasi)
+			if err != nil {
+				log.Printf("Gagal mendapatkan data unit billing untuk pasien %s: %v", pasien.NoRegistrasi, err)
+				continue
+			}
+
+			hasMatchingBilling := false
+			for _, data := range billingResp.Data {
+				if data.KdPetugasMedis == KDDokter &&
+					data.TipeBilling == "tindakan" &&
+					(data.AsalBilling == "" || data.AsalBilling == "adm") {
+					hasMatchingBilling = true
+					break
+				}
+			}
+
+			if hasMatchingBilling {
+				filteredPasien = append(filteredPasien, pasien)
+				totalFiltered++
+				log.Printf("[INFO] Pasien %s memiliki data unit billing yang sesuai filter (total filtered: %d)",
+					pasien.NoRegistrasi, totalFiltered)
+
+				if len(filteredPasien) >= 5 {
+					log.Printf("[INFO] Sudah dapat 5 data pasien, berhenti memproses (total filtered: %d)",
+						len(filteredPasien))
+					break
+				}
+			} else {
+				log.Printf("[INFO] Pasien %s TIDAK memiliki data unit billing yang sesuai filter", pasien.NoRegistrasi)
+			}
+		}
+
+		pasienRawatJalan = filteredPasien
+		totalRow = totalFiltered
+		log.Printf("[INFO] Total pasien yang sesuai filter: %d", totalFiltered)
+
+		if limit > 0 {
+			start := offset
+			end := offset + limit
+			if start >= len(filteredPasien) {
+				pasienRawatJalan = []PasienRawatJalan{}
+			} else if end > len(filteredPasien) {
+				pasienRawatJalan = filteredPasien[start:]
+			} else {
+				pasienRawatJalan = filteredPasien[start:end]
+			}
+		}
+	} else {
+		err := query.Count(&totalRow).Error
+		if err != nil {
+			return nil, 0, err
+		}
+
+		if limit > 0 {
+			query = query.Limit(limit).Offset(offset)
+		}
+
+		err = query.Order("created_at asc").Find(&pasienRawatJalan).Error
+		if err != nil {
+			return nil, 0, err
+		}
+	}
+
+	return pasienRawatJalan, totalRow, nil
+}
+
 func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, caraBayar string, tanggalRegistrasi string, statusSelesaiLayanan *bool, statusLayanan string) ([]PasienRawatJalan, int64, error) {
 	var admLayanans []PasienRawatJalan
 	var totalRow int64
@@ -484,7 +630,6 @@ func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string, status Pasie
 		}
 	}()
 
-	// Cek apakah waktu_selesai_layanan sudah ada di database
 	waktuSelesai := time.Now().Format("2006-01-02 15:04:05")
 	updates := map[string]interface{}{
 		"status_selesai_layanan": true,
@@ -499,7 +644,6 @@ func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string, status Pasie
 		"status_layanan":         "selesai",
 	}
 
-	// Hanya update waktu_selesai_layanan jika belum ada di database
 	if pasien.WaktuSelesaiLayanan == "" || pasien.WaktuSelesaiLayanan == "0001-01-01 00:00:00" {
 		updates["waktu_selesai_layanan"] = waktuSelesai
 		log.Printf("[INFO] Update waktu_selesai_layanan untuk no_registrasi %s: %s", noRegistrasi, waktuSelesai)
@@ -1470,4 +1614,337 @@ func (s *pasienRawatJalanService) BatalKirimCasemix(noRegistrasi string) error {
 
 	log.Printf("[INFO] Berhasil membatalkan kirim casemix untuk no_registrasi %s", noRegistrasi)
 	return nil
+}
+
+func (s *pasienRawatJalanService) BatchUpdateStatus(payload BatchUpdateStatusPayload) (BatchUpdateStatusResponse, error) {
+	response := BatchUpdateStatusResponse{
+		Success: make([]string, 0),
+		Failed:  make([]BatchUpdateError, 0),
+		Total:   len(payload.Data),
+	}
+
+	if len(payload.Data) == 0 {
+		return response, fmt.Errorf("array data tidak boleh kosong")
+	}
+
+	for _, item := range payload.Data {
+		if item.NoRegistrasi == "" {
+			response.Failed = append(response.Failed, BatchUpdateError{
+				NoRegistrasi: item.NoRegistrasi,
+				Error:        "no_registrasi tidak boleh kosong",
+			})
+			continue
+		}
+
+		if item.TanggalPulang == "" {
+			response.Failed = append(response.Failed, BatchUpdateError{
+				NoRegistrasi: item.NoRegistrasi,
+				Error:        "tanggal pulang tidak boleh kosong",
+			})
+			continue
+		}
+
+		var pasien PasienRawatJalan
+		if err := s.db.Where("no_registrasi = ?", item.NoRegistrasi).First(&pasien).Error; err != nil {
+			response.Failed = append(response.Failed, BatchUpdateError{
+				NoRegistrasi: item.NoRegistrasi,
+				Error:        fmt.Sprintf("gagal mendapatkan data pasien: %v", err),
+			})
+			continue
+		}
+
+		tx := s.db.Begin()
+		defer func() {
+			if r := recover(); r != nil {
+				tx.Rollback()
+			}
+		}()
+
+		waktuSelesai := time.Now().Format("2006-01-02 15:04:05")
+		updates := map[string]interface{}{
+			"status_selesai_layanan": true,
+			"tanggal_pulang":         item.TanggalPulang,
+			"nomor_surat_meninggal":  item.NomorSuratMeninggal,
+			"tanggal_meninggal":      item.TanggalMeninggal,
+			"nomor_lp":               item.NomorLp,
+			"keterangan":             item.Keterangan,
+			"sebab_meninggal":        item.SebabMeninggal,
+			"status_pulang":          item.StatusPulang,
+			"selesai_dengan":         item.SelesaiDengan,
+			"status_layanan":         "selesai",
+		}
+
+		if pasien.WaktuSelesaiLayanan == "" || pasien.WaktuSelesaiLayanan == "0001-01-01 00:00:00" {
+			updates["waktu_selesai_layanan"] = waktuSelesai
+			log.Printf("[INFO] Update waktu_selesai_layanan untuk no_registrasi %s: %s", item.NoRegistrasi, waktuSelesai)
+		} else {
+			log.Printf("[INFO] Skip update waktu_selesai_layanan untuk no_registrasi %s karena sudah ada: %s", item.NoRegistrasi, pasien.WaktuSelesaiLayanan)
+		}
+
+		jenisResep := ""
+		var orderObat struct {
+			NomorResep          string
+			NomorAntrianFarmasi string
+			Catatan             string
+		}
+		err := s.db.Table("erm.order_obat").
+			Select("nomor_resep, nomor_antrian_farmasi").
+			Where("no_registrasi = ?", item.NoRegistrasi).
+			Take(&orderObat).Error
+
+		hasOrderObat := !errors.Is(err, gorm.ErrRecordNotFound)
+		if hasOrderObat {
+			var hasRacikan, hasNonRacikan bool
+			var count int64
+
+			s.db.Table("erm.order_obat_racikan").
+				Where("nomor_resep = ?", orderObat.NomorResep).
+				Count(&count)
+			hasRacikan = count > 0
+
+			s.db.Table("erm.order_obat_non_racikan").
+				Where("nomor_resep = ?", orderObat.NomorResep).
+				Count(&count)
+			hasNonRacikan = count > 0
+
+			if hasRacikan || hasNonRacikan {
+				if hasRacikan {
+					jenisResep = "Racikan"
+				} else if hasNonRacikan {
+					jenisResep = "Non racikan"
+				}
+			}
+		}
+
+		result := tx.Model(&PasienRawatJalan{}).
+			Where("no_registrasi = ?", item.NoRegistrasi).
+			Updates(updates)
+
+		if result.Error != nil {
+			tx.Rollback()
+			response.Failed = append(response.Failed, BatchUpdateError{
+				NoRegistrasi: item.NoRegistrasi,
+				Error:        fmt.Sprintf("gagal mengupdate status: %v", result.Error),
+			})
+			continue
+		}
+
+		if result.RowsAffected == 0 {
+			tx.Rollback()
+			response.Failed = append(response.Failed, BatchUpdateError{
+				NoRegistrasi: item.NoRegistrasi,
+				Error:        fmt.Sprintf("no_registrasi %s tidak ditemukan", item.NoRegistrasi),
+			})
+			continue
+		}
+
+		if pasien.KodeBooking != "" && (pasien.CaraBayar == "BPJS" || pasien.CaraBayar == "bpjs" || pasien.CaraBayar == "Bpjs") {
+			log.Printf("[INFO] Mencoba update waktu antrian untuk kode booking: %s", pasien.KodeBooking)
+			log.Printf("[INFO] JenisResep yang akan dikirim ke update waktu: '%s'", jenisResep)
+
+			if pasien.Daftar == "onsite" || pasien.Daftar == "Onsite" {
+				statusPendaftaran, err := s.simrs.GetStatusPendaftaran(1)
+				if err != nil {
+					log.Printf("[ERROR] Gagal mendapatkan status pendaftaran: %v", err)
+				} else if statusPendaftaran.Status == "on" || statusPendaftaran.Status == "On" {
+					// cek history antrian
+					historyResp, err := s.simrs.GetCekHistoryTambahAntrian(pasien.KodeBooking)
+					if err != nil {
+						log.Printf("[ERROR] Gagal mengecek history antrian: %v", err)
+					}
+
+					// kirim task 5 jika ada history
+					if historyResp.TotalRow > 0 && historyResp.Data[0].Code == 200 {
+						payload := simrs_client.UpdateWaktuAntrianPayload{
+							Kodebooking: pasien.KodeBooking,
+							Taskid:      5,
+							Waktu:       time.Now().UnixMilli(),
+							Jenisresep:  jenisResep,
+						}
+
+						log.Printf("[INFO] Mengirim payload update waktu antrian: %+v", payload)
+						response, err := s.simrs.UpdateWaktuAntrian(payload)
+
+						status := "failed"
+						if response != nil && response.Metadata.Code == 200 {
+							status = "success"
+						}
+
+						taskStatus := simrs_client.TaskStatusPayload{
+							KodeBooking: pasien.KodeBooking,
+							TaskId:      5,
+							Waktu:       time.Now().UnixMilli(),
+							JenisResep:  jenisResep,
+							Message:     response.Metadata.Message,
+							Code:        response.Metadata.Code,
+							Status:      status,
+						}
+
+						if err != nil {
+							if strings.Contains(err.Error(), "201") {
+								log.Printf("[WARN] Update waktu antrian gagal: %v", err)
+							} else {
+								log.Printf("[ERROR] Gagal update waktu antrian: %v", err)
+								// Tidak rollback transaksi karena ini hanya warning
+							}
+						} else if response != nil && response.Metadata.Code == 201 {
+						} else {
+							log.Printf("[INFO] Berhasil update waktu antrian dengan jenisresep: %s", jenisResep)
+						}
+
+						if err := s.simrs.CreateTaskStatus(taskStatus); err != nil {
+							log.Printf("[ERROR] Gagal mengirim task status: %v", err)
+						}
+
+						time.Sleep(1 * time.Second)
+
+						// hanya tambah antrian farmasi jika ada history dan ada data farmasi
+						if historyResp.TotalRow > 0 && hasOrderObat && jenisResep != "" {
+							nomorAntrean := 0
+							if orderObat.NomorAntrianFarmasi != "" {
+								numStr := strings.Map(func(r rune) rune {
+									if r >= '0' && r <= '9' {
+										return r
+									}
+									return -1
+								}, orderObat.NomorAntrianFarmasi)
+
+								if len(numStr) > 3 {
+									numStr = numStr[len(numStr)-3:]
+								}
+
+								if num, err := strconv.Atoi(numStr); err == nil {
+									nomorAntrean = num
+								}
+							}
+
+							payload := simrs_client.TambahAntrianFarmasiPayload{
+								Kodebooking:  pasien.KodeBooking,
+								Jenisresep:   jenisResep,
+								Nomorantrean: nomorAntrean,
+								Keterangan:   "minum sesuai anjuran dokter",
+							}
+							log.Printf("[INFO] Mengirim payload antrian farmasi: %+v", payload)
+
+							if err := s.simrs.TambahAntrianFarmasi(payload); err != nil {
+								log.Printf("[ERROR] Gagal tambah antrian farmasi: %v", err)
+								// lanjutkan eksekusi meskipun ada error
+							} else {
+								log.Printf("[INFO] Berhasil menambahkan antrian farmasi")
+							}
+						} else if historyResp.TotalRow == 0 {
+							log.Printf("[INFO] Skip tambah antrian farmasi karena sudah ada di history antrian (total_row: %d)", historyResp.TotalRow)
+						}
+					}
+				}
+			} else {
+				// Untuk non-onsite, cek status pendaftaran dengan parameter 2
+				statusPendaftaran, err := s.simrs.GetStatusPendaftaran(2)
+				if err != nil {
+					log.Printf("[ERROR] Gagal mendapatkan status pendaftaran: %v", err)
+				} else if statusPendaftaran.Status == "on" || statusPendaftaran.Status == "On" {
+					// Untuk non-onsite, langsung kirim task 5 tanpa cek history
+					payload := simrs_client.UpdateWaktuAntrianPayload{
+						Kodebooking: pasien.KodeBooking,
+						Taskid:      5,
+						Waktu:       time.Now().UnixMilli(),
+						Jenisresep:  jenisResep,
+					}
+
+					log.Printf("[INFO] Mengirim payload update waktu antrian: %+v", payload)
+					response, err := s.simrs.UpdateWaktuAntrian(payload)
+
+					status := "failed"
+					if response != nil && response.Metadata.Code == 200 {
+						status = "success"
+					}
+
+					taskStatus := simrs_client.TaskStatusPayload{
+						KodeBooking: pasien.KodeBooking,
+						TaskId:      5,
+						Waktu:       time.Now().UnixMilli(),
+						JenisResep:  jenisResep,
+						Message:     response.Metadata.Message,
+						Code:        response.Metadata.Code,
+						Status:      status,
+					}
+
+					if err != nil {
+						if strings.Contains(err.Error(), "201") {
+							log.Printf("[WARN] Update waktu antrian gagal: %v", err)
+						} else {
+							log.Printf("[ERROR] Gagal update waktu antrian: %v", err)
+							// Tidak rollback transaksi karena ini hanya warning
+						}
+					} else if response != nil && response.Metadata.Code == 201 {
+					} else {
+						log.Printf("[INFO] Berhasil update waktu antrian dengan jenisresep: %s", jenisResep)
+					}
+
+					if err := s.simrs.CreateTaskStatus(taskStatus); err != nil {
+						log.Printf("[ERROR] Gagal mengirim task status: %v", err)
+					}
+
+					time.Sleep(1 * time.Second)
+
+					// Untuk non-onsite, langsung tambah antrian farmasi jika ada data farmasi
+					if hasOrderObat && jenisResep != "" {
+						nomorAntrean := 0
+						if orderObat.NomorAntrianFarmasi != "" {
+							numStr := strings.Map(func(r rune) rune {
+								if r >= '0' && r <= '9' {
+									return r
+								}
+								return -1
+							}, orderObat.NomorAntrianFarmasi)
+
+							if len(numStr) > 3 {
+								numStr = numStr[len(numStr)-3:]
+							}
+
+							if num, err := strconv.Atoi(numStr); err == nil {
+								nomorAntrean = num
+							}
+						}
+
+						payload := simrs_client.TambahAntrianFarmasiPayload{
+							Kodebooking:  pasien.KodeBooking,
+							Jenisresep:   jenisResep,
+							Nomorantrean: nomorAntrean,
+							Keterangan:   "minum sesuai anjuran dokter",
+						}
+						log.Printf("[INFO] Mengirim payload antrian farmasi: %+v", payload)
+
+						if err := s.simrs.TambahAntrianFarmasi(payload); err != nil {
+							log.Printf("[ERROR] Gagal tambah antrian farmasi: %v", err)
+							// lanjutkan eksekusi meskipun ada error
+						} else {
+							log.Printf("[INFO] Berhasil menambahkan antrian farmasi")
+						}
+					}
+				}
+			}
+		}
+
+		// Commit transaksi
+		if err := tx.Commit().Error; err != nil {
+			response.Failed = append(response.Failed, BatchUpdateError{
+				NoRegistrasi: item.NoRegistrasi,
+				Error:        fmt.Sprintf("gagal commit transaksi: %v", err),
+			})
+			continue
+		}
+
+		// Kirim status ke NATS
+		if sendErr := s.SendStatus(item.NoRegistrasi); sendErr != nil {
+			log.Printf("[WARN] Gagal send status untuk no_registrasi %s: %v", item.NoRegistrasi, sendErr)
+		}
+
+		response.Success = append(response.Success, item.NoRegistrasi)
+	}
+
+	response.SuccessCount = len(response.Success)
+	response.FailedCount = len(response.Failed)
+
+	return response, nil
 }

@@ -6,6 +6,7 @@ import (
 	"io"
 	"math"
 	"net/http"
+	"regexp"
 	"strings"
 	"time"
 
@@ -45,6 +46,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 	// Tentukan query berdasarkan kd_instalasi
 	var query string
 	var countQuery string
+	var dateArgs []interface{}
 
 	if filter.KdInstalasi == "2" {
 		// Hanya pasien rawat inap
@@ -102,16 +104,33 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 		// Semua pasien selain rawat inap (kd_instalasi = 1 atau kosong)
 		// Buat query dengan filter tanggal yang diterapkan di setiap subquery
 		dateFilterCondition := ""
+		var tanggalAwalConverted, tanggalAkhirConverted string
 		if filter.TanggalAwal != "" && filter.TanggalAkhir != "" {
-			// Coba dengan format yang berbeda untuk memastikan filter bekerja
-			// Format database mungkin menggunakan YYYY-MM-DD
-			dateFilterCondition = fmt.Sprintf(" AND CAST(tanggal_registrasi AS DATE) >= CAST('%s' AS DATE) AND CAST(tanggal_registrasi AS DATE) <= CAST('%s' AS DATE)", filter.TanggalAwal, filter.TanggalAkhir)
+			// Konversi format tanggal terlebih dahulu
+			var err error
+			tanggalAwalConverted, err = s.convertDateFormat(filter.TanggalAwal)
+			if err != nil {
+				return nil, fmt.Errorf("format tanggal awal tidak valid: %v", err)
+			}
+
+			tanggalAkhirConverted, err = s.convertDateFormat(filter.TanggalAkhir)
+			if err != nil {
+				return nil, fmt.Errorf("format tanggal akhir tidak valid: %v", err)
+			}
+
+			// Gunakan parameter binding untuk menghindari SQL injection dan masalah format
+			dateFilterCondition = " AND tanggal_registrasi >= ? AND tanggal_registrasi <= ?"
+			dateArgs = []interface{}{tanggalAwalConverted, tanggalAkhirConverted}
+		} else {
+			// Jika tidak ada filter tanggal, set dateFilterCondition ke string kosong
+			dateFilterCondition = ""
 		}
 
 		fmt.Printf("=== DATE FILTER CONDITION ===\n")
 		fmt.Printf("Date filter condition: '%s'\n", dateFilterCondition)
 		fmt.Printf("Filter tanggal_awal: '%s'\n", filter.TanggalAwal)
 		fmt.Printf("Filter tanggal_akhir: '%s'\n", filter.TanggalAkhir)
+		fmt.Printf("Date args: %v\n", dateArgs)
 		fmt.Printf("=== END DATE FILTER CONDITION ===\n")
 
 		query = `
@@ -291,28 +310,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 		args = append(args, filter.KdInstalasi)
 	}
 
-	// Filter tanggal_awal dan tanggal_akhir
-	var tanggalAwalConverted, tanggalAkhirConverted string
-	if filter.TanggalAwal != "" && filter.TanggalAkhir != "" {
-		// Konversi format tanggal dari DD-MM-YYYY ke format yang sesuai dengan database
-		var err error
-		tanggalAwalConverted, err = s.convertDateFormat(filter.TanggalAwal)
-		if err != nil {
-			return nil, fmt.Errorf("format tanggal awal tidak valid: %v", err)
-		}
-
-		tanggalAkhirConverted, err = s.convertDateFormat(filter.TanggalAkhir)
-		if err != nil {
-			return nil, fmt.Errorf("format tanggal akhir tidak valid: %v", err)
-		}
-
-		fmt.Printf("=== TANGGAL FILTER DEBUG ===\n")
-		fmt.Printf("Input tanggal_awal: '%s'\n", filter.TanggalAwal)
-		fmt.Printf("Input tanggal_akhir: '%s'\n", filter.TanggalAkhir)
-		fmt.Printf("Converted tanggal_awal: '%s'\n", tanggalAwalConverted)
-		fmt.Printf("Converted tanggal_akhir: '%s'\n", tanggalAkhirConverted)
-		fmt.Printf("=== END TANGGAL FILTER DEBUG ===\n")
-	}
+	// Filter tanggal sudah ditangani di bagian atas, tidak perlu duplikasi
 
 	// Filter Search (No RM, Nama Pasien, ICD 10, ICD 9) - Optimized
 	if filter.Search != "" {
@@ -470,16 +468,68 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 
 	// Tambahkan kondisi WHERE jika ada filter (hanya untuk rawat inap)
 	if len(whereConditions) > 0 && filter.KdInstalasi == "2" {
-		query += " AND " + strings.Join(whereConditions, " AND ")
+		// Cek apakah ada kondisi "1 = 0" yang berarti tidak ada hasil
+		hasNoResults := false
+		for _, condition := range whereConditions {
+			if condition == "1 = 0" {
+				hasNoResults = true
+				break
+			}
+		}
+
+		if hasNoResults {
+			// Jika ada kondisi "1 = 0", ganti seluruh WHERE clause menggunakan regex
+			wherePattern := regexp.MustCompile(`WHERE p\.status_selesai_layanan = true\s+AND p\.tanggal_registrasi IS NOT NULL\s+AND p\.tanggal_pulang IS NOT NULL`)
+			query = wherePattern.ReplaceAllString(query, "WHERE 1 = 0")
+			countQuery = wherePattern.ReplaceAllString(countQuery, "WHERE 1 = 0")
+		} else {
+			// Untuk rawat inap, query sudah memiliki WHERE clause, jadi tambahkan AND
+			// Hapus kondisi "1 = 0" dari whereConditions jika ada
+			var filteredConditions []string
+			for _, condition := range whereConditions {
+				if condition != "1 = 0" {
+					filteredConditions = append(filteredConditions, condition)
+				}
+			}
+
+			if len(filteredConditions) > 0 {
+				query += " AND " + strings.Join(filteredConditions, " AND ")
+				countQuery += " AND " + strings.Join(filteredConditions, " AND ")
+			}
+		}
 	}
 
-	// Tambahkan kondisi WHERE untuk count query (hanya untuk rawat inap)
-	if len(whereConditions) > 0 && filter.KdInstalasi == "2" {
-		countQuery += " AND " + strings.Join(whereConditions, " AND ")
-	}
+	// Tambahkan kondisi WHERE untuk query non-rawat inap jika ada filter
+	if len(whereConditions) > 0 && filter.KdInstalasi != "2" {
+		// Cek apakah ada kondisi "1 = 0" yang berarti tidak ada hasil
+		hasNoResults := false
+		for _, condition := range whereConditions {
+			if condition == "1 = 0" {
+				hasNoResults = true
+				break
+			}
+		}
 
-	var argsMain []interface{}
-	argsMain = append(argsMain, args...)
+		if hasNoResults {
+			// Jika ada kondisi "1 = 0", tambahkan WHERE 1 = 0 di akhir query
+			query += " WHERE 1 = 0"
+			countQuery += " WHERE 1 = 0"
+		} else {
+			// Untuk query non-rawat inap, tambahkan WHERE clause baru
+			// Hapus kondisi "1 = 0" dari whereConditions jika ada
+			var filteredConditions []string
+			for _, condition := range whereConditions {
+				if condition != "1 = 0" {
+					filteredConditions = append(filteredConditions, condition)
+				}
+			}
+
+			if len(filteredConditions) > 0 {
+				query += " WHERE " + strings.Join(filteredConditions, " AND ")
+				countQuery += " WHERE " + strings.Join(filteredConditions, " AND ")
+			}
+		}
+	}
 
 	fmt.Printf("Final WHERE conditions: %v\n", whereConditions)
 	fmt.Printf("Final args count: %d\n", len(args))
@@ -507,7 +557,18 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 	fmt.Printf("Count Query: %s\n", countQuery)
 	fmt.Printf("Count Args: %v\n", args)
 
-	err = s.db.Raw(countQuery, args...).Scan(&totalData).Error
+	// Buat args untuk count query (tanggal filter + filter lainnya)
+	var countArgs []interface{}
+	if len(dateArgs) > 0 {
+		countArgs = append(countArgs, dateArgs...)
+	}
+	// Tambahkan args untuk filter lainnya
+	countArgs = append(countArgs, args...)
+
+	fmt.Printf("Count Query: %s\n", countQuery)
+	fmt.Printf("Count Args: %v\n", countArgs)
+
+	err = s.db.Raw(countQuery, countArgs...).Scan(&totalData).Error
 	if err != nil {
 		fmt.Printf("Error in count query: %v\n", err)
 		return nil, fmt.Errorf("error menghitung total data: %v", err)
@@ -528,13 +589,20 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 	offset := (filter.Page - 1) * filter.Limit
 	query += fmt.Sprintf(" LIMIT %d OFFSET %d", filter.Limit, offset)
 
+	// Buat args untuk query utama (tanggal filter + filter lainnya)
+	var mainArgs []interface{}
+	if len(dateArgs) > 0 {
+		mainArgs = append(mainArgs, dateArgs...)
+	}
+	mainArgs = append(mainArgs, args...)
+
 	fmt.Printf("=== FINAL QUERY DEBUG ===\n")
 	fmt.Printf("Final Query: %s\n", query)
-	fmt.Printf("Final Args count: %d\n", len(argsMain))
-	if len(argsMain) <= 10 {
-		fmt.Printf("Final Args: %v\n", argsMain)
+	fmt.Printf("Final Args count: %d\n", len(mainArgs))
+	if len(mainArgs) <= 10 {
+		fmt.Printf("Final Args: %v\n", mainArgs)
 	} else {
-		fmt.Printf("Final Args (first 10): %v\n", argsMain[:10])
+		fmt.Printf("Final Args (first 10): %v\n", mainArgs[:10])
 	}
 	fmt.Printf("=== END FINAL QUERY DEBUG ===\n")
 
@@ -565,7 +633,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 		fmt.Printf("=== END CHECKING DATA ===\n")
 	}
 
-	rows, err := s.db.Raw(query, argsMain...).Rows()
+	rows, err := s.db.Raw(query, mainArgs...).Rows()
 	if err != nil {
 		return nil, fmt.Errorf("error eksekusi query: %v", err)
 	}
@@ -927,20 +995,29 @@ func (s *laporanIndeksPenyakitService) buildDateFilterCondition(filter *FilterLa
 
 // convertDateFormat mengkonversi format tanggal dari DD-MM-YYYY ke format yang sesuai database
 func (s *laporanIndeksPenyakitService) convertDateFormat(dateStr string) (string, error) {
-	// Coba parse format DD-MM-YYYY (format input yang umum)
-	t, err := time.Parse("02-01-2006", dateStr)
-	if err != nil {
-		// Jika gagal, coba format YYYY-MM-DD
-		t, err = time.Parse("2006-01-02", dateStr)
-		if err != nil {
-			// Jika masih gagal, coba format DD/MM/YYYY
-			t, err = time.Parse("02/01/2006", dateStr)
-			if err != nil {
-				return "", fmt.Errorf("format tanggal tidak valid: %s (harus DD-MM-YYYY, YYYY-MM-DD, atau DD/MM/YYYY)", dateStr)
-			}
+	// Bersihkan string dari spasi
+	dateStr = strings.TrimSpace(dateStr)
+
+	// Coba parse berbagai format tanggal yang mungkin
+	formats := []string{
+		"02-01-2006", // DD-MM-YYYY
+		"2006-01-02", // YYYY-MM-DD
+		"02/01/2006", // DD/MM/YYYY
+		"2006/01/02", // YYYY/MM/DD
+		"02.01.2006", // DD.MM.YYYY
+		"2006.01.02", // YYYY.MM.DD
+	}
+
+	var t time.Time
+	var err error
+
+	for _, format := range formats {
+		t, err = time.Parse(format, dateStr)
+		if err == nil {
+			// Jika berhasil parse, return dalam format YYYY-MM-DD untuk PostgreSQL
+			return t.Format("2006-01-02"), nil
 		}
 	}
 
-	// Return dalam format DD-MM-YYYY (sesuai dengan format database)
-	return t.Format("02-01-2006"), nil
+	return "", fmt.Errorf("format tanggal tidak valid: %s (format yang didukung: DD-MM-YYYY, YYYY-MM-DD, DD/MM/YYYY, YYYY/MM/DD, DD.MM.YYYY, YYYY.MM.DD)", dateStr)
 }

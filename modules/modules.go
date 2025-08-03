@@ -16,6 +16,7 @@ import (
 	berkasdigital "be-erm/modules/berkas_digital"
 	billingbarang "be-erm/modules/billing_barang"
 	billingrekammedis "be-erm/modules/billing_rekam_medik"
+	billingremun "be-erm/modules/billing_remun"
 	billingsarana "be-erm/modules/billing_sarana"
 	"be-erm/modules/cppt"
 	laporanindekspenyakit "be-erm/modules/laporan_indeks_penyakit"
@@ -32,9 +33,11 @@ import (
 	pasienkonsul "be-erm/modules/pasien_konsul"
 	"be-erm/modules/pasien_operasi"
 	pasienrawatbersama "be-erm/modules/pasien_rawat_bersama"
+	pengkajianawalpsikiatri "be-erm/modules/pengkajian_awal_psikiatri"
 
 	// pengkajianawalpsikiatri "be-erm/modules/pengkajian_awal_psikiatri"
 	pengkajianasesmenawalrjpsikologi "be-erm/modules/pengkajian_asesmen_awal_rj_psikologi"
+	pengkajiankebutuhanedukasi "be-erm/modules/pengkajian_kebutuhan_edukasi"
 	"be-erm/modules/peresepan_hemodialisa"
 	"be-erm/modules/rencana_kontrol"
 	"be-erm/modules/rencana_kontrol_pasien_umum"
@@ -160,13 +163,15 @@ func (m *modules) Init() {
 	rencana_kontrol_pasien_umum.NewRencanaKontrolPasienUmumServer(api, m.db, m.nc).Init()
 	riwayat_kunjungan.NewRiwayatKunjunganServer(api, m.db).Init()
 	thallasemia.NewThallasemiaServer(api, m.db).Init()
-	// pengkajianawalpsikiatri.NewPengkajianAwalPsikiatriServer(api, m.db).Init()
+	pengkajianawalpsikiatri.NewPengkajianAwalPsikiatriServer(api, m.db).Init()
 	pengkajianasesmenawalrjpsikologi.NewPengkajianAwalRJPsiologiServer(api, m.db).Init()
 	asesmenlanjutanrjpsikologi.NewAsesmenLanjutanRJPsikologiServer(api, m.db).Init()
 	asesmenlanjutanrawatjalanperawat.NewAsesmenLanjutanRawatJalanPerawatServer(api, m.db).Init()
 	asesmenlanjutanrawatjalandokter.NewAsesmenLanjutanRawatJalanDokterServer(api, m.db).Init()
 	resepkacamata.NewResepKacaMataServer(api, m.db).Init()
+	pengkajiankebutuhanedukasi.NewPengkajianKebutuhanEdukasiServer(m.router, m.db).Init()
 	laporanindekspenyakit.NewLaporanIndeksPenyakitServer(api, m.db, m.nc).Init()
+	billingremun.NewBillingRemunServer(m.router, m.db).SetupRoutes(m.router)
 }
 
 type Version interface {
@@ -210,6 +215,7 @@ func (v *version) Run() {
 			&thallasemia.Thallasemia{},
 			&pengkajianasesmenawalrjpsikologi.PengkajianAwalAsesmenRJPsikologi{},
 			&asesmenlanjutanrjpsikologi.AsesmenLanjutanRJPsikologi{},
+			&pengkajiankebutuhanedukasi.PengkajianKebutuhanEdukasi{},
 		)
 		if err != nil {
 			log.Printf("Failed to auto migrate: %v", err)

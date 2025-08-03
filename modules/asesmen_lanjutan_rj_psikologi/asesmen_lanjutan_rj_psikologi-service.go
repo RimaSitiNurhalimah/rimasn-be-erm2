@@ -16,6 +16,7 @@ type AsesmenLanjutanRJPsikologiService interface {
 	GetByID(id string) (*AsesmenLanjutanRJPsikologi, error)
 	GetByNoRM(noRm string) (*AsesmenLanjutanRJPsikologi, error)
 	GetByNoRegistrasi(noRegistrasi string) (*AsesmenLanjutanRJPsikologi, error)
+	GetByIDPengkajianAwalAsesmen(idPengkajianAwalAsesmen string) (*AsesmenLanjutanRJPsikologi, error)
 }
 
 type asesmenLanjutanRJPsikologiService struct {
@@ -195,6 +196,14 @@ func (s *asesmenLanjutanRJPsikologiService) GetByNoRegistrasi(noRegistrasi strin
 	var asesmen AsesmenLanjutanRJPsikologi
 	if err := s.db.Where("no_registrasi = ?", noRegistrasi).First(&asesmen).Error; err != nil {
 		return nil, fmt.Errorf("data dengan no registrasi %s tidak ditemukan: %w", noRegistrasi, err)
+	}
+	return &asesmen, nil
+}
+
+func (s *asesmenLanjutanRJPsikologiService) GetByIDPengkajianAwalAsesmen(idPengkajianAwalAsesmen string) (*AsesmenLanjutanRJPsikologi, error) {
+	var asesmen AsesmenLanjutanRJPsikologi
+	if err := s.db.Where("id_pengkajian_awal_asesmen = ?", idPengkajianAwalAsesmen).First(&asesmen).Error; err != nil {
+		return nil, fmt.Errorf("data dengan id pengkajian awal asesmen %s tidak ditemukan: %w", idPengkajianAwalAsesmen, err)
 	}
 	return &asesmen, nil
 }
