@@ -149,37 +149,6 @@ func (s *pasienRawatJalanService) GetList(
 		return nil, 0, err
 	}
 
-	for i := range pasienRawatJalan {
-		if pasienRawatJalan[i].NoRegistrasi == "" {
-			log.Printf("[WARN] Skipping empty NoRegistrasi at index %d", i)
-			pasienRawatJalan[i].StatusBilling = "belum lengkap"
-			continue
-		}
-
-		billingResp, err := s.simrs.GetBillingStatus(pasienRawatJalan[i].NoRegistrasi)
-		if err != nil {
-			log.Printf("[DEBUG] NoRegistrasi: %s, Error: %v", pasienRawatJalan[i].NoRegistrasi, err)
-			pasienRawatJalan[i].StatusBilling = "belum lengkap"
-			continue
-		}
-
-		if billingResp == nil {
-			log.Printf("[DEBUG] NoRegistrasi: %s, Billing Response is nil", pasienRawatJalan[i].NoRegistrasi)
-			pasienRawatJalan[i].StatusBilling = "belum lengkap"
-			continue
-		}
-
-		if len(billingResp.Data) > 0 {
-			if billingResp.Data[0].KirimKasir != "" {
-				pasienRawatJalan[i].StatusBilling = "lengkap"
-			} else {
-				pasienRawatJalan[i].StatusBilling = "belum lengkap"
-			}
-		} else {
-			pasienRawatJalan[i].StatusBilling = "belum lengkap"
-		}
-	}
-
 	return pasienRawatJalan, totalRow, nil
 }
 
@@ -313,16 +282,14 @@ func (s *pasienRawatJalanService) GetListBelumLengkap(limit, offset, page int, s
 		}
 	}
 
-	// Dapatkan tanggal hari ini dalam format DD-MM-YYYY
 	tanggalHariIni := time.Now().Format("02-01-2006")
 
-	query := s.db.Model(&PasienRawatJalan{}).Where("status_kedatangan = ?", true).Where("status_selesai_layanan = ?", false).Where("status_layanan = ?", "proses")
+	query := s.db.Model(&PasienRawatJalan{}).Where("status_kedatangan = ?", true).Where("status_selesai_layanan = ?", false).Where("status_layanan = ?", "proses").Where("kode_booking != ? AND kode_booking IS NOT NULL", "")
 
 	if search != "" {
 		query = query.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
 
-	// Filter tanggal registrasi - prioritas: tanggalRegistrasi > tanggalAwal/tanggalAkhir > hari ini
 	if tanggalRegistrasi != "" {
 		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
 	} else if tanggalAwal != "" || tanggalAkhir != "" {
@@ -333,7 +300,6 @@ func (s *pasienRawatJalanService) GetListBelumLengkap(limit, offset, page int, s
 		query = query.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
 			tanggalAwal, tanggalAkhir)
 	} else {
-		// Default: hanya pasien hari ini
 		query = query.Where("tanggal_registrasi = ?", tanggalHariIni)
 		log.Printf("[INFO] Filtering pasien dengan tanggal registrasi hari ini: %s", tanggalHariIni)
 	}
