@@ -4,7 +4,6 @@ import (
 	"be-erm/helper"
 	"be-erm/modules"
 	"log"
-	"os"
 	"strings"
 	"time"
 
@@ -16,11 +15,20 @@ import (
 var nc *nats.Conn
 
 func main() {
-	os.Setenv("TZ", "Asia/Jakarta")
-
-	configEnv, err := helper.LoadConfig(".")
+	envConfig, err := helper.LoadConfig(".")
 	if err != nil {
-		log.Fatal("Cannot load config:", err)
+		log.Fatal("Cannot load config from file:", err)
+	}
+
+	apiBaseUrl := envConfig.SimrsBaseUrl
+	schema := "erm"
+	tipeBaseUrl := "be-erm2"
+
+	configEnv, err := helper.LoadConfigFromAPI(apiBaseUrl, schema, tipeBaseUrl)
+	if err != nil {
+		log.Printf("Gagal memuat konfigurasi dari API: %v", err)
+	} else {
+		log.Println("Berhasil memuat konfigurasi dari API")
 	}
 
 	db := helper.OpenDBResolverWithReplica(configEnv.DB, strings.Split(configEnv.DbCluster, ","), "erm")
