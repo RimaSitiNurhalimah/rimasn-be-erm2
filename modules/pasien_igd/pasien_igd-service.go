@@ -219,26 +219,7 @@ func (service *pasienIGDService) GetListPasienSelesai(limit, offset, page int, k
 	}
 
 	query := service.conn.Model(&PasienIgd{}).
-		Select(`
-	erm.pasien_igd.*,
-	(SELECT COUNT(*) FROM erm.cppt WHERE cppt.no_registrasi = erm.pasien_igd.no_registrasi) as cppt,
-	(SELECT COUNT(*) FROM erm.order_radiologi WHERE order_radiologi.no_registrasi = erm.pasien_igd.no_registrasi) as order_radiologi,
-	(SELECT COUNT(*) FROM erm.order_lab WHERE order_lab.no_registrasi = erm.pasien_igd.no_registrasi) as order_lab,
-	(SELECT COUNT(*) FROM erm.order_obat WHERE order_obat.no_registrasi = erm.pasien_igd.no_registrasi) as order_obat,
-	(SELECT COUNT(*) FROM erm.diagnosa_sekunder WHERE diagnosa_sekunder.noregistrasi = erm.pasien_igd.no_registrasi) as diagnosa_dokter,
-	(SELECT COUNT(*) FROM erm.diagnosa_sekunder_perawat WHERE diagnosa_sekunder_perawat.noregistrasi = erm.pasien_igd.no_registrasi) as diagnosa_perawat,
-	(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter WHERE tindakan_cppt_dokter.noregistrasi = erm.pasien_igd.no_registrasi) as tindakan_cppt_dokter,
-	(SELECT COUNT(*) FROM erm.tindakan_cppt_perawat WHERE tindakan_cppt_perawat.noregistrasi = erm.pasien_igd.no_registrasi) as tindakan_cppt_perawat,
-	(SELECT COUNT(*) FROM erm.order_bhp WHERE order_bhp.no_registrasi = erm.pasien_igd.no_registrasi) as order_bhp,
-	(SELECT COUNT(*) FROM erm.order_amhp WHERE order_amhp.no_registrasi = erm.pasien_igd.no_registrasi) as order_amhp,
-	(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = erm.pasien_igd.no_registrasi) as tindakan,
-	(SELECT COUNT(*) FROM erm.spri WHERE spri.no_registrasi = erm.pasien_igd.no_registrasi) as spri,
-	(SELECT COUNT(*) FROM erm.asesmen_awal_medis WHERE asesmen_awal_medis.no_registrasi = erm.pasien_igd.no_registrasi) as asesmen_awal_medis,
-	GREATEST(
-		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = erm.pasien_igd.no_registrasi),
-		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = erm.pasien_igd.no_registrasi)
-	) as koding
-	`).Where("(status_selesai_layanan = ? OR status_layanan = ?) AND status_kedatangan = ?", true, "selesai", true)
+		Where("(status_selesai_layanan = ? OR status_layanan = ?) AND status_kedatangan = ?", true, "selesai", true)
 
 	if tanggal_registrasi != "" {
 		query = query.Where("erm.pasien_igd.tanggal_registrasi = ?", tanggal_registrasi)
