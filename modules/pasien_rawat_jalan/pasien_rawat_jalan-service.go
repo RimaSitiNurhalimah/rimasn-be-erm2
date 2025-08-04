@@ -622,8 +622,15 @@ func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string, status Pasie
 					log.Printf("[ERROR] Gagal mengecek history antrian: %v", err)
 				}
 
-				// kirim task 5 jika ada history
-				if historyResp.TotalRow > 0 && historyResp.Data[0].Code == 200 {
+				// cek apakah sudah ada task ID 5
+				historyTaskIDResp, err := s.simrs.GetCekHistoryTaskID(pasien.KodeBooking, "5")
+				if err != nil {
+					log.Printf("[ERROR] Gagal mengecek history task ID: %v", err)
+				}
+
+				// kirim task 5 jika ada history dan belum ada task ID 5
+				if historyResp.TotalRow > 0 && historyResp.Data[0].Code == 200 &&
+					(historyTaskIDResp == nil || historyTaskIDResp.TotalRow == 0) {
 					payload := simrs_client.UpdateWaktuAntrianPayload{
 						Kodebooking: pasien.KodeBooking,
 						Taskid:      5,
@@ -713,84 +720,92 @@ func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string, status Pasie
 			if err != nil {
 				log.Printf("[ERROR] Gagal mendapatkan status pendaftaran: %v", err)
 			} else if statusPendaftaran.Status == "on" || statusPendaftaran.Status == "On" {
-				// Untuk non-onsite, langsung kirim task 5 tanpa cek history
-				payload := simrs_client.UpdateWaktuAntrianPayload{
-					Kodebooking: pasien.KodeBooking,
-					Taskid:      5,
-					Waktu:       time.Now().UnixMilli(),
-					Jenisresep:  jenisResep,
-				}
-
-				log.Printf("[INFO] Mengirim payload update waktu antrian: %+v", payload)
-				response, err := s.simrs.UpdateWaktuAntrian(payload)
-
-				status := "failed"
-				if response != nil && response.Metadata.Code == 200 {
-					status = "success"
-				}
-
-				taskStatus := simrs_client.TaskStatusPayload{
-					KodeBooking: pasien.KodeBooking,
-					TaskId:      5,
-					Waktu:       time.Now().UnixMilli(),
-					JenisResep:  jenisResep,
-					Message:     response.Metadata.Message,
-					Code:        response.Metadata.Code,
-					Status:      status,
-				}
-
+				// cek apakah sudah ada task ID 5 untuk non-onsite
+				historyTaskIDResp, err := s.simrs.GetCekHistoryTaskID(pasien.KodeBooking, "5")
 				if err != nil {
-					if strings.Contains(err.Error(), "201") {
-						log.Printf("[WARN] Update waktu antrian gagal: %v", err)
-					} else {
-						tx.Rollback()
-						log.Printf("[ERROR] Gagal update waktu antrian: %v", err)
-						return fmt.Errorf("gagal update waktu antrian: %v", err)
+					log.Printf("[ERROR] Gagal mengecek history task ID: %v", err)
+				}
+
+				// Untuk non-onsite, kirim task 5 jika belum ada task ID 5
+				if historyTaskIDResp == nil || historyTaskIDResp.TotalRow == 0 {
+					payload := simrs_client.UpdateWaktuAntrianPayload{
+						Kodebooking: pasien.KodeBooking,
+						Taskid:      5,
+						Waktu:       time.Now().UnixMilli(),
+						Jenisresep:  jenisResep,
 					}
-				} else if response != nil && response.Metadata.Code == 201 {
-				} else {
-					log.Printf("[INFO] Berhasil update waktu antrian dengan jenisresep: %s", jenisResep)
-				}
 
-				if err := s.simrs.CreateTaskStatus(taskStatus); err != nil {
-					log.Printf("[ERROR] Gagal mengirim task status: %v", err)
-				}
+					log.Printf("[INFO] Mengirim payload update waktu antrian: %+v", payload)
+					response, err := s.simrs.UpdateWaktuAntrian(payload)
 
-				time.Sleep(1 * time.Second)
+					status := "failed"
+					if response != nil && response.Metadata.Code == 200 {
+						status = "success"
+					}
 
-				// Untuk non-onsite, langsung tambah antrian farmasi jika ada data farmasi
-				if hasOrderObat && jenisResep != "" {
-					nomorAntrean := 0
-					if orderObat.NomorAntrianFarmasi != "" {
-						numStr := strings.Map(func(r rune) rune {
-							if r >= '0' && r <= '9' {
-								return r
+					taskStatus := simrs_client.TaskStatusPayload{
+						KodeBooking: pasien.KodeBooking,
+						TaskId:      5,
+						Waktu:       time.Now().UnixMilli(),
+						JenisResep:  jenisResep,
+						Message:     response.Metadata.Message,
+						Code:        response.Metadata.Code,
+						Status:      status,
+					}
+
+					if err != nil {
+						if strings.Contains(err.Error(), "201") {
+							log.Printf("[WARN] Update waktu antrian gagal: %v", err)
+						} else {
+							tx.Rollback()
+							log.Printf("[ERROR] Gagal update waktu antrian: %v", err)
+							return fmt.Errorf("gagal update waktu antrian: %v", err)
+						}
+					} else if response != nil && response.Metadata.Code == 201 {
+					} else {
+						log.Printf("[INFO] Berhasil update waktu antrian dengan jenisresep: %s", jenisResep)
+					}
+
+					if err := s.simrs.CreateTaskStatus(taskStatus); err != nil {
+						log.Printf("[ERROR] Gagal mengirim task status: %v", err)
+					}
+
+					time.Sleep(1 * time.Second)
+
+					// Untuk non-onsite, langsung tambah antrian farmasi jika ada data farmasi
+					if hasOrderObat && jenisResep != "" {
+						nomorAntrean := 0
+						if orderObat.NomorAntrianFarmasi != "" {
+							numStr := strings.Map(func(r rune) rune {
+								if r >= '0' && r <= '9' {
+									return r
+								}
+								return -1
+							}, orderObat.NomorAntrianFarmasi)
+
+							if len(numStr) > 3 {
+								numStr = numStr[len(numStr)-3:]
 							}
-							return -1
-						}, orderObat.NomorAntrianFarmasi)
 
-						if len(numStr) > 3 {
-							numStr = numStr[len(numStr)-3:]
+							if num, err := strconv.Atoi(numStr); err == nil {
+								nomorAntrean = num
+							}
 						}
 
-						if num, err := strconv.Atoi(numStr); err == nil {
-							nomorAntrean = num
+						payload := simrs_client.TambahAntrianFarmasiPayload{
+							Kodebooking:  pasien.KodeBooking,
+							Jenisresep:   jenisResep,
+							Nomorantrean: nomorAntrean,
+							Keterangan:   "minum sesuai anjuran dokter",
 						}
-					}
+						log.Printf("[INFO] Mengirim payload antrian farmasi: %+v", payload)
 
-					payload := simrs_client.TambahAntrianFarmasiPayload{
-						Kodebooking:  pasien.KodeBooking,
-						Jenisresep:   jenisResep,
-						Nomorantrean: nomorAntrean,
-						Keterangan:   "minum sesuai anjuran dokter",
-					}
-					log.Printf("[INFO] Mengirim payload antrian farmasi: %+v", payload)
-
-					if err := s.simrs.TambahAntrianFarmasi(payload); err != nil {
-						log.Printf("[ERROR] Gagal tambah antrian farmasi: %v", err)
-						// lanjutkan eksekusi meskipun ada error
-					} else {
-						log.Printf("[INFO] Berhasil menambahkan antrian farmasi")
+						if err := s.simrs.TambahAntrianFarmasi(payload); err != nil {
+							log.Printf("[ERROR] Gagal tambah antrian farmasi: %v", err)
+							// lanjutkan eksekusi meskipun ada error
+						} else {
+							log.Printf("[INFO] Berhasil menambahkan antrian farmasi")
+						}
 					}
 				}
 			}
@@ -1627,8 +1642,15 @@ func (s *pasienRawatJalanService) BatchUpdateStatus(payload BatchUpdateStatusPay
 						log.Printf("[ERROR] Gagal mengecek history antrian: %v", err)
 					}
 
-					// kirim task 5 jika ada history
-					if historyResp.TotalRow > 0 && historyResp.Data[0].Code == 200 {
+					// cek apakah sudah ada task ID 5
+					historyTaskIDResp, err := s.simrs.GetCekHistoryTaskID(pasien.KodeBooking, "5")
+					if err != nil {
+						log.Printf("[ERROR] Gagal mengecek history task ID: %v", err)
+					}
+
+					// kirim task 5 jika ada history dan belum ada task ID 5
+					if historyResp.TotalRow > 0 && historyResp.Data[0].Code == 200 &&
+						(historyTaskIDResp == nil || historyTaskIDResp.TotalRow == 0) {
 						payload := simrs_client.UpdateWaktuAntrianPayload{
 							Kodebooking: pasien.KodeBooking,
 							Taskid:      5,
@@ -1717,83 +1739,91 @@ func (s *pasienRawatJalanService) BatchUpdateStatus(payload BatchUpdateStatusPay
 				if err != nil {
 					log.Printf("[ERROR] Gagal mendapatkan status pendaftaran: %v", err)
 				} else if statusPendaftaran.Status == "on" || statusPendaftaran.Status == "On" {
-					// Untuk non-onsite, langsung kirim task 5 tanpa cek history
-					payload := simrs_client.UpdateWaktuAntrianPayload{
-						Kodebooking: pasien.KodeBooking,
-						Taskid:      5,
-						Waktu:       time.Now().UnixMilli(),
-						Jenisresep:  jenisResep,
-					}
-
-					log.Printf("[INFO] Mengirim payload update waktu antrian: %+v", payload)
-					response, err := s.simrs.UpdateWaktuAntrian(payload)
-
-					status := "failed"
-					if response != nil && response.Metadata.Code == 200 {
-						status = "success"
-					}
-
-					taskStatus := simrs_client.TaskStatusPayload{
-						KodeBooking: pasien.KodeBooking,
-						TaskId:      5,
-						Waktu:       time.Now().UnixMilli(),
-						JenisResep:  jenisResep,
-						Message:     response.Metadata.Message,
-						Code:        response.Metadata.Code,
-						Status:      status,
-					}
-
+					// cek apakah sudah ada task ID 5 untuk non-onsite
+					historyTaskIDResp, err := s.simrs.GetCekHistoryTaskID(pasien.KodeBooking, "5")
 					if err != nil {
-						if strings.Contains(err.Error(), "201") {
-							log.Printf("[WARN] Update waktu antrian gagal: %v", err)
-						} else {
-							log.Printf("[ERROR] Gagal update waktu antrian: %v", err)
-							// Tidak rollback transaksi karena ini hanya warning
+						log.Printf("[ERROR] Gagal mengecek history task ID: %v", err)
+					}
+
+					// Untuk non-onsite, kirim task 5 jika belum ada task ID 5
+					if historyTaskIDResp == nil || historyTaskIDResp.TotalRow == 0 {
+						payload := simrs_client.UpdateWaktuAntrianPayload{
+							Kodebooking: pasien.KodeBooking,
+							Taskid:      5,
+							Waktu:       time.Now().UnixMilli(),
+							Jenisresep:  jenisResep,
 						}
-					} else if response != nil && response.Metadata.Code == 201 {
-					} else {
-						log.Printf("[INFO] Berhasil update waktu antrian dengan jenisresep: %s", jenisResep)
-					}
 
-					if err := s.simrs.CreateTaskStatus(taskStatus); err != nil {
-						log.Printf("[ERROR] Gagal mengirim task status: %v", err)
-					}
+						log.Printf("[INFO] Mengirim payload update waktu antrian: %+v", payload)
+						response, err := s.simrs.UpdateWaktuAntrian(payload)
 
-					time.Sleep(1 * time.Second)
+						status := "failed"
+						if response != nil && response.Metadata.Code == 200 {
+							status = "success"
+						}
 
-					// Untuk non-onsite, langsung tambah antrian farmasi jika ada data farmasi
-					if hasOrderObat && jenisResep != "" {
-						nomorAntrean := 0
-						if orderObat.NomorAntrianFarmasi != "" {
-							numStr := strings.Map(func(r rune) rune {
-								if r >= '0' && r <= '9' {
-									return r
+						taskStatus := simrs_client.TaskStatusPayload{
+							KodeBooking: pasien.KodeBooking,
+							TaskId:      5,
+							Waktu:       time.Now().UnixMilli(),
+							JenisResep:  jenisResep,
+							Message:     response.Metadata.Message,
+							Code:        response.Metadata.Code,
+							Status:      status,
+						}
+
+						if err != nil {
+							if strings.Contains(err.Error(), "201") {
+								log.Printf("[WARN] Update waktu antrian gagal: %v", err)
+							} else {
+								log.Printf("[ERROR] Gagal update waktu antrian: %v", err)
+								// Tidak rollback transaksi karena ini hanya warning
+							}
+						} else if response != nil && response.Metadata.Code == 201 {
+						} else {
+							log.Printf("[INFO] Berhasil update waktu antrian dengan jenisresep: %s", jenisResep)
+						}
+
+						if err := s.simrs.CreateTaskStatus(taskStatus); err != nil {
+							log.Printf("[ERROR] Gagal mengirim task status: %v", err)
+						}
+
+						time.Sleep(1 * time.Second)
+
+						// Untuk non-onsite, langsung tambah antrian farmasi jika ada data farmasi
+						if hasOrderObat && jenisResep != "" {
+							nomorAntrean := 0
+							if orderObat.NomorAntrianFarmasi != "" {
+								numStr := strings.Map(func(r rune) rune {
+									if r >= '0' && r <= '9' {
+										return r
+									}
+									return -1
+								}, orderObat.NomorAntrianFarmasi)
+
+								if len(numStr) > 3 {
+									numStr = numStr[len(numStr)-3:]
 								}
-								return -1
-							}, orderObat.NomorAntrianFarmasi)
 
-							if len(numStr) > 3 {
-								numStr = numStr[len(numStr)-3:]
+								if num, err := strconv.Atoi(numStr); err == nil {
+									nomorAntrean = num
+								}
 							}
 
-							if num, err := strconv.Atoi(numStr); err == nil {
-								nomorAntrean = num
+							payload := simrs_client.TambahAntrianFarmasiPayload{
+								Kodebooking:  pasien.KodeBooking,
+								Jenisresep:   jenisResep,
+								Nomorantrean: nomorAntrean,
+								Keterangan:   "minum sesuai anjuran dokter",
 							}
-						}
+							log.Printf("[INFO] Mengirim payload antrian farmasi: %+v", payload)
 
-						payload := simrs_client.TambahAntrianFarmasiPayload{
-							Kodebooking:  pasien.KodeBooking,
-							Jenisresep:   jenisResep,
-							Nomorantrean: nomorAntrean,
-							Keterangan:   "minum sesuai anjuran dokter",
-						}
-						log.Printf("[INFO] Mengirim payload antrian farmasi: %+v", payload)
-
-						if err := s.simrs.TambahAntrianFarmasi(payload); err != nil {
-							log.Printf("[ERROR] Gagal tambah antrian farmasi: %v", err)
-							// lanjutkan eksekusi meskipun ada error
-						} else {
-							log.Printf("[INFO] Berhasil menambahkan antrian farmasi")
+							if err := s.simrs.TambahAntrianFarmasi(payload); err != nil {
+								log.Printf("[ERROR] Gagal tambah antrian farmasi: %v", err)
+								// lanjutkan eksekusi meskipun ada error
+							} else {
+								log.Printf("[INFO] Berhasil menambahkan antrian farmasi")
+							}
 						}
 					}
 				}
