@@ -44,8 +44,8 @@ type Config struct {
 	MinioBucketNameExtremitasBedah     string `mapstructure:"MINIO_BUCKET_NAME_EXTREMITAS_BEDAH"`
 	MinioBucketNameFotoKepala          string `mapstructure:"MINIO_BUCKET_NAME_FOTO_KEPALA"`
 	MinioBucketNameFotoBadan           string `mapstructure:"MINIO_BUCKET_NAME_FOTO_BADAN"`
-	SimrsBaseUrl                       string `mapstructure:"SIMRS_BASE_URL"`
 	MinioBucketNameBerkasDigital       string `mapstructure:"MINIO_BUCKET_NAME_BERKAS_DIGITAL"`
+	SimrsBaseUrl                       string `mapstructure:"SIMRS_BASE_URL"`
 }
 
 func LoadConfigFromAPI(apiBaseUrl string, schema string, tipeBaseUrl string) (config Config, err error) {
@@ -85,6 +85,23 @@ func LoadConfigFromAPI(apiBaseUrl string, schema string, tipeBaseUrl string) (co
 	if err == nil {
 		config.MinioBucketNameTriase = envConfig.MinioBucketNameTriase
 		config.MinioBucketNameKepalaDanLeher = envConfig.MinioBucketNameKepalaDanLeher
+		config.MinioBucketNameThorax = envConfig.MinioBucketNameThorax
+		config.MinioBucketNameAbdomen = envConfig.MinioBucketNameAbdomen
+		config.MinioBucketNameRefleksKiri = envConfig.MinioBucketNameRefleksKiri
+		config.MinioBucketNameRefleksKanan = envConfig.MinioBucketNameRefleksKanan
+		config.MinioBucketNameGenitalist = envConfig.MinioBucketNameGenitalist
+		config.MinioBucketNameExtremitas = envConfig.MinioBucketNameExtremitas
+		config.MinioBucketNameAnatomiTubuh = envConfig.MinioBucketNameAnatomiTubuh
+		config.MinioBucketNameKepalaDanLeherBedah = envConfig.MinioBucketNameKepalaDanLeherBedah
+		config.MinioBucketNameThoraxBedah = envConfig.MinioBucketNameThoraxBedah
+		config.MinioBucketNameAbdomenBedah = envConfig.MinioBucketNameAbdomenBedah
+		config.MinioBucketNameRefleksKiriBedah = envConfig.MinioBucketNameRefleksKiriBedah
+		config.MinioBucketNameRefleksKananBedah = envConfig.MinioBucketNameRefleksKananBedah
+		config.MinioBucketNameGenitalistBedah = envConfig.MinioBucketNameGenitalistBedah
+		config.MinioBucketNameExtremitasBedah = envConfig.MinioBucketNameExtremitasBedah
+		config.MinioBucketNameFotoKepala = envConfig.MinioBucketNameFotoKepala
+		config.MinioBucketNameFotoBadan = envConfig.MinioBucketNameFotoBadan
+		config.MinioBucketNameBerkasDigital = envConfig.MinioBucketNameBerkasDigital
 	}
 
 	return config, nil
