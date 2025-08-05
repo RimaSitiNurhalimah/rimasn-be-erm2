@@ -8,82 +8,11 @@ import (
 	"log"
 	"strconv"
 	"strings"
-	"sync"
 	"time"
 
 	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
 )
-
-// Cache untuk menyimpan hasil query yang sering diakses
-type QueryCache struct {
-	data  map[string]interface{}
-	mutex sync.RWMutex
-	ttl   time.Duration
-}
-
-func NewQueryCache(ttl time.Duration) *QueryCache {
-	cache := &QueryCache{
-		data: make(map[string]interface{}),
-		ttl:  ttl,
-	}
-
-	// Cleanup cache setiap 5 menit
-	go func() {
-		ticker := time.NewTicker(5 * time.Minute)
-		defer ticker.Stop()
-		for range ticker.C {
-			cache.cleanup()
-		}
-	}()
-
-	return cache
-}
-
-func (c *QueryCache) Get(key string) (interface{}, bool) {
-	c.mutex.RLock()
-	defer c.mutex.RUnlock()
-
-	if item, exists := c.data[key]; exists {
-		if cacheItem, ok := item.(cacheItem); ok {
-			if time.Since(cacheItem.timestamp) < c.ttl {
-				return cacheItem.value, true
-			}
-			// Expired, remove it
-			delete(c.data, key)
-		}
-	}
-	return nil, false
-}
-
-func (c *QueryCache) Set(key string, value interface{}) {
-	c.mutex.Lock()
-	defer c.mutex.Unlock()
-
-	c.data[key] = cacheItem{
-		value:     value,
-		timestamp: time.Now(),
-	}
-}
-
-func (c *QueryCache) cleanup() {
-	c.mutex.Lock()
-	defer c.mutex.Unlock()
-
-	now := time.Now()
-	for key, item := range c.data {
-		if cacheItem, ok := item.(cacheItem); ok {
-			if now.Sub(cacheItem.timestamp) > c.ttl {
-				delete(c.data, key)
-			}
-		}
-	}
-}
-
-type cacheItem struct {
-	value     interface{}
-	timestamp time.Time
-}
 
 type PasienRawatJalanService interface {
 	GetList(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, tanggalRegistrasi string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) ([]PasienRawatJalan, int64, error)
@@ -112,7 +41,6 @@ type pasienRawatJalanService struct {
 	db    *gorm.DB
 	nc    *nats.Conn
 	simrs *simrs_client.Client
-	cache *QueryCache
 }
 
 func NewPasienRawatJalanService(db *gorm.DB, nc *nats.Conn, simrs *simrs_client.Client) PasienRawatJalanService {
@@ -120,20 +48,7 @@ func NewPasienRawatJalanService(db *gorm.DB, nc *nats.Conn, simrs *simrs_client.
 		db:    db,
 		nc:    nc,
 		simrs: simrs,
-		cache: NewQueryCache(2 * time.Minute), // Cache selama 2 menit
 	}
-}
-
-// generateCacheKey menghasilkan key unik untuk cache berdasarkan parameter query
-func (s *pasienRawatJalanService) generateCacheKey(limit, offset, page int, search string, kdDokter int64, dokter, kdDokterBpjs, kdUnitLayanan, kdInstansi, tanggalAwal, tanggalAkhir, tanggalRegistrasi string, statusSelesaiLayanan *bool, statusLayanan, caraBayar string) string {
-	statusStr := "nil"
-	if statusSelesaiLayanan != nil {
-		statusStr = fmt.Sprintf("%t", *statusSelesaiLayanan)
-	}
-
-	return fmt.Sprintf("getlist:%d:%d:%d:%s:%d:%s:%s:%s:%s:%s:%s:%s:%s:%s:%s",
-		limit, offset, page, search, kdDokter, dokter, kdDokterBpjs, kdUnitLayanan, kdInstansi,
-		tanggalAwal, tanggalAkhir, tanggalRegistrasi, statusStr, statusLayanan, caraBayar)
 }
 
 func (s *pasienRawatJalanService) GetList(
@@ -145,18 +60,7 @@ func (s *pasienRawatJalanService) GetList(
 	statusLayanan string,
 	caraBayar string,
 ) ([]PasienRawatJalan, int64, error) {
-	// Cek cache terlebih dahulu
-	cacheKey := s.generateCacheKey(limit, offset, page, search, kdDokter, dokter, kdDokterBpjs, kdUnitLayanan, kdInstansi, tanggalAwal, tanggalAkhir, tanggalRegistrasi, statusSelesaiLayanan, statusLayanan, caraBayar)
-
-	if cached, exists := s.cache.Get(cacheKey); exists {
-		if result, ok := cached.(map[string]interface{}); ok {
-			if data, ok := result["data"].([]PasienRawatJalan); ok {
-				if total, ok := result["total"].(int64); ok {
-					return data, total, nil
-				}
-			}
-		}
-	}
+	// Optimasi query tanpa cache - menggunakan database indexing dan query optimization
 
 	var pasienRawatJalan []PasienRawatJalan
 	var totalRow int64
@@ -389,11 +293,6 @@ func (s *pasienRawatJalanService) GetList(
 	if err != nil {
 		return nil, 0, err
 	}
-
-	s.cache.Set(cacheKey, map[string]interface{}{
-		"data":  pasienRawatJalan,
-		"total": totalRow,
-	})
 
 	return pasienRawatJalan, totalRow, nil
 }
@@ -761,18 +660,7 @@ func (s *pasienRawatJalanService) GetListSelesaiLayanan(limit, offset, page int,
 	return admLayanans, totalRow, nil
 }
 
-// invalidateCache menghapus semua cache yang terkait dengan pasien rawat jalan
-func (s *pasienRawatJalanService) invalidateCache() {
-	s.cache.mutex.Lock()
-	defer s.cache.mutex.Unlock()
-
-	// Hapus semua cache yang dimulai dengan "getlist:"
-	for key := range s.cache.data {
-		if strings.HasPrefix(key, "getlist:") {
-			delete(s.cache.data, key)
-		}
-	}
-}
+// Optimasi query tanpa cache - menggunakan database indexing dan query optimization
 
 func (s *pasienRawatJalanService) UpdateStatus(noRegistrasi string, status PasienRawatJalanStatus) error {
 	if noRegistrasi == "" {
