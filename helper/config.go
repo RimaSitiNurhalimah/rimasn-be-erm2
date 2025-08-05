@@ -1,6 +1,9 @@
 package helper
 
 import (
+	"be-erm/modules/simrs_client"
+	"fmt"
+
 	"github.com/spf13/viper"
 )
 
@@ -13,7 +16,6 @@ type Config struct {
 	AutoMigrate                        string `mapstructure:"AUTO_MIGRATE"`
 	Port                               string `mapstructure:"PORT"`
 	AllowOrigin                        string `mapstructure:"ALLOW_ORIGIN"`
-	NatsURL                            string `mapstructure:"NATS_URL"`
 	DbCluster                          string `mapstructure:"DB_CLUSTERS"`
 	IsMigrate                          string `mapstructure:"IS_MIGRATE"`
 	NatsServers                        string `mapstructure:"NATS_SERVERS"`
@@ -41,9 +43,68 @@ type Config struct {
 	MinioBucketNameGenitalistBedah     string `mapstructure:"MINIO_BUCKET_NAME_GENITALIST_BEDAH"`
 	MinioBucketNameExtremitasBedah     string `mapstructure:"MINIO_BUCKET_NAME_EXTREMITAS_BEDAH"`
 	MinioBucketNameFotoKepala          string `mapstructure:"MINIO_BUCKET_NAME_FOTO_KEPALA"`
-	MinioBucketNameFotoBadan          string `mapstructure:"MINIO_BUCKET_NAME_FOTO_BADAN"`
+	MinioBucketNameFotoBadan           string `mapstructure:"MINIO_BUCKET_NAME_FOTO_BADAN"`
+	MinioBucketNameBerkasDigital       string `mapstructure:"MINIO_BUCKET_NAME_BERKAS_DIGITAL"`
 	SimrsBaseUrl                       string `mapstructure:"SIMRS_BASE_URL"`
-	MinioBucketNameBerkasDigital      string `mapstructure:"MINIO_BUCKET_NAME_BERKAS_DIGITAL"`
+}
+
+func LoadConfigFromAPI(apiBaseUrl string, schema string, tipeBaseUrl string) (config Config, err error) {
+	response, err := simrs_client.GetKonfigurasi(apiBaseUrl, schema, tipeBaseUrl)
+	if err != nil {
+		return config, err
+	}
+
+	if len(response.Data) == 0 {
+		return config, fmt.Errorf("tidak ada data konfigurasi yang ditemukan")
+	}
+
+	apiConfig := response.Data[0]
+
+	config = Config{
+		DB:               apiConfig.Db,
+		SCHEMA:           apiConfig.Schema,
+		GinMode:          apiConfig.GinMode,
+		Env:              apiConfig.Env,
+		LogFile:          apiConfig.LogFile,
+		AutoMigrate:      apiConfig.AutoMigrate,
+		Port:             apiConfig.Port,
+		NatsServers:      apiConfig.NatsServers,
+		AllowOrigin:      apiConfig.AllowOrigin,
+		DbCluster:        apiConfig.DbCluster,
+		SimrsBaseUrl:     apiConfig.SimrsBaseUrl,
+		MinioEndpoint:    apiConfig.MinioEndpoint,
+		MinioAccessKey:   apiConfig.MinioAccessKey,
+		MinioSecretKey:   apiConfig.MinioSecretKey,
+		MinioUseSSL:      apiConfig.MinioUseSsl,
+		MinioAPIVersion:  apiConfig.MinioApiVersion,
+		MinioPort:        apiConfig.MinioPort,
+		MinioConsolePort: apiConfig.MinioConsolePort,
+	}
+
+	envConfig, err := LoadConfig(".")
+	if err == nil {
+		config.MinioBucketNameTriase = envConfig.MinioBucketNameTriase
+		config.MinioBucketNameKepalaDanLeher = envConfig.MinioBucketNameKepalaDanLeher
+		config.MinioBucketNameThorax = envConfig.MinioBucketNameThorax
+		config.MinioBucketNameAbdomen = envConfig.MinioBucketNameAbdomen
+		config.MinioBucketNameRefleksKiri = envConfig.MinioBucketNameRefleksKiri
+		config.MinioBucketNameRefleksKanan = envConfig.MinioBucketNameRefleksKanan
+		config.MinioBucketNameGenitalist = envConfig.MinioBucketNameGenitalist
+		config.MinioBucketNameExtremitas = envConfig.MinioBucketNameExtremitas
+		config.MinioBucketNameAnatomiTubuh = envConfig.MinioBucketNameAnatomiTubuh
+		config.MinioBucketNameKepalaDanLeherBedah = envConfig.MinioBucketNameKepalaDanLeherBedah
+		config.MinioBucketNameThoraxBedah = envConfig.MinioBucketNameThoraxBedah
+		config.MinioBucketNameAbdomenBedah = envConfig.MinioBucketNameAbdomenBedah
+		config.MinioBucketNameRefleksKiriBedah = envConfig.MinioBucketNameRefleksKiriBedah
+		config.MinioBucketNameRefleksKananBedah = envConfig.MinioBucketNameRefleksKananBedah
+		config.MinioBucketNameGenitalistBedah = envConfig.MinioBucketNameGenitalistBedah
+		config.MinioBucketNameExtremitasBedah = envConfig.MinioBucketNameExtremitasBedah
+		config.MinioBucketNameFotoKepala = envConfig.MinioBucketNameFotoKepala
+		config.MinioBucketNameFotoBadan = envConfig.MinioBucketNameFotoBadan
+		config.MinioBucketNameBerkasDigital = envConfig.MinioBucketNameBerkasDigital
+	}
+
+	return config, nil
 }
 
 func LoadConfig(path string) (config Config, err error) {

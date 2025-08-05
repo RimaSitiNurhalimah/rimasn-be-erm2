@@ -38,14 +38,25 @@ const (
 )
 
 func UploadToMinio(file *multipart.FileHeader, jenis string) (string, error) {
-	config, err := LoadConfig(".")
+	envConfig, err := LoadConfig(".")
 	if err != nil {
-		return "", err
+		log.Fatal("Cannot load config from file:", err)
 	}
 
-	minioClient, err := minio.New(config.MinioEndpoint, &minio.Options{
-		Creds:  credentials.NewStaticV4(config.MinioAccessKey, config.MinioSecretKey, ""),
-		Secure: config.MinioUseSSL,
+	apiBaseUrl := envConfig.SimrsBaseUrl
+	schema := "erm"
+	tipeBaseUrl := "be-erm2"
+
+	configEnv, err := LoadConfigFromAPI(apiBaseUrl, schema, tipeBaseUrl)
+	if err != nil {
+		log.Printf("Gagal memuat konfigurasi dari API: %v", err)
+	} else {
+		log.Println("Berhasil memuat konfigurasi dari API")
+	}
+
+	minioClient, err := minio.New(configEnv.MinioEndpoint, &minio.Options{
+		Creds:  credentials.NewStaticV4(configEnv.MinioAccessKey, configEnv.MinioSecretKey, ""),
+		Secure: configEnv.MinioUseSSL,
 	})
 	if err != nil {
 		return "", err
@@ -63,43 +74,43 @@ func UploadToMinio(file *multipart.FileHeader, jenis string) (string, error) {
 	var bucketName string
 	switch jenis {
 	case TRIASE:
-		bucketName = config.MinioBucketNameTriase
+		bucketName = envConfig.MinioBucketNameTriase
 	case KEPALA_DAN_LEHER:
-		bucketName = config.MinioBucketNameKepalaDanLeher
+		bucketName = envConfig.MinioBucketNameKepalaDanLeher
 	case THORAX:
-		bucketName = config.MinioBucketNameThorax
+		bucketName = envConfig.MinioBucketNameThorax
 	case ABDOMEN:
-		bucketName = config.MinioBucketNameAbdomen
+		bucketName = envConfig.MinioBucketNameAbdomen
 	case REFLEKS_KIRI:
-		bucketName = config.MinioBucketNameRefleksKiri
+		bucketName = envConfig.MinioBucketNameRefleksKiri
 	case REFLEKS_KANAN:
-		bucketName = config.MinioBucketNameRefleksKanan
+		bucketName = envConfig.MinioBucketNameRefleksKanan
 	case GENITALIST:
-		bucketName = config.MinioBucketNameGenitalist
+		bucketName = envConfig.MinioBucketNameGenitalist
 	case EKSTREMITAS:
-		bucketName = config.MinioBucketNameExtremitas
+		bucketName = envConfig.MinioBucketNameExtremitas
 	case ANATOMI_TUBUH:
-		bucketName = config.MinioBucketNameAnatomiTubuh
+		bucketName = envConfig.MinioBucketNameAnatomiTubuh
 	case KEPALA_DAN_LEHER_BEDAH:
-		bucketName = config.MinioBucketNameKepalaDanLeherBedah
+		bucketName = envConfig.MinioBucketNameKepalaDanLeherBedah
 	case THORAX_BEDAH:
-		bucketName = config.MinioBucketNameThoraxBedah
+		bucketName = envConfig.MinioBucketNameThoraxBedah
 	case ABDOMEN_BEDAH:
-		bucketName = config.MinioBucketNameAbdomenBedah
+		bucketName = envConfig.MinioBucketNameAbdomenBedah
 	case EKSTREMITAS_BEDAH:
-		bucketName = config.MinioBucketNameExtremitasBedah
+		bucketName = envConfig.MinioBucketNameExtremitasBedah
 	case GENITALIST_BEDAH:
-		bucketName = config.MinioBucketNameGenitalistBedah
+		bucketName = envConfig.MinioBucketNameGenitalistBedah
 	case REFLEKS_KANAN_BEDAH:
-		bucketName = config.MinioBucketNameRefleksKananBedah
+		bucketName = envConfig.MinioBucketNameRefleksKananBedah
 	case REFLEKS_KIRI_BEDAH:
-		bucketName = config.MinioBucketNameRefleksKiriBedah
+		bucketName = envConfig.MinioBucketNameRefleksKiriBedah
 	case FOTO_KEPALA:
-		bucketName = config.MinioBucketNameFotoKepala
+		bucketName = envConfig.MinioBucketNameFotoKepala
 	case FOTO_BADAN:
-		bucketName = config.MinioBucketNameFotoBadan
+		bucketName = envConfig.MinioBucketNameFotoBadan
 	case BERKAS_DIGITAL:
-		bucketName = config.MinioBucketNameBerkasDigital
+		bucketName = envConfig.MinioBucketNameBerkasDigital
 	default:
 		return "", fmt.Errorf("jenis tidak valid: %s", jenis)
 	}
@@ -120,14 +131,25 @@ func UploadToMinio(file *multipart.FileHeader, jenis string) (string, error) {
 }
 
 func DeleteFromMinio(filename string, jenis string) error {
-	config, err := LoadConfig(".")
+	envConfig, err := LoadConfig(".")
 	if err != nil {
 		return err
 	}
 
-	minioClient, err := minio.New(config.MinioEndpoint, &minio.Options{
-		Creds:  credentials.NewStaticV4(config.MinioAccessKey, config.MinioSecretKey, ""),
-		Secure: config.MinioUseSSL,
+	apiBaseUrl := envConfig.SimrsBaseUrl
+	schema := "erm"
+	tipeBaseUrl := "be-erm2"
+
+	configEnv, err := LoadConfigFromAPI(apiBaseUrl, schema, tipeBaseUrl)
+	if err != nil {
+		log.Printf("Gagal memuat konfigurasi dari API: %v", err)
+	} else {
+		log.Println("Berhasil memuat konfigurasi dari API")
+	}
+
+	minioClient, err := minio.New(configEnv.MinioEndpoint, &minio.Options{
+		Creds:  credentials.NewStaticV4(configEnv.MinioAccessKey, configEnv.MinioSecretKey, ""),
+		Secure: configEnv.MinioUseSSL,
 	})
 	if err != nil {
 		return err
@@ -136,43 +158,43 @@ func DeleteFromMinio(filename string, jenis string) error {
 	var bucketName string
 	switch jenis {
 	case TRIASE:
-		bucketName = config.MinioBucketNameTriase
+		bucketName = envConfig.MinioBucketNameTriase
 	case KEPALA_DAN_LEHER:
-		bucketName = config.MinioBucketNameKepalaDanLeher
+		bucketName = envConfig.MinioBucketNameKepalaDanLeher
 	case THORAX:
-		bucketName = config.MinioBucketNameThorax
+		bucketName = envConfig.MinioBucketNameThorax
 	case ABDOMEN:
-		bucketName = config.MinioBucketNameAbdomen
+		bucketName = envConfig.MinioBucketNameAbdomen
 	case REFLEKS_KIRI:
-		bucketName = config.MinioBucketNameRefleksKiri
+		bucketName = envConfig.MinioBucketNameRefleksKiri
 	case REFLEKS_KANAN:
-		bucketName = config.MinioBucketNameRefleksKanan
+		bucketName = envConfig.MinioBucketNameRefleksKanan
 	case GENITALIST:
-		bucketName = config.MinioBucketNameGenitalist
+		bucketName = envConfig.MinioBucketNameGenitalist
 	case EKSTREMITAS:
-		bucketName = config.MinioBucketNameExtremitas
+		bucketName = envConfig.MinioBucketNameExtremitas
 	case ANATOMI_TUBUH:
-		bucketName = config.MinioBucketNameAnatomiTubuh
+		bucketName = envConfig.MinioBucketNameAnatomiTubuh
 	case KEPALA_DAN_LEHER_BEDAH:
-		bucketName = config.MinioBucketNameKepalaDanLeherBedah
+		bucketName = envConfig.MinioBucketNameKepalaDanLeherBedah
 	case THORAX_BEDAH:
-		bucketName = config.MinioBucketNameThoraxBedah
+		bucketName = envConfig.MinioBucketNameThoraxBedah
 	case ABDOMEN_BEDAH:
-		bucketName = config.MinioBucketNameAbdomenBedah
+		bucketName = envConfig.MinioBucketNameAbdomenBedah
 	case EKSTREMITAS_BEDAH:
-		bucketName = config.MinioBucketNameExtremitasBedah
+		bucketName = envConfig.MinioBucketNameExtremitasBedah
 	case GENITALIST_BEDAH:
-		bucketName = config.MinioBucketNameGenitalistBedah
+		bucketName = envConfig.MinioBucketNameGenitalistBedah
 	case REFLEKS_KANAN_BEDAH:
-		bucketName = config.MinioBucketNameRefleksKananBedah
+		bucketName = envConfig.MinioBucketNameRefleksKananBedah
 	case REFLEKS_KIRI_BEDAH:
-		bucketName = config.MinioBucketNameRefleksKiriBedah
+		bucketName = envConfig.MinioBucketNameRefleksKiriBedah
 	case FOTO_KEPALA:
-		bucketName = config.MinioBucketNameFotoKepala
+		bucketName = envConfig.MinioBucketNameFotoKepala
 	case FOTO_BADAN:
-		bucketName = config.MinioBucketNameFotoBadan
+		bucketName = envConfig.MinioBucketNameFotoBadan
 	case BERKAS_DIGITAL:
-		bucketName = config.MinioBucketNameBerkasDigital
+		bucketName = envConfig.MinioBucketNameBerkasDigital
 
 	default:
 		return fmt.Errorf("jenis  tidak valid: %s", jenis)
@@ -202,9 +224,21 @@ func GetFileFromMinio(filename string, jenis string) (io.Reader, error) {
 		return nil, err
 	}
 
-	minioClient, err := minio.New(config.MinioEndpoint, &minio.Options{
-		Creds:  credentials.NewStaticV4(config.MinioAccessKey, config.MinioSecretKey, ""),
-		Secure: config.MinioUseSSL,
+	
+	apiBaseUrl := config.SimrsBaseUrl
+	schema := "erm"
+	tipeBaseUrl := "be-erm2"
+
+	configEnv, err := LoadConfigFromAPI(apiBaseUrl, schema, tipeBaseUrl)
+	if err != nil {
+		log.Printf("Gagal memuat konfigurasi dari API: %v", err)
+	} else {
+		log.Println("Berhasil memuat konfigurasi dari API")
+	}
+
+	minioClient, err := minio.New(configEnv.MinioEndpoint, &minio.Options{
+		Creds:  credentials.NewStaticV4(configEnv.MinioAccessKey, configEnv.MinioSecretKey, ""),
+		Secure: configEnv.MinioUseSSL,
 	})
 	if err != nil {
 		return nil, err
@@ -277,7 +311,18 @@ func GetMinioURL(filename string, jenis string) (string, error) {
 		return "", err
 	}
 
-	minioClient, err := minio.New(config.MinioEndpoint, &minio.Options{
+	apiBaseUrl := config.SimrsBaseUrl
+	schema := "erm"
+	tipeBaseUrl := "be-erm2"
+
+	configEnv, err := LoadConfigFromAPI(apiBaseUrl, schema, tipeBaseUrl)
+	if err != nil {
+		log.Printf("Gagal memuat konfigurasi dari API: %v", err)
+	} else {
+		log.Println("Berhasil memuat konfigurasi dari API")
+	}
+
+	minioClient, err := minio.New(configEnv.MinioEndpoint, &minio.Options{
 		Creds:  credentials.NewStaticV4(config.MinioAccessKey, config.MinioSecretKey, ""),
 		Secure: config.MinioUseSSL,
 	})
