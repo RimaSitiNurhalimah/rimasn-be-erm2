@@ -5,6 +5,8 @@ import (
 	"strings"
 	"time"
 
+	asesmenlanjutanrawatjalanperawat "be-erm/modules/asesmen_lanjutan_rawat_jalan_perawat"
+
 	"gorm.io/gorm"
 )
 
@@ -122,22 +124,37 @@ func (s *asesmenLanjutanRawatJalanDokterService) Delete(id string) error {
 	if id == "" {
 		return fmt.Errorf("id tidak boleh kosong")
 	}
-	var existingData AsesmenLanjutanRawatJalanDokter
-	if err := s.db.Where("id = ?", id).First(&existingData).Error; err != nil {
-		if err == gorm.ErrRecordNotFound {
-			return fmt.Errorf("data dengan ID %s tidak ditemukan", id)
-		}
-		return fmt.Errorf("gagal mencari data: %w", err)
-	}
 
+	// Mulai transaksi database
 	tx := s.db.Begin()
-	if tx.Error != nil {
-		return fmt.Errorf("gagal memulai transaction: %w", tx.Error)
+	defer func() {
+		if r := recover(); r != nil {
+			tx.Rollback()
+		}
+	}()
+
+	// Cek apakah data dokter ada
+	var asesmenDokter AsesmenLanjutanRawatJalanDokter
+	if err := tx.Where("id = ?", id).First(&asesmenDokter).Error; err != nil {
+		tx.Rollback()
+		return fmt.Errorf("data asesmen dokter tidak ditemukan: %v", err)
 	}
 
+	// Hapus data terkait di tabel perawat berdasarkan id_asesmen_lanjutan_dokter
+	if err := tx.Where("id_asesmen_lanjutan_dokter = ?", id).Delete(&asesmenlanjutanrawatjalanperawat.AsesmenLanjutanRawatJalanPerawat{}).Error; err != nil {
+		tx.Rollback()
+		return fmt.Errorf("gagal menghapus data asesmen perawat terkait: %v", err)
+	}
+
+	// Hapus data dokter
 	if err := tx.Where("id = ?", id).Delete(&AsesmenLanjutanRawatJalanDokter{}).Error; err != nil {
 		tx.Rollback()
-		return fmt.Errorf("gagal menghapus data: %w", err)
+		return fmt.Errorf("gagal menghapus data asesmen dokter: %v", err)
+	}
+
+	// Commit transaksi
+	if err := tx.Commit().Error; err != nil {
+		return fmt.Errorf("gagal commit transaksi: %v", err)
 	}
 
 	return nil
