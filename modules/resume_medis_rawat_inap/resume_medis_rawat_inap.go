@@ -94,10 +94,11 @@ type ResumeMedisRawatInap struct {
 	nik                  string `json:"nik"`
 	KeluhanLain          string `json:"keluhan_lain"`
 	nip                  string `json:"nip"`
-	StatusVerifikator    *bool   `json:"status_verifikator"`
+	StatusVerifikator    *bool  `json:"status_verifikator"`
 	CentangObat          string `json:"centang_obat"`
 	CentangObatDua       string `json:"centang_obat_dua"`
 	HemodialisaPenunjang string `json:"hemodialisa_penunjang"`
+	ISHemodialisa        *bool  `json:"is_hemodialisa"`
 
 	CreatedAt time.Time `json:"_" gorm:"autoCreateTime"`
 	UpdatedAt time.Time `json:"_" gorm:"autoUpdateTime"`
@@ -175,6 +176,7 @@ type ResumeMedisRawatInapCreate struct {
 	CatatanRacikan       string `json:"catatan_racikan"`
 	JumlahRacikan        string `json:"jumlah_racikan"`
 	HemodialisaPenunjang string `json:"hemodialisa_penunjang"`
+	ISHemodialisa        *bool  `json:"is_hemodialisa"`
 }
 
 type ResumeMedisRawatInapUpdate struct {
@@ -249,7 +251,8 @@ type ResumeMedisRawatInapUpdate struct {
 	CatatanRacikan       string `json:"catatan_racikan"`
 	JumlahRacikan        string `json:"jumlah_racikan"`
 	HemodialisaPenunjang string `json:"hemodialisa_penunjang"`
-	CaraBayar             string `json:"cara_bayar"`
+	CaraBayar            string `json:"cara_bayar"`
+	ISHemodialisa        *bool  `json:"is_hemodialisa"`
 }
 
 type UpdateStatusVerifikatorRequest struct {
