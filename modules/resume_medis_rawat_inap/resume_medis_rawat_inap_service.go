@@ -154,6 +154,7 @@ func (s *resumeMedisRawatInapService) Create(input *ResumeMedisRawatInapCreate) 
 		JumlahRacikan:             input.JumlahRacikan,
 		HemodialisaPenunjang:      input.HemodialisaPenunjang,
 		CaraBayar:                 input.CaraBayar,
+		ISHemodialisa:             input.ISHemodialisa,
 		CreatedAt:                 now,
 		UpdatedAt:                 now,
 	}
@@ -296,6 +297,7 @@ func (s *resumeMedisRawatInapService) Update(id string, input *ResumeMedisRawatI
 		"jumlah_racikan":              input.JumlahRacikan,
 		"hemodialisa_penunjang":       input.HemodialisaPenunjang,
 		"status_verifikator":          input.StatusVerifikator,
+		"is_hemodialisa":              input.ISHemodialisa,
 		"updated_at":                  now,
 	}).Error; err != nil {
 		tx.Rollback()
