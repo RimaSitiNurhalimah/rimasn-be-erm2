@@ -173,7 +173,7 @@ func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64
 		query = query.Where("kd_ruangan = ?", kd_ruangan)
 	}
 	if search != "" {
-		query = query.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+		query = query.Where("LOWER(pasien_rawat_inap.nama_pasien) LIKE LOWER(?) OR pasien_rawat_inap.no_rm LIKE ? OR pasien_rawat_inap.no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
 	if len(kdUnitLayananArray) > 0 {
 		query = query.Where("kd_unit_layanan IN ?", kdUnitLayananArray)
@@ -248,7 +248,7 @@ func (s *pasienRawatInapService) GetCount(kdDokter int64, dokter, kdDokterBpjs, 
 		baseQuery = baseQuery.Where("kd_ruangan = ?", kd_ruangan)
 	}
 	if search != "" {
-		baseQuery = baseQuery.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+		baseQuery = baseQuery.Where("LOWER(pasien_rawat_inap.nama_pasien) LIKE LOWER(?) OR pasien_rawat_inap.no_rm LIKE ? OR pasien_rawat_inap.no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
 	var kdUnitLayananArray []string
 	if kdUnitLayanan != "" {
@@ -339,7 +339,7 @@ func (s *pasienRawatInapService) GetListSelesaiLayanan(limit, offset, page int, 
 		query = query.Where("kd_ruangan = ?", kd_ruangan)
 	}
 	if search != "" {
-		query = query.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ? OR kode_booking LIKE ? OR LOWER(nomor_antrian_poli) LIKE LOWER(?)", "%"+search+"%", "%"+search+"%", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+		query = query.Where("LOWER(pasien_rawat_inap.nama_pasien) LIKE LOWER(?) OR pasien_rawat_inap.no_rm LIKE ? OR pasien_rawat_inap.no_registrasi LIKE ? OR pasien_rawat_inap.kode_booking LIKE ? OR LOWER(pasien_rawat_inap.nomor_antrian_poli) LIKE LOWER(?)", "%"+search+"%", "%"+search+"%", "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
 	if tanggalPulang != "" {
 		query = query.Where("tanggal_pulang = ?", tanggalPulang)
@@ -528,7 +528,7 @@ func (s *pasienRawatInapService) GetListKhususCasemix(limit, offset, page int, k
 		baseQuery = baseQuery.Where("kd_ruangan = ?", kd_ruangan)
 	}
 	if search != "" {
-		baseQuery = baseQuery.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+		baseQuery = baseQuery.Where("LOWER(pasien_rawat_inap.nama_pasien) LIKE LOWER(?) OR pasien_rawat_inap.no_rm LIKE ? OR pasien_rawat_inap.no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
 	var kdUnitLayananArray []string
 	if kdUnitLayanan != "" {
