@@ -191,7 +191,7 @@ func (s *pasienRehabilitasiMedisService) GetCount(kdDokter int64, dokter, kdDokt
 	belumKonfirmasiQuery.Where("status_kedatangan = ?", false).Count(&belumKonfirmasi)
 
 	sudahKonfirmasiQuery := s.db.Model(&PasienRehabilitasiMedis{})
-	sudahKonfirmasiQuery.Where("status_kedatangan = ?", true).Count(&sudahKonfirmasi)
+	sudahKonfirmasiQuery.Where("status_kedatangan = ? AND status_layanan = ?", true, "proses").Count(&sudahKonfirmasi)
 
 	selesaiQuery := s.db.Model(&PasienRehabilitasiMedis{})
 	selesaiQuery.Where("(status_selesai_layanan = ? OR status_layanan = ?) AND status_kedatangan = ?", true, "selesai", true).Count(&selesai)
