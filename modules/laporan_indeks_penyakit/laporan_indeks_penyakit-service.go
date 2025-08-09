@@ -30,12 +30,20 @@ func NewLaporanIndeksPenyakitService(db *gorm.DB) LaporanIndeksPenyakitService {
 func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLaporan) (*ResponseLaporan, error) {
 	var err error
 
-	fmt.Printf("Filter values: cara_bayar='%s', kd_instalasi='%s', tanggal_awal='%s', tanggal_akhir='%s'\n",
-		filter.CaraBayar, filter.KdInstalasi, filter.TanggalAwal, filter.TanggalAkhir)
-
 	if filter == nil {
 		filter = &FilterLaporan{}
 	}
+
+	fmt.Printf("=== FILTER VALUES DEBUG ===\n")
+	fmt.Printf("Original filter values:\n")
+	fmt.Printf("- cara_bayar: '%s'\n", filter.CaraBayar)
+	fmt.Printf("- kd_instalasi: '%s'\n", filter.KdInstalasi)
+	fmt.Printf("- tanggal_awal: '%s'\n", filter.TanggalAwal)
+	fmt.Printf("- tanggal_akhir: '%s'\n", filter.TanggalAkhir)
+	fmt.Printf("- search: '%s'\n", filter.Search)
+	fmt.Printf("- page: %d\n", filter.Page)
+	fmt.Printf("- limit: %d\n", filter.Limit)
+	fmt.Printf("=== END FILTER VALUES DEBUG ===\n")
 
 	filter.CaraBayar = strings.TrimSpace(filter.CaraBayar)
 	filter.KdInstalasi = strings.TrimSpace(filter.KdInstalasi)
@@ -50,6 +58,24 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 
 	if filter.KdInstalasi == "2" {
 		// Hanya pasien rawat inap
+		// Siapkan filter tanggal untuk rawat inap
+		var dateConditionRawatInap string
+		if filter.TanggalAwal != "" && filter.TanggalAkhir != "" {
+			// Validasi format tanggal
+			_, err := s.convertDateFormat(filter.TanggalAwal)
+			if err != nil {
+				return nil, fmt.Errorf("format tanggal awal tidak valid: %v", err)
+			}
+
+			_, err = s.convertDateFormat(filter.TanggalAkhir)
+			if err != nil {
+				return nil, fmt.Errorf("format tanggal akhir tidak valid: %v", err)
+			}
+
+			dateConditionRawatInap = fmt.Sprintf(" AND TO_DATE(p.tanggal_registrasi, 'DD-MM-YYYY') >= TO_DATE('%s', 'DD-MM-YYYY') AND TO_DATE(p.tanggal_registrasi, 'DD-MM-YYYY') <= TO_DATE('%s', 'DD-MM-YYYY')",
+				filter.TanggalAwal, filter.TanggalAkhir)
+		}
+
 		query = `
 			SELECT 
 				p.no_registrasi,
@@ -91,36 +117,37 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 			) tindakan ON p.no_registrasi = tindakan.no_registrasi
 			WHERE p.status_selesai_layanan = true
 			AND p.tanggal_registrasi IS NOT NULL 
-			AND p.tanggal_pulang IS NOT NULL
+			AND p.tanggal_pulang IS NOT NULL` + dateConditionRawatInap + `
 		`
 
 		countQuery = `
 			SELECT COUNT(*) as total FROM erm.pasien_rawat_inap p
 			WHERE p.status_selesai_layanan = true
 			AND p.tanggal_registrasi IS NOT NULL 
-			AND p.tanggal_pulang IS NOT NULL
+			AND p.tanggal_pulang IS NOT NULL` + dateConditionRawatInap + `
 		`
 	} else {
 		// Semua pasien selain rawat inap (kd_instalasi = 1 atau kosong)
 		// Buat query dengan filter tanggal yang diterapkan di setiap subquery
 		dateFilterCondition := ""
-		var tanggalAwalConverted, tanggalAkhirConverted string
 		if filter.TanggalAwal != "" && filter.TanggalAkhir != "" {
-			// Konversi format tanggal terlebih dahulu
+			// Validasi format tanggal
 			var err error
-			tanggalAwalConverted, err = s.convertDateFormat(filter.TanggalAwal)
+			_, err = s.convertDateFormat(filter.TanggalAwal)
 			if err != nil {
 				return nil, fmt.Errorf("format tanggal awal tidak valid: %v", err)
 			}
 
-			tanggalAkhirConverted, err = s.convertDateFormat(filter.TanggalAkhir)
+			_, err = s.convertDateFormat(filter.TanggalAkhir)
 			if err != nil {
 				return nil, fmt.Errorf("format tanggal akhir tidak valid: %v", err)
 			}
 
-			// Gunakan parameter binding untuk menghindari SQL injection dan masalah format
-			dateFilterCondition = " AND tanggal_registrasi >= ? AND tanggal_registrasi <= ?"
-			dateArgs = []interface{}{tanggalAwalConverted, tanggalAkhirConverted}
+			// Jika database menyimpan tanggal sebagai DD-MM-YYYY string, gunakan TO_DATE untuk parsing
+			dateFilterCondition = fmt.Sprintf(" AND TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') >= TO_DATE('%s', 'DD-MM-YYYY') AND TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') <= TO_DATE('%s', 'DD-MM-YYYY')",
+				filter.TanggalAwal, filter.TanggalAkhir)
+			// Jangan gunakan dateArgs untuk UNION queries karena menyebabkan parameter mismatch
+			dateArgs = []interface{}{}
 		} else {
 			// Jika tidak ada filter tanggal, set dateFilterCondition ke string kosong
 			dateFilterCondition = ""
@@ -557,12 +584,9 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 	fmt.Printf("Count Query: %s\n", countQuery)
 	fmt.Printf("Count Args: %v\n", args)
 
-	// Buat args untuk count query (tanggal filter + filter lainnya)
+	// Buat args untuk count query (tidak perlu dateArgs karena tanggal sudah di-embed dalam query)
 	var countArgs []interface{}
-	if len(dateArgs) > 0 {
-		countArgs = append(countArgs, dateArgs...)
-	}
-	// Tambahkan args untuk filter lainnya
+	// Hanya tambahkan args untuk filter lainnya (cara_bayar, kd_instalasi, search)
 	countArgs = append(countArgs, args...)
 
 	fmt.Printf("Count Query: %s\n", countQuery)
@@ -574,6 +598,22 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 		return nil, fmt.Errorf("error menghitung total data: %v", err)
 	}
 	fmt.Printf("Total data found: %d\n", totalData)
+
+	// Jika tidak ada data ditemukan, berikan informasi lebih detail
+	if totalData == 0 {
+		fmt.Printf("=== NO DATA FOUND ===\n")
+		fmt.Printf("Filter yang digunakan:\n")
+		fmt.Printf("- kd_instalasi: '%s'\n", filter.KdInstalasi)
+		fmt.Printf("- cara_bayar: '%s'\n", filter.CaraBayar)
+		fmt.Printf("- tanggal_awal: '%s'\n", filter.TanggalAwal)
+		fmt.Printf("- tanggal_akhir: '%s'\n", filter.TanggalAkhir)
+		fmt.Printf("- search: '%s'\n", filter.Search)
+		fmt.Printf("Kemungkinan penyebab:\n")
+		fmt.Printf("1. Tidak ada data di rentang tanggal tersebut\n")
+		fmt.Printf("2. Filter kd_instalasi tidak sesuai dengan data yang ada\n")
+		fmt.Printf("3. Data belum selesai layanan (status_selesai_layanan = false)\n")
+		fmt.Printf("=== END NO DATA INFO ===\n")
+	}
 
 	if filter.Page <= 0 {
 		filter.Page = 1
@@ -589,15 +629,18 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 	offset := (filter.Page - 1) * filter.Limit
 	query += fmt.Sprintf(" LIMIT %d OFFSET %d", filter.Limit, offset)
 
-	// Buat args untuk query utama (tanggal filter + filter lainnya)
+	// Buat args untuk query utama (tidak perlu dateArgs karena tanggal sudah di-embed dalam query)
 	var mainArgs []interface{}
-	if len(dateArgs) > 0 {
-		mainArgs = append(mainArgs, dateArgs...)
-	}
+	// Hanya tambahkan args untuk filter lainnya (cara_bayar, kd_instalasi, search)
 	mainArgs = append(mainArgs, args...)
 
 	fmt.Printf("=== FINAL QUERY DEBUG ===\n")
-	fmt.Printf("Final Query: %s\n", query)
+	// Tampilkan hanya 500 karakter pertama untuk query yang panjang
+	if len(query) > 500 {
+		fmt.Printf("Final Query (first 500 chars): %s...\n", query[:500])
+	} else {
+		fmt.Printf("Final Query: %s\n", query)
+	}
 	fmt.Printf("Final Args count: %d\n", len(mainArgs))
 	if len(mainArgs) <= 10 {
 		fmt.Printf("Final Args: %v\n", mainArgs)
@@ -607,31 +650,119 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 	fmt.Printf("=== END FINAL QUERY DEBUG ===\n")
 
 	// Debug: cek apakah ada data yang sesuai filter
-	if filter.TanggalAwal != "" && filter.TanggalAkhir != "" {
-		fmt.Printf("=== CHECKING DATA WITH FILTER ===\n")
-		fmt.Printf("Looking for data with tanggal_registrasi between '%s' and '%s'\n", filter.TanggalAwal, filter.TanggalAkhir)
+	fmt.Printf("=== CHECKING AVAILABLE DATA ===\n")
 
-		// Test query untuk melihat data yang ada
-		testQuery := `
-			SELECT tanggal_registrasi, no_registrasi, nama_pasien 
+	// Test query untuk melihat data yang ada di database (tanpa filter)
+	testQuery := `
+		SELECT tanggal_registrasi, no_registrasi, nama_pasien, kd_instalasi, status_selesai_layanan
+		FROM erm.pasien_rawat_jalan 
+		ORDER BY tanggal_registrasi DESC 
+		LIMIT 10
+	`
+	var testResults []struct {
+		TanggalRegistrasi    string `json:"tanggal_registrasi"`
+		NoRegistrasi         string `json:"no_registrasi"`
+		NamaPasien           string `json:"nama_pasien"`
+		KdInstalasi          string `json:"kd_instalasi"`
+		StatusSelesaiLayanan bool   `json:"status_selesai_layanan"`
+	}
+	s.db.Raw(testQuery).Scan(&testResults)
+	fmt.Printf("Sample data from database (rawat jalan):\n")
+	for _, result := range testResults {
+		fmt.Printf("  - tanggal: '%s', no_reg: '%s', nama: '%s', kd_instalasi: '%s', status_selesai: %t\n",
+			result.TanggalRegistrasi, result.NoRegistrasi, result.NamaPasien, result.KdInstalasi, result.StatusSelesaiLayanan)
+	}
+
+	// Debug: cek format tanggal di database
+	if len(testResults) > 0 {
+		fmt.Printf("Format tanggal di database: '%s' (contoh dari data pertama)\n", testResults[0].TanggalRegistrasi)
+	}
+
+	// Cek apakah ada data 2025 sama sekali
+	check2025Query := `
+		SELECT COUNT(*) as count_all, 
+		       COUNT(CASE WHEN status_selesai_layanan = true THEN 1 END) as count_selesai,
+		       MIN(tanggal_registrasi) as min_date, 
+		       MAX(tanggal_registrasi) as max_date
+		FROM erm.pasien_rawat_jalan 
+		WHERE TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') >= TO_DATE('01-01-2025', 'DD-MM-YYYY')
+	`
+	var check2025Result struct {
+		CountAll     int    `json:"count_all"`
+		CountSelesai int    `json:"count_selesai"`
+		MinDate      string `json:"min_date"`
+		MaxDate      string `json:"max_date"`
+	}
+	s.db.Raw(check2025Query).Scan(&check2025Result)
+	fmt.Printf("Data 2025: total=%d, selesai_layanan=%d, range='%s' to '%s'\n",
+		check2025Result.CountAll, check2025Result.CountSelesai, check2025Result.MinDate, check2025Result.MaxDate)
+
+	// Cek juga data IGD
+	testQueryIGD := `
+		SELECT tanggal_registrasi, no_registrasi, nama_pasien, kd_instalasi
+		FROM erm.pasien_igd 
+		WHERE status_selesai_layanan = true 
+		ORDER BY tanggal_registrasi DESC 
+		LIMIT 5
+	`
+	var testResultsIGD []struct {
+		TanggalRegistrasi string `json:"tanggal_registrasi"`
+		NoRegistrasi      string `json:"no_registrasi"`
+		NamaPasien        string `json:"nama_pasien"`
+		KdInstalasi       string `json:"kd_instalasi"`
+	}
+	s.db.Raw(testQueryIGD).Scan(&testResultsIGD)
+	fmt.Printf("Sample data from database (IGD):\n")
+	for _, result := range testResultsIGD {
+		fmt.Printf("  - tanggal: '%s', no_reg: '%s', nama: '%s', kd_instalasi: '%s'\n",
+			result.TanggalRegistrasi, result.NoRegistrasi, result.NamaPasien, result.KdInstalasi)
+	}
+
+	if filter.TanggalAwal != "" && filter.TanggalAkhir != "" {
+		fmt.Printf("Filter tanggal: '%s' sampai '%s'\n", filter.TanggalAwal, filter.TanggalAkhir)
+		fmt.Printf("Using direct DD-MM-YYYY format for filter: '%s' sampai '%s'\n", filter.TanggalAwal, filter.TanggalAkhir)
+
+		// Test query dengan filter tanggal untuk melihat apakah ada data yang match
+		testQueryWithDate := fmt.Sprintf(`
+			SELECT COUNT(*) as count, MIN(tanggal_registrasi) as min_date, MAX(tanggal_registrasi) as max_date
 			FROM erm.pasien_rawat_jalan 
 			WHERE status_selesai_layanan = true 
-			ORDER BY tanggal_registrasi DESC 
-			LIMIT 5
-		`
-		var testResults []struct {
-			TanggalRegistrasi string `json:"tanggal_registrasi"`
-			NoRegistrasi      string `json:"no_registrasi"`
-			NamaPasien        string `json:"nama_pasien"`
+			AND tanggal_registrasi IS NOT NULL 
+			AND tanggal_pulang IS NOT NULL
+			AND TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') >= TO_DATE('%s', 'DD-MM-YYYY') 
+			AND TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') <= TO_DATE('%s', 'DD-MM-YYYY')
+		`, filter.TanggalAwal, filter.TanggalAkhir)
+
+		// Test query tanpa status_selesai_layanan untuk perbandingan
+		testQueryWithoutStatus := fmt.Sprintf(`
+			SELECT COUNT(*) as count, MIN(tanggal_registrasi) as min_date, MAX(tanggal_registrasi) as max_date
+			FROM erm.pasien_rawat_jalan 
+			WHERE tanggal_registrasi IS NOT NULL 
+			AND tanggal_pulang IS NOT NULL
+			AND TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') >= TO_DATE('%s', 'DD-MM-YYYY') 
+			AND TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') <= TO_DATE('%s', 'DD-MM-YYYY')
+		`, filter.TanggalAwal, filter.TanggalAkhir)
+
+		var dateTestResult struct {
+			Count   int    `json:"count"`
+			MinDate string `json:"min_date"`
+			MaxDate string `json:"max_date"`
 		}
-		s.db.Raw(testQuery).Scan(&testResults)
-		fmt.Printf("Sample data from database:\n")
-		for _, result := range testResults {
-			fmt.Printf("  - tanggal_registrasi: '%s', no_registrasi: '%s', nama: '%s'\n",
-				result.TanggalRegistrasi, result.NoRegistrasi, result.NamaPasien)
+		s.db.Raw(testQueryWithDate).Scan(&dateTestResult)
+		fmt.Printf("Data dengan filter tanggal (status=true): count=%d, min_date='%s', max_date='%s'\n",
+			dateTestResult.Count, dateTestResult.MinDate, dateTestResult.MaxDate)
+
+		var dateTestResultWithoutStatus struct {
+			Count   int    `json:"count"`
+			MinDate string `json:"min_date"`
+			MaxDate string `json:"max_date"`
 		}
-		fmt.Printf("=== END CHECKING DATA ===\n")
+		s.db.Raw(testQueryWithoutStatus).Scan(&dateTestResultWithoutStatus)
+		fmt.Printf("Data dengan filter tanggal (tanpa status): count=%d, min_date='%s', max_date='%s'\n",
+			dateTestResultWithoutStatus.Count, dateTestResultWithoutStatus.MinDate, dateTestResultWithoutStatus.MaxDate)
 	}
+
+	fmt.Printf("=== END CHECKING DATA ===\n")
 
 	rows, err := s.db.Raw(query, mainArgs...).Rows()
 	if err != nil {
@@ -639,7 +770,8 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 	}
 	defer rows.Close()
 
-	var laporanData []LaporanIndeksPenyakit
+	// Inisialisasi dengan slice kosong untuk memastikan return [] bukan null
+	laporanData := make([]LaporanIndeksPenyakit, 0)
 	noUrut := (filter.Page-1)*filter.Limit + 1
 
 	fmt.Printf("Starting to scan rows...\n")
