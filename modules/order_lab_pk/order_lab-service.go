@@ -496,6 +496,8 @@ func (s *orderLabService) Update(nomorOrderLab string, input *OrderLabUpdate) (*
 	orderLab.TujuanOrder = input.TujuanOrder
 	orderLab.Lokasi = input.Lokasi
 	orderLab.CaraPengambilanBahan = input.CaraPengambilanBahan
+	orderLab.KdDokterLab = input.KdDokterLab
+	orderLab.NamaDokterLab = input.NamaDokterLab
 
 	if err := s.database.Table("erm.order_lab").
 		Where("nomor_order = ?", nomorOrderLab).
