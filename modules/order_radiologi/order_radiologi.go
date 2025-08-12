@@ -146,6 +146,8 @@ type OrderRadiologiUpdate struct {
 	WaktuPemeriksaan      string `json:"waktu_pemeriksaan"`
 	Rujukan               string `json:"rujukan"`
 	Keterangan            string `json:"keterangan"`
+	KdDokterRadiologi     int64  `json:"kd_dokter_radiologi"`
+	NamaDokterRadiologi   string `json:"nama_dokter_radiologi"`
 }
 
 type TindakanOrderRadiologi struct {

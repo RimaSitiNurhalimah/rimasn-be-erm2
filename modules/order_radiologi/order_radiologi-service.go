@@ -254,6 +254,8 @@ func (s *orderRadiologiService) UpdateOrder(input *OrderRadiologiUpdate) (*Order
 	orderRadiologi.Kelas = input.Kelas
 	orderRadiologi.TanggalRencanaPeriksa = input.TanggalRencanaPeriksa
 	orderRadiologi.Rujukan = input.Rujukan
+	orderRadiologi.KdDokterRadiologi = input.KdDokterRadiologi
+	orderRadiologi.NamaDokterRadiologi = input.NamaDokterRadiologi
 
 	if err := s.database.Table("erm.order_radiologi").
 		Where("nomor_order = ?", input.NomorOrder).
