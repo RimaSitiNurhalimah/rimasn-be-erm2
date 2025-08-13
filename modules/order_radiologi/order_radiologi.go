@@ -76,6 +76,7 @@ type OrderRadiologiItems struct {
 	WaktuHasil          string `json:"waktu_hasil"`
 	TanggalHasil        string `json:"tanggal_hasil"`
 	PencacatanExpertise string `json:"pencacatan_expertise"`
+	Hasil               string `json:"hasil"`
 }
 
 type OrderRadiologiItemsCreate struct {
@@ -88,6 +89,7 @@ type OrderRadiologiItemsCreate struct {
 	KategoriItemDisesuaikan string `json:"kategori_item_disesuaikan" gorm:"column:kategori_item_disesuaikan;type:varchar(255);"`
 	KodeModalitas           string `json:"kode_modalitas"`
 	Keterangan              string `json:"keterangan"`
+	Hasil                   string `json:"hasil"`
 }
 
 type OrderRadiologiCreate struct {
