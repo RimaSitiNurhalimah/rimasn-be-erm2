@@ -66,13 +66,16 @@ type PayloadTindakanOrderRadiologi struct {
 }
 
 type OrderRadiologiItems struct {
-	ID            string `json:"id"`
-	NomorOrder    string `json:"nomor_order"`
-	IDItem        int64  `json:"id_item"`
-	NamaItem      string `json:"nama_item"`
-	KategoriItem  string `json:"kategori_item"`
-	KodeModalitas string `json:"kode_modalitas"`
-	Keterangan    string `json:"keterangan"`
+	ID                  string `json:"id"`
+	NomorOrder          string `json:"nomor_order"`
+	IDItem              int64  `json:"id_item"`
+	NamaItem            string `json:"nama_item"`
+	KategoriItem        string `json:"kategori_item"`
+	KodeModalitas       string `json:"kode_modalitas"`
+	Keterangan          string `json:"keterangan"`
+	WaktuHasil          string `json:"waktu_hasil"`
+	TanggalHasil        string `json:"tanggal_hasil"`
+	PencacatanExpertise string `json:"pencacatan_expertise"`
 }
 
 type OrderRadiologiItemsCreate struct {
