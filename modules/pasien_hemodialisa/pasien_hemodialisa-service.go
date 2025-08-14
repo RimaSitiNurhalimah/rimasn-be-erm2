@@ -13,8 +13,8 @@ import (
 )
 
 type PasienHemodialisaService interface {
-	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) ([]PasienHemodialisa, int64, error)
-	GetCount(kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) (int64, int64, int64, int64, int64, error)
+	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string, hoqla int) ([]PasienHemodialisa, int64, error)
+	GetCount(kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string, hoqla int) (int64, int64, int64, int64, int64, error)
 	UpdateStatus(noRegistrasi string, status PasienHemodialisaStatus) error
 	GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, caraBayar string, tanggalAwal, tanggalAkhir string, statusLayanan string) ([]PasienHemodialisa, int64, error)
 	GetByNoRegistrasi(noRegistrasi string) (*PasienHemodialisa, error)
@@ -39,7 +39,7 @@ func NewPasienHemodialisaService(db *gorm.DB, nc *nats.Conn, simrs *simrs_client
 	}
 }
 
-func (s *pasienHemodialisaService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) ([]PasienHemodialisa, int64, error) {
+func (s *pasienHemodialisaService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string, hoqla int) ([]PasienHemodialisa, int64, error) {
 	var pasienHemodialisa []PasienHemodialisa
 	var totalRow int64
 
@@ -113,6 +113,8 @@ func (s *pasienHemodialisaService) GetList(limit, offset, page int, kdDokter int
 
 	if statusSelesaiLayanan != nil {
 		query = query.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
+	} else if hoqla == 1 {
+		query = query.Where("(status_layanan = ? OR status_layanan = ?)", "proses", "selesai")
 	} else {
 		query = query.Where("status_selesai_layanan = ? AND (status_layanan != ? OR status_layanan IS NULL OR status_layanan = '' OR status_layanan = 'proses')", false, "batal")
 	}
@@ -152,7 +154,7 @@ func (s *pasienHemodialisaService) GetList(limit, offset, page int, kdDokter int
 	return pasienHemodialisa, totalRow, nil
 }
 
-func (s *pasienHemodialisaService) GetCount(kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) (int64, int64, int64, int64, int64, error) {
+func (s *pasienHemodialisaService) GetCount(kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string, hoqla int) (int64, int64, int64, int64, int64, error) {
 	var totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai int64
 
 	baseQuery := s.db.Model(&PasienHemodialisa{})
@@ -214,7 +216,18 @@ func (s *pasienHemodialisaService) GetCount(kdDokter int64, dokter, kdDokterBpjs
 		Where("status_kedatangan = ?", true)
 
 	if statusSelesaiLayanan != nil {
-		query = query.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
+		if *statusSelesaiLayanan {
+			// Jika statusSelesaiLayanan = true (1), tidak perlu filter tambahan
+			// karena sudah ada di kondisi sebelumnya
+		} else {
+			// Jika statusSelesaiLayanan = false (0)
+			query = query.Where("status_selesai_layanan = ?", false)
+		}
+	} else if statusSelesaiLayanan == nil {
+		query = query.Where("(status_layanan = ? OR status_layanan = ?) AND status_kedatangan = ?", "proses", "selesai", true)
+	} else if hoqla == 1 {
+		// Ketika hoqla = 1, tampilkan data yang status layanannya proses/selesai dan status kedatangan true
+		query = query.Where("(status_layanan = ? OR status_layanan = ?) AND status_kedatangan = ?", "proses", "selesai", true)
 	} else {
 		query = query.Where("status_selesai_layanan = ? AND (status_layanan != ? OR status_layanan IS NULL OR status_layanan = '' OR status_layanan = 'proses')", false, "batal")
 	}

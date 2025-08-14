@@ -50,6 +50,7 @@ func (c *pasienHemodialisaController) GetList(ctx *gin.Context) {
 	statusSelesaiLayananStr := ctx.DefaultQuery("status_selesai_layanan", "")
 	caraBayar := ctx.DefaultQuery("cara_bayar", "")
 	statusLayanan := ctx.DefaultQuery("status_layanan", "")
+	hoqla, _ := strconv.Atoi(ctx.DefaultQuery("show_all_status", "0"))
 
 	var statusSelesaiLayanan *bool
 
@@ -67,6 +68,7 @@ func (c *pasienHemodialisaController) GetList(ctx *gin.Context) {
 		statusSelesaiLayanan,
 		caraBayar,
 		statusLayanan,
+		hoqla,
 	)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
@@ -97,6 +99,7 @@ func (c *pasienHemodialisaController) GetCount(ctx *gin.Context) {
 	statusSelesaiLayananStr := ctx.DefaultQuery("status_selesai_layanan", "")
 	caraBayar := ctx.DefaultQuery("cara_bayar", "")
 	statusLayanan := ctx.DefaultQuery("status_layanan", "")
+	hoqla, _ := strconv.Atoi(ctx.DefaultQuery("hoqla", "0"))
 
 	var statusSelesaiLayanan *bool
 
@@ -114,6 +117,7 @@ func (c *pasienHemodialisaController) GetCount(ctx *gin.Context) {
 		statusSelesaiLayanan,
 		caraBayar,
 		statusLayanan,
+		hoqla,
 	)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
