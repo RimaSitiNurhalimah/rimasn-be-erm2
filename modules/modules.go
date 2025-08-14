@@ -34,6 +34,7 @@ import (
 	"be-erm/modules/pasien_operasi"
 	pasienrawatbersama "be-erm/modules/pasien_rawat_bersama"
 	pengkajianawalpsikiatri "be-erm/modules/pengkajian_awal_psikiatri"
+	resumemedishemodialisa "be-erm/modules/resume_medis_hemodialisa"
 
 	// pengkajianawalpsikiatri "be-erm/modules/pengkajian_awal_psikiatri"
 	pengkajianasesmenawalrjpsikologi "be-erm/modules/pengkajian_asesmen_awal_rj_psikologi"
@@ -172,6 +173,8 @@ func (m *modules) Init() {
 	pengkajiankebutuhanedukasi.NewPengkajianKebutuhanEdukasiServer(m.router, m.db).Init()
 	laporanindekspenyakit.NewLaporanIndeksPenyakitServer(api, m.db, m.nc).Init()
 	billingremun.NewBillingRemunServer(m.router, m.db).SetupRoutes(m.router)
+	resumemedishemodialisa.NewResumeMedisHemodialisaServer(api, m.db).Init()
+
 }
 
 type Version interface {
