@@ -115,16 +115,44 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				FROM erm.tindakan_cppt_dokter_rekam_medik 
 				GROUP BY no_registrasi
 			) tindakan ON p.no_registrasi = tindakan.no_registrasi
+			LEFT JOIN (
+				SELECT DISTINCT no_registrasi
+				FROM erm.diagnosa_sekunder_rekam_medik 
+				WHERE kategori IN ('primer', 'sekunder')
+				UNION
+				SELECT DISTINCT noregistrasi as no_registrasi
+				FROM erm.diagnosa_sekunder 
+				WHERE kategori IN ('primer', 'sekunder')
+				UNION
+				SELECT DISTINCT no_registrasi
+				FROM erm.tindakan_cppt_dokter_rekam_medik
+				WHERE kd_icd_9 IS NOT NULL AND kd_icd_9 != ''
+			) has_diagnosis ON p.no_registrasi = has_diagnosis.no_registrasi
 			WHERE p.status_selesai_layanan = true
 			AND p.tanggal_registrasi IS NOT NULL 
-			AND p.tanggal_pulang IS NOT NULL` + dateConditionRawatInap + `
+			AND p.tanggal_pulang IS NOT NULL
+			AND has_diagnosis.no_registrasi IS NOT NULL` + dateConditionRawatInap + `
 		`
 
 		countQuery = `
 			SELECT COUNT(*) as total FROM erm.pasien_rawat_inap p
+			LEFT JOIN (
+				SELECT DISTINCT no_registrasi
+				FROM erm.diagnosa_sekunder_rekam_medik 
+				WHERE kategori IN ('primer', 'sekunder')
+				UNION
+				SELECT DISTINCT noregistrasi as no_registrasi
+				FROM erm.diagnosa_sekunder 
+				WHERE kategori IN ('primer', 'sekunder')
+				UNION
+				SELECT DISTINCT no_registrasi
+				FROM erm.tindakan_cppt_dokter_rekam_medik
+				WHERE kd_icd_9 IS NOT NULL AND kd_icd_9 != ''
+			) has_diagnosis ON p.no_registrasi = has_diagnosis.no_registrasi
 			WHERE p.status_selesai_layanan = true
 			AND p.tanggal_registrasi IS NOT NULL 
-			AND p.tanggal_pulang IS NOT NULL` + dateConditionRawatInap + `
+			AND p.tanggal_pulang IS NOT NULL
+			AND has_diagnosis.no_registrasi IS NOT NULL` + dateConditionRawatInap + `
 		`
 	} else {
 		// Semua pasien selain rawat inap (kd_instalasi = 1 atau kosong)
@@ -263,6 +291,20 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				FROM erm.tindakan_cppt_dokter_rekam_medik 
 				GROUP BY no_registrasi
 			) tindakan ON p.no_registrasi = tindakan.no_registrasi
+			LEFT JOIN (
+				SELECT DISTINCT no_registrasi
+				FROM erm.diagnosa_sekunder_rekam_medik 
+				WHERE kategori IN ('primer', 'sekunder')
+				UNION
+				SELECT DISTINCT noregistrasi as no_registrasi
+				FROM erm.diagnosa_sekunder 
+				WHERE kategori IN ('primer', 'sekunder')
+				UNION
+				SELECT DISTINCT no_registrasi
+				FROM erm.tindakan_cppt_dokter_rekam_medik
+				WHERE kd_icd_9 IS NOT NULL AND kd_icd_9 != ''
+			) has_diagnosis ON p.no_registrasi = has_diagnosis.no_registrasi
+			WHERE has_diagnosis.no_registrasi IS NOT NULL
 		`
 
 		countQuery = `
@@ -319,6 +361,20 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				AND tanggal_registrasi IS NOT NULL 
 				AND tanggal_pulang IS NOT NULL` + dateFilterCondition + `
 			) p
+			LEFT JOIN (
+				SELECT DISTINCT no_registrasi
+				FROM erm.diagnosa_sekunder_rekam_medik 
+				WHERE kategori IN ('primer', 'sekunder')
+				UNION
+				SELECT DISTINCT noregistrasi as no_registrasi
+				FROM erm.diagnosa_sekunder 
+				WHERE kategori IN ('primer', 'sekunder')
+				UNION
+				SELECT DISTINCT no_registrasi
+				FROM erm.tindakan_cppt_dokter_rekam_medik
+				WHERE kd_icd_9 IS NOT NULL AND kd_icd_9 != ''
+			) has_diagnosis ON p.no_registrasi = has_diagnosis.no_registrasi
+			WHERE has_diagnosis.no_registrasi IS NOT NULL
 		`
 	}
 
@@ -506,7 +562,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 
 		if hasNoResults {
 			// Jika ada kondisi "1 = 0", ganti seluruh WHERE clause menggunakan regex
-			wherePattern := regexp.MustCompile(`WHERE p\.status_selesai_layanan = true\s+AND p\.tanggal_registrasi IS NOT NULL\s+AND p\.tanggal_pulang IS NOT NULL`)
+			wherePattern := regexp.MustCompile(`WHERE p\.status_selesai_layanan = true\s+AND p\.tanggal_registrasi IS NOT NULL\s+AND p\.tanggal_pulang IS NOT NULL\s+AND has_diagnosis\.no_registrasi IS NOT NULL`)
 			query = wherePattern.ReplaceAllString(query, "WHERE 1 = 0")
 			countQuery = wherePattern.ReplaceAllString(countQuery, "WHERE 1 = 0")
 		} else {
@@ -538,11 +594,12 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 		}
 
 		if hasNoResults {
-			// Jika ada kondisi "1 = 0", tambahkan WHERE 1 = 0 di akhir query
-			query += " WHERE 1 = 0"
-			countQuery += " WHERE 1 = 0"
+			// Jika ada kondisi "1 = 0", ganti WHERE clause yang ada
+			wherePattern := regexp.MustCompile(`WHERE has_diagnosis\.no_registrasi IS NOT NULL`)
+			query = wherePattern.ReplaceAllString(query, "WHERE 1 = 0")
+			countQuery = wherePattern.ReplaceAllString(countQuery, "WHERE 1 = 0")
 		} else {
-			// Untuk query non-rawat inap, tambahkan WHERE clause baru
+			// Untuk query non-rawat inap, query sudah memiliki WHERE clause, jadi tambahkan AND
 			// Hapus kondisi "1 = 0" dari whereConditions jika ada
 			var filteredConditions []string
 			for _, condition := range whereConditions {
@@ -552,8 +609,8 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 			}
 
 			if len(filteredConditions) > 0 {
-				query += " WHERE " + strings.Join(filteredConditions, " AND ")
-				countQuery += " WHERE " + strings.Join(filteredConditions, " AND ")
+				query += " AND " + strings.Join(filteredConditions, " AND ")
+				countQuery += " AND " + strings.Join(filteredConditions, " AND ")
 			}
 		}
 	}
