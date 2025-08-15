@@ -40,10 +40,26 @@ func NewPasienRadioterapiService(db *gorm.DB, nc *nats.Conn, simrs *simrs_client
 }
 
 func (s *pasienRadioterapiService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) ([]PasienRadioterapi, int64, error) {
+	// Optimasi query dengan LEFT JOIN LATERAL - seperti pasien_rawat_jalan
+	// Data counting lengkap dengan performa yang dioptimasi
+
 	var pasienRadioterapi []PasienRadioterapi
 	var totalRow int64
 
+	if page > 0 {
+		offset = (page - 1) * limit
+	}
+
+	// Base query yang dioptimasi
 	baseQuery := s.db.Model(&PasienRadioterapi{})
+
+	// Apply filters
+	if statusSelesaiLayanan != nil {
+		baseQuery = baseQuery.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
+	} else {
+		baseQuery = baseQuery.Where("status_selesai_layanan = ? AND (status_layanan != ? OR status_layanan IS NULL OR status_layanan = '' OR status_layanan = 'proses')", false, "batal")
+	}
+
 	if kdDokter > 0 {
 		baseQuery = baseQuery.Where("kd_dokter = ?", kdDokter)
 	}
@@ -84,68 +100,143 @@ func (s *pasienRadioterapiService) GetList(limit, offset, page int, kdDokter int
 			tanggalAwal, tanggalAkhir)
 	}
 
+	// Query yang dioptimasi dengan LEFT JOIN - seperti pasien_rawat_jalan
 	query := baseQuery.Session(&gorm.Session{}).
 		Select(`
-		pasien_radioterapi.*,
-		(SELECT COUNT(*) FROM erm.cppt WHERE cppt.no_registrasi = pasien_radioterapi.no_registrasi) as cppt,
-		(SELECT COUNT(*) FROM erm.order_radiologi WHERE order_radiologi.no_registrasi = pasien_radioterapi.no_registrasi) as order_radiologi,
-		(SELECT COUNT(*) FROM erm.order_lab WHERE order_lab.no_registrasi = pasien_radioterapi.no_registrasi) as order_lab,
-		(SELECT COUNT(*) FROM erm.order_obat WHERE order_obat.no_registrasi = pasien_radioterapi.no_registrasi) as order_obat,
-		(SELECT COUNT(*) FROM erm.diagnosa_sekunder WHERE diagnosa_sekunder.noregistrasi = pasien_radioterapi.no_registrasi) as diagnosa_dokter,
-		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_perawat WHERE diagnosa_sekunder_perawat.noregistrasi = pasien_radioterapi.no_registrasi) as diagnosa_perawat,
-		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter WHERE tindakan_cppt_dokter.noregistrasi = pasien_radioterapi.no_registrasi) as tindakan_cppt_dokter,
-		(SELECT COUNT(*) FROM erm.tindakan_cppt_perawat WHERE tindakan_cppt_perawat.noregistrasi = pasien_radioterapi.no_registrasi) as tindakan_cppt_perawat,
-		(SELECT COUNT(*) FROM erm.order_bhp WHERE order_bhp.no_registrasi = pasien_radioterapi.no_registrasi) as order_bhp,
-		(SELECT COUNT(*) FROM erm.order_amhp WHERE order_amhp.no_registrasi = pasien_radioterapi.no_registrasi) as order_amhp,
-		(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = pasien_radioterapi.no_registrasi) as tindakan,
-		(SELECT COUNT(*) FROM erm.asesmen_awal_medis WHERE asesmen_awal_medis.no_registrasi = pasien_radioterapi.no_registrasi) as asesmen_awal_medis,
-		GREATEST(
-			(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_radioterapi.no_registrasi),
-			(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_radioterapi.no_registrasi)
-		) as koding
+			pasien_radioterapi.*,
+			COALESCE(cppt_count.count, 0) as cppt,
+			COALESCE(radiologi_count.count, 0) as order_radiologi,
+			COALESCE(lab_count.count, 0) as order_lab,
+			COALESCE(obat_count.count, 0) as order_obat,
+			COALESCE(diagnosa_dokter_count.count, 0) as diagnosa_dokter,
+			COALESCE(diagnosa_perawat_count.count, 0) as diagnosa_perawat,
+			COALESCE(tindakan_cppt_dokter_count.count, 0) as tindakan_cppt_dokter,
+			COALESCE(tindakan_cppt_perawat_count.count, 0) as tindakan_cppt_perawat,
+			COALESCE(bhp_count.count, 0) as order_bhp,
+			COALESCE(amhp_count.count, 0) as order_amhp,
+			COALESCE(tindakan_count.count, 0) as tindakan,
+			COALESCE(asesmen_count.count, 0) as asesmen_awal_medis,
+			COALESCE(koding_count.count, 0) as koding
+		`).
+		Joins(`
+			LEFT JOIN (
+				SELECT no_registrasi, COUNT(*) as count 
+				FROM erm.cppt 
+				GROUP BY no_registrasi
+			) cppt_count ON cppt_count.no_registrasi = pasien_radioterapi.no_registrasi
+		`).
+		Joins(`
+			LEFT JOIN (
+				SELECT no_registrasi, COUNT(*) as count 
+				FROM erm.order_radiologi 
+				GROUP BY no_registrasi
+			) radiologi_count ON radiologi_count.no_registrasi = pasien_radioterapi.no_registrasi
+		`).
+		Joins(`
+			LEFT JOIN (
+				SELECT no_registrasi, COUNT(*) as count 
+				FROM erm.order_lab 
+				GROUP BY no_registrasi
+			) lab_count ON lab_count.no_registrasi = pasien_radioterapi.no_registrasi
+		`).
+		Joins(`
+			LEFT JOIN (
+				SELECT no_registrasi, COUNT(*) as count 
+				FROM erm.order_obat 
+				GROUP BY no_registrasi
+			) obat_count ON obat_count.no_registrasi = pasien_radioterapi.no_registrasi
+		`).
+		Joins(`
+			LEFT JOIN (
+				SELECT noregistrasi, COUNT(*) as count 
+				FROM erm.diagnosa_sekunder 
+				GROUP BY noregistrasi
+			) diagnosa_dokter_count ON diagnosa_dokter_count.noregistrasi = pasien_radioterapi.no_registrasi
+		`).
+		Joins(`
+			LEFT JOIN (
+				SELECT noregistrasi, COUNT(*) as count 
+				FROM erm.diagnosa_sekunder_perawat 
+				GROUP BY noregistrasi
+			) diagnosa_perawat_count ON diagnosa_perawat_count.noregistrasi = pasien_radioterapi.no_registrasi
+		`).
+		Joins(`
+			LEFT JOIN (
+				SELECT noregistrasi, COUNT(*) as count 
+				FROM erm.tindakan_cppt_dokter 
+				GROUP BY noregistrasi
+			) tindakan_cppt_dokter_count ON tindakan_cppt_dokter_count.noregistrasi = pasien_radioterapi.no_registrasi
+		`).
+		Joins(`
+			LEFT JOIN (
+				SELECT noregistrasi, COUNT(*) as count 
+				FROM erm.tindakan_cppt_perawat 
+				GROUP BY noregistrasi
+			) tindakan_cppt_perawat_count ON tindakan_cppt_perawat_count.noregistrasi = pasien_radioterapi.no_registrasi
+		`).
+		Joins(`
+			LEFT JOIN (
+				SELECT no_registrasi, COUNT(*) as count 
+				FROM erm.order_bhp 
+				GROUP BY no_registrasi
+			) bhp_count ON bhp_count.no_registrasi = pasien_radioterapi.no_registrasi
+		`).
+		Joins(`
+			LEFT JOIN (
+				SELECT no_registrasi, COUNT(*) as count 
+				FROM erm.order_amhp 
+				GROUP BY no_registrasi
+			) amhp_count ON amhp_count.no_registrasi = pasien_radioterapi.no_registrasi
+		`).
+		Joins(`
+			LEFT JOIN (
+				SELECT no_registrasi, COUNT(*) as count 
+				FROM erm.tindakan 
+				GROUP BY no_registrasi
+			) tindakan_count ON tindakan_count.no_registrasi = pasien_radioterapi.no_registrasi
+		`).
+		Joins(`
+			LEFT JOIN (
+				SELECT no_registrasi, COUNT(*) as count 
+				FROM erm.asesmen_awal_medis 
+				GROUP BY no_registrasi
+			) asesmen_count ON asesmen_count.no_registrasi = pasien_radioterapi.no_registrasi
+		`).
+		Joins(`
+			LEFT JOIN (
+				SELECT COALESCE(tindakan_count.no_registrasi, diagnosa_count.no_registrasi) as no_registrasi,
+					GREATEST(
+						COALESCE(tindakan_count.count, 0),
+						COALESCE(diagnosa_count.count, 0)
+					) as count
+				FROM (
+					SELECT no_registrasi, COUNT(*) as count 
+					FROM erm.tindakan_cppt_dokter_rekam_medik 
+					GROUP BY no_registrasi
+				) tindakan_count
+				FULL OUTER JOIN (
+					SELECT no_registrasi, COUNT(*) as count 
+					FROM erm.diagnosa_sekunder_rekam_medik 
+					GROUP BY no_registrasi
+				) diagnosa_count ON tindakan_count.no_registrasi = diagnosa_count.no_registrasi
+			) koding_count ON koding_count.no_registrasi = pasien_radioterapi.no_registrasi
 		`)
 
-	if statusSelesaiLayanan != nil {
-		query = query.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
-	} else {
-		query = query.Where("status_selesai_layanan = ? AND (status_layanan != ? OR status_layanan IS NULL OR status_layanan = '' OR status_layanan = 'proses')", false, "batal")
-	}
-
+	// Execute count query
 	err := query.Count(&totalRow).Error
 	if err != nil {
 		return nil, 0, err
 	}
 
-	if page > 0 {
-		offset = (page - 1) * limit
-	}
-
+	// Apply pagination
 	if limit > 0 {
 		query = query.Limit(limit).Offset(offset)
 	}
 
+	// Execute main query with pagination
 	err = query.Order("created_at ASC").Find(&pasienRadioterapi).Error
 	if err != nil {
 		return nil, 0, err
-	}
-
-	// Check billing status for each patient
-	for i := range pasienRadioterapi {
-		billingResp, err := s.simrs.GetBillingStatus(pasienRadioterapi[i].NoRegistrasi)
-		if err != nil {
-			log.Printf("Error getting billing status for %s: %v", pasienRadioterapi[i].NoRegistrasi, err)
-			continue
-		}
-
-		if len(billingResp.Data) > 0 {
-			if billingResp.Data[0].KirimKasir != "" {
-				pasienRadioterapi[i].StatusBilling = "lengkap"
-			} else {
-				pasienRadioterapi[i].StatusBilling = "belum lengkap"
-			}
-		} else {
-			pasienRadioterapi[i].StatusBilling = "belum lengkap"
-		}
 	}
 
 	return pasienRadioterapi, totalRow, nil
@@ -288,24 +379,6 @@ func (s *pasienRadioterapiService) GetListSelesaiLayanan(limit, offset, page int
 	err = query.Order("created_at ASC").Find(&pasienRadioterapi).Error
 	if err != nil {
 		return nil, 0, err
-	}
-
-	for i := range pasienRadioterapi {
-		billingResp, err := s.simrs.GetBillingStatus(pasienRadioterapi[i].NoRegistrasi)
-		if err != nil {
-			log.Printf("Error getting billing status for %s: %v", pasienRadioterapi[i].NoRegistrasi, err)
-			continue
-		}
-
-		if len(billingResp.Data) > 0 {
-			if billingResp.Data[0].KirimKasir != "" {
-				pasienRadioterapi[i].StatusBilling = "lengkap"
-			} else {
-				pasienRadioterapi[i].StatusBilling = "belum lengkap"
-			}
-		} else {
-			pasienRadioterapi[i].StatusBilling = "belum lengkap"
-		}
 	}
 
 	return pasienRadioterapi, totalRow, nil

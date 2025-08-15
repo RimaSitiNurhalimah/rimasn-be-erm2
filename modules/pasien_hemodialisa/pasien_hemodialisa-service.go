@@ -40,6 +40,9 @@ func NewPasienHemodialisaService(db *gorm.DB, nc *nats.Conn, simrs *simrs_client
 }
 
 func (s *pasienHemodialisaService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string, hoqla int) ([]PasienHemodialisa, int64, error) {
+	// Optimasi query tanpa cache - menggunakan database indexing dan query optimization
+	// Menghapus cek billing untuk performa yang lebih baik
+
 	var pasienHemodialisa []PasienHemodialisa
 	var totalRow int64
 
@@ -47,6 +50,7 @@ func (s *pasienHemodialisaService) GetList(limit, offset, page int, kdDokter int
 		offset = (page - 1) * limit
 	}
 
+	// Base query dengan optimasi
 	baseQuery := s.db.Model(&PasienHemodialisa{})
 	if kdDokter > 0 {
 		baseQuery = baseQuery.Where("kd_dokter = ?", kdDokter)
@@ -90,27 +94,129 @@ func (s *pasienHemodialisaService) GetList(limit, offset, page int, kdDokter int
 			tanggalAwal, tanggalAkhir)
 	}
 
+	// Query yang dioptimasi dengan LEFT JOIN - seperti pasien_rawat_jalan
 	query := baseQuery.Session(&gorm.Session{}).
 		Select(`
-	erm.pasien_hemodialisa.*,
-	(SELECT COUNT(*) FROM erm.cppt WHERE cppt.no_registrasi = erm.pasien_hemodialisa.no_registrasi) as cppt,
-	(SELECT COUNT(*) FROM erm.order_radiologi WHERE order_radiologi.no_registrasi = erm.pasien_hemodialisa.no_registrasi) as order_radiologi,
-	(SELECT COUNT(*) FROM erm.order_lab WHERE order_lab.no_registrasi = erm.pasien_hemodialisa.no_registrasi) as order_lab,
-	(SELECT COUNT(*) FROM erm.order_obat WHERE order_obat.no_registrasi = erm.pasien_hemodialisa.no_registrasi) as order_obat,
-	(SELECT COUNT(*) FROM erm.diagnosa_sekunder WHERE diagnosa_sekunder.noregistrasi = erm.pasien_hemodialisa.no_registrasi) as diagnosa_dokter,
-	(SELECT COUNT(*) FROM erm.diagnosa_sekunder_perawat WHERE diagnosa_sekunder_perawat.noregistrasi = erm.pasien_hemodialisa.no_registrasi) as diagnosa_perawat,
-	(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter WHERE tindakan_cppt_dokter.noregistrasi = erm.pasien_hemodialisa.no_registrasi) as tindakan_cppt_dokter,
-	(SELECT COUNT(*) FROM erm.tindakan_cppt_perawat WHERE tindakan_cppt_perawat.noregistrasi = erm.pasien_hemodialisa.no_registrasi) as tindakan_cppt_perawat,
-	(SELECT COUNT(*) FROM erm.order_bhp WHERE order_bhp.no_registrasi = erm.pasien_hemodialisa.no_registrasi) as order_bhp,
-	(SELECT COUNT(*) FROM erm.order_amhp WHERE order_amhp.no_registrasi = erm.pasien_hemodialisa.no_registrasi) as order_amhp,
-	(SELECT COUNT(*) FROM erm.tindakan WHERE tindakan.no_registrasi = erm.pasien_hemodialisa.no_registrasi) as tindakan,
-	(SELECT COUNT(*) FROM erm.asesmen_awal_medis WHERE asesmen_awal_medis.no_registrasi = erm.pasien_hemodialisa.no_registrasi) as asesmen_awal_medis,
-	GREATEST(
-		(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = erm.pasien_hemodialisa.no_registrasi),
-		(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = erm.pasien_hemodialisa.no_registrasi)
-	) as koding
-	`)
+			erm.pasien_hemodialisa.*,
+			COALESCE(cppt_count.count, 0) as cppt,
+			COALESCE(radiologi_count.count, 0) as order_radiologi,
+			COALESCE(lab_count.count, 0) as order_lab,
+			COALESCE(obat_count.count, 0) as order_obat,
+			COALESCE(diagnosa_dokter_count.count, 0) as diagnosa_dokter,
+			COALESCE(diagnosa_perawat_count.count, 0) as diagnosa_perawat,
+			COALESCE(tindakan_cppt_dokter_count.count, 0) as tindakan_cppt_dokter,
+			COALESCE(tindakan_cppt_perawat_count.count, 0) as tindakan_cppt_perawat,
+			COALESCE(bhp_count.count, 0) as order_bhp,
+			COALESCE(amhp_count.count, 0) as order_amhp,
+			COALESCE(tindakan_count.count, 0) as tindakan,
+			COALESCE(asesmen_count.count, 0) as asesmen_awal_medis,
+			COALESCE(koding_count.count, 0) as koding
+		`).
+		Joins(`
+			LEFT JOIN (
+				SELECT no_registrasi, COUNT(*) as count 
+				FROM erm.cppt 
+				GROUP BY no_registrasi
+			) cppt_count ON cppt_count.no_registrasi = erm.pasien_hemodialisa.no_registrasi
+		`).
+		Joins(`
+			LEFT JOIN (
+				SELECT no_registrasi, COUNT(*) as count 
+				FROM erm.order_radiologi 
+				GROUP BY no_registrasi
+			) radiologi_count ON radiologi_count.no_registrasi = erm.pasien_hemodialisa.no_registrasi
+		`).
+		Joins(`
+			LEFT JOIN (
+				SELECT no_registrasi, COUNT(*) as count 
+				FROM erm.order_lab 
+				GROUP BY no_registrasi
+			) lab_count ON lab_count.no_registrasi = erm.pasien_hemodialisa.no_registrasi
+		`).
+		Joins(`
+			LEFT JOIN (
+				SELECT no_registrasi, COUNT(*) as count 
+				FROM erm.order_obat 
+				GROUP BY no_registrasi
+			) obat_count ON obat_count.no_registrasi = erm.pasien_hemodialisa.no_registrasi
+		`).
+		Joins(`
+			LEFT JOIN (
+				SELECT noregistrasi, COUNT(*) as count 
+				FROM erm.diagnosa_sekunder 
+				GROUP BY noregistrasi
+			) diagnosa_dokter_count ON diagnosa_dokter_count.noregistrasi = erm.pasien_hemodialisa.no_registrasi
+		`).
+		Joins(`
+			LEFT JOIN (
+				SELECT noregistrasi, COUNT(*) as count 
+				FROM erm.diagnosa_sekunder_perawat 
+				GROUP BY noregistrasi
+			) diagnosa_perawat_count ON diagnosa_perawat_count.noregistrasi = erm.pasien_hemodialisa.no_registrasi
+		`).
+		Joins(`
+			LEFT JOIN (
+				SELECT noregistrasi, COUNT(*) as count 
+				FROM erm.tindakan_cppt_dokter 
+				GROUP BY noregistrasi
+			) tindakan_cppt_dokter_count ON tindakan_cppt_dokter_count.noregistrasi = erm.pasien_hemodialisa.no_registrasi
+		`).
+		Joins(`
+			LEFT JOIN (
+				SELECT noregistrasi, COUNT(*) as count 
+				FROM erm.tindakan_cppt_perawat 
+				GROUP BY noregistrasi
+			) tindakan_cppt_perawat_count ON tindakan_cppt_perawat_count.noregistrasi = erm.pasien_hemodialisa.no_registrasi
+		`).
+		Joins(`
+			LEFT JOIN (
+				SELECT no_registrasi, COUNT(*) as count 
+				FROM erm.order_bhp 
+				GROUP BY no_registrasi
+			) bhp_count ON bhp_count.no_registrasi = erm.pasien_hemodialisa.no_registrasi
+		`).
+		Joins(`
+			LEFT JOIN (
+				SELECT no_registrasi, COUNT(*) as count 
+				FROM erm.order_amhp 
+				GROUP BY no_registrasi
+			) amhp_count ON amhp_count.no_registrasi = erm.pasien_hemodialisa.no_registrasi
+		`).
+		Joins(`
+			LEFT JOIN (
+				SELECT no_registrasi, COUNT(*) as count 
+				FROM erm.tindakan 
+				GROUP BY no_registrasi
+			) tindakan_count ON tindakan_count.no_registrasi = erm.pasien_hemodialisa.no_registrasi
+		`).
+		Joins(`
+			LEFT JOIN (
+				SELECT no_registrasi, COUNT(*) as count 
+				FROM erm.asesmen_awal_medis 
+				GROUP BY no_registrasi
+			) asesmen_count ON asesmen_count.no_registrasi = erm.pasien_hemodialisa.no_registrasi
+		`).
+		Joins(`
+			LEFT JOIN (
+				SELECT COALESCE(tindakan_count.no_registrasi, diagnosa_count.no_registrasi) as no_registrasi,
+					GREATEST(
+						COALESCE(tindakan_count.count, 0),
+						COALESCE(diagnosa_count.count, 0)
+					) as count
+				FROM (
+					SELECT no_registrasi, COUNT(*) as count 
+					FROM erm.tindakan_cppt_dokter_rekam_medik 
+					GROUP BY no_registrasi
+				) tindakan_count
+				FULL OUTER JOIN (
+					SELECT no_registrasi, COUNT(*) as count 
+					FROM erm.diagnosa_sekunder_rekam_medik 
+					GROUP BY no_registrasi
+				) diagnosa_count ON tindakan_count.no_registrasi = diagnosa_count.no_registrasi
+			) koding_count ON koding_count.no_registrasi = erm.pasien_hemodialisa.no_registrasi
+		`)
 
+	// Apply status filters
 	if statusSelesaiLayanan != nil {
 		query = query.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
 	} else if hoqla == 1 {
@@ -119,36 +225,26 @@ func (s *pasienHemodialisaService) GetList(limit, offset, page int, kdDokter int
 		query = query.Where("status_selesai_layanan = ? AND (status_layanan != ? OR status_layanan IS NULL OR status_layanan = '' OR status_layanan = 'proses')", false, "batal")
 	}
 
+	// Execute count query
 	err := query.Count(&totalRow).Error
 	if err != nil {
 		return nil, 0, err
 	}
 
+	// Apply pagination
 	if limit > 0 {
 		query = query.Limit(limit).Offset(offset)
 	}
 
+	// Execute main query with pagination
 	err = query.Order("created_at ASC").Find(&pasienHemodialisa).Error
 	if err != nil {
 		return nil, 0, err
 	}
 
+	// Set default status billing (tanpa cek billing untuk performa)
 	for i := range pasienHemodialisa {
-		billingResp, err := s.simrs.GetBillingStatus(pasienHemodialisa[i].NoRegistrasi)
-		if err != nil {
-			log.Printf("Error getting billing status for %s: %v", pasienHemodialisa[i].NoRegistrasi, err)
-			continue
-		}
-
-		if len(billingResp.Data) > 0 {
-			if billingResp.Data[0].KirimKasir != "" {
-				pasienHemodialisa[i].StatusBilling = "lengkap"
-			} else {
-				pasienHemodialisa[i].StatusBilling = "belum lengkap"
-			}
-		} else {
-			pasienHemodialisa[i].StatusBilling = "belum lengkap"
-		}
+		pasienHemodialisa[i].StatusBilling = "belum lengkap" // Default value
 	}
 
 	return pasienHemodialisa, totalRow, nil
