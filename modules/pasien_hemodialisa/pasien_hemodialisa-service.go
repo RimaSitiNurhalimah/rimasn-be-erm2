@@ -53,16 +53,16 @@ func (s *pasienHemodialisaService) GetList(limit, offset, page int, kdDokter int
 	// Base query dengan optimasi
 	baseQuery := s.db.Model(&PasienHemodialisa{})
 	if kdDokter > 0 {
-		baseQuery = baseQuery.Where("kd_dokter = ?", kdDokter)
+		baseQuery = baseQuery.Where("pasien_hemodialisa.kd_dokter = ?", kdDokter)
 	}
 	if dokter != "" {
-		baseQuery = baseQuery.Where("dokter ILIKE ?", "%"+dokter+"%")
+		baseQuery = baseQuery.Where("pasien_hemodialisa.dokter ILIKE ?", "%"+dokter+"%")
 	}
 	if kdDokterBpjs != "" {
-		baseQuery = baseQuery.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
+		baseQuery = baseQuery.Where("pasien_hemodialisa.kd_dokter_bpjs = ?", kdDokterBpjs)
 	}
 	if search != "" {
-		baseQuery = baseQuery.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+		baseQuery = baseQuery.Where("LOWER(pasien_hemodialisa.nama_pasien) LIKE LOWER(?) OR pasien_hemodialisa.no_rm LIKE ? OR pasien_hemodialisa.no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
 	var kdUnitLayananArray []string
 	if kdUnitLayanan != "" {
@@ -70,34 +70,34 @@ func (s *pasienHemodialisaService) GetList(limit, offset, page int, kdDokter int
 		for i, v := range kdUnitLayananArray {
 			kdUnitLayananArray[i] = strings.TrimSpace(v)
 		}
-		baseQuery = baseQuery.Where("kd_unit_layanan IN ?", kdUnitLayananArray)
+		baseQuery = baseQuery.Where("pasien_hemodialisa.kd_unit_layanan IN ?", kdUnitLayananArray)
 	}
 	if kdInstalasi != "" {
-		baseQuery = baseQuery.Where("kd_instalasi = ?", kdInstalasi)
+		baseQuery = baseQuery.Where("pasien_hemodialisa.kd_instalasi = ?", kdInstalasi)
 	}
 
 	if caraBayar != "" {
-		baseQuery = baseQuery.Where("LOWER(cara_bayar) = ? ", strings.ToLower(caraBayar))
+		baseQuery = baseQuery.Where("LOWER(pasien_hemodialisa.cara_bayar) = ? ", strings.ToLower(caraBayar))
 	}
 
 	if statusLayanan != "" {
-		baseQuery = baseQuery.Where("status_layanan = ?", statusLayanan)
+		baseQuery = baseQuery.Where("pasien_hemodialisa.status_layanan = ?", statusLayanan)
 	}
 
 	if tanggalRegistrasi != "" {
-		baseQuery = baseQuery.Where("tanggal_registrasi = ?", tanggalRegistrasi)
+		baseQuery = baseQuery.Where("pasien_hemodialisa.tanggal_registrasi = ?", tanggalRegistrasi)
 	} else if tanggalAwal != "" || tanggalAkhir != "" {
 		if tanggalAwal == "" || tanggalAkhir == "" {
 			return nil, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
 		}
-		baseQuery = baseQuery.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
+		baseQuery = baseQuery.Where("TO_DATE(pasien_hemodialisa.tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
 			tanggalAwal, tanggalAkhir)
 	}
 
 	// Query yang dioptimasi dengan LEFT JOIN - seperti pasien_rawat_jalan
 	query := baseQuery.Session(&gorm.Session{}).
 		Select(`
-			erm.pasien_hemodialisa.*,
+			pasien_hemodialisa.*,
 			COALESCE(cppt_count.count, 0) as cppt,
 			COALESCE(radiologi_count.count, 0) as order_radiologi,
 			COALESCE(lab_count.count, 0) as order_lab,
@@ -117,84 +117,84 @@ func (s *pasienHemodialisaService) GetList(limit, offset, page int, kdDokter int
 				SELECT no_registrasi, COUNT(*) as count 
 				FROM erm.cppt 
 				GROUP BY no_registrasi
-			) cppt_count ON cppt_count.no_registrasi = erm.pasien_hemodialisa.no_registrasi
+			) cppt_count ON cppt_count.no_registrasi = pasien_hemodialisa.no_registrasi
 		`).
 		Joins(`
 			LEFT JOIN (
 				SELECT no_registrasi, COUNT(*) as count 
 				FROM erm.order_radiologi 
 				GROUP BY no_registrasi
-			) radiologi_count ON radiologi_count.no_registrasi = erm.pasien_hemodialisa.no_registrasi
+			) radiologi_count ON radiologi_count.no_registrasi = pasien_hemodialisa.no_registrasi
 		`).
 		Joins(`
 			LEFT JOIN (
 				SELECT no_registrasi, COUNT(*) as count 
 				FROM erm.order_lab 
 				GROUP BY no_registrasi
-			) lab_count ON lab_count.no_registrasi = erm.pasien_hemodialisa.no_registrasi
+			) lab_count ON lab_count.no_registrasi = pasien_hemodialisa.no_registrasi
 		`).
 		Joins(`
 			LEFT JOIN (
 				SELECT no_registrasi, COUNT(*) as count 
 				FROM erm.order_obat 
 				GROUP BY no_registrasi
-			) obat_count ON obat_count.no_registrasi = erm.pasien_hemodialisa.no_registrasi
+			) obat_count ON obat_count.no_registrasi = pasien_hemodialisa.no_registrasi
 		`).
 		Joins(`
 			LEFT JOIN (
 				SELECT noregistrasi, COUNT(*) as count 
 				FROM erm.diagnosa_sekunder 
 				GROUP BY noregistrasi
-			) diagnosa_dokter_count ON diagnosa_dokter_count.noregistrasi = erm.pasien_hemodialisa.no_registrasi
+			) diagnosa_dokter_count ON diagnosa_dokter_count.noregistrasi = pasien_hemodialisa.no_registrasi
 		`).
 		Joins(`
 			LEFT JOIN (
 				SELECT noregistrasi, COUNT(*) as count 
 				FROM erm.diagnosa_sekunder_perawat 
 				GROUP BY noregistrasi
-			) diagnosa_perawat_count ON diagnosa_perawat_count.noregistrasi = erm.pasien_hemodialisa.no_registrasi
+			) diagnosa_perawat_count ON diagnosa_perawat_count.noregistrasi = pasien_hemodialisa.no_registrasi
 		`).
 		Joins(`
 			LEFT JOIN (
 				SELECT noregistrasi, COUNT(*) as count 
 				FROM erm.tindakan_cppt_dokter 
 				GROUP BY noregistrasi
-			) tindakan_cppt_dokter_count ON tindakan_cppt_dokter_count.noregistrasi = erm.pasien_hemodialisa.no_registrasi
+			) tindakan_cppt_dokter_count ON tindakan_cppt_dokter_count.noregistrasi = pasien_hemodialisa.no_registrasi
 		`).
 		Joins(`
 			LEFT JOIN (
 				SELECT noregistrasi, COUNT(*) as count 
 				FROM erm.tindakan_cppt_perawat 
 				GROUP BY noregistrasi
-			) tindakan_cppt_perawat_count ON tindakan_cppt_perawat_count.noregistrasi = erm.pasien_hemodialisa.no_registrasi
+			) tindakan_cppt_perawat_count ON tindakan_cppt_perawat_count.noregistrasi = pasien_hemodialisa.no_registrasi
 		`).
 		Joins(`
 			LEFT JOIN (
 				SELECT no_registrasi, COUNT(*) as count 
 				FROM erm.order_bhp 
 				GROUP BY no_registrasi
-			) bhp_count ON bhp_count.no_registrasi = erm.pasien_hemodialisa.no_registrasi
+			) bhp_count ON bhp_count.no_registrasi = pasien_hemodialisa.no_registrasi
 		`).
 		Joins(`
 			LEFT JOIN (
 				SELECT no_registrasi, COUNT(*) as count 
 				FROM erm.order_amhp 
 				GROUP BY no_registrasi
-			) amhp_count ON amhp_count.no_registrasi = erm.pasien_hemodialisa.no_registrasi
+			) amhp_count ON amhp_count.no_registrasi = pasien_hemodialisa.no_registrasi
 		`).
 		Joins(`
 			LEFT JOIN (
 				SELECT no_registrasi, COUNT(*) as count 
 				FROM erm.tindakan 
 				GROUP BY no_registrasi
-			) tindakan_count ON tindakan_count.no_registrasi = erm.pasien_hemodialisa.no_registrasi
+			) tindakan_count ON tindakan_count.no_registrasi = pasien_hemodialisa.no_registrasi
 		`).
 		Joins(`
 			LEFT JOIN (
 				SELECT no_registrasi, COUNT(*) as count 
 				FROM erm.asesmen_awal_medis 
 				GROUP BY no_registrasi
-			) asesmen_count ON asesmen_count.no_registrasi = erm.pasien_hemodialisa.no_registrasi
+			) asesmen_count ON asesmen_count.no_registrasi = pasien_hemodialisa.no_registrasi
 		`).
 		Joins(`
 			LEFT JOIN (
@@ -213,16 +213,16 @@ func (s *pasienHemodialisaService) GetList(limit, offset, page int, kdDokter int
 					FROM erm.diagnosa_sekunder_rekam_medik 
 					GROUP BY no_registrasi
 				) diagnosa_count ON tindakan_count.no_registrasi = diagnosa_count.no_registrasi
-			) koding_count ON koding_count.no_registrasi = erm.pasien_hemodialisa.no_registrasi
+			) koding_count ON koding_count.no_registrasi = pasien_hemodialisa.no_registrasi
 		`)
 
 	// Apply status filters
 	if statusSelesaiLayanan != nil {
-		query = query.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
+		query = query.Where("pasien_hemodialisa.status_selesai_layanan = ?", *statusSelesaiLayanan)
 	} else if hoqla == 1 {
-		query = query.Where("(status_layanan = ? OR status_layanan = ?)", "proses", "selesai")
+		query = query.Where("(pasien_hemodialisa.status_layanan = ? OR pasien_hemodialisa.status_layanan = ?)", "proses", "selesai")
 	} else {
-		query = query.Where("status_selesai_layanan = ? AND (status_layanan != ? OR status_layanan IS NULL OR status_layanan = '' OR status_layanan = 'proses')", false, "batal")
+		query = query.Where("pasien_hemodialisa.status_selesai_layanan = ? AND (pasien_hemodialisa.status_layanan != ? OR pasien_hemodialisa.status_layanan IS NULL OR pasien_hemodialisa.status_layanan = '' OR pasien_hemodialisa.status_layanan = 'proses')", false, "batal")
 	}
 
 	// Execute count query
@@ -255,16 +255,16 @@ func (s *pasienHemodialisaService) GetCount(kdDokter int64, dokter, kdDokterBpjs
 
 	baseQuery := s.db.Model(&PasienHemodialisa{})
 	if kdDokter > 0 {
-		baseQuery = baseQuery.Where("kd_dokter = ?", kdDokter)
+		baseQuery = baseQuery.Where("pasien_hemodialisa.kd_dokter = ?", kdDokter)
 	}
 	if dokter != "" {
-		baseQuery = baseQuery.Where("dokter ILIKE ?", "%"+dokter+"%")
+		baseQuery = baseQuery.Where("pasien_hemodialisa.dokter ILIKE ?", "%"+dokter+"%")
 	}
 	if kdDokterBpjs != "" {
-		baseQuery = baseQuery.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
+		baseQuery = baseQuery.Where("pasien_hemodialisa.kd_dokter_bpjs = ?", kdDokterBpjs)
 	}
 	if search != "" {
-		baseQuery = baseQuery.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+		baseQuery = baseQuery.Where("LOWER(pasien_hemodialisa.nama_pasien) LIKE LOWER(?) OR pasien_hemodialisa.no_rm LIKE ? OR pasien_hemodialisa.no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
 	var kdUnitLayananArray []string
 	if kdUnitLayanan != "" {
@@ -272,44 +272,44 @@ func (s *pasienHemodialisaService) GetCount(kdDokter int64, dokter, kdDokterBpjs
 		for i, v := range kdUnitLayananArray {
 			kdUnitLayananArray[i] = strings.TrimSpace(v)
 		}
-		baseQuery = baseQuery.Where("kd_unit_layanan IN ?", kdUnitLayananArray)
+		baseQuery = baseQuery.Where("pasien_hemodialisa.kd_unit_layanan IN ?", kdUnitLayananArray)
 	}
 	if kdInstalasi != "" {
-		baseQuery = baseQuery.Where("kd_instalasi = ?", kdInstalasi)
+		baseQuery = baseQuery.Where("pasien_hemodialisa.kd_instalasi = ?", kdInstalasi)
 	}
 
 	if caraBayar != "" {
-		baseQuery = baseQuery.Where("LOWER(cara_bayar) = ? ", strings.ToLower(caraBayar))
+		baseQuery = baseQuery.Where("LOWER(pasien_hemodialisa.cara_bayar) = ? ", strings.ToLower(caraBayar))
 	}
 
 	if statusLayanan != "" {
-		baseQuery = baseQuery.Where("status_layanan = ?", statusLayanan)
+		baseQuery = baseQuery.Where("pasien_hemodialisa.status_layanan = ?", statusLayanan)
 	}
 
 	if tanggalRegistrasi != "" {
-		baseQuery = baseQuery.Where("tanggal_registrasi = ?", tanggalRegistrasi)
+		baseQuery = baseQuery.Where("pasien_hemodialisa.tanggal_registrasi = ?", tanggalRegistrasi)
 	} else if tanggalAwal != "" || tanggalAkhir != "" {
 		if tanggalAwal == "" || tanggalAkhir == "" {
 			return 0, 0, 0, 0, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
 		}
-		baseQuery = baseQuery.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
+		baseQuery = baseQuery.Where("TO_DATE(pasien_hemodialisa.tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
 			tanggalAwal, tanggalAkhir)
 	}
 
 	todayQuery := baseQuery.Session(&gorm.Session{})
-	todayQuery.Where("tanggal_registrasi = ?", time.Now().Format("02-01-2006")).Count(&totalToday)
+	todayQuery.Where("pasien_hemodialisa.tanggal_registrasi = ?", time.Now().Format("02-01-2006")).Count(&totalToday)
 
 	belumKonfirmasiQuery := baseQuery.Session(&gorm.Session{})
-	belumKonfirmasiQuery.Where("status_kedatangan = ?", false).Count(&belumKonfirmasi)
+	belumKonfirmasiQuery.Where("pasien_hemodialisa.status_kedatangan = ?", false).Count(&belumKonfirmasi)
 
 	sudahKonfirmasiQuery := baseQuery.Session(&gorm.Session{})
-	sudahKonfirmasiQuery.Where("status_kedatangan = ? AND status_layanan = ?", true, "proses").Count(&sudahKonfirmasi)
+	sudahKonfirmasiQuery.Where("pasien_hemodialisa.status_kedatangan = ? AND pasien_hemodialisa.status_layanan = ?", true, "proses").Count(&sudahKonfirmasi)
 
 	selesaiQuery := baseQuery.Session(&gorm.Session{})
-	selesaiQuery.Where("(status_selesai_layanan = ? OR status_layanan = ?) AND status_kedatangan = ?", true, "selesai", true).Count(&selesai)
+	selesaiQuery.Where("(pasien_hemodialisa.status_selesai_layanan = ? OR pasien_hemodialisa.status_layanan = ?) AND pasien_hemodialisa.status_kedatangan = ?", true, "selesai", true).Count(&selesai)
 
 	query := baseQuery.Session(&gorm.Session{}).
-		Where("status_kedatangan = ?", true)
+		Where("pasien_hemodialisa.status_kedatangan = ?", true)
 
 	if statusSelesaiLayanan != nil {
 		if *statusSelesaiLayanan {
@@ -317,15 +317,15 @@ func (s *pasienHemodialisaService) GetCount(kdDokter int64, dokter, kdDokterBpjs
 			// karena sudah ada di kondisi sebelumnya
 		} else {
 			// Jika statusSelesaiLayanan = false (0)
-			query = query.Where("status_selesai_layanan = ?", false)
+			query = query.Where("pasien_hemodialisa.status_selesai_layanan = ?", false)
 		}
 	} else if statusSelesaiLayanan == nil {
-		query = query.Where("(status_layanan = ? OR status_layanan = ?) AND status_kedatangan = ?", "proses", "selesai", true)
+		query = query.Where("(pasien_hemodialisa.status_layanan = ? OR pasien_hemodialisa.status_layanan = ?) AND pasien_hemodialisa.status_kedatangan = ?", "proses", "selesai", true)
 	} else if hoqla == 1 {
 		// Ketika hoqla = 1, tampilkan data yang status layanannya proses/selesai dan status kedatangan true
-		query = query.Where("(status_layanan = ? OR status_layanan = ?) AND status_kedatangan = ?", "proses", "selesai", true)
+		query = query.Where("(pasien_hemodialisa.status_layanan = ? OR pasien_hemodialisa.status_layanan = ?) AND pasien_hemodialisa.status_kedatangan = ?", "proses", "selesai", true)
 	} else {
-		query = query.Where("status_selesai_layanan = ? AND (status_layanan != ? OR status_layanan IS NULL OR status_layanan = '' OR status_layanan = 'proses')", false, "batal")
+		query = query.Where("pasien_hemodialisa.status_selesai_layanan = ? AND (pasien_hemodialisa.status_layanan != ? OR pasien_hemodialisa.status_layanan IS NULL OR pasien_hemodialisa.status_layanan = '' OR pasien_hemodialisa.status_layanan = 'proses')", false, "batal")
 	}
 
 	err := query.Count(&totalRow).Error
