@@ -181,7 +181,7 @@ type ResumeMedisHemodialisa struct {
 	Jumlah            string `json:"jumlah"`
 	CatatanNonRacikan string `json:"catatan_non_racikan"`
 
-	CentangObatRacikan string `json:"centang_obat_racikan"`
+	CentangObatRacikan string `json:"centang_obat_dua"`
 	NomorResepRacikan  string `json:"nomor_resep_racikan"`
 	NamaRacikan        string `json:"nama_racikan"`
 	FrekuensiRacikan   string `json:"frekuensi_racikan"`
@@ -374,7 +374,7 @@ type ResumeMedisHemodialisaCreate struct {
 	Jumlah            string `json:"jumlah"`
 	CatatanNonRacikan string `json:"catatan_non_racikan"`
 
-	CentangObatRacikan string `json:"centang_obat_racikan"`
+	CentangObatRacikan string `json:"centang_obat_dua"`
 	NomorResepRacikan  string `json:"nomor_resep_racikan"`
 	NamaRacikan        string `json:"nama_racikan"`
 	FrekuensiRacikan   string `json:"frekuensi_racikan"`
@@ -565,7 +565,7 @@ type ResumeMedisHemodialisaUpdate struct {
 	Jumlah            string `json:"jumlah"`
 	CatatanNonRacikan string `json:"catatan_non_racikan"`
 
-	CentangObatRacikan string `json:"centang_obat_racikan"`
+	CentangObatRacikan string `json:"centang_obat_dua"`
 	NomorResepRacikan  string `json:"nomor_resep_racikan"`
 	NamaRacikan        string `json:"nama_racikan"`
 	FrekuensiRacikan   string `json:"frekuensi_racikan"`
