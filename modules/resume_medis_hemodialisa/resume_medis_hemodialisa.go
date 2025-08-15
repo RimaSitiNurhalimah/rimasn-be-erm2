@@ -4,6 +4,13 @@ import "time"
 
 type ResumeMedisHemodialisa struct {
 	ID                        string `json:"id"`
+	NoSep                     string `json:"no_sep"`
+	NoKartu                   string `json:"no_kartu"`
+	RuangPerawatan            string `json:"ruang_perawatan"`
+	JumlahHariRawat           string `json:"jumlah_hari_rawat"`
+	TanggalMrs                string `json:"tanggal_mrs"`
+	TanggalKrs                string `json:"tanggal_krs"`
+	TanggalDijaminSep         string `json:"tanggal_dijamin_sep"`
 	NoRm                      string `json:"no_rm"`
 	NoTelepon                 string `json:"no_telepon"`
 	NoIdentitas               string `json:"no_identitas"`
@@ -175,13 +182,15 @@ type ResumeMedisHemodialisa struct {
 	CatatanNonRacikan string `json:"catatan_non_racikan"`
 
 	CentangObatRacikan string `json:"centang_obat_racikan"`
-	NoResepRacikan     string `json:"no_resep_racikan"`
-	NamaObatRacikan    string `json:"nama_obat_racikan"`
+	NomorResepRacikan  string `json:"nomor_resep_racikan"`
+	NamaRacikan        string `json:"nama_racikan"`
 	FrekuensiRacikan   string `json:"frekuensi_racikan"`
-	DosisRacikan       string `json:"dosis_racikan"`
 	CaraMinumRacikan   string `json:"cara_minum_racikan"`
-	WaktuMinumRacikan  string `json:"waktu_minum_racikan"`
+	SatuanRacikan      string `json:"satuan_racikan"`
 	JumlahRacikan      string `json:"jumlah_racikan"`
+	TotalHariRacikan   string `json:"total_hari_racikan"`
+	KomposisiRacikan   string `json:"komposisi_racikan"`
+	CatatanRacikan     string `json:"catatan_racikan"`
 	StatusVerifikator  *bool  `json:"status_verifikator"`
 
 	CreatedAt time.Time `json:"_" gorm:"autoCreateTime"`
@@ -189,6 +198,13 @@ type ResumeMedisHemodialisa struct {
 }
 
 type ResumeMedisHemodialisaCreate struct {
+	NoSep                     string `json:"no_sep"`
+	NoKartu                   string `json:"no_kartu"`
+	RuangPerawatan            string `json:"ruang_perawatan"`
+	JumlahHariRawat           string `json:"jumlah_hari_rawat"`
+	TanggalMrs                string `json:"tanggal_mrs"`
+	TanggalKrs                string `json:"tanggal_krs"`
+	TanggalDijaminSep         string `json:"tanggal_dijamin_sep"`
 	NoRm                      string `json:"no_rm"`
 	NoTelepon                 string `json:"no_telepon"`
 	NoIdentitas               string `json:"no_identitas"`
@@ -359,18 +375,27 @@ type ResumeMedisHemodialisaCreate struct {
 	CatatanNonRacikan string `json:"catatan_non_racikan"`
 
 	CentangObatRacikan string `json:"centang_obat_racikan"`
-	NoResepRacikan     string `json:"no_resep_racikan"`
-	NamaObatRacikan    string `json:"nama_obat_racikan"`
+	NomorResepRacikan  string `json:"nomor_resep_racikan"`
+	NamaRacikan        string `json:"nama_racikan"`
 	FrekuensiRacikan   string `json:"frekuensi_racikan"`
-	DosisRacikan       string `json:"dosis_racikan"`
 	CaraMinumRacikan   string `json:"cara_minum_racikan"`
-	WaktuMinumRacikan  string `json:"waktu_minum_racikan"`
+	SatuanRacikan      string `json:"satuan_racikan"`
 	JumlahRacikan      string `json:"jumlah_racikan"`
+	TotalHariRacikan   string `json:"total_hari_racikan"`
+	KomposisiRacikan   string `json:"komposisi_racikan"`
+	CatatanRacikan     string `json:"catatan_racikan"`
 	StatusVerifikator  *bool  `json:"status_verifikator"`
 }
 
 type ResumeMedisHemodialisaUpdate struct {
 	ID                        string `json:"id"`
+	NoSep                     string `json:"no_sep"`
+	NoKartu                   string `json:"no_kartu"`
+	RuangPerawatan            string `json:"ruang_perawatan"`
+	JumlahHariRawat           string `json:"jumlah_hari_rawat"`
+	TanggalMrs                string `json:"tanggal_mrs"`
+	TanggalKrs                string `json:"tanggal_krs"`
+	TanggalDijaminSep         string `json:"tanggal_dijamin_sep"`
 	NoRm                      string `json:"no_rm"`
 	NoTelepon                 string `json:"no_telepon"`
 	NoIdentitas               string `json:"no_identitas"`
@@ -541,13 +566,15 @@ type ResumeMedisHemodialisaUpdate struct {
 	CatatanNonRacikan string `json:"catatan_non_racikan"`
 
 	CentangObatRacikan string `json:"centang_obat_racikan"`
-	NoResepRacikan     string `json:"no_resep_racikan"`
-	NamaObatRacikan    string `json:"nama_obat_racikan"`
+	NomorResepRacikan  string `json:"nomor_resep_racikan"`
+	NamaRacikan        string `json:"nama_racikan"`
 	FrekuensiRacikan   string `json:"frekuensi_racikan"`
-	DosisRacikan       string `json:"dosis_racikan"`
 	CaraMinumRacikan   string `json:"cara_minum_racikan"`
-	WaktuMinumRacikan  string `json:"waktu_minum_racikan"`
+	SatuanRacikan      string `json:"satuan_racikan"`
 	JumlahRacikan      string `json:"jumlah_racikan"`
+	TotalHariRacikan   string `json:"total_hari_racikan"`
+	KomposisiRacikan   string `json:"komposisi_racikan"`
+	CatatanRacikan     string `json:"catatan_racikan"`
 	StatusVerifikator  *bool  `json:"status_verifikator"`
 }
 
