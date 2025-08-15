@@ -129,8 +129,8 @@ func (s *tindakanService) CreateTindakan(input TindakanCreate) (*Tindakan, error
 		First(&existingTindakan).Error
 
 	if err == nil {
-		return nil, fmt.Errorf("tindakan %s dengan no_registrasi %s, tanggal_tindakan %s, dan jam_layanan %s sudah ada",
-			input.DeskripsiTindakan, input.NoRegistrasi, input.KdTindakan, input.TanggalTindakan, input.JamLayanan)
+		return nil, fmt.Errorf("tindakan %s dengan no registrasi %s, tanggal tindakan %s, dan jam tindakan %s sudah ada",
+			input.DeskripsiTindakan, input.NoRegistrasi, input.TanggalTindakan, input.JamLayanan)
 	} else if err != gorm.ErrRecordNotFound {
 		return nil, fmt.Errorf("gagal melakukan validasi duplikasi: %v", err)
 	}
