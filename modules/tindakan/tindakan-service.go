@@ -105,7 +105,6 @@ func (s *tindakanService) GetTindakanBy(noRegistrasi, noRm string, kdInstalasi, 
 		return nil, 0, err
 	}
 
-	// Fetch related TindakanBersama for each Tindakan
 	for i := range tindakans {
 		var tindakanBersama []TindakanBersama
 		if err := s.db.Where("id_tindakan = ?", tindakans[i].ID).Find(&tindakanBersama).Error; err != nil {
@@ -123,9 +122,19 @@ func (s *tindakanService) CreateTindakan(input TindakanCreate) (*Tindakan, error
 	if input.KdTindakan == 0 {
 		return nil, fmt.Errorf("kd tindakan tidak boleh kosong")
 	}
-	// if input.CaraBayar == "" {
-	// 	return nil, fmt.Errorf("cara bayar tidak boleh kosong")
-	// }
+
+	var existingTindakan Tindakan
+	err := s.db.Where("no_registrasi = ? AND kd_tindakan = ? AND tanggal_tindakan = ? AND jam_layanan = ?",
+		input.NoRegistrasi, input.KdTindakan, input.TanggalTindakan, input.JamLayanan).
+		First(&existingTindakan).Error
+
+	if err == nil {
+		return nil, fmt.Errorf("tindakan %s dengan no_registrasi %s, tanggal_tindakan %s, dan jam_layanan %s sudah ada",
+			input.DeskripsiTindakan, input.NoRegistrasi, input.KdTindakan, input.TanggalTindakan, input.JamLayanan)
+	} else if err != gorm.ErrRecordNotFound {
+		return nil, fmt.Errorf("gagal melakukan validasi duplikasi: %v", err)
+	}
+
 	tindakan := &Tindakan{
 		ID:                now.Format("20060102150405"),
 		KdInstalasi:       input.KdInstalasi,
@@ -167,6 +176,18 @@ func (s *tindakanService) UpdateTindakan(input TindakanEdit) (*Tindakan, error) 
 
 	if input.KdTindakan == 0 {
 		return nil, fmt.Errorf("kd tindakan tidak boleh kosong")
+	}
+
+	var existingTindakan Tindakan
+	err := s.db.Where("no_registrasi = ? AND kd_tindakan = ? AND tanggal_tindakan = ? AND jam_layanan = ? AND id != ?",
+		input.NoRegistrasi, input.KdTindakan, input.TanggalTindakan, input.JamLayanan, input.ID).
+		First(&existingTindakan).Error
+
+	if err == nil {
+		return nil, fmt.Errorf("tindakan dengan no_registrasi %s, kd_tindakan %d, tanggal_tindakan %s, dan jam_layanan %s sudah ada",
+			input.NoRegistrasi, input.KdTindakan, input.TanggalTindakan, input.JamLayanan)
+	} else if err != gorm.ErrRecordNotFound {
+		return nil, fmt.Errorf("gagal melakukan validasi duplikasi: %v", err)
 	}
 
 	updates := map[string]interface{}{
