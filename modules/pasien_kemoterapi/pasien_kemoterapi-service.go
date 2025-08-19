@@ -53,19 +53,19 @@ func (s *pasienKemoterapiService) GetListKemoterapi(limit, offset, page int, kdD
 	// Base query dengan optimasi
 	baseQuery := s.db.Model(&PasienKemoterapi{})
 	if kdDokter > 0 {
-		baseQuery = baseQuery.Where("kd_dokter = ?", kdDokter)
+		baseQuery = baseQuery.Where("pasien_kemoterapi.kd_dokter = ?", kdDokter)
 	}
 	if dokter != "" {
-		baseQuery = baseQuery.Where("dokter ILIKE ?", "%"+dokter+"%")
+		baseQuery = baseQuery.Where("pasien_kemoterapi.dokter ILIKE ?", "%"+dokter+"%")
 	}
 	if kdDokterBpjs != "" {
-		baseQuery = baseQuery.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
+		baseQuery = baseQuery.Where("pasien_kemoterapi.kd_dokter_bpjs = ?", kdDokterBpjs)
 	}
 	if search != "" {
-		baseQuery = baseQuery.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+		baseQuery = baseQuery.Where("LOWER(pasien_kemoterapi.nama_pasien) LIKE LOWER(?) OR pasien_kemoterapi.no_rm LIKE ? OR pasien_kemoterapi.no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
 	if statusLayanan != "" {
-		baseQuery = baseQuery.Where("status_layanan = ?", statusLayanan)
+		baseQuery = baseQuery.Where("pasien_kemoterapi.status_layanan = ?", statusLayanan)
 	}
 	var kdUnitLayananArray []string
 	if kdUnitLayanan != "" {
@@ -73,23 +73,23 @@ func (s *pasienKemoterapiService) GetListKemoterapi(limit, offset, page int, kdD
 		for i, v := range kdUnitLayananArray {
 			kdUnitLayananArray[i] = strings.TrimSpace(v)
 		}
-		baseQuery = baseQuery.Where("kd_unit_layanan IN ?", kdUnitLayananArray)
+		baseQuery = baseQuery.Where("pasien_kemoterapi.kd_unit_layanan IN ?", kdUnitLayananArray)
 	}
 	if kdInstalasi != "" {
-		baseQuery = baseQuery.Where("kd_instalasi = ?", kdInstalasi)
+		baseQuery = baseQuery.Where("pasien_kemoterapi.kd_instalasi = ?", kdInstalasi)
 	}
 
 	if caraBayar != "" {
-		baseQuery = baseQuery.Where("LOWER(cara_bayar) = ?", strings.ToLower(caraBayar))
+		baseQuery = baseQuery.Where("LOWER(pasien_kemoterapi.cara_bayar) = ?", strings.ToLower(caraBayar))
 	}
 
 	if tanggalRegistrasi != "" {
-		baseQuery = baseQuery.Where("tanggal_registrasi = ?", tanggalRegistrasi)
+		baseQuery = baseQuery.Where("pasien_kemoterapi.tanggal_registrasi = ?", tanggalRegistrasi)
 	} else if tanggalAwal != "" || tanggalAkhir != "" {
 		if tanggalAwal == "" || tanggalAkhir == "" {
 			return nil, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
 		}
-		baseQuery = baseQuery.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
+		baseQuery = baseQuery.Where("TO_DATE(pasien_kemoterapi.tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
 			tanggalAwal, tanggalAkhir)
 	}
 
@@ -252,19 +252,19 @@ func (s *pasienKemoterapiService) GetCount(kdDokter int64, dokter, kdDokterBpjs,
 
 	baseQuery := s.db.Model(&PasienKemoterapi{})
 	if kdDokter > 0 {
-		baseQuery = baseQuery.Where("kd_dokter = ?", kdDokter)
+		baseQuery = baseQuery.Where("pasien_kemoterapi.kd_dokter = ?", kdDokter)
 	}
 	if dokter != "" {
-		baseQuery = baseQuery.Where("dokter ILIKE ?", "%"+dokter+"%")
+		baseQuery = baseQuery.Where("pasien_kemoterapi.dokter ILIKE ?", "%"+dokter+"%")
 	}
 	if kdDokterBpjs != "" {
-		baseQuery = baseQuery.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
+		baseQuery = baseQuery.Where("pasien_kemoterapi.kd_dokter_bpjs = ?", kdDokterBpjs)
 	}
 	if search != "" {
-		baseQuery = baseQuery.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+		baseQuery = baseQuery.Where("LOWER(pasien_kemoterapi.nama_pasien) LIKE LOWER(?) OR pasien_kemoterapi.no_rm LIKE ? OR pasien_kemoterapi.no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
 	if statusLayanan != "" {
-		baseQuery = baseQuery.Where("status_layanan = ?", statusLayanan)
+		baseQuery = baseQuery.Where("pasien_kemoterapi.status_layanan = ?", statusLayanan)
 	}
 	var kdUnitLayananArray []string
 	if kdUnitLayanan != "" {
@@ -272,23 +272,23 @@ func (s *pasienKemoterapiService) GetCount(kdDokter int64, dokter, kdDokterBpjs,
 		for i, v := range kdUnitLayananArray {
 			kdUnitLayananArray[i] = strings.TrimSpace(v)
 		}
-		baseQuery = baseQuery.Where("kd_unit_layanan IN ?", kdUnitLayananArray)
+		baseQuery = baseQuery.Where("pasien_kemoterapi.kd_unit_layanan IN ?", kdUnitLayananArray)
 	}
 	if kdInstalasi != "" {
-		baseQuery = baseQuery.Where("kd_instalasi = ?", kdInstalasi)
+		baseQuery = baseQuery.Where("pasien_kemoterapi.kd_instalasi = ?", kdInstalasi)
 	}
 
 	if caraBayar != "" {
-		baseQuery = baseQuery.Where("LOWER(cara_bayar) = ?", strings.ToLower(caraBayar))
+		baseQuery = baseQuery.Where("LOWER(pasien_kemoterapi.cara_bayar) = ?", strings.ToLower(caraBayar))
 	}
 
 	if tanggalRegistrasi != "" {
-		baseQuery = baseQuery.Where("tanggal_registrasi = ?", tanggalRegistrasi)
+		baseQuery = baseQuery.Where("pasien_kemoterapi.tanggal_registrasi = ?", tanggalRegistrasi)
 	} else if tanggalAwal != "" || tanggalAkhir != "" {
 		if tanggalAwal == "" || tanggalAkhir == "" {
 			return 0, 0, 0, 0, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
 		}
-		baseQuery = baseQuery.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
+		baseQuery = baseQuery.Where("TO_DATE(pasien_kemoterapi.tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
 			tanggalAwal, tanggalAkhir)
 	}
 
@@ -333,25 +333,25 @@ func (s *pasienKemoterapiService) GetListSelesaiKemoterapi(limit, offset, page i
 		Where("(status_selesai_layanan = ? OR status_layanan = ?) AND status_kedatangan = ?", true, "selesai", true)
 
 	if kdDokter > 0 {
-		query = query.Where("kd_dokter = ?", kdDokter)
+		query = query.Where("pasien_kemoterapi.kd_dokter = ?", kdDokter)
 	}
 	if dokter != "" {
-		query = query.Where("dokter = ?", dokter)
+		query = query.Where("pasien_kemoterapi.dokter = ?", dokter)
 	}
 	if kdDokterBpjs != "" {
-		query = query.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
+		query = query.Where("pasien_kemoterapi.kd_dokter_bpjs = ?", kdDokterBpjs)
 	}
 	if search != "" {
-		query = query.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+		query = query.Where("LOWER(pasien_kemoterapi.nama_pasien) LIKE LOWER(?) OR pasien_kemoterapi.no_rm LIKE ? OR pasien_kemoterapi.no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
 	if kdUnitLayanan != "" {
-		query = query.Where("kd_unit_layanan = ?", kdUnitLayanan)
+		query = query.Where("pasien_kemoterapi.kd_unit_layanan = ?", kdUnitLayanan)
 	}
 	if kdInstalasi != "" {
-		query = query.Where("kd_instalasi = ?", kdInstalasi)
+		query = query.Where("pasien_kemoterapi.kd_instalasi = ?", kdInstalasi)
 	}
 	if statusLayanan != "" {
-		query = query.Where("status_layanan = ?", statusLayanan)
+		query = query.Where("pasien_kemoterapi.status_layanan = ?", statusLayanan)
 	}
 	var kdUnitLayananArray []string
 	if kdUnitLayanan != "" {
@@ -359,21 +359,21 @@ func (s *pasienKemoterapiService) GetListSelesaiKemoterapi(limit, offset, page i
 		for i, v := range kdUnitLayananArray {
 			kdUnitLayananArray[i] = strings.TrimSpace(v)
 		}
-		query = query.Where("kd_unit_layanan IN ?", kdUnitLayananArray)
+		query = query.Where("pasien_kemoterapi.kd_unit_layanan IN ?", kdUnitLayananArray)
 	}
 
 	if tanggalRegistrasi != "" {
-		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
+		query = query.Where("pasien_kemoterapi.tanggal_registrasi = ?", tanggalRegistrasi)
 	} else if tanggalAwal != "" || tanggalAkhir != "" {
 		if tanggalAwal == "" || tanggalAkhir == "" {
 			return nil, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
 		}
 
-		query = query.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
+		query = query.Where("TO_DATE(pasien_kemoterapi.tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
 			tanggalAwal, tanggalAkhir)
 	}
 	if caraBayar != "" {
-		query = query.Where("LOWER(cara_bayar) = ?", strings.ToLower(caraBayar))
+		query = query.Where("LOWER(pasien_kemoterapi.cara_bayar) = ?", strings.ToLower(caraBayar))
 	}
 
 	err := query.Count(&totalRow).Error
@@ -525,19 +525,19 @@ func (s *pasienKemoterapiService) GetListKhususCasemix(limit, offset, page int, 
 
 	baseQuery := s.db.Model(&PasienKemoterapi{})
 	if kdDokter > 0 {
-		baseQuery = baseQuery.Where("kd_dokter = ?", kdDokter)
+		baseQuery = baseQuery.Where("pasien_kemoterapi.kd_dokter = ?", kdDokter)
 	}
 	if dokter != "" {
-		baseQuery = baseQuery.Where("dokter ILIKE ?", "%"+dokter+"%")
+		baseQuery = baseQuery.Where("pasien_kemoterapi.dokter ILIKE ?", "%"+dokter+"%")
 	}
 	if kdDokterBpjs != "" {
-		baseQuery = baseQuery.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
+		baseQuery = baseQuery.Where("pasien_kemoterapi.kd_dokter_bpjs = ?", kdDokterBpjs)
 	}
 	if search != "" {
-		baseQuery = baseQuery.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+		baseQuery = baseQuery.Where("LOWER(pasien_kemoterapi.nama_pasien) LIKE LOWER(?) OR pasien_kemoterapi.no_rm LIKE ? OR pasien_kemoterapi.no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
 	if statusLayanan != "" {
-		baseQuery = baseQuery.Where("status_layanan = ?", statusLayanan)
+		baseQuery = baseQuery.Where("pasien_kemoterapi.status_layanan = ?", statusLayanan)
 	}
 	var kdUnitLayananArray []string
 	if kdUnitLayanan != "" {
@@ -545,23 +545,23 @@ func (s *pasienKemoterapiService) GetListKhususCasemix(limit, offset, page int, 
 		for i, v := range kdUnitLayananArray {
 			kdUnitLayananArray[i] = strings.TrimSpace(v)
 		}
-		baseQuery = baseQuery.Where("kd_unit_layanan IN ?", kdUnitLayananArray)
+		baseQuery = baseQuery.Where("pasien_kemoterapi.kd_unit_layanan IN ?", kdUnitLayananArray)
 	}
 	if kdInstalasi != "" {
-		baseQuery = baseQuery.Where("kd_instalasi = ?", kdInstalasi)
+		baseQuery = baseQuery.Where("pasien_kemoterapi.kd_instalasi = ?", kdInstalasi)
 	}
 
 	if caraBayar != "" {
-		baseQuery = baseQuery.Where("LOWER(cara_bayar) = ?", strings.ToLower(caraBayar))
+		baseQuery = baseQuery.Where("LOWER(pasien_kemoterapi.cara_bayar) = ?", strings.ToLower(caraBayar))
 	}
 
 	if tanggalRegistrasi != "" {
-		baseQuery = baseQuery.Where("tanggal_registrasi = ?", tanggalRegistrasi)
+		baseQuery = baseQuery.Where("pasien_kemoterapi.tanggal_registrasi = ?", tanggalRegistrasi)
 	} else if tanggalAwal != "" || tanggalAkhir != "" {
 		if tanggalAwal == "" || tanggalAkhir == "" {
 			return nil, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
 		}
-		baseQuery = baseQuery.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
+		baseQuery = baseQuery.Where("TO_DATE(pasien_kemoterapi.tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
 			tanggalAwal, tanggalAkhir)
 	}
 
