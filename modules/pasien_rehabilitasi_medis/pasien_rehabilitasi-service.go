@@ -57,43 +57,43 @@ func (s *pasienRehabilitasiMedisService) GetList(limit, offset, page int, kdDokt
 
 	// Apply filters
 	if statusSelesaiLayanan != nil {
-		baseQuery = baseQuery.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
+		baseQuery = baseQuery.Where("pasien_rehabilitasi_medis.status_selesai_layanan = ?", *statusSelesaiLayanan)
 	} else {
-		baseQuery = baseQuery.Where("status_selesai_layanan = ? AND (status_layanan != ? OR status_layanan IS NULL OR status_layanan = '' OR status_layanan = 'proses')", false, "batal")
+		baseQuery = baseQuery.Where("pasien_rehabilitasi_medis.status_selesai_layanan = ? AND (pasien_rehabilitasi_medis.status_layanan != ? OR pasien_rehabilitasi_medis.status_layanan IS NULL OR pasien_rehabilitasi_medis.status_layanan = '' OR pasien_rehabilitasi_medis.status_layanan = 'proses')", false, "batal")
 	}
 
 	if kdDokter > 0 {
-		baseQuery = baseQuery.Where("kd_dokter = ?", kdDokter)
+		baseQuery = baseQuery.Where("pasien_rehabilitasi_medis.kd_dokter = ?", kdDokter)
 	}
 	if dokter != "" {
-		baseQuery = baseQuery.Where("dokter = ?", dokter)
+		baseQuery = baseQuery.Where("pasien_rehabilitasi_medis.dokter = ?", dokter)
 	}
 	if kdDokterBpjs != "" {
-		baseQuery = baseQuery.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
+		baseQuery = baseQuery.Where("pasien_rehabilitasi_medis.kd_dokter_bpjs = ?", kdDokterBpjs)
 	}
 	if search != "" {
-		baseQuery = baseQuery.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ? OR kode_booking LIKE ? OR LOWER(nomor_antrian_poli) LIKE LOWER(?)", "%"+search+"%", "%"+search+"%", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+		baseQuery = baseQuery.Where("LOWER(pasien_rehabilitasi_medis.nama_pasien) LIKE LOWER(?) OR pasien_rehabilitasi_medis.no_rm LIKE ? OR pasien_rehabilitasi_medis.no_registrasi LIKE ? OR pasien_rehabilitasi_medis.kode_booking LIKE ? OR LOWER(pasien_rehabilitasi_medis.nomor_antrian_poli) LIKE LOWER(?)", "%"+search+"%", "%"+search+"%", "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
 	if statusLayanan != "" {
-		baseQuery = baseQuery.Where("status_layanan = ?", statusLayanan)
+		baseQuery = baseQuery.Where("pasien_rehabilitasi_medis.status_layanan = ?", statusLayanan)
 	}
 	if kdUnitLayanan != "" {
-		baseQuery = baseQuery.Where("kd_unit_layanan = ?", kdUnitLayanan)
+		baseQuery = baseQuery.Where("pasien_rehabilitasi_medis.kd_unit_layanan = ?", kdUnitLayanan)
 	}
 	if kdInstalasi != "" {
-		baseQuery = baseQuery.Where("kd_instalasi = ?", kdInstalasi)
+		baseQuery = baseQuery.Where("pasien_rehabilitasi_medis.kd_instalasi = ?", kdInstalasi)
 	}
 	if caraBayar != "" {
-		baseQuery = baseQuery.Where("LOWER(cara_bayar) = ?", strings.ToLower(caraBayar))
+		baseQuery = baseQuery.Where("LOWER(pasien_rehabilitasi_medis.cara_bayar) = ?", strings.ToLower(caraBayar))
 	}
 	if tanggalRegistrasi != "" {
-		baseQuery = baseQuery.Where("tanggal_registrasi = ?", tanggalRegistrasi)
+		baseQuery = baseQuery.Where("pasien_rehabilitasi_medis.tanggal_registrasi = ?", tanggalRegistrasi)
 	} else if tanggalAwal != "" || tanggalAkhir != "" {
 		if tanggalAwal == "" || tanggalAkhir == "" {
 			return nil, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
 		}
 
-		baseQuery = baseQuery.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
+		baseQuery = baseQuery.Where("TO_DATE(pasien_rehabilitasi_medis.tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
 			tanggalAwal, tanggalAkhir)
 	}
 
@@ -249,58 +249,58 @@ func (s *pasienRehabilitasiMedisService) GetCount(kdDokter int64, dokter, kdDokt
 
 	baseQuery := s.db.Model(&PasienRehabilitasiMedis{})
 	if kdDokter > 0 {
-		baseQuery = baseQuery.Where("kd_dokter = ?", kdDokter)
+		baseQuery = baseQuery.Where("pasien_rehabilitasi_medis.kd_dokter = ?", kdDokter)
 	}
 	if dokter != "" {
-		baseQuery = baseQuery.Where("dokter = ?", dokter)
+		baseQuery = baseQuery.Where("pasien_rehabilitasi_medis.dokter = ?", dokter)
 	}
 	if kdDokterBpjs != "" {
-		baseQuery = baseQuery.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
+		baseQuery = baseQuery.Where("pasien_rehabilitasi_medis.kd_dokter_bpjs = ?", kdDokterBpjs)
 	}
 	if search != "" {
-		baseQuery = baseQuery.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ? OR kode_booking LIKE ? OR LOWER(nomor_antrian_poli) LIKE LOWER(?)", "%"+search+"%", "%"+search+"%", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+		baseQuery = baseQuery.Where("LOWER(pasien_rehabilitasi_medis.nama_pasien) LIKE LOWER(?) OR pasien_rehabilitasi_medis.no_rm LIKE ? OR pasien_rehabilitasi_medis.no_registrasi LIKE ? OR pasien_rehabilitasi_medis.kode_booking LIKE ? OR LOWER(pasien_rehabilitasi_medis.nomor_antrian_poli) LIKE LOWER(?)", "%"+search+"%", "%"+search+"%", "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
 	if statusLayanan != "" {
-		baseQuery = baseQuery.Where("status_layanan = ?", statusLayanan)
+		baseQuery = baseQuery.Where("pasien_rehabilitasi_medis.status_layanan = ?", statusLayanan)
 	}
 	if kdUnitLayanan != "" {
-		baseQuery = baseQuery.Where("kd_unit_layanan = ?", kdUnitLayanan)
+		baseQuery = baseQuery.Where("pasien_rehabilitasi_medis.kd_unit_layanan = ?", kdUnitLayanan)
 	}
 	if kdInstalasi != "" {
-		baseQuery = baseQuery.Where("kd_instalasi = ?", kdInstalasi)
+		baseQuery = baseQuery.Where("pasien_rehabilitasi_medis.kd_instalasi = ?", kdInstalasi)
 	}
 	if caraBayar != "" {
-		baseQuery = baseQuery.Where("LOWER(cara_bayar) = ?", strings.ToLower(caraBayar))
+		baseQuery = baseQuery.Where("LOWER(pasien_rehabilitasi_medis.cara_bayar) = ?", strings.ToLower(caraBayar))
 	}
 	if tanggalRegistrasi != "" {
-		baseQuery = baseQuery.Where("tanggal_registrasi = ?", tanggalRegistrasi)
+		baseQuery = baseQuery.Where("pasien_rehabilitasi_medis.tanggal_registrasi = ?", tanggalRegistrasi)
 	} else if tanggalAwal != "" || tanggalAkhir != "" {
 		if tanggalAwal == "" || tanggalAkhir == "" {
 			return 0, 0, 0, 0, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
 		}
-		baseQuery = baseQuery.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
+		baseQuery = baseQuery.Where("TO_DATE(pasien_rehabilitasi_medis.tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
 			tanggalAwal, tanggalAkhir)
 	}
 
 	todayQuery := s.db.Model(&PasienRehabilitasiMedis{})
-	todayQuery.Where("tanggal_registrasi = ?", time.Now().Format("02-01-2006")).Count(&totalToday)
+	todayQuery.Where("pasien_rehabilitasi_medis.tanggal_registrasi = ?", time.Now().Format("02-01-2006")).Count(&totalToday)
 
 	belumKonfirmasiQuery := s.db.Model(&PasienRehabilitasiMedis{})
-	belumKonfirmasiQuery.Where("status_kedatangan = ?", false).Count(&belumKonfirmasi)
+	belumKonfirmasiQuery.Where("pasien_rehabilitasi_medis.status_kedatangan = ?", false).Count(&belumKonfirmasi)
 
 	sudahKonfirmasiQuery := s.db.Model(&PasienRehabilitasiMedis{})
-	sudahKonfirmasiQuery.Where("status_kedatangan = ? AND status_layanan = ?", true, "proses").Count(&sudahKonfirmasi)
+	sudahKonfirmasiQuery.Where("pasien_rehabilitasi_medis.status_kedatangan = ? AND pasien_rehabilitasi_medis.status_layanan = ?", true, "proses").Count(&sudahKonfirmasi)
 
 	selesaiQuery := s.db.Model(&PasienRehabilitasiMedis{})
-	selesaiQuery.Where("(status_selesai_layanan = ? OR status_layanan = ?) AND status_kedatangan = ?", true, "selesai", true).Count(&selesai)
+	selesaiQuery.Where("(pasien_rehabilitasi_medis.status_selesai_layanan = ? OR pasien_rehabilitasi_medis.status_layanan = ?) AND pasien_rehabilitasi_medis.status_kedatangan = ?", true, "selesai", true).Count(&selesai)
 
 	query := baseQuery.Session(&gorm.Session{}).
-		Where("status_kedatangan = ?", true)
+		Where("pasien_rehabilitasi_medis.status_kedatangan = ?", true)
 
 	if statusSelesaiLayanan != nil {
-		query = query.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
+		query = query.Where("pasien_rehabilitasi_medis.status_selesai_layanan = ?", *statusSelesaiLayanan)
 	} else {
-		query = query.Where("status_selesai_layanan = ? AND (status_layanan != ? OR status_layanan IS NULL OR status_layanan = '' OR status_layanan = 'proses')", false, "batal")
+		query = query.Where("pasien_rehabilitasi_medis.status_selesai_layanan = ? AND (pasien_rehabilitasi_medis.status_layanan != ? OR pasien_rehabilitasi_medis.status_layanan IS NULL OR pasien_rehabilitasi_medis.status_layanan = '' OR pasien_rehabilitasi_medis.status_layanan = 'proses')", false, "batal")
 	}
 
 	err := query.Count(&totalRow).Error
@@ -320,41 +320,41 @@ func (s *pasienRehabilitasiMedisService) GetListSelesaiLayanan(limit, offset, pa
 	}
 
 	query := s.db.Model(&PasienRehabilitasiMedis{}).
-		Where("(status_selesai_layanan = ? OR status_layanan = ?) AND status_kedatangan = ?", true, "selesai", true)
+		Where("(pasien_rehabilitasi_medis.status_selesai_layanan = ? OR pasien_rehabilitasi_medis.status_layanan = ?) AND pasien_rehabilitasi_medis.status_kedatangan = ?", true, "selesai", true)
 
 	if kdDokter > 0 {
-		query = query.Where("kd_dokter = ?", kdDokter)
+		query = query.Where("pasien_rehabilitasi_medis.kd_dokter = ?", kdDokter)
 	}
 	if dokter != "" {
-		query = query.Where("dokter = ?", dokter)
+		query = query.Where("pasien_rehabilitasi_medis.dokter = ?", dokter)
 	}
 	if kdDokterBpjs != "" {
-		query = query.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
+		query = query.Where("pasien_rehabilitasi_medis.kd_dokter_bpjs = ?", kdDokterBpjs)
 	}
 	if search != "" {
-		query = query.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+		query = query.Where("LOWER(pasien_rehabilitasi_medis.nama_pasien) LIKE LOWER(?) OR pasien_rehabilitasi_medis.no_rm LIKE ? OR pasien_rehabilitasi_medis.no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
 	if kdUnitLayanan != "" {
-		query = query.Where("kd_unit_layanan = ?", kdUnitLayanan)
+		query = query.Where("pasien_rehabilitasi_medis.kd_unit_layanan = ?", kdUnitLayanan)
 	}
 	if kdInstalasi != "" {
-		query = query.Where("kd_instalasi = ?", kdInstalasi)
+		query = query.Where("pasien_rehabilitasi_medis.kd_instalasi = ?", kdInstalasi)
 	}
 	if statusLayanan != "" {
-		query = query.Where("status_layanan = ?", statusLayanan)
+		query = query.Where("pasien_rehabilitasi_medis.status_layanan = ?", statusLayanan)
 	}
 	if tanggalRegistrasi != "" {
-		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
+		query = query.Where("pasien_rehabilitasi_medis.tanggal_registrasi = ?", tanggalRegistrasi)
 	} else if tanggalAwal != "" || tanggalAkhir != "" {
 		if tanggalAwal == "" || tanggalAkhir == "" {
 			return nil, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
 		}
 
-		query = query.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
+		query = query.Where("TO_DATE(pasien_rehabilitasi_medis.tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
 			tanggalAwal, tanggalAkhir)
 	}
 	if caraBayar != "" {
-		query = query.Where("LOWER(cara_bayar) = ?", strings.ToLower(caraBayar))
+		query = query.Where("LOWER(pasien_rehabilitasi_medis.cara_bayar) = ?", strings.ToLower(caraBayar))
 	}
 
 	err := query.Count(&totalRow).Error
@@ -366,7 +366,7 @@ func (s *pasienRehabilitasiMedisService) GetListSelesaiLayanan(limit, offset, pa
 		query = query.Limit(limit).Offset(offset)
 	}
 
-	err = query.Order("no_registrasi asc").Find(&pasienRehabilitasiMedis).Error
+	err = query.Order("pasien_rehabilitasi_medis.no_registrasi asc").Find(&pasienRehabilitasiMedis).Error
 	if err != nil {
 		return nil, 0, err
 	}
@@ -403,7 +403,7 @@ func (s *pasienRehabilitasiMedisService) UpdateStatus(noRegistrasi string, statu
 
 	// Ambil data pasien terlebih dahulu untuk mengecek waktu_selesai_layanan
 	var pasien PasienRehabilitasiMedis
-	if err := s.db.Where("no_registrasi = ?", noRegistrasi).First(&pasien).Error; err != nil {
+	if err := s.db.Where("pasien_rehabilitasi_medis.no_registrasi = ?", noRegistrasi).First(&pasien).Error; err != nil {
 		return fmt.Errorf("gagal mendapatkan data pasien: %v", err)
 	}
 
@@ -446,7 +446,7 @@ func (s *pasienRehabilitasiMedisService) UpdateStatus(noRegistrasi string, statu
 	}
 	err := s.db.Table("erm.order_obat").
 		Select("nomor_resep, nomor_antrian_farmasi").
-		Where("no_registrasi = ?", noRegistrasi).
+		Where("pasien_rehabilitasi_medis.no_registrasi = ?", noRegistrasi).
 		Take(&orderObat).Error
 
 	hasOrderObat := !errors.Is(err, gorm.ErrRecordNotFound)
@@ -474,7 +474,7 @@ func (s *pasienRehabilitasiMedisService) UpdateStatus(noRegistrasi string, statu
 	}
 
 	result := tx.Model(&PasienRehabilitasiMedis{}).
-		Where("no_registrasi = ?", noRegistrasi).
+		Where("pasien_rehabilitasi_medis.no_registrasi = ?", noRegistrasi).
 		Updates(updates)
 
 	if result.Error != nil {
@@ -606,7 +606,7 @@ func (s *pasienRehabilitasiMedisService) GetByNoRegistrasi(noRegistrasi string) 
 
 	var pasien PasienRehabilitasiMedis
 	err := s.db.Model(&PasienRehabilitasiMedis{}).
-		Where("no_registrasi = ?", noRegistrasi).
+		Where("pasien_rehabilitasi_medis.no_registrasi = ?", noRegistrasi).
 		First(&pasien).Error
 
 	if err != nil {
@@ -625,7 +625,7 @@ func (s *pasienRehabilitasiMedisService) SendStatus(noRegistrasi string) error {
 	}
 
 	var pasien PasienRehabilitasiMedis
-	if err := s.db.Where("no_registrasi = ?", noRegistrasi).First(&pasien).Error; err != nil {
+	if err := s.db.Where("pasien_rehabilitasi_medis.no_registrasi = ?", noRegistrasi).First(&pasien).Error; err != nil {
 		return fmt.Errorf("gagal mendapatkan data pasien: %v", err)
 	}
 
@@ -678,43 +678,43 @@ func (s *pasienRehabilitasiMedisService) GetListKhususCasemix(limit, offset, pag
 				(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_rehabilitasi_medis.no_registrasi),
 				(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rehabilitasi_medis.no_registrasi)
 			) as koding
-		`).Where("status_kedatangan = ? AND (status_layanan != ? OR status_layanan IS NULL OR status_layanan = '' OR status_layanan = 'proses')", true, "batal")
+		`).Where("pasien_rehabilitasi_medis.status_kedatangan = ? AND (pasien_rehabilitasi_medis.status_layanan != ? OR pasien_rehabilitasi_medis.status_layanan IS NULL OR pasien_rehabilitasi_medis.status_layanan = '' OR pasien_rehabilitasi_medis.status_layanan = 'proses')", true, "batal")
 
 	if statusSelesaiLayanan != nil {
-		query = query.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
+		query = query.Where("pasien_rehabilitasi_medis.status_selesai_layanan = ?", *statusSelesaiLayanan)
 	}
 
 	if kdDokter > 0 {
-		query = query.Where("kd_dokter = ?", kdDokter)
+		query = query.Where("pasien_rehabilitasi_medis.kd_dokter = ?", kdDokter)
 	}
 	if dokter != "" {
-		query = query.Where("dokter = ?", dokter)
+		query = query.Where("pasien_rehabilitasi_medis.dokter = ?", dokter)
 	}
 	if kdDokterBpjs != "" {
-		query = query.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
+		query = query.Where("pasien_rehabilitasi_medis.kd_dokter_bpjs = ?", kdDokterBpjs)
 	}
 	if search != "" {
-		query = query.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ? OR kode_booking LIKE ? OR LOWER(nomor_antrian_poli) LIKE LOWER(?)", "%"+search+"%", "%"+search+"%", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+		query = query.Where("LOWER(pasien_rehabilitasi_medis.nama_pasien) LIKE LOWER(?) OR pasien_rehabilitasi_medis.no_rm LIKE ? OR pasien_rehabilitasi_medis.no_registrasi LIKE ? OR pasien_rehabilitasi_medis.kode_booking LIKE ? OR LOWER(pasien_rehabilitasi_medis.nomor_antrian_poli) LIKE LOWER(?)", "%"+search+"%", "%"+search+"%", "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
 	if len(kdUnitLayananArray) > 0 {
-		query = query.Where("kd_unit_layanan IN ?", kdUnitLayananArray)
+		query = query.Where("pasien_rehabilitasi_medis.kd_unit_layanan IN ?", kdUnitLayananArray)
 	}
 	if kdInstalasi != "" {
-		query = query.Where("kd_instalasi = ?", kdInstalasi)
+		query = query.Where("pasien_rehabilitasi_medis.kd_instalasi = ?", kdInstalasi)
 	}
 	if caraBayar != "" {
-		query = query.Where("LOWER(cara_bayar) = ?", strings.ToLower(caraBayar))
+		query = query.Where("LOWER(pasien_rehabilitasi_medis.cara_bayar) = ?", strings.ToLower(caraBayar))
 	}
 	if statusLayanan != "" {
-		query = query.Where("status_layanan = ?", statusLayanan)
+		query = query.Where("pasien_rehabilitasi_medis.status_layanan = ?", statusLayanan)
 	}
 	if tanggalRegistrasi != "" {
-		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
+		query = query.Where("pasien_rehabilitasi_medis.tanggal_registrasi = ?", tanggalRegistrasi)
 	} else if tanggalAwal != "" || tanggalAkhir != "" {
 		if tanggalAwal == "" || tanggalAkhir == "" {
 			return nil, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
 		}
-		query = query.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
+		query = query.Where("TO_DATE(pasien_rehabilitasi_medis.tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
 			tanggalAwal, tanggalAkhir)
 	}
 
@@ -727,7 +727,7 @@ func (s *pasienRehabilitasiMedisService) GetListKhususCasemix(limit, offset, pag
 		query = query.Limit(limit).Offset(offset)
 	}
 
-	err = query.Order("tanggal_registrasi asc, jam_masuk asc").Find(&pasienRehabilitasiMedis).Error
+	err = query.Order("pasien_rehabilitasi_medis.tanggal_registrasi asc, pasien_rehabilitasi_medis.jam_masuk asc").Find(&pasienRehabilitasiMedis).Error
 	if err != nil {
 		return nil, 0, err
 	}
@@ -764,7 +764,7 @@ func (s *pasienRehabilitasiMedisService) BukaLayanan(noRegistrasi string) error 
 	}
 
 	result := s.db.Model(&PasienRehabilitasiMedis{}).
-		Where("no_registrasi = ?", noRegistrasi).
+		Where("pasien_rehabilitasi_medis.no_registrasi = ?", noRegistrasi).
 		Updates(updates)
 
 	if result.Error != nil {
@@ -794,7 +794,7 @@ func (s *pasienRehabilitasiMedisService) BatalLayanan(noRegistrasi string) error
 	}
 
 	result := s.db.Model(&PasienRehabilitasiMedis{}).
-		Where("no_registrasi = ?", noRegistrasi).
+		Where("pasien_rehabilitasi_medis.no_registrasi = ?", noRegistrasi).
 		Updates(updates)
 
 	if result.Error != nil {
@@ -810,7 +810,7 @@ func (s *pasienRehabilitasiMedisService) SelesaiLayanan(noRegistrasi string) err
 	}
 
 	var pasien PasienRehabilitasiMedis
-	if err := s.db.Where("no_registrasi = ?", noRegistrasi).First(&pasien).Error; err != nil {
+	if err := s.db.Where("pasien_rehabilitasi_medis.no_registrasi = ?", noRegistrasi).First(&pasien).Error; err != nil {
 		return fmt.Errorf("gagal mendapatkan data pasien: %v", err)
 	}
 
@@ -825,7 +825,7 @@ func (s *pasienRehabilitasiMedisService) SelesaiLayanan(noRegistrasi string) err
 	}
 
 	result := s.db.Model(&PasienRehabilitasiMedis{}).
-		Where("no_registrasi = ?", noRegistrasi).
+		Where("pasien_rehabilitasi_medis.no_registrasi = ?", noRegistrasi).
 		Updates(updates)
 
 	if result.Error != nil {

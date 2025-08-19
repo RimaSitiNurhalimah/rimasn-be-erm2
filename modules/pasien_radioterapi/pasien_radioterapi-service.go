@@ -55,22 +55,22 @@ func (s *pasienRadioterapiService) GetList(limit, offset, page int, kdDokter int
 
 	// Apply filters
 	if statusSelesaiLayanan != nil {
-		baseQuery = baseQuery.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
+		baseQuery = baseQuery.Where("pasien_radioterapi.status_selesai_layanan = ?", *statusSelesaiLayanan)
 	} else {
-		baseQuery = baseQuery.Where("status_selesai_layanan = ? AND (status_layanan != ? OR status_layanan IS NULL OR status_layanan = '' OR status_layanan = 'proses')", false, "batal")
+		baseQuery = baseQuery.Where("pasien_radioterapi.status_selesai_layanan = ? AND (pasien_radioterapi.status_layanan != ? OR pasien_radioterapi.status_layanan IS NULL OR pasien_radioterapi.status_layanan = '' OR pasien_radioterapi.status_layanan = 'proses')", false, "batal")
 	}
 
 	if kdDokter > 0 {
-		baseQuery = baseQuery.Where("kd_dokter = ?", kdDokter)
+		baseQuery = baseQuery.Where("pasien_radioterapi.kd_dokter = ?", kdDokter)
 	}
 	if dokter != "" {
-		baseQuery = baseQuery.Where("dokter ILIKE ?", "%"+dokter+"%")
+		baseQuery = baseQuery.Where("pasien_radioterapi.dokter ILIKE ?", "%"+dokter+"%")
 	}
 	if kdDokterBpjs != "" {
-		baseQuery = baseQuery.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
+		baseQuery = baseQuery.Where("pasien_radioterapi.kd_dokter_bpjs = ?", kdDokterBpjs)
 	}
 	if search != "" {
-		baseQuery = baseQuery.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+		baseQuery = baseQuery.Where("LOWER(pasien_radioterapi.nama_pasien) LIKE LOWER(?) OR pasien_radioterapi.no_rm LIKE ? OR pasien_radioterapi.no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
 	var kdUnitLayananArray []string
 	if kdUnitLayanan != "" {
@@ -78,25 +78,25 @@ func (s *pasienRadioterapiService) GetList(limit, offset, page int, kdDokter int
 		for i, v := range kdUnitLayananArray {
 			kdUnitLayananArray[i] = strings.TrimSpace(v)
 		}
-		baseQuery = baseQuery.Where("kd_unit_layanan IN ?", kdUnitLayananArray)
+		baseQuery = baseQuery.Where("pasien_radioterapi.kd_unit_layanan IN ?", kdUnitLayananArray)
 	}
 	if kdInstalasi != "" {
-		baseQuery = baseQuery.Where("kd_instalasi = ?", kdInstalasi)
+		baseQuery = baseQuery.Where("pasien_radioterapi.kd_instalasi = ?", kdInstalasi)
 	}
 	if caraBayar != "" {
-		baseQuery = baseQuery.Where("LOWER(cara_bayar) = ?", strings.ToLower(caraBayar))
+		baseQuery = baseQuery.Where("LOWER(pasien_radioterapi.cara_bayar) = ?", strings.ToLower(caraBayar))
 	}
 	if statusLayanan != "" {
-		baseQuery = baseQuery.Where("status_layanan = ?", statusLayanan)
+		baseQuery = baseQuery.Where("pasien_radioterapi.status_layanan = ?", statusLayanan)
 	}
 
 	if tanggalRegistrasi != "" {
-		baseQuery = baseQuery.Where("tanggal_registrasi = ?", tanggalRegistrasi)
+		baseQuery = baseQuery.Where("pasien_radioterapi.tanggal_registrasi = ?", tanggalRegistrasi)
 	} else if tanggalAwal != "" || tanggalAkhir != "" {
 		if tanggalAwal == "" || tanggalAkhir == "" {
 			return nil, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
 		}
-		baseQuery = baseQuery.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
+		baseQuery = baseQuery.Where("TO_DATE(pasien_radioterapi.tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
 			tanggalAwal, tanggalAkhir)
 	}
 
@@ -299,12 +299,12 @@ func (s *pasienRadioterapiService) GetCount(kdDokter int64, dokter, kdDokterBpjs
 	selesaiQuery.Where("(status_selesai_layanan = ? OR status_layanan = ?) AND status_kedatangan = ?", true, "selesai", true).Count(&selesai)
 
 	query := baseQuery.Session(&gorm.Session{}).
-		Where("status_kedatangan = ?", true)
+		Where("pasien_radioterapi.status_kedatangan = ?", true)
 
 	if statusSelesaiLayanan != nil {
-		query = query.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
+		query = query.Where("pasien_radioterapi.status_selesai_layanan = ?", *statusSelesaiLayanan)
 	} else {
-		query = query.Where("status_selesai_layanan = ? AND (status_layanan != ? OR status_layanan IS NULL OR status_layanan = '' OR status_layanan = 'proses')", false, "batal")
+		query = query.Where("pasien_radioterapi.status_selesai_layanan = ? AND (pasien_radioterapi.status_layanan != ? OR pasien_radioterapi.status_layanan IS NULL OR pasien_radioterapi.status_layanan = '' OR pasien_radioterapi.status_layanan = 'proses')", false, "batal")
 	}
 
 	err := query.Count(&totalRow).Error
@@ -324,22 +324,22 @@ func (s *pasienRadioterapiService) GetListSelesaiLayanan(limit, offset, page int
 	}
 
 	query := s.db.Model(&PasienRadioterapi{}).
-		Where("(status_selesai_layanan = ? OR status_layanan = ?) AND status_kedatangan = ?", true, "selesai", true)
+		Where("(pasien_radioterapi.status_selesai_layanan = ? OR pasien_radioterapi.status_layanan = ?) AND pasien_radioterapi.status_kedatangan = ?", true, "selesai", true)
 
 	if kdDokter > 0 {
-		query = query.Where("kd_dokter = ?", kdDokter)
+		query = query.Where("pasien_radioterapi.kd_dokter = ?", kdDokter)
 	}
 	if dokter != "" {
-		query = query.Where("dokter = ?", dokter)
+		query = query.Where("pasien_radioterapi.dokter = ?", dokter)
 	}
 	if kdDokterBpjs != "" {
-		query = query.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
+		query = query.Where("pasien_radioterapi.kd_dokter_bpjs = ?", kdDokterBpjs)
 	}
 	if search != "" {
-		query = query.Where("LOWER(nama_pasien) LIKE LOWER(?) OR no_rm LIKE ? OR no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+		query = query.Where("LOWER(pasien_radioterapi.nama_pasien) LIKE LOWER(?) OR pasien_radioterapi.no_rm LIKE ? OR pasien_radioterapi.no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
 	if statusLayanan != "" {
-		query = query.Where("status_layanan = ?", statusLayanan)
+		query = query.Where("pasien_radioterapi.status_layanan = ?", statusLayanan)
 	}
 
 	var kdUnitLayananArray []string
@@ -348,22 +348,22 @@ func (s *pasienRadioterapiService) GetListSelesaiLayanan(limit, offset, page int
 		for i, v := range kdUnitLayananArray {
 			kdUnitLayananArray[i] = strings.TrimSpace(v)
 		}
-		query = query.Where("kd_unit_layanan IN ?", kdUnitLayananArray)
+		query = query.Where("pasien_radioterapi.kd_unit_layanan IN ?", kdUnitLayananArray)
 	}
 	if kdInstalasi != "" {
-		query = query.Where("kd_instalasi = ?", kdInstalasi)
+		query = query.Where("pasien_radioterapi.kd_instalasi = ?", kdInstalasi)
 	}
 	if statusLayanan != "" {
-		query = query.Where("status_layanan = ?", statusLayanan)
+		query = query.Where("pasien_radioterapi.status_layanan = ?", statusLayanan)
 	}
 	if tanggalRegistrasi != "" {
-		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
+		query = query.Where("pasien_radioterapi.tanggal_registrasi = ?", tanggalRegistrasi)
 	} else if tanggalAwal != "" || tanggalAkhir != "" {
 		if tanggalAwal == "" || tanggalAkhir == "" {
 			return nil, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
 		}
 
-		query = query.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
+		query = query.Where("TO_DATE(pasien_radioterapi.tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
 			tanggalAwal, tanggalAkhir)
 	}
 
@@ -376,7 +376,7 @@ func (s *pasienRadioterapiService) GetListSelesaiLayanan(limit, offset, page int
 		query = query.Limit(limit).Offset(offset)
 	}
 
-	err = query.Order("created_at ASC").Find(&pasienRadioterapi).Error
+	err = query.Order("pasien_radioterapi.created_at ASC").Find(&pasienRadioterapi).Error
 	if err != nil {
 		return nil, 0, err
 	}
