@@ -61,6 +61,8 @@ type OrderLab struct {
 	Bangsa                string    `json:"bangsa"`
 	Suku                  string    `json:"suku"`
 	NoAntrianApm          string    `json:"no_antrian_apm" gorm:"column:no_antrian_apm;type:varchar(225);"`
+	SampleID              string    `json:"sample_id" gorm:"column:sample_id;type:varchar(255);"`
+	Specimen              string    `json:"specimen" gorm:"column:specimen;type:varchar(255);"`
 	CreatedAt             time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt             time.Time `json:"-" gorm:"autoUpdateTime"`
 }
