@@ -505,7 +505,7 @@ func (s *pasienRawatInapService) SendStatus(noRegistrasi string) error {
 	
 	_, err = s.nc.Request("sync.data", dataJson, 500*time.Millisecond)
 	if err != nil {
-		return fmt.Errorf("gagal mengirim status ke sync.data: %v", err)
+		log.Printf("gagal mengirim status ke sync.data: %v", err)
 	}
 
 	_, err = s.nc.Request("riwayat.kunjungan.status.pulang", dataJson, 500*time.Millisecond)
