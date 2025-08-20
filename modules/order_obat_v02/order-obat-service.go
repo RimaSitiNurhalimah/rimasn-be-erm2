@@ -251,6 +251,10 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 		return nil, fmt.Errorf("kd petugas medis tidak boleh 0")
 	}
 
+	// if input.TipePetugasMedis == "" {
+	// 	return nil, fmt.Errorf("tipe petugas medis tidak boleh kosong")
+	// }
+
 	if input.TipeOrder == "" {
 		return nil, fmt.Errorf("tipe order tidak boleh kosong")
 	}
@@ -321,7 +325,7 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 		}
 
 		if input.WaktuOrder == "" {
-			orderObat.WaktuOrder = now.Format("15:04:05")
+			orderObat.WaktuOrder = now.Format("15:04")
 		} else {
 			orderObat.WaktuOrder = input.WaktuOrder
 		}
