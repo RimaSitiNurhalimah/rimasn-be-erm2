@@ -251,9 +251,15 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 		return nil, fmt.Errorf("kd petugas medis tidak boleh 0")
 	}
 
-	// if input.TipePetugasMedis == "" {
-	// 	return nil, fmt.Errorf("tipe petugas medis tidak boleh kosong")
-	// }
+	if strings.ToLower(input.TujuanOrder) == "poli" {
+		if input.KdPoliFarmasi == 0 || input.PoliFarmasi == "" {
+			return nil, fmt.Errorf("Untuk tujuan poli, KdPoliFarmasi dan PoliFarmasi tidak boleh kosong")
+		}
+	} else if strings.ToLower(input.TujuanOrder) == "ruangan" {
+		if input.KdRuanganFarmasi == 0 || input.RuanganFarmasi == "" {
+			return nil, fmt.Errorf("Untuk tujuan ruangan, KdRuanganFarmasi dan RuanganFarmasi tidak boleh kosong")
+		}
+	}
 
 	if input.TipeOrder == "" {
 		return nil, fmt.Errorf("tipe order tidak boleh kosong")
