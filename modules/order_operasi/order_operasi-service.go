@@ -85,6 +85,7 @@ func (s *orderOperasiService) CreateOrderOperasi(input *OrderOperasiCreate) (*Or
 			NomorOrder:                    nomorOrder,
 			KDUnitBpjs:                    input.KDUnitBpjs,
 			NoRegistrasi:                  input.NoRegistrasi,
+			TanggalRegistrasi:             input.TanggalRegistrasi,
 			NoPesertaBpjs:                 input.NoPesertaBpjs,
 			KodeBooking:                   input.KodeBooking,
 			NoRm:                          input.NoRm,
@@ -144,6 +145,7 @@ func (s *orderOperasiService) CreateOrderOperasi(input *OrderOperasiCreate) (*Or
 
 	orderOperasi := OrderOperasi{
 		NomorOrder:                    nomorOrder,
+		TanggalRegistrasi:             input.TanggalRegistrasi,
 		KDUnitBpjs:                    input.KDUnitBpjs,
 		NoRegistrasi:                  input.NoRegistrasi,
 		NoPesertaBpjs:                 input.NoPesertaBpjs,
@@ -412,6 +414,7 @@ func (s *orderOperasiService) PublishOrder(nomorOrder string) error {
 		NamaDokterOperatorEmpat:       orderOperasi.NamaDokterOperatorEmpat,
 		KdDokterOperatorLima:          orderOperasi.KdDokterOperatorLima,
 		NamaDokterOperatorLima:        orderOperasi.NamaDokterOperatorLima,
+		TanggalRegistrasi:             orderOperasi.TanggalRegistrasi,
 		StatusOrder:                   "diajukan",
 		Diajukan:                      now.Format("02-01-2006 15:04:05"),
 	}
