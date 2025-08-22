@@ -6,6 +6,7 @@ import (
 
 type PasienOperasi struct {
 	NomorOrder                    string `json:"nomor_order" grom:"column:nomor_order;primaryKey"`
+	TanggalRegistrasi             string `json:"tanggal_registrasi" gorm:"column:tanggal_registrasi;type:varchar(20);default:null"`
 	KDUnitBpjs                    string `json:"kd_unit_bpjs" grom:"column:kd_unit_bpjs;type:varchar(255);"`
 	NoPesertaBpjs                 string `json:"no_peserta_bpjs" gorm:"type:varchar(30)"`
 	KodeBooking                   string `json:"kode_booking" gorm:"column:kode_booking;type:varchar(255);"`

@@ -21,7 +21,7 @@ type PasienOperasiService interface {
 		kdDokterAnestesi, kdRuangan, kdPerawatInstrumen, kdPerawatAsisten int64,
 		kdPenataAnestesi int64, kdUnitLayananDokterOperator, kdUnitLayanan, penataAnestesi string,
 		kdDokterOperatorDua, kdDokterOperatorTiga, kdDokterOperatorEmpat, kdDokterOperatorLima int64,
-		kdInstalasi int64) ([]PasienOperasi, int64, error)
+		kdInstalasi int64, tanggalRegistrasi string) ([]PasienOperasi, int64, error)
 	GetListOrderOperasi(noReg string, limit, offset, page int, search string, statusOrder string, kdDokterPengirim int64, noRm string) ([]PasienOperasi, int64, error)
 	UpdateDokterOperator(nomorOrder string, input *UpdateDokterOperator) (*PasienOperasi, error)
 	UpdateOperasi(nomorOrder string, input *UpdateOperasi) (*PasienOperasi, error)
@@ -193,7 +193,7 @@ func (s *pasienOperasiService) GetList(limit, offset, page int, search, noRegist
 	kdDokterAnestesi, kdRuangan, kdPerawatInstrumen, kdPerawatAsisten int64,
 	kdPenataAnestesi int64, kdUnitLayananDokterOperator, kdUnitLayanan, penataAnestesi string,
 	kdDokterOperatorDua, kdDokterOperatorTiga, kdDokterOperatorEmpat, kdDokterOperatorLima int64,
-	kdInstalasi int64) ([]PasienOperasi, int64, error) {
+	kdInstalasi int64, tanggalRegistrasi string) ([]PasienOperasi, int64, error) {
 
 	var orders []PasienOperasi
 	var totalRow int64
@@ -209,6 +209,10 @@ func (s *pasienOperasiService) GetList(limit, offset, page int, search, noRegist
 
 	if noRegistrasi != "" {
 		query = query.Where("no_registrasi = ?", noRegistrasi)
+	}
+
+	if tanggalRegistrasi != "" {
+		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
 	}
 
 	if statusOrder != "" {

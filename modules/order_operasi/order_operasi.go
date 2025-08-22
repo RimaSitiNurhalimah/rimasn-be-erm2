@@ -61,6 +61,7 @@ type OrderOperasi struct {
 	NamaRuanganOperasi            string    `json:"nama_ruangan_operasi" gorm:"column:nama_ruangan_operasi;type:varchar(255);"`
 	KdGedungOperasi               int64     `json:"kd_gedung_operasi" gorm:"column:kd_gedung_operasi;type:int;"`
 	NamaGedungOperasi             string    `json:"nama_gedung_operasi" gorm:"column:nama_gedung_operasi;type:varchar(255);"`
+	TanggalRegistrasi             string    `json:"tanggal_registrasi" gorm:"column:tanggal_registrasi;type:varchar(20);default:null"`
 	CreatedAt                     time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt                     time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -106,6 +107,7 @@ type OrderOperasiCreate struct {
 	NamaDokterOperatorEmpat       string `json:"nama_dokter_operator_empat"`
 	KdDokterOperatorLima          int64  `json:"kd_dokter_operator_lima"`
 	NamaDokterOperatorLima        string `json:"nama_dokter_operator_lima"`
+	TanggalRegistrasi             string `json:"tanggal_registrasi"`
 }
 
 type OrderOperasiUpdate struct {

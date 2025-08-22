@@ -44,6 +44,7 @@ func (c *PasienOperasiController) GetList(ctx *gin.Context) {
 	kdDokterOperatorTigaStr := ctx.Query("kd_dokter_operator_tiga")
 	kdDokterOperatorEmpatStr := ctx.Query("kd_dokter_operator_empat")
 	kdDokterOperatorLimaStr := ctx.Query("kd_dokter_operator_lima")
+	tanggalRegistrasi := ctx.Query("tanggal_registrasi")
 
 	limit := 10
 	offset := 0
@@ -158,7 +159,7 @@ func (c *PasienOperasiController) GetList(ctx *gin.Context) {
 		kdDokterAnestesi, kdRuangan,
 		kdPerawatInstrumen, kdPerawatAsisten,
 		kdPenataAnestesi, kdUnitLayananDokterOperator, kdUnitLayanan,
-		penataAnestesi, kdInstalasi, kdDokterOperatorDua, kdDokterOperatorTiga, kdDokterOperatorEmpat, kdDokterOperatorLima,
+		penataAnestesi, kdInstalasi, kdDokterOperatorDua, kdDokterOperatorTiga, kdDokterOperatorEmpat, kdDokterOperatorLima, tanggalRegistrasi,
 	)
 
 	if err != nil {
