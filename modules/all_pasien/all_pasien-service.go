@@ -302,8 +302,7 @@ func (s *allPasienService) GetListSelesaiLayanan(
 			all_pasien.no_rm ILIKE ? OR 
 			all_pasien.nama_pasien ILIKE ? OR 
 			all_pasien.no_registrasi ILIKE ? OR
-			all_pasien.no_sep ILIKE ?
-		`, "%"+search+"%", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+		`, "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
 
 	if kdDokter != 0 {
