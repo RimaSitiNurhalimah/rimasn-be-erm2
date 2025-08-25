@@ -3,6 +3,7 @@ package modules
 import (
 	"be-erm/helper"
 	"be-erm/modules/adime"
+	"be-erm/modules/all_pasien"
 	asesmenawaligd "be-erm/modules/asesmen_awal_igd"
 	asesmen_keperawatan "be-erm/modules/asesmen_awal_keperawatan_gawat_darurat"
 	asesmenawalmedisdpjp "be-erm/modules/asesmen_awal_medis_dpjp"
@@ -176,6 +177,7 @@ func (m *modules) Init() {
 	billingremun.NewBillingRemunServer(m.router, m.db).SetupRoutes(m.router)
 	resumemedishemodialisa.NewResumeMedisHemodialisaServer(api, m.db).Init()
 	asesmen_kefarmasian.NewAsesmenKefarmasianServer(api, m.db).Init()
+	allpasien.NewAllPasienServer(api, m.db, m.nc).Init()
 
 }
 

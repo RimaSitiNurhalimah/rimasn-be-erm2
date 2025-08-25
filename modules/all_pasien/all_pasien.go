@@ -1,0 +1,44 @@
+package allpasien
+
+import "time"
+
+type AllPasien struct {
+	NoRm                 string    `json:"no_rm" gorm:"type:text" required:"true"`
+	NamaPasien           string    `json:"nama_pasien" gorm:"type:text" required:"true"`
+	TanggalLahir         string    `json:"tanggal_lahir" gorm:"type:text"`
+	NoRegistrasi         string    `json:"no_registrasi" gorm:"type:text" required:"true"`
+	TanggalRegistrasi    string    `json:"tanggal_registrasi" gorm:"type:text" required:"true"`
+	JamMasuk             string    `json:"jam_masuk" gorm:"type:text" required:"true"`
+	TanggalPulang        string    `json:"tanggal_pulang" gorm:"type:text" required:"true"`
+	WaktuSelesaiLayanan  string    `json:"waktu_selesai_layanan" gorm:"type:text"`
+	StatusKedatangan     bool      `json:"status_kedatangan" gorm:"type:boolean;default:false"`
+	StatusSelesaiLayanan *bool     `json:"status_selesai_layanan" gorm:"type:boolean;default:false"`
+	KdInstalasi          int64     `json:"kd_instalasi" gorm:"type:int8" required:"true"`
+	Instalasi            string    `json:"instalasi" gorm:"type:text" required:"true"`
+	KdGedung             int       `json:"kd_gedung" gorm:"type:int"`
+	Gedung               string    `json:"gedung" gorm:"type:text"`
+	KdRuangan            int       `json:"kd_ruangan" gorm:"type:int"`
+	Ruangan              string    `json:"ruangan" gorm:"type:text"`
+	KdBed                int       `json:"kd_bed" gorm:"type:int"`
+	Bed                  string    `json:"bed" gorm:"type:text"`
+	KdUnitLayanan        string    `json:"kd_unit_layanan" gorm:"type:text" required:"true"`
+	UnitLayanan          string    `json:"unit_layanan" gorm:"type:text" required:"true"`
+	KDDokter             string    `json:"kd_dokter" gorm:"type:text" required:"true"`
+	Dokter               string    `json:"dokter" gorm:"type:text" required:"true"`
+	KDDokterBpjs         string    `json:"kd_dokter_bpjs"`
+	AsalPasien           string    `json:"asal_pasien"`
+	Cppt                 int64     `json:"cppt" gorm:"type:int8;default:0"`
+	OrderRadiologi       int64     `json:"order_radiologi" gorm:"type:int8;default:0"`
+	OrderLab             int64     `json:"order_lab" gorm:"type:int8;default:0"`
+	OrderObat            int64     `json:"order_obat" gorm:"type:int8;default:0"`
+	DiagnosaDokter       int64     `json:"diagnosa_dokter" gorm:"type:int8;default:0"`
+	DiagnosaPerawat      int64     `json:"diagnosa_perawat" gorm:"type:int8;default:0"`
+	TindakanCpptDokter   int64     `json:"tindakan_cppt_dokter" gorm:"type:int8;default:0"`
+	TindakanCpptPerawat  int64     `json:"tindakan_cppt_perawat" gorm:"type:int8;default:0"`
+	OrderBhp             int64     `json:"order_bhp" gorm:"type:int8;default:0"`
+	OrderAmhp            int64     `json:"order_amhp" gorm:"type:int8;default:0"`
+	Tindakan             int64     `json:"tindakan" gorm:"type:int8;default:0"`
+	StatusLayanan        string    `json:"status_layanan"`
+	CreatedAt            time.Time `json:"-" gorm:"autoCreateTime"`
+	UpdatedAt            time.Time `json:"-" gorm:"autoUpdateTime"`
+}
