@@ -323,8 +323,8 @@ func (s *pengkajianAwalPsikiatriService) GetList(limit, offset, page int, noRegi
 
 	if search != "" {
 		searchLower := strings.ToLower(search)
-		query = query.Where("LOWER(nama_pasien) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ? OR LOWER(keluhan_utama) LIKE ? OR LOWER(diagnosa_rujukan) LIKE ? OR LOWER(riwayat_penyakit_lalu_ket) LIKE ? OR LOWER(riwayat_penyakit_lalu) LIKE ? OR LOWER(risiko_jatuh) LIKE ? OR LOWER(nama_pasien) LIKE ? OR LOWER(aktivitas_mobilisasi)",
-			"%"+searchLower+"%", "%"+searchLower+"%", "%"+searchLower+"%", "%"+searchLower+"%", "%"+searchLower+"%", "%"+searchLower+"%", "%"+searchLower+"%", "%"+searchLower+"%", "%"+searchLower+"%" ,"%"+searchLower+"%" )
+		query = query.Where("LOWER(nama_pasien) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ? OR LOWER(keluhan_utama) LIKE ? OR LOWER(diagnosa_rujukan) LIKE ? OR LOWER(riwayat_penyakit_lalu_ket) LIKE ? OR LOWER(riwayat_penyakit_lalu) LIKE ? OR LOWER(risiko_jatuh) LIKE ? OR LOWER(aktivitas_mobilisasi) LIKE ?",
+			"%"+searchLower+"%", "%"+searchLower+"%", "%"+searchLower+"%", "%"+searchLower+"%", "%"+searchLower+"%", "%"+searchLower+"%", "%"+searchLower+"%", "%"+searchLower+"%", "%"+searchLower+"%")
 	}
 
 	if err := query.Count(&total).Error; err != nil {
