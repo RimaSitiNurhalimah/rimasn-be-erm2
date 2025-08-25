@@ -9,8 +9,8 @@ import (
 )
 
 type AllPasienService interface {
-	GetList(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, tanggalRegistrasi string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) ([]AllPasien, int64, error)
-	GetListSelesaiLayanan(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, caraBayar string, tanggalRegistrasi string, statusSelesaiLayanan *bool, statusLayanan string) ([]AllPasien, int64, error)
+	GetList(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, tanggalRegistrasi string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string, kdInstalasiTujuan string, kdUnitLayananTujuan string, kdDokterTujuan string, kdDokterBpjsTujuan string) ([]AllPasien, int64, error)
+	GetListSelesaiLayanan(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, caraBayar string, tanggalRegistrasi string, statusSelesaiLayanan *bool, statusLayanan string, kdInstalasiTujuan string, kdUnitLayananTujuan string, kdDokterTujuan string, kdDokterBpjsTujuan string) ([]AllPasien, int64, error)
 }
 
 type allPasienService struct {
@@ -35,6 +35,10 @@ func (s *allPasienService) GetList(
 	tanggalAwal, tanggalAkhir, tanggalRegistrasi string, statusSelesaiLayanan *bool,
 	statusLayanan string,
 	caraBayar string,
+	kdInstalasiTujuan string,
+	kdUnitLayananTujuan string,
+	kdDokterTujuan string,
+	kdDokterBpjsTujuan string,
 ) ([]AllPasien, int64, error) {
 	var allPasien []AllPasien
 	var totalRow int64
@@ -182,14 +186,12 @@ func (s *allPasienService) GetList(
 	) koding_count ON koding_count.no_registrasi = all_pasien.no_registrasi
 `)
 
-	// Apply filters
 	if search != "" {
 		query = query.Where(`
 			all_pasien.no_rm ILIKE ? OR 
 			all_pasien.nama_pasien ILIKE ? OR 
-			all_pasien.no_registrasi ILIKE ? OR
-			all_pasien.no_sep ILIKE ?
-		`, "%"+search+"%", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+			all_pasien.no_registrasi ILIKE ? 
+		`, "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
 
 	if kdDokter != 0 {
@@ -228,13 +230,27 @@ func (s *allPasienService) GetList(
 		query = query.Where("all_pasien.cara_bayar = ?", caraBayar)
 	}
 
-	// Get total count
+	if kdInstalasiTujuan != "" {
+		query = query.Where("all_pasien.kd_instalasi_tujuan = ?", kdInstalasiTujuan)
+	}
+
+	if kdUnitLayananTujuan != "" {
+		query = query.Where("all_pasien.kd_unit_layanan_tujuan = ?", kdUnitLayananTujuan)
+	}
+
+	if kdDokterTujuan != "" {
+		query = query.Where("all_pasien.kd_dokter_tujuan = ?", kdDokterTujuan)
+	}
+
+	if kdDokterBpjsTujuan != "" {
+		query = query.Where("all_pasien.kd_dokter_bpjs_tujuan = ?", kdDokterBpjsTujuan)
+	}
+
 	err := query.Count(&totalRow).Error
 	if err != nil {
 		return nil, 0, err
 	}
 
-	// Apply pagination
 	if limit > 0 {
 		query = query.Limit(limit)
 	}
@@ -242,10 +258,8 @@ func (s *allPasienService) GetList(
 		query = query.Offset(offset)
 	}
 
-	// Order by
 	query = query.Order("all_pasien.tanggal_registrasi DESC, all_pasien.jam_masuk DESC")
 
-	// Execute query
 	err = query.Find(&allPasien).Error
 	if err != nil {
 		return nil, 0, err
@@ -264,6 +278,10 @@ func (s *allPasienService) GetListSelesaiLayanan(
 	tanggalRegistrasi string,
 	statusSelesaiLayanan *bool,
 	statusLayanan string,
+	kdInstalasiTujuan string,
+	kdUnitLayananTujuan string,
+	kdDokterTujuan string,
+	kdDokterBpjsTujuan string,
 ) ([]AllPasien, int64, error) {
 	var allPasien []AllPasien
 	var totalRow int64
@@ -277,10 +295,8 @@ func (s *allPasienService) GetListSelesaiLayanan(
 	}
 
 	query := s.db.Model(&AllPasien{})
-	// Filter untuk pasien yang sudah selesai layanan
 	query = query.Where("all_pasien.status_selesai_layanan = ?", true)
 
-	// Apply filters
 	if search != "" {
 		query = query.Where(`
 			all_pasien.no_rm ILIKE ? OR 
@@ -326,13 +342,27 @@ func (s *allPasienService) GetListSelesaiLayanan(
 		query = query.Where("all_pasien.cara_bayar = ?", caraBayar)
 	}
 
-	// Get total count
+	if kdInstalasiTujuan != "" {
+		query = query.Where("all_pasien.kd_instalasi_tujuan = ?", kdInstalasiTujuan)
+	}
+
+	if kdUnitLayananTujuan != "" {
+		query = query.Where("all_pasien.kd_unit_layanan_tujuan = ?", kdUnitLayananTujuan)
+	}
+
+	if kdDokterTujuan != "" {
+		query = query.Where("all_pasien.kd_dokter_tujuan = ?", kdDokterTujuan)
+	}
+
+	if kdDokterBpjsTujuan != "" {
+		query = query.Where("all_pasien.kd_dokter_bpjs_tujuan = ?", kdDokterBpjsTujuan)
+	}
+
 	err := query.Count(&totalRow).Error
 	if err != nil {
 		return nil, 0, err
 	}
 
-	// Apply pagination
 	if limit > 0 {
 		query = query.Limit(limit)
 	}
@@ -340,10 +370,8 @@ func (s *allPasienService) GetListSelesaiLayanan(
 		query = query.Offset(offset)
 	}
 
-	// Order by
 	query = query.Order("all_pasien.tanggal_registrasi DESC, all_pasien.jam_masuk DESC")
 
-	// Execute query
 	err = query.Find(&allPasien).Error
 	if err != nil {
 		return nil, 0, err
