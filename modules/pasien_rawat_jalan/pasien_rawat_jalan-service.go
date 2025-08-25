@@ -60,7 +60,6 @@ func (s *pasienRawatJalanService) GetList(
 	statusLayanan string,
 	caraBayar string,
 ) ([]PasienRawatJalan, int64, error) {
-	// Optimasi query tanpa cache - menggunakan database indexing dan query optimization
 
 	var pasienRawatJalan []PasienRawatJalan
 	var totalRow int64

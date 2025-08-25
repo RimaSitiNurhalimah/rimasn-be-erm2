@@ -5,6 +5,7 @@ import "time"
 type AllPasien struct {
 	NoRm                 string    `json:"no_rm" gorm:"type:text" required:"true"`
 	NamaPasien           string    `json:"nama_pasien" gorm:"type:text" required:"true"`
+	JenisKelamin         string    `json:"jenis_kelamin"`
 	TanggalLahir         string    `json:"tanggal_lahir" gorm:"type:text"`
 	NoRegistrasi         string    `json:"no_registrasi" gorm:"type:text" required:"true"`
 	TanggalRegistrasi    string    `json:"tanggal_registrasi" gorm:"type:text" required:"true"`
@@ -39,6 +40,13 @@ type AllPasien struct {
 	OrderAmhp            int64     `json:"order_amhp" gorm:"type:int8;default:0"`
 	Tindakan             int64     `json:"tindakan" gorm:"type:int8;default:0"`
 	StatusLayanan        string    `json:"status_layanan"`
+	KdInstalasiTujuan    int       `json:"kd_instalasi_tujuan" gorm:"type:int8"`
+	NamaInstalasiTujuan  string    `json:"nama_instalasi_tujuan" gorm:"type:varchar(255)"`
+	KdUnitLayananTujuan  int       `json:"kd_unit_layanan_tujuan" gorm:"type:int8"`
+	UnitLayananTujuan    string    `json:"unit_layanan_tujuan" gorm:"type:varchar(255)"`
+	KdDokterTujuan       int       `json:"kd_dokter_tujuan" gorm:"type:int4"`
+	KdDokterBpjsTujuan   string    `json:"kd_dokter_bpjs_tujuan" gorm:"type:varchar(255)"`
+	DokterTujuan         string    `json:"dokter_tujuan" gorm:"type:varchar(255)"`
 	CreatedAt            time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt            time.Time `json:"-" gorm:"autoUpdateTime"`
 }
