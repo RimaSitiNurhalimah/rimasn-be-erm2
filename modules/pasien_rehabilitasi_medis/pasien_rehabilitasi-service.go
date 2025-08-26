@@ -491,10 +491,9 @@ func (s *pasienRehabilitasiMedisService) UpdateStatus(noRegistrasi string, statu
 		log.Printf("[INFO] Mencoba update waktu antrian untuk kode booking: %s", pasien.KodeBooking)
 		log.Printf("[INFO] JenisResep yang akan dikirim ke update waktu: '%s'", jenisResep)
 
-		// Untuk rehabilitasi medis, selalu gunakan onsite karena tidak ada field daftar
-		// atau bisa disesuaikan dengan kebutuhan bisnis
-		if true { // Asumsi selalu onsite untuk rehabilitasi medis
-			statusPendaftaran, err := s.simrs.GetStatusPendaftaran(1)
+		// Gunakan field daftar untuk menentukan apakah onsite atau online
+		if pasien.Daftar == "onsite" || pasien.Daftar == "Onsite" || pasien.Daftar == "ONSITE" {
+			statusPendaftaran, err := s.simrs.GetStatusPendaftaran(4)
 			if err != nil {
 				log.Printf("[ERROR] Gagal mendapatkan status pendaftaran: %v", err)
 			} else if statusPendaftaran.Status == "on" || statusPendaftaran.Status == "On" {
@@ -589,6 +588,8 @@ func (s *pasienRehabilitasiMedisService) UpdateStatus(noRegistrasi string, statu
 					}
 				}
 			}
+		} else {
+			log.Printf("[INFO] Skip update waktu antrian karena daftar bukan onsite: %s", pasien.Daftar)
 		}
 	}
 

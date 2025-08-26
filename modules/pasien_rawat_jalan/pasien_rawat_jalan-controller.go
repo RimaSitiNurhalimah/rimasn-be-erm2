@@ -28,6 +28,7 @@ type PasienRawatJalanControllerInterface interface {
 	GetStatusByNoReg(ctx *gin.Context)
 	BatalKirimCasemix(ctx *gin.Context)
 	GetListBelumLengkap(ctx *gin.Context)
+	GetPasienPerDPJP(ctx *gin.Context)
 }
 
 type PasienRawatJalanController struct {
@@ -92,12 +93,11 @@ func (c *PasienRawatJalanController) BatchUpdateStatus(ctx *gin.Context) {
 		return
 	}
 
-	// Return response lengkap dengan detail success dan failed
 	ctx.JSON(http.StatusOK, gin.H{
 		"message": "Batch update status selesai",
 		"data": gin.H{
-			"berhasil":       response.Success,
-			"gagal":        response.Failed,
+			"berhasil": response.Success,
+			"gagal":    response.Failed,
 		},
 	})
 }
@@ -752,6 +752,30 @@ func (c *PasienRawatJalanController) GetListBelumLengkap(ctx *gin.Context) {
 	}{
 		TotalRow: totalRow,
 		Data:     rawatjalan,
+	}
+
+	ctx.JSON(http.StatusOK, response)
+}
+
+func (c *PasienRawatJalanController) GetPasienPerDPJP(ctx *gin.Context) {
+	tanggalAwal := ctx.Query("tanggal_awal")
+	tanggalAkhir := ctx.Query("tanggal_akhir")
+	tanggalRegistrasi := ctx.Query("tanggal_registrasi")
+	kdDokterStr := ctx.Query("kd_dokter")
+	caraBayar := ctx.Query("cara_bayar")
+
+	var kdDokter int64
+	if kdDokterStr != "" {
+		kd, err := strconv.ParseInt(kdDokterStr, 10, 64)
+		if err == nil {
+			kdDokter = kd
+		}
+	}
+
+	response, err := c.service.GetPasienPerDPJP(tanggalAwal, tanggalAkhir, tanggalRegistrasi, kdDokter, caraBayar)
+	if err != nil {
+		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		return
 	}
 
 	ctx.JSON(http.StatusOK, response)
