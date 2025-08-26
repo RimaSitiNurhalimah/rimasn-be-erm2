@@ -35,6 +35,7 @@ type PasienRawatJalanService interface {
 	SelesaiLayanan(noRegistrasi string) error
 	GetStatusByNoReg(noReg string) (map[string]interface{}, error)
 	BatalKirimCasemix(noRegistrasi string) error
+	GetPasienPerDPJP(tanggalAwal, tanggalAkhir, tanggalRegistrasi string, kdDokter int64) (GetPasienPerDPJPResponse, error)
 }
 
 type pasienRawatJalanService struct {
@@ -1997,4 +1998,73 @@ func (s *pasienRawatJalanService) BatchUpdateStatus(payload BatchUpdateStatusPay
 	response.FailedCount = len(response.Failed)
 
 	return response, nil
+}
+
+func (s *pasienRawatJalanService) GetPasienPerDPJP(tanggalAwal, tanggalAkhir, tanggalRegistrasi string, kdDokter int64) (GetPasienPerDPJPResponse, error) {
+	var result GetPasienPerDPJPResponse
+
+	query := s.db.Model(&PasienRawatJalan{}).
+		Select(`
+			COALESCE(kd_dokter, 0) as kd_dokter,
+			COALESCE(MAX(dokter), '') as dokter,
+			COALESCE(MAX(kd_dokter_bpjs), '') as kd_dokter_bpjs,
+			COUNT(*) as jumlah_pasien,
+			COUNT(CASE WHEN status_verifikator = true THEN 1 END) as sudah_verifikasi,
+			COUNT(CASE WHEN status_verifikator = false OR status_verifikator IS NULL THEN 1 END) as blm_verifikasi
+		`).
+		Where("status_kedatangan = ?", true).
+		Where("kd_dokter IS NOT NULL AND kd_dokter > 0")
+
+	if tanggalAwal != "" && tanggalAkhir != "" {
+		query = query.Where("tanggal_registrasi BETWEEN ? AND ?", tanggalAwal, tanggalAkhir)
+	}
+
+	if tanggalRegistrasi != "" {
+		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
+	}
+
+	if kdDokter > 0 {
+		query = query.Where("kd_dokter = ?", kdDokter)
+	}
+
+	query = query.Group("kd_dokter").Order("jumlah_pasien DESC")
+
+	rows, err := query.Rows()
+	if err != nil {
+		return result, fmt.Errorf("gagal execute query: %v", err)
+	}
+	defer rows.Close()
+
+	var data []PasienPerDPJP
+	no := 1
+
+	for rows.Next() {
+		var kdDokter int64
+		var dokter, kdDokterBpjs string
+		var jumlahPasien, sudahVerifikasi, blmVerifikasi int64
+
+		if err := rows.Scan(&kdDokter, &dokter, &kdDokterBpjs, &jumlahPasien, &sudahVerifikasi, &blmVerifikasi); err != nil {
+			return result, fmt.Errorf("gagal scan row: %v", err)
+		}
+
+		data = append(data, PasienPerDPJP{
+			No:              no,
+			KDDokter:        kdDokter,
+			Dokter:          dokter,
+			KDDokterBpjs:    kdDokterBpjs,
+			JumlahPasien:    jumlahPasien,
+			SudahVerifikasi: sudahVerifikasi,
+			BlmVerifikasi:   blmVerifikasi,
+		})
+		no++
+	}
+
+	if err := rows.Err(); err != nil {
+		return result, fmt.Errorf("error iterating rows: %v", err)
+	}
+
+	result.Data = data
+	result.Total = len(data)
+
+	return result, nil
 }

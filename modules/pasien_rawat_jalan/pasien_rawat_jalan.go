@@ -100,12 +100,10 @@ type PasienRawatJalanStatusPasien struct {
 	KeteranganKoreksi string `json:"keterangan_koreksi"`
 }
 
-// BatchUpdateStatusPayload untuk menerima array dari data lengkap
 type BatchUpdateStatusPayload struct {
 	Data []BatchUpdateStatusItem `json:"data" binding:"required"`
 }
 
-// BatchUpdateStatusItem untuk item individual dalam batch update
 type BatchUpdateStatusItem struct {
 	NoRegistrasi        string `json:"no_registrasi" binding:"required"`
 	TanggalPulang       string `json:"tanggal_pulang" binding:"required"`
@@ -118,7 +116,6 @@ type BatchUpdateStatusItem struct {
 	SelesaiDengan       string `json:"selesai_dengan"`
 }
 
-// BatchUpdateStatusResponse untuk response dari batch update
 type BatchUpdateStatusResponse struct {
 	Success      []string           `json:"success"`
 	Failed       []BatchUpdateError `json:"failed"`
@@ -127,8 +124,22 @@ type BatchUpdateStatusResponse struct {
 	FailedCount  int                `json:"failed_count"`
 }
 
-// BatchUpdateError untuk error detail dalam batch update
 type BatchUpdateError struct {
 	NoRegistrasi string `json:"no_registrasi"`
 	Error        string `json:"error"`
+}
+
+type PasienPerDPJP struct {
+	No              int    `json:"no"`
+	KDDokter        int64  `json:"kd_dokter"`
+	Dokter          string `json:"dokter"`
+	KDDokterBpjs    string `json:"kd_dokter_bpjs"`
+	JumlahPasien    int64  `json:"jumlah_pasien"`
+	SudahVerifikasi int64  `json:"sudah_verifikasi"`
+	BlmVerifikasi   int64  `json:"blm_verifikasi"`
+}
+
+type GetPasienPerDPJPResponse struct {
+	Data  []PasienPerDPJP `json:"data"`
+	Total int             `json:"total"`
 }
