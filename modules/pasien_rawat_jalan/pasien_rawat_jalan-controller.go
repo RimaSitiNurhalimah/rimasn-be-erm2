@@ -763,6 +763,38 @@ func (c *PasienRawatJalanController) GetPasienPerDPJP(ctx *gin.Context) {
 	tanggalRegistrasi := ctx.Query("tanggal_registrasi")
 	kdDokterStr := ctx.Query("kd_dokter")
 	caraBayar := ctx.Query("cara_bayar")
+	search := ctx.Query("search")
+	limitStr := ctx.Query("limit")
+	pageStr := ctx.Query("page")
+
+	limit := 10
+	page := 1
+
+	if limitStr != "" {
+		if l, err := strconv.Atoi(limitStr); err == nil && l > 0 {
+			limit = l
+		}
+	}
+
+	if pageStr != "" {
+		if p, err := strconv.Atoi(pageStr); err == nil && p > 0 {
+			page = p
+		}
+	}
+
+	// Validasi format tanggal
+	if tanggalAwal != "" && !isValidDateFormat(tanggalAwal) {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format tanggal_awal tidak valid. Gunakan format DD-MM-YYYY (contoh: 21-03-2025)"})
+		return
+	}
+	if tanggalAkhir != "" && !isValidDateFormat(tanggalAkhir) {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format tanggal_akhir tidak valid. Gunakan format DD-MM-YYYY (contoh: 21-03-2025)"})
+		return
+	}
+	if tanggalRegistrasi != "" && !isValidDateFormat(tanggalRegistrasi) {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format tanggal_registrasi tidak valid. Gunakan format DD-MM-YYYY (contoh: 21-03-2025)"})
+		return
+	}
 
 	var kdDokter int64
 	if kdDokterStr != "" {
@@ -772,11 +804,40 @@ func (c *PasienRawatJalanController) GetPasienPerDPJP(ctx *gin.Context) {
 		}
 	}
 
-	response, err := c.service.GetPasienPerDPJP(tanggalAwal, tanggalAkhir, tanggalRegistrasi, kdDokter, caraBayar)
+	response, err := c.service.GetPasienPerDPJP(tanggalAwal, tanggalAkhir, tanggalRegistrasi, kdDokter, caraBayar, search, limit, page)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return
 	}
 
 	ctx.JSON(http.StatusOK, response)
+}
+
+func isValidDateFormat(dateStr string) bool {
+	if len(dateStr) != 10 {
+		return false
+	}
+
+	if dateStr[2] != '-' || dateStr[5] != '-' {
+		return false
+	}
+
+	for i := 0; i < 10; i++ {
+		if i == 2 || i == 5 {
+			continue
+		}
+		if dateStr[i] < '0' || dateStr[i] > '9' {
+			return false
+		}
+	}
+
+	day := int(dateStr[0]-'0')*10 + int(dateStr[1]-'0')
+	month := int(dateStr[3]-'0')*10 + int(dateStr[4]-'0')
+	year := int(dateStr[6]-'0')*1000 + int(dateStr[7]-'0')*100 + int(dateStr[8]-'0')*10 + int(dateStr[9]-'0')
+
+	if day < 1 || day > 31 || month < 1 || month > 12 || year < 1900 || year > 2100 {
+		return false
+	}
+
+	return true
 }
