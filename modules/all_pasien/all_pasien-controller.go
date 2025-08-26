@@ -42,6 +42,7 @@ func (c *AllPasienController) GetList(ctx *gin.Context) {
 	kdUnitLayananTujuan := ctx.Query("kd_unit_layanan_tujuan")
 	kdDokterTujuan := ctx.Query("kd_dokter_tujuan")
 	kdDokterBpjsTujuan := ctx.Query("kd_dokter_bpjs_tujuan")
+	asalPasien := ctx.Query("asal_pasien")
 
 	limit := 10
 	offset := 0
@@ -96,6 +97,7 @@ func (c *AllPasienController) GetList(ctx *gin.Context) {
 		kdUnitLayananTujuan,
 		kdDokterTujuan,
 		kdDokterBpjsTujuan,
+		asalPasien,
 	)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -133,6 +135,7 @@ func (c *AllPasienController) GetListSelesaiLayanan(ctx *gin.Context) {
 	kdUnitLayananTujuan := ctx.Query("kd_unit_layanan_tujuan")
 	kdDokterTujuan := ctx.Query("kd_dokter_tujuan")
 	kdDokterBpjsTujuan := ctx.Query("kd_dokter_bpjs_tujuan")
+	asalPasien := ctx.Query("asal_pasien")
 
 	var statusSelesaiLayanan *bool
 
@@ -186,6 +189,7 @@ func (c *AllPasienController) GetListSelesaiLayanan(ctx *gin.Context) {
 		kdUnitLayananTujuan,
 		kdDokterTujuan,
 		kdDokterBpjsTujuan,
+		asalPasien,
 	)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})

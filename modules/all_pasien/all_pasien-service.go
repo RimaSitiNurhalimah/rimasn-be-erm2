@@ -9,8 +9,8 @@ import (
 )
 
 type AllPasienService interface {
-	GetList(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, tanggalRegistrasi string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string, kdInstalasiTujuan string, kdUnitLayananTujuan string, kdDokterTujuan string, kdDokterBpjsTujuan string) ([]AllPasien, int64, error)
-	GetListSelesaiLayanan(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, caraBayar string, tanggalRegistrasi string, statusSelesaiLayanan *bool, statusLayanan string, kdInstalasiTujuan string, kdUnitLayananTujuan string, kdDokterTujuan string, kdDokterBpjsTujuan string) ([]AllPasien, int64, error)
+	GetList(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, tanggalRegistrasi string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string, kdInstalasiTujuan string, kdUnitLayananTujuan string, kdDokterTujuan string, kdDokterBpjsTujuan string, asalPasien string) ([]AllPasien, int64, error)
+	GetListSelesaiLayanan(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, caraBayar string, tanggalRegistrasi string, statusSelesaiLayanan *bool, statusLayanan string, kdInstalasiTujuan string, kdUnitLayananTujuan string, kdDokterTujuan string, kdDokterBpjsTujuan string, asalPasien string) ([]AllPasien, int64, error)
 }
 
 type allPasienService struct {
@@ -38,7 +38,7 @@ func (s *allPasienService) GetList(
 	kdInstalasiTujuan string,
 	kdUnitLayananTujuan string,
 	kdDokterTujuan string,
-	kdDokterBpjsTujuan string,
+	kdDokterBpjsTujuan string, asalPasien string,
 ) ([]AllPasien, int64, error) {
 	var allPasien []AllPasien
 	var totalRow int64
@@ -198,6 +198,10 @@ func (s *allPasienService) GetList(
 		query = query.Where("all_pasien.kd_dokter = ?", kdDokter)
 	}
 
+	if asalPasien != "" {
+		query = query.Where("LOWER(all_pasien.asal_pasien) = LOWER(?)", asalPasien)
+	}
+
 	if dokter != "" {
 		query = query.Where("all_pasien.dokter ILIKE ?", "%"+dokter+"%")
 	}
@@ -282,6 +286,7 @@ func (s *allPasienService) GetListSelesaiLayanan(
 	kdUnitLayananTujuan string,
 	kdDokterTujuan string,
 	kdDokterBpjsTujuan string,
+	asalPasien string,
 ) ([]AllPasien, int64, error) {
 	var allPasien []AllPasien
 	var totalRow int64
@@ -303,6 +308,10 @@ func (s *allPasienService) GetListSelesaiLayanan(
 			all_pasien.nama_pasien ILIKE ? OR 
 			all_pasien.no_registrasi ILIKE ? OR
 		`, "%"+search+"%", "%"+search+"%", "%"+search+"%")
+	}
+
+	if asalPasien != "" {
+		query = query.Where("LOWER(all_pasien.asal_pasien) = LOWER(?)", asalPasien)
 	}
 
 	if kdDokter != 0 {
