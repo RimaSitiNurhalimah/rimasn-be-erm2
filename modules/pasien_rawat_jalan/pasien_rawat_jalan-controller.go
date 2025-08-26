@@ -93,7 +93,6 @@ func (c *PasienRawatJalanController) BatchUpdateStatus(ctx *gin.Context) {
 		return
 	}
 
-	// Return response lengkap dengan detail success dan failed
 	ctx.JSON(http.StatusOK, gin.H{
 		"message": "Batch update status selesai",
 		"data": gin.H{
