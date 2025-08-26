@@ -59,6 +59,9 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, erro
 	if input.NamaDokter == "" {
 		return nil, fmt.Errorf("nama dokter tidak boleh kosong")
 	}
+	if input.JenisKelamin == "" {
+		return nil, fmt.Errorf("jenis kelamin tidak boleh kosong")
+	}
 
 	maxRetries := 3
 	for i := 0; i < maxRetries; i++ {
