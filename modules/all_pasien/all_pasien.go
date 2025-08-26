@@ -20,6 +20,8 @@ type AllPasien struct {
 	Gedung                  string    `json:"gedung" gorm:"type:text"`
 	KdRuangan               int       `json:"kd_ruangan" gorm:"type:int"`
 	Ruangan                 string    `json:"ruangan" gorm:"type:text"`
+	KdKamar                 int       `json:"kd_kamar" gorm:"type:int"`
+	Kamar                   string    `json:"kamar" gorm:"type:text"`
 	KdBed                   int       `json:"kd_bed" gorm:"type:int"`
 	Bed                     string    `json:"bed" gorm:"type:text"`
 	KdUnitLayanan           string    `json:"kd_unit_layanan" gorm:"type:text" required:"true"`
