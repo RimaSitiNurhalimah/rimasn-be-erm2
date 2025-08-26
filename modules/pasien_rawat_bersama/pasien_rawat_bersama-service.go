@@ -1,6 +1,7 @@
 package pasienrawatbersama
 
 import (
+	"encoding/json"
 	"errors"
 	"fmt"
 	"time"
@@ -20,6 +21,7 @@ type PasienRawatBersamaService interface {
 	GetPasienRawatBersamaById(id string) (*PasienRawatBersama, error)
 	GetPasienRawatBersamaByNoRegistrasi(noRegistrasi string) (*PasienRawatBersama, error)
 	SendPasienRawatBersama(id string) error
+	SendAllData(id string) error
 }
 
 type ListPasienRawatBersamaParams struct {
@@ -317,6 +319,10 @@ func (s *pasienRawatBersamaService) KirimPasienRawatBersama(id string) error {
 		return fmt.Errorf("gagal memperbarui status_invite: %v", err)
 	}
 
+	// if err := s.SendAllData(id); err != nil {
+	// 	fmt.Printf("[WARN] Gagal mengirim status melalui NATS: %v\n", err)
+	// }
+
 	return nil
 }
 
@@ -379,6 +385,10 @@ func (s *pasienRawatBersamaService) SendPasienRawatBersama(id string) error {
 		return fmt.Errorf("gagal mengupdate status rawat bersama: %v", err)
 	}
 
+	// if err := s.SendAllData(id); err != nil {
+	// 	fmt.Printf("[WARN] Gagal mengirim status melalui NATS: %v\n", err)
+	// }
+
 	return nil
 }
 
@@ -427,6 +437,10 @@ func (s *pasienRawatBersamaService) UpdateStatusSelesaiLayanan(id string) error 
 		return fmt.Errorf("data rawat bersama dengan id %s tidak ditemukan", id)
 	}
 
+	// if err := s.SendAllData(id); err != nil {
+	// 	fmt.Printf("[WARN] Gagal mengirim status melalui NATS: %v\n", err)
+	// }
+
 	return nil
 }
 
@@ -460,32 +474,28 @@ func (s *pasienRawatBersamaService) GetPasienRawatBersamaByNoRegistrasi(noRegist
 	return &pasienRawatBersama, nil
 }
 
-// func (s *pasienRawatBersamaService) SendStatus(id string) error {
-// 	if id == "" {
-// 		return fmt.Errorf("id tidak boleh kosong")
-// 	}
+func (s *pasienRawatBersamaService) SendAllData(id string) error {
+	if id == "" {
+		return fmt.Errorf("id tidak boleh kosong")
+	}
 
-// 	var pasienRawatBersama PasienRawatBersama
-// 	if err := s.database.Table("erm.pasien_rawat_bersama").
-// 		Where("id = ?", id).
-// 		First(&pasienRawatBersama).Error; err != nil {
-// 		return fmt.Errorf("gagal mendapatkan data pasien rawat bersama: %v", err)
-// 	}
+	var pasienRawatBersama PasienRawatBersama
+	if err := s.database.Table("erm.pasien_rawat_bersama").
+		Where("id = ?", id).
+		First(&pasienRawatBersama).Error; err != nil {
+		return fmt.Errorf("gagal mendapatkan data pasien rawat bersama: %v", err)
+	}
 
-// 	payload := PasienRawatBersamaStatus{
-// 		NoRegistrasi:         pasienRawatBersama.NoRegistrasi,
-// 		StatusSelesaiLayanan: pasienRawatBersama.StatusSelesaiLayanan,
-// 	}
+	dataJson, err := json.Marshal(pasienRawatBersama)
+	if err != nil {
+		return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err)
+	}
 
-// 	dataJson, err := json.Marshal(payload)
-// 	if err != nil {
-// 		return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err)
-// 	}
+	_, err = s.nc.Request("terima.rawat.bersama", dataJson, 500*time.Millisecond)
+	if err != nil {
+		return fmt.Errorf("gagal mengirim data ke terima.rawat.bersama: %v", err)
+	}
 
-// 	_, err = s.nc.Request("konsul.status", dataJson, 500*time.Millisecond)
-// 	if err != nil {
-// 		return fmt.Errorf("gagal mengirim status ke konsul.status: %v", err)
-// 	}
 
-// 	return nil
-// }
+	return nil
+}

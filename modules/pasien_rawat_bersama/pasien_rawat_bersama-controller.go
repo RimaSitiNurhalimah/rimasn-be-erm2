@@ -164,6 +164,7 @@ func (c *PasienRawatBersamaController) UpdatePasienRawatBersamaResponse(ctx *gin
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
+	
 
 	ctx.JSON(http.StatusOK, gin.H{"message": "Rawat bersama berhasil dikirim"})
 }
@@ -225,8 +226,6 @@ func (c *PasienRawatBersamaController) UpdateStatusSelesaiLayanan(ctx *gin.Conte
 		return
 	}
 
-	// tindakan := c.tindakanService.SendByNoReg(noRegistrasi)
-
 	pasienRawatBersama, err := c.service.GetPasienRawatBersamaById(id)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
@@ -235,8 +234,7 @@ func (c *PasienRawatBersamaController) UpdateStatusSelesaiLayanan(ctx *gin.Conte
 
 	ctx.JSON(http.StatusOK, gin.H{
 		"message": "Status selesai layanan berhasil diperbarui",
-		// "tindakan": tindakan,
-		"data": pasienRawatBersama,
+		"data":    pasienRawatBersama,
 	})
 }
 
