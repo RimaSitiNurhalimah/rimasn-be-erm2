@@ -130,20 +130,20 @@ type BatchUpdateError struct {
 }
 
 type PasienPerDPJP struct {
-	No              int                   `json:"no"`
-	KDDokter        int64                 `json:"kd_dokter"`
-	Dokter          string                `json:"dokter"`
-	KDDokterBpjs    string                `json:"kd_dokter_bpjs"`
-	JumlahPasien    int64                 `json:"jumlah_pasien"`
-	SudahVerifikasi int64                 `json:"sudah_verifikasi"`
-	BlmVerifikasi   int64                 `json:"blm_verifikasi"`
-	RawatJalan      RawatJalanBreakdown   `json:"rawat_jalan"`
-	RawatInap       RawatInapBreakdown    `json:"rawat_inap"`
-	Hemodialisa     HemodialisaBreakdown  `json:"hemodialisa"`
-	Kemoterapi      KemoterapiBreakdown   `json:"kemoterapi"`
-	Rehabilitasi    RehabilitasiBreakdown `json:"rehabilitasi"`
-	Radioterapi     RadioterapiBreakdown  `json:"radioterapi"`
-	IGD             IGDBreakdown          `json:"igd"`
+	KDDokter        int64  `json:"kd_dokter"`
+	Dokter          string `json:"dokter"`
+	KDDokterBpjs    string `json:"kd_dokter_bpjs"`
+	JumlahPasien    int64  `json:"jumlah_pasien"`
+	SudahVerifikasi int64  `json:"sudah_verifikasi"`
+	BlmVerifikasi   int64  `json:"blm_verifikasi"`
+	// Breakdown per tabel
+	RawatJalan   RawatJalanBreakdown   `json:"rawat_jalan"`
+	RawatInap    RawatInapBreakdown    `json:"rawat_inap"`
+	Hemodialisa  HemodialisaBreakdown  `json:"hemodialisa"`
+	Kemoterapi   KemoterapiBreakdown   `json:"kemoterapi"`
+	Rehabilitasi RehabilitasiBreakdown `json:"rehabilitasi"`
+	Radioterapi  RadioterapiBreakdown  `json:"radioterapi"`
+	IGD          IGDBreakdown          `json:"igd"`
 }
 
 type RawatJalanBreakdown struct {
