@@ -759,11 +759,11 @@ func (c *PasienRawatJalanController) GetListBelumLengkap(ctx *gin.Context) {
 }
 
 func (c *PasienRawatJalanController) GetPasienPerDPJP(ctx *gin.Context) {
-	// Ambil query parameters
 	tanggalAwal := ctx.Query("tanggal_awal")
 	tanggalAkhir := ctx.Query("tanggal_akhir")
 	tanggalRegistrasi := ctx.Query("tanggal_registrasi")
 	kdDokterStr := ctx.Query("kd_dokter")
+	caraBayar := ctx.Query("cara_bayar")
 
 	var kdDokter int64
 	if kdDokterStr != "" {
@@ -773,8 +773,7 @@ func (c *PasienRawatJalanController) GetPasienPerDPJP(ctx *gin.Context) {
 		}
 	}
 
-	// Panggil service
-	response, err := c.service.GetPasienPerDPJP(tanggalAwal, tanggalAkhir, tanggalRegistrasi, kdDokter)
+	response, err := c.service.GetPasienPerDPJP(tanggalAwal, tanggalAkhir, tanggalRegistrasi, kdDokter, caraBayar)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
 		return

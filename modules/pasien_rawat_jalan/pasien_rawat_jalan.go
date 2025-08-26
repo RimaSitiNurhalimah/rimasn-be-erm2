@@ -130,13 +130,55 @@ type BatchUpdateError struct {
 }
 
 type PasienPerDPJP struct {
-	No              int    `json:"no"`
-	KDDokter        int64  `json:"kd_dokter"`
-	Dokter          string `json:"dokter"`
-	KDDokterBpjs    string `json:"kd_dokter_bpjs"`
-	JumlahPasien    int64  `json:"jumlah_pasien"`
-	SudahVerifikasi int64  `json:"sudah_verifikasi"`
-	BlmVerifikasi   int64  `json:"blm_verifikasi"`
+	No              int                   `json:"no"`
+	KDDokter        int64                 `json:"kd_dokter"`
+	Dokter          string                `json:"dokter"`
+	KDDokterBpjs    string                `json:"kd_dokter_bpjs"`
+	JumlahPasien    int64                 `json:"jumlah_pasien"`
+	SudahVerifikasi int64                 `json:"sudah_verifikasi"`
+	BlmVerifikasi   int64                 `json:"blm_verifikasi"`
+	RawatJalan      RawatJalanBreakdown   `json:"rawat_jalan"`
+	RawatInap       RawatInapBreakdown    `json:"rawat_inap"`
+	Hemodialisa     HemodialisaBreakdown  `json:"hemodialisa"`
+	Kemoterapi      KemoterapiBreakdown   `json:"kemoterapi"`
+	Rehabilitasi    RehabilitasiBreakdown `json:"rehabilitasi"`
+	Radioterapi     RadioterapiBreakdown  `json:"radioterapi"`
+	IGD             IGDBreakdown          `json:"igd"`
+}
+
+type RawatJalanBreakdown struct {
+	SudahVerifikasi int64 `json:"sudah_verifikasi"`
+	BelumVerifikasi int64 `json:"belum_verifikasi"`
+}
+
+type RawatInapBreakdown struct {
+	SudahVerifikasi int64 `json:"sudah_verifikasi"`
+	BelumVerifikasi int64 `json:"belum_verifikasi"`
+}
+
+type HemodialisaBreakdown struct {
+	SudahVerifikasi int64 `json:"sudah_verifikasi"`
+	BelumVerifikasi int64 `json:"belum_verifikasi"`
+}
+
+type KemoterapiBreakdown struct {
+	SudahVerifikasi int64 `json:"sudah_verifikasi"`
+	BelumVerifikasi int64 `json:"belum_verifikasi"`
+}
+
+type RehabilitasiBreakdown struct {
+	SudahVerifikasi int64 `json:"sudah_verifikasi"`
+	BelumVerifikasi int64 `json:"belum_verifikasi"`
+}
+
+type RadioterapiBreakdown struct {
+	SudahVerifikasi int64 `json:"sudah_verifikasi"`
+	BelumVerifikasi int64 `json:"belum_verifikasi"`
+}
+
+type IGDBreakdown struct {
+	SudahVerifikasi int64 `json:"sudah_verifikasi"`
+	BelumVerifikasi int64 `json:"belum_verifikasi"`
 }
 
 type GetPasienPerDPJPResponse struct {
