@@ -1568,7 +1568,7 @@ func (s *pasienRawatJalanService) GetStatusByNoReg(noReg string) (map[string]int
 	selisihHari := int(now.Sub(tanggalReg).Hours() / 24)
 
 	var status string
-	if selisihHari <= 7 {
+	if selisihHari <= 31 {
 		status = "open"
 	} else {
 		status = "close"
@@ -2034,12 +2034,9 @@ func (s *pasienRawatJalanService) BatchUpdateStatus(payload BatchUpdateStatusPay
 	return response, nil
 }
 
-// ... existing code ...
-
 func (s *pasienRawatJalanService) GetPasienPerDPJP(tanggalAwal, tanggalAkhir, tanggalRegistrasi string, kdDokter int64, caraBayar string) (GetPasienPerDPJPResponse, error) {
 	var result GetPasienPerDPJPResponse
 
-	// Daftar tabel yang akan dihitung
 	tables := []string{
 		"erm.pasien_rawat_jalan",
 		"erm.pasien_rawat_inap",
@@ -2050,10 +2047,8 @@ func (s *pasienRawatJalanService) GetPasienPerDPJP(tanggalAwal, tanggalAkhir, ta
 		"erm.pasien_igd",
 	}
 
-	// Map untuk menyimpan data per DPJP
 	dpjpMap := make(map[int64]*PasienPerDPJP)
 
-	// Loop untuk setiap tabel
 	for _, table := range tables {
 		query := s.db.Table(table).
 			Select(`
@@ -2067,19 +2062,15 @@ func (s *pasienRawatJalanService) GetPasienPerDPJP(tanggalAwal, tanggalAkhir, ta
 			Where("status_kedatangan = ?", true).
 			Where("kd_dokter IS NOT NULL AND kd_dokter > 0")
 
-		// Filter berdasarkan tanggal jika ada
 		if tanggalAwal != "" && tanggalAkhir != "" {
-			// Validasi format tanggal
 			if !isValidDateFormat(tanggalAwal) || !isValidDateFormat(tanggalAkhir) {
 				log.Printf("[WARN] Format tanggal tidak valid, skip filter untuk tabel %s: tanggalAwal=%s, tanggalAkhir=%s", table, tanggalAwal, tanggalAkhir)
 				continue
 			}
-			// Gunakan TO_DATE untuk konversi format DD-MM-YYYY
 			query = query.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')", tanggalAwal, tanggalAkhir)
 		}
 
 		if tanggalRegistrasi != "" {
-			// Validasi format tanggal
 			if !isValidDateFormat(tanggalRegistrasi) {
 				log.Printf("[WARN] Format tanggal registrasi tidak valid, skip filter untuk tabel %s: tanggalRegistrasi=%s", table, tanggalRegistrasi)
 				continue
@@ -2087,12 +2078,10 @@ func (s *pasienRawatJalanService) GetPasienPerDPJP(tanggalAwal, tanggalAkhir, ta
 			query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
 		}
 
-		// Filter berdasarkan kd_dokter jika ada
 		if kdDokter > 0 {
 			query = query.Where("kd_dokter = ?", kdDokter)
 		}
 
-		// Filter berdasarkan cara_bayar jika ada
 		if caraBayar != "" {
 			query = query.Where("LOWER(cara_bayar) = ?", strings.ToLower(caraBayar))
 		}
@@ -2102,7 +2091,7 @@ func (s *pasienRawatJalanService) GetPasienPerDPJP(tanggalAwal, tanggalAkhir, ta
 		rows, err := query.Rows()
 		if err != nil {
 			log.Printf("[WARN] Gagal execute query untuk tabel %s: %v, skip tabel ini", table, err)
-			continue // Skip tabel yang error, lanjut ke tabel berikutnya
+			continue
 		}
 		defer rows.Close()
 
@@ -2115,7 +2104,6 @@ func (s *pasienRawatJalanService) GetPasienPerDPJP(tanggalAwal, tanggalAkhir, ta
 				return result, fmt.Errorf("gagal scan row untuk tabel %s: %v", table, err)
 			}
 
-			// Inisialisasi data DPJP jika belum ada
 			if dpjpMap[kdDokter] == nil {
 				dpjpMap[kdDokter] = &PasienPerDPJP{
 					KDDokter:        kdDokter,
@@ -2134,13 +2122,11 @@ func (s *pasienRawatJalanService) GetPasienPerDPJP(tanggalAwal, tanggalAkhir, ta
 				}
 			}
 
-			// Update data berdasarkan tabel
 			dpjp := dpjpMap[kdDokter]
 			dpjp.JumlahPasien += jumlahPasien
 			dpjp.SudahVerifikasi += sudahVerifikasi
 			dpjp.BlmVerifikasi += blmVerifikasi
 
-			// Update breakdown per tabel
 			switch table {
 			case "erm.pasien_rawat_jalan":
 				dpjp.RawatJalan = RawatJalanBreakdown{
@@ -2185,18 +2171,15 @@ func (s *pasienRawatJalanService) GetPasienPerDPJP(tanggalAwal, tanggalAkhir, ta
 		}
 	}
 
-	// Konversi map ke slice dan urutkan
 	var data []PasienPerDPJP
 	for _, dpjp := range dpjpMap {
 		data = append(data, *dpjp)
 	}
 
-	// Urutkan berdasarkan jumlah pasien terbanyak
 	sort.Slice(data, func(i, j int) bool {
 		return data[i].JumlahPasien > data[j].JumlahPasien
 	})
 
-	// Set nomor urut setelah sorting
 	for i := range data {
 		data[i].No = i + 1
 	}
