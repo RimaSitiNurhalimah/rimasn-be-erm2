@@ -36,7 +36,12 @@ type PasienRawatJalanService interface {
 	SelesaiLayanan(noRegistrasi string) error
 	GetStatusByNoReg(noReg string) (map[string]interface{}, error)
 	BatalKirimCasemix(noRegistrasi string) error
-	GetPasienPerDPJP(tanggalAwal, tanggalAkhir, tanggalRegistrasi string, kdDokter int64, caraBayar string) (GetPasienPerDPJPResponse, error)
+	GetPasienPerDPJP(tanggalAwal, tanggalAkhir, tanggalRegistrasi string, kdDokter int64, caraBayar string, search string, limit, page int) (GetPasienPerDPJPResponse, error)
+	Create(pasienRawatJalan *PasienRawatJalan) error
+	GetByID(id uint) (*PasienRawatJalan, error)
+	GetAll() ([]PasienRawatJalan, error)
+	Update(pasienRawatJalan *PasienRawatJalan) error
+	Delete(id uint) error
 }
 
 type pasienRawatJalanService struct {
@@ -1582,39 +1587,6 @@ func (s *pasienRawatJalanService) GetStatusByNoReg(noReg string) (map[string]int
 	return result, nil
 }
 
-// isValidDateFormat memvalidasi apakah format tanggal sesuai dengan DD-MM-YYYY
-func isValidDateFormat(dateStr string) bool {
-	if len(dateStr) != 10 {
-		return false
-	}
-
-	// Cek apakah ada 2 tanda dash
-	if dateStr[2] != '-' || dateStr[5] != '-' {
-		return false
-	}
-
-	// Cek apakah bagian DD, MM, YYYY adalah angka
-	for i := 0; i < 10; i++ {
-		if i == 2 || i == 5 {
-			continue // Skip tanda dash
-		}
-		if dateStr[i] < '0' || dateStr[i] > '9' {
-			return false
-		}
-	}
-
-	// Cek range yang masuk akal
-	day := int(dateStr[0]-'0')*10 + int(dateStr[1]-'0')
-	month := int(dateStr[3]-'0')*10 + int(dateStr[4]-'0')
-	year := int(dateStr[6]-'0')*1000 + int(dateStr[7]-'0')*100 + int(dateStr[8]-'0')*10 + int(dateStr[9]-'0')
-
-	if day < 1 || day > 31 || month < 1 || month > 12 || year < 1900 || year > 2100 {
-		return false
-	}
-
-	return true
-}
-
 func (s *pasienRawatJalanService) BatalKirimCasemix(noRegistrasi string) error {
 	if noRegistrasi == "" {
 		return fmt.Errorf("no_registrasi tidak boleh kosong")
@@ -2034,8 +2006,10 @@ func (s *pasienRawatJalanService) BatchUpdateStatus(payload BatchUpdateStatusPay
 	return response, nil
 }
 
-func (s *pasienRawatJalanService) GetPasienPerDPJP(tanggalAwal, tanggalAkhir, tanggalRegistrasi string, kdDokter int64, caraBayar string) (GetPasienPerDPJPResponse, error) {
+func (s *pasienRawatJalanService) GetPasienPerDPJP(tanggalAwal, tanggalAkhir, tanggalRegistrasi string, kdDokter int64, caraBayar string, search string, limit, page int) (GetPasienPerDPJPResponse, error) {
 	var result GetPasienPerDPJPResponse
+
+	log.Printf("[DEBUG] Filter tanggal - Awal: %s, Akhir: %s, Registrasi: %s", tanggalAwal, tanggalAkhir, tanggalRegistrasi)
 
 	tables := []string{
 		"erm.pasien_rawat_jalan",
@@ -2068,25 +2042,34 @@ func (s *pasienRawatJalanService) GetPasienPerDPJP(tanggalAwal, tanggalAkhir, ta
 				continue
 			}
 			query = query.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')", tanggalAwal, tanggalAkhir)
+			log.Printf("[DEBUG] Applied date range filter for table %s: %s to %s", table, tanggalAwal, tanggalAkhir)
 		}
 
 		if tanggalRegistrasi != "" {
 			if !isValidDateFormat(tanggalRegistrasi) {
-				log.Printf("[WARN] Format tanggal registrasi tidak valid, skip filter untuk tabel %s: tanggalRegistrasi=%s", table, tanggalRegistrasi)
+				log.Printf("[WARN] Format tanggal tidak valid, skip filter untuk tabel %s: tanggalRegistrasi=%s", table, tanggalRegistrasi)
 				continue
 			}
 			query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
+			log.Printf("[DEBUG] Applied specific date filter for table %s: %s", table, tanggalRegistrasi)
 		}
 
 		if kdDokter > 0 {
 			query = query.Where("kd_dokter = ?", kdDokter)
+			log.Printf("[DEBUG] Applied kd_dokter filter for table %s: %d", table, kdDokter)
 		}
 
 		if caraBayar != "" {
 			query = query.Where("LOWER(cara_bayar) = ?", strings.ToLower(caraBayar))
+			log.Printf("[DEBUG] Applied cara_bayar filter for table %s: %s", table, caraBayar)
 		}
 
 		query = query.Group("kd_dokter")
+
+		sql := query.ToSQL(func(tx *gorm.DB) *gorm.DB {
+			return tx.Find(&[]struct{}{})
+		})
+		log.Printf("[DEBUG] Query for table %s: %s", table, sql)
 
 		rows, err := query.Rows()
 		if err != nil {
@@ -2176,16 +2159,68 @@ func (s *pasienRawatJalanService) GetPasienPerDPJP(tanggalAwal, tanggalAkhir, ta
 		data = append(data, *dpjp)
 	}
 
+	if search != "" {
+		var filteredData []PasienPerDPJP
+		searchLower := strings.ToLower(search)
+		for _, dpjp := range data {
+			if strings.Contains(strings.ToLower(dpjp.Dokter), searchLower) {
+				filteredData = append(filteredData, dpjp)
+			}
+		}
+		data = filteredData
+	}
+
 	sort.Slice(data, func(i, j int) bool {
 		return data[i].JumlahPasien > data[j].JumlahPasien
 	})
 
-	for i := range data {
-		data[i].No = i + 1
+	total := len(data)
+
+	if page > 0 {
+		offset := (page - 1) * limit
+		if offset >= len(data) {
+			data = []PasienPerDPJP{}
+		} else {
+			end := offset + limit
+			if end > len(data) {
+				end = len(data)
+			}
+			data = data[offset:end]
+		}
 	}
 
 	result.Data = data
-	result.Total = len(data)
+	result.Total = total
 
 	return result, nil
+}
+
+func (s *pasienRawatJalanService) Create(pasienRawatJalan *PasienRawatJalan) error {
+	return s.db.Create(pasienRawatJalan).Error
+}
+
+func (s *pasienRawatJalanService) GetByID(id uint) (*PasienRawatJalan, error) {
+	var pasien PasienRawatJalan
+	err := s.db.First(&pasien, id).Error
+	if err != nil {
+		return nil, err
+	}
+	return &pasien, nil
+}
+
+func (s *pasienRawatJalanService) GetAll() ([]PasienRawatJalan, error) {
+	var pasienRawatJalan []PasienRawatJalan
+	err := s.db.Find(&pasienRawatJalan).Error
+	if err != nil {
+		return nil, err
+	}
+	return pasienRawatJalan, nil
+}
+
+func (s *pasienRawatJalanService) Update(pasienRawatJalan *PasienRawatJalan) error {
+	return s.db.Save(pasienRawatJalan).Error
+}
+
+func (s *pasienRawatJalanService) Delete(id uint) error {
+	return s.db.Delete(&PasienRawatJalan{}, id).Error
 }
