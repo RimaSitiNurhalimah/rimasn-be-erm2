@@ -38,6 +38,7 @@ import (
 	pasienrawatbersama "be-erm/modules/pasien_rawat_bersama"
 	pengkajianawalpsikiatri "be-erm/modules/pengkajian_awal_psikiatri"
 	resumemedishemodialisa "be-erm/modules/resume_medis_hemodialisa"
+	"be-erm/modules/skrining_risiko_malnutrisi"
 
 	// pengkajianawalpsikiatri "be-erm/modules/pengkajian_awal_psikiatri"
 	pengkajianasesmenawalrjpsikologi "be-erm/modules/pengkajian_asesmen_awal_rj_psikologi"
@@ -181,6 +182,7 @@ func (m *modules) Init() {
 	asesmen_kefarmasian.NewAsesmenKefarmasianServer(api, m.db).Init()
 	allpasien.NewAllPasienServer(api, m.db, m.nc).Init()
 	laporanruangan.NewLaporanRuanganServer(api, m.db, m.nc).Init()
+	skrining_risiko_malnutrisi.NewSkriningRisikoMalnutrisiServer(api, m.db).Init()
 
 
 }
