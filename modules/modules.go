@@ -21,6 +21,8 @@ import (
 	billingremun "be-erm/modules/billing_remun"
 	billingsarana "be-erm/modules/billing_sarana"
 	"be-erm/modules/cppt"
+	"be-erm/modules/formulir_rujukan_pindah_penderitaan_tb"
+	"be-erm/modules/hasil_pemeriksaan_laboratorium"
 	laporanindekspenyakit "be-erm/modules/laporan_indeks_penyakit"
 	laporankemenkes "be-erm/modules/laporan_kemenkes"
 	laporanruangan "be-erm/modules/laporan_ruangan"
@@ -37,6 +39,7 @@ import (
 	"be-erm/modules/pasien_operasi"
 	pasienrawatbersama "be-erm/modules/pasien_rawat_bersama"
 	pengkajianawalpsikiatri "be-erm/modules/pengkajian_awal_psikiatri"
+	permohonanlaboratoriumtb "be-erm/modules/permohonan_laboratorium_tb"
 	resumemedishemodialisa "be-erm/modules/resume_medis_hemodialisa"
 	"be-erm/modules/skrining_risiko_malnutrisi"
 
@@ -183,7 +186,9 @@ func (m *modules) Init() {
 	allpasien.NewAllPasienServer(api, m.db, m.nc).Init()
 	laporanruangan.NewLaporanRuanganServer(api, m.db, m.nc).Init()
 	skrining_risiko_malnutrisi.NewSkriningRisikoMalnutrisiServer(api, m.db).Init()
-
+	formulir_rujukan_pindah_penderitaan_tb.NewFormulirRujukanPindahPenderitaanTBServer(api, m.db).Init()
+	hasil_pemeriksaan_laboratorium.NewHasilPemeriksaanLaboratoriumServer(api, m.db).Init()
+	permohonanlaboratoriumtb.NewPermohonanLaboratoriumTBServer(api, m.db).Init()
 
 }
 
