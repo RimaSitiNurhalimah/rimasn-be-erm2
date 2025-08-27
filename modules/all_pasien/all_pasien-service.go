@@ -8,6 +8,7 @@ import (
 	"gorm.io/gorm"
 )
 
+// komen
 type AllPasienService interface {
 	GetList(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, tanggalRegistrasi string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string, kdInstalasiTujuan string, kdUnitLayananTujuan string, kdDokterTujuan string, kdDokterBpjsTujuan string, asalPasien string) ([]AllPasien, int64, error)
 	GetListSelesaiLayanan(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, caraBayar string, tanggalRegistrasi string, statusSelesaiLayanan *bool, statusLayanan string, kdInstalasiTujuan string, kdUnitLayananTujuan string, kdDokterTujuan string, kdDokterBpjsTujuan string, asalPasien string) ([]AllPasien, int64, error)
