@@ -319,9 +319,9 @@ func (s *pasienRawatBersamaService) KirimPasienRawatBersama(id string) error {
 		return fmt.Errorf("gagal memperbarui status_invite: %v", err)
 	}
 
-	// if err := s.SendAllData(id); err != nil {
-	// 	fmt.Printf("[WARN] Gagal mengirim status melalui NATS: %v\n", err)
-	// }
+	if err := s.SendAllData(id); err != nil {
+		fmt.Printf("[WARN] Gagal mengirim status melalui NATS: %v\n", err)
+	}
 
 	return nil
 }
@@ -385,9 +385,9 @@ func (s *pasienRawatBersamaService) SendPasienRawatBersama(id string) error {
 		return fmt.Errorf("gagal mengupdate status rawat bersama: %v", err)
 	}
 
-	// if err := s.SendAllData(id); err != nil {
-	// 	fmt.Printf("[WARN] Gagal mengirim status melalui NATS: %v\n", err)
-	// }
+	if err := s.SendAllData(id); err != nil {
+		fmt.Printf("[WARN] Gagal mengirim status melalui NATS: %v\n", err)
+	}
 
 	return nil
 }
@@ -437,9 +437,9 @@ func (s *pasienRawatBersamaService) UpdateStatusSelesaiLayanan(id string) error 
 		return fmt.Errorf("data rawat bersama dengan id %s tidak ditemukan", id)
 	}
 
-	// if err := s.SendAllData(id); err != nil {
-	// 	fmt.Printf("[WARN] Gagal mengirim status melalui NATS: %v\n", err)
-	// }
+	if err := s.SendAllData(id); err != nil {
+		fmt.Printf("[WARN] Gagal mengirim status melalui NATS: %v\n", err)
+	}
 
 	return nil
 }
