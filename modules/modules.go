@@ -3,7 +3,7 @@ package modules
 import (
 	"be-erm/helper"
 	"be-erm/modules/adime"
-	"be-erm/modules/all_pasien"
+	allpasien "be-erm/modules/all_pasien"
 	asesmenawaligd "be-erm/modules/asesmen_awal_igd"
 	asesmen_keperawatan "be-erm/modules/asesmen_awal_keperawatan_gawat_darurat"
 	asesmenawalmedisdpjp "be-erm/modules/asesmen_awal_medis_dpjp"
@@ -23,6 +23,7 @@ import (
 	"be-erm/modules/cppt"
 	laporanindekspenyakit "be-erm/modules/laporan_indeks_penyakit"
 	laporankemenkes "be-erm/modules/laporan_kemenkes"
+	laporanruangan "be-erm/modules/laporan_ruangan"
 	"be-erm/modules/order_ambulance"
 	orderamhp "be-erm/modules/order_amhp"
 	orderbhp "be-erm/modules/order_bhp"
@@ -174,10 +175,13 @@ func (m *modules) Init() {
 	resepkacamata.NewResepKacaMataServer(api, m.db).Init()
 	pengkajiankebutuhanedukasi.NewPengkajianKebutuhanEdukasiServer(m.router, m.db).Init()
 	laporanindekspenyakit.NewLaporanIndeksPenyakitServer(api, m.db, m.nc).Init()
+	// Laporan Ruangan
 	billingremun.NewBillingRemunServer(m.router, m.db).SetupRoutes(m.router)
 	resumemedishemodialisa.NewResumeMedisHemodialisaServer(api, m.db).Init()
 	asesmen_kefarmasian.NewAsesmenKefarmasianServer(api, m.db).Init()
 	allpasien.NewAllPasienServer(api, m.db, m.nc).Init()
+	laporanruangan.NewLaporanRuanganServer(api, m.db, m.nc).Init()
+
 
 }
 
