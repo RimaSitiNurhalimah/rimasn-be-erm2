@@ -194,12 +194,26 @@ func (s *allPasienService) GetList(
 		`, "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
 
-	if kdDokter != 0 {
-		query = query.Where("all_pasien.kd_dokter = ?", kdDokter)
-	}
-
 	if asalPasien != "" {
 		query = query.Where("LOWER(all_pasien.asal_pasien) = LOWER(?)", asalPasien)
+	}
+
+	if kdDokter != 0 {
+		query = query.Where(`(
+			CASE 
+				WHEN LOWER(all_pasien.asal_pasien) IN ('konsul', 'rawat bersama', 'operasi') THEN
+					(all_pasien.kd_dokter = ? OR 
+					 all_pasien.kd_dokter_tujuan = ? OR 
+					 all_pasien.kd_dokter_operator = ? OR 
+					 all_pasien.kd_dokter_operator_dua = ? OR 
+					 all_pasien.kd_dokter_operator_tiga = ? OR 
+					 all_pasien.kd_dokter_operator_empat = ? OR 
+					 all_pasien.kd_dokter_operator_lima = ? OR 
+					 all_pasien.kd_dokter_anestesi = ?)
+				ELSE
+					all_pasien.kd_dokter = ?
+			END
+		)`, kdDokter, kdDokter, kdDokter, kdDokter, kdDokter, kdDokter, kdDokter, kdDokter, kdDokter)
 	}
 
 	if dokter != "" {
@@ -306,7 +320,7 @@ func (s *allPasienService) GetListSelesaiLayanan(
 		query = query.Where(`
 			all_pasien.no_rm ILIKE ? OR 
 			all_pasien.nama_pasien ILIKE ? OR 
-			all_pasien.no_registrasi ILIKE ? OR
+			all_pasien.no_registrasi ILIKE ?
 		`, "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
 
@@ -315,9 +329,23 @@ func (s *allPasienService) GetListSelesaiLayanan(
 	}
 
 	if kdDokter != 0 {
-		query = query.Where("all_pasien.kd_dokter = ?", kdDokter)
+		query = query.Where(`(
+			CASE 
+				WHEN LOWER(all_pasien.asal_pasien) IN ('konsul', 'rawat bersama', 'operasi') THEN
+					(all_pasien.kd_dokter = ? OR 
+					 all_pasien.kd_dokter_tujuan = ? OR 
+					 all_pasien.kd_dokter_operator = ? OR 
+					 all_pasien.kd_dokter_operator_dua = ? OR 
+					 all_pasien.kd_dokter_operator_tiga = ? OR 
+					 all_pasien.kd_dokter_operator_empat = ? OR 
+					 all_pasien.kd_dokter_operator_lima = ? OR 
+					 all_pasien.kd_dokter_anestesi = ?)
+				ELSE
+					all_pasien.kd_dokter = ?
+			END
+		)`, kdDokter, kdDokter, kdDokter, kdDokter, kdDokter, kdDokter, kdDokter, kdDokter, kdDokter)
 	}
-
+	
 	if dokter != "" {
 		query = query.Where("all_pasien.dokter ILIKE ?", "%"+dokter+"%")
 	}
