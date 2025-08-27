@@ -4,6 +4,9 @@ import "time"
 
 type AllPasien struct {
 	NoRm                    string    `json:"no_rm" gorm:"type:text" required:"true"`
+	IDKonsulRawatBersama    string    `json:"id_konsul_rawat_bersama" gorm:"type:text"`
+	NomorOrder              string    `json:"nomor_order" gorm:"type:text"`
+	NoAntrian               string    `json:"no_antrian" gorm:"type:text"`
 	NamaPasien              string    `json:"nama_pasien" gorm:"type:text" required:"true"`
 	JenisKelamin            string    `json:"jenis_kelamin"`
 	TanggalLahir            string    `json:"tanggal_lahir" gorm:"type:text"`
