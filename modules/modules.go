@@ -33,6 +33,7 @@ import (
 	order_forensik_v01 "be-erm/modules/order_forensik"
 	order_lab "be-erm/modules/order_lab_pk"
 	billingdarah "be-erm/modules/order_transfusi_darah"
+	parusitologi "be-erm/modules/paru_sitologi"
 	"be-erm/modules/pasien_cathlab"
 	pasieninsentivecare "be-erm/modules/pasien_insentive_care"
 	pasienkonsul "be-erm/modules/pasien_konsul"
@@ -191,6 +192,7 @@ func (m *modules) Init() {
 	hasil_pemeriksaan_laboratorium.NewHasilPemeriksaanLaboratoriumServer(api, m.db).Init()
 	permohonanlaboratoriumtb.NewPermohonanLaboratoriumTBServer(api, m.db).Init()
 	pemeriksaanbronkoskopi.NewPemeriksaanBronkoskopiServer(api, m.db, m.version, m.nc).Init()
+	parusitologi.NewPemeriksaanParuSitologiServer(api, m.db, m.version, m.nc).Init()
 
 }
 
