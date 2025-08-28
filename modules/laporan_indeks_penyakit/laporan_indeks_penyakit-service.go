@@ -6,7 +6,6 @@ import (
 	"io"
 	"math"
 	"net/http"
-	"regexp"
 	"strings"
 	"time"
 
@@ -34,17 +33,6 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 		filter = &FilterLaporan{}
 	}
 
-	fmt.Printf("=== FILTER VALUES DEBUG ===\n")
-	fmt.Printf("Original filter values:\n")
-	fmt.Printf("- cara_bayar: '%s'\n", filter.CaraBayar)
-	fmt.Printf("- kd_instalasi: '%s'\n", filter.KdInstalasi)
-	fmt.Printf("- tanggal_awal: '%s'\n", filter.TanggalAwal)
-	fmt.Printf("- tanggal_akhir: '%s'\n", filter.TanggalAkhir)
-	fmt.Printf("- search: '%s'\n", filter.Search)
-	fmt.Printf("- page: %d\n", filter.Page)
-	fmt.Printf("- limit: %d\n", filter.Limit)
-	fmt.Printf("=== END FILTER VALUES DEBUG ===\n")
-
 	filter.CaraBayar = strings.TrimSpace(filter.CaraBayar)
 	filter.KdInstalasi = strings.TrimSpace(filter.KdInstalasi)
 	filter.TanggalAwal = strings.TrimSpace(filter.TanggalAwal)
@@ -54,11 +42,9 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 	// Tentukan query berdasarkan kd_instalasi
 	var query string
 	var countQuery string
-	var dateArgs []interface{}
 
 	if filter.KdInstalasi == "2" {
-		// Hanya pasien rawat inap
-		// Siapkan filter tanggal untuk rawat inap
+		// Hanya pasien rawat inap - Optimized
 		var dateConditionRawatInap string
 		if filter.TanggalAwal != "" && filter.TanggalAkhir != "" {
 			// Validasi format tanggal
@@ -76,88 +62,96 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				filter.TanggalAwal, filter.TanggalAkhir)
 		}
 
-		query = `
-			SELECT 
-				p.no_registrasi,
-				p.no_rm,
-				p.nama_pasien,
-				p.jenis_kelamin,
-				p.tanggal_lahir,
-				p.cara_bayar,
-				p.kd_instalasi,
-				p.nama_instalasi,
-				p.unit_layanan as smf,
-				p.tanggal_registrasi as masuk,
-				p.tanggal_pulang as keluar,
-				p.status_pulang as cara_keluar,
-				p.sebab_meninggal,
-				'rawat_inap' as source,
-				'0 th' as umur_calculated,
-				0 as lama_rawat,
-				COALESCE(d_primer.kode_diagnosa_primer, '') as count_diagnosa_primer,
-				COALESCE(d_sekunder.kode_diagnosa_sekunder, '') as count_diagnosa_sekunder,
-				COALESCE(t.kode_tindakan, '') as count_tindakan
+		// Optimized query untuk rawat inap dengan JOIN yang lebih efisien
+		baseQuery := `
 			FROM erm.pasien_rawat_inap p
-			LEFT JOIN (
-				SELECT no_registrasi, STRING_AGG(DISTINCT kd_icd_10, ', ') as kode_diagnosa_primer
-				FROM erm.diagnosa_sekunder_rekam_medik 
-				WHERE kategori = 'primer' AND kd_icd_10 IS NOT NULL AND kd_icd_10 != ''
-				GROUP BY no_registrasi
-			) d_primer ON p.no_registrasi = d_primer.no_registrasi
-			LEFT JOIN (
-				SELECT no_registrasi, STRING_AGG(DISTINCT kd_icd_10, ', ') as kode_diagnosa_sekunder
-				FROM erm.diagnosa_sekunder_rekam_medik 
-				WHERE kategori = 'sekunder' AND kd_icd_10 IS NOT NULL AND kd_icd_10 != ''
-				GROUP BY no_registrasi
-			) d_sekunder ON p.no_registrasi = d_sekunder.no_registrasi
-			LEFT JOIN (
-				SELECT no_registrasi, STRING_AGG(DISTINCT kd_icd_9, ', ') as kode_tindakan
-				FROM erm.tindakan_cppt_dokter_rekam_medik 
-				WHERE kd_icd_9 IS NOT NULL AND kd_icd_9 != ''
-				GROUP BY no_registrasi
-			) t ON p.no_registrasi = t.no_registrasi
 			WHERE p.status_selesai_layanan = true
 			AND p.tanggal_registrasi IS NOT NULL 
 			AND p.tanggal_pulang IS NOT NULL
-			AND (
-				(d_primer.kode_diagnosa_primer IS NOT NULL AND d_primer.kode_diagnosa_primer != '')
-				OR (d_sekunder.kode_diagnosa_sekunder IS NOT NULL AND d_sekunder.kode_diagnosa_sekunder != '')
-				OR (t.kode_tindakan IS NOT NULL AND t.kode_tindakan != '')
-			)` + dateConditionRawatInap + `
-		`
+			AND EXISTS (
+				SELECT 1 FROM erm.diagnosa_sekunder_rekam_medik d 
+				WHERE d.no_registrasi = p.no_registrasi 
+				AND d.kd_icd_10 IS NOT NULL AND d.kd_icd_10 != ''
+			)` + dateConditionRawatInap
 
-		countQuery = `
-			SELECT COUNT(*) as total FROM erm.pasien_rawat_inap p
-			LEFT JOIN (
-				SELECT no_registrasi, STRING_AGG(DISTINCT kd_icd_10, ', ') as kode_diagnosa_primer
-				FROM erm.diagnosa_sekunder_rekam_medik 
-				WHERE kategori = 'primer' AND kd_icd_10 IS NOT NULL AND kd_icd_10 != ''
-				GROUP BY no_registrasi
-			) d_primer ON p.no_registrasi = d_primer.no_registrasi
-			LEFT JOIN (
-				SELECT no_registrasi, STRING_AGG(DISTINCT kd_icd_10, ', ') as kode_diagnosa_sekunder
-				FROM erm.diagnosa_sekunder_rekam_medik 
-				WHERE kategori = 'sekunder' AND kd_icd_10 IS NOT NULL AND kd_icd_10 != ''
-				GROUP BY no_registrasi
-			) d_sekunder ON p.no_registrasi = d_sekunder.no_registrasi
-			LEFT JOIN (
-				SELECT no_registrasi, STRING_AGG(DISTINCT kd_icd_9, ', ') as kode_tindakan
-				FROM erm.tindakan_cppt_dokter_rekam_medik 
-				WHERE kd_icd_9 IS NOT NULL AND kd_icd_9 != ''
-				GROUP BY no_registrasi
-			) t ON p.no_registrasi = t.no_registrasi
+		query = `SELECT 
+			p.no_registrasi,
+			p.no_rm,
+			p.nama_pasien,
+			p.jenis_kelamin,
+			p.tanggal_lahir,
+			p.cara_bayar,
+			p.kd_instalasi,
+			p.nama_instalasi,
+			p.unit_layanan as smf,
+			p.tanggal_registrasi as masuk,
+			p.tanggal_pulang as keluar,
+			p.status_pulang as cara_keluar,
+			p.sebab_meninggal,
+			'rawat_inap' as source,
+			'0 th' as umur_calculated,
+			0 as lama_rawat,
+			(SELECT STRING_AGG(DISTINCT kd_icd_10, ', ') FROM erm.diagnosa_sekunder_rekam_medik WHERE no_registrasi = p.no_registrasi AND kategori = 'primer' AND kd_icd_10 IS NOT NULL AND kd_icd_10 != '') as count_diagnosa_primer,
+			(SELECT STRING_AGG(DISTINCT kd_icd_10, ', ') FROM erm.diagnosa_sekunder_rekam_medik WHERE no_registrasi = p.no_registrasi AND kategori = 'sekunder' AND kd_icd_10 IS NOT NULL AND kd_icd_10 != '') as count_diagnosa_sekunder,
+			(SELECT STRING_AGG(DISTINCT kd_icd_9, ', ') FROM erm.tindakan_cppt_dokter_rekam_medik WHERE no_registrasi = p.no_registrasi AND kd_icd_9 IS NOT NULL AND kd_icd_9 != '') as count_tindakan
+		` + baseQuery
+
+		countQuery = `SELECT COUNT(*) as total ` + baseQuery
+	} else if filter.KdInstalasi == "1" {
+		// Hanya pasien rawat jalan
+		dateFilterCondition := ""
+		if filter.TanggalAwal != "" && filter.TanggalAkhir != "" {
+			_, err := s.convertDateFormat(filter.TanggalAwal)
+			if err != nil {
+				return nil, fmt.Errorf("format tanggal awal tidak valid: %v", err)
+			}
+			_, err = s.convertDateFormat(filter.TanggalAkhir)
+			if err != nil {
+				return nil, fmt.Errorf("format tanggal akhir tidak valid: %v", err)
+			}
+			dateFilterCondition = fmt.Sprintf(" AND TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') >= TO_DATE('%s', 'DD-MM-YYYY') AND TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') <= TO_DATE('%s', 'DD-MM-YYYY')",
+				filter.TanggalAwal, filter.TanggalAkhir)
+		}
+
+		baseQuery := `
+			FROM erm.pasien_rawat_jalan p
 			WHERE p.status_selesai_layanan = true
-			AND p.tanggal_registrasi IS NOT NULL 
-			AND p.tanggal_pulang IS NOT NULL
-			AND (
-				(d_primer.kode_diagnosa_primer IS NOT NULL AND d_primer.kode_diagnosa_primer != '')
-				OR (d_sekunder.kode_diagnosa_sekunder IS NOT NULL AND d_sekunder.kode_diagnosa_sekunder != '')
-				OR (t.kode_tindakan IS NOT NULL AND t.kode_tindakan != '')
-			)` + dateConditionRawatInap + `
-		`
+			AND p.tanggal_registrasi IS NOT NULL
+			AND (EXISTS (
+				SELECT 1 FROM erm.diagnosa_sekunder_rekam_medik d 
+				WHERE d.no_registrasi = p.no_registrasi 
+				AND d.kd_icd_10 IS NOT NULL AND d.kd_icd_10 != ''
+			) OR EXISTS (
+				SELECT 1 FROM erm.tindakan_cppt_dokter_rekam_medik t 
+				WHERE t.no_registrasi = p.no_registrasi 
+				AND t.kd_icd_9 IS NOT NULL AND t.kd_icd_9 != ''
+			))` + dateFilterCondition
+
+		query = `SELECT 
+			p.no_registrasi,
+			p.no_rm,
+			p.nama_pasien,
+			p.jenis_kelamin,
+			p.tanggal_lahir,
+			p.cara_bayar,
+			p.kd_instalasi,
+			p.nama_instalasi,
+			p.unit_layanan as smf,
+			p.tanggal_registrasi as masuk,
+			COALESCE(p.tanggal_pulang, p.tanggal_registrasi) as keluar,
+			p.status_pulang as cara_keluar,
+			p.sebab_meninggal,
+			'rawat_jalan' as source,
+			'0 th' as umur_calculated,
+			0 as lama_rawat,
+			(SELECT STRING_AGG(DISTINCT kd_icd_10, ', ') FROM erm.diagnosa_sekunder_rekam_medik WHERE no_registrasi = p.no_registrasi AND kategori = 'primer' AND kd_icd_10 IS NOT NULL AND kd_icd_10 != '') as count_diagnosa_primer,
+			(SELECT STRING_AGG(DISTINCT kd_icd_10, ', ') FROM erm.diagnosa_sekunder_rekam_medik WHERE no_registrasi = p.no_registrasi AND kategori = 'sekunder' AND kd_icd_10 IS NOT NULL AND kd_icd_10 != '') as count_diagnosa_sekunder,
+			(SELECT STRING_AGG(DISTINCT kd_icd_9, ', ') FROM erm.tindakan_cppt_dokter_rekam_medik WHERE no_registrasi = p.no_registrasi AND kd_icd_9 IS NOT NULL AND kd_icd_9 != '') as count_tindakan
+		` + baseQuery
+
+		countQuery = `SELECT COUNT(*) as total ` + baseQuery
 	} else {
-		// Semua pasien selain rawat inap (kd_instalasi = 1 atau kosong)
-		// Buat query dengan filter tanggal yang diterapkan di setiap subquery
+		// Semua pasien selain rawat inap dan rawat jalan - Optimized dengan UNION yang lebih efisien
 		dateFilterCondition := ""
 		if filter.TanggalAwal != "" && filter.TanggalAkhir != "" {
 			// Validasi format tanggal
@@ -172,212 +166,104 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				return nil, fmt.Errorf("format tanggal akhir tidak valid: %v", err)
 			}
 
-			// Jika database menyimpan tanggal sebagai DD-MM-YYYY string, gunakan TO_DATE untuk parsing
 			dateFilterCondition = fmt.Sprintf(" AND TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') >= TO_DATE('%s', 'DD-MM-YYYY') AND TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') <= TO_DATE('%s', 'DD-MM-YYYY')",
 				filter.TanggalAwal, filter.TanggalAkhir)
-			// Jangan gunakan dateArgs untuk UNION queries karena menyebabkan parameter mismatch
-			dateArgs = []interface{}{}
-		} else {
-			// Jika tidak ada filter tanggal, set dateFilterCondition ke string kosong
-			dateFilterCondition = ""
 		}
 
-		fmt.Printf("=== DATE FILTER CONDITION ===\n")
-		fmt.Printf("Date filter condition: '%s'\n", dateFilterCondition)
-		fmt.Printf("Filter tanggal_awal: '%s'\n", filter.TanggalAwal)
-		fmt.Printf("Filter tanggal_akhir: '%s'\n", filter.TanggalAkhir)
-		fmt.Printf("Date args: %v\n", dateArgs)
-		fmt.Printf("=== END DATE FILTER CONDITION ===\n")
-
-		query = `
-			SELECT 
-				p.no_registrasi,
-				p.no_rm,
-				p.nama_pasien,
-				p.jenis_kelamin,
-				p.tanggal_lahir,
-				p.cara_bayar,
-				p.kd_instalasi,
-				p.nama_instalasi,
-				p.unit_layanan as smf,
-				p.tanggal_registrasi as masuk,
-				p.tanggal_pulang as keluar,
-				p.status_pulang as cara_keluar,
-				p.sebab_meninggal,
-				'rawat_jalan' as source,
-				'0 th' as umur_calculated,
-				0 as lama_rawat,
-				COALESCE(d_primer.kode_diagnosa_primer, '') as count_diagnosa_primer,
-				COALESCE(d_sekunder.kode_diagnosa_sekunder, '') as count_diagnosa_sekunder,
-				COALESCE(t.kode_tindakan, '') as count_tindakan
+		// Optimized base query dengan EXISTS untuk performa lebih cepat
+		baseQuery := `
 			FROM (
 				SELECT 
 					no_registrasi, no_rm, nama_pasien, jenis_kelamin, tanggal_lahir,
 					cara_bayar, CAST(kd_instalasi AS TEXT) as kd_instalasi, nama_instalasi, unit_layanan,
-					tanggal_registrasi, tanggal_pulang, status_pulang, sebab_meninggal
-				FROM erm.pasien_rawat_jalan
-				WHERE status_selesai_layanan = true
-				AND tanggal_registrasi IS NOT NULL 
-				AND tanggal_pulang IS NOT NULL` + dateFilterCondition + `
-				
-				UNION ALL
-				
-				SELECT 
-					no_registrasi, no_rm, nama_pasien, jenis_kelamin, tanggal_lahir,
-					cara_bayar, CAST(kd_instalasi AS TEXT) as kd_instalasi, nama_instalasi, unit_layanan,
-					tanggal_registrasi, tanggal_pulang, status_pulang, sebab_meninggal
+					tanggal_registrasi, 
+					COALESCE(tanggal_pulang, tanggal_registrasi) as tanggal_pulang, 
+					status_pulang, sebab_meninggal
 				FROM erm.pasien_igd
 				WHERE status_selesai_layanan = true
-				AND tanggal_registrasi IS NOT NULL 
-				AND tanggal_pulang IS NOT NULL` + dateFilterCondition + `
+				AND tanggal_registrasi IS NOT NULL` + dateFilterCondition + `
 				
 				UNION ALL
 				
 				SELECT 
 					no_registrasi, no_rm, nama_pasien, jenis_kelamin, tanggal_lahir,
 					cara_bayar, CAST(kd_instalasi AS TEXT) as kd_instalasi, nama_instalasi, unit_layanan,
-					tanggal_registrasi, tanggal_pulang, status_pulang, sebab_meninggal
+					tanggal_registrasi, 
+					COALESCE(tanggal_pulang, tanggal_registrasi) as tanggal_pulang, 
+					status_pulang, sebab_meninggal
 				FROM erm.pasien_hemodialisa
 				WHERE status_selesai_layanan = true
-				AND tanggal_registrasi IS NOT NULL 
-				AND tanggal_pulang IS NOT NULL` + dateFilterCondition + `
+				AND tanggal_registrasi IS NOT NULL` + dateFilterCondition + `
 				
 				UNION ALL
 				
 				SELECT 
 					no_registrasi, no_rm, nama_pasien, jenis_kelamin, tanggal_lahir,
 					cara_bayar, CAST(kd_instalasi AS TEXT) as kd_instalasi, nama_instalasi, unit_layanan,
-					tanggal_registrasi, tanggal_pulang, status_pulang, sebab_meninggal
+					tanggal_registrasi, 
+					COALESCE(tanggal_pulang, tanggal_registrasi) as tanggal_pulang, 
+					status_pulang, sebab_meninggal
 				FROM erm.pasien_kemoterapi
 				WHERE status_selesai_layanan = true
-				AND tanggal_registrasi IS NOT NULL 
-				AND tanggal_pulang IS NOT NULL` + dateFilterCondition + `
+				AND tanggal_registrasi IS NOT NULL` + dateFilterCondition + `
 				
 				UNION ALL
 				
 				SELECT 
 					no_registrasi, no_rm, nama_pasien, jenis_kelamin, tanggal_lahir,
 					cara_bayar, CAST(kd_instalasi AS TEXT) as kd_instalasi, nama_instalasi, unit_layanan,
-					tanggal_registrasi, tanggal_pulang, status_pulang, sebab_meninggal
+					tanggal_registrasi, 
+					COALESCE(tanggal_pulang, tanggal_registrasi) as tanggal_pulang, 
+					status_pulang, sebab_meninggal
 				FROM erm.pasien_radioterapi
 				WHERE status_selesai_layanan = true
-				AND tanggal_registrasi IS NOT NULL 
-				AND tanggal_pulang IS NOT NULL` + dateFilterCondition + `
+				AND tanggal_registrasi IS NOT NULL` + dateFilterCondition + `
 				
 				UNION ALL
 				
 				SELECT 
 					no_registrasi, no_rm, nama_pasien, jenis_kelamin, tanggal_lahir,
 					cara_bayar, CAST(kd_instalasi AS TEXT) as kd_instalasi, 'Rehabilitasi Medis' as nama_instalasi, unit_layanan,
-					tanggal_registrasi, tanggal_pulang, status_pulang, sebab_meninggal
+					tanggal_registrasi, 
+					COALESCE(tanggal_pulang, tanggal_registrasi) as tanggal_pulang, 
+					status_pulang, sebab_meninggal
 				FROM erm.pasien_rehabilitasi_medis
 				WHERE status_selesai_layanan = true
-				AND tanggal_registrasi IS NOT NULL 
-				AND tanggal_pulang IS NOT NULL` + dateFilterCondition + `
+				AND tanggal_registrasi IS NOT NULL` + dateFilterCondition + `
 			) p
-			LEFT JOIN (
-				SELECT no_registrasi, STRING_AGG(DISTINCT kd_icd_10, ', ') as kode_diagnosa_primer
-				FROM erm.diagnosa_sekunder_rekam_medik 
-				WHERE kategori = 'primer' AND kd_icd_10 IS NOT NULL AND kd_icd_10 != ''
-				GROUP BY no_registrasi
-			) d_primer ON p.no_registrasi = d_primer.no_registrasi
-			LEFT JOIN (
-				SELECT no_registrasi, STRING_AGG(DISTINCT kd_icd_10, ', ') as kode_diagnosa_sekunder
-				FROM erm.diagnosa_sekunder_rekam_medik 
-				WHERE kategori = 'sekunder' AND kd_icd_10 IS NOT NULL AND kd_icd_10 != ''
-				GROUP BY no_registrasi
-			) d_sekunder ON p.no_registrasi = d_sekunder.no_registrasi
-			LEFT JOIN (
-				SELECT no_registrasi, STRING_AGG(DISTINCT kd_icd_9, ', ') as kode_tindakan
-				FROM erm.tindakan_cppt_dokter_rekam_medik 
-				WHERE kd_icd_9 IS NOT NULL AND kd_icd_9 != ''
-				GROUP BY no_registrasi
-			) t ON p.no_registrasi = t.no_registrasi
-			WHERE (
-				(d_primer.kode_diagnosa_primer IS NOT NULL AND d_primer.kode_diagnosa_primer != '')
-				OR (d_sekunder.kode_diagnosa_sekunder IS NOT NULL AND d_sekunder.kode_diagnosa_sekunder != '')
-				OR (t.kode_tindakan IS NOT NULL AND t.kode_tindakan != '')
-			)
-		`
+			WHERE (EXISTS (
+				SELECT 1 FROM erm.diagnosa_sekunder_rekam_medik d 
+				WHERE d.no_registrasi = p.no_registrasi 
+				AND d.kd_icd_10 IS NOT NULL AND d.kd_icd_10 != ''
+			) OR EXISTS (
+				SELECT 1 FROM erm.tindakan_cppt_dokter_rekam_medik t 
+				WHERE t.no_registrasi = p.no_registrasi 
+				AND t.kd_icd_9 IS NOT NULL AND t.kd_icd_9 != ''
+			))`
 
-		countQuery = `
-			SELECT COUNT(*) as total FROM (
-				SELECT 
-					no_registrasi, no_rm, cara_bayar, CAST(kd_instalasi AS TEXT) as kd_instalasi, tanggal_registrasi
-				FROM erm.pasien_rawat_jalan
-				WHERE status_selesai_layanan = true
-				AND tanggal_registrasi IS NOT NULL 
-				AND tanggal_pulang IS NOT NULL` + dateFilterCondition + `
-				
-				UNION ALL
-				
-				SELECT 
-					no_registrasi, no_rm, cara_bayar, CAST(kd_instalasi AS TEXT) as kd_instalasi, tanggal_registrasi
-				FROM erm.pasien_igd
-				WHERE status_selesai_layanan = true
-				AND tanggal_registrasi IS NOT NULL 
-				AND tanggal_pulang IS NOT NULL` + dateFilterCondition + `
-				
-				UNION ALL
-				
-				SELECT 
-					no_registrasi, no_rm, cara_bayar, CAST(kd_instalasi AS TEXT) as kd_instalasi, tanggal_registrasi
-				FROM erm.pasien_hemodialisa
-				WHERE status_selesai_layanan = true
-				AND tanggal_registrasi IS NOT NULL 
-				AND tanggal_pulang IS NOT NULL` + dateFilterCondition + `
-				
-				UNION ALL
-				
-				SELECT 
-					no_registrasi, no_rm, cara_bayar, CAST(kd_instalasi AS TEXT) as kd_instalasi, tanggal_registrasi
-				FROM erm.pasien_kemoterapi
-				WHERE status_selesai_layanan = true
-				AND tanggal_registrasi IS NOT NULL 
-				AND tanggal_pulang IS NOT NULL` + dateFilterCondition + `
-				
-				UNION ALL
-				
-				SELECT 
-					no_registrasi, no_rm, cara_bayar, CAST(kd_instalasi AS TEXT) as kd_instalasi, tanggal_registrasi
-				FROM erm.pasien_radioterapi
-				WHERE status_selesai_layanan = true
-				AND tanggal_registrasi IS NOT NULL 
-				AND tanggal_pulang IS NOT NULL` + dateFilterCondition + `
-				
-				UNION ALL
-				
-				SELECT 
-					no_registrasi, no_rm, cara_bayar, CAST(kd_instalasi AS TEXT) as kd_instalasi, tanggal_registrasi
-				FROM erm.pasien_rehabilitasi_medis
-				WHERE status_selesai_layanan = true
-				AND tanggal_registrasi IS NOT NULL 
-				AND tanggal_pulang IS NOT NULL` + dateFilterCondition + `
-			) p
-			LEFT JOIN (
-				SELECT no_registrasi, STRING_AGG(DISTINCT kd_icd_10, ', ') as kode_diagnosa_primer
-				FROM erm.diagnosa_sekunder_rekam_medik 
-				WHERE kategori = 'primer' AND kd_icd_10 IS NOT NULL AND kd_icd_10 != ''
-				GROUP BY no_registrasi
-			) d_primer ON p.no_registrasi = d_primer.no_registrasi
-			LEFT JOIN (
-				SELECT no_registrasi, STRING_AGG(DISTINCT kd_icd_10, ', ') as kode_diagnosa_sekunder
-				FROM erm.diagnosa_sekunder_rekam_medik 
-				WHERE kategori = 'sekunder' AND kd_icd_10 IS NOT NULL AND kd_icd_10 != ''
-				GROUP BY no_registrasi
-			) d_sekunder ON p.no_registrasi = d_sekunder.no_registrasi
-			LEFT JOIN (
-				SELECT no_registrasi, STRING_AGG(DISTINCT kd_icd_9, ', ') as kode_tindakan
-				FROM erm.tindakan_cppt_dokter_rekam_medik 
-				WHERE kd_icd_9 IS NOT NULL AND kd_icd_9 != ''
-				GROUP BY no_registrasi
-			) t ON p.no_registrasi = t.no_registrasi
-			WHERE (
-				(d_primer.kode_diagnosa_primer IS NOT NULL AND d_primer.kode_diagnosa_primer != '')
-				OR (d_sekunder.kode_diagnosa_sekunder IS NOT NULL AND d_sekunder.kode_diagnosa_sekunder != '')
-				OR (t.kode_tindakan IS NOT NULL AND t.kode_tindakan != '')
-			)
-		`
+		query = `SELECT 
+			p.no_registrasi,
+			p.no_rm,
+			p.nama_pasien,
+			p.jenis_kelamin,
+			p.tanggal_lahir,
+			p.cara_bayar,
+			p.kd_instalasi,
+			p.nama_instalasi,
+			p.unit_layanan as smf,
+			p.tanggal_registrasi as masuk,
+			p.tanggal_pulang as keluar,
+			p.status_pulang as cara_keluar,
+			p.sebab_meninggal,
+			'rawat_jalan' as source,
+			'0 th' as umur_calculated,
+			0 as lama_rawat,
+			(SELECT STRING_AGG(DISTINCT kd_icd_10, ', ') FROM erm.diagnosa_sekunder_rekam_medik WHERE no_registrasi = p.no_registrasi AND kategori = 'primer' AND kd_icd_10 IS NOT NULL AND kd_icd_10 != '') as count_diagnosa_primer,
+			(SELECT STRING_AGG(DISTINCT kd_icd_10, ', ') FROM erm.diagnosa_sekunder_rekam_medik WHERE no_registrasi = p.no_registrasi AND kategori = 'sekunder' AND kd_icd_10 IS NOT NULL AND kd_icd_10 != '') as count_diagnosa_sekunder,
+			(SELECT STRING_AGG(DISTINCT kd_icd_9, ', ') FROM erm.tindakan_cppt_dokter_rekam_medik WHERE no_registrasi = p.no_registrasi AND kd_icd_9 IS NOT NULL AND kd_icd_9 != '') as count_tindakan
+		` + baseQuery
+
+		countQuery = `SELECT COUNT(*) as total ` + baseQuery
 	}
 
 	var args []interface{}
@@ -395,10 +281,11 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 		args = append(args, filter.KdInstalasi)
 	}
 
-	// Filter tanggal sudah ditangani di bagian atas, tidak perlu duplikasi
-
-	// Filter Search (No RM, Nama Pasien, ICD 10, ICD 9) - Optimized
+	// Filter Search (No RM, Nama Pasien, ICD 10, ICD 9) - FIXED
 	if filter.Search != "" {
+		// Debug log
+		fmt.Printf("DEBUG: Search filter applied: %s\n", filter.Search)
+
 		// Cek apakah search adalah No RM (hanya angka)
 		isNoRm := true
 		for _, char := range filter.Search {
@@ -410,226 +297,45 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 
 		if isNoRm {
 			// Jika search adalah No RM, gunakan pencarian exact match yang lebih cepat
+			fmt.Printf("DEBUG: Search by No RM: %s\n", filter.Search)
 			whereConditions = append(whereConditions, "p.no_rm = ?")
 			args = append(args, filter.Search)
-			fmt.Printf("No RM search: exact match for %s\n", filter.Search)
 		} else {
-			// Jika bukan No RM, cek apakah ini nama pasien atau ICD
-			// Coba cari dulu berdasarkan nama pasien - Optimized
-			// Cari berdasarkan kd_instalasi yang dipilih untuk mempercepat
-			var namaPasienQuery string
-			if filter.KdInstalasi == "2" {
-				// Hanya rawat inap
-				namaPasienQuery = `
-					SELECT DISTINCT no_registrasi 
-					FROM erm.pasien_rawat_inap
-					WHERE status_selesai_layanan = true
-					AND LOWER(nama_pasien) ILIKE LOWER(?)
-					LIMIT 50
-				`
-			} else {
-				// Rawat jalan dan lainnya
-				namaPasienQuery = `
-					SELECT DISTINCT no_registrasi 
-					FROM (
-						SELECT no_registrasi, nama_pasien FROM erm.pasien_rawat_jalan
-						WHERE status_selesai_layanan = true
-						UNION ALL
-						SELECT no_registrasi, nama_pasien FROM erm.pasien_igd
-						WHERE status_selesai_layanan = true
-					) all_pasien
-					WHERE LOWER(nama_pasien) ILIKE LOWER(?)
-					LIMIT 50
-				`
-			}
+			// Search yang diperbaiki untuk nama pasien, ICD 10, dan ICD 9
+			fmt.Printf("DEBUG: Search by text/ICD: %s\n", filter.Search)
+			searchCondition := `(
+				LOWER(p.nama_pasien) ILIKE LOWER(?) OR
+				EXISTS (
+					SELECT 1 FROM erm.diagnosa_sekunder_rekam_medik d 
+					WHERE d.no_registrasi = p.no_registrasi 
+					AND (LOWER(d.kd_icd_10) ILIKE LOWER(?) OR LOWER(d.nama_icd_10) ILIKE LOWER(?))
+				) OR
+				EXISTS (
+					SELECT 1 FROM erm.tindakan_cppt_dokter_rekam_medik t 
+					WHERE t.no_registrasi = p.no_registrasi 
+					AND (LOWER(t.kd_icd_9) ILIKE LOWER(?) OR LOWER(t.nama_icd_9) ILIKE LOWER(?))
+				)
+			)`
 
-			var namaPasienRegistrations []string
-			err = s.db.Raw(namaPasienQuery, "%"+filter.Search+"%").Scan(&namaPasienRegistrations).Error
-			if err != nil {
-				fmt.Printf("Error searching nama pasien: %v\n", err)
-			}
-			fmt.Printf("Nama pasien search found %d registrations\n", len(namaPasienRegistrations))
-
-			// Coba cari dulu di diagnosa ICD 10 dari rekam medik - Optimized
-			icd10QueryRekamMedik := `
-				SELECT DISTINCT no_registrasi 
-				FROM erm.diagnosa_sekunder_rekam_medik 
-				WHERE (kd_icd_10 ILIKE ? OR nama_icd_10 ILIKE ?)
-				AND (kategori = 'primer' OR kategori = 'sekunder')
-				AND kd_icd_10 IS NOT NULL AND kd_icd_10 != ''
-				LIMIT 50
-			`
-
-			var icd10RegistrationsRekamMedik []string
-			err = s.db.Raw(icd10QueryRekamMedik, "%"+filter.Search+"%", "%"+filter.Search+"%").Scan(&icd10RegistrationsRekamMedik).Error
-			if err != nil {
-				fmt.Printf("Error searching ICD 10 rekam medik: %v\n", err)
-			}
-			fmt.Printf("ICD 10 rekam medik search found %d registrations\n", len(icd10RegistrationsRekamMedik))
-
-			// Cari juga di diagnosa ICD 10 dari CPPT - Optimized
-			icd10QueryCPPT := `
-				SELECT DISTINCT noregistrasi 
-				FROM erm.diagnosa_sekunder 
-				WHERE (kd_icd_10 ILIKE ? OR nama_icd_10 ILIKE ?)
-				AND (kategori = 'primer' OR kategori = 'sekunder')
-				AND kd_icd_10 IS NOT NULL AND kd_icd_10 != ''
-				LIMIT 50
-			`
-
-			var icd10RegistrationsCPPT []string
-			err = s.db.Raw(icd10QueryCPPT, "%"+filter.Search+"%", "%"+filter.Search+"%").Scan(&icd10RegistrationsCPPT).Error
-			if err != nil {
-				fmt.Printf("Error searching ICD 10 CPPT: %v\n", err)
-			}
-			fmt.Printf("ICD 10 CPPT search found %d registrations\n", len(icd10RegistrationsCPPT))
-
-			// Cari di tindakan ICD 9 - Optimized
-			icd9Query := `
-				SELECT DISTINCT no_registrasi 
-				FROM erm.tindakan_cppt_dokter_rekam_medik 
-				WHERE (kd_icd_9 ILIKE ? OR nama_icd_9 ILIKE ?)
-				AND kd_icd_9 IS NOT NULL AND kd_icd_9 != ''
-				LIMIT 50
-			`
-
-			var icd9Registrations []string
-			err = s.db.Raw(icd9Query, "%"+filter.Search+"%", "%"+filter.Search+"%").Scan(&icd9Registrations).Error
-			if err != nil {
-				fmt.Printf("Error searching ICD 9: %v\n", err)
-			}
-			fmt.Printf("ICD 9 search found %d registrations\n", len(icd9Registrations))
-
-			// Gabungkan semua hasil - Optimized
-			allRegistrations := make(map[string]bool)
-
-			// Jika sudah ada hasil dari nama pasien, prioritaskan itu
-			if len(namaPasienRegistrations) > 0 {
-				for _, reg := range namaPasienRegistrations {
-					allRegistrations[reg] = true
-				}
-				fmt.Printf("Using nama pasien results: %d registrations\n", len(namaPasienRegistrations))
-			} else {
-				// Jika tidak ada nama pasien, cari di ICD
-				for _, reg := range icd10RegistrationsRekamMedik {
-					allRegistrations[reg] = true
-				}
-				for _, reg := range icd10RegistrationsCPPT {
-					allRegistrations[reg] = true
-				}
-				for _, reg := range icd9Registrations {
-					allRegistrations[reg] = true
-				}
-			}
-
-			var finalRegistrations []string
-			for reg := range allRegistrations {
-				finalRegistrations = append(finalRegistrations, reg)
-			}
-
-			fmt.Printf("Total unique registrations found: %d\n", len(finalRegistrations))
-
-			if len(finalRegistrations) > 0 {
-				// Batasi maksimal 50 hasil untuk performa
-				if len(finalRegistrations) > 50 {
-					finalRegistrations = finalRegistrations[:50]
-					fmt.Printf("Limited to 50 registrations for performance\n")
-				}
-
-				// Gunakan IN untuk pencarian yang lebih cepat
-				placeholders := make([]string, len(finalRegistrations))
-				for i := range finalRegistrations {
-					placeholders[i] = "?"
-					args = append(args, finalRegistrations[i])
-				}
-				inCondition := fmt.Sprintf("p.no_registrasi IN (%s)", strings.Join(placeholders, ","))
-				whereConditions = append(whereConditions, inCondition)
-				fmt.Printf("Added IN condition for %d registrations\n", len(finalRegistrations))
-			} else {
-				// Jika tidak ada hasil, return empty result
-				whereConditions = append(whereConditions, "1 = 0")
-				fmt.Printf("No results found, adding 1=0 condition\n")
-			}
+			whereConditions = append(whereConditions, searchCondition)
+			args = append(args, "%"+filter.Search+"%", "%"+filter.Search+"%", "%"+filter.Search+"%", "%"+filter.Search+"%", "%"+filter.Search+"%")
 		}
-		fmt.Printf("Search filter: %s (isNoRm: %v)\n", filter.Search, isNoRm)
+
+		fmt.Printf("DEBUG: Total where conditions: %d\n", len(whereConditions))
 	}
 
-	// Tambahkan kondisi WHERE jika ada filter (hanya untuk rawat inap)
-	if len(whereConditions) > 0 && filter.KdInstalasi == "2" {
-		// Cek apakah ada kondisi "1 = 0" yang berarti tidak ada hasil
-		hasNoResults := false
-		for _, condition := range whereConditions {
-			if condition == "1 = 0" {
-				hasNoResults = true
-				break
-			}
-		}
+	// Tambahkan kondisi WHERE jika ada filter
+	if len(whereConditions) > 0 {
+		query += " AND " + strings.Join(whereConditions, " AND ")
+		countQuery += " AND " + strings.Join(whereConditions, " AND ")
 
-		if hasNoResults {
-			// Jika ada kondisi "1 = 0", ganti seluruh WHERE clause menggunakan regex
-			wherePattern := regexp.MustCompile(`WHERE p\.status_selesai_layanan = true\s+AND p\.tanggal_registrasi IS NOT NULL\s+AND p\.tanggal_pulang IS NOT NULL\s+AND has_diagnosis\.no_registrasi IS NOT NULL`)
-			query = wherePattern.ReplaceAllString(query, "WHERE 1 = 0")
-			countQuery = wherePattern.ReplaceAllString(countQuery, "WHERE 1 = 0")
-		} else {
-			// Untuk rawat inap, query sudah memiliki WHERE clause, jadi tambahkan AND
-			// Hapus kondisi "1 = 0" dari whereConditions jika ada
-			var filteredConditions []string
-			for _, condition := range whereConditions {
-				if condition != "1 = 0" {
-					filteredConditions = append(filteredConditions, condition)
-				}
-			}
-
-			if len(filteredConditions) > 0 {
-				query += " AND " + strings.Join(filteredConditions, " AND ")
-				countQuery += " AND " + strings.Join(filteredConditions, " AND ")
-			}
-		}
+		// Debug log untuk query
+		fmt.Printf("DEBUG: Final query: %s\n", query)
+		fmt.Printf("DEBUG: Final count query: %s\n", countQuery)
+		fmt.Printf("DEBUG: Args: %v\n", args)
 	}
 
-	// Tambahkan kondisi WHERE untuk query non-rawat inap jika ada filter
-	if len(whereConditions) > 0 && filter.KdInstalasi != "2" {
-		// Cek apakah ada kondisi "1 = 0" yang berarti tidak ada hasil
-		hasNoResults := false
-		for _, condition := range whereConditions {
-			if condition == "1 = 0" {
-				hasNoResults = true
-				break
-			}
-		}
-
-		if hasNoResults {
-			// Jika ada kondisi "1 = 0", ganti WHERE clause yang ada
-			wherePattern := regexp.MustCompile(`WHERE has_diagnosis\.no_registrasi IS NOT NULL`)
-			query = wherePattern.ReplaceAllString(query, "WHERE 1 = 0")
-			countQuery = wherePattern.ReplaceAllString(countQuery, "WHERE 1 = 0")
-		} else {
-			// Untuk query non-rawat inap, query sudah memiliki WHERE clause, jadi tambahkan AND
-			// Hapus kondisi "1 = 0" dari whereConditions jika ada
-			var filteredConditions []string
-			for _, condition := range whereConditions {
-				if condition != "1 = 0" {
-					filteredConditions = append(filteredConditions, condition)
-				}
-			}
-
-			if len(filteredConditions) > 0 {
-				query += " AND " + strings.Join(filteredConditions, " AND ")
-				countQuery += " AND " + strings.Join(filteredConditions, " AND ")
-			}
-		}
-	}
-
-	fmt.Printf("Final WHERE conditions: %v\n", whereConditions)
-	fmt.Printf("Final args count: %d\n", len(args))
-	for i, arg := range args {
-		fmt.Printf("Arg %d: %v (type: %T)\n", i, arg, arg)
-	}
-	fmt.Printf("Filter values: cara_bayar='%s', kd_instalasi='%s', tanggal_awal='%s', tanggal_akhir='%s', search='%s'\n",
-		filter.CaraBayar, filter.KdInstalasi, filter.TanggalAwal, filter.TanggalAkhir, filter.Search)
-	fmt.Printf("KdInstalasi filter value: '%s'\n", filter.KdInstalasi)
-
-	// Optimasi: Tambahkan LIMIT untuk mengurangi data yang diproses jika ada search
+	// Tambahkan ORDER BY
 	if filter.Search != "" {
 		query += ` ORDER BY p.tanggal_registrasi DESC`
 	} else {
@@ -642,191 +348,24 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 
 	var totalData int64
 
-	// Gunakan count query yang sebenarnya untuk mendapatkan total yang akurat
-	fmt.Printf("Count Query: %s\n", countQuery)
-	fmt.Printf("Count Args: %v\n", args)
-
-	// Buat args untuk count query (tidak perlu dateArgs karena tanggal sudah di-embed dalam query)
-	var countArgs []interface{}
-	// Hanya tambahkan args untuk filter lainnya (cara_bayar, kd_instalasi, search)
-	countArgs = append(countArgs, args...)
-
-	fmt.Printf("Count Query: %s\n", countQuery)
-	fmt.Printf("Count Args: %v\n", countArgs)
-
-	err = s.db.Raw(countQuery, countArgs...).Scan(&totalData).Error
+	// Gunakan count query yang konsisten dengan query utama
+	err = s.db.Raw(countQuery, args...).Scan(&totalData).Error
 	if err != nil {
-		fmt.Printf("Error in count query: %v\n", err)
 		return nil, fmt.Errorf("error menghitung total data: %v", err)
-	}
-	fmt.Printf("Total data found: %d\n", totalData)
-
-	// Jika tidak ada data ditemukan, berikan informasi lebih detail
-	if totalData == 0 {
-		fmt.Printf("=== NO DATA FOUND ===\n")
-		fmt.Printf("Filter yang digunakan:\n")
-		fmt.Printf("- kd_instalasi: '%s'\n", filter.KdInstalasi)
-		fmt.Printf("- cara_bayar: '%s'\n", filter.CaraBayar)
-		fmt.Printf("- tanggal_awal: '%s'\n", filter.TanggalAwal)
-		fmt.Printf("- tanggal_akhir: '%s'\n", filter.TanggalAkhir)
-		fmt.Printf("- search: '%s'\n", filter.Search)
-		fmt.Printf("Kemungkinan penyebab:\n")
-		fmt.Printf("1. Tidak ada data di rentang tanggal tersebut\n")
-		fmt.Printf("2. Filter kd_instalasi tidak sesuai dengan data yang ada\n")
-		fmt.Printf("3. Data belum selesai layanan (status_selesai_layanan = false)\n")
-		fmt.Printf("=== END NO DATA INFO ===\n")
 	}
 
 	if filter.Page <= 0 {
 		filter.Page = 1
 	}
 
-	// Optimasi: Kurangi limit jika ada search untuk mempercepat
-	if filter.Search != "" && filter.Limit > 50 {
-		filter.Limit = 50
-	} else if filter.Limit <= 0 {
+	if filter.Limit <= 0 {
 		filter.Limit = 10
 	}
 
 	offset := (filter.Page - 1) * filter.Limit
 	query += fmt.Sprintf(" LIMIT %d OFFSET %d", filter.Limit, offset)
 
-	// Buat args untuk query utama (tidak perlu dateArgs karena tanggal sudah di-embed dalam query)
-	var mainArgs []interface{}
-	// Hanya tambahkan args untuk filter lainnya (cara_bayar, kd_instalasi, search)
-	mainArgs = append(mainArgs, args...)
-
-	fmt.Printf("=== FINAL QUERY DEBUG ===\n")
-	// Tampilkan hanya 500 karakter pertama untuk query yang panjang
-	if len(query) > 500 {
-		fmt.Printf("Final Query (first 500 chars): %s...\n", query[:500])
-	} else {
-		fmt.Printf("Final Query: %s\n", query)
-	}
-	fmt.Printf("Final Args count: %d\n", len(mainArgs))
-	if len(mainArgs) <= 10 {
-		fmt.Printf("Final Args: %v\n", mainArgs)
-	} else {
-		fmt.Printf("Final Args (first 10): %v\n", mainArgs[:10])
-	}
-	fmt.Printf("=== END FINAL QUERY DEBUG ===\n")
-
-	// Debug: cek apakah ada data yang sesuai filter
-	fmt.Printf("=== CHECKING AVAILABLE DATA ===\n")
-
-	// Test query untuk melihat data yang ada di database (tanpa filter)
-	testQuery := `
-		SELECT tanggal_registrasi, no_registrasi, nama_pasien, kd_instalasi, status_selesai_layanan
-		FROM erm.pasien_rawat_jalan 
-		ORDER BY tanggal_registrasi DESC 
-		LIMIT 10
-	`
-	var testResults []struct {
-		TanggalRegistrasi    string `json:"tanggal_registrasi"`
-		NoRegistrasi         string `json:"no_registrasi"`
-		NamaPasien           string `json:"nama_pasien"`
-		KdInstalasi          string `json:"kd_instalasi"`
-		StatusSelesaiLayanan bool   `json:"status_selesai_layanan"`
-	}
-	s.db.Raw(testQuery).Scan(&testResults)
-	fmt.Printf("Sample data from database (rawat jalan):\n")
-	for _, result := range testResults {
-		fmt.Printf("  - tanggal: '%s', no_reg: '%s', nama: '%s', kd_instalasi: '%s', status_selesai: %t\n",
-			result.TanggalRegistrasi, result.NoRegistrasi, result.NamaPasien, result.KdInstalasi, result.StatusSelesaiLayanan)
-	}
-
-	// Debug: cek format tanggal di database
-	if len(testResults) > 0 {
-		fmt.Printf("Format tanggal di database: '%s' (contoh dari data pertama)\n", testResults[0].TanggalRegistrasi)
-	}
-
-	// Cek apakah ada data 2025 sama sekali
-	check2025Query := `
-		SELECT COUNT(*) as count_all, 
-		       COUNT(CASE WHEN status_selesai_layanan = true THEN 1 END) as count_selesai,
-		       MIN(tanggal_registrasi) as min_date, 
-		       MAX(tanggal_registrasi) as max_date
-		FROM erm.pasien_rawat_jalan 
-		WHERE TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') >= TO_DATE('01-01-2025', 'DD-MM-YYYY')
-	`
-	var check2025Result struct {
-		CountAll     int    `json:"count_all"`
-		CountSelesai int    `json:"count_selesai"`
-		MinDate      string `json:"min_date"`
-		MaxDate      string `json:"max_date"`
-	}
-	s.db.Raw(check2025Query).Scan(&check2025Result)
-	fmt.Printf("Data 2025: total=%d, selesai_layanan=%d, range='%s' to '%s'\n",
-		check2025Result.CountAll, check2025Result.CountSelesai, check2025Result.MinDate, check2025Result.MaxDate)
-
-	// Cek juga data IGD
-	testQueryIGD := `
-		SELECT tanggal_registrasi, no_registrasi, nama_pasien, kd_instalasi
-		FROM erm.pasien_igd 
-		WHERE status_selesai_layanan = true 
-		ORDER BY tanggal_registrasi DESC 
-		LIMIT 5
-	`
-	var testResultsIGD []struct {
-		TanggalRegistrasi string `json:"tanggal_registrasi"`
-		NoRegistrasi      string `json:"no_registrasi"`
-		NamaPasien        string `json:"nama_pasien"`
-		KdInstalasi       string `json:"kd_instalasi"`
-	}
-	s.db.Raw(testQueryIGD).Scan(&testResultsIGD)
-	fmt.Printf("Sample data from database (IGD):\n")
-	for _, result := range testResultsIGD {
-		fmt.Printf("  - tanggal: '%s', no_reg: '%s', nama: '%s', kd_instalasi: '%s'\n",
-			result.TanggalRegistrasi, result.NoRegistrasi, result.NamaPasien, result.KdInstalasi)
-	}
-
-	if filter.TanggalAwal != "" && filter.TanggalAkhir != "" {
-		fmt.Printf("Filter tanggal: '%s' sampai '%s'\n", filter.TanggalAwal, filter.TanggalAkhir)
-		fmt.Printf("Using direct DD-MM-YYYY format for filter: '%s' sampai '%s'\n", filter.TanggalAwal, filter.TanggalAkhir)
-
-		// Test query dengan filter tanggal untuk melihat apakah ada data yang match
-		testQueryWithDate := fmt.Sprintf(`
-			SELECT COUNT(*) as count, MIN(tanggal_registrasi) as min_date, MAX(tanggal_registrasi) as max_date
-			FROM erm.pasien_rawat_jalan 
-			WHERE status_selesai_layanan = true 
-			AND tanggal_registrasi IS NOT NULL 
-			AND tanggal_pulang IS NOT NULL
-			AND TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') >= TO_DATE('%s', 'DD-MM-YYYY') 
-			AND TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') <= TO_DATE('%s', 'DD-MM-YYYY')
-		`, filter.TanggalAwal, filter.TanggalAkhir)
-
-		// Test query tanpa status_selesai_layanan untuk perbandingan
-		testQueryWithoutStatus := fmt.Sprintf(`
-			SELECT COUNT(*) as count, MIN(tanggal_registrasi) as min_date, MAX(tanggal_registrasi) as max_date
-			FROM erm.pasien_rawat_jalan 
-			WHERE tanggal_registrasi IS NOT NULL 
-			AND tanggal_pulang IS NOT NULL
-			AND TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') >= TO_DATE('%s', 'DD-MM-YYYY') 
-			AND TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') <= TO_DATE('%s', 'DD-MM-YYYY')
-		`, filter.TanggalAwal, filter.TanggalAkhir)
-
-		var dateTestResult struct {
-			Count   int    `json:"count"`
-			MinDate string `json:"min_date"`
-			MaxDate string `json:"max_date"`
-		}
-		s.db.Raw(testQueryWithDate).Scan(&dateTestResult)
-		fmt.Printf("Data dengan filter tanggal (status=true): count=%d, min_date='%s', max_date='%s'\n",
-			dateTestResult.Count, dateTestResult.MinDate, dateTestResult.MaxDate)
-
-		var dateTestResultWithoutStatus struct {
-			Count   int    `json:"count"`
-			MinDate string `json:"min_date"`
-			MaxDate string `json:"max_date"`
-		}
-		s.db.Raw(testQueryWithoutStatus).Scan(&dateTestResultWithoutStatus)
-		fmt.Printf("Data dengan filter tanggal (tanpa status): count=%d, min_date='%s', max_date='%s'\n",
-			dateTestResultWithoutStatus.Count, dateTestResultWithoutStatus.MinDate, dateTestResultWithoutStatus.MaxDate)
-	}
-
-	fmt.Printf("=== END CHECKING DATA ===\n")
-
-	rows, err := s.db.Raw(query, mainArgs...).Rows()
+	rows, err := s.db.Raw(query, args...).Rows()
 	if err != nil {
 		return nil, fmt.Errorf("error eksekusi query: %v", err)
 	}
@@ -836,7 +375,6 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 	laporanData := make([]LaporanIndeksPenyakit, 0)
 	noUrut := (filter.Page-1)*filter.Limit + 1
 
-	fmt.Printf("Starting to scan rows...\n")
 	rowCount := 0
 
 	for rows.Next() {
@@ -867,7 +405,6 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 			return ""
 		}
 
-		noRegistrasiValue := getStringValue(noRegistrasi)
 		noRmValue := getStringValue(noRm)
 		namaPasienValue := getStringValue(namaPasien)
 		jenisKelaminValue := getStringValue(jenisKelamin)
@@ -889,15 +426,8 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 			icd9CM = strings.Split(getStringValue(tindakanICD9), ", ")
 		}
 
-		// Debug: log diagnosa sekunder yang ditemukan
-		fmt.Printf("Diagnosa sekunder untuk no_registrasi %s: %v (jumlah: %d)\n",
-			noRegistrasiValue, diagnosaSekunderArray, len(diagnosaSekunderArray))
-
 		// Gunakan array diagnosa sekunder langsung
 		diagnosaSekunderFinal := diagnosaSekunderArray
-
-		// Gunakan icd9CM yang sudah diambil dari query
-		// icd9CM sudah diambil dari query sebelumnya
 
 		jenisKelaminFormatted := "Lk"
 		if strings.ToLower(jenisKelaminValue) == "perempuan" || strings.ToLower(jenisKelaminValue) == "pr" {
@@ -944,9 +474,6 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 			} else if lamaRawatCalculated < 0 {
 				lamaRawatCalculated = 0
 			}
-
-			fmt.Printf("Lama rawat untuk %s: masuk=%s, keluar=%s, lama=%d hari\n",
-				noRegistrasiValue, masukFormatted, keluarFormatted, lamaRawatCalculated)
 		}
 
 		umurCalculatedValue := "0 th"
@@ -990,8 +517,6 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 		laporanData = append(laporanData, laporan)
 		noUrut++
 	}
-
-	fmt.Printf("Successfully scanned %d rows, created %d laporan data\n", rowCount, len(laporanData))
 
 	totalPages := int(math.Ceil(float64(totalData) / float64(filter.Limit)))
 
@@ -1080,38 +605,6 @@ func (s *laporanIndeksPenyakitService) getDiagnosaSekunder(noRegistrasi string) 
 	}
 
 	fmt.Printf("Total diagnosa sekunder yang ditemukan: %v (jumlah: %d)\n", diagnosa, len(diagnosa))
-	return diagnosa, nil
-}
-
-func (s *laporanIndeksPenyakitService) getDiagnosaKomplikasi(noRegistrasi string) ([]string, error) {
-	var diagnosa []string
-
-	// Coba ambil dari rekam medik dulu (prioritas)
-	err := s.db.Raw(`
-		SELECT kd_icd_10 
-		FROM erm.diagnosa_sekunder_rekam_medik 
-		WHERE no_registrasi = ? AND kategori = 'komplikasi'
-		ORDER BY created_at
-	`, noRegistrasi).Scan(&diagnosa).Error
-
-	if err != nil && err != gorm.ErrRecordNotFound {
-		return nil, err
-	}
-
-	// Jika tidak ada data dari rekam medik, ambil dari CPPT
-	if len(diagnosa) == 0 {
-		err = s.db.Raw(`
-			SELECT kd_icd_10 
-			FROM erm.diagnosa_sekunder 
-			WHERE noregistrasi = ? AND kategori = 'komplikasi'
-			ORDER BY created_at
-		`, noRegistrasi).Scan(&diagnosa).Error
-
-		if err != nil && err != gorm.ErrRecordNotFound {
-			return nil, err
-		}
-	}
-
 	return diagnosa, nil
 }
 
