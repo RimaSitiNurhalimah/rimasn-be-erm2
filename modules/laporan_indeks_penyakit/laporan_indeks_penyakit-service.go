@@ -120,10 +120,12 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				SELECT 1 FROM erm.diagnosa_sekunder_rekam_medik d 
 				WHERE d.no_registrasi = p.no_registrasi 
 				AND d.kd_icd_10 IS NOT NULL AND d.kd_icd_10 != ''
+				AND d.created_at >= CURRENT_DATE - INTERVAL '1 year'
 			) OR EXISTS (
 				SELECT 1 FROM erm.tindakan_cppt_dokter_rekam_medik t 
 				WHERE t.no_registrasi = p.no_registrasi 
 				AND t.kd_icd_9 IS NOT NULL AND t.kd_icd_9 != ''
+				AND t.created_at >= CURRENT_DATE - INTERVAL '1 year'
 			))` + dateFilterCondition
 
 		query = `SELECT 
@@ -143,9 +145,9 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 			'rawat_jalan' as source,
 			'0 th' as umur_calculated,
 			0 as lama_rawat,
-			(SELECT STRING_AGG(DISTINCT kd_icd_10, ', ') FROM erm.diagnosa_sekunder_rekam_medik WHERE no_registrasi = p.no_registrasi AND kategori = 'primer' AND kd_icd_10 IS NOT NULL AND kd_icd_10 != '') as count_diagnosa_primer,
-			(SELECT STRING_AGG(DISTINCT kd_icd_10, ', ') FROM erm.diagnosa_sekunder_rekam_medik WHERE no_registrasi = p.no_registrasi AND kategori = 'sekunder' AND kd_icd_10 IS NOT NULL AND kd_icd_10 != '') as count_diagnosa_sekunder,
-			(SELECT STRING_AGG(DISTINCT kd_icd_9, ', ') FROM erm.tindakan_cppt_dokter_rekam_medik WHERE no_registrasi = p.no_registrasi AND kd_icd_9 IS NOT NULL AND kd_icd_9 != '') as count_tindakan
+			(SELECT STRING_AGG(DISTINCT kd_icd_10, ', ') FROM erm.diagnosa_sekunder_rekam_medik WHERE no_registrasi = p.no_registrasi AND kategori = 'primer' AND kd_icd_10 IS NOT NULL AND kd_icd_10 != '' AND created_at >= CURRENT_DATE - INTERVAL '1 year') as count_diagnosa_primer,
+			(SELECT STRING_AGG(DISTINCT kd_icd_10, ', ') FROM erm.diagnosa_sekunder_rekam_medik WHERE no_registrasi = p.no_registrasi AND kategori = 'sekunder' AND kd_icd_10 IS NOT NULL AND kd_icd_10 != '' AND created_at >= CURRENT_DATE - INTERVAL '1 year') as count_diagnosa_sekunder,
+			(SELECT STRING_AGG(DISTINCT kd_icd_9, ', ') FROM erm.tindakan_cppt_dokter_rekam_medik WHERE no_registrasi = p.no_registrasi AND kd_icd_9 IS NOT NULL AND kd_icd_9 != '' AND created_at >= CURRENT_DATE - INTERVAL '1 year') as count_tindakan
 		` + baseQuery
 
 		countQuery = `SELECT COUNT(*) as total ` + baseQuery
