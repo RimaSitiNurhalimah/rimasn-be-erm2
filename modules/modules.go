@@ -40,6 +40,7 @@ import (
 	"be-erm/modules/pasien_operasi"
 	pasienrawatbersama "be-erm/modules/pasien_rawat_bersama"
 	pemeriksaanbronkoskopi "be-erm/modules/pemeriksaan_bronkoskopi"
+	pemeriksaanfungsi_faal_paru "be-erm/modules/pemeriksaan_fungsi_faal_paru"
 	pengkajianawalpsikiatri "be-erm/modules/pengkajian_awal_psikiatri"
 	permohonanlaboratoriumtb "be-erm/modules/permohonan_laboratorium_tb"
 	resumemedishemodialisa "be-erm/modules/resume_medis_hemodialisa"
@@ -193,6 +194,9 @@ func (m *modules) Init() {
 	permohonanlaboratoriumtb.NewPermohonanLaboratoriumTBServer(api, m.db).Init()
 	pemeriksaanbronkoskopi.NewPemeriksaanBronkoskopiServer(api, m.db, m.version, m.nc).Init()
 	parusitologi.NewPemeriksaanParuSitologiServer(api, m.db, m.version, m.nc).Init()
+	pemeriksaanfungsi_faal_paru.NewPemeriksaanFungsiFaalParuServer(api, m.db, m.version, m.nc).Init()
+	
+
 
 }
 
