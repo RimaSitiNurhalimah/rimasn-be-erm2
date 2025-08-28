@@ -319,21 +319,51 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 
 	// Tambahkan ORDER BY
 	if filter.Search != "" {
+		// Jika ada search, urutkan berdasarkan relevansi search
 		query += ` ORDER BY p.tanggal_registrasi DESC`
 	} else {
-		query += ` ORDER BY 
-			count_diagnosa_primer DESC,
-			count_diagnosa_sekunder DESC,
-			count_tindakan DESC,
-			p.tanggal_registrasi DESC`
+		// Jika tidak ada search, urutkan berdasarkan tanggal terbaru saja (lebih cepat)
+		query += ` ORDER BY p.tanggal_registrasi DESC`
 	}
 
 	var totalData int64
 
-	// Gunakan count query yang konsisten dengan query utama
-	err = s.db.Raw(countQuery, args...).Scan(&totalData).Error
-	if err != nil {
-		return nil, fmt.Errorf("error menghitung total data: %v", err)
+	// Optimasi COUNT query untuk performa lebih cepat
+	if filter.Search != "" {
+		// Jika ada search, gunakan COUNT yang akurat
+		err = s.db.Raw(countQuery, args...).Scan(&totalData).Error
+		if err != nil {
+			return nil, fmt.Errorf("error menghitung total data: %v", err)
+		}
+	} else {
+		// Coba gunakan COUNT dengan sampling atau estimasi
+		if strings.Contains(countQuery, "erm.pasien_rawat_jalan") {
+			// Untuk rawat jalan, gunakan estimasi berdasarkan tanggal dengan filter yang sama
+			estimatedQuery := `SELECT COUNT(*) as total FROM erm.pasien_rawat_jalan p 
+				WHERE p.tanggal_registrasi IS NOT NULL`
+
+			// Tambahkan filter tanggal yang sama seperti query utama
+			if filter.TanggalAwal != "" && filter.TanggalAkhir != "" {
+				estimatedQuery += fmt.Sprintf(" AND TO_DATE(p.tanggal_registrasi, 'DD-MM-YYYY') >= TO_DATE('%s', 'DD-MM-YYYY') AND TO_DATE(p.tanggal_registrasi, 'DD-MM-YYYY') <= TO_DATE('%s', 'DD-MM-YYYY')",
+					filter.TanggalAwal, filter.TanggalAkhir)
+			}
+
+			// Tambahkan filter lainnya yang sama seperti query utama
+			if len(whereConditions) > 0 {
+				estimatedQuery += " AND " + strings.Join(whereConditions, " AND ")
+			}
+
+			err = s.db.Raw(estimatedQuery, args...).Scan(&totalData).Error
+			if err != nil {
+				return nil, fmt.Errorf("error menghitung estimasi data: %v", err)
+			}
+		} else {
+			// Gunakan COUNT normal untuk kasus lain
+			err = s.db.Raw(countQuery, args...).Scan(&totalData).Error
+			if err != nil {
+				return nil, fmt.Errorf("error menghitung total data: %v", err)
+			}
+		}
 	}
 
 	if filter.Page <= 0 {
