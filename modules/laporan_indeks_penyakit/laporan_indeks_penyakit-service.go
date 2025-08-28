@@ -115,8 +115,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 
 		baseQuery := `
 			FROM erm.pasien_rawat_jalan p
-			WHERE p.status_selesai_layanan = true
-			AND p.tanggal_registrasi IS NOT NULL
+			WHERE p.tanggal_registrasi IS NOT NULL
 			AND (EXISTS (
 				SELECT 1 FROM erm.diagnosa_sekunder_rekam_medik d 
 				WHERE d.no_registrasi = p.no_registrasi 
@@ -180,8 +179,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 					COALESCE(tanggal_pulang, tanggal_registrasi) as tanggal_pulang, 
 					status_pulang, sebab_meninggal
 				FROM erm.pasien_igd
-				WHERE status_selesai_layanan = true
-				AND tanggal_registrasi IS NOT NULL` + dateFilterCondition + `
+				WHERE tanggal_registrasi IS NOT NULL` + dateFilterCondition + `
 				
 				UNION ALL
 				
@@ -192,8 +190,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 					COALESCE(tanggal_pulang, tanggal_registrasi) as tanggal_pulang, 
 					status_pulang, sebab_meninggal
 				FROM erm.pasien_hemodialisa
-				WHERE status_selesai_layanan = true
-				AND tanggal_registrasi IS NOT NULL` + dateFilterCondition + `
+				WHERE tanggal_registrasi IS NOT NULL` + dateFilterCondition + `
 				
 				UNION ALL
 				
@@ -204,8 +201,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 					COALESCE(tanggal_pulang, tanggal_registrasi) as tanggal_pulang, 
 					status_pulang, sebab_meninggal
 				FROM erm.pasien_kemoterapi
-				WHERE status_selesai_layanan = true
-				AND tanggal_registrasi IS NOT NULL` + dateFilterCondition + `
+				WHERE tanggal_registrasi IS NOT NULL` + dateFilterCondition + `
 				
 				UNION ALL
 				
@@ -216,8 +212,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 					COALESCE(tanggal_pulang, tanggal_registrasi) as tanggal_pulang, 
 					status_pulang, sebab_meninggal
 				FROM erm.pasien_radioterapi
-				WHERE status_selesai_layanan = true
-				AND tanggal_registrasi IS NOT NULL` + dateFilterCondition + `
+				WHERE tanggal_registrasi IS NOT NULL` + dateFilterCondition + `
 				
 				UNION ALL
 				
@@ -228,8 +223,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 					COALESCE(tanggal_pulang, tanggal_registrasi) as tanggal_pulang, 
 					status_pulang, sebab_meninggal
 				FROM erm.pasien_rehabilitasi_medis
-				WHERE status_selesai_layanan = true
-				AND tanggal_registrasi IS NOT NULL` + dateFilterCondition + `
+				WHERE tanggal_registrasi IS NOT NULL` + dateFilterCondition + `
 			) p
 			WHERE (EXISTS (
 				SELECT 1 FROM erm.diagnosa_sekunder_rekam_medik d 
@@ -283,9 +277,6 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 
 	// Filter Search (No RM, Nama Pasien, ICD 10, ICD 9) - FIXED
 	if filter.Search != "" {
-		// Debug log
-		fmt.Printf("DEBUG: Search filter applied: %s\n", filter.Search)
-
 		// Cek apakah search adalah No RM (hanya angka)
 		isNoRm := true
 		for _, char := range filter.Search {
@@ -297,12 +288,10 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 
 		if isNoRm {
 			// Jika search adalah No RM, gunakan pencarian exact match yang lebih cepat
-			fmt.Printf("DEBUG: Search by No RM: %s\n", filter.Search)
 			whereConditions = append(whereConditions, "p.no_rm = ?")
 			args = append(args, filter.Search)
 		} else {
 			// Search yang diperbaiki untuk nama pasien, ICD 10, dan ICD 9
-			fmt.Printf("DEBUG: Search by text/ICD: %s\n", filter.Search)
 			searchCondition := `(
 				LOWER(p.nama_pasien) ILIKE LOWER(?) OR
 				EXISTS (
@@ -320,19 +309,12 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 			whereConditions = append(whereConditions, searchCondition)
 			args = append(args, "%"+filter.Search+"%", "%"+filter.Search+"%", "%"+filter.Search+"%", "%"+filter.Search+"%", "%"+filter.Search+"%")
 		}
-
-		fmt.Printf("DEBUG: Total where conditions: %d\n", len(whereConditions))
 	}
 
 	// Tambahkan kondisi WHERE jika ada filter
 	if len(whereConditions) > 0 {
 		query += " AND " + strings.Join(whereConditions, " AND ")
 		countQuery += " AND " + strings.Join(whereConditions, " AND ")
-
-		// Debug log untuk query
-		fmt.Printf("DEBUG: Final query: %s\n", query)
-		fmt.Printf("DEBUG: Final count query: %s\n", countQuery)
-		fmt.Printf("DEBUG: Args: %v\n", args)
 	}
 
 	// Tambahkan ORDER BY
