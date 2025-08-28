@@ -94,65 +94,66 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				'rawat_inap' as source,
 				'0 th' as umur_calculated,
 				0 as lama_rawat,
-				COALESCE(diag_primer.count_diag, 0) as count_diagnosa_primer,
-				COALESCE(diag_sekunder.count_diag, 0) as count_diagnosa_sekunder,
-				COALESCE(tindakan.count_tindakan, 0) as count_tindakan
+				COALESCE(d_primer.kode_diagnosa_primer, '') as count_diagnosa_primer,
+				COALESCE(d_sekunder.kode_diagnosa_sekunder, '') as count_diagnosa_sekunder,
+				COALESCE(t.kode_tindakan, '') as count_tindakan
 			FROM erm.pasien_rawat_inap p
 			LEFT JOIN (
-				SELECT no_registrasi, COUNT(*) as count_diag 
+				SELECT no_registrasi, STRING_AGG(DISTINCT kd_icd_10, ', ') as kode_diagnosa_primer
 				FROM erm.diagnosa_sekunder_rekam_medik 
-				WHERE kategori = 'primer' 
+				WHERE kategori = 'primer' AND kd_icd_10 IS NOT NULL AND kd_icd_10 != ''
 				GROUP BY no_registrasi
-			) diag_primer ON p.no_registrasi = diag_primer.no_registrasi
+			) d_primer ON p.no_registrasi = d_primer.no_registrasi
 			LEFT JOIN (
-				SELECT no_registrasi, COUNT(*) as count_diag 
+				SELECT no_registrasi, STRING_AGG(DISTINCT kd_icd_10, ', ') as kode_diagnosa_sekunder
 				FROM erm.diagnosa_sekunder_rekam_medik 
-				WHERE kategori = 'sekunder' 
+				WHERE kategori = 'sekunder' AND kd_icd_10 IS NOT NULL AND kd_icd_10 != ''
 				GROUP BY no_registrasi
-			) diag_sekunder ON p.no_registrasi = diag_sekunder.no_registrasi
+			) d_sekunder ON p.no_registrasi = d_sekunder.no_registrasi
 			LEFT JOIN (
-				SELECT no_registrasi, COUNT(*) as count_tindakan 
+				SELECT no_registrasi, STRING_AGG(DISTINCT kd_icd_9, ', ') as kode_tindakan
 				FROM erm.tindakan_cppt_dokter_rekam_medik 
-				GROUP BY no_registrasi
-			) tindakan ON p.no_registrasi = tindakan.no_registrasi
-			LEFT JOIN (
-				SELECT DISTINCT no_registrasi
-				FROM erm.diagnosa_sekunder_rekam_medik 
-				WHERE kategori IN ('primer', 'sekunder')
-				UNION
-				SELECT DISTINCT noregistrasi as no_registrasi
-				FROM erm.diagnosa_sekunder 
-				WHERE kategori IN ('primer', 'sekunder')
-				UNION
-				SELECT DISTINCT no_registrasi
-				FROM erm.tindakan_cppt_dokter_rekam_medik
 				WHERE kd_icd_9 IS NOT NULL AND kd_icd_9 != ''
-			) has_diagnosis ON p.no_registrasi = has_diagnosis.no_registrasi
+				GROUP BY no_registrasi
+			) t ON p.no_registrasi = t.no_registrasi
 			WHERE p.status_selesai_layanan = true
 			AND p.tanggal_registrasi IS NOT NULL 
 			AND p.tanggal_pulang IS NOT NULL
-			AND has_diagnosis.no_registrasi IS NOT NULL` + dateConditionRawatInap + `
+			AND (
+				(d_primer.kode_diagnosa_primer IS NOT NULL AND d_primer.kode_diagnosa_primer != '')
+				OR (d_sekunder.kode_diagnosa_sekunder IS NOT NULL AND d_sekunder.kode_diagnosa_sekunder != '')
+				OR (t.kode_tindakan IS NOT NULL AND t.kode_tindakan != '')
+			)` + dateConditionRawatInap + `
 		`
 
 		countQuery = `
 			SELECT COUNT(*) as total FROM erm.pasien_rawat_inap p
 			LEFT JOIN (
-				SELECT DISTINCT no_registrasi
+				SELECT no_registrasi, STRING_AGG(DISTINCT kd_icd_10, ', ') as kode_diagnosa_primer
 				FROM erm.diagnosa_sekunder_rekam_medik 
-				WHERE kategori IN ('primer', 'sekunder')
-				UNION
-				SELECT DISTINCT noregistrasi as no_registrasi
-				FROM erm.diagnosa_sekunder 
-				WHERE kategori IN ('primer', 'sekunder')
-				UNION
-				SELECT DISTINCT no_registrasi
-				FROM erm.tindakan_cppt_dokter_rekam_medik
+				WHERE kategori = 'primer' AND kd_icd_10 IS NOT NULL AND kd_icd_10 != ''
+				GROUP BY no_registrasi
+			) d_primer ON p.no_registrasi = d_primer.no_registrasi
+			LEFT JOIN (
+				SELECT no_registrasi, STRING_AGG(DISTINCT kd_icd_10, ', ') as kode_diagnosa_sekunder
+				FROM erm.diagnosa_sekunder_rekam_medik 
+				WHERE kategori = 'sekunder' AND kd_icd_10 IS NOT NULL AND kd_icd_10 != ''
+				GROUP BY no_registrasi
+			) d_sekunder ON p.no_registrasi = d_sekunder.no_registrasi
+			LEFT JOIN (
+				SELECT no_registrasi, STRING_AGG(DISTINCT kd_icd_9, ', ') as kode_tindakan
+				FROM erm.tindakan_cppt_dokter_rekam_medik 
 				WHERE kd_icd_9 IS NOT NULL AND kd_icd_9 != ''
-			) has_diagnosis ON p.no_registrasi = has_diagnosis.no_registrasi
+				GROUP BY no_registrasi
+			) t ON p.no_registrasi = t.no_registrasi
 			WHERE p.status_selesai_layanan = true
 			AND p.tanggal_registrasi IS NOT NULL 
 			AND p.tanggal_pulang IS NOT NULL
-			AND has_diagnosis.no_registrasi IS NOT NULL` + dateConditionRawatInap + `
+			AND (
+				(d_primer.kode_diagnosa_primer IS NOT NULL AND d_primer.kode_diagnosa_primer != '')
+				OR (d_sekunder.kode_diagnosa_sekunder IS NOT NULL AND d_sekunder.kode_diagnosa_sekunder != '')
+				OR (t.kode_tindakan IS NOT NULL AND t.kode_tindakan != '')
+			)` + dateConditionRawatInap + `
 		`
 	} else {
 		// Semua pasien selain rawat inap (kd_instalasi = 1 atau kosong)
@@ -206,9 +207,9 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				'rawat_jalan' as source,
 				'0 th' as umur_calculated,
 				0 as lama_rawat,
-				COALESCE(diag_primer.count_diag, 0) as count_diagnosa_primer,
-				COALESCE(diag_sekunder.count_diag, 0) as count_diagnosa_sekunder,
-				COALESCE(tindakan.count_tindakan, 0) as count_tindakan
+				COALESCE(d_primer.kode_diagnosa_primer, '') as count_diagnosa_primer,
+				COALESCE(d_sekunder.kode_diagnosa_sekunder, '') as count_diagnosa_sekunder,
+				COALESCE(t.kode_tindakan, '') as count_tindakan
 			FROM (
 				SELECT 
 					no_registrasi, no_rm, nama_pasien, jenis_kelamin, tanggal_lahir,
@@ -275,36 +276,28 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				AND tanggal_pulang IS NOT NULL` + dateFilterCondition + `
 			) p
 			LEFT JOIN (
-				SELECT no_registrasi, COUNT(*) as count_diag 
+				SELECT no_registrasi, STRING_AGG(DISTINCT kd_icd_10, ', ') as kode_diagnosa_primer
 				FROM erm.diagnosa_sekunder_rekam_medik 
-				WHERE kategori = 'primer' 
+				WHERE kategori = 'primer' AND kd_icd_10 IS NOT NULL AND kd_icd_10 != ''
 				GROUP BY no_registrasi
-			) diag_primer ON p.no_registrasi = diag_primer.no_registrasi
+			) d_primer ON p.no_registrasi = d_primer.no_registrasi
 			LEFT JOIN (
-				SELECT no_registrasi, COUNT(*) as count_diag 
+				SELECT no_registrasi, STRING_AGG(DISTINCT kd_icd_10, ', ') as kode_diagnosa_sekunder
 				FROM erm.diagnosa_sekunder_rekam_medik 
-				WHERE kategori = 'sekunder' 
+				WHERE kategori = 'sekunder' AND kd_icd_10 IS NOT NULL AND kd_icd_10 != ''
 				GROUP BY no_registrasi
-			) diag_sekunder ON p.no_registrasi = diag_sekunder.no_registrasi
+			) d_sekunder ON p.no_registrasi = d_sekunder.no_registrasi
 			LEFT JOIN (
-				SELECT no_registrasi, COUNT(*) as count_tindakan 
+				SELECT no_registrasi, STRING_AGG(DISTINCT kd_icd_9, ', ') as kode_tindakan
 				FROM erm.tindakan_cppt_dokter_rekam_medik 
-				GROUP BY no_registrasi
-			) tindakan ON p.no_registrasi = tindakan.no_registrasi
-			LEFT JOIN (
-				SELECT DISTINCT no_registrasi
-				FROM erm.diagnosa_sekunder_rekam_medik 
-				WHERE kategori IN ('primer', 'sekunder')
-				UNION
-				SELECT DISTINCT noregistrasi as no_registrasi
-				FROM erm.diagnosa_sekunder 
-				WHERE kategori IN ('primer', 'sekunder')
-				UNION
-				SELECT DISTINCT no_registrasi
-				FROM erm.tindakan_cppt_dokter_rekam_medik
 				WHERE kd_icd_9 IS NOT NULL AND kd_icd_9 != ''
-			) has_diagnosis ON p.no_registrasi = has_diagnosis.no_registrasi
-			WHERE has_diagnosis.no_registrasi IS NOT NULL
+				GROUP BY no_registrasi
+			) t ON p.no_registrasi = t.no_registrasi
+			WHERE (
+				(d_primer.kode_diagnosa_primer IS NOT NULL AND d_primer.kode_diagnosa_primer != '')
+				OR (d_sekunder.kode_diagnosa_sekunder IS NOT NULL AND d_sekunder.kode_diagnosa_sekunder != '')
+				OR (t.kode_tindakan IS NOT NULL AND t.kode_tindakan != '')
+			)
 		`
 
 		countQuery = `
@@ -362,19 +355,28 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				AND tanggal_pulang IS NOT NULL` + dateFilterCondition + `
 			) p
 			LEFT JOIN (
-				SELECT DISTINCT no_registrasi
+				SELECT no_registrasi, STRING_AGG(DISTINCT kd_icd_10, ', ') as kode_diagnosa_primer
 				FROM erm.diagnosa_sekunder_rekam_medik 
-				WHERE kategori IN ('primer', 'sekunder')
-				UNION
-				SELECT DISTINCT noregistrasi as no_registrasi
-				FROM erm.diagnosa_sekunder 
-				WHERE kategori IN ('primer', 'sekunder')
-				UNION
-				SELECT DISTINCT no_registrasi
-				FROM erm.tindakan_cppt_dokter_rekam_medik
+				WHERE kategori = 'primer' AND kd_icd_10 IS NOT NULL AND kd_icd_10 != ''
+				GROUP BY no_registrasi
+			) d_primer ON p.no_registrasi = d_primer.no_registrasi
+			LEFT JOIN (
+				SELECT no_registrasi, STRING_AGG(DISTINCT kd_icd_10, ', ') as kode_diagnosa_sekunder
+				FROM erm.diagnosa_sekunder_rekam_medik 
+				WHERE kategori = 'sekunder' AND kd_icd_10 IS NOT NULL AND kd_icd_10 != ''
+				GROUP BY no_registrasi
+			) d_sekunder ON p.no_registrasi = d_sekunder.no_registrasi
+			LEFT JOIN (
+				SELECT no_registrasi, STRING_AGG(DISTINCT kd_icd_9, ', ') as kode_tindakan
+				FROM erm.tindakan_cppt_dokter_rekam_medik 
 				WHERE kd_icd_9 IS NOT NULL AND kd_icd_9 != ''
-			) has_diagnosis ON p.no_registrasi = has_diagnosis.no_registrasi
-			WHERE has_diagnosis.no_registrasi IS NOT NULL
+				GROUP BY no_registrasi
+			) t ON p.no_registrasi = t.no_registrasi
+			WHERE (
+				(d_primer.kode_diagnosa_primer IS NOT NULL AND d_primer.kode_diagnosa_primer != '')
+				OR (d_sekunder.kode_diagnosa_sekunder IS NOT NULL AND d_sekunder.kode_diagnosa_sekunder != '')
+				OR (t.kode_tindakan IS NOT NULL AND t.kode_tindakan != '')
+			)
 		`
 	}
 
@@ -454,6 +456,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				FROM erm.diagnosa_sekunder_rekam_medik 
 				WHERE (kd_icd_10 ILIKE ? OR nama_icd_10 ILIKE ?)
 				AND (kategori = 'primer' OR kategori = 'sekunder')
+				AND kd_icd_10 IS NOT NULL AND kd_icd_10 != ''
 				LIMIT 50
 			`
 
@@ -470,6 +473,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				FROM erm.diagnosa_sekunder 
 				WHERE (kd_icd_10 ILIKE ? OR nama_icd_10 ILIKE ?)
 				AND (kategori = 'primer' OR kategori = 'sekunder')
+				AND kd_icd_10 IS NOT NULL AND kd_icd_10 != ''
 				LIMIT 50
 			`
 
@@ -485,6 +489,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				SELECT DISTINCT no_registrasi 
 				FROM erm.tindakan_cppt_dokter_rekam_medik 
 				WHERE (kd_icd_9 ILIKE ? OR nama_icd_9 ILIKE ?)
+				AND kd_icd_9 IS NOT NULL AND kd_icd_9 != ''
 				LIMIT 50
 			`
 
@@ -842,14 +847,14 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 			sebabMeninggal, source, umurCalculated                                 *string
 			kdInstalasi                                                            *string
 			lamaRawat                                                              int
-			countDiagnosaPrimer, countDiagnosaSekunder, countTindakan              int
+			diagnosaPrimer, diagnosaSekunder, tindakanICD9                         *string
 		)
 
 		err = rows.Scan(
 			&noRegistrasi, &noRm, &namaPasien, &jenisKelamin, &tanggalLahir,
 			&caraBayar, &kdInstalasi, &namaInstalasi, &smf, &masuk, &keluar,
 			&caraKeluar, &sebabMeninggal, &source, &umurCalculated, &lamaRawat,
-			&countDiagnosaPrimer, &countDiagnosaSekunder, &countTindakan,
+			&diagnosaPrimer, &diagnosaSekunder, &tindakanICD9,
 		)
 		if err != nil {
 			return nil, fmt.Errorf("error scan row: %v", err)
@@ -873,14 +878,15 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 		caraKeluarValue := getStringValue(caraKeluar)
 		sebabMeninggalValue := getStringValue(sebabMeninggal)
 
-		diagnosaUtama, err := s.getDiagnosaUtama(noRegistrasiValue)
-		if err != nil {
-			return nil, fmt.Errorf("error mengambil diagnosa utama: %v", err)
+		// Gunakan kode ICD langsung dari query
+		diagnosaUtama := getStringValue(diagnosaPrimer)
+		diagnosaSekunderArray := []string{}
+		if getStringValue(diagnosaSekunder) != "" {
+			diagnosaSekunderArray = strings.Split(getStringValue(diagnosaSekunder), ", ")
 		}
-
-		diagnosaSekunderArray, err := s.getDiagnosaSekunder(noRegistrasiValue)
-		if err != nil {
-			return nil, fmt.Errorf("error mengambil diagnosa sekunder: %v", err)
+		icd9CM := []string{}
+		if getStringValue(tindakanICD9) != "" {
+			icd9CM = strings.Split(getStringValue(tindakanICD9), ", ")
 		}
 
 		// Debug: log diagnosa sekunder yang ditemukan
@@ -888,12 +894,10 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 			noRegistrasiValue, diagnosaSekunderArray, len(diagnosaSekunderArray))
 
 		// Gunakan array diagnosa sekunder langsung
-		diagnosaSekunder := diagnosaSekunderArray
+		diagnosaSekunderFinal := diagnosaSekunderArray
 
-		icd9CM, err := s.getTindakanICD9(noRegistrasiValue)
-		if err != nil {
-			return nil, fmt.Errorf("error mengambil tindakan ICD-9: %v", err)
-		}
+		// Gunakan icd9CM yang sudah diambil dari query
+		// icd9CM sudah diambil dari query sebelumnya
 
 		jenisKelaminFormatted := "Lk"
 		if strings.ToLower(jenisKelaminValue) == "perempuan" || strings.ToLower(jenisKelaminValue) == "pr" {
@@ -976,7 +980,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 			Lama:               lamaRawatCalculated,
 			CaraKeluar:         caraKeluarValue,
 			DiagnosaUtama:      diagnosaUtama,
-			DiagnosaSekunder:   diagnosaSekunder,
+			DiagnosaSekunder:   diagnosaSekunderFinal,
 			DiagnosaKomplikasi: "",
 			PenyebabLuarCedera: "", // Belum ada data
 			ICD9CM:             icd9CM,
