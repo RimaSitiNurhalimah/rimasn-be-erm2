@@ -23,6 +23,7 @@ import (
 	"be-erm/modules/cppt"
 	"be-erm/modules/formulir_rujukan_pindah_penderitaan_tb"
 	"be-erm/modules/hasil_pemeriksaan_laboratorium"
+	screeningtbanak "be-erm/modules/hasil_pemeriksaan_screaning_tb_anak"
 	laporanindekspenyakit "be-erm/modules/laporan_indeks_penyakit"
 	laporankemenkes "be-erm/modules/laporan_kemenkes"
 	laporanruangan "be-erm/modules/laporan_ruangan"
@@ -195,6 +196,7 @@ func (m *modules) Init() {
 	pemeriksaanbronkoskopi.NewPemeriksaanBronkoskopiServer(api, m.db, m.version, m.nc).Init()
 	parusitologi.NewPemeriksaanParuSitologiServer(api, m.db, m.version, m.nc).Init()
 	pemeriksaanfungsi_faal_paru.NewPemeriksaanFungsiFaalParuServer(api, m.db, m.version, m.nc).Init()
+	screeningtbanak.NewScreeningTbAnakServer(api, m.db, m.version, m.nc).Init()
 	
 
 
