@@ -539,6 +539,19 @@ func (s *pasienOperasiService) UpdateSelesai(nomorOrder string) (*PasienOperasi,
 		return nil, fmt.Errorf("gagal mengupdate status order operasi di adm_layanan: %v", err)
 	}
 
+	// Update tabel all_pasien
+	allPasienUpdates := map[string]interface{}{
+		"status_layanan":         "selesai",
+		"status_selesai_layanan": true,
+		"waktu_selesai_layanan":  now.Format("15:04:05"),
+	}
+
+	if err := tx.Table("erm.all_pasien").Where("nomor_order = ?", nomorOrder).Updates(allPasienUpdates).Error; err != nil {
+		tx.Rollback()
+		s.logger.Printf("Error saat update status all_pasien: %v", err)
+		return nil, fmt.Errorf("gagal mengupdate status all_pasien: %v", err)
+	}
+
 	if err := tx.Commit().Error; err != nil {
 		tx.Rollback()
 		s.logger.Printf("Error saat commit transaction: %v", err)
@@ -549,7 +562,7 @@ func (s *pasienOperasiService) UpdateSelesai(nomorOrder string) (*PasienOperasi,
 		return nil, fmt.Errorf("gagal mengambil data yang telah diupdate: %v", err)
 	}
 
-	s.logger.Printf("Berhasil update status selesai untuk nomor order: %s di semua tabel", nomorOrder)
+	s.logger.Printf("Berhasil update status selesai untuk nomor order: %s di semua tabel termasuk all_pasien", nomorOrder)
 	return &pasienOperasi, nil
 }
 
