@@ -268,3 +268,7 @@ type UpdateDokterOperatorByNumber struct {
 	TindakanOperasiOperatorEmpat            string `json:"tindakan_operasi_operator_empat" gorm:"column:tindakan_operasi_operator_empat;type:text;"`
 	TindakanOperasiOperatorLima             string `json:"tindakan_operasi_operator_lima" gorm:"column:tindakan_operasi_operator_lima;type:text;"`
 }
+
+type PublishStatusOperasi struct {
+	NomorOrder string `json:"nomor_order" gorm:"column:nomor_order;type:varchar(255);"`
+}
