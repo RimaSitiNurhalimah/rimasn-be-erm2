@@ -64,7 +64,7 @@ type PemeriksaanFungsiFaalParu struct {
 	KesimpulanDalamBatasNormal       bool   `json:"kesimpulan_dalam_batas_normal" gorm:"type:boolean"`
 	KesimpulanRestriktif             string `json:"kesimpulan_restriktif" gorm:"type:varchar(100)"`
 	KesimpulanObstruktif             string `json:"kesimpulan_obstruktif" gorm:"type:varchar(100)"`
-	KesimpulanSmallAirwayObstruction string `json:"kesimpulan_small_airway_obstruction" gorm:"type:varchar(100)"`
+	KesimpulanSmallAirwayObstruction bool   `json:"kesimpulan_small_airway_obstruction" gorm:"type:boolean"`
 	KesimpulanTerdiagnosis           string `json:"kesimpulan_terdiagnosis" gorm:"type:varchar(50)"`
 	ToleransiAnestesiUmum            string `json:"toleransi_anestesi_umum" gorm:"type:varchar(50)"`
 
@@ -141,7 +141,7 @@ type PemeriksaanFungsiFaalParuCreate struct {
 	KesimpulanDalamBatasNormal       bool   `json:"kesimpulan_dalam_batas_normal"`
 	KesimpulanRestriktif             string `json:"kesimpulan_restriktif"`
 	KesimpulanObstruktif             string `json:"kesimpulan_obstruktif"`
-	KesimpulanSmallAirwayObstruction string `json:"kesimpulan_small_airway_obstruction"`
+	KesimpulanSmallAirwayObstruction bool   `json:"kesimpulan_small_airway_obstruction"`
 	KesimpulanTerdiagnosis           string `json:"kesimpulan_terdiagnosis"`
 	ToleransiAnestesiUmum            string `json:"toleransi_anestesi_umum"`
 
@@ -217,7 +217,7 @@ type PemeriksaanFungsiFaalParuUpdate struct {
 	KesimpulanDalamBatasNormal       bool   `json:"kesimpulan_dalam_batas_normal"`
 	KesimpulanRestriktif             string `json:"kesimpulan_restriktif"`
 	KesimpulanObstruktif             string `json:"kesimpulan_obstruktif"`
-	KesimpulanSmallAirwayObstruction string `json:"kesimpulan_small_airway_obstruction"`
+	KesimpulanSmallAirwayObstruction bool   `json:"kesimpulan_small_airway_obstruction"`
 	KesimpulanTerdiagnosis           string `json:"kesimpulan_terdiagnosis"`
 	ToleransiAnestesiUmum            string `json:"toleransi_anestesi_umum"`
 
