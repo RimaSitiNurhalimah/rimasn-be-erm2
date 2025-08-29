@@ -533,12 +533,6 @@ func (s *pasienOperasiService) UpdateSelesai(nomorOrder string) (*PasienOperasi,
 		return nil, fmt.Errorf("gagal mengupdate status order operasi: %v", err)
 	}
 
-	if err := tx.Table("adm_layanan.pasien_operasi").Where("nomor_order = ?", nomorOrder).Updates(updates).Error; err != nil {
-		tx.Rollback()
-		s.logger.Printf("Error saat update status order operasi di adm_layanan: %v", err)
-		return nil, fmt.Errorf("gagal mengupdate status order operasi di adm_layanan: %v", err)
-	}
-
 	if err := tx.Commit().Error; err != nil {
 		tx.Rollback()
 		s.logger.Printf("Error saat commit transaction: %v", err)
