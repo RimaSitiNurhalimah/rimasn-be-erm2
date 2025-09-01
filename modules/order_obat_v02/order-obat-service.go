@@ -247,6 +247,10 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 		return nil, fmt.Errorf("nama petugas medis tidak boleh kosong")
 	}
 
+	if input.TipePetugasMedis == "" {
+		return nil, fmt.Errorf("tipe petugas medis tidak boleh kosong")
+	}
+
 	if input.KdPetugasMedis == 0 {
 		return nil, fmt.Errorf("kd petugas medis tidak boleh 0")
 	}
