@@ -38,6 +38,7 @@ type PasienOperasiService interface {
 	UpdateDokterOperatorEmpat(nomorOrder string, input *UpdateDokterOperatorEmpat) (*PasienOperasi, error)
 	UpdateDokterOperatorLima(nomorOrder string, input *UpdateDokterOperatorLima) (*PasienOperasi, error)
 	UpdateDokterOperatorByNumber(nomorOrder string, input *UpdateDokterOperatorByNumber) (*PasienOperasi, error)
+	PublishStatusOperasi(input *PublishStatusOperasi) error
 }
 
 type pasienOperasiService struct {
@@ -543,7 +544,7 @@ func (s *pasienOperasiService) UpdateSelesai(nomorOrder string) (*PasienOperasi,
 		return nil, fmt.Errorf("gagal mengambil data yang telah diupdate: %v", err)
 	}
 
-	s.logger.Printf("Berhasil update status selesai untuk nomor order: %s di semua tabel", nomorOrder)
+	s.logger.Printf("Berhasil update status selesai untuk nomor order: %s di semua tabel termasuk all_pasien", nomorOrder)
 	return &pasienOperasi, nil
 }
 
@@ -975,4 +976,44 @@ func (s *pasienOperasiService) UpdateDokterOperatorByNumber(nomorOrder string, i
 
 	s.logger.Printf("Berhasil mengupdate dokter operator %d dengan Nomor Order: %s", input.DokterOperator, nomorOrder)
 	return &orderOperasi, nil
+}
+
+func (s *pasienOperasiService) PublishStatusOperasi(input *PublishStatusOperasi) error {
+	s.logger.Printf("Memulai proses publish status operasi dengan Nomor Order: %s", input.NomorOrder)
+
+	var orderOperasi PasienOperasi
+	if err := s.database.Table("erm.pasien_operasi").
+		Where("nomor_order = ?", input.NomorOrder).
+		First(&orderOperasi).Error; err != nil {
+		s.logger.Printf("Gagal menemukan order operasi: %v", err)
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return fmt.Errorf("data dengan kode order %s tidak ditemukan", input.NomorOrder)
+		}
+		return fmt.Errorf("gagal menemukan data: %v", err)
+	}
+
+	// Buat map data untuk publish ke NATS
+	statusData := map[string]interface{}{
+		"nomor_order":            input.NomorOrder,
+		"no_registrasi":          orderOperasi.NoRegistrasi,
+		"status_layanan":         "selesai",
+		"waktu_selesai_layanan":  time.Now().Format("02-01-2006 15:04:05"),
+		"status_selesai_layanan": true,
+		"timestamp":              time.Now().Format(time.RFC3339),
+	}
+
+	statusJSON, err := json.Marshal(statusData)
+	if err != nil {
+		s.logger.Printf("Gagal marshaling data status: %v", err)
+		return fmt.Errorf("gagal marshaling data status: %v", err)
+	}
+
+
+	if err := s.nc.Publish("operasi.status.layanan", statusJSON); err != nil {
+		s.logger.Printf("Gagal publish status ke NATS: %v", err)
+		return fmt.Errorf("gagal publish status ke NATS: %v", err)
+	}
+
+	s.logger.Printf("Berhasil publish status operasi dengan Nomor Order: %s", input.NomorOrder)
+	return nil
 }

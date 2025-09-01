@@ -8,6 +8,7 @@ import (
 	"gorm.io/gorm"
 )
 
+// komen
 type AllPasienService interface {
 	GetList(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, tanggalRegistrasi string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string, kdInstalasiTujuan string, kdUnitLayananTujuan string, kdDokterTujuan string, kdDokterBpjsTujuan string, asalPasien string) ([]AllPasien, int64, error)
 	GetListSelesaiLayanan(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, caraBayar string, tanggalRegistrasi string, statusSelesaiLayanan *bool, statusLayanan string, kdInstalasiTujuan string, kdUnitLayananTujuan string, kdDokterTujuan string, kdDokterBpjsTujuan string, asalPasien string) ([]AllPasien, int64, error)
@@ -276,7 +277,7 @@ func (s *allPasienService) GetList(
 		query = query.Offset(offset)
 	}
 
-	query = query.Order("all_pasien.tanggal_registrasi DESC, all_pasien.jam_masuk DESC")
+	query = query.Order("all_pasien.created_at asc")
 
 	err = query.Find(&allPasien).Error
 	if err != nil {
@@ -345,7 +346,7 @@ func (s *allPasienService) GetListSelesaiLayanan(
 			END
 		)`, kdDokter, kdDokter, kdDokter, kdDokter, kdDokter, kdDokter, kdDokter, kdDokter, kdDokter)
 	}
-	
+
 	if dokter != "" {
 		query = query.Where("all_pasien.dokter ILIKE ?", "%"+dokter+"%")
 	}
@@ -406,7 +407,7 @@ func (s *allPasienService) GetListSelesaiLayanan(
 		query = query.Offset(offset)
 	}
 
-	query = query.Order("all_pasien.tanggal_registrasi DESC, all_pasien.jam_masuk DESC")
+	query = query.Order("all_pasien.created_at asc")
 
 	err = query.Find(&allPasien).Error
 	if err != nil {
