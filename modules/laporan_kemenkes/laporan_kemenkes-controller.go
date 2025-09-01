@@ -71,7 +71,7 @@ func (ctrl *controller) GetLaporanKemenkes(c *gin.Context) {
 	result, err := ctrl.service.GetLaporanKemenkes(filter)
 	if err != nil {
 		log.Printf("Error dari service: %v", err)
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 

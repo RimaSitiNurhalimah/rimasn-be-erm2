@@ -127,13 +127,13 @@ func (c *suratKontrolController) Delete(ctx *gin.Context) {
 	// Cek apakah data Surat Kontrol ada sebelum dihapus
 	_, err := c.service.GetByNoSuratKontrol(noSuratKontrol)
 	if err != nil {
-		ctx.JSON(http.StatusNotFound, gin.H{"error": "Data Surat Kontrol tidak ditemukan"})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Data Surat Kontrol tidak ditemukan"})
 		return
 	}
 
 	// Hapus data Surat Kontrol
 	if err := c.service.Delete(noSuratKontrol); err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menghapus data Surat Kontrol"})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal menghapus data Surat Kontrol"})
 		return
 	}
 

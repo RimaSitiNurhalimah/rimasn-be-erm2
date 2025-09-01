@@ -220,13 +220,13 @@ func (c *PasienKonsulController) UpdateStatusSelesaiLayanan(ctx *gin.Context) {
 
 	err := c.service.UpdateStatusSelesaiLayanan(id)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
 	err = c.service.SendStatus(id)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -234,7 +234,7 @@ func (c *PasienKonsulController) UpdateStatusSelesaiLayanan(ctx *gin.Context) {
 
 	pasienKonsul, err := c.service.GetPasienKonsulByID(id)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -255,7 +255,7 @@ func (c *PasienKonsulController) GetPasienKonsulById(ctx *gin.Context) {
 
 	pasienKonsul, err := c.service.GetPasienKonsulByID(id)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 

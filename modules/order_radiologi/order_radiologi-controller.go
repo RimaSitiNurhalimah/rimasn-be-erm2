@@ -364,7 +364,7 @@ func (c *orderRadiologiController) DeleteTindakanBersamaRadiologi(ctx *gin.Conte
 			return
 		}
 
-		ctx.JSON(http.StatusInternalServerError, gin.H{
+		ctx.JSON(http.StatusBadRequest, gin.H{
 			"error": err.Error(),
 		})
 		return

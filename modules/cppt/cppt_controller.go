@@ -43,7 +43,7 @@ func (c *CpptController) GetListAll(ctx *gin.Context) {
 
 	listResponse, err := c.service.GetListAll(limit, offset, page)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -94,7 +94,7 @@ func (c *CpptController) GetListBy(ctx *gin.Context) {
 
 	result, totalRow, err := c.service.GetListBy(noRegistrasi, nikPetugasMedis, noRm, kdInstalasi, kdUnitLayanan, tglCreated, kdPetugasMedisInt, limit, offset, page)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -123,7 +123,7 @@ func (c *CpptController) Create(ctx *gin.Context) {
 
 	cppt, err := c.service.Create(&input)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -140,7 +140,7 @@ func (c *CpptController) Update(ctx *gin.Context) {
 
 	cppt, err := c.service.Update(&input)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -148,7 +148,7 @@ func (c *CpptController) Update(ctx *gin.Context) {
 	if cppt.NomorOrderOperasi != "" && cppt.Planning != "" {
 		publishResult, publishErr := c.service.SendToRmById(cppt.ID)
 		if publishErr != nil {
-			ctx.JSON(http.StatusInternalServerError, gin.H{
+			ctx.JSON(http.StatusBadRequest, gin.H{
 				"error": "CPPT berhasil diupdate tetapi gagal publish: " + publishErr.Error(),
 				"data":  cppt,
 			})
@@ -175,7 +175,7 @@ func (c *CpptController) Delete(ctx *gin.Context) {
 
 	err := c.service.Delete(id)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -192,7 +192,7 @@ func (c *CpptController) SendToRmById(ctx *gin.Context) {
 
 	result, err := c.service.SendToRmById(id)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -237,7 +237,7 @@ func (c *CpptController) UpdateEvaluasi(ctx *gin.Context) {
 
 	result, err := c.service.UpdateEvaluasi(&input)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -245,7 +245,7 @@ func (c *CpptController) UpdateEvaluasi(ctx *gin.Context) {
 	if result.NomorOrderOperasi != "" {
 		publishResult, publishErr := c.service.SendToRmById(result.ID)
 		if publishErr != nil {
-			ctx.JSON(http.StatusInternalServerError, gin.H{
+			ctx.JSON(http.StatusBadRequest, gin.H{
 				"error": "Evaluasi CPPT berhasil diupdate tetapi gagal publish: " + publishErr.Error(),
 				"data":  result,
 			})
@@ -273,7 +273,7 @@ func (c *CpptController) CreateDiagnosaSekunder(ctx *gin.Context) {
 
 	result, err := c.service.CreateDiagnosaSekunder(&input)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -289,7 +289,7 @@ func (c *CpptController) CreateTindakanDokter(ctx *gin.Context) {
 
 	result, err := c.service.CreateTindakanCpptDokter(&input)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -305,7 +305,7 @@ func (c *CpptController) CreateDiagnosaSekunderPerawat(ctx *gin.Context) {
 
 	result, err := c.service.CreateDiagnosaSekunderPerawat(&input)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -321,7 +321,7 @@ func (c *CpptController) CreateTindakanPerawat(ctx *gin.Context) {
 
 	result, err := c.service.CreateTindakanCpptPerawat(&input)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -341,7 +341,7 @@ func (c *CpptController) DeleteDiagnosaSekunder(ctx *gin.Context) {
 			ctx.JSON(http.StatusNotFound, gin.H{"error": "data tidak ditemukan"})
 			return
 		}
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -361,7 +361,7 @@ func (c *CpptController) DeleteTindakanDokter(ctx *gin.Context) {
 			ctx.JSON(http.StatusNotFound, gin.H{"error": "data tidak ditemukan"})
 			return
 		}
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -381,7 +381,7 @@ func (c *CpptController) DeleteDiagnosaSekunderPerawat(ctx *gin.Context) {
 			ctx.JSON(http.StatusNotFound, gin.H{"error": "data tidak ditemukan"})
 			return
 		}
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -401,7 +401,7 @@ func (c *CpptController) DeleteTindakanPerawat(ctx *gin.Context) {
 			ctx.JSON(http.StatusNotFound, gin.H{"error": "data tidak ditemukan"})
 			return
 		}
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -417,7 +417,7 @@ func (c *CpptController) GetListDiagnosaAndTindakanDokter(ctx *gin.Context) {
 
 	result, err := c.service.GetListDiagnosaAndTindakanDokter(noRegistrasi)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -447,7 +447,7 @@ func (c *CpptController) GetListDiagnosaAndTindakanPerawat(ctx *gin.Context) {
 
 	result, err := c.service.GetListDiagnosaAndTindakanPerawat(noRegistrasi)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -477,7 +477,7 @@ func (c *CpptController) UpdateDiagnosaPrimer(ctx *gin.Context) {
 
 	result, err := c.service.UpdateDiagnosaPrimer(&input)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -493,7 +493,7 @@ func (c *CpptController) UpdateDiagnosaSekunder(ctx *gin.Context) {
 
 	result, err := c.service.UpdateDiagnosaSekunder(&input)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -509,7 +509,7 @@ func (c *CpptController) UpdateTindakanDokter(ctx *gin.Context) {
 
 	result, err := c.service.UpdateTindakanCpptDokter(&input)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -525,7 +525,7 @@ func (c *CpptController) UpdateDiagnosaSekunderPerawat(ctx *gin.Context) {
 
 	result, err := c.service.UpdateDiagnosaSekunderPerawat(&input)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -541,7 +541,7 @@ func (c *CpptController) UpdateTindakanPerawat(ctx *gin.Context) {
 
 	result, err := c.service.UpdateTindakanCpptPerawat(&input)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -557,7 +557,7 @@ func (c *CpptController) CreateDiagnosaSekunderRekamMedik(ctx *gin.Context) {
 
 	result, err := c.service.CreateDiagnosaSekunderRekamMedik(&input)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -573,7 +573,7 @@ func (c *CpptController) CreateTindakanDokterRekamMedik(ctx *gin.Context) {
 
 	result, err := c.service.CreateTindakanDokterRekamMedik(&input)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -589,7 +589,7 @@ func (c *CpptController) UpdateDiagnosaSekunderRekamMedik(ctx *gin.Context) {
 
 	result, err := c.service.UpdateDiagnosaSekunderRekamMedik(&input)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -605,7 +605,7 @@ func (c *CpptController) UpdateTindakanDokterRekamMedik(ctx *gin.Context) {
 
 	result, err := c.service.UpdateTindakanDokterRekamMedik(&input)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -625,7 +625,7 @@ func (c *CpptController) DeleteDiagnosaSekunderRekamMedik(ctx *gin.Context) {
 			ctx.JSON(http.StatusNotFound, gin.H{"error": "data tidak ditemukan"})
 			return
 		}
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -645,7 +645,7 @@ func (c *CpptController) DeleteTindakanDokterRekamMedik(ctx *gin.Context) {
 			ctx.JSON(http.StatusNotFound, gin.H{"error": "data tidak ditemukan"})
 			return
 		}
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -661,7 +661,7 @@ func (c *CpptController) GetListDiagnosaAndTindakanDokterRekamMedik(ctx *gin.Con
 
 	result, err := c.service.GetListDiagnosaAndTindakanDokterRekamMedik(noRegistrasi)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -691,7 +691,7 @@ func (c *CpptController) UpdateCpptByOrderOperasi(ctx *gin.Context) {
 
 	result, err := c.service.UpdateCpptByOrderOperasi(&input)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -707,7 +707,7 @@ func (c *CpptController) GetIcd10GroupedByKategoriRekamMedik(ctx *gin.Context) {
 
 	result, err := c.service.GetIcd10GroupedByKategoriRekamMedik(kdInstalasi, bulan)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 

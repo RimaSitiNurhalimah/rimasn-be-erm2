@@ -339,7 +339,7 @@ func (c *PasienRawatJalanController) GetByNoRegistrasi(ctx *gin.Context) {
 
 	pasien, err := c.service.GetByNoRegistrasi(noRegistrasi)
 	if err != nil {
-		ctx.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -358,7 +358,7 @@ func (c *PasienRawatJalanController) GetByNoRegistrasiALL(ctx *gin.Context) {
 
 	result, err := c.service.GetByNoRegistrasiALL(noRegistrasi)
 	if err != nil {
-		ctx.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -375,7 +375,7 @@ func (c *PasienRawatJalanController) GetByNoReferensiALL(ctx *gin.Context) {
 
 	result, err := c.service.GetByNoReferensiALL(noReferensi)
 	if err != nil {
-		ctx.JSON(http.StatusNotFound, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -806,7 +806,7 @@ func (c *PasienRawatJalanController) GetPasienPerDPJP(ctx *gin.Context) {
 
 	response, err := c.service.GetPasienPerDPJP(tanggalAwal, tanggalAkhir, tanggalRegistrasi, kdDokter, caraBayar, search, limit, page)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
