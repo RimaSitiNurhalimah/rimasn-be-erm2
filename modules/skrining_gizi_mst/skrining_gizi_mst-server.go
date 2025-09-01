@@ -34,6 +34,8 @@ func (s *SkriningGiziMSTServer) Init() {
 		}
 	}
 
+	// komen
+
 	skriningGiziMSTService := NewSkriningGiziMSTService(s.db)
 	skriningGiziMSTController := NewSkriningGiziMSTController(skriningGiziMSTService)
 

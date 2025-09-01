@@ -47,6 +47,7 @@ import (
 	permohonanlaboratoriumtb "be-erm/modules/permohonan_laboratorium_tb"
 	resumemedishemodialisa "be-erm/modules/resume_medis_hemodialisa"
 	skrininglanjutan "be-erm/modules/skrining_lanjutan"
+	skrining_gizi_mst "be-erm/modules/skrining_gizi_mst"
 
 	// pengkajianawalpsikiatri "be-erm/modules/pengkajian_awal_psikiatri"
 	pengkajianasesmenawalrjpsikologi "be-erm/modules/pengkajian_asesmen_awal_rj_psikologi"
@@ -191,6 +192,7 @@ func (m *modules) Init() {
 	allpasien.NewAllPasienServer(api, m.db, m.nc).Init()
 	laporanruangan.NewLaporanRuanganServer(api, m.db, m.nc).Init()
 	skrininglanjutan.NewSkriningLanjutanServer(api, m.db).Init()
+	skrining_gizi_mst.NewSkriningGiziMSTServer(api, m.db).Init()
 	formulir_rujukan_pindah_penderitaan_tb.NewFormulirRujukanPindahPenderitaanTBServer(api, m.db).Init()
 	hasil_pemeriksaan_laboratorium.NewHasilPemeriksaanLaboratoriumServer(api, m.db).Init()
 	permohonanlaboratoriumtb.NewPermohonanLaboratoriumTBServer(api, m.db).Init()
