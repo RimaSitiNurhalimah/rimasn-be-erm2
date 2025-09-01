@@ -26,7 +26,7 @@ func (c *AsesmenAwalKeperawatanGawatDaruratController) Create(ctx *gin.Context) 
 
 	asesmen, err := c.service.Create(&input)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -69,7 +69,7 @@ func (c *AsesmenAwalKeperawatanGawatDaruratController) GetList(ctx *gin.Context)
 
 	asesmen, totalRow, err := c.service.GetList(limit, offset, page, noRegistrasi, search, noRm)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 

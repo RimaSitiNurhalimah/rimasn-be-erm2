@@ -29,7 +29,7 @@ func (c *PengkajianKebutuhanEdukasiController) Create(ctx *gin.Context) {
 
 	pengkajian, err := c.service.Create(&input)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{
+		ctx.JSON(http.StatusBadRequest, gin.H{
 			"eror": err.Error(),
 		})
 		return
@@ -58,7 +58,7 @@ func (c *PengkajianKebutuhanEdukasiController) Update(ctx *gin.Context) {
 
 	pengkajian, err := c.service.Update(input.ID, &input)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{
+		ctx.JSON(http.StatusBadRequest, gin.H{
 			"eror": err.Error(),
 		})
 		return
@@ -80,7 +80,7 @@ func (c *PengkajianKebutuhanEdukasiController) Delete(ctx *gin.Context) {
 
 	err := c.service.Delete(id)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{
+		ctx.JSON(http.StatusBadRequest, gin.H{
 			"eror": err.Error(),
 		})
 		return
@@ -112,7 +112,7 @@ func (c *PengkajianKebutuhanEdukasiController) GetList(ctx *gin.Context) {
 
 	pengkajian, total, err := c.service.GetList(limit, offset, page, noRegistrasi, search, noRm)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{
+		ctx.JSON(http.StatusBadRequest, gin.H{
 			"eror": err.Error(),
 		})
 		return
@@ -135,7 +135,7 @@ func (c *PengkajianKebutuhanEdukasiController) GetByID(ctx *gin.Context) {
 
 	pengkajian, err := c.service.GetByID(id)
 	if err != nil {
-		ctx.JSON(http.StatusNotFound, gin.H{
+		ctx.JSON(http.StatusBadRequest, gin.H{
 			"eror": err.Error(),
 		})
 		return
@@ -157,7 +157,7 @@ func (c *PengkajianKebutuhanEdukasiController) GetByNoRM(ctx *gin.Context) {
 
 	pengkajian, err := c.service.GetByNoRM(noRm)
 	if err != nil {
-		ctx.JSON(http.StatusNotFound, gin.H{
+		ctx.JSON(http.StatusBadRequest, gin.H{
 			"eror": err.Error(),
 		})
 		return
@@ -179,7 +179,7 @@ func (c *PengkajianKebutuhanEdukasiController) GetByNoRegistrasi(ctx *gin.Contex
 
 	pengkajian, err := c.service.GetByNoRegistrasi(noRegistrasi)
 	if err != nil {
-		ctx.JSON(http.StatusNotFound, gin.H{
+		ctx.JSON(http.StatusBadRequest, gin.H{
 			"eror": err.Error(),
 		})
 		return

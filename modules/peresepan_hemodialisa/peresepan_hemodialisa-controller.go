@@ -26,7 +26,7 @@ func (c *PeresepanHemodialisaController) Create(ctx *gin.Context) {
 
 	result, err := c.service.Create(&input)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -42,7 +42,7 @@ func (c *PeresepanHemodialisaController) Update(ctx *gin.Context) {
 
 	result, err := c.service.Update(input.ID, &input)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -55,12 +55,12 @@ func (c *PeresepanHemodialisaController) Delete(ctx *gin.Context) {
 	// Check if data exists first
 	_, err := c.service.GetById(id)
 	if err != nil {
-		ctx.JSON(http.StatusNotFound, gin.H{"error": "Data tidak ditemukan"})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Data tidak ditemukan"})
 		return
 	}
 
 	if err := c.service.Delete(id); err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -77,7 +77,7 @@ func (c *PeresepanHemodialisaController) GetList(ctx *gin.Context) {
 
 	results, total, err := c.service.GetList(limit, offset, page, noRegistrasi, search, noRm)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 

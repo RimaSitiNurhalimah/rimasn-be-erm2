@@ -26,7 +26,7 @@ func (c *RiwayatKunjunganController) Create(ctx *gin.Context) {
 
 	riwayat, err := c.service.Create(&input)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -74,7 +74,7 @@ func (c *RiwayatKunjunganController) GetList(ctx *gin.Context) {
 
 	riwayat, totalRow, err := c.service.GetList(limit, offset, page, noRegistrasi, search, noRm)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -106,7 +106,7 @@ func (c *RiwayatKunjunganController) GetByNoRm(ctx *gin.Context) {
 
 	riwayatList, _, err := c.service.GetByNoRm(noRm, tanggalRegistrasiSatu, tanggalRegistrasiDua, kdInstalasiSatu, tanggalPulang, noRegistrasiSatu, noRegistrasiDua, limit, offset, page)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{
+		ctx.JSON(http.StatusBadRequest, gin.H{
 			"error": err.Error(),
 		})
 		return
@@ -133,7 +133,7 @@ func (c *RiwayatKunjunganController) GetByNoRegistrasi(ctx *gin.Context) {
 
 	riwayatList, _, err := c.service.GetByNoRegistrasi(noRegistrasi, limit, offset, page)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{
+		ctx.JSON(http.StatusBadRequest, gin.H{
 			"status":  false,
 			"message": err.Error(),
 		})
@@ -161,7 +161,7 @@ func (c *RiwayatKunjunganController) GetByNoRegistrasiSatu(ctx *gin.Context) {
 
 	riwayatList, _, err := c.service.GetByNoRegistrasiSatu(noRegistrasiSatu, limit, offset, page)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{
+		ctx.JSON(http.StatusBadRequest, gin.H{
 			"status":  false,
 			"message": err.Error(),
 		})
@@ -189,7 +189,7 @@ func (c *RiwayatKunjunganController) GetByNoRegistrasiDua(ctx *gin.Context) {
 
 	riwayatList, _, err := c.service.GetByNoRegistrasiDua(noRegistrasiDua, limit, offset, page)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{
+		ctx.JSON(http.StatusBadRequest, gin.H{
 			"status":  false,
 			"message": err.Error(),
 		})

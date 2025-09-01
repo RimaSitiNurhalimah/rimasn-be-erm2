@@ -55,7 +55,7 @@ func (c *billingSaranaController) GetAllBillingSarana(ctx *gin.Context) {
 
 	result, totalRow, err := c.service.GetAllBillingSarana(limit, offset, page)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -84,7 +84,7 @@ func (c *billingSaranaController) GetBillingSaranaBy(ctx *gin.Context) {
 
 	result, totalRow, err := c.service.GetBillingSaranaBy(noRegistrasi, limit, offset, page)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -111,7 +111,7 @@ func (c *billingSaranaController) CreateBillingSarana(ctx *gin.Context) {
 
 	result, err := c.service.CreateBillingSarana(input)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -127,7 +127,7 @@ func (c *billingSaranaController) UpdateBillingSarana(ctx *gin.Context) {
 
 	result, err := c.service.UpdateBillingSarana(input.ID, &input)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -144,7 +144,7 @@ func (c *billingSaranaController) DeleteBillingSarana(ctx *gin.Context) {
 
 	err := c.service.DeleteBillingSarana(id)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -170,7 +170,7 @@ func (c *billingSaranaController) GetBillingSaranaByIdBilling(ctx *gin.Context) 
 
 	result, totalRow, err := c.service.GetBillingSaranaByIdBilling(idBilling, limit, offset, page)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
