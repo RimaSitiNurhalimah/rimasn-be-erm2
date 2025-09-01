@@ -201,6 +201,9 @@ func (s *orderRadiologiService) GetListOrderRadiologi(noReg string, limit, offse
 
 	query := s.database.Table("erm.order_radiologi").Model(&OrderRadiologi{})
 
+	// Selalu exclude status "dibatalkan"
+	query = query.Where("status_order != ?", "dibatalkan")
+
 	if statusOrder != "" {
 		query = query.Where("status_order = ?", statusOrder)
 	}
