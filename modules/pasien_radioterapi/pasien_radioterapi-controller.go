@@ -68,7 +68,7 @@ func (c *pasienRadioterapiController) GetList(ctx *gin.Context) {
 		caraBayar,
 	)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -115,7 +115,7 @@ func (c *pasienRadioterapiController) GetCount(ctx *gin.Context) {
 		statusLayanan,
 	)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -153,13 +153,13 @@ func (c *pasienRadioterapiController) UpdateStatus(ctx *gin.Context) {
 
 	err := c.service.UpdateStatus(noRegistrasi, status)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
 	err = c.service.SendStatus(noRegistrasi)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -186,7 +186,7 @@ func (c *pasienRadioterapiController) GetListSelesaiLayanan(ctx *gin.Context) {
 
 	result, totalRow, err := c.service.GetListSelesaiLayanan(limit, offset, page, kdDokter, dokter, kdDokterBpjs, search, kdUnitLayanan, kdInstalasi, tanggalRegistrasi, caraBayar, tanggalAwal, tanggalAkhir, statusLayanan)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 	log.Printf("Fetched %d records", len(result))
@@ -215,7 +215,7 @@ func (c *pasienRadioterapiController) GetByNoRegistrasi(ctx *gin.Context) {
 
 	pasien, err := c.service.GetByNoRegistrasi(noRegistrasi)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -259,7 +259,7 @@ func (c *pasienRadioterapiController) GetListKhususCasemix(ctx *gin.Context) {
 		statusLayanan,
 	)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -284,13 +284,13 @@ func (c *pasienRadioterapiController) BukaLayanan(ctx *gin.Context) {
 
 	err := c.service.BukaLayanan(noRegistrasi)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
 	err = c.service.SendStatus(noRegistrasi)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 

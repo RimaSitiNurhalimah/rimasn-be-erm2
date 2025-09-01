@@ -70,7 +70,7 @@ func (c *LaporanIndeksPenyakitController) GetLaporanIndeksPenyakit(ctx *gin.Cont
 
 	result, err := c.service.GetLaporanIndeksPenyakit(filter)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{
+		ctx.JSON(http.StatusBadRequest, gin.H{
 			"error": "Gagal mengambil data laporan: " + err.Error(),
 		})
 		return

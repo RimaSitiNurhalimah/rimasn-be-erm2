@@ -46,8 +46,8 @@ import (
 	pengkajianawalpsikiatri "be-erm/modules/pengkajian_awal_psikiatri"
 	permohonanlaboratoriumtb "be-erm/modules/permohonan_laboratorium_tb"
 	resumemedishemodialisa "be-erm/modules/resume_medis_hemodialisa"
-	skrininglanjutan "be-erm/modules/skrining_lanjutan"
 	skrining_gizi_mst "be-erm/modules/skrining_gizi_mst"
+	skrininglanjutan "be-erm/modules/skrining_lanjutan"
 
 	// pengkajianawalpsikiatri "be-erm/modules/pengkajian_awal_psikiatri"
 	pengkajianasesmenawalrjpsikologi "be-erm/modules/pengkajian_asesmen_awal_rj_psikologi"

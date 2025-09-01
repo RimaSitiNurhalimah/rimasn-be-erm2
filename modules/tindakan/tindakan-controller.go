@@ -268,13 +268,13 @@ func (c *tindakanController) HapusTindakanBersama(ctx *gin.Context) {
 	err := c.service.HapusTindakanBersama(id)
 	if err != nil {
 		if strings.Contains(err.Error(), "tidak ditemukan") {
-			ctx.JSON(http.StatusNotFound, gin.H{
+			ctx.JSON(http.StatusBadRequest, gin.H{
 				"error": err.Error(),
 			})
 			return
 		}
 
-		ctx.JSON(http.StatusInternalServerError, gin.H{
+		ctx.JSON(http.StatusBadRequest, gin.H{
 			"error": err.Error(),
 		})
 		return

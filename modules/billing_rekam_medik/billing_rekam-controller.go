@@ -57,7 +57,7 @@ func (c *billingRekamMedikController) GetAllBillingRekamMedik(ctx *gin.Context) 
 
 	result, totalRow, err := c.service.GetAllBillingRekamMedik(limit, offset, page)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -86,7 +86,7 @@ func (c *billingRekamMedikController) GetBillingRekamMedikBy(ctx *gin.Context) {
 
 	result, totalRow, err := c.service.GetBillingRekamMedikBy(noRegistrasi, limit, offset, page)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -113,7 +113,7 @@ func (c *billingRekamMedikController) CreateBillingRekamMedik(ctx *gin.Context) 
 
 	result, err := c.service.CreateBillingRekamMedik(input)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -129,7 +129,7 @@ func (c *billingRekamMedikController) UpdateBillingRekamMedik(ctx *gin.Context) 
 
 	result, err := c.service.UpdateBillingRekamMedik(input.ID, &input)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -150,7 +150,7 @@ func (c *billingRekamMedikController) DeleteBillingRekamMedik(ctx *gin.Context) 
 			ctx.JSON(http.StatusNotFound, gin.H{"error": fmt.Sprintf("Data dengan ID %s tidak ditemukan", id)})
 			return
 		}
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -178,7 +178,7 @@ func (c *billingRekamMedikController) GetBillingRekamMedikByIdBilling(ctx *gin.C
 
 	result, totalRow, err := c.service.GetBillingRekamMedikByIdBilling(idBilling, limit, offset, page)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -206,7 +206,7 @@ func (c *billingRekamMedikController) GetBillingRekamMedikByNoRegistrasi(ctx *gi
 
 	result, totalRow, err := c.service.GetBillingRekamMedikByNoRegistrasi(noRegistrasi)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 

@@ -27,7 +27,7 @@ func (c *AsesmenAwalRehabMedisController) Create(ctx *gin.Context) {
 
 	asesmenAwalRehabMedis, err := c.service.Create(&input)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -156,7 +156,7 @@ func (c *AsesmenAwalRehabMedisController) CreateTerapiPasienRehabMedis(ctx *gin.
 
 	terapiPasien, err := c.service.CreateTerapiPasienRehabMedis(&input)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 

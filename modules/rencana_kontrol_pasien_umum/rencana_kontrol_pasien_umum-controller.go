@@ -179,7 +179,7 @@ func (c *RencanaKontrolPasienUmumController) Update(ctx *gin.Context) {
 	rencanaKontrol.NoRm = input.NoRm
 
 	if err := c.service.Update(rencanaKontrol); err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal memperbarui data"})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal memperbarui data"})
 		return
 	}
 

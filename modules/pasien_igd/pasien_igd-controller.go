@@ -81,7 +81,7 @@ func (controller *pasienIGDController) GetList(c *gin.Context) {
 		statusLayanan,
 	)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -136,7 +136,7 @@ func (controller *pasienIGDController) GetCount(c *gin.Context) {
 		statusLayanan,
 	)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -198,7 +198,7 @@ func (controller *pasienIGDController) GetListPasienSelesai(c *gin.Context) {
 
 	pasienIgd, totalRow, err := controller.service.GetListPasienSelesai(limit, offset, page, kd_dokter, tanggal_registrasi, search, kdUnitLayanan, kdInstalasi, caraBayar, tanggalAwal, tanggalAkhir, statusSelesaiLayanan, statusLayanan)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{
@@ -223,13 +223,13 @@ func (controller *pasienIGDController) UpdateStatus(c *gin.Context) {
 
 	err := controller.service.UpdateStatus(no_registrasi, status)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
 	err = controller.service.SendStatus(no_registrasi)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "Status berhasil diupdate tapi gagal mengirim notifikasi: " + err.Error()})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Status berhasil diupdate tapi gagal mengirim notifikasi: " + err.Error()})
 		return
 	}
 
@@ -324,7 +324,7 @@ func (controller *pasienIGDController) GetListKhususCasemix(ctx *gin.Context) {
 		statusLayanan,
 	)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -349,13 +349,13 @@ func (controller *pasienIGDController) BukaLayanan(ctx *gin.Context) {
 
 	err := controller.service.BukaLayanan(noRegistrasi)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
 	err = controller.service.SendStatus(noRegistrasi)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -374,13 +374,13 @@ func (controller *pasienIGDController) BatalLayanan(ctx *gin.Context) {
 
 	err := controller.service.BatalLayanan(noRegistrasi)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
 	err = controller.service.SendStatus(noRegistrasi)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 

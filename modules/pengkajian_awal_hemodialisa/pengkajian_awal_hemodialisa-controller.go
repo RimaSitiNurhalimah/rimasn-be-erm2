@@ -27,7 +27,7 @@ func (c *PengkajianAwalHemodialisaController) Create(ctx *gin.Context) {
 
 	pengkajian, err := c.service.Create(&input)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -85,7 +85,7 @@ func (c *PengkajianAwalHemodialisaController) GetByID(ctx *gin.Context) {
 
 	pengkajian, err := c.service.GetByID(id)
 	if err != nil {
-		ctx.JSON(http.StatusNotFound, gin.H{"error": "Data tidak ditemukan: " + err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Data tidak ditemukan: " + err.Error()})
 		return
 	}
 
@@ -97,7 +97,7 @@ func (c *PengkajianAwalHemodialisaController) GetByNoRM(ctx *gin.Context) {
 
 	pengkajian, err := c.service.GetByNoRM(noRm)
 	if err != nil {
-		ctx.JSON(http.StatusNotFound, gin.H{"error": "Data tidak ditemukan: " + err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Data tidak ditemukan: " + err.Error()})
 		return
 	}
 
@@ -109,7 +109,7 @@ func (c *PengkajianAwalHemodialisaController) GetByNoRegistrasi(ctx *gin.Context
 
 	pengkajian, err := c.service.GetByNoRegistrasi(noRegistrasi)
 	if err != nil {
-		ctx.JSON(http.StatusNotFound, gin.H{"error": "Data tidak ditemukan: " + err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Data tidak ditemukan: " + err.Error()})
 		return
 	}
 
