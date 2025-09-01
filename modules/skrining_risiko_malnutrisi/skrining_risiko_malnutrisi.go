@@ -14,8 +14,11 @@ type SkriningRisikoMalnutrisi struct {
 	SalahSatuKondisi        string    `json:"salah_satu_kondisi" gorm:"type:text"`
 	Malnutrisi              string    `json:"malnutrisi" gorm:"type:text"`
 	InterpretasiSkor        string    `json:"interpretasi_skor" gorm:"type:text"`
-	CreatedAt               time.Time `json:"created_at" gorm:"autoCreateTime"`
-	UpdatedAt               time.Time `json:"updated_at" gorm:"autoUpdateTime"`
+	KdPetugasMedis          int       `json:"kd_petugas_medis" gorm:"type:int"`
+	NamaPetugasMedis        string    `json:"nama_petugas_medis" gorm:"type:varchar(100)"`
+	TipePetugasMedis        string    `json:"tipe_petugas_medis" gorm:"type:varchar(50)"`
+	CreatedAt               time.Time `json:"_" gorm:"autoCreateTime"`
+	UpdatedAt               time.Time `json:"_" gorm:"autoUpdateTime"`
 }
 
 type SkriningRisikoMalnutrisiCreate struct {
@@ -24,11 +27,14 @@ type SkriningRisikoMalnutrisiCreate struct {
 	TanggalLahir            string `json:"tanggal_lahir" binding:"required"`
 	JenisKelamin            string `json:"jenis_kelamin" binding:"required"`
 	NoRegistrasi            string `json:"no_registrasi" binding:"required"`
-	TampakKurus             string `json:"tampak_kurus" binding:"required"`
-	PenurunanBBDlmSatuBulan string `json:"penurunan_bb_dlm_satu_bulan" binding:"required"`
-	SalahSatuKondisi        string `json:"salah_satu_kondisi" binding:"required"`
-	Malnutrisi              string `json:"malnutrisi" binding:"required"`
-	InterpretasiSkor        string `json:"interpretasi_skor" binding:"required"`
+	TampakKurus             string `json:"tampak_kurus"`
+	PenurunanBBDlmSatuBulan string `json:"penurunan_bb_dlm_satu_bulan"`
+	SalahSatuKondisi        string `json:"salah_satu_kondisi"`
+	Malnutrisi              string `json:"malnutrisi"`
+	InterpretasiSkor        string `json:"interpretasi_skor"`
+	KdPetugasMedis          int    `json:"kd_petugas_medis" gorm:"type:int"`
+	NamaPetugasMedis        string `json:"nama_petugas_medis" gorm:"type:varchar(100)"`
+	TipePetugasMedis        string `json:"tipe_petugas_medis" gorm:"type:varchar(50)"`
 }
 
 type SkriningRisikoMalnutrisiUpdate struct {
@@ -38,11 +44,14 @@ type SkriningRisikoMalnutrisiUpdate struct {
 	TanggalLahir            string `json:"tanggal_lahir" binding:"required"`
 	JenisKelamin            string `json:"jenis_kelamin" binding:"required"`
 	NoRegistrasi            string `json:"no_registrasi" binding:"required"`
-	TampakKurus             string `json:"tampak_kurus" binding:"required"`
-	PenurunanBBDlmSatuBulan string `json:"penurunan_bb_dlm_satu_bulan" binding:"required"`
-	SalahSatuKondisi        string `json:"salah_satu_kondisi" binding:"required"`
-	Malnutrisi              string `json:"malnutrisi" binding:"required"`
-	InterpretasiSkor        string `json:"interpretasi_skor" binding:"required"`
+	TampakKurus             string `json:"tampak_kurus"`
+	PenurunanBBDlmSatuBulan string `json:"penurunan_bb_dlm_satu_bulan"`
+	SalahSatuKondisi        string `json:"salah_satu_kondisi"`
+	Malnutrisi              string `json:"malnutrisi"`
+	InterpretasiSkor        string `json:"interpretasi_skor"`
+	KdPetugasMedis          int    `json:"kd_petugas_medis" gorm:"type:int"`
+	NamaPetugasMedis        string `json:"nama_petugas_medis" gorm:"type:varchar(100)"`
+	TipePetugasMedis        string `json:"tipe_petugas_medis" gorm:"type:varchar(50)"`
 }
 
 /*

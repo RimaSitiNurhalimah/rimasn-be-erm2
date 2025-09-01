@@ -27,6 +27,7 @@ import (
 	laporanindekspenyakit "be-erm/modules/laporan_indeks_penyakit"
 	laporankemenkes "be-erm/modules/laporan_kemenkes"
 	laporanruangan "be-erm/modules/laporan_ruangan"
+	"be-erm/modules/mini_nutrional_assessment"
 	"be-erm/modules/order_ambulance"
 	orderamhp "be-erm/modules/order_amhp"
 	orderbhp "be-erm/modules/order_bhp"
@@ -45,7 +46,7 @@ import (
 	pengkajianawalpsikiatri "be-erm/modules/pengkajian_awal_psikiatri"
 	permohonanlaboratoriumtb "be-erm/modules/permohonan_laboratorium_tb"
 	resumemedishemodialisa "be-erm/modules/resume_medis_hemodialisa"
-	"be-erm/modules/skrining_risiko_malnutrisi"
+	skrininglanjutan "be-erm/modules/skrining_lanjutan"
 
 	// pengkajianawalpsikiatri "be-erm/modules/pengkajian_awal_psikiatri"
 	pengkajianasesmenawalrjpsikologi "be-erm/modules/pengkajian_asesmen_awal_rj_psikologi"
@@ -189,7 +190,7 @@ func (m *modules) Init() {
 	asesmen_kefarmasian.NewAsesmenKefarmasianServer(api, m.db).Init()
 	allpasien.NewAllPasienServer(api, m.db, m.nc).Init()
 	laporanruangan.NewLaporanRuanganServer(api, m.db, m.nc).Init()
-	skrining_risiko_malnutrisi.NewSkriningRisikoMalnutrisiServer(api, m.db).Init()
+	skrininglanjutan.NewSkriningLanjutanServer(api, m.db).Init()
 	formulir_rujukan_pindah_penderitaan_tb.NewFormulirRujukanPindahPenderitaanTBServer(api, m.db).Init()
 	hasil_pemeriksaan_laboratorium.NewHasilPemeriksaanLaboratoriumServer(api, m.db).Init()
 	permohonanlaboratoriumtb.NewPermohonanLaboratoriumTBServer(api, m.db).Init()
@@ -197,8 +198,7 @@ func (m *modules) Init() {
 	parusitologi.NewPemeriksaanParuSitologiServer(api, m.db, m.version, m.nc).Init()
 	pemeriksaanfungsi_faal_paru.NewPemeriksaanFungsiFaalParuServer(api, m.db, m.version, m.nc).Init()
 	screeningtbanak.NewScreeningTbAnakServer(api, m.db, m.version, m.nc).Init()
-	
-
+	mini_nutrional_assessment.NewMiniNutritionalAssessmentServer(api, m.db).Init()
 
 }
 
@@ -244,6 +244,7 @@ func (v *version) Run() {
 			&pengkajianasesmenawalrjpsikologi.PengkajianAwalAsesmenRJPsikologi{},
 			&asesmenlanjutanrjpsikologi.AsesmenLanjutanRJPsikologi{},
 			&pengkajiankebutuhanedukasi.PengkajianKebutuhanEdukasi{},
+			&mini_nutrional_assessment.MiniNutritionalAssessment{},
 		)
 		if err != nil {
 			log.Printf("Failed to auto migrate: %v", err)
