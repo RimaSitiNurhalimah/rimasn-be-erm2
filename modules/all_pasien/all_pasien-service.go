@@ -45,6 +45,19 @@ func (s *allPasienService) GetList(
 	var totalRow int64
 	var kdUnitLayananArray []string
 
+	// PERBAIKAN PAGING: Gunakan page untuk menghitung offset
+	if page > 0 && limit > 0 {
+		offset = (page - 1) * limit
+	}
+
+	// Set default values jika tidak ada
+	if limit <= 0 {
+		limit = 10 // default limit
+	}
+	if offset < 0 {
+		offset = 0 // default offset
+	}
+
 	if kdUnitLayanan != "" {
 		kdUnitLayananArray = strings.Split(kdUnitLayanan, ",")
 		for i, v := range kdUnitLayananArray {
@@ -273,7 +286,7 @@ func (s *allPasienService) GetList(
 	if limit > 0 {
 		query = query.Limit(limit)
 	}
-	if offset > 0 {
+	if offset >= 0 { // Page 1 akan memiliki offset 0
 		query = query.Offset(offset)
 	}
 
@@ -306,6 +319,19 @@ func (s *allPasienService) GetListSelesaiLayanan(
 	var allPasien []AllPasien
 	var totalRow int64
 	var kdUnitLayananArray []string
+
+	// PERBAIKAN PAGING: Gunakan page untuk menghitung offset
+	if page > 0 && limit > 0 {
+		offset = (page - 1) * limit
+	}
+
+	// Set default values jika tidak ada
+	if limit <= 0 {
+		limit = 10 // default limit
+	}
+	if offset < 0 {
+		offset = 0 // default offset
+	}
 
 	if kdUnitLayanan != "" {
 		kdUnitLayananArray = strings.Split(kdUnitLayanan, ",")
@@ -403,7 +429,7 @@ func (s *allPasienService) GetListSelesaiLayanan(
 	if limit > 0 {
 		query = query.Limit(limit)
 	}
-	if offset > 0 {
+	if offset >= 0 { // Page 1 akan memiliki offset 0
 		query = query.Offset(offset)
 	}
 
