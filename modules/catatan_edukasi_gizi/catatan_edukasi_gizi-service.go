@@ -30,21 +30,6 @@ func NewCatatanEdukasiService(db *gorm.DB) CatatanEdukasiService {
 
 func (s *catatanEdukasiService) Create(input *CatatanEdukasiCreate) (*CatatanEdukasi, error) {
 	now := time.Now()
-	if input.NoRM == "" {
-		return nil, fmt.Errorf("no rm tidak boleh kosong")
-	}
-	if input.NoRegistrasi == "" {
-		return nil, fmt.Errorf("no registrasi tidak boleh kosong")
-	}
-	if input.NamaPasien == "" {
-		return nil, fmt.Errorf("nama pasien tidak boleh kosong")
-	}
-	if input.TanggalJam == "" {
-		return nil, fmt.Errorf("tanggal jam tidak boleh kosong")
-	}
-	if input.TopikEdukasi == "" {
-		return nil, fmt.Errorf("topik edukasi tidak boleh kosong")
-	}
 
 	catatan := &CatatanEdukasi{
 		ID:                   now.Format("20060102150405"),
@@ -101,10 +86,6 @@ func (s *catatanEdukasiService) Update(id string, input *CatatanEdukasiUpdate) (
 }
 
 func (s *catatanEdukasiService) Delete(id string) error {
-	if id == "" {
-		return fmt.Errorf("ID tidak boleh kosong")
-	}
-
 	var existingData CatatanEdukasi
 	if err := s.db.Where("id = ?", id).First(&existingData).Error; err != nil {
 		if err == gorm.ErrRecordNotFound {
