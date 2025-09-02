@@ -12,6 +12,7 @@ import (
 	asesmenlanjutanrawatjalandokter "be-erm/modules/asesmen_lanjutan_rawat_jalan_dokter"
 	asesmenlanjutanrawatjalanperawat "be-erm/modules/asesmen_lanjutan_rawat_jalan_perawat"
 	asesmenlanjutanrjpsikologi "be-erm/modules/asesmen_lanjutan_rj_psikologi"
+	asesmenpopulasitertentu "be-erm/modules/asesmen_populasi_tertentu"
 	"be-erm/modules/askep_hemodialisa"
 	assesmenawalmedis "be-erm/modules/assesmen_awal_medis"
 	assesmenawalrehabmedis "be-erm/modules/assesmen_awal_rehab_medis"
@@ -60,9 +61,10 @@ import (
 	"be-erm/modules/riwayat_kunjungan"
 	"be-erm/modules/surat_rujukan"
 	"be-erm/modules/thallasemia"
+	tindakanbrakhiterapiintrakaviter "be-erm/modules/tindakan_brakhiterapi_intrakaviter" 
 	verifikasiclaimbpjs "be-erm/modules/verifikasi_claim_bpjs"
 	"log"
-
+    laporanbrakhiterapiovoid "be-erm/modules/laporan_brakhiterapi_ovoid"
 	// "be-erm/modules/order_lab_mi"
 	// "be-erm/modules/order_lab_pa"
 	order_obat_v02 "be-erm/modules/order_obat_v02"
@@ -83,6 +85,7 @@ import (
 	pengkajianbidan "be-erm/modules/pengkajian_bidan"
 	"be-erm/modules/pengkajian_non_bedah"
 	"be-erm/modules/spri"
+	statuspasieninstalasiRadioterapi "be-erm/modules/status_pasien_instalasi_radioterapi" 
 	suratkontrol "be-erm/modules/surat_kontrol"
 	"be-erm/modules/tindakan"
 	tindakan_perawat_v01 "be-erm/modules/tindakan_perawat_v01"
@@ -185,9 +188,12 @@ func (m *modules) Init() {
 	resepkacamata.NewResepKacaMataServer(api, m.db).Init()
 	pengkajiankebutuhanedukasi.NewPengkajianKebutuhanEdukasiServer(m.router, m.db).Init()
 	laporanindekspenyakit.NewLaporanIndeksPenyakitServer(api, m.db, m.nc).Init()
-	// Laporan Ruangan
 	billingremun.NewBillingRemunServer(m.router, m.db).SetupRoutes(m.router)
 	resumemedishemodialisa.NewResumeMedisHemodialisaServer(api, m.db).Init()
+	asesmenpopulasitertentu.NewAsesmenPopulasiTertentuServer(api, m.db).Init()
+	tindakanbrakhiterapiintrakaviter.NewTindakanBrakhiterapiIntrakaviterServer(api, m.db).Init()
+	laporanbrakhiterapiovoid.NewLaporanBrakhiterapiOvoidServer(api, m.db).Init()
+	statuspasieninstalasiRadioterapi.NewStatusPasienInstalasiRadioterapiServer(api, m.db).Init()
 	asesmen_kefarmasian.NewAsesmenKefarmasianServer(api, m.db).Init()
 	allpasien.NewAllPasienServer(api, m.db, m.nc).Init()
 	laporanruangan.NewLaporanRuanganServer(api, m.db, m.nc).Init()
@@ -246,6 +252,10 @@ func (v *version) Run() {
 			&pengkajianasesmenawalrjpsikologi.PengkajianAwalAsesmenRJPsikologi{},
 			&asesmenlanjutanrjpsikologi.AsesmenLanjutanRJPsikologi{},
 			&pengkajiankebutuhanedukasi.PengkajianKebutuhanEdukasi{},
+			&asesmenpopulasitertentu.AsesmenPopulasiTertentu{},
+			&tindakanbrakhiterapiintrakaviter.TindakanBrakhiterapiIntrakaviter{},
+			&laporanbrakhiterapiovoid.LaporanBrakhiterapiOvoid{},
+			&statuspasieninstalasiRadioterapi.StatusPasienInstalasiRadioterapi{},
 			&mini_nutrional_assessment.MiniNutritionalAssessment{},
 		)
 		if err != nil {
