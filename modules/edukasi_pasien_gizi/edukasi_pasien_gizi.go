@@ -1,0 +1,106 @@
+package edukasi_pasien
+
+import "time"
+
+type EdukasiPasien struct {
+	ID                   string    `json:"id" gorm:"primaryKey;type:varchar(50)"`
+	NoRegistrasi         string    `json:"no_registrasi" gorm:"type:varchar(50)"`
+	NamaPasien           string    `json:"nama_pasien" gorm:"type:varchar(100)"`
+	NoRM                 string    `json:"no_rm" gorm:"type:varchar(50)"`
+	TanggalLahir         string    `json:"tanggal_lahir" gorm:"type:varchar(10)"`
+	JenisKelamin         string    `json:"jenis_kelamin" gorm:"type:char(1)"`
+	TanggalPengkajian    string    `json:"tanggal_pengkajian" gorm:"type:varchar(10)"`
+	Oleh                 string    `json:"oleh" gorm:"type:varchar(50)"`
+	NakesLain            string    `json:"nakes_lain" gorm:"type:varchar(100)"`
+	KDPetugasMedis       int64     `json:"kd_petugas_medis" gorm:"type:int"`
+	NamaPetugasMedis     string    `json:"nama_petugas_medis" gorm:"type:varchar(100)"`
+	RuangPoli            string    `json:"ruang_poli" gorm:"type:varchar(100)"`
+	Agama                string    `json:"agama" gorm:"type:varchar(50)"`
+	Pendidikan           string    `json:"pendidikan" gorm:"type:varchar(20)"`
+	Bicara               string    `json:"bicara" gorm:"type:varchar(50)"`
+	Bahasa               string    `json:"bahasa" gorm:"type:varchar(50)"`
+	BahasaJelaskan       string    `json:"bahasa_jelaskan" gorm:"type:varchar(100)"`
+	HambatanBelajar      string    `json:"hambatan_belajar" gorm:"type:varchar(100)"`
+	KesiapanEdukasi      string    `json:"kesiapan_edukasi" gorm:"type:varchar(50)"`
+	Medis                string    `json:"medis" gorm:"type:text"`
+	Pengobatan           string    `json:"pengobatan" gorm:"type:text"`
+	Keperawatan          string    `json:"keperawatan" gorm:"type:text"`
+	Manajemen            string    `json:"manajemen" gorm:"type:text"`
+	Rehabilitasi         string    `json:"rehabilitasi" gorm:"type:text"`
+	Operasi              string    `json:"operasi" gorm:"type:text"`
+	DietGizi             string    `json:"diet_gizi" gorm:"type:text"`
+	PenerimaEdukasi      string    `json:"penerima_edukasi" gorm:"type:varchar(100)"`
+	PenerimaEdukasiLain  string    `json:"penerima_edukasi_lain" gorm:"type:varchar(100)"`
+	MetodeEdukasi        string    `json:"metode_edukasi" gorm:"type:text"`
+	MetodePembelajaran   string    `json:"metode_pembelajaran" gorm:"type:text"`
+	EvaluasiPembelajaran string    `json:"evaluasi_pembelajaran" gorm:"type:text"`
+	CreatedAt            time.Time `json:"_" gorm:"autoCreateTime"`
+	UpdatedAt            time.Time `json:"_" gorm:"autoUpdateTime"`
+}
+
+type EdukasiPasienCreate struct {
+	NoRegistrasi         string `json:"no_registrasi" gorm:"type:varchar(50)"`
+	NamaPasien           string `json:"nama_pasien" gorm:"type:varchar(100)"`
+	NoRM                 string `json:"no_rm" gorm:"type:varchar(50)"`
+	TanggalLahir         string `json:"tanggal_lahir" gorm:"type:varchar(10)"`
+	JenisKelamin         string `json:"jenis_kelamin" gorm:"type:char(1)"`
+	TanggalPengkajian    string `json:"tanggal_pengkajian" gorm:"type:varchar(10)"`
+	Oleh                 string `json:"oleh" gorm:"type:varchar(50)"`
+	NakesLain            string `json:"nakes_lain" gorm:"type:varchar(100)"`
+	KDPetugasMedis       int64  `json:"kd_petugas_medis" gorm:"type:int"`
+	NamaPetugasMedis     string `json:"nama_petugas_medis" gorm:"type:varchar(100)"`
+	RuangPoli            string `json:"ruang_poli" gorm:"type:varchar(100)"`
+	Agama                string `json:"agama" gorm:"type:varchar(50)"`
+	Pendidikan           string `json:"pendidikan" gorm:"type:varchar(20)"`
+	Bicara               string `json:"bicara" gorm:"type:varchar(50)"`
+	Bahasa               string `json:"bahasa" gorm:"type:varchar(50)"`
+	BahasaJelaskan       string `json:"bahasa_jelaskan" gorm:"type:varchar(100)"`
+	HambatanBelajar      string `json:"hambatan_belajar" gorm:"type:varchar(100)"`
+	KesiapanEdukasi      string `json:"kesiapan_edukasi" gorm:"type:varchar(50)"`
+	Medis                string `json:"medis" gorm:"type:text"`
+	Pengobatan           string `json:"pengobatan" gorm:"type:text"`
+	Keperawatan          string `json:"keperawatan" gorm:"type:text"`
+	Manajemen            string `json:"manajemen" gorm:"type:text"`
+	Rehabilitasi         string `json:"rehabilitasi" gorm:"type:text"`
+	Operasi              string `json:"operasi" gorm:"type:text"`
+	DietGizi             string `json:"diet_gizi" gorm:"type:text"`
+	PenerimaEdukasi      string `json:"penerima_edukasi" gorm:"type:varchar(100)"`
+	PenerimaEdukasiLain  string `json:"penerima_edukasi_lain" gorm:"type:varchar(100)"`
+	MetodeEdukasi        string `json:"metode_edukasi" gorm:"type:text"`
+	MetodePembelajaran   string `json:"metode_pembelajaran" gorm:"type:text"`
+	EvaluasiPembelajaran string `json:"evaluasi_pembelajaran" gorm:"type:text"`
+}
+
+type EdukasiPasienUpdate struct {
+	ID                   string `json:"id" gorm:"primaryKey;type:varchar(50)"`
+	NoRegistrasi         string `json:"no_registrasi" gorm:"type:varchar(50)"`
+	NamaPasien           string `json:"nama_pasien" gorm:"type:varchar(100)"`
+	NoRM                 string `json:"no_rm" gorm:"type:varchar(50)"`
+	TanggalLahir         string `json:"tanggal_lahir" gorm:"type:varchar(10)"`
+	JenisKelamin         string `json:"jenis_kelamin" gorm:"type:char(1)"`
+	TanggalPengkajian    string `json:"tanggal_pengkajian" gorm:"type:varchar(10)"`
+	Oleh                 string `json:"oleh" gorm:"type:varchar(50)"`
+	NakesLain            string `json:"nakes_lain" gorm:"type:varchar(100)"`
+	KDPetugasMedis       int64  `json:"kd_petugas_medis" gorm:"type:int"`
+	NamaPetugasMedis     string `json:"nama_petugas_medis" gorm:"type:varchar(100)"`
+	RuangPoli            string `json:"ruang_poli" gorm:"type:varchar(100)"`
+	Agama                string `json:"agama" gorm:"type:varchar(50)"`
+	Pendidikan           string `json:"pendidikan" gorm:"type:varchar(20)"`
+	Bicara               string `json:"bicara" gorm:"type:varchar(50)"`
+	Bahasa               string `json:"bahasa" gorm:"type:varchar(50)"`
+	BahasaJelaskan       string `json:"bahasa_jelaskan" gorm:"type:varchar(100)"`
+	HambatanBelajar      string `json:"hambatan_belajar" gorm:"type:varchar(100)"`
+	KesiapanEdukasi      string `json:"kesiapan_edukasi" gorm:"type:varchar(50)"`
+	Medis                string `json:"medis" gorm:"type:text"`
+	Pengobatan           string `json:"pengobatan" gorm:"type:text"`
+	Keperawatan          string `json:"keperawatan" gorm:"type:text"`
+	Manajemen            string `json:"manajemen" gorm:"type:text"`
+	Rehabilitasi         string `json:"rehabilitasi" gorm:"type:text"`
+	Operasi              string `json:"operasi" gorm:"type:text"`
+	DietGizi             string `json:"diet_gizi" gorm:"type:text"`
+	PenerimaEdukasi      string `json:"penerima_edukasi" gorm:"type:varchar(100)"`
+	PenerimaEdukasiLain  string `json:"penerima_edukasi_lain" gorm:"type:varchar(100)"`
+	MetodeEdukasi        string `json:"metode_edukasi" gorm:"type:text"`
+	MetodePembelajaran   string `json:"metode_pembelajaran" gorm:"type:text"`
+	EvaluasiPembelajaran string `json:"evaluasi_pembelajaran" gorm:"type:text"`
+}
