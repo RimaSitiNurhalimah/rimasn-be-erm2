@@ -20,29 +20,6 @@ func NewCatatanEdukasiController(service CatatanEdukasiService) *CatatanEdukasiC
 func (c *CatatanEdukasiController) Create(ctx *gin.Context) {
 	var input CatatanEdukasiCreate
 
-	if input.NoRM == "" {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no rm tidak boleh kosong"})
-		return
-	}
-	if input.NoRegistrasi == "" {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no registrasi tidak boleh kosong"})
-	}
-	if input.NamaPasien == "" {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nama pasien tidak boleh kosong"})
-		return
-	}
-	if input.TanggalJam == "" {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "tanggal jam tidak boleh kosong"})
-	}
-	if input.TopikEdukasi == "" {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "topik edukasi tidak boleh kosong"})
-	}
-
-	if input.EdukasiPasienID == "" {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "edukasi pasien id tidak boleh kosong"})
-		return
-	}
-
 	if err := ctx.ShouldBindJSON(&input); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
 		return
@@ -75,11 +52,6 @@ func (c *CatatanEdukasiController) Update(ctx *gin.Context) {
 
 func (c *CatatanEdukasiController) Delete(ctx *gin.Context) {
 	id := ctx.Param("id")
-
-	if id == "" {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "ID tidak boleh kosong"})
-		return
-	}
 
 	if err := c.service.Delete(id); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal menghapus data: " + err.Error()})
@@ -144,3 +116,23 @@ func (c *CatatanEdukasiController) GetByNoRegistrasi(ctx *gin.Context) {
 
 	ctx.JSON(http.StatusOK, catatan)
 }
+
+func (c *CatatanEdukasiController) GetByEdukasiPasienID(ctx *gin.Context) {
+	edukasiPasienID := ctx.Param("edukasi_pasien_id")
+	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
+	offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
+	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
+
+	catatan, totalRow, err := c.service.GetByEdukasiPasienID(edukasiPasienID, limit, offset, page)
+
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"data":      catatan,
+		"total_row": totalRow,
+	})
+}
+

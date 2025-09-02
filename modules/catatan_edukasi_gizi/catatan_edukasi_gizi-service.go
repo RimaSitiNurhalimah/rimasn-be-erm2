@@ -16,6 +16,7 @@ type CatatanEdukasiService interface {
 	GetByID(id string) (*CatatanEdukasi, error)
 	GetByNoRM(noRm string) (*CatatanEdukasi, error)
 	GetByNoRegistrasi(noRegistrasi string) (*CatatanEdukasi, error)
+	GetByEdukasiPasienID(edukasiPasienID string, limit, offset, page int) ([]CatatanEdukasi, int64, error)
 }
 
 type catatanEdukasiService struct {
@@ -30,6 +31,24 @@ func NewCatatanEdukasiService(db *gorm.DB) CatatanEdukasiService {
 
 func (s *catatanEdukasiService) Create(input *CatatanEdukasiCreate) (*CatatanEdukasi, error) {
 	now := time.Now()
+	if input.NoRM == "" {
+		return nil, fmt.Errorf("no rm tidak boleh kosong")
+	}
+	if input.NoRegistrasi == "" {
+		return nil, fmt.Errorf("no registrasi tidak boleh kosong")
+	}
+	if input.NamaPasien == "" {
+		return nil, fmt.Errorf("nama pasien tidak boleh kosong")
+	}
+	if input.TanggalJam == "" {
+		return nil, fmt.Errorf("tanggal jam tidak boleh kosong")
+	}
+	if input.TopikEdukasi == "" {
+		return nil, fmt.Errorf("topik edukasi tidak boleh kosong")
+	}
+	if input.EdukasiPasienID == "" {
+		return nil, fmt.Errorf("edukasi pasien id tidak boleh kosong")
+	}
 
 	catatan := &CatatanEdukasi{
 		ID:                   now.Format("20060102150405"),
@@ -87,6 +106,10 @@ func (s *catatanEdukasiService) Update(id string, input *CatatanEdukasiUpdate) (
 
 func (s *catatanEdukasiService) Delete(id string) error {
 	var existingData CatatanEdukasi
+	if id == "" {
+		return fmt.Errorf("id tidak boleh kosong")
+	}
+
 	if err := s.db.Where("id = ?", id).First(&existingData).Error; err != nil {
 		if err == gorm.ErrRecordNotFound {
 			return fmt.Errorf("data dengan ID %s tidak ditemukan", id)
@@ -172,4 +195,23 @@ func (s *catatanEdukasiService) GetByNoRegistrasi(noRegistrasi string) (*Catatan
 		return nil, fmt.Errorf("data dengan no registrasi %s tidak ditemukan: %w", noRegistrasi, err)
 	}
 	return &catatan, nil
+}
+
+func (s *catatanEdukasiService) GetByEdukasiPasienID(edukasiPasienID string, limit, offset, page int) ([]CatatanEdukasi, int64, error) {
+	var catatan []CatatanEdukasi
+	var total int64
+
+	query := s.db.Model(&CatatanEdukasi{})
+
+	query = query.Where("edukasi_pasien_id = ?", edukasiPasienID)
+
+	if err := query.Count(&total).Error; err != nil {
+		return nil, 0, err
+	}
+
+	if err := query.Offset(offset).Limit(limit).Order("id DESC").Find(&catatan).Error; err != nil {
+		return nil, 0, err
+	}
+
+	return catatan, total, nil
 }
