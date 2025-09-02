@@ -21,8 +21,10 @@ import (
 	billingrekammedis "be-erm/modules/billing_rekam_medik"
 	billingremun "be-erm/modules/billing_remun"
 	billingsarana "be-erm/modules/billing_sarana"
-	cheklist "be-erm/modules/cheklist_planning_brakhiterapi"
+	catatan_edukasi "be-erm/modules/catatan_edukasi_gizi"
 	"be-erm/modules/cppt"
+	edukasi_pasien "be-erm/modules/edukasi_pasien_gizi"
+	cheklist "be-erm/modules/cheklist_planning_brakhiterapi"
 	informedconsent "be-erm/modules/informed_consent"
 	"be-erm/modules/formulir_rujukan_pindah_penderitaan_tb"
 	"be-erm/modules/hasil_pemeriksaan_laboratorium"
@@ -215,6 +217,8 @@ func (m *modules) Init() {
 	pemeriksaanfungsi_faal_paru.NewPemeriksaanFungsiFaalParuServer(api, m.db, m.version, m.nc).Init()
 	screeningtbanak.NewScreeningTbAnakServer(api, m.db, m.version, m.nc).Init()
 	mini_nutrional_assessment.NewMiniNutritionalAssessmentServer(api, m.db).Init()
+	catatan_edukasi.NewCatatanEdukasiServer(api, m.db).Init()
+	edukasi_pasien.NewEdukasiPasienServer(api, m.db).Init()
 
 }
 

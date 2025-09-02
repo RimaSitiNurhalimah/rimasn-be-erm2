@@ -208,23 +208,47 @@ func (c *CpptController) RiwayatCppt(ctx *gin.Context) {
 
 	if noRm == "" {
 		ctx.JSON(http.StatusOK, gin.H{
-			"message": "Nomor rekam medis harus diisi",
-			"data":    []Cppt{},
+			"message":   "Nomor rekam medis harus diisi",
+			"data":      []Cppt{},
+			"total_row": 0,
 		})
 		return
 	}
 
-	result, _ := c.service.RiwayatCppt(noRegistrasi, noRm)
+	// Parse pagination parameters
+	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
+	offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
+	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
+
+	// Validate pagination parameters
+	if limit < 1 {
+		limit = 10
+	}
+	if offset < 0 {
+		offset = 0
+	}
+	if page < 1 {
+		page = 1
+	}
+
+	result, totalRow, err := c.service.RiwayatCppt(noRegistrasi, noRm, limit, offset, page)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
 	if len(result) == 0 {
 		ctx.JSON(http.StatusOK, gin.H{
-			"message": "Tidak ditemukan riwayat CPPT",
-			"data":    []Cppt{},
+			"message":   "Tidak ditemukan riwayat CPPT",
+			"data":      []Cppt{},
+			"total_row": 0,
 		})
 		return
 	}
 
 	ctx.JSON(http.StatusOK, gin.H{
-		"data": result,
+		"data":      result,
+		"total_row": totalRow,
 	})
 }
 
