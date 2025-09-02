@@ -71,6 +71,7 @@ type PasienKonsul struct {
 	Koding               int64  `json:"koding" gorm:"type:int8;default:0"`
 	AsesmenAwalMedis     int64  `json:"asesmen_awal_medis" gorm:"type:int8;default:0"`
 	AlasanBatal          string `json:"alasan_batal" gorm:"type:text"`
+	NoAntrian            string `json:"no_antrian" gorm:"type:varchar(255)"`
 	CreatedAt            time.Time `json:"created_at" gorm:"type:timestamp"`
 	UpdatedAt            time.Time `json:"updated_at" gorm:"type:timestamp"`
 	TanggalJawabanKonsul string `json:"tanggal_jawaban_konsul"`
@@ -152,6 +153,7 @@ type Pasien struct {
 	KdDokterBpjs      string `json:"kd_dokter_bpjs"`
 	Dokter            string `json:"dokter"`
 	TanggalLahir      string `json:"tanggal_lahir"`
+	NoAntrian         string `json:"no_antrian"`
 }
 
 type PasienKonsulStatus struct {

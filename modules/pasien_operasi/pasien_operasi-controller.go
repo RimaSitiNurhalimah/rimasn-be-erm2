@@ -44,6 +44,7 @@ func (c *PasienOperasiController) GetList(ctx *gin.Context) {
 	kdDokterOperatorTigaStr := ctx.Query("kd_dokter_operator_tiga")
 	kdDokterOperatorEmpatStr := ctx.Query("kd_dokter_operator_empat")
 	kdDokterOperatorLimaStr := ctx.Query("kd_dokter_operator_lima")
+	tanggalRegistrasi := ctx.Query("tanggal_registrasi")
 
 	limit := 10
 	offset := 0
@@ -158,7 +159,7 @@ func (c *PasienOperasiController) GetList(ctx *gin.Context) {
 		kdDokterAnestesi, kdRuangan,
 		kdPerawatInstrumen, kdPerawatAsisten,
 		kdPenataAnestesi, kdUnitLayananDokterOperator, kdUnitLayanan,
-		penataAnestesi, kdInstalasi, kdDokterOperatorDua, kdDokterOperatorTiga, kdDokterOperatorEmpat, kdDokterOperatorLima,
+		penataAnestesi, kdInstalasi, kdDokterOperatorDua, kdDokterOperatorTiga, kdDokterOperatorEmpat, kdDokterOperatorLima, tanggalRegistrasi,
 	)
 
 	if err != nil {
@@ -380,6 +381,14 @@ func (c *PasienOperasiController) UpdateSelesai(ctx *gin.Context) {
 		c.logger.Printf("Error saat update status: %v", err)
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
+	}
+
+	// Publish status operasi
+	errPublish := c.service.PublishStatusOperasi(&PublishStatusOperasi{
+		NomorOrder: nomorOrder,
+	})
+	if errPublish != nil {
+		c.logger.Printf("Error saat publish status: %v", errPublish)
 	}
 
 	ctx.JSON(http.StatusOK, gin.H{
@@ -668,5 +677,34 @@ func (c *PasienOperasiController) UpdateDokterOperatorByNumber(ctx *gin.Context)
 	ctx.JSON(http.StatusOK, gin.H{
 		"data":    data,
 		"message": fmt.Sprintf("Berhasil mengupdate dokter operator %d", input.DokterOperator),
+	})
+}
+
+func (c *PasienOperasiController) PublishStatusOperasi(ctx *gin.Context) {
+	var input PublishStatusOperasi
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	if input.NomorOrder == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nomor order is required"})
+		return
+	}
+
+	c.logger.Printf("Menerima request publish status operasi untuk nomor order: %s", input.NomorOrder)
+
+	err := c.service.PublishStatusOperasi(&input)
+	if err != nil {
+		c.logger.Printf("Error saat publish status operasi: %v", err)
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"message": "Berhasil publish status operasi",
+		"data": gin.H{
+			"nomor_order": input.NomorOrder,
+		},
 	})
 }

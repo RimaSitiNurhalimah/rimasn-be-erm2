@@ -247,8 +247,22 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 		return nil, fmt.Errorf("nama petugas medis tidak boleh kosong")
 	}
 
+	if input.TipePetugasMedis == "" {
+		return nil, fmt.Errorf("tipe petugas medis tidak boleh kosong")
+	}
+
 	if input.KdPetugasMedis == 0 {
 		return nil, fmt.Errorf("kd petugas medis tidak boleh 0")
+	}
+
+	if strings.ToLower(input.TujuanOrder) == "poli" {
+		if input.KdPoliFarmasi == 0 || input.PoliFarmasi == "" {
+			return nil, fmt.Errorf("Untuk tujuan poli, KdPoliFarmasi dan PoliFarmasi tidak boleh kosong")
+		}
+	} else if strings.ToLower(input.TujuanOrder) == "ruangan" {
+		if input.KdRuanganFarmasi == 0 || input.RuanganFarmasi == "" {
+			return nil, fmt.Errorf("Untuk tujuan ruangan, KdRuanganFarmasi dan RuanganFarmasi tidak boleh kosong")
+		}
 	}
 
 	if input.TipeOrder == "" {
@@ -307,7 +321,7 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 			TanggalPengambilan:  input.TanggalPengambilan,
 			WaktuPengambilan:    input.WaktuPengambilan,
 			NomorAntrianFarmasi: input.NomorAntrianFarmasi,
-			Daftar:              input.Daftar,
+			// Daftar:              input.Daftar,
 			TipeOrder:           input.TipeOrder,
 			KdRuanganFarmasi:    input.KdRuanganFarmasi,
 			RuanganFarmasi:      input.RuanganFarmasi,
@@ -321,7 +335,7 @@ func (s *orderObatService) CreateOrderObat(input *OrderObatCreate) (*OrderObat, 
 		}
 
 		if input.WaktuOrder == "" {
-			orderObat.WaktuOrder = now.Format("15:04:05")
+			orderObat.WaktuOrder = now.Format("15:04")
 		} else {
 			orderObat.WaktuOrder = input.WaktuOrder
 		}
@@ -1060,7 +1074,7 @@ func (s *orderObatService) PublishOrderObatBilling(nomorResep string) error {
 			WaktuPelaksanaan:    orderObat.WaktuPelaksanaan,
 			TanggalPengambilan:  orderObat.TanggalPengambilan,
 			WaktuPengambilan:    orderObat.WaktuPengambilan,
-			Daftar:              orderObat.Daftar,
+			// Daftar:              orderObat.Daftar,
 			TipeOrder:           orderObat.TipeOrder,
 			KdRuanganFarmasi:    orderObat.KdRuanganFarmasi,
 			RuanganFarmasi:      orderObat.RuanganFarmasi,

@@ -27,7 +27,7 @@ func (c *AsesmenLanjutanRawatJalanDokterController) Create(ctx *gin.Context) {
 
 	asesmen, err := c.service.Create(&input)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 

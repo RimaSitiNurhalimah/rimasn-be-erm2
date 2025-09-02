@@ -63,7 +63,7 @@ func (c *ResumeMedisRawatInapController) Delete(ctx *gin.Context) {
 
 	_, err := c.service.GetById(id)
 	if err != nil {
-		ctx.JSON(http.StatusNotFound, gin.H{"error": "Data tidak ditemukan"})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Data tidak ditemukan"})
 		return
 	}
 
@@ -139,7 +139,7 @@ func (c *ResumeMedisRawatInapController) GetByNoRegistrasi(ctx *gin.Context) {
 
 	result, err := c.service.GetByNoRegistrasi(noRegistrasi, statusVerifikator)
 	if err != nil {
-		ctx.JSON(http.StatusNotFound, gin.H{"error": "Data tidak ditemukan"})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Data tidak ditemukan"})
 		return
 	}
 

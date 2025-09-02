@@ -209,7 +209,7 @@ func (c *SpriController) Update(ctx *gin.Context) {
 
 	spri, err := c.service.GetByNoRegistrasi(input.NoRegistrasi)
 	if err != nil {
-		ctx.JSON(http.StatusNotFound, gin.H{"error": "Data SPRI tidak ditemukan"})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Data SPRI tidak ditemukan"})
 		return
 	}
 
@@ -231,7 +231,7 @@ func (c *SpriController) Update(ctx *gin.Context) {
 	spri.NoSep = input.NoSep
 
 	if err := c.service.Update(spri); err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal memperbarui SPRI"})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal memperbarui SPRI"})
 		return
 	}
 
@@ -266,7 +266,7 @@ func (c *SpriController) GetByNoRegistrasi(ctx *gin.Context) {
 
 	result, err := c.service.GetByNoRegistrasi(noRegistrasi)
 	if err != nil {
-		ctx.JSON(http.StatusNotFound, gin.H{"error": "Data SPRI tidak ditemukan"})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Data SPRI tidak ditemukan"})
 		return
 	}
 
@@ -285,13 +285,13 @@ func (c *SpriController) Delete(ctx *gin.Context) {
 	// Cek apakah data SPRI ada sebelum dihapus
 	_, err := c.service.GetByNoSpri(noSpri)
 	if err != nil {
-		ctx.JSON(http.StatusNotFound, gin.H{"error": "Data SPRI tidak ditemukan"})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Data SPRI tidak ditemukan"})
 		return
 	}
 
 	// Hapus data SPRI
 	if err := c.service.Delete(noSpri); err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menghapus data SPRI"})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal menghapus data SPRI"})
 		return
 	}
 

@@ -3,10 +3,12 @@ package modules
 import (
 	"be-erm/helper"
 	"be-erm/modules/adime"
+	allpasien "be-erm/modules/all_pasien"
 	asesmenawaligd "be-erm/modules/asesmen_awal_igd"
 	asesmen_keperawatan "be-erm/modules/asesmen_awal_keperawatan_gawat_darurat"
 	asesmenawalmedisdpjp "be-erm/modules/asesmen_awal_medis_dpjp"
 	"be-erm/modules/asesmen_awal_medis_kebidanan"
+	"be-erm/modules/asesmen_kefarmasian"
 	asesmenlanjutanrawatjalandokter "be-erm/modules/asesmen_lanjutan_rawat_jalan_dokter"
 	asesmenlanjutanrawatjalanperawat "be-erm/modules/asesmen_lanjutan_rawat_jalan_perawat"
 	asesmenlanjutanrjpsikologi "be-erm/modules/asesmen_lanjutan_rj_psikologi"
@@ -20,8 +22,13 @@ import (
 	billingremun "be-erm/modules/billing_remun"
 	billingsarana "be-erm/modules/billing_sarana"
 	"be-erm/modules/cppt"
+	"be-erm/modules/formulir_rujukan_pindah_penderitaan_tb"
+	"be-erm/modules/hasil_pemeriksaan_laboratorium"
+	screeningtbanak "be-erm/modules/hasil_pemeriksaan_screaning_tb_anak"
 	laporanindekspenyakit "be-erm/modules/laporan_indeks_penyakit"
 	laporankemenkes "be-erm/modules/laporan_kemenkes"
+	laporanruangan "be-erm/modules/laporan_ruangan"
+	"be-erm/modules/mini_nutrional_assessment"
 	"be-erm/modules/order_ambulance"
 	orderamhp "be-erm/modules/order_amhp"
 	orderbhp "be-erm/modules/order_bhp"
@@ -29,13 +36,19 @@ import (
 	order_forensik_v01 "be-erm/modules/order_forensik"
 	order_lab "be-erm/modules/order_lab_pk"
 	billingdarah "be-erm/modules/order_transfusi_darah"
+	parusitologi "be-erm/modules/paru_sitologi"
 	"be-erm/modules/pasien_cathlab"
 	pasieninsentivecare "be-erm/modules/pasien_insentive_care"
 	pasienkonsul "be-erm/modules/pasien_konsul"
 	"be-erm/modules/pasien_operasi"
 	pasienrawatbersama "be-erm/modules/pasien_rawat_bersama"
+	pemeriksaanbronkoskopi "be-erm/modules/pemeriksaan_bronkoskopi"
+	pemeriksaanfungsi_faal_paru "be-erm/modules/pemeriksaan_fungsi_faal_paru"
 	pengkajianawalpsikiatri "be-erm/modules/pengkajian_awal_psikiatri"
+	permohonanlaboratoriumtb "be-erm/modules/permohonan_laboratorium_tb"
 	resumemedishemodialisa "be-erm/modules/resume_medis_hemodialisa"
+	skrining_gizi_mst "be-erm/modules/skrining_gizi_mst"
+	skrininglanjutan "be-erm/modules/skrining_lanjutan"
 
 	// pengkajianawalpsikiatri "be-erm/modules/pengkajian_awal_psikiatri"
 	pengkajianasesmenawalrjpsikologi "be-erm/modules/pengkajian_asesmen_awal_rj_psikologi"
@@ -181,6 +194,19 @@ func (m *modules) Init() {
 	tindakanbrakhiterapiintrakaviter.NewTindakanBrakhiterapiIntrakaviterServer(api, m.db).Init()
 	laporanbrakhiterapiovoid.NewLaporanBrakhiterapiOvoidServer(api, m.db).Init()
 	statuspasieninstalasiRadioterapi.NewStatusPasienInstalasiRadioterapiServer(api, m.db).Init()
+	asesmen_kefarmasian.NewAsesmenKefarmasianServer(api, m.db).Init()
+	allpasien.NewAllPasienServer(api, m.db, m.nc).Init()
+	laporanruangan.NewLaporanRuanganServer(api, m.db, m.nc).Init()
+	skrininglanjutan.NewSkriningLanjutanServer(api, m.db).Init()
+	skrining_gizi_mst.NewSkriningGiziMSTServer(api, m.db).Init()
+	formulir_rujukan_pindah_penderitaan_tb.NewFormulirRujukanPindahPenderitaanTBServer(api, m.db).Init()
+	hasil_pemeriksaan_laboratorium.NewHasilPemeriksaanLaboratoriumServer(api, m.db).Init()
+	permohonanlaboratoriumtb.NewPermohonanLaboratoriumTBServer(api, m.db).Init()
+	pemeriksaanbronkoskopi.NewPemeriksaanBronkoskopiServer(api, m.db, m.version, m.nc).Init()
+	parusitologi.NewPemeriksaanParuSitologiServer(api, m.db, m.version, m.nc).Init()
+	pemeriksaanfungsi_faal_paru.NewPemeriksaanFungsiFaalParuServer(api, m.db, m.version, m.nc).Init()
+	screeningtbanak.NewScreeningTbAnakServer(api, m.db, m.version, m.nc).Init()
+	mini_nutrional_assessment.NewMiniNutritionalAssessmentServer(api, m.db).Init()
 
 }
 
@@ -230,7 +256,7 @@ func (v *version) Run() {
 			&tindakanbrakhiterapiintrakaviter.TindakanBrakhiterapiIntrakaviter{},
 			&laporanbrakhiterapiovoid.LaporanBrakhiterapiOvoid{},
 			&statuspasieninstalasiRadioterapi.StatusPasienInstalasiRadioterapi{},
-
+			&mini_nutrional_assessment.MiniNutritionalAssessment{},
 		)
 		if err != nil {
 			log.Printf("Failed to auto migrate: %v", err)

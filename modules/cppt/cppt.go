@@ -35,6 +35,8 @@ type Cppt struct {
 	ObjectiveFreeText        string `json:"objective_free_text" gorm:"type:text"`
 	TanggalPemeriksaan       string `json:"tanggal_pemeriksaan" gorm:"type:varchar(10)"`
 	NomorOrderOperasi        string `json:"nomor_order_operasi" gorm:"type:varchar(255)"`
+	Drps                     string `json:"drps" gorm:"type:varchar(255)"`
+	Keterangan               string `json:"keterangan" gorm:"type:varchar(255)"`
 }
 
 type DiagnosaSekunder struct {
@@ -133,6 +135,8 @@ type CpptCreate struct {
 	ObjectiveFreeText        string `json:"objective_free_text"`
 	TanggalPemeriksaan       string `json:"tanggal_pemeriksaan"`
 	NomorOrderOperasi        string `json:"nomor_order_operasi"`
+	Drps                     string `json:"drps" gorm:"type:varchar(255)"`
+	Keterangan               string `json:"keterangan" gorm:"type:varchar(255)"`
 }
 
 type CpptUpdate struct {
@@ -161,6 +165,8 @@ type CpptUpdate struct {
 	ObjectiveTekananDarah    string `json:"objective_tekanan_darah"`
 	ObjectiveFreeText        string `json:"objective_free_text"`
 	TanggalPemeriksaan       string `json:"tanggal_pemeriksaan"`
+	Drps                     string `json:"drps" gorm:"type:varchar(255)"`
+	Keterangan               string `json:"keterangan" gorm:"type:varchar(255)"`
 }
 
 type CpptEdit struct {

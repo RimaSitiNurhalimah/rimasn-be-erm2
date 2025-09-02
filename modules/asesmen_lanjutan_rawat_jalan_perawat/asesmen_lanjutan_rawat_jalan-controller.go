@@ -27,7 +27,7 @@ func (c *AsesmenLanjutanRawatJalanPerawatController) Create(ctx *gin.Context) {
 
 	asesmen, err := c.service.Create(&input)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -60,13 +60,13 @@ func (c *AsesmenLanjutanRawatJalanPerawatController) Delete(ctx *gin.Context) {
 
 
 	if err := c.service.Delete(id); err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menghapus data: " + err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal menghapus data: " + err.Error()})
 		return
 	}
 
 	_, err := c.service.GetByID(id)
 	if err == nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Data masih ada setelah penghapusan"})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Data masih ada setelah penghapusan"})
 		return
 	}
 
