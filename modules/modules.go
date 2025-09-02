@@ -18,7 +18,9 @@ import (
 	billingrekammedis "be-erm/modules/billing_rekam_medik"
 	billingremun "be-erm/modules/billing_remun"
 	billingsarana "be-erm/modules/billing_sarana"
+	cheklist "be-erm/modules/cheklist_planning_brakhiterapi"
 	"be-erm/modules/cppt"
+	informedconsent "be-erm/modules/informed_consent"
 	laporanindekspenyakit "be-erm/modules/laporan_indeks_penyakit"
 	laporankemenkes "be-erm/modules/laporan_kemenkes"
 	"be-erm/modules/order_ambulance"
@@ -33,16 +35,17 @@ import (
 	pasienkonsul "be-erm/modules/pasien_konsul"
 	"be-erm/modules/pasien_operasi"
 	pasienrawatbersama "be-erm/modules/pasien_rawat_bersama"
-	pengkajianawalpsikiatri "be-erm/modules/pengkajian_awal_psikiatri"
-	resumemedishemodialisa "be-erm/modules/resume_medis_hemodialisa"
-
-	// pengkajianawalpsikiatri "be-erm/modules/pengkajian_awal_psikiatri"
 	pengkajianasesmenawalrjpsikologi "be-erm/modules/pengkajian_asesmen_awal_rj_psikologi"
+	pengkajianawalpsikiatri "be-erm/modules/pengkajian_awal_psikiatri"
 	pengkajiankebutuhanedukasi "be-erm/modules/pengkajian_kebutuhan_edukasi"
+	pengkajianpasientiroid "be-erm/modules/pengkajian_pasien_tiroid"
+		pengkajianharianpasienradiasi "be-erm/modules/pengkajian_harian_pasien_radiasi"
+
 	"be-erm/modules/peresepan_hemodialisa"
 	"be-erm/modules/rencana_kontrol"
 	"be-erm/modules/rencana_kontrol_pasien_umum"
 	resepkacamata "be-erm/modules/resep_kaca_mata"
+	resumemedishemodialisa "be-erm/modules/resume_medis_hemodialisa"
 	resumemedisrawatinap "be-erm/modules/resume_medis_rawat_inap"
 	"be-erm/modules/riwayat_kunjungan"
 	"be-erm/modules/surat_rujukan"
@@ -174,6 +177,10 @@ func (m *modules) Init() {
 	laporanindekspenyakit.NewLaporanIndeksPenyakitServer(api, m.db, m.nc).Init()
 	billingremun.NewBillingRemunServer(m.router, m.db).SetupRoutes(m.router)
 	resumemedishemodialisa.NewResumeMedisHemodialisaServer(api, m.db).Init()
+	pengkajianpasientiroid.NewPengkajianPasienTiroidServer(api, m.db, m.nc).Init()
+	informedconsent.NewInformedConsentServer(api, m.db, m.nc, m.version).Init()
+	cheklist.NewCheklistPlanningBrakhiterapiServer(api, m.db, m.nc).Init()
+	    pengkajianharianpasienradiasi.NewPengkajianHarianPasienRadiasiServer(api, m.db, m.nc).Init()
 
 }
 
@@ -219,6 +226,10 @@ func (v *version) Run() {
 			&pengkajianasesmenawalrjpsikologi.PengkajianAwalAsesmenRJPsikologi{},
 			&asesmenlanjutanrjpsikologi.AsesmenLanjutanRJPsikologi{},
 			&pengkajiankebutuhanedukasi.PengkajianKebutuhanEdukasi{},
+			&pengkajianpasientiroid.PengkajianPasienTiroid{},
+			&informedconsent.InformedConsent{},
+			&cheklist.CheklistPlanningBrakhiterapi{},
+			&pengkajianharianpasienradiasi.PengkajianHarianPasienRadiasi{},
 		)
 		if err != nil {
 			log.Printf("Failed to auto migrate: %v", err)
