@@ -44,6 +44,7 @@ func (s *CatatanEdukasiServer) Init() {
 		catatanEdukasiRouter.DELETE("/delete/:id", catatanEdukasiController.Delete)
 		catatanEdukasiRouter.GET("/getlist", catatanEdukasiController.GetList)
 		catatanEdukasiRouter.GET("/get-by-id/:id", catatanEdukasiController.GetByID)
+		catatanEdukasiRouter.GET("/get-by-edukasi-pasien-id/:edukasi_pasien_id", catatanEdukasiController.GetByEdukasiPasienID)
 		catatanEdukasiRouter.GET("/get-by-no-rm/:no_rm", catatanEdukasiController.GetByNoRM)
 		catatanEdukasiRouter.GET("/get-by-no-registrasi/:no_registrasi", catatanEdukasiController.GetByNoRegistrasi)
 	}
