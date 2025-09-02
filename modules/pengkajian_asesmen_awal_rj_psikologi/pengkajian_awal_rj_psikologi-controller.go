@@ -27,7 +27,7 @@ func (c *PengkajianAwalRJPsiologiController) Create(ctx *gin.Context) {
 
 	pengkajian, err := c.service.Create(&input)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -59,13 +59,13 @@ func (c *PengkajianAwalRJPsiologiController) Delete(ctx *gin.Context) {
 	}
 
 	if err := c.service.Delete(id); err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menghapus data: " + err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal menghapus data: " + err.Error()})
 		return
 	}
 
 	_, err := c.service.GetByID(id)
 	if err == nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Data masih ada setelah penghapusan"})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Data masih ada setelah penghapusan"})
 		return
 	}
 
@@ -99,7 +99,7 @@ func (c *PengkajianAwalRJPsiologiController) GetByID(ctx *gin.Context) {
 
 	pengkajian, err := c.service.GetByID(id)
 	if err != nil {
-		ctx.JSON(http.StatusNotFound, gin.H{"error": "Data tidak ditemukan: " + err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Data tidak ditemukan: " + err.Error()})
 		return
 	}
 
@@ -111,7 +111,7 @@ func (c *PengkajianAwalRJPsiologiController) GetByNoRM(ctx *gin.Context) {
 
 	pengkajian, err := c.service.GetByNoRM(noRm)
 	if err != nil {
-		ctx.JSON(http.StatusNotFound, gin.H{"error": "Data tidak ditemukan: " + err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Data tidak ditemukan: " + err.Error()})
 		return
 	}
 
@@ -123,7 +123,7 @@ func (c *PengkajianAwalRJPsiologiController) GetByNoRegistrasi(ctx *gin.Context)
 
 	pengkajian, err := c.service.GetByNoRegistrasi(noRegistrasi)
 	if err != nil {
-		ctx.JSON(http.StatusNotFound, gin.H{"error": "Data tidak ditemukan: " + err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Data tidak ditemukan: " + err.Error()})
 		return
 	}
 

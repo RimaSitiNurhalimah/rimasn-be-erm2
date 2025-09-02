@@ -64,6 +64,7 @@ func (s *PasienRawatJalanServer) Init() {
 		pasienRawatJalanRouter.GET("/get-by-no-registrasi-all/:no_registrasi", pasienRawatJalanController.GetByNoRegistrasiALL)
 		pasienRawatJalanRouter.GET("/get-by-no-referensi-all/:no_referensi", pasienRawatJalanController.GetByNoReferensiALL)
 		pasienRawatJalanRouter.GET("/getlist/belum-selesai-layanan", pasienRawatJalanController.GetListBelumLengkap)
+		pasienRawatJalanRouter.GET("/get-pasien-per-dpjp", pasienRawatJalanController.GetPasienPerDPJP)
 	}
 
 	pasienRawatJalan2Router := s.router.Group(s.version + "/pasien")

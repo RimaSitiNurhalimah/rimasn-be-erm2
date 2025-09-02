@@ -535,6 +535,9 @@ func (s *orderLabService) GetListOrderLab(noReg string, limit, offset, page int,
 
 	query := s.database.Table("erm.order_lab").Model(&OrderLab{})
 
+	// Selalu exclude status "dibatalkan"
+	query = query.Where("status_order != ?", "dibatalkan")
+
 	if statusOrder != "" {
 		query = query.Where("status_order = ?", statusOrder)
 	}

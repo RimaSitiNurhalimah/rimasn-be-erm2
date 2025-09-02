@@ -179,6 +179,7 @@ func (s *pasienKonsulService) CreatePasienKonsul(input *PasienKonsulCreate) (*Pa
 		KdDokterBpjsTujuan:   input.KdDokterBpjsTujuan,
 		DokterTujuan:         input.DokterTujuan,
 		KeteranganRequest:    input.KeteranganRequest,
+		NoAntrian:            pasienData.NoAntrian,
 		StatusKedatangan:     false,
 		StatusSelesaiLayanan: false,
 		CreatedAt:            now,
@@ -473,6 +474,7 @@ func (s *pasienKonsulService) SendPasienKonsul(id string) error {
 		"status_selesai_layanan": pasienKonsul.StatusSelesaiLayanan,
 		"alasan_batal":           pasienKonsul.AlasanBatal,
 		"status_konsul":          pasienKonsul.StatusKonsul,
+		"no_antrian":             pasienKonsul.NoAntrian,
 		"waktu_konsul_terkirim":  time.Now().Format("02-01-2006 15:04:05"),
 	}
 

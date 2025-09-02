@@ -54,7 +54,7 @@ func (c *billingBarangController) GetAllBillingBarang(ctx *gin.Context) {
 
 	result, totalRow, err := c.service.GetAllBillingBarang(limit, offset, page)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -83,7 +83,7 @@ func (c *billingBarangController) GetBillingBarangBy(ctx *gin.Context) {
 
 	result, totalRow, err := c.service.GetBillingBarangBy(noRegistrasi, limit, offset, page)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -110,7 +110,7 @@ func (c *billingBarangController) CreateBillingBarang(ctx *gin.Context) {
 
 	result, err := c.service.CreateBillingBarang(input)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -126,7 +126,7 @@ func (c *billingBarangController) UpdateBillingBarang(ctx *gin.Context) {
 
 	result, err := c.service.UpdateBillingBarang(input.ID, &input)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -143,7 +143,7 @@ func (c *billingBarangController) DeleteBillingBarang(ctx *gin.Context) {
 
 	err := c.service.DeleteBillingBarang(id)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 

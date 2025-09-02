@@ -40,7 +40,7 @@ func (c *pasienMCUController) GetList(ctx *gin.Context) {
 
 	result, totalRow, err := c.service.GetList(limit, offset, page, kdDokter, dokter, kdDokterBpjs, search, tanggalRegistrasi)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 	log.Printf("Fetched %d records", len(result))
@@ -69,7 +69,7 @@ func (c *pasienMCUController) UpdateStatus(ctx *gin.Context) {
 
 	err := c.service.UpdateStatus(noRegistrasi)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
@@ -93,7 +93,7 @@ func (c *pasienMCUController) GetListSelesaiLayanan(ctx *gin.Context) {
 
 	result, totalRow, err := c.service.GetListSelesaiLayanan(limit, offset, page, kdDokter, dokter, kdDokterBpjs, search, tanggalRegistrasi)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 	log.Printf("Fetched %d records", len(result))
@@ -122,7 +122,7 @@ func (c *pasienMCUController) GetByNoRegistrasi(ctx *gin.Context) {
 
 	pasien, err := c.service.GetByNoRegistrasi(noRegistrasi)
 	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 

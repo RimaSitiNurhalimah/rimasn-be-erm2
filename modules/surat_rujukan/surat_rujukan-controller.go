@@ -164,7 +164,7 @@ func (c *SuratRujukanController) Update(ctx *gin.Context) {
 
 	rencanaKontrol, err := c.service.GetByNoRegistrasi(input.NoRegistrasi)
 	if err != nil {
-		ctx.JSON(http.StatusNotFound, gin.H{"error": "Data tidak ditemukan"})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Data tidak ditemukan"})
 		return
 	}
 
@@ -187,7 +187,7 @@ func (c *SuratRujukanController) Update(ctx *gin.Context) {
 	rencanaKontrol.NamaInstalasi = input.NamaInstalasi
 
 	if err := c.service.Update(rencanaKontrol); err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal memperbarui data"})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal memperbarui data"})
 		return
 	}
 
@@ -206,13 +206,13 @@ func (c *SuratRujukanController) Delete(ctx *gin.Context) {
 	// Cek apakah data surat rujukan ada sebelum dihapus
 	_, err := c.service.GetByNoRegistrasi(noRegistrasi)
 	if err != nil {
-		ctx.JSON(http.StatusNotFound, gin.H{"error": "Data surat rujukan tidak ditemukan"})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Data surat rujukan tidak ditemukan"})
 		return
 	}
 
 	// Hapus data surat rujukan
 	if err := c.service.Delete(noRegistrasi); err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal menghapus data surat rujukan"})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal menghapus data surat rujukan"})
 		return
 	}
 

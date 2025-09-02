@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"log"
+	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -35,6 +36,12 @@ type PasienRawatJalanService interface {
 	SelesaiLayanan(noRegistrasi string) error
 	GetStatusByNoReg(noReg string) (map[string]interface{}, error)
 	BatalKirimCasemix(noRegistrasi string) error
+	GetPasienPerDPJP(tanggalAwal, tanggalAkhir, tanggalRegistrasi string, kdDokter int64, caraBayar string, search string, limit, page int) (GetPasienPerDPJPResponse, error)
+	Create(pasienRawatJalan *PasienRawatJalan) error
+	GetByID(id uint) (*PasienRawatJalan, error)
+	GetAll() ([]PasienRawatJalan, error)
+	Update(pasienRawatJalan *PasienRawatJalan) error
+	Delete(id uint) error
 }
 
 type pasienRawatJalanService struct {
@@ -60,7 +67,6 @@ func (s *pasienRawatJalanService) GetList(
 	statusLayanan string,
 	caraBayar string,
 ) ([]PasienRawatJalan, int64, error) {
-	// Optimasi query tanpa cache - menggunakan database indexing dan query optimization
 
 	var pasienRawatJalan []PasienRawatJalan
 	var totalRow int64
@@ -1567,7 +1573,7 @@ func (s *pasienRawatJalanService) GetStatusByNoReg(noReg string) (map[string]int
 	selisihHari := int(now.Sub(tanggalReg).Hours() / 24)
 
 	var status string
-	if selisihHari <= 7 {
+	if selisihHari <= 31 {
 		status = "open"
 	} else {
 		status = "close"
@@ -1998,4 +2004,223 @@ func (s *pasienRawatJalanService) BatchUpdateStatus(payload BatchUpdateStatusPay
 	response.FailedCount = len(response.Failed)
 
 	return response, nil
+}
+
+func (s *pasienRawatJalanService) GetPasienPerDPJP(tanggalAwal, tanggalAkhir, tanggalRegistrasi string, kdDokter int64, caraBayar string, search string, limit, page int) (GetPasienPerDPJPResponse, error) {
+	var result GetPasienPerDPJPResponse
+
+	log.Printf("[DEBUG] Filter tanggal - Awal: %s, Akhir: %s, Registrasi: %s", tanggalAwal, tanggalAkhir, tanggalRegistrasi)
+
+	tables := []string{
+		"erm.pasien_rawat_jalan",
+		"erm.pasien_rawat_inap",
+		"erm.pasien_hemodialisa",
+		"erm.pasien_kemoterapi",
+		"erm.pasien_rehabilitasi_medis",
+		"erm.pasien_radioterapi",
+		"erm.pasien_igd",
+	}
+
+	dpjpMap := make(map[int64]*PasienPerDPJP)
+
+	for _, table := range tables {
+		query := s.db.Table(table).
+			Select(`
+				COALESCE(kd_dokter, 0) as kd_dokter,
+				COALESCE(MAX(dokter), '') as dokter,
+				COALESCE(MAX(kd_dokter_bpjs), '') as kd_dokter_bpjs,
+				COUNT(*) as jumlah_pasien,
+				COUNT(CASE WHEN status_verifikator = true THEN 1 END) as sudah_verifikasi,
+				COUNT(CASE WHEN status_verifikator = false OR status_verifikator IS NULL THEN 1 END) as blm_verifikasi
+			`).
+			Where("status_kedatangan = ?", true).
+			Where("kd_dokter IS NOT NULL AND kd_dokter > 0")
+
+		if tanggalAwal != "" && tanggalAkhir != "" {
+			if !isValidDateFormat(tanggalAwal) || !isValidDateFormat(tanggalAkhir) {
+				log.Printf("[WARN] Format tanggal tidak valid, skip filter untuk tabel %s: tanggalAwal=%s, tanggalAkhir=%s", table, tanggalAwal, tanggalAkhir)
+				continue
+			}
+			query = query.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')", tanggalAwal, tanggalAkhir)
+			log.Printf("[DEBUG] Applied date range filter for table %s: %s to %s", table, tanggalAwal, tanggalAkhir)
+		}
+
+		if tanggalRegistrasi != "" {
+			if !isValidDateFormat(tanggalRegistrasi) {
+				log.Printf("[WARN] Format tanggal tidak valid, skip filter untuk tabel %s: tanggalRegistrasi=%s", table, tanggalRegistrasi)
+				continue
+			}
+			query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
+			log.Printf("[DEBUG] Applied specific date filter for table %s: %s", table, tanggalRegistrasi)
+		}
+
+		if kdDokter > 0 {
+			query = query.Where("kd_dokter = ?", kdDokter)
+			log.Printf("[DEBUG] Applied kd_dokter filter for table %s: %d", table, kdDokter)
+		}
+
+		if caraBayar != "" {
+			query = query.Where("LOWER(cara_bayar) = ?", strings.ToLower(caraBayar))
+			log.Printf("[DEBUG] Applied cara_bayar filter for table %s: %s", table, caraBayar)
+		}
+
+		query = query.Group("kd_dokter")
+
+		sql := query.ToSQL(func(tx *gorm.DB) *gorm.DB {
+			return tx.Find(&[]struct{}{})
+		})
+		log.Printf("[DEBUG] Query for table %s: %s", table, sql)
+
+		rows, err := query.Rows()
+		if err != nil {
+			log.Printf("[WARN] Gagal execute query untuk tabel %s: %v, skip tabel ini", table, err)
+			continue
+		}
+		defer rows.Close()
+
+		for rows.Next() {
+			var kdDokter int64
+			var dokter, kdDokterBpjs string
+			var jumlahPasien, sudahVerifikasi, blmVerifikasi int64
+
+			if err := rows.Scan(&kdDokter, &dokter, &kdDokterBpjs, &jumlahPasien, &sudahVerifikasi, &blmVerifikasi); err != nil {
+				return result, fmt.Errorf("gagal scan row untuk tabel %s: %v", table, err)
+			}
+
+			if dpjpMap[kdDokter] == nil {
+				dpjpMap[kdDokter] = &PasienPerDPJP{
+					KDDokter:        kdDokter,
+					Dokter:          dokter,
+					KDDokterBpjs:    kdDokterBpjs,
+					JumlahPasien:    0,
+					SudahVerifikasi: 0,
+					BlmVerifikasi:   0,
+					RawatJalan:      RawatJalanBreakdown{},
+					RawatInap:       RawatInapBreakdown{},
+					Hemodialisa:     HemodialisaBreakdown{},
+					Kemoterapi:      KemoterapiBreakdown{},
+					Rehabilitasi:    RehabilitasiBreakdown{},
+					Radioterapi:     RadioterapiBreakdown{},
+					IGD:             IGDBreakdown{},
+				}
+			}
+
+			dpjp := dpjpMap[kdDokter]
+			dpjp.JumlahPasien += jumlahPasien
+			dpjp.SudahVerifikasi += sudahVerifikasi
+			dpjp.BlmVerifikasi += blmVerifikasi
+
+			switch table {
+			case "erm.pasien_rawat_jalan":
+				dpjp.RawatJalan = RawatJalanBreakdown{
+					SudahVerifikasi: sudahVerifikasi,
+					BelumVerifikasi: blmVerifikasi,
+				}
+			case "erm.pasien_rawat_inap":
+				dpjp.RawatInap = RawatInapBreakdown{
+					SudahVerifikasi: sudahVerifikasi,
+					BelumVerifikasi: blmVerifikasi,
+				}
+			case "erm.pasien_hemodialisa":
+				dpjp.Hemodialisa = HemodialisaBreakdown{
+					SudahVerifikasi: sudahVerifikasi,
+					BelumVerifikasi: blmVerifikasi,
+				}
+			case "erm.pasien_kemoterapi":
+				dpjp.Kemoterapi = KemoterapiBreakdown{
+					SudahVerifikasi: sudahVerifikasi,
+					BelumVerifikasi: blmVerifikasi,
+				}
+			case "erm.pasien_rehabilitasi_medis":
+				dpjp.Rehabilitasi = RehabilitasiBreakdown{
+					SudahVerifikasi: sudahVerifikasi,
+					BelumVerifikasi: blmVerifikasi,
+				}
+			case "erm.pasien_radioterapi":
+				dpjp.Radioterapi = RadioterapiBreakdown{
+					SudahVerifikasi: sudahVerifikasi,
+					BelumVerifikasi: blmVerifikasi,
+				}
+			case "erm.pasien_igd":
+				dpjp.IGD = IGDBreakdown{
+					SudahVerifikasi: sudahVerifikasi,
+					BelumVerifikasi: blmVerifikasi,
+				}
+			}
+		}
+
+		if err := rows.Err(); err != nil {
+			return result, fmt.Errorf("error iterating rows untuk tabel %s: %v", table, err)
+		}
+	}
+
+	var data []PasienPerDPJP
+	for _, dpjp := range dpjpMap {
+		data = append(data, *dpjp)
+	}
+
+	if search != "" {
+		var filteredData []PasienPerDPJP
+		searchLower := strings.ToLower(search)
+		for _, dpjp := range data {
+			if strings.Contains(strings.ToLower(dpjp.Dokter), searchLower) {
+				filteredData = append(filteredData, dpjp)
+			}
+		}
+		data = filteredData
+	}
+
+	sort.Slice(data, func(i, j int) bool {
+		return data[i].JumlahPasien > data[j].JumlahPasien
+	})
+
+	total := len(data)
+
+	if page > 0 {
+		offset := (page - 1) * limit
+		if offset >= len(data) {
+			data = []PasienPerDPJP{}
+		} else {
+			end := offset + limit
+			if end > len(data) {
+				end = len(data)
+			}
+			data = data[offset:end]
+		}
+	}
+
+	result.Data = data
+	result.Total = total
+
+	return result, nil
+}
+
+func (s *pasienRawatJalanService) Create(pasienRawatJalan *PasienRawatJalan) error {
+	return s.db.Create(pasienRawatJalan).Error
+}
+
+func (s *pasienRawatJalanService) GetByID(id uint) (*PasienRawatJalan, error) {
+	var pasien PasienRawatJalan
+	err := s.db.First(&pasien, id).Error
+	if err != nil {
+		return nil, err
+	}
+	return &pasien, nil
+}
+
+func (s *pasienRawatJalanService) GetAll() ([]PasienRawatJalan, error) {
+	var pasienRawatJalan []PasienRawatJalan
+	err := s.db.Find(&pasienRawatJalan).Error
+	if err != nil {
+		return nil, err
+	}
+	return pasienRawatJalan, nil
+}
+
+func (s *pasienRawatJalanService) Update(pasienRawatJalan *PasienRawatJalan) error {
+	return s.db.Save(pasienRawatJalan).Error
+}
+
+func (s *pasienRawatJalanService) Delete(id uint) error {
+	return s.db.Delete(&PasienRawatJalan{}, id).Error
 }

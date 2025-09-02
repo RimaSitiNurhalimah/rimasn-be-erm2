@@ -75,7 +75,7 @@ type OrderRadiologiItems struct {
 	Keterangan          string `json:"keterangan"`
 	WaktuHasil          string `json:"waktu_hasil"`
 	TanggalHasil        string `json:"tanggal_hasil"`
-	PencacatanExpertise string `json:"pencacatan_expertise"`
+	PencatatanExpertise string `json:"pencatatan_expertise"`
 	Hasil               string `json:"hasil"`
 }
 
