@@ -12,6 +12,7 @@ import (
 	asesmenlanjutanrawatjalandokter "be-erm/modules/asesmen_lanjutan_rawat_jalan_dokter"
 	asesmenlanjutanrawatjalanperawat "be-erm/modules/asesmen_lanjutan_rawat_jalan_perawat"
 	asesmenlanjutanrjpsikologi "be-erm/modules/asesmen_lanjutan_rj_psikologi"
+	asesmenpopulasitertentu "be-erm/modules/asesmen_populasi_tertentu"
 	"be-erm/modules/askep_hemodialisa"
 	assesmenawalmedis "be-erm/modules/assesmen_awal_medis"
 	assesmenawalrehabmedis "be-erm/modules/assesmen_awal_rehab_medis"
@@ -23,6 +24,8 @@ import (
 	catatan_edukasi "be-erm/modules/catatan_edukasi_gizi"
 	"be-erm/modules/cppt"
 	edukasi_pasien "be-erm/modules/edukasi_pasien_gizi"
+	cheklist "be-erm/modules/cheklist_planning_brakhiterapi"
+	informedconsent "be-erm/modules/informed_consent"
 	"be-erm/modules/formulir_rujukan_pindah_penderitaan_tb"
 	"be-erm/modules/hasil_pemeriksaan_laboratorium"
 	screeningtbanak "be-erm/modules/hasil_pemeriksaan_screaning_tb_anak"
@@ -45,26 +48,29 @@ import (
 	pasienrawatbersama "be-erm/modules/pasien_rawat_bersama"
 	pemeriksaanbronkoskopi "be-erm/modules/pemeriksaan_bronkoskopi"
 	pemeriksaanfungsi_faal_paru "be-erm/modules/pemeriksaan_fungsi_faal_paru"
-	pengkajianawalpsikiatri "be-erm/modules/pengkajian_awal_psikiatri"
 	permohonanlaboratoriumtb "be-erm/modules/permohonan_laboratorium_tb"
-	resumemedishemodialisa "be-erm/modules/resume_medis_hemodialisa"
 	skrining_gizi_mst "be-erm/modules/skrining_gizi_mst"
 	skrininglanjutan "be-erm/modules/skrining_lanjutan"
-
 	// pengkajianawalpsikiatri "be-erm/modules/pengkajian_awal_psikiatri"
 	pengkajianasesmenawalrjpsikologi "be-erm/modules/pengkajian_asesmen_awal_rj_psikologi"
+	pengkajianawalpsikiatri "be-erm/modules/pengkajian_awal_psikiatri"
 	pengkajiankebutuhanedukasi "be-erm/modules/pengkajian_kebutuhan_edukasi"
+	pengkajianpasientiroid "be-erm/modules/pengkajian_pasien_tiroid"
+		pengkajianharianpasienradiasi "be-erm/modules/pengkajian_harian_pasien_radiasi"
+
 	"be-erm/modules/peresepan_hemodialisa"
 	"be-erm/modules/rencana_kontrol"
 	"be-erm/modules/rencana_kontrol_pasien_umum"
 	resepkacamata "be-erm/modules/resep_kaca_mata"
+	resumemedishemodialisa "be-erm/modules/resume_medis_hemodialisa"
 	resumemedisrawatinap "be-erm/modules/resume_medis_rawat_inap"
 	"be-erm/modules/riwayat_kunjungan"
 	"be-erm/modules/surat_rujukan"
 	"be-erm/modules/thallasemia"
+	tindakanbrakhiterapiintrakaviter "be-erm/modules/tindakan_brakhiterapi_intrakaviter" 
 	verifikasiclaimbpjs "be-erm/modules/verifikasi_claim_bpjs"
 	"log"
-
+    laporanbrakhiterapiovoid "be-erm/modules/laporan_brakhiterapi_ovoid"
 	// "be-erm/modules/order_lab_mi"
 	// "be-erm/modules/order_lab_pa"
 	order_obat_v02 "be-erm/modules/order_obat_v02"
@@ -85,6 +91,7 @@ import (
 	pengkajianbidan "be-erm/modules/pengkajian_bidan"
 	"be-erm/modules/pengkajian_non_bedah"
 	"be-erm/modules/spri"
+	statuspasieninstalasiRadioterapi "be-erm/modules/status_pasien_instalasi_radioterapi" 
 	suratkontrol "be-erm/modules/surat_kontrol"
 	"be-erm/modules/tindakan"
 	tindakan_perawat_v01 "be-erm/modules/tindakan_perawat_v01"
@@ -187,9 +194,16 @@ func (m *modules) Init() {
 	resepkacamata.NewResepKacaMataServer(api, m.db).Init()
 	pengkajiankebutuhanedukasi.NewPengkajianKebutuhanEdukasiServer(m.router, m.db).Init()
 	laporanindekspenyakit.NewLaporanIndeksPenyakitServer(api, m.db, m.nc).Init()
-	// Laporan Ruangan
 	billingremun.NewBillingRemunServer(m.router, m.db).SetupRoutes(m.router)
 	resumemedishemodialisa.NewResumeMedisHemodialisaServer(api, m.db).Init()
+	pengkajianpasientiroid.NewPengkajianPasienTiroidServer(api, m.db, m.nc).Init()
+	informedconsent.NewInformedConsentServer(api, m.db, m.nc, m.version).Init()
+	cheklist.NewCheklistPlanningBrakhiterapiServer(api, m.db, m.nc).Init()
+	pengkajianharianpasienradiasi.NewPengkajianHarianPasienRadiasiServer(api, m.db, m.nc).Init()
+	asesmenpopulasitertentu.NewAsesmenPopulasiTertentuServer(api, m.db).Init()
+	tindakanbrakhiterapiintrakaviter.NewTindakanBrakhiterapiIntrakaviterServer(api, m.db).Init()
+	laporanbrakhiterapiovoid.NewLaporanBrakhiterapiOvoidServer(api, m.db).Init()
+	statuspasieninstalasiRadioterapi.NewStatusPasienInstalasiRadioterapiServer(api, m.db).Init()
 	asesmen_kefarmasian.NewAsesmenKefarmasianServer(api, m.db).Init()
 	allpasien.NewAllPasienServer(api, m.db, m.nc).Init()
 	laporanruangan.NewLaporanRuanganServer(api, m.db, m.nc).Init()
@@ -250,6 +264,14 @@ func (v *version) Run() {
 			&pengkajianasesmenawalrjpsikologi.PengkajianAwalAsesmenRJPsikologi{},
 			&asesmenlanjutanrjpsikologi.AsesmenLanjutanRJPsikologi{},
 			&pengkajiankebutuhanedukasi.PengkajianKebutuhanEdukasi{},
+			&pengkajianpasientiroid.PengkajianPasienTiroid{},
+			&informedconsent.InformedConsent{},
+			&cheklist.CheklistPlanningBrakhiterapi{},
+			&pengkajianharianpasienradiasi.PengkajianHarianPasienRadiasi{},
+			&asesmenpopulasitertentu.AsesmenPopulasiTertentu{},
+			&tindakanbrakhiterapiintrakaviter.TindakanBrakhiterapiIntrakaviter{},
+			&laporanbrakhiterapiovoid.LaporanBrakhiterapiOvoid{},
+			&statuspasieninstalasiRadioterapi.StatusPasienInstalasiRadioterapi{},
 			&mini_nutrional_assessment.MiniNutritionalAssessment{},
 		)
 		if err != nil {

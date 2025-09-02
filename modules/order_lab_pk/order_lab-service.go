@@ -60,7 +60,6 @@ func (s *orderLabService) CreateOrderLab(input *OrderLabCreate) (*OrderLab, erro
 		return nil, fmt.Errorf("nama dokter tidak boleh kosong")
 	}
 
-
 	maxRetries := 3
 	for i := 0; i < maxRetries; i++ {
 		now := time.Now().Add(time.Duration(i) * time.Second)
@@ -535,6 +534,9 @@ func (s *orderLabService) GetListOrderLab(noReg string, limit, offset, page int,
 	var totalRow int64
 
 	query := s.database.Table("erm.order_lab").Model(&OrderLab{})
+
+	// Selalu exclude status "dibatalkan"
+	query = query.Where("status_order != ?", "dibatalkan")
 
 	if statusOrder != "" {
 		query = query.Where("status_order = ?", statusOrder)

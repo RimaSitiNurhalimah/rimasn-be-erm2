@@ -534,13 +534,6 @@ func (s *pasienOperasiService) UpdateSelesai(nomorOrder string) (*PasienOperasi,
 		return nil, fmt.Errorf("gagal mengupdate status order operasi: %v", err)
 	}
 
-	if err := tx.Table("adm_layanan.pasien_operasi").Where("nomor_order = ?", nomorOrder).Updates(updates).Error; err != nil {
-		tx.Rollback()
-		s.logger.Printf("Error saat update status order operasi di adm_layanan: %v", err)
-		return nil, fmt.Errorf("gagal mengupdate status order operasi di adm_layanan: %v", err)
-	}
-
-	
 	if err := tx.Commit().Error; err != nil {
 		tx.Rollback()
 		s.logger.Printf("Error saat commit transaction: %v", err)
@@ -1015,7 +1008,7 @@ func (s *pasienOperasiService) PublishStatusOperasi(input *PublishStatusOperasi)
 		return fmt.Errorf("gagal marshaling data status: %v", err)
 	}
 
-	// Publish ke channel NATS
+
 	if err := s.nc.Publish("operasi.status.layanan", statusJSON); err != nil {
 		s.logger.Printf("Gagal publish status ke NATS: %v", err)
 		return fmt.Errorf("gagal publish status ke NATS: %v", err)
