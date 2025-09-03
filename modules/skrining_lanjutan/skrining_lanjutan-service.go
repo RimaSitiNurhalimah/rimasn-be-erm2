@@ -39,12 +39,6 @@ func (s *skriningLanjutanService) Create(input *SkriningLanjutanCreate) (*Skrini
 	if input.NamaPasien == "" {
 		return nil, fmt.Errorf("nama pasien tidak boleh kosong")
 	}
-	if input.TanggalLahir == "" {
-		return nil, fmt.Errorf("tanggal lahir tidak boleh kosong")
-	}
-	if input.JenisKelamin == "" {
-		return nil, fmt.Errorf("jenis kelamin tidak boleh kosong")
-	}
 
 	id := now.Format("20060102150405")
 
