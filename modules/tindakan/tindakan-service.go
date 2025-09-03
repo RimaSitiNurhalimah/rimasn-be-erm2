@@ -23,6 +23,7 @@ type TindakanService interface {
 	SendByNoReg(noReg string) error
 	SendToKasirByNoReg(noReg string) error
 	CreateTindakanAsuhanKeperawatan(input TindakanAsuhanKeperawatanCreate) (*TindakanAsuhanKeperawatan, error)
+	GetLaporanTindakan(bulan, tahun string, kdUnitLayanan int64) (*LaporanTindakanResponse, error)
 }
 
 type tindakanService struct {
@@ -510,4 +511,89 @@ func (s *tindakanService) CreateTindakanAsuhanKeperawatan(input TindakanAsuhanKe
 	}
 
 	return result, nil
+}
+
+func (s *tindakanService) GetLaporanTindakan(bulan, tahun string, kdUnitLayanan int64) (*LaporanTindakanResponse, error) {
+	bulanMap := map[string]string{
+		"Januari": "01", "Februari": "02", "Maret": "03", "April": "04",
+		"Mei": "05", "Juni": "06", "Juli": "07", "Agustus": "08",
+		"September": "09", "Oktober": "10", "November": "11", "Desember": "12",
+	}
+
+	bulanAngka, exists := bulanMap[bulan]
+	if !exists {
+		return nil, fmt.Errorf("nama bulan tidak valid: %s", bulan)
+	}
+
+	query := `
+		SELECT 
+			t.kd_tindakan,
+			t.deskripsi_tindakan,
+			COUNT(CASE WHEN ap.jenis_kelamin = 'Laki-laki' THEN 1 END) as pria,
+			COUNT(CASE WHEN ap.jenis_kelamin = 'Perempuan' THEN 1 END) as wanita,
+			COUNT(CASE WHEN ap.jenis_kelamin = 'Laki-laki' THEN 1 END) + 
+			COUNT(CASE WHEN ap.jenis_kelamin = 'Perempuan' THEN 1 END) as jumlah
+		FROM erm.tindakan t
+		INNER JOIN erm.all_pasien ap ON t.no_registrasi = ap.no_registrasi
+		WHERE t.tgl_created LIKE $1
+		AND t.kd_unit_layanan = $2
+		AND ap.jenis_kelamin IN ('Laki-laki', 'Perempuan')
+		GROUP BY t.kd_tindakan, t.deskripsi_tindakan
+		ORDER BY jumlah DESC, t.kd_tindakan
+	`
+
+	likeFilter := fmt.Sprintf("%%-%s-%s", bulanAngka, tahun)
+
+	log.Printf("Query laporan tindakan: %s", query)
+	log.Printf("Parameter: likeFilter=%s, kdUnitLayanan=%d", likeFilter, kdUnitLayanan)
+
+	rows, err := s.db.Raw(query, likeFilter, kdUnitLayanan).Rows()
+	if err != nil {
+		return nil, fmt.Errorf("gagal menjalankan query: %w", err)
+	}
+	defer rows.Close()
+
+	var data []LaporanTindakanData
+	totalKunjungan := 0
+
+	for rows.Next() {
+		var item LaporanTindakanData
+		var pria, wanita int
+
+		err := rows.Scan(
+			&item.KdTindakan,
+			&item.Tindakan,
+			&pria,
+			&wanita,
+			&item.Jumlah,
+		)
+		if err != nil {
+			return nil, fmt.Errorf("gagal scan data: %w", err)
+		}
+
+		item.JenisKelamin = JenisKelaminData{
+			Pria:   pria,
+			Wanita: wanita,
+		}
+
+		data = append(data, item)
+		totalKunjungan += item.Jumlah
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("error saat iterasi rows: %w", err)
+	}
+
+	if data == nil {
+		data = []LaporanTindakanData{}
+	}
+
+	response := &LaporanTindakanResponse{
+		Bulan:          bulan,
+		Tahun:          tahun,
+		TotalKunjungan: totalKunjungan,
+		Data:           data,
+	}
+
+	return response, nil
 }
