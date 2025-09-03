@@ -30,8 +30,8 @@ type SkriningLanjutanCreate struct {
 	NoRegistrasi     string `json:"no_registrasi" binding:"required"`
 	NoRM             string `json:"no_rm" binding:"required"`
 	NamaPasien       string `json:"nama_pasien" binding:"required"`
-	TanggalLahir     string `json:"tanggal_lahir" binding:"required"`
-	JenisKelamin     string `json:"jenis_kelamin" binding:"required"`
+	TanggalLahir     string `json:"tanggal_lahir"`
+	JenisKelamin     string `json:"jenis_kelamin"`
 	BB               string `json:"bb"`
 	TB               string `json:"tb"`
 	IMT              string `json:"imt"`
@@ -52,8 +52,8 @@ type SkriningLanjutanUpdate struct {
 	NoRegistrasi     string `json:"no_registrasi" binding:"required"`
 	NoRM             string `json:"no_rm" binding:"required"`
 	NamaPasien       string `json:"nama_pasien" binding:"required"`
-	TanggalLahir     string `json:"tanggal_lahir" binding:"required"`
-	JenisKelamin     string `json:"jenis_kelamin" binding:"required"`
+	TanggalLahir     string `json:"tanggal_lahir"`
+	JenisKelamin     string `json:"jenis_kelamin"`
 	BB               string `json:"bb"`
 	TB               string `json:"tb"`
 	IMT              string `json:"imt"`
