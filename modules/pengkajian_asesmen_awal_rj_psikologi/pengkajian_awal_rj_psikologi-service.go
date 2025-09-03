@@ -192,6 +192,14 @@ func (s *pengkajianAwalRJPsiologiService) GetList(limit, offset, page int, noReg
 	var pengkajian []PengkajianAwalAsesmenRJPsikologi
 	var total int64
 
+	if limit <= 0 {
+		limit = 10
+	}
+
+	if page > 0 {
+		offset = (page-1)*limit + offset
+	}
+
 	query := s.db.Model(&PengkajianAwalAsesmenRJPsikologi{})
 
 	if noRm != "" && noRegistrasi == "" {
@@ -210,11 +218,16 @@ func (s *pengkajianAwalRJPsiologiService) GetList(limit, offset, page int, noReg
 			"%"+searchLower+"%", "%"+searchLower+"%", "%"+searchLower+"%", "%"+searchLower+"%", "%"+searchLower+"%", "%"+searchLower+"%")
 	}
 
+	// Hitung total terlebih dahulu
 	if err := query.Count(&total).Error; err != nil {
 		return nil, 0, err
 	}
 
-	if err := query.Offset(offset).Limit(limit).Order("created_at DESC").Find(&pengkajian).Error; err != nil {
+	// Ambil data dengan pagination
+	if err := query.Order("created_at DESC").
+		Limit(limit).
+		Offset(offset).
+		Find(&pengkajian).Error; err != nil {
 		return nil, 0, err
 	}
 
