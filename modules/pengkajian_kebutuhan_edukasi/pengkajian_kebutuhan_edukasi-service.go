@@ -192,6 +192,11 @@ func (s *pengkajianKebutuhanEdukasiService) GetList(limit, offset, page int, noR
 	var pengkajian []PengkajianKebutuhanEdukasi
 	var total int64
 
+	// Hitung offset yang benar berdasarkan page
+	if page > 0 {
+		offset = (page-1)*limit + offset
+	}
+
 	query := s.db.Model(&PengkajianKebutuhanEdukasi{})
 
 	if noRm != "" && noRegistrasi == "" {

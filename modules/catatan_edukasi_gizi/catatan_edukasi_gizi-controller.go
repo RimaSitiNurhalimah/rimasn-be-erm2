@@ -52,6 +52,7 @@ func (c *CatatanEdukasiController) Update(ctx *gin.Context) {
 
 func (c *CatatanEdukasiController) Delete(ctx *gin.Context) {
 	id := ctx.Param("id")
+
 	if err := c.service.Delete(id); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal menghapus data: " + err.Error()})
 		return
@@ -114,4 +115,23 @@ func (c *CatatanEdukasiController) GetByNoRegistrasi(ctx *gin.Context) {
 	}
 
 	ctx.JSON(http.StatusOK, catatan)
+}
+
+func (c *CatatanEdukasiController) GetByEdukasiPasienID(ctx *gin.Context) {
+	edukasiPasienID := ctx.Param("edukasi_pasien_id")
+	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
+	offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
+	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
+
+	catatan, totalRow, err := c.service.GetByEdukasiPasienID(edukasiPasienID, limit, offset, page)
+
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"data":      catatan,
+		"total_row": totalRow,
+	})
 }
