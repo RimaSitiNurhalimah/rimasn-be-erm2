@@ -309,6 +309,11 @@ func (s *pengkajianAwalPsikiatriService) GetList(limit, offset, page int, noRegi
 	var pengkajian []PengkajianAwalPsikiatri
 	var total int64
 
+	// Hitung offset yang benar berdasarkan page
+	if page > 0 {
+		offset = (page-1)*limit + offset
+	}
+
 	query := s.db.Model(&PengkajianAwalPsikiatri{})
 
 	if noRm != "" && noRegistrasi == "" {

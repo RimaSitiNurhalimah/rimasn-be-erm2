@@ -60,7 +60,7 @@ func (controller *pasienIGDController) GetList(c *gin.Context) {
 		kd_dokter = &kd_dokterValue
 	}
 
-	if page > 1 {
+	if page > 0 {
 		offset = (page - 1) * limit
 	}
 
@@ -86,11 +86,11 @@ func (controller *pasienIGDController) GetList(c *gin.Context) {
 	}
 
 	response := struct {
-		TotalRow        int64       `json:"total_row"`
-		Data            []PasienIgd `json:"data"`
+		TotalRow int64       `json:"total_row"`
+		Data     []PasienIgd `json:"data"`
 	}{
-		TotalRow:        totalRow,
-		Data:            pasienIgd,
+		TotalRow: totalRow,
+		Data:     pasienIgd,
 	}
 
 	c.JSON(http.StatusOK, response)
@@ -192,7 +192,7 @@ func (controller *pasienIGDController) GetListPasienSelesai(c *gin.Context) {
 		kd_dokter = &kd_dokterValue
 	}
 
-	if page > 1 {
+	if page > 0 {
 		offset = (page - 1) * limit
 	}
 

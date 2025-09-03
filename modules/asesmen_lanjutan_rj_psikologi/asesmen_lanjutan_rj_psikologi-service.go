@@ -147,6 +147,11 @@ func (s *asesmenLanjutanRJPsikologiService) GetList(limit, offset, page int, noR
 	var asesmen []AsesmenLanjutanRJPsikologi
 	var total int64
 
+	// Hitung offset yang benar berdasarkan page
+	if page > 0 {
+		offset = (page-1)*limit + offset
+	}
+
 	query := s.db.Model(&AsesmenLanjutanRJPsikologi{})
 
 	if noRm != "" && noRegistrasi == "" {
