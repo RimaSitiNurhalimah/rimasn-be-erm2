@@ -61,16 +61,38 @@ func (c *AsesmenLanjutanRawatJalanDokterController) Delete(ctx *gin.Context) {
 }
 
 func (c *AsesmenLanjutanRawatJalanDokterController) GetList(ctx *gin.Context) {
+	// Parse dan validasi parameter pagination seperti di cppt
 	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
 	offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
-	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
+	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "0"))
 	noRegistrasi := ctx.Query("no_registrasi")
 	search := ctx.Query("search")
 	noRm := ctx.Query("no_rm")
 
+	// Validasi parameter pagination seperti di cppt
+	if limit < 1 {
+		limit = 10
+	}
+	if offset < 0 {
+		offset = 0
+	}
+	if page < 0 {
+		page = 0
+	}
+
 	asesmen, totalRow, err := c.service.GetList(limit, offset, page, noRegistrasi, search, noRm)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	// Handle empty result seperti di cppt
+	if len(asesmen) == 0 {
+		ctx.JSON(http.StatusOK, gin.H{
+			"message":   "Data tidak ditemukan",
+			"data":      []AsesmenLanjutanRawatJalanDokter{},
+			"total_row": totalRow,
+		})
 		return
 	}
 

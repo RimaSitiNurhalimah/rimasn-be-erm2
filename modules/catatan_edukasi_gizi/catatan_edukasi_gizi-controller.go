@@ -135,4 +135,3 @@ func (c *CatatanEdukasiController) GetByEdukasiPasienID(ctx *gin.Context) {
 		"total_row": totalRow,
 	})
 }
-
