@@ -197,7 +197,7 @@ func (s *pengkajianAwalRJPsiologiService) GetList(limit, offset, page int, noReg
 	}
 
 	if page > 0 {
-		offset = (page-1)*limit + offset
+		offset = (page - 1) * limit
 	}
 
 	query := s.db.Model(&PengkajianAwalAsesmenRJPsikologi{})
@@ -214,8 +214,8 @@ func (s *pengkajianAwalRJPsiologiService) GetList(limit, offset, page int, noReg
 
 	if search != "" {
 		searchLower := strings.ToLower(search)
-		query = query.Where("LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ? OR LOWER(nama_pasien) LIKE ? OR LOWER(keluhan) LIKE ? OR LOWER(skrining_psikologi) LIKE ?",
-			"%"+searchLower+"%", "%"+searchLower+"%", "%"+searchLower+"%", "%"+searchLower+"%", "%"+searchLower+"%", "%"+searchLower+"%")
+		query = query.Where("LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ? OR LOWER(nama_pasien) LIKE ? OR LOWER(keluhan) LIKE ? OR LOWER(skrining_psikologi) LIKE ?",
+			"%"+searchLower+"%", "%"+searchLower+"%", "%"+searchLower+"%", "%"+searchLower+"%", "%"+searchLower+"%")
 	}
 
 	// Hitung total terlebih dahulu
