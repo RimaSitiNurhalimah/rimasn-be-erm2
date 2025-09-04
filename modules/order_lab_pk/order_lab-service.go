@@ -862,8 +862,8 @@ func (s *orderLabService) PublishTindakanLab(nomorOrderOrNoRegistrasi string) er
 				Suku:                  orderLab.Suku,
 				NoAntrianApm:          orderLab.NoAntrianApm,
 				KirimKeLab:            now.Format("02-01-2006 15:04:05"),
-				Diterima:              now.Format("15:04:05"),
-				Selesai:               now.Format("15:04:05"),
+				Diterima:              now.Format("15:04"),
+				Selesai:               now.Format("15:04"),
 			},
 			ListTindakanLab:     listTindakanLab,
 			ListOrderLabItems:   listOrderLabItems,
@@ -916,7 +916,7 @@ func (s *orderLabService) PublishTindakanLab(nomorOrderOrNoRegistrasi string) er
 						  selesai = ?
 						  WHERE nomor_order = ?`
 
-		if err := s.database.Exec(updateLabQuery, formattedTime, now.Format("15:04:05"), now.Format("15:04:05"), orderLab.NomorOrder).Error; err != nil {
+		if err := s.database.Exec(updateLabQuery, formattedTime, now.Format("15:04"), now.Format("15:04"), orderLab.NomorOrder).Error; err != nil {
 			return fmt.Errorf("gagal update status KirimKeLab untuk order %s: %v", orderLab.NomorOrder, err)
 		}
 	}

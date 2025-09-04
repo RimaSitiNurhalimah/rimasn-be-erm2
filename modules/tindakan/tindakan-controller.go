@@ -21,6 +21,7 @@ type TindakanController interface {
 	HapusTindakanBersama(ctx *gin.Context)
 	GetlistByIdTindakanBersama(ctx *gin.Context)
 	CreateTindakanAsuhanKeperawatan(ctx *gin.Context)
+	GetLaporanTindakan(ctx *gin.Context)
 }
 
 type tindakanController struct {
@@ -319,4 +320,39 @@ func (c *tindakanController) CreateTindakanAsuhanKeperawatan(ctx *gin.Context) {
 	}
 
 	ctx.JSON(http.StatusCreated, result)
+}
+
+func (c *tindakanController) GetLaporanTindakan(ctx *gin.Context) {
+	bulan := ctx.Query("bulan")
+	tahun := ctx.Query("tahun")
+	kdUnitLayananStr := ctx.Query("kd_unit_layanan")
+
+	// Validasi parameter wajib
+	if bulan == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "parameter bulan harus diisi"})
+		return
+	}
+	if tahun == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "parameter tahun harus diisi"})
+		return
+	}
+	if kdUnitLayananStr == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "parameter kd_unit_layanan harus diisi"})
+		return
+	}
+
+	// Konversi kd_unit_layanan ke int64
+	kdUnitLayanan, err := strconv.ParseInt(kdUnitLayananStr, 10, 64)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "kd_unit_layanan harus berupa angka"})
+		return
+	}
+
+	result, err := c.service.GetLaporanTindakan(bulan, tahun, kdUnitLayanan)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, result)
 }

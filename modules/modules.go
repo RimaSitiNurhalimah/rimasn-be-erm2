@@ -22,9 +22,11 @@ import (
 	billingremun "be-erm/modules/billing_remun"
 	billingsarana "be-erm/modules/billing_sarana"
 	catatankegiatanpasieninstalasiradioterapi "be-erm/modules/catatan_kegiatan_pasien_instalasi_radioterapi"
+	catatan_edukasi "be-erm/modules/catatan_edukasi_gizi"
 	cheklist "be-erm/modules/cheklist_planning_brakhiterapi"
 	catatanedukasiterintegrasipasien "be-erm/modules/catatan_edukasi_terintegrasi_pasien"
 	"be-erm/modules/cppt"
+	edukasi_pasien "be-erm/modules/edukasi_pasien_gizi"
 	"be-erm/modules/formulir_rujukan_pindah_penderitaan_tb"
 	"be-erm/modules/hasil_pemeriksaan_laboratorium"
 	screeningtbanak "be-erm/modules/hasil_pemeriksaan_screaning_tb_anak"
@@ -51,6 +53,7 @@ import (
 	permohonanlaboratoriumtb "be-erm/modules/permohonan_laboratorium_tb"
 	skrining_gizi_mst "be-erm/modules/skrining_gizi_mst"
 	skrininglanjutan "be-erm/modules/skrining_lanjutan"
+	"be-erm/modules/skrining_risiko_malnutrisi"
 
 	// pengkajianawalpsikiatri "be-erm/modules/pengkajian_awal_psikiatri"
 	pengkajianasesmenawalrjpsikologi "be-erm/modules/pengkajian_asesmen_awal_rj_psikologi"
@@ -221,6 +224,9 @@ func (m *modules) Init() {
 	mini_nutrional_assessment.NewMiniNutritionalAssessmentServer(api, m.db).Init()
 	catatankegiatanpasieninstalasiradioterapi.NewCatatanKegiatanPasienInstalasiRadioterapiServer(api, m.db, m.nc).Init()
 	catatanedukasiterintegrasipasien.NewCatatanEdukasiTerintegrasiPasienServer(api, m.db, m.nc, m.version).Init()
+	catatan_edukasi.NewCatatanEdukasiServer(api, m.db).Init()
+	edukasi_pasien.NewEdukasiPasienServer(api, m.db).Init()
+	skrining_risiko_malnutrisi.NewSkriningRisikoMalnutrisiServer(api, m.db).Init()
 }
 
 type Version interface {
