@@ -23,6 +23,7 @@ import (
 	billingsarana "be-erm/modules/billing_sarana"
 	catatankegiatanpasieninstalasiradioterapi "be-erm/modules/catatan_kegiatan_pasien_instalasi_radioterapi"
 	cheklist "be-erm/modules/cheklist_planning_brakhiterapi"
+	catatanedukasiterintegrasipasien "be-erm/modules/catatan_edukasi_terintegrasi_pasien"
 	"be-erm/modules/cppt"
 	"be-erm/modules/formulir_rujukan_pindah_penderitaan_tb"
 	"be-erm/modules/hasil_pemeriksaan_laboratorium"
@@ -219,7 +220,7 @@ func (m *modules) Init() {
 	screeningtbanak.NewScreeningTbAnakServer(api, m.db, m.version, m.nc).Init()
 	mini_nutrional_assessment.NewMiniNutritionalAssessmentServer(api, m.db).Init()
 	catatankegiatanpasieninstalasiradioterapi.NewCatatanKegiatanPasienInstalasiRadioterapiServer(api, m.db, m.nc).Init()
-
+	catatanedukasiterintegrasipasien.NewCatatanEdukasiTerintegrasiPasienServer(api, m.db, m.nc, m.version).Init()
 }
 
 type Version interface {
@@ -274,6 +275,7 @@ func (v *version) Run() {
 			&statuspasieninstalasiRadioterapi.StatusPasienInstalasiRadioterapi{},
 			&mini_nutrional_assessment.MiniNutritionalAssessment{},
 			&catatankegiatanpasieninstalasiradioterapi.CatatanKegiatanPasienInstalasiRadioterapi{},
+			&catatanedukasiterintegrasipasien.CatatanEdukasiTerintegrasiPasien{},
 		)
 		if err != nil {
 			log.Printf("Failed to auto migrate: %v", err)
