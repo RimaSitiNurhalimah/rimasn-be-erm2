@@ -19,7 +19,7 @@ type PengkajianPasienTiroidController interface {
 }
 
 type ListRespon struct {
-	TotalRow int64 `json:"total_row"`
+	TotalRow int64                    `json:"total_row"`
 	Data     []PengkajianPasienTiroid `json:"data"`
 }
 
@@ -46,10 +46,10 @@ func (c *pengkajianPasienTiroidControllerStruct) Create(ctx *gin.Context) {
 		ID:                          time.Now().Format("20060102150405"),
 		Nama:                        input.Nama,
 		NoRm:                        input.NoRm,
-		NamaPetugasMedis:             input.NamaPetugasMedis,
-		TipePetugasMedis:             input.TipePetugasMedis,
-		NoRegistrasi:                 input.NoRegistrasi,
-		KdPetugasMedis:               input.KdPetugasMedis,
+		NamaPetugasMedis:            input.NamaPetugasMedis,
+		TipePetugasMedis:            input.TipePetugasMedis,
+		NoRegistrasi:                input.NoRegistrasi,
+		KdPetugasMedis:              input.KdPetugasMedis,
 		TglLahir:                    input.TglLahir,
 		Tgl:                         input.Tgl,
 		SumberData:                  input.SumberData,
@@ -198,7 +198,7 @@ func (c *pengkajianPasienTiroidControllerStruct) Update(ctx *gin.Context) {
 	existingData.NamaPetugasMedis = input.NamaPetugasMedis
 	existingData.TipePetugasMedis = input.TipePetugasMedis
 	existingData.NoRegistrasi = input.NoRegistrasi
-	existingData.KdPetugasMedis = input.KdPetugasMedis 
+	existingData.KdPetugasMedis = input.KdPetugasMedis
 	existingData.TglLahir = input.TglLahir
 	existingData.Tgl = input.Tgl
 	existingData.SumberData = input.SumberData
