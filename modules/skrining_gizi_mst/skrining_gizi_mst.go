@@ -26,7 +26,7 @@ type SkriningGiziMSTCreate struct {
 	NoRegistrasi         string `json:"no_registrasi" binding:"required"`
 	NamaPasien           string `json:"nama_pasien" binding:"required"`
 	TglLahir             string `json:"tanggal_lahir"`
-	JenisKelamin         string `json:"jenis_kelamin" binding:"required"`
+	JenisKelamin         string `json:"jenis_kelamin"`
 	KdPetugasMedis       int64  `json:"kd_petugas_medis"`
 	NamaPetugasMedis     string `json:"nama_petugas_medis"`
 	TipePetugasMedis     string `json:"tipe_petugas_medis"`
@@ -42,8 +42,8 @@ type SkriningGiziMSTUpdate struct {
 	NoRM                 string `json:"no_rm" binding:"required"`
 	NoRegistrasi         string `json:"no_registrasi" binding:"required"`
 	NamaPasien           string `json:"nama_pasien" binding:"required"`
-	TglLahir             string `json:"tanggal_lahir" binding:"required"`
-	JenisKelamin         string `json:"jenis_kelamin" binding:"required"`
+	TglLahir             string `json:"tanggal_lahir"`
+	JenisKelamin         string `json:"jenis_kelamin"`
 	KdPetugasMedis       int64  `json:"kd_petugas_medis"`
 	NamaPetugasMedis     string `json:"nama_petugas_medis"`
 	TipePetugasMedis     string `json:"tipe_petugas_medis"`
