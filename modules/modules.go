@@ -21,8 +21,10 @@ import (
 	billingrekammedis "be-erm/modules/billing_rekam_medik"
 	billingremun "be-erm/modules/billing_remun"
 	billingsarana "be-erm/modules/billing_sarana"
+	catatankegiatanpasieninstalasiradioterapi "be-erm/modules/catatan_kegiatan_pasien_instalasi_radioterapi"
 	catatan_edukasi "be-erm/modules/catatan_edukasi_gizi"
 	cheklist "be-erm/modules/cheklist_planning_brakhiterapi"
+	catatanedukasiterintegrasipasien "be-erm/modules/catatan_edukasi_terintegrasi_pasien"
 	"be-erm/modules/cppt"
 	edukasi_pasien "be-erm/modules/edukasi_pasien_gizi"
 	"be-erm/modules/formulir_rujukan_pindah_penderitaan_tb"
@@ -224,6 +226,8 @@ func (m *modules) Init() {
 	pemeriksaanfungsi_faal_paru.NewPemeriksaanFungsiFaalParuServer(api, m.db, m.version, m.nc).Init()
 	screeningtbanak.NewScreeningTbAnakServer(api, m.db, m.version, m.nc).Init()
 	mini_nutrional_assessment.NewMiniNutritionalAssessmentServer(api, m.db).Init()
+	catatankegiatanpasieninstalasiradioterapi.NewCatatanKegiatanPasienInstalasiRadioterapiServer(api, m.db, m.nc).Init()
+	catatanedukasiterintegrasipasien.NewCatatanEdukasiTerintegrasiPasienServer(api, m.db, m.nc, m.version).Init()
 	asesmenawalkeperawatanrawatjalan.NewAsesmenAwalKeperawatanRawatJalanServer(api, m.db).Init()
 	catatan_edukasi.NewCatatanEdukasiServer(api, m.db).Init()
 	edukasi_pasien.NewEdukasiPasienServer(api, m.db).Init()
@@ -281,6 +285,8 @@ func (v *version) Run() {
 			&laporanbrakhiterapiovoid.LaporanBrakhiterapiOvoid{},
 			&statuspasieninstalasiRadioterapi.StatusPasienInstalasiRadioterapi{},
 			&mini_nutrional_assessment.MiniNutritionalAssessment{},
+			&catatankegiatanpasieninstalasiradioterapi.CatatanKegiatanPasienInstalasiRadioterapi{},
+			&catatanedukasiterintegrasipasien.CatatanEdukasiTerintegrasiPasien{},
 			&suratpengembalianpasienselesairadiasi.SuratPengembalianPasienSelesaiRadiasi{},
 			&asesmenawalkeperawatanrawatjalan.AsesmenAwalKeperawatanRawatJalan{},
 
