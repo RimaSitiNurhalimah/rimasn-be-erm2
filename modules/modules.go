@@ -61,7 +61,6 @@ import (
 	pengkajianharianpasienradiasi "be-erm/modules/pengkajian_harian_pasien_radiasi"
 	pengkajiankebutuhanedukasi "be-erm/modules/pengkajian_kebutuhan_edukasi"
 	pengkajianpasientiroid "be-erm/modules/pengkajian_pasien_tiroid"
-	pengkajianharianpasienradiasi "be-erm/modules/pengkajian_harian_pasien_radiasi"
 
 	laporanbrakhiterapiovoid "be-erm/modules/laporan_brakhiterapi_ovoid"
 	"be-erm/modules/peresepan_hemodialisa"
