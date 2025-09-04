@@ -272,3 +272,59 @@ type UpdateDokterOperatorByNumber struct {
 type PublishStatusOperasi struct {
 	NomorOrder string `json:"nomor_order" gorm:"column:nomor_order;type:varchar(255);"`
 }
+
+// Struct untuk laporan tahunan operasi
+type LaporanTahunanOperasi struct {
+	Tahun        string                `json:"tahun"`
+	TotalOperasi int64                 `json:"total_operasi"`
+	DataPerBulan []DataOperasiPerBulan `json:"data_per_bulan"`
+	TopOperasi   []TopJenisOperasi     `json:"top_operasi"`
+	Summary      SummaryLaporanTahunan `json:"summary"`
+	GeneratedAt  time.Time             `json:"generated_at"`
+}
+
+type DataOperasiPerBulan struct {
+	Bulan           string `json:"bulan"`
+	TotalOperasi    int64  `json:"total_operasi"`
+	OperasiSelesai  int64  `json:"operasi_selesai"`
+	OperasiDiterima int64  `json:"operasi_diterima"`
+	OperasiBatal    int64  `json:"operasi_batal"`
+}
+
+type TopJenisOperasi struct {
+	No           int     `json:"no"`
+	JenisOperasi string  `json:"jenis_operasi"`
+	Januari      int64   `json:"januari"`
+	Februari     int64   `json:"februari"`
+	Maret        int64   `json:"maret"`
+	April        int64   `json:"april"`
+	Mei          int64   `json:"mei"`
+	Juni         int64   `json:"juni"`
+	Juli         int64   `json:"juli"`
+	Agustus      int64   `json:"agustus"`
+	September    int64   `json:"september"`
+	Oktober      int64   `json:"oktober"`
+	November     int64   `json:"november"`
+	Desember     int64   `json:"desember"`
+	Jumlah       int64   `json:"jumlah"`
+	Presentase   float64 `json:"presentase"`
+}
+
+type SummaryLaporanTahunan struct {
+	TotalOperasiTahun      int64   `json:"total_operasi_tahun"`
+	OperasiTerbanyak       string  `json:"operasi_terbanyak"`
+	JumlahOperasiTerbanyak int64   `json:"jumlah_operasi_terbanyak"`
+	RataRataPerBulan       float64 `json:"rata_rata_per_bulan"`
+	BulanPalingSibuk       string  `json:"bulan_paling_sibuk"`
+	BulanPalingSepi        string  `json:"bulan_paling_sepi"`
+	PersentaseSelesai      float64 `json:"persentase_selesai"`
+	PersentaseDiterima     float64 `json:"persentase_diterima"`
+	PersentaseBatal        float64 `json:"persentase_batal"`
+}
+
+// Request untuk generate laporan tahunan
+type RequestLaporanTahunan struct {
+	Tahun         string `json:"tahun" binding:"required"`
+	LimitTop      int    `json:"limit_top"`      // Jumlah top operasi (default 20)
+	IncludeDetail bool   `json:"include_detail"` // Include detail per bulan
+}

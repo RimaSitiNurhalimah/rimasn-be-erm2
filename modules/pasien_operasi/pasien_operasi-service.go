@@ -39,6 +39,7 @@ type PasienOperasiService interface {
 	UpdateDokterOperatorLima(nomorOrder string, input *UpdateDokterOperatorLima) (*PasienOperasi, error)
 	UpdateDokterOperatorByNumber(nomorOrder string, input *UpdateDokterOperatorByNumber) (*PasienOperasi, error)
 	PublishStatusOperasi(input *PublishStatusOperasi) error
+	GenerateLaporanTahunan(tahun string, limitTop int, includeDetail bool) (*LaporanTahunanOperasi, error)
 }
 
 type pasienOperasiService struct {
@@ -1008,7 +1009,6 @@ func (s *pasienOperasiService) PublishStatusOperasi(input *PublishStatusOperasi)
 		return fmt.Errorf("gagal marshaling data status: %v", err)
 	}
 
-
 	if err := s.nc.Publish("operasi.status.layanan", statusJSON); err != nil {
 		s.logger.Printf("Gagal publish status ke NATS: %v", err)
 		return fmt.Errorf("gagal publish status ke NATS: %v", err)
@@ -1016,4 +1016,176 @@ func (s *pasienOperasiService) PublishStatusOperasi(input *PublishStatusOperasi)
 
 	s.logger.Printf("Berhasil publish status operasi dengan Nomor Order: %s", input.NomorOrder)
 	return nil
+}
+
+func (s *pasienOperasiService) GenerateLaporanTahunan(tahun string, limitTop int, includeDetail bool) (*LaporanTahunanOperasi, error) {
+	s.logger.Printf("Memulai generate laporan tahunan untuk tahun: %s", tahun)
+
+	if limitTop <= 0 {
+		limitTop = 20
+	}
+
+	var totalOperasi int64
+	if err := s.database.Table("erm.pasien_operasi").
+		Where("EXTRACT(YEAR FROM TO_DATE(tanggal_operasi_disetujui, 'YYYY-MM-DD')) = ?", tahun).
+		Count(&totalOperasi).Error; err != nil {
+		s.logger.Printf("Error menghitung total operasi: %v", err)
+		return nil, fmt.Errorf("gagal menghitung total operasi: %v", err)
+	}
+
+	var dataPerBulan []DataOperasiPerBulan
+	if includeDetail {
+		bulanNames := []string{"Januari", "Februari", "Maret", "April", "Mei", "Juni",
+			"Juli", "Agustus", "September", "Oktober", "November", "Desember"}
+
+		for i, bulanName := range bulanNames {
+			var bulanData DataOperasiPerBulan
+			bulanData.Bulan = bulanName
+
+			if err := s.database.Table("erm.pasien_operasi").
+				Where("EXTRACT(YEAR FROM TO_DATE(tanggal_operasi_disetujui, 'YYYY-MM-DD')) = ? AND EXTRACT(MONTH FROM TO_DATE(tanggal_operasi_disetujui, 'YYYY-MM-DD')) = ?",
+					tahun, i+1).
+				Count(&bulanData.TotalOperasi).Error; err != nil {
+				s.logger.Printf("Error menghitung operasi bulan %s: %v", bulanName, err)
+				continue
+			}
+
+			if err := s.database.Table("erm.pasien_operasi").
+				Where("EXTRACT(YEAR FROM TO_DATE(tanggal_operasi_disetujui, 'YYYY-MM-DD')) = ? AND EXTRACT(MONTH FROM TO_DATE(tanggal_operasi_disetujui, 'YYYY-MM-DD')) = ? AND selesai_operasi IS NOT NULL AND selesai_operasi != ''",
+					tahun, i+1).
+				Count(&bulanData.OperasiSelesai).Error; err != nil {
+				s.logger.Printf("Error menghitung operasi selesai bulan %s: %v", bulanName, err)
+			}
+
+			if err := s.database.Table("erm.pasien_operasi").
+				Where("EXTRACT(YEAR FROM TO_DATE(tanggal_operasi_disetujui, 'YYYY-MM-DD')) = ? AND EXTRACT(MONTH FROM TO_DATE(tanggal_operasi_disetujui, 'YYYY-MM-DD')) = ? AND diterima IS NOT NULL AND diterima != '' AND (selesai_operasi IS NULL OR selesai_operasi = '')",
+					tahun, i+1).
+				Count(&bulanData.OperasiDiterima).Error; err != nil {
+				s.logger.Printf("Error menghitung operasi diterima bulan %s: %v", bulanName, err)
+			}
+
+			if err := s.database.Table("erm.pasien_operasi").
+				Where("EXTRACT(YEAR FROM TO_DATE(tanggal_operasi_disetujui, 'YYYY-MM-DD')) = ? AND EXTRACT(MONTH FROM TO_DATE(tanggal_operasi_disetujui, 'YYYY-MM-DD')) = ? AND status_order = ?",
+					tahun, i+1, "batal").
+				Count(&bulanData.OperasiBatal).Error; err != nil {
+				s.logger.Printf("Error menghitung operasi batal bulan %s: %v", bulanName, err)
+			}
+
+			dataPerBulan = append(dataPerBulan, bulanData)
+		}
+	}
+
+	var topOperasi []TopJenisOperasi
+	query := `
+		SELECT 
+			macam_operasi as jenis_operasi,
+			SUM(CASE WHEN EXTRACT(MONTH FROM TO_DATE(tanggal_operasi_disetujui, 'YYYY-MM-DD')) = 1 THEN 1 ELSE 0 END) as januari,
+			SUM(CASE WHEN EXTRACT(MONTH FROM TO_DATE(tanggal_operasi_disetujui, 'YYYY-MM-DD')) = 2 THEN 1 ELSE 0 END) as februari,
+			SUM(CASE WHEN EXTRACT(MONTH FROM TO_DATE(tanggal_operasi_disetujui, 'YYYY-MM-DD')) = 3 THEN 1 ELSE 0 END) as maret,
+			SUM(CASE WHEN EXTRACT(MONTH FROM TO_DATE(tanggal_operasi_disetujui, 'YYYY-MM-DD')) = 4 THEN 1 ELSE 0 END) as april,
+			SUM(CASE WHEN EXTRACT(MONTH FROM TO_DATE(tanggal_operasi_disetujui, 'YYYY-MM-DD')) = 5 THEN 1 ELSE 0 END) as mei,
+			SUM(CASE WHEN EXTRACT(MONTH FROM TO_DATE(tanggal_operasi_disetujui, 'YYYY-MM-DD')) = 6 THEN 1 ELSE 0 END) as juni,
+			SUM(CASE WHEN EXTRACT(MONTH FROM TO_DATE(tanggal_operasi_disetujui, 'YYYY-MM-DD')) = 7 THEN 1 ELSE 0 END) as juli,
+			SUM(CASE WHEN EXTRACT(MONTH FROM TO_DATE(tanggal_operasi_disetujui, 'YYYY-MM-DD')) = 8 THEN 1 ELSE 0 END) as agustus,
+			SUM(CASE WHEN EXTRACT(MONTH FROM TO_DATE(tanggal_operasi_disetujui, 'YYYY-MM-DD')) = 9 THEN 1 ELSE 0 END) as september,
+			SUM(CASE WHEN EXTRACT(MONTH FROM TO_DATE(tanggal_operasi_disetujui, 'YYYY-MM-DD')) = 10 THEN 1 ELSE 0 END) as oktober,
+			SUM(CASE WHEN EXTRACT(MONTH FROM TO_DATE(tanggal_operasi_disetujui, 'YYYY-MM-DD')) = 11 THEN 1 ELSE 0 END) as november,
+			SUM(CASE WHEN EXTRACT(MONTH FROM TO_DATE(tanggal_operasi_disetujui, 'YYYY-MM-DD')) = 12 THEN 1 ELSE 0 END) as desember,
+			COUNT(*) as jumlah
+		FROM erm.pasien_operasi
+		WHERE EXTRACT(YEAR FROM TO_DATE(tanggal_operasi_disetujui, 'YYYY-MM-DD')) = ?
+		GROUP BY macam_operasi
+		ORDER BY jumlah DESC
+		LIMIT ?
+	`
+
+	rows, err := s.database.Raw(query, tahun, limitTop).Rows()
+	if err != nil {
+		s.logger.Printf("Error mengambil data top operasi: %v", err)
+		return nil, fmt.Errorf("gagal mengambil data top operasi: %v", err)
+	}
+	defer rows.Close()
+
+	no := 1
+	for rows.Next() {
+		var top TopJenisOperasi
+		if err := rows.Scan(
+			&top.JenisOperasi,
+			&top.Januari, &top.Februari, &top.Maret, &top.April, &top.Mei, &top.Juni,
+			&top.Juli, &top.Agustus, &top.September, &top.Oktober, &top.November, &top.Desember,
+			&top.Jumlah,
+		); err != nil {
+			s.logger.Printf("Error scan data top operasi: %v", err)
+			continue
+		}
+
+		top.No = no
+		if totalOperasi > 0 {
+			top.Presentase = float64(top.Jumlah) / float64(totalOperasi) * 100
+		}
+
+		topOperasi = append(topOperasi, top)
+		no++
+	}
+
+	summary := SummaryLaporanTahunan{
+		TotalOperasiTahun: totalOperasi,
+		RataRataPerBulan:  float64(totalOperasi) / 12,
+	}
+
+	if len(topOperasi) > 0 {
+		summary.OperasiTerbanyak = topOperasi[0].JenisOperasi
+		summary.JumlahOperasiTerbanyak = topOperasi[0].Jumlah
+	}
+
+	var operasiSelesai, operasiDiterima, operasiBatal int64
+	if err := s.database.Table("erm.pasien_operasi").
+		Where("EXTRACT(YEAR FROM TO_DATE(tanggal_operasi_disetujui, 'YYYY-MM-DD')) = ? AND selesai_operasi IS NOT NULL AND selesai_operasi != ''", tahun).
+		Count(&operasiSelesai).Error; err == nil && totalOperasi > 0 {
+		summary.PersentaseSelesai = float64(operasiSelesai) / float64(totalOperasi) * 100
+	}
+
+	if err := s.database.Table("erm.pasien_operasi").
+		Where("EXTRACT(YEAR FROM TO_DATE(tanggal_operasi_disetujui, 'YYYY-MM-DD')) = ? AND diterima IS NOT NULL AND diterima != '' AND (selesai_operasi IS NULL OR selesai_operasi = '')", tahun).
+		Count(&operasiDiterima).Error; err == nil && totalOperasi > 0 {
+		summary.PersentaseDiterima = float64(operasiDiterima) / float64(totalOperasi) * 100
+	}
+
+	if err := s.database.Table("erm.pasien_operasi").
+		Where("EXTRACT(YEAR FROM TO_DATE(tanggal_operasi_disetujui, 'YYYY-MM-DD')) = ? AND status_order = ?", tahun, "batal").
+		Count(&operasiBatal).Error; err == nil && totalOperasi > 0 {
+		summary.PersentaseBatal = float64(operasiBatal) / float64(totalOperasi) * 100
+	}
+
+	if includeDetail && len(dataPerBulan) > 0 {
+		maxOperasi := dataPerBulan[0].TotalOperasi
+		minOperasi := dataPerBulan[0].TotalOperasi
+		summary.BulanPalingSibuk = dataPerBulan[0].Bulan
+		summary.BulanPalingSepi = dataPerBulan[0].Bulan
+
+		for _, bulan := range dataPerBulan {
+			if bulan.TotalOperasi > maxOperasi {
+				maxOperasi = bulan.TotalOperasi
+				summary.BulanPalingSibuk = bulan.Bulan
+			}
+			if bulan.TotalOperasi < minOperasi {
+				minOperasi = bulan.TotalOperasi
+				summary.BulanPalingSepi = bulan.Bulan
+			}
+		}
+	}
+
+	laporan := &LaporanTahunanOperasi{
+		Tahun:        tahun,
+		TotalOperasi: totalOperasi,
+		DataPerBulan: dataPerBulan,
+		TopOperasi:   topOperasi,
+		Summary:      summary,
+		GeneratedAt:  time.Now(),
+	}
+
+	s.logger.Printf("Berhasil generate laporan tahunan untuk tahun %s: %d operasi, %d jenis operasi",
+		tahun, totalOperasi, len(topOperasi))
+
+	return laporan, nil
 }

@@ -708,3 +708,43 @@ func (c *PasienOperasiController) PublishStatusOperasi(ctx *gin.Context) {
 		},
 	})
 }
+
+func (c *PasienOperasiController) GenerateLaporanTahunan(ctx *gin.Context) {
+	tahun := ctx.Param("tahun")
+	if tahun == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Parameter tahun tidak boleh kosong"})
+		return
+	}
+
+	// Ambil parameter query untuk limit dan detail
+	limitTopStr := ctx.Query("limit_top")
+	includeDetailStr := ctx.Query("include_detail")
+
+	limitTop := 20        // default
+	includeDetail := true // default
+
+	if limitTopStr != "" {
+		if l, err := strconv.Atoi(limitTopStr); err == nil && l > 0 {
+			limitTop = l
+		}
+	}
+
+	if includeDetailStr != "" {
+		includeDetail = includeDetailStr == "true"
+	}
+
+	c.logger.Printf("Menerima request generate laporan tahunan untuk tahun: %s, limit: %d, detail: %v",
+		tahun, limitTop, includeDetail)
+
+	result, err := c.service.GenerateLaporanTahunan(tahun, limitTop, includeDetail)
+	if err != nil {
+		c.logger.Printf("Error generate laporan tahunan: %v", err)
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"message": "Berhasil generate laporan tahunan",
+		"data":    result,
+	})
+}
