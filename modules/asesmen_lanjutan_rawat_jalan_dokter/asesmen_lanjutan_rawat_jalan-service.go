@@ -173,7 +173,6 @@ func (s *asesmenLanjutanRawatJalanDokterService) GetList(limit, offset, page int
 	if page > 0 {
 		offset = (page-1)*limit + offset
 	}
-
 	query := s.db.Model(&AsesmenLanjutanRawatJalanDokter{})
 
 	if noRm != "" && noRegistrasi == "" {

@@ -496,23 +496,6 @@ func (service *pasienIGDService) GetListKhususCasemix(limit, offset, page int, k
 		return nil, 0, fmt.Errorf("error mengambil data: %v", err)
 	}
 
-	for i := range pasienIgd {
-		billingResp, err := service.simrs.GetBillingStatus(pasienIgd[i].NoRegistrasi)
-		if err != nil {
-			log.Printf("Error getting billing status for %s: %v", pasienIgd[i].NoRegistrasi, err)
-			continue
-		}
-
-		if len(billingResp.Data) > 0 {
-			if billingResp.Data[0].KirimKasir != "" {
-				pasienIgd[i].StatusBilling = "lengkap"
-			} else {
-				pasienIgd[i].StatusBilling = "belum lengkap"
-			}
-		} else {
-			pasienIgd[i].StatusBilling = "belum lengkap"
-		}
-	}
 
 	return pasienIgd, totalRow, nil
 }
