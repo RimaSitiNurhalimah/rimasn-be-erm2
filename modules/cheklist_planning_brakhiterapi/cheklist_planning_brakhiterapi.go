@@ -16,8 +16,13 @@ type CheklistPlanningBrakhiterapi struct {
 	KdPetugasMedis               int64     `json:"kd_petugas_medis" gorm:"type:int"`
 	NamaPasien                   string    `json:"nama_pasien" gorm:"type:varchar(225)"`
 	Umur                         string    `json:"umur" gorm:"type:varchar(225)"`
+	Diagnosis                    string    `json:"diagnosis" gorm:"type:varchar(255)"`
+	Teknik                       string    `json:"teknik" gorm:"type:text"`
 	JenisTindakan                string    `json:"jenis_tindakan" gorm:"type:varchar(255)"`
 	TanggalQA                    string    `json:"tanggal_qa" gorm:"type:text"`
+	Tanggal                      string    `json:"tanggal" gorm:"type:varchar(255)"`
+	Dokter                       string    `json:"dokter" gorm:"type:varchar(225)"`
+	Catatan                      string    `json:"catatan" gorm:"type:text"`
 	Pesawat                      string    `json:"pesawat" gorm:"type:varchar(255)"`
 	Energi                       string    `json:"energi" gorm:"type:varchar(225)"`
 	TeknikPenyinaran             string    `json:"teknik_penyinaran" gorm:"type:varchar(225)"`
@@ -38,6 +43,7 @@ type CheklistPlanningBrakhiterapi struct {
 	Time                         string    `json:"time" gorm:"type:varchar(225)"`
 	TransferData                 string    `json:"transfer_data" gorm:"type:varchar(225)"`
 	Verifikasi                   string    `json:"verifikasi" gorm:"type:varchar(225)"`
+	TandaTanganDokter            string    `json:"tanda_tangan_dokter" gorm:"type:text"`
 	FisikiawanMedisPelaksanaQAQC string    `json:"fisikiawan_medis_pelaksana_qaqc" gorm:"type:text"`
 	CreatedAt                    time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt                    time.Time `json:"-" gorm:"autoUpdateTime"`
@@ -54,8 +60,13 @@ type CheklistPlanningBrakhiterapiCreate struct {
 	KdPetugasMedis               int64  `json:"kd_petugas_medis"`
 	NamaPasien                   string `json:"nama_pasien"`
 	Umur                         string `json:"umur"`
+	Diagnosis                    string `json:"diagnosis"`
+	Teknik                       string `json:"teknik"`
 	JenisTindakan                string `json:"jenis_tindakan"`
 	TanggalQA                    string `json:"tanggal_qa"`
+	Tanggal                      string `json:"tanggal"`
+	Dokter                       string `json:"dokter"`
+	Catatan                      string `json:"catatan"`
 	Pesawat                      string `json:"pesawat"`
 	Energi                       string `json:"energi"`
 	TeknikPenyinaran             string `json:"teknik_penyinaran"`
@@ -76,6 +87,7 @@ type CheklistPlanningBrakhiterapiCreate struct {
 	Time                         string `json:"time"`
 	TransferData                 string `json:"transfer_data"`
 	Verifikasi                   string `json:"verifikasi"`
+	TandaTanganDokter            string `json:"tanda_tangan_dokter"`
 	FisikiawanMedisPelaksanaQAQC string `json:"fisikiawan_medis_pelaksana_qaqc"`
 }
 
@@ -84,15 +96,20 @@ type CheklistPlanningBrakhiterapiUpdate struct {
 	NoRm                         string `json:"no_rm"`
 	TglLahir                     string `json:"tgl_lahir"`
 	JenisKelamin                 string `json:"jenis_kelamin"`
-	KdJenisKelamin               int64  `json:"Kd_jenis_kelamin"`
+	KdJenisKelamin               int64  `json:"kd_jenis_kelamin"`
 	NamaPetugasMedis             string `json:"nama_petugas_medis"`
 	TipePetugasMedis             string `json:"tipe_petugas_medis"`
 	NoRegistrasi                 string `json:"no_registrasi"`
 	KdPetugasMedis               int64  `json:"kd_petugas_medis"`
 	NamaPasien                   string `json:"nama_pasien"`
 	Umur                         string `json:"umur"`
+	Diagnosis                    string `json:"diagnosis"`
+	Teknik                       string `json:"teknik"`
 	JenisTindakan                string `json:"jenis_tindakan"`
 	TanggalQA                    string `json:"tanggal_qa"`
+	Tanggal                      string `json:"tanggal"`
+	Dokter                       string `json:"dokter"`
+	Catatan                      string `json:"catatan"`
 	Pesawat                      string `json:"pesawat"`
 	Energi                       string `json:"energi"`
 	TeknikPenyinaran             string `json:"teknik_penyinaran"`
@@ -113,5 +130,6 @@ type CheklistPlanningBrakhiterapiUpdate struct {
 	Time                         string `json:"time"`
 	TransferData                 string `json:"transfer_data"`
 	Verifikasi                   string `json:"verifikasi"`
+	TandaTanganDokter            string `json:"tanda_tangan_dokter"`
 	FisikiawanMedisPelaksanaQAQC string `json:"fisikiawan_medis_pelaksana_qaqc"`
 }

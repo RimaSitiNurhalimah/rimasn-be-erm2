@@ -21,8 +21,10 @@ import (
 	billingrekammedis "be-erm/modules/billing_rekam_medik"
 	billingremun "be-erm/modules/billing_remun"
 	billingsarana "be-erm/modules/billing_sarana"
+	catatankegiatanpasieninstalasiradioterapi "be-erm/modules/catatan_kegiatan_pasien_instalasi_radioterapi"
 	catatan_edukasi "be-erm/modules/catatan_edukasi_gizi"
 	cheklist "be-erm/modules/cheklist_planning_brakhiterapi"
+	catatanedukasiterintegrasipasien "be-erm/modules/catatan_edukasi_terintegrasi_pasien"
 	"be-erm/modules/cppt"
 	edukasi_pasien "be-erm/modules/edukasi_pasien_gizi"
 	"be-erm/modules/formulir_rujukan_pindah_penderitaan_tb"
@@ -96,9 +98,12 @@ import (
 	"be-erm/modules/spri"
 	statuspasieninstalasiRadioterapi "be-erm/modules/status_pasien_instalasi_radioterapi"
 	suratkontrol "be-erm/modules/surat_kontrol"
+	suratpengembalianpasienselesairadiasi "be-erm/modules/surat_pengembalian_pasien_selesai_radiasi"
 	"be-erm/modules/tindakan"
 	tindakan_perawat_v01 "be-erm/modules/tindakan_perawat_v01"
 	triase_v01 "be-erm/modules/triase_v01"
+	asesmenawalkeperawatanrawatjalan "be-erm/modules/asesmen_awal_keperawatan_rawat_jalan"
+
 
 	"github.com/gin-gonic/gin"
 	"github.com/nats-io/nats.go"
@@ -120,7 +125,6 @@ func NewModules(router *gin.Engine, db *gorm.DB, nc *nats.Conn, version string) 
 	if nc == nil || !nc.IsConnected() {
 		log.Fatal("NATS connection is not established")
 	}
-
 	return &modules{
 		router:  router,
 		db:      db,
@@ -186,6 +190,7 @@ func (m *modules) Init() {
 	verifikasiclaimbpjs.NewVerifikasiClaimBPJSServer(api, m.db).Init()
 	order_forensik_v01.NewOrderForensikServer(api, m.db, m.nc, m.version).Init()
 	surat_rujukan.NewSuratRujukanServer(api, m.db, m.nc).Init()
+	suratpengembalianpasienselesairadiasi.NewSuratPengembalianPasienSelesaiRadiasiServer(api, m.db,).Init()
 	rencana_kontrol_pasien_umum.NewRencanaKontrolPasienUmumServer(api, m.db, m.nc).Init()
 	riwayat_kunjungan.NewRiwayatKunjunganServer(api, m.db).Init()
 	thallasemia.NewThallasemiaServer(api, m.db).Init()
@@ -220,6 +225,9 @@ func (m *modules) Init() {
 	pemeriksaanfungsi_faal_paru.NewPemeriksaanFungsiFaalParuServer(api, m.db, m.version, m.nc).Init()
 	screeningtbanak.NewScreeningTbAnakServer(api, m.db, m.version, m.nc).Init()
 	mini_nutrional_assessment.NewMiniNutritionalAssessmentServer(api, m.db).Init()
+	catatankegiatanpasieninstalasiradioterapi.NewCatatanKegiatanPasienInstalasiRadioterapiServer(api, m.db, m.nc).Init()
+	catatanedukasiterintegrasipasien.NewCatatanEdukasiTerintegrasiPasienServer(api, m.db, m.nc, m.version).Init()
+	asesmenawalkeperawatanrawatjalan.NewAsesmenAwalKeperawatanRawatJalanServer(api, m.db).Init()
 	catatan_edukasi.NewCatatanEdukasiServer(api, m.db).Init()
 	edukasi_pasien.NewEdukasiPasienServer(api, m.db).Init()
 	skrining_risiko_malnutrisi.NewSkriningRisikoMalnutrisiServer(api, m.db).Init()
@@ -276,6 +284,12 @@ func (v *version) Run() {
 			&laporanbrakhiterapiovoid.LaporanBrakhiterapiOvoid{},
 			&statuspasieninstalasiRadioterapi.StatusPasienInstalasiRadioterapi{},
 			&mini_nutrional_assessment.MiniNutritionalAssessment{},
+			&catatankegiatanpasieninstalasiradioterapi.CatatanKegiatanPasienInstalasiRadioterapi{},
+			&catatanedukasiterintegrasipasien.CatatanEdukasiTerintegrasiPasien{},
+			&suratpengembalianpasienselesairadiasi.SuratPengembalianPasienSelesaiRadiasi{},
+			&asesmenawalkeperawatanrawatjalan.AsesmenAwalKeperawatanRawatJalan{},
+
+
 		)
 		if err != nil {
 			log.Printf("Failed to auto migrate: %v", err)

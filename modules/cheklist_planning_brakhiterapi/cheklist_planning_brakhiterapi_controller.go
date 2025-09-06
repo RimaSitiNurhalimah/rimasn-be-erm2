@@ -41,6 +41,7 @@ func (c *cheklistPlanningBrakhiterapiControllerStruct) Create(ctx *gin.Context) 
 		return
 	}
 
+	// di controller kamu, bagian Create
 	newData := &CheklistPlanningBrakhiterapi{
 		ID:                           time.Now().Format("20060102150405"),
 		NoRm:                         input.NoRm,
@@ -53,8 +54,13 @@ func (c *cheklistPlanningBrakhiterapiControllerStruct) Create(ctx *gin.Context) 
 		KdPetugasMedis:               input.KdPetugasMedis,
 		NamaPasien:                   input.NamaPasien,
 		Umur:                         input.Umur,
+		Diagnosis:                    input.Diagnosis,
+		Teknik:                       input.Teknik,
 		JenisTindakan:                input.JenisTindakan,
 		TanggalQA:                    input.TanggalQA,
+		Tanggal:                      input.Tanggal,
+		Dokter:                       input.Dokter,
+		Catatan:                      input.Catatan,
 		Pesawat:                      input.Pesawat,
 		Energi:                       input.Energi,
 		TeknikPenyinaran:             input.TeknikPenyinaran,
@@ -75,6 +81,7 @@ func (c *cheklistPlanningBrakhiterapiControllerStruct) Create(ctx *gin.Context) 
 		Time:                         input.Time,
 		TransferData:                 input.TransferData,
 		Verifikasi:                   input.Verifikasi,
+		TandaTanganDokter:            input.TandaTanganDokter,
 		FisikiawanMedisPelaksanaQAQC: input.FisikiawanMedisPelaksanaQAQC,
 	}
 
@@ -172,11 +179,16 @@ func (c *cheklistPlanningBrakhiterapiControllerStruct) Update(ctx *gin.Context) 
 	existingData.NamaPetugasMedis = input.NamaPetugasMedis
 	existingData.TipePetugasMedis = input.TipePetugasMedis
 	existingData.NoRegistrasi = input.NoRegistrasi
-	existingData.KdPetugasMedis = input.KdPetugasMedis 
+	existingData.KdPetugasMedis = input.KdPetugasMedis
 	existingData.NamaPasien = input.NamaPasien
 	existingData.Umur = input.Umur
+	existingData.Diagnosis = input.Diagnosis
+	existingData.Teknik = input.Teknik
 	existingData.JenisTindakan = input.JenisTindakan
 	existingData.TanggalQA = input.TanggalQA
+	existingData.Tanggal = input.Tanggal
+	existingData.Dokter = input.Dokter
+	existingData.Catatan = input.Catatan
 	existingData.Pesawat = input.Pesawat
 	existingData.Energi = input.Energi
 	existingData.TeknikPenyinaran = input.TeknikPenyinaran
@@ -197,6 +209,7 @@ func (c *cheklistPlanningBrakhiterapiControllerStruct) Update(ctx *gin.Context) 
 	existingData.Time = input.Time
 	existingData.TransferData = input.TransferData
 	existingData.Verifikasi = input.Verifikasi
+	existingData.TandaTanganDokter = input.TandaTanganDokter
 	existingData.FisikiawanMedisPelaksanaQAQC = input.FisikiawanMedisPelaksanaQAQC
 
 	if err := c.service.Update(existingData); err != nil {
