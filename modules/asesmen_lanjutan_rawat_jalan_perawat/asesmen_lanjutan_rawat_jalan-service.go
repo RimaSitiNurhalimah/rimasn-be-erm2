@@ -130,10 +130,12 @@ func (s *asesmenLanjutanRawatJalanPerawatService) GetList(limit, offset, page in
 	var asesmen []AsesmenLanjutanRawatJalanPerawat
 	var total int64
 
+	// Validasi dan set default limit seperti di cppt
 	if limit <= 0 {
 		limit = 10
 	}
 
+	// Hitung offset berdasarkan page seperti di cppt
 	if page > 0 {
 		offset = (page-1)*limit + offset
 	}
@@ -156,11 +158,16 @@ func (s *asesmenLanjutanRawatJalanPerawatService) GetList(limit, offset, page in
 			"%"+searchLower+"%", "%"+searchLower+"%", "%"+searchLower+"%", "%"+searchLower+"%")
 	}
 
+	// Hitung total terlebih dahulu
 	if err := query.Count(&total).Error; err != nil {
 		return nil, 0, err
 	}
 
-	if err := query.Offset(offset).Limit(limit).Order("created_at DESC").Find(&asesmen).Error; err != nil {
+	// Ambil data dengan pagination
+	if err := query.Order("created_at DESC").
+		Limit(limit).
+		Offset(offset).
+		Find(&asesmen).Error; err != nil {
 		return nil, 0, err
 	}
 

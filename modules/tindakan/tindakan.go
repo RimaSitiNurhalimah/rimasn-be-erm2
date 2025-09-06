@@ -117,3 +117,23 @@ type TindakanAsuhanKeperawatan struct {
 	Tindakan        Tindakan          `json:"tindakan"`
 	TindakanBersama []TindakanBersama `json:"tindakan_bersama"`
 }
+
+// Struktur untuk response laporan tindakan
+type LaporanTindakanResponse struct {
+	Bulan          string                `json:"bulan"`
+	Tahun          string                `json:"tahun"`
+	TotalKunjungan int                   `json:"total_kunjungan"`
+	Data           []LaporanTindakanData `json:"data"`
+}
+
+type LaporanTindakanData struct {
+	KdTindakan   int64            `json:"kd_tindakan"`
+	Tindakan     string           `json:"tindakan"`
+	JenisKelamin JenisKelaminData `json:"jenis_kelamin"`
+	Jumlah       int              `json:"jumlah"`
+}
+
+type JenisKelaminData struct {
+	Pria   int `json:"pria"`
+	Wanita int `json:"wanita"`
+}

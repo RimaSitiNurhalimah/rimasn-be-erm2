@@ -21,12 +21,16 @@ import (
 	billingrekammedis "be-erm/modules/billing_rekam_medik"
 	billingremun "be-erm/modules/billing_remun"
 	billingsarana "be-erm/modules/billing_sarana"
+	catatankegiatanpasieninstalasiradioterapi "be-erm/modules/catatan_kegiatan_pasien_instalasi_radioterapi"
+	catatan_edukasi "be-erm/modules/catatan_edukasi_gizi"
 	cheklist "be-erm/modules/cheklist_planning_brakhiterapi"
+	catatanedukasiterintegrasipasien "be-erm/modules/catatan_edukasi_terintegrasi_pasien"
 	"be-erm/modules/cppt"
-	informedconsent "be-erm/modules/informed_consent"
+	edukasi_pasien "be-erm/modules/edukasi_pasien_gizi"
 	"be-erm/modules/formulir_rujukan_pindah_penderitaan_tb"
 	"be-erm/modules/hasil_pemeriksaan_laboratorium"
 	screeningtbanak "be-erm/modules/hasil_pemeriksaan_screaning_tb_anak"
+	informedconsent "be-erm/modules/informed_consent"
 	laporanindekspenyakit "be-erm/modules/laporan_indeks_penyakit"
 	laporankemenkes "be-erm/modules/laporan_kemenkes"
 	laporanruangan "be-erm/modules/laporan_ruangan"
@@ -49,13 +53,16 @@ import (
 	permohonanlaboratoriumtb "be-erm/modules/permohonan_laboratorium_tb"
 	skrining_gizi_mst "be-erm/modules/skrining_gizi_mst"
 	skrininglanjutan "be-erm/modules/skrining_lanjutan"
+	"be-erm/modules/skrining_risiko_malnutrisi"
+
 	// pengkajianawalpsikiatri "be-erm/modules/pengkajian_awal_psikiatri"
 	pengkajianasesmenawalrjpsikologi "be-erm/modules/pengkajian_asesmen_awal_rj_psikologi"
 	pengkajianawalpsikiatri "be-erm/modules/pengkajian_awal_psikiatri"
+	pengkajianharianpasienradiasi "be-erm/modules/pengkajian_harian_pasien_radiasi"
 	pengkajiankebutuhanedukasi "be-erm/modules/pengkajian_kebutuhan_edukasi"
 	pengkajianpasientiroid "be-erm/modules/pengkajian_pasien_tiroid"
-		pengkajianharianpasienradiasi "be-erm/modules/pengkajian_harian_pasien_radiasi"
 
+	laporanbrakhiterapiovoid "be-erm/modules/laporan_brakhiterapi_ovoid"
 	"be-erm/modules/peresepan_hemodialisa"
 	"be-erm/modules/rencana_kontrol"
 	"be-erm/modules/rencana_kontrol_pasien_umum"
@@ -65,10 +72,10 @@ import (
 	"be-erm/modules/riwayat_kunjungan"
 	"be-erm/modules/surat_rujukan"
 	"be-erm/modules/thallasemia"
-	tindakanbrakhiterapiintrakaviter "be-erm/modules/tindakan_brakhiterapi_intrakaviter" 
+	tindakanbrakhiterapiintrakaviter "be-erm/modules/tindakan_brakhiterapi_intrakaviter"
 	verifikasiclaimbpjs "be-erm/modules/verifikasi_claim_bpjs"
 	"log"
-    laporanbrakhiterapiovoid "be-erm/modules/laporan_brakhiterapi_ovoid"
+
 	// "be-erm/modules/order_lab_mi"
 	// "be-erm/modules/order_lab_pa"
 	order_obat_v02 "be-erm/modules/order_obat_v02"
@@ -89,11 +96,14 @@ import (
 	pengkajianbidan "be-erm/modules/pengkajian_bidan"
 	"be-erm/modules/pengkajian_non_bedah"
 	"be-erm/modules/spri"
-	statuspasieninstalasiRadioterapi "be-erm/modules/status_pasien_instalasi_radioterapi" 
+	statuspasieninstalasiRadioterapi "be-erm/modules/status_pasien_instalasi_radioterapi"
 	suratkontrol "be-erm/modules/surat_kontrol"
+	suratpengembalianpasienselesairadiasi "be-erm/modules/surat_pengembalian_pasien_selesai_radiasi"
 	"be-erm/modules/tindakan"
 	tindakan_perawat_v01 "be-erm/modules/tindakan_perawat_v01"
 	triase_v01 "be-erm/modules/triase_v01"
+	asesmenawalkeperawatanrawatjalan "be-erm/modules/asesmen_awal_keperawatan_rawat_jalan"
+
 
 	"github.com/gin-gonic/gin"
 	"github.com/nats-io/nats.go"
@@ -115,7 +125,6 @@ func NewModules(router *gin.Engine, db *gorm.DB, nc *nats.Conn, version string) 
 	if nc == nil || !nc.IsConnected() {
 		log.Fatal("NATS connection is not established")
 	}
-
 	return &modules{
 		router:  router,
 		db:      db,
@@ -181,6 +190,7 @@ func (m *modules) Init() {
 	verifikasiclaimbpjs.NewVerifikasiClaimBPJSServer(api, m.db).Init()
 	order_forensik_v01.NewOrderForensikServer(api, m.db, m.nc, m.version).Init()
 	surat_rujukan.NewSuratRujukanServer(api, m.db, m.nc).Init()
+	suratpengembalianpasienselesairadiasi.NewSuratPengembalianPasienSelesaiRadiasiServer(api, m.db,).Init()
 	rencana_kontrol_pasien_umum.NewRencanaKontrolPasienUmumServer(api, m.db, m.nc).Init()
 	riwayat_kunjungan.NewRiwayatKunjunganServer(api, m.db).Init()
 	thallasemia.NewThallasemiaServer(api, m.db).Init()
@@ -215,7 +225,12 @@ func (m *modules) Init() {
 	pemeriksaanfungsi_faal_paru.NewPemeriksaanFungsiFaalParuServer(api, m.db, m.version, m.nc).Init()
 	screeningtbanak.NewScreeningTbAnakServer(api, m.db, m.version, m.nc).Init()
 	mini_nutrional_assessment.NewMiniNutritionalAssessmentServer(api, m.db).Init()
-
+	catatankegiatanpasieninstalasiradioterapi.NewCatatanKegiatanPasienInstalasiRadioterapiServer(api, m.db, m.nc).Init()
+	catatanedukasiterintegrasipasien.NewCatatanEdukasiTerintegrasiPasienServer(api, m.db, m.nc, m.version).Init()
+	asesmenawalkeperawatanrawatjalan.NewAsesmenAwalKeperawatanRawatJalanServer(api, m.db).Init()
+	catatan_edukasi.NewCatatanEdukasiServer(api, m.db).Init()
+	edukasi_pasien.NewEdukasiPasienServer(api, m.db).Init()
+	skrining_risiko_malnutrisi.NewSkriningRisikoMalnutrisiServer(api, m.db).Init()
 }
 
 type Version interface {
@@ -269,6 +284,12 @@ func (v *version) Run() {
 			&laporanbrakhiterapiovoid.LaporanBrakhiterapiOvoid{},
 			&statuspasieninstalasiRadioterapi.StatusPasienInstalasiRadioterapi{},
 			&mini_nutrional_assessment.MiniNutritionalAssessment{},
+			&catatankegiatanpasieninstalasiradioterapi.CatatanKegiatanPasienInstalasiRadioterapi{},
+			&catatanedukasiterintegrasipasien.CatatanEdukasiTerintegrasiPasien{},
+			&suratpengembalianpasienselesairadiasi.SuratPengembalianPasienSelesaiRadiasi{},
+			&asesmenawalkeperawatanrawatjalan.AsesmenAwalKeperawatanRawatJalan{},
+
+
 		)
 		if err != nil {
 			log.Printf("Failed to auto migrate: %v", err)
