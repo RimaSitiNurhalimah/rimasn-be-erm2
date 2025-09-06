@@ -164,6 +164,13 @@ func (s *asesmenLanjutanRawatJalanDokterService) GetList(limit, offset, page int
 	var asesmen []AsesmenLanjutanRawatJalanDokter
 	var total int64
 
+	if limit <= 0 {
+		limit = 10
+	}
+
+	if page > 0 {
+		offset = (page-1)*limit + offset
+	}
 	query := s.db.Model(&AsesmenLanjutanRawatJalanDokter{})
 
 	if noRm != "" && noRegistrasi == "" {

@@ -602,24 +602,6 @@ func (s *pasienHemodialisaService) GetListKhususCasemix(limit, offset, page int,
 		return nil, 0, err
 	}
 
-	for i := range pasienHemodialisa {
-		billingResp, err := s.simrs.GetBillingStatus(pasienHemodialisa[i].NoRegistrasi)
-		if err != nil {
-			log.Printf("Error getting billing status for %s: %v", pasienHemodialisa[i].NoRegistrasi, err)
-			continue
-		}
-
-		if len(billingResp.Data) > 0 {
-			if billingResp.Data[0].KirimKasir != "" {
-				pasienHemodialisa[i].StatusBilling = "lengkap"
-			} else {
-				pasienHemodialisa[i].StatusBilling = "belum lengkap"
-			}
-		} else {
-			pasienHemodialisa[i].StatusBilling = "belum lengkap"
-		}
-	}
-
 	return pasienHemodialisa, totalRow, nil
 }
 

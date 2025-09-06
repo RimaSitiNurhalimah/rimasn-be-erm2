@@ -83,6 +83,16 @@ func (c *AsesmenLanjutanRawatJalanPerawatController) GetList(ctx *gin.Context) {
 	search := ctx.Query("search")
 	noRm := ctx.Query("no_rm")
 
+	if limit < 1 {
+		limit = 10
+	}
+	if offset < 0 {
+		offset = 0
+	}
+	if page < 0 {
+		page = 0
+	}
+
 	asesmen, totalRow, err := c.service.GetList(limit, offset, page, noRegistrasi, search, noRm)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
