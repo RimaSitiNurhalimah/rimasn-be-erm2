@@ -30,6 +30,7 @@ type AsesmenLanjutanRawatJalanDokter struct {
 	JamAsesmen                     string    `json:"jam_asesmen" gorm:"type:text"`
 	KDDokter                       int64     `json:"kd_dokter"`
 	Dokter                         string    `json:"dokter" gorm:"type:text"`
+	CountPerawat                   int64     `json:"count_perawat" gorm:"type:int8;default:0"`
 	CreatedAt                      time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt                      time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -94,6 +95,11 @@ type AsesmenLanjutanRawatJalanDokterUpdate struct {
 	JamAsesmen                     string `json:"jam_asesmen" gorm:"type:text"`
 	KDDokter                       int64  `json:"kd_dokter"`
 	Dokter                         string `json:"dokter" gorm:"type:text"`
+}
+
+// TableName mengembalikan nama tabel untuk GORM
+func (AsesmenLanjutanRawatJalanDokter) TableName() string {
+	return "erm.asesmen_lanjutan_rawat_jalan_dokter"
 }
 
 /*

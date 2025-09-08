@@ -39,6 +39,11 @@ type AsesmenLanjutanRawatJalanPerawatUpdate struct {
 	Keterangan              string `json:"keterangan" gorm:"type:text"`
 }
 
+// TableName mengembalikan nama tabel untuk GORM
+func (AsesmenLanjutanRawatJalanPerawat) TableName() string {
+	return "erm.asesmen_lanjutan_rawat_jalan_perawat"
+}
+
 /*
 Contoh JSON untuk Create Asesmen Lanjutan Rawat Jalan Perawat:
 

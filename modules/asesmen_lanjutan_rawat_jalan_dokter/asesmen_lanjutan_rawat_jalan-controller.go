@@ -69,7 +69,6 @@ func (c *AsesmenLanjutanRawatJalanDokterController) GetList(ctx *gin.Context) {
 	search := ctx.Query("search")
 	noRm := ctx.Query("no_rm")
 
-	// Validasi parameter pagination seperti di cppt
 	if limit < 1 {
 		limit = 10
 	}

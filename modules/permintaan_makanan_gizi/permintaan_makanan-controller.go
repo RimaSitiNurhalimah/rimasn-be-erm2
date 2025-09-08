@@ -1,0 +1,215 @@
+package permintaan_makanan
+
+import (
+	"net/http"
+	"strconv"
+
+	"github.com/gin-gonic/gin"
+)
+
+type PermintaanMakananController struct {
+	service PermintaanMakananService
+}
+
+func NewPermintaanMakananController(service PermintaanMakananService) *PermintaanMakananController {
+	return &PermintaanMakananController{
+		service: service,
+	}
+}
+
+func (c *PermintaanMakananController) Create(ctx *gin.Context) {
+	var input PermintaanMakananCreate
+
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
+		return
+	}
+
+	permintaan, err := c.service.Create(&input)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, permintaan)
+}
+
+func (c *PermintaanMakananController) Update(ctx *gin.Context) {
+	var input PermintaanMakananUpdate
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
+		return
+	}
+
+	permintaan, err := c.service.Update(input.NomorOrder, &input)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal memperbarui data: " + err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, permintaan)
+}
+
+func (c *PermintaanMakananController) Delete(ctx *gin.Context) {
+	nomorOrder := ctx.Param("nomor_order")
+	if err := c.service.Delete(nomorOrder); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal menghapus data: " + err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"message": "Data berhasil dihapus"})
+}
+
+func (c *PermintaanMakananController) GetList(ctx *gin.Context) {
+	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
+	offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
+	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
+	ruangRawat := ctx.Query("ruang_rawat")
+	search := ctx.Query("search")
+
+	permintaan, totalRow, err := c.service.GetList(limit, offset, page, ruangRawat, search)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"data":      permintaan,
+		"total_row": totalRow,
+	})
+}
+
+func (c *PermintaanMakananController) GetByNomorOrder(ctx *gin.Context) {
+	nomorOrder := ctx.Param("nomor_order")
+
+	permintaan, err := c.service.GetByNomorOrder(nomorOrder)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Data tidak ditemukan: " + err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, permintaan)
+}
+
+func (c *PermintaanMakananController) GetByRuangRawat(ctx *gin.Context) {
+	ruangRawat := ctx.Param("ruang_rawat")
+
+	permintaan, err := c.service.GetByRuangRawat(ruangRawat)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Data tidak ditemukan: " + err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, permintaan)
+}
+
+// Pasien Permintaan Gizi Controller Methods
+func (c *PermintaanMakananController) CreatePasien(ctx *gin.Context) {
+	var input PasienPermintaanGiziCreate
+
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
+		return
+	}
+
+	pasien, err := c.service.CreatePasien(&input)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, pasien)
+}
+
+func (c *PermintaanMakananController) UpdatePasien(ctx *gin.Context) {
+	var input PasienPermintaanGiziUpdate
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
+		return
+	}
+
+	pasien, err := c.service.UpdatePasien(input.ID, &input)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal memperbarui data: " + err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, pasien)
+}
+
+func (c *PermintaanMakananController) DeletePasien(ctx *gin.Context) {
+	nomorOrder := ctx.Param("nomor_order")
+	if err := c.service.DeletePasien(nomorOrder); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal menghapus data: " + err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"message": "Data berhasil dihapus"})
+}
+
+func (c *PermintaanMakananController) GetListPasien(ctx *gin.Context) {
+	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
+	offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
+	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
+	noRM := ctx.Query("no_rm")
+	search := ctx.Query("search")
+
+	pasien, totalRow, err := c.service.GetListPasien(limit, offset, page, noRM, search)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"data":      pasien,
+		"total_row": totalRow,
+	})
+}
+
+func (c *PermintaanMakananController) GetPasienByID(ctx *gin.Context) {
+	id := ctx.Param("id")
+
+	pasien, err := c.service.GetPasienByID(id)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Data tidak ditemukan: " + err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, pasien)
+}
+
+func (c *PermintaanMakananController) GetPasienByNomorOrder(ctx *gin.Context) {
+	nomorOrder := ctx.Param("nomor_order")
+
+	pasien, err := c.service.GetPasienByNomorOrder(nomorOrder)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Data tidak ditemukan: " + err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, pasien)
+}
+
+func (c *PermintaanMakananController) GetPasienByNoRM(ctx *gin.Context) {
+	noRM := ctx.Param("no_rm")
+
+	pasien, err := c.service.GetPasienByNoRM(noRM)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Data tidak ditemukan: " + err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, pasien)
+}
+
+func (c *PermintaanMakananController) GetPasienByNoRegistrasi(ctx *gin.Context) {
+	noRegistrasi := ctx.Param("no_registrasi")
+
+	pasien, err := c.service.GetPasienByNoRegistrasi(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Data tidak ditemukan: " + err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, pasien)
+}

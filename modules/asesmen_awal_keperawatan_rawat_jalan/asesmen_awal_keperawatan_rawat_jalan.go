@@ -62,7 +62,6 @@ type AsesmenAwalKeperawatanRawatJalan struct {
     Perawat                 string    `json:"perawat" gorm:"type:varchar(100)"`  
 	CreatedAt               time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt               time.Time `json:"-" gorm:"autoUpdateTime"`
-
 }
 
 type AsesmenAwalKeperawatanRawatJalanCreate struct {	
