@@ -103,6 +103,7 @@ import (
 	tindakan_perawat_v01 "be-erm/modules/tindakan_perawat_v01"
 	triase_v01 "be-erm/modules/triase_v01"
 	asesmenawalkeperawatanrawatjalan "be-erm/modules/asesmen_awal_keperawatan_rawat_jalan"
+	suratpemeriksaanmata "be-erm/modules/surat_pemeriksaan_mata"
 
 
 	"github.com/gin-gonic/gin"
@@ -231,6 +232,7 @@ func (m *modules) Init() {
 	catatan_edukasi.NewCatatanEdukasiServer(api, m.db).Init()
 	edukasi_pasien.NewEdukasiPasienServer(api, m.db).Init()
 	skrining_risiko_malnutrisi.NewSkriningRisikoMalnutrisiServer(api, m.db).Init()
+	suratpemeriksaanmata.NewSuratPemeriksaanMataServer(api, m.db).Init()
 }
 
 type Version interface {
@@ -288,6 +290,7 @@ func (v *version) Run() {
 			&catatanedukasiterintegrasipasien.CatatanEdukasiTerintegrasiPasien{},
 			&suratpengembalianpasienselesairadiasi.SuratPengembalianPasienSelesaiRadiasi{},
 			&asesmenawalkeperawatanrawatjalan.AsesmenAwalKeperawatanRawatJalan{},
+			&suratpemeriksaanmata.SuratPemeriksaanMata{},
 
 
 		)
