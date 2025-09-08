@@ -593,23 +593,23 @@ func (s *pasienKemoterapiService) GetListKhususCasemix(limit, offset, page int, 
 		return nil, 0, err
 	}
 
-	for i := range pasienKemoterapi {
-		billingResp, err := s.simrs.GetBillingStatus(pasienKemoterapi[i].NoRegistrasi)
-		if err != nil {
-			log.Printf("Error getting billing status for %s: %v", pasienKemoterapi[i].NoRegistrasi, err)
-			continue
-		}
+	// for i := range pasienKemoterapi {
+	// 	billingResp, err := s.simrs.GetBillingStatus(pasienKemoterapi[i].NoRegistrasi)
+	// 	if err != nil {
+	// 		log.Printf("Error getting billing status for %s: %v", pasienKemoterapi[i].NoRegistrasi, err)
+	// 		continue
+	// 	}
 
-		if len(billingResp.Data) > 0 {
-			if billingResp.Data[0].KirimKasir != "" {
-				pasienKemoterapi[i].StatusBilling = "lengkap"
-			} else {
-				pasienKemoterapi[i].StatusBilling = "belum lengkap"
-			}
-		} else {
-			pasienKemoterapi[i].StatusBilling = "belum lengkap"
-		}
-	}
+	// 	if len(billingResp.Data) > 0 {
+	// 		if billingResp.Data[0].KirimKasir != "" {
+	// 			pasienKemoterapi[i].StatusBilling = "lengkap"
+	// 		} else {
+	// 			pasienKemoterapi[i].StatusBilling = "belum lengkap"
+	// 		}
+	// 	} else {
+	// 		pasienKemoterapi[i].StatusBilling = "belum lengkap"
+	// 	}
+	// }
 
 	return pasienKemoterapi, totalRow, nil
 }

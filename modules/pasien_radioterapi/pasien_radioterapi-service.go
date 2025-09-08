@@ -722,24 +722,6 @@ func (s *pasienRadioterapiService) GetListKhususCasemix(limit, offset, page int,
 		return nil, 0, err
 	}
 
-	for i := range pasienRadioterapi {
-		billingResp, err := s.simrs.GetBillingStatus(pasienRadioterapi[i].NoRegistrasi)
-		if err != nil {
-			log.Printf("Error getting billing status for %s: %v", pasienRadioterapi[i].NoRegistrasi, err)
-			continue
-		}
-
-		if len(billingResp.Data) > 0 {
-			if billingResp.Data[0].KirimKasir != "" {
-				pasienRadioterapi[i].StatusBilling = "lengkap"
-			} else {
-				pasienRadioterapi[i].StatusBilling = "belum lengkap"
-			}
-		} else {
-			pasienRadioterapi[i].StatusBilling = "belum lengkap"
-		}
-	}
-
 	return pasienRadioterapi, totalRow, nil
 }
 
