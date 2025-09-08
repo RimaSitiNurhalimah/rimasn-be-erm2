@@ -18,7 +18,7 @@ type CpptService interface {
 	UpdateDiagnosaPrimer(input *CpptEdit) (*Cppt, error)
 	Delete(id string) error
 	SendToRmById(string) (*Cppt, error)
-	RiwayatCppt(noRegistrasi, noRm string) ([]Cppt, error)
+	RiwayatCppt(noRegistrasi, noRm string, limit, offset, page int) ([]Cppt, int64, error)
 	UpdateEvaluasi(input *CpptEvaluasi) (*Cppt, error)
 	CreateDiagnosaSekunder(input *DiagnosaSekunderCreate) (*DiagnosaSekunder, error)
 	CreateTindakanCpptDokter(input *TindakanCpptDokterCreate) (*TindakanCpptDokter, error)
@@ -317,32 +317,54 @@ func (s *cpptService) SendToRmById(id string) (*Cppt, error) {
 	return &cppt, nil
 }
 
-func (s *cpptService) RiwayatCppt(noRegistrasi, noRm string) ([]Cppt, error) {
+func (s *cpptService) RiwayatCppt(noRegistrasi, noRm string, limit, offset, page int) ([]Cppt, int64, error) {
 	var cppts []Cppt
+	var total int64
+
+	if limit <= 0 {
+		limit = 10
+	}
+
+	if page > 0 {
+		offset = (page-1)*limit + offset
+	}
 
 	var exists bool
 	if err := s.db.Model(&Cppt{}).
 		Select("count(*) > 0").
 		Where("no_registrasi = ?", noRegistrasi).
 		Find(&exists).Error; err != nil {
-		return []Cppt{}, nil
+		return []Cppt{}, 0, nil
 	}
 
+	// Query untuk menghitung total
+	var countQuery *gorm.DB
 	if exists {
-		if err := s.db.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi).
-			Order("id DESC").
-			Find(&cppts).Error; err != nil {
-			return []Cppt{}, nil
-		}
+		countQuery = s.db.Model(&Cppt{}).Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
 	} else {
-		if err := s.db.Where("no_rm = ?", noRm).
-			Order("id DESC").
-			Find(&cppts).Error; err != nil {
-			return []Cppt{}, nil
-		}
+		countQuery = s.db.Model(&Cppt{}).Where("no_rm = ?", noRm)
 	}
 
-	return cppts, nil
+	if err := countQuery.Count(&total).Error; err != nil {
+		return []Cppt{}, 0, nil
+	}
+
+	// Query untuk mengambil data dengan pagination
+	var dataQuery *gorm.DB
+	if exists {
+		dataQuery = s.db.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+	} else {
+		dataQuery = s.db.Where("no_rm = ?", noRm)
+	}
+
+	if err := dataQuery.Order("id DESC").
+		Offset(offset).
+		Limit(limit).
+		Find(&cppts).Error; err != nil {
+		return []Cppt{}, 0, nil
+	}
+
+	return cppts, total, nil
 }
 
 func (s *cpptService) CreateDiagnosaSekunder(input *DiagnosaSekunderCreate) (*DiagnosaSekunder, error) {

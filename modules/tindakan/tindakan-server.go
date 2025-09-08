@@ -44,6 +44,7 @@ func (s *TindakanServer) Init() {
 		tindakanRouter.GET("/get-list-all", tindakanController.GetAllTindakan)
 		tindakanRouter.GET("/get-list-by", tindakanController.GetTindakanBy)
 		tindakanRouter.GET("/get-list-by-tipe-petugas", tindakanController.GetTindakanByParameters)
+		tindakanRouter.GET("/laporan", tindakanController.GetLaporanTindakan)
 		tindakanRouter.POST("/create", tindakanController.CreateTindakan)
 		tindakanRouter.POST("/create-asuhan-keperawatan", tindakanController.CreateTindakanAsuhanKeperawatan)
 		tindakanRouter.POST("/create-tindakan-bersama", tindakanController.CreateTindakanBersama)

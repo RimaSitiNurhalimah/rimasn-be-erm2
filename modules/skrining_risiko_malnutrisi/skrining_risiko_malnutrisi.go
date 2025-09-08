@@ -24,8 +24,8 @@ type SkriningRisikoMalnutrisi struct {
 type SkriningRisikoMalnutrisiCreate struct {
 	Nama                    string `json:"nama" binding:"required"`
 	NoRM                    string `json:"no_rm" binding:"required"`
-	TanggalLahir            string `json:"tanggal_lahir" binding:"required"`
-	JenisKelamin            string `json:"jenis_kelamin" binding:"required"`
+	TanggalLahir            string `json:"tanggal_lahir"`
+	JenisKelamin            string `json:"jenis_kelamin"`
 	NoRegistrasi            string `json:"no_registrasi" binding:"required"`
 	TampakKurus             string `json:"tampak_kurus"`
 	PenurunanBBDlmSatuBulan string `json:"penurunan_bb_dlm_satu_bulan"`
@@ -41,9 +41,9 @@ type SkriningRisikoMalnutrisiUpdate struct {
 	ID                      string `json:"id" binding:"required"`
 	Nama                    string `json:"nama" binding:"required"`
 	NoRM                    string `json:"no_rm" binding:"required"`
-	TanggalLahir            string `json:"tanggal_lahir" binding:"required"`
-	JenisKelamin            string `json:"jenis_kelamin" binding:"required"`
-	NoRegistrasi            string `json:"no_registrasi" binding:"required"`
+	TanggalLahir            string `json:"tanggal_lahir"`
+	JenisKelamin            string `json:"jenis_kelamin"`
+	NoRegistrasi            string `json:"no_registrasi"`
 	TampakKurus             string `json:"tampak_kurus"`
 	PenurunanBBDlmSatuBulan string `json:"penurunan_bb_dlm_satu_bulan"`
 	SalahSatuKondisi        string `json:"salah_satu_kondisi"`

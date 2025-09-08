@@ -700,8 +700,8 @@ func (s *orderRadiologiService) PublishBillingRadiologi(nomorOrderOrNoRegistrasi
 				AlamatIdentitas:       orderRadiologi.AlamatIdentitas,
 				NoAntrianApm:          orderRadiologi.NoAntrianApm,
 				KirimKeRadiologi:      now.Format("02-01-2006 15:04:05"),
-				Diterima:              now.Format("15:04:05"),
-				Selesai:               now.Format("15:04:05"),
+				Diterima:              now.Format("15:04"),
+				Selesai:               now.Format("15:04"),
 			},
 			ListTindakanRadiologi:   listTindakanRadiologi,
 			ListOrderRadiologiItems: listOrderRadiologiItems,
@@ -749,7 +749,7 @@ func (s *orderRadiologiService) PublishBillingRadiologi(nomorOrderOrNoRegistrasi
 					   selesai = ?
 					   WHERE nomor_order = ?`
 
-		if err := s.database.Exec(updateQuery, formattedTime, now.Format("15:04:05"), now.Format("15:04:05"), orderRadiologi.NomorOrder).Error; err != nil {
+		if err := s.database.Exec(updateQuery, formattedTime, now.Format("15:04"), now.Format("15:04"), orderRadiologi.NomorOrder).Error; err != nil {
 			return fmt.Errorf("gagal update status untuk order %s: %v", orderRadiologi.NomorOrder, err)
 		}
 	}
