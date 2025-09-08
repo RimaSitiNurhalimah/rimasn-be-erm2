@@ -104,7 +104,6 @@ import (
 	"be-erm/modules/tindakan"
 	tindakan_perawat_v01 "be-erm/modules/tindakan_perawat_v01"
 	triase_v01 "be-erm/modules/triase_v01"
-	asesmenawalkeperawatanrawatjalan "be-erm/modules/asesmen_awal_keperawatan_rawat_jalan"
 	suratpemeriksaanmata "be-erm/modules/surat_pemeriksaan_mata"
 
 
