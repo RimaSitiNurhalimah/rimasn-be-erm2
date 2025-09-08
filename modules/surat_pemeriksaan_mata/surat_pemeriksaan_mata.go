@@ -41,8 +41,8 @@ type SuratPemeriksaanMataCreate struct {
 	NoRm                  string `json:"no_rm"`
 	NoRegistrasi          string `json:"no_registasi"`
 	TglLahir              string `json:"tgl_lahir"`
-	JenisKelamin   		  string `json:"jenis_kelamin_laki"`
-	KdJenisKelamin		  int    `json:"jenis_kelamin_perempuan"`
+	JenisKelamin   		  string `json:"jenis_kelamin"`
+	KdJenisKelamin		  int    `json:"kd_jenis_kelamin"`
 	Alamat                string `json:"alamat"`
 	PemeriksaanTanggal    string `json:"pemeriksaan_tanggal"`
 	PemeriksaanTempat     string `json:"pemeriksaan_tempat"`
@@ -69,7 +69,7 @@ type SuratPemeriksaanMataUpdate struct {
 	ID                    string `json:"id" binding:"required"`
 	Nama                  string `json:"nama"`
 	NoRm                  string `json:"no_rm"`
-	NoRegistrasi               string `json:"no_registrasi"`
+	NoRegistrasi          string `json:"no_registrasi"`
 	TglLahir              string `json:"tgl_lahir"`
 	JenisKelamin          string `json:"jenis_kelamin"`
 	KdJenisKelamin        int    `json:"kd_jenis_kelamin"`
