@@ -1317,37 +1317,6 @@ func (s *pasienRawatJalanService) GetListKhususCasemix(
 		return nil, 0, err
 	}
 
-	for i := range pasienRawatJalan {
-		if pasienRawatJalan[i].NoRegistrasi == "" {
-			log.Printf("[WARN] Skipping empty NoRegistrasi at index %d", i)
-			pasienRawatJalan[i].StatusBilling = "belum lengkap"
-			continue
-		}
-
-		billingResp, err := s.simrs.GetBillingStatus(pasienRawatJalan[i].NoRegistrasi)
-		if err != nil {
-			log.Printf("[DEBUG] NoRegistrasi: %s, Error: %v", pasienRawatJalan[i].NoRegistrasi, err)
-			pasienRawatJalan[i].StatusBilling = "belum lengkap"
-			continue
-		}
-
-		if billingResp == nil {
-			log.Printf("[DEBUG] NoRegistrasi: %s, Billing Response is nil", pasienRawatJalan[i].NoRegistrasi)
-			pasienRawatJalan[i].StatusBilling = "belum lengkap"
-			continue
-		}
-
-		if len(billingResp.Data) > 0 {
-			if billingResp.Data[0].KirimKasir != "" {
-				pasienRawatJalan[i].StatusBilling = "lengkap"
-			} else {
-				pasienRawatJalan[i].StatusBilling = "belum lengkap"
-			}
-		} else {
-			pasienRawatJalan[i].StatusBilling = "belum lengkap"
-		}
-	}
-
 	return pasienRawatJalan, totalRow, nil
 }
 

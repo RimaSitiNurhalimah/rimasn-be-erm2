@@ -173,22 +173,29 @@ func (s *asesmenLanjutanRawatJalanDokterService) GetList(limit, offset, page int
 	if page > 0 {
 		offset = (page-1)*limit + offset
 	}
-
-	query := s.db.Model(&AsesmenLanjutanRawatJalanDokter{})
+	query := s.db.Model(&AsesmenLanjutanRawatJalanDokter{}).
+		Select(`
+			asesmen_lanjutan_rawat_jalan_dokter.*,
+			COALESCE((
+				SELECT COUNT(*) 
+				FROM erm.asesmen_lanjutan_rawat_jalan_perawat 
+				WHERE id_asesmen_lanjutan_dokter = asesmen_lanjutan_rawat_jalan_dokter.id
+			), 0) as count_perawat
+		`)
 
 	if noRm != "" && noRegistrasi == "" {
 		return nil, 0, fmt.Errorf("no registrasi harus diisi jika no rm diisi")
 	}
 
 	if noRm != "" && noRegistrasi != "" {
-		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+		query = query.Where("asesmen_lanjutan_rawat_jalan_dokter.no_rm = ? AND asesmen_lanjutan_rawat_jalan_dokter.no_registrasi <> ?", noRm, noRegistrasi)
 	} else if noRegistrasi != "" {
-		query = query.Where("no_registrasi = ?", noRegistrasi)
+		query = query.Where("asesmen_lanjutan_rawat_jalan_dokter.no_registrasi = ?", noRegistrasi)
 	}
 
 	if search != "" {
 		searchLower := strings.ToLower(search)
-		query = query.Where("LOWER(nama_pasien) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ?",
+		query = query.Where("LOWER(asesmen_lanjutan_rawat_jalan_dokter.nama_pasien) LIKE ? OR LOWER(asesmen_lanjutan_rawat_jalan_dokter.no_rm) LIKE ? OR LOWER(asesmen_lanjutan_rawat_jalan_dokter.no_registrasi) LIKE ?",
 			"%"+searchLower+"%", "%"+searchLower+"%", "%"+searchLower+"%")
 	}
 
@@ -198,7 +205,7 @@ func (s *asesmenLanjutanRawatJalanDokterService) GetList(limit, offset, page int
 	}
 
 	// Ambil data dengan pagination
-	if err := query.Order("created_at DESC").
+	if err := query.Order("asesmen_lanjutan_rawat_jalan_dokter.created_at DESC").
 		Limit(limit).
 		Offset(offset).
 		Find(&asesmen).Error; err != nil {
@@ -210,7 +217,16 @@ func (s *asesmenLanjutanRawatJalanDokterService) GetList(limit, offset, page int
 
 func (s *asesmenLanjutanRawatJalanDokterService) GetByID(id string) (*AsesmenLanjutanRawatJalanDokter, error) {
 	var asesmen AsesmenLanjutanRawatJalanDokter
-	if err := s.db.Where("id = ?", id).First(&asesmen).Error; err != nil {
+	if err := s.db.Select(`
+		asesmen_lanjutan_rawat_jalan_dokter.*,
+		COALESCE((
+			SELECT COUNT(*) 
+			FROM erm.asesmen_lanjutan_rawat_jalan_perawat 
+			WHERE id_asesmen_lanjutan_dokter = asesmen_lanjutan_rawat_jalan_dokter.id
+		), 0) as count_perawat
+	`).
+		Where("asesmen_lanjutan_rawat_jalan_dokter.id = ?", id).
+		First(&asesmen).Error; err != nil {
 		return nil, err
 	}
 	return &asesmen, nil
@@ -218,7 +234,16 @@ func (s *asesmenLanjutanRawatJalanDokterService) GetByID(id string) (*AsesmenLan
 
 func (s *asesmenLanjutanRawatJalanDokterService) GetByNoRM(noRm string) (*AsesmenLanjutanRawatJalanDokter, error) {
 	var asesmen AsesmenLanjutanRawatJalanDokter
-	if err := s.db.Where("no_rm = ?", noRm).First(&asesmen).Error; err != nil {
+	if err := s.db.Select(`
+		asesmen_lanjutan_rawat_jalan_dokter.*,
+		COALESCE((
+			SELECT COUNT(*) 
+			FROM erm.asesmen_lanjutan_rawat_jalan_perawat 
+			WHERE id_asesmen_lanjutan_dokter = asesmen_lanjutan_rawat_jalan_dokter.id
+		), 0) as count_perawat
+	`).
+		Where("asesmen_lanjutan_rawat_jalan_dokter.no_rm = ?", noRm).
+		First(&asesmen).Error; err != nil {
 		return nil, err
 	}
 	return &asesmen, nil
@@ -226,7 +251,16 @@ func (s *asesmenLanjutanRawatJalanDokterService) GetByNoRM(noRm string) (*Asesme
 
 func (s *asesmenLanjutanRawatJalanDokterService) GetByNoRegistrasi(noRegistrasi string) (*AsesmenLanjutanRawatJalanDokter, error) {
 	var asesmen AsesmenLanjutanRawatJalanDokter
-	if err := s.db.Where("no_registrasi = ?", noRegistrasi).First(&asesmen).Error; err != nil {
+	if err := s.db.Select(`
+		asesmen_lanjutan_rawat_jalan_dokter.*,
+		COALESCE((
+			SELECT COUNT(*) 
+			FROM erm.asesmen_lanjutan_rawat_jalan_perawat 
+			WHERE id_asesmen_lanjutan_dokter = asesmen_lanjutan_rawat_jalan_dokter.id
+		), 0) as count_perawat
+	`).
+		Where("asesmen_lanjutan_rawat_jalan_dokter.no_registrasi = ?", noRegistrasi).
+		First(&asesmen).Error; err != nil {
 		return nil, err
 	}
 	return &asesmen, nil
