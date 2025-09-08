@@ -21,10 +21,10 @@ import (
 	billingrekammedis "be-erm/modules/billing_rekam_medik"
 	billingremun "be-erm/modules/billing_remun"
 	billingsarana "be-erm/modules/billing_sarana"
-	catatankegiatanpasieninstalasiradioterapi "be-erm/modules/catatan_kegiatan_pasien_instalasi_radioterapi"
 	catatan_edukasi "be-erm/modules/catatan_edukasi_gizi"
-	cheklist "be-erm/modules/cheklist_planning_brakhiterapi"
 	catatanedukasiterintegrasipasien "be-erm/modules/catatan_edukasi_terintegrasi_pasien"
+	catatankegiatanpasieninstalasiradioterapi "be-erm/modules/catatan_kegiatan_pasien_instalasi_radioterapi"
+	cheklist "be-erm/modules/cheklist_planning_brakhiterapi"
 	"be-erm/modules/cppt"
 	edukasi_pasien "be-erm/modules/edukasi_pasien_gizi"
 	"be-erm/modules/formulir_rujukan_pindah_penderitaan_tb"
@@ -50,6 +50,7 @@ import (
 	pasienrawatbersama "be-erm/modules/pasien_rawat_bersama"
 	pemeriksaanbronkoskopi "be-erm/modules/pemeriksaan_bronkoskopi"
 	pemeriksaanfungsi_faal_paru "be-erm/modules/pemeriksaan_fungsi_faal_paru"
+	permintaan_makanan "be-erm/modules/permintaan_makanan_gizi"
 	permohonanlaboratoriumtb "be-erm/modules/permohonan_laboratorium_tb"
 	skrining_gizi_mst "be-erm/modules/skrining_gizi_mst"
 	skrininglanjutan "be-erm/modules/skrining_lanjutan"
@@ -78,6 +79,7 @@ import (
 
 	// "be-erm/modules/order_lab_mi"
 	// "be-erm/modules/order_lab_pa"
+	asesmenawalkeperawatanrawatjalan "be-erm/modules/asesmen_awal_keperawatan_rawat_jalan"
 	order_obat_v02 "be-erm/modules/order_obat_v02"
 	"be-erm/modules/order_operasi"
 	order_radiologi "be-erm/modules/order_radiologi"
@@ -102,8 +104,6 @@ import (
 	"be-erm/modules/tindakan"
 	tindakan_perawat_v01 "be-erm/modules/tindakan_perawat_v01"
 	triase_v01 "be-erm/modules/triase_v01"
-	asesmenawalkeperawatanrawatjalan "be-erm/modules/asesmen_awal_keperawatan_rawat_jalan"
-
 
 	"github.com/gin-gonic/gin"
 	"github.com/nats-io/nats.go"
@@ -231,6 +231,7 @@ func (m *modules) Init() {
 	catatan_edukasi.NewCatatanEdukasiServer(api, m.db).Init()
 	edukasi_pasien.NewEdukasiPasienServer(api, m.db).Init()
 	skrining_risiko_malnutrisi.NewSkriningRisikoMalnutrisiServer(api, m.db).Init()
+	permintaan_makanan.NewPermintaanMakananServer(api, m.db).Init()
 }
 
 type Version interface {
