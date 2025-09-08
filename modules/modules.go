@@ -21,16 +21,11 @@ import (
 	billingrekammedis "be-erm/modules/billing_rekam_medik"
 	billingremun "be-erm/modules/billing_remun"
 	billingsarana "be-erm/modules/billing_sarana"
-<<<<<<< HEAD
-=======
 	catatankegiatanpasieninstalasiradioterapi "be-erm/modules/catatan_kegiatan_pasien_instalasi_radioterapi"
 	catatan_edukasi "be-erm/modules/catatan_edukasi_gizi"
 	cheklist "be-erm/modules/cheklist_planning_brakhiterapi"
->>>>>>> 2eaca13f2962f967571145bf5d77d7750e846c33
 	catatanedukasiterintegrasipasien "be-erm/modules/catatan_edukasi_terintegrasi_pasien"
-	catatankegiatanpasieninstalasiradioterapi "be-erm/modules/catatan_kegiatan_pasien_instalasi_radioterapi"
 	catatanperkembanganpasienterintegrasi "be-erm/modules/catatan_perkembangan_pasien_terintegrasi"
-	cheklist "be-erm/modules/cheklist_planning_brakhiterapi"
 	"be-erm/modules/cppt"
 	edukasi_pasien "be-erm/modules/edukasi_pasien_gizi"
 	"be-erm/modules/formulir_rujukan_pindah_penderitaan_tb"
@@ -67,7 +62,6 @@ import (
 	pengkajianharianpasienradiasi "be-erm/modules/pengkajian_harian_pasien_radiasi"
 	pengkajiankebutuhanedukasi "be-erm/modules/pengkajian_kebutuhan_edukasi"
 	pengkajianpasientiroid "be-erm/modules/pengkajian_pasien_tiroid"
-	pengkajianharianpasienradiasi "be-erm/modules/pengkajian_harian_pasien_radiasi"
 
 	laporanbrakhiterapiovoid "be-erm/modules/laporan_brakhiterapi_ovoid"
 	"be-erm/modules/peresepan_hemodialisa"
