@@ -45,7 +45,7 @@ func (s *catatanEdukasiServer) Init() {
 	service := NewCatatanEdukasiService(s.database)
 	controller := NewCatatanEdukasiController(service)
 
-	catatanEdukasi := s.apiRoutes.Group("/v1.0/erm/catatan-edukasi")
+	catatanEdukasi := s.apiRoutes.Group("/v1.0/erm/catatan-edukasi-terintegrasi")
 	{
 		catatanEdukasi.POST("/create", controller.CreateCatatanEdukasi)
 		catatanEdukasi.PUT("/update", controller.UpdateCatatanEdukasi)
