@@ -49,5 +49,6 @@ func (s *AllPasienServer) Init() {
 	{
 		allPasienRouter.GET("/getlist", allPasienController.GetList)
 		allPasienRouter.GET("/getlist-selesai-layanan", allPasienController.GetListSelesaiLayanan)
+		allPasienRouter.GET("/count", allPasienController.GetCount)
 	}
 }
