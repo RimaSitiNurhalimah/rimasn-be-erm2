@@ -12,6 +12,7 @@ import (
 	asesmenlanjutanrawatjalandokter "be-erm/modules/asesmen_lanjutan_rawat_jalan_dokter"
 	asesmenlanjutanrawatjalanperawat "be-erm/modules/asesmen_lanjutan_rawat_jalan_perawat"
 	asesmenlanjutanrjpsikologi "be-erm/modules/asesmen_lanjutan_rj_psikologi"
+	asesmenpopulasikhususgangguanemosional "be-erm/modules/asesmen_populasi_khusus_gangguan_emosional"
 	asesmenpopulasitertentu "be-erm/modules/asesmen_populasi_tertentu"
 	"be-erm/modules/askep_hemodialisa"
 	assesmenawalmedis "be-erm/modules/assesmen_awal_medis"
@@ -102,16 +103,15 @@ import (
 	pengkajianbedah "be-erm/modules/pengkajian_bedah"
 	pengkajianbidan "be-erm/modules/pengkajian_bidan"
 	"be-erm/modules/pengkajian_non_bedah"
+	pengkajianobgin "be-erm/modules/pengkajian_obgin"
 	"be-erm/modules/spri"
 	statuspasieninstalasiRadioterapi "be-erm/modules/status_pasien_instalasi_radioterapi"
 	suratkontrol "be-erm/modules/surat_kontrol"
+	suratpemeriksaanmata "be-erm/modules/surat_pemeriksaan_mata"
 	suratpengembalianpasienselesairadiasi "be-erm/modules/surat_pengembalian_pasien_selesai_radiasi"
 	"be-erm/modules/tindakan"
 	tindakan_perawat_v01 "be-erm/modules/tindakan_perawat_v01"
 	triase_v01 "be-erm/modules/triase_v01"
-	suratpemeriksaanmata "be-erm/modules/surat_pemeriksaan_mata"
-	pengkajianobgin  "be-erm/modules/pengkajian_obgin"
-
 
 	"github.com/gin-gonic/gin"
 	"github.com/nats-io/nats.go"
@@ -245,8 +245,9 @@ func (m *modules) Init() {
 
 	permintaan_makanan.NewPermintaanMakananServer(api, m.db).Init()
 
-	pengkajianobgin.NewPengkajianobginServer(api,m.db).Init()
+	pengkajianobgin.NewPengkajianobginServer(api, m.db).Init()
 	pengkajianrawatjalanmata.NewPengkajianRawatJalanMataServer(api, m.db, m.nc).Init()
+	asesmenpopulasikhususgangguanemosional.NewAsesmenPopulasiKhususGangguanEmosionalServer(api, m.db).Init()
 
 }
 
@@ -309,6 +310,7 @@ func (v *version) Run() {
 			&suratpemeriksaanmata.SuratPemeriksaanMata{},
 			&pengkajianobgin.PengkajianObgin{},
 			&pengkajianrawatjalanmata.PengkajianRawatJalanMata{},
+			&asesmenpopulasikhususgangguanemosional.AsesmenPopulasiKhususGangguanEmosional{},
 
 		)
 		if err != nil {
