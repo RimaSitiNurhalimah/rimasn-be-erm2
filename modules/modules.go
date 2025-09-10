@@ -16,16 +16,16 @@ import (
 	"be-erm/modules/askep_hemodialisa"
 	assesmenawalmedis "be-erm/modules/assesmen_awal_medis"
 	assesmenawalrehabmedis "be-erm/modules/assesmen_awal_rehab_medis"
+	asesmendokterpolitht "be-erm/modules/asesmen_dokter_poli_tht"
 	berkasdigital "be-erm/modules/berkas_digital"
 	billingbarang "be-erm/modules/billing_barang"
 	billingrekammedis "be-erm/modules/billing_rekam_medik"
 	billingremun "be-erm/modules/billing_remun"
 	billingsarana "be-erm/modules/billing_sarana"
+	blankorujukanrsLainJantung "be-erm/modules/blanko_rujukan_rs_lain_jantung"
 	catatan_edukasi "be-erm/modules/catatan_edukasi_gizi"
 	catatanedukasiterintegrasipasien "be-erm/modules/catatan_edukasi_terintegrasi_pasien"
-
 	catatanperkembanganpasienterintegrasi "be-erm/modules/catatan_perkembangan_pasien_terintegrasi"
-
 	catatankegiatanpasieninstalasiradioterapi "be-erm/modules/catatan_kegiatan_pasien_instalasi_radioterapi"
 	cheklist "be-erm/modules/cheklist_planning_brakhiterapi"
 
@@ -247,7 +247,8 @@ func (m *modules) Init() {
 
 	pengkajianobgin.NewPengkajianobginServer(api,m.db).Init()
 	pengkajianrawatjalanmata.NewPengkajianRawatJalanMataServer(api, m.db, m.nc).Init()
-
+	asesmendokterpolitht.NewAsesmenDokterPoliThtServer(api, m.db, m.nc).Init()
+	blankorujukanrsLainJantung.NewBlankoRujukanRsLainJantungServer(api, m.db, m.nc).Init()
 }
 
 type Version interface {
@@ -309,7 +310,8 @@ func (v *version) Run() {
 			&suratpemeriksaanmata.SuratPemeriksaanMata{},
 			&pengkajianobgin.PengkajianObgin{},
 			&pengkajianrawatjalanmata.PengkajianRawatJalanMata{},
-
+			&asesmendokterpolitht.AsesmenDokterPoliTht{},
+			&blankorujukanrsLainJantung.BlankoRujukanRsLainJantung{},
 		)
 		if err != nil {
 			log.Printf("Failed to auto migrate: %v", err)
