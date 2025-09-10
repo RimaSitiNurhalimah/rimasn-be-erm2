@@ -23,8 +23,12 @@ import (
 	billingsarana "be-erm/modules/billing_sarana"
 	catatan_edukasi "be-erm/modules/catatan_edukasi_gizi"
 	catatanedukasiterintegrasipasien "be-erm/modules/catatan_edukasi_terintegrasi_pasien"
+
+	catatanperkembanganpasienterintegrasi "be-erm/modules/catatan_perkembangan_pasien_terintegrasi"
+
 	catatankegiatanpasieninstalasiradioterapi "be-erm/modules/catatan_kegiatan_pasien_instalasi_radioterapi"
 	cheklist "be-erm/modules/cheklist_planning_brakhiterapi"
+
 	"be-erm/modules/cppt"
 	edukasi_pasien "be-erm/modules/edukasi_pasien_gizi"
 	"be-erm/modules/formulir_rujukan_pindah_penderitaan_tb"
@@ -62,6 +66,7 @@ import (
 	pengkajianharianpasienradiasi "be-erm/modules/pengkajian_harian_pasien_radiasi"
 	pengkajiankebutuhanedukasi "be-erm/modules/pengkajian_kebutuhan_edukasi"
 	pengkajianpasientiroid "be-erm/modules/pengkajian_pasien_tiroid"
+	pengkajianrawatjalanmata "be-erm/modules/pengkajian_rawat_jalan_mata"
 
 	laporanbrakhiterapiovoid "be-erm/modules/laporan_brakhiterapi_ovoid"
 	"be-erm/modules/peresepan_hemodialisa"
@@ -193,7 +198,7 @@ func (m *modules) Init() {
 	verifikasiclaimbpjs.NewVerifikasiClaimBPJSServer(api, m.db).Init()
 	order_forensik_v01.NewOrderForensikServer(api, m.db, m.nc, m.version).Init()
 	surat_rujukan.NewSuratRujukanServer(api, m.db, m.nc).Init()
-	suratpengembalianpasienselesairadiasi.NewSuratPengembalianPasienSelesaiRadiasiServer(api, m.db,).Init()
+	suratpengembalianpasienselesairadiasi.NewSuratPengembalianPasienSelesaiRadiasiServer(api, m.db).Init()
 	rencana_kontrol_pasien_umum.NewRencanaKontrolPasienUmumServer(api, m.db, m.nc).Init()
 	riwayat_kunjungan.NewRiwayatKunjunganServer(api, m.db).Init()
 	thallasemia.NewThallasemiaServer(api, m.db).Init()
@@ -230,6 +235,7 @@ func (m *modules) Init() {
 	mini_nutrional_assessment.NewMiniNutritionalAssessmentServer(api, m.db).Init()
 	catatankegiatanpasieninstalasiradioterapi.NewCatatanKegiatanPasienInstalasiRadioterapiServer(api, m.db, m.nc).Init()
 	catatanedukasiterintegrasipasien.NewCatatanEdukasiTerintegrasiPasienServer(api, m.db, m.nc, m.version).Init()
+	catatanperkembanganpasienterintegrasi.NewCatatanPerkembanganPasienTerintegrasiServer(api, m.db, m.nc).Init()
 	asesmenawalkeperawatanrawatjalan.NewAsesmenAwalKeperawatanRawatJalanServer(api, m.db).Init()
 	catatan_edukasi.NewCatatanEdukasiServer(api, m.db).Init()
 	edukasi_pasien.NewEdukasiPasienServer(api, m.db).Init()
@@ -238,7 +244,9 @@ func (m *modules) Init() {
 	suratpemeriksaanmata.NewSuratPemeriksaanMataServer(api, m.db).Init()
 
 	permintaan_makanan.NewPermintaanMakananServer(api, m.db).Init()
+
 	pengkajianobgin.NewPengkajianobginServer(api,m.db).Init()
+	pengkajianrawatjalanmata.NewPengkajianRawatJalanMataServer(api, m.db, m.nc).Init()
 
 }
 
@@ -295,11 +303,12 @@ func (v *version) Run() {
 			&mini_nutrional_assessment.MiniNutritionalAssessment{},
 			&catatankegiatanpasieninstalasiradioterapi.CatatanKegiatanPasienInstalasiRadioterapi{},
 			&catatanedukasiterintegrasipasien.CatatanEdukasiTerintegrasiPasien{},
+			&catatanperkembanganpasienterintegrasi.CatatanPerkembanganPasienTerintegrasi{},
 			&suratpengembalianpasienselesairadiasi.SuratPengembalianPasienSelesaiRadiasi{},
 			&asesmenawalkeperawatanrawatjalan.AsesmenAwalKeperawatanRawatJalan{},
 			&suratpemeriksaanmata.SuratPemeriksaanMata{},
 			&pengkajianobgin.PengkajianObgin{},
-
+			&pengkajianrawatjalanmata.PengkajianRawatJalanMata{},
 
 		)
 		if err != nil {
