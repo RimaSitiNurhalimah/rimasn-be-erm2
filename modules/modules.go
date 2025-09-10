@@ -109,6 +109,9 @@ import (
 	"be-erm/modules/tindakan"
 	tindakan_perawat_v01 "be-erm/modules/tindakan_perawat_v01"
 	triase_v01 "be-erm/modules/triase_v01"
+	suratpemeriksaanmata "be-erm/modules/surat_pemeriksaan_mata"
+	pengkajianobgin  "be-erm/modules/pengkajian_obgin"
+
 
 	"github.com/gin-gonic/gin"
 	"github.com/nats-io/nats.go"
@@ -237,7 +240,12 @@ func (m *modules) Init() {
 	catatan_edukasi.NewCatatanEdukasiServer(api, m.db).Init()
 	edukasi_pasien.NewEdukasiPasienServer(api, m.db).Init()
 	skrining_risiko_malnutrisi.NewSkriningRisikoMalnutrisiServer(api, m.db).Init()
+
+	suratpemeriksaanmata.NewSuratPemeriksaanMataServer(api, m.db).Init()
+
 	permintaan_makanan.NewPermintaanMakananServer(api, m.db).Init()
+
+	pengkajianobgin.NewPengkajianobginServer(api,m.db).Init()
 	pengkajianrawatjalanmata.NewPengkajianRawatJalanMataServer(api, m.db, m.nc).Init()
 	asesmendokterpolitht.NewAsesmenDokterPoliThtServer(api, m.db, m.nc).Init()
 	blankorujukanrsLainJantung.NewBlankoRujukanRsLainJantungServer(api, m.db, m.nc).Init()
@@ -299,6 +307,8 @@ func (v *version) Run() {
 			&catatanperkembanganpasienterintegrasi.CatatanPerkembanganPasienTerintegrasi{},
 			&suratpengembalianpasienselesairadiasi.SuratPengembalianPasienSelesaiRadiasi{},
 			&asesmenawalkeperawatanrawatjalan.AsesmenAwalKeperawatanRawatJalan{},
+			&suratpemeriksaanmata.SuratPemeriksaanMata{},
+			&pengkajianobgin.PengkajianObgin{},
 			&pengkajianrawatjalanmata.PengkajianRawatJalanMata{},
 			&asesmendokterpolitht.AsesmenDokterPoliTht{},
 			&blankorujukanrsLainJantung.BlankoRujukanRsLainJantung{},
