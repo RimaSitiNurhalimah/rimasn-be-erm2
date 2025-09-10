@@ -36,6 +36,7 @@ import (
 	screeningtbanak "be-erm/modules/hasil_pemeriksaan_screaning_tb_anak"
 	informedconsent "be-erm/modules/informed_consent"
 	laporanindekspenyakit "be-erm/modules/laporan_indeks_penyakit"
+	laporankematianpenyakit "be-erm/modules/laporan_kematian_penyakit"
 	laporankemenkes "be-erm/modules/laporan_kemenkes"
 	laporanruangan "be-erm/modules/laporan_ruangan"
 	"be-erm/modules/mini_nutrional_assessment"
@@ -102,16 +103,15 @@ import (
 	pengkajianbedah "be-erm/modules/pengkajian_bedah"
 	pengkajianbidan "be-erm/modules/pengkajian_bidan"
 	"be-erm/modules/pengkajian_non_bedah"
+	pengkajianobgin "be-erm/modules/pengkajian_obgin"
 	"be-erm/modules/spri"
 	statuspasieninstalasiRadioterapi "be-erm/modules/status_pasien_instalasi_radioterapi"
 	suratkontrol "be-erm/modules/surat_kontrol"
+	suratpemeriksaanmata "be-erm/modules/surat_pemeriksaan_mata"
 	suratpengembalianpasienselesairadiasi "be-erm/modules/surat_pengembalian_pasien_selesai_radiasi"
 	"be-erm/modules/tindakan"
 	tindakan_perawat_v01 "be-erm/modules/tindakan_perawat_v01"
 	triase_v01 "be-erm/modules/triase_v01"
-	suratpemeriksaanmata "be-erm/modules/surat_pemeriksaan_mata"
-	pengkajianobgin  "be-erm/modules/pengkajian_obgin"
-
 
 	"github.com/gin-gonic/gin"
 	"github.com/nats-io/nats.go"
@@ -210,6 +210,7 @@ func (m *modules) Init() {
 	resepkacamata.NewResepKacaMataServer(api, m.db).Init()
 	pengkajiankebutuhanedukasi.NewPengkajianKebutuhanEdukasiServer(m.router, m.db).Init()
 	laporanindekspenyakit.NewLaporanIndeksPenyakitServer(api, m.db, m.nc).Init()
+	laporankematianpenyakit.NewLaporanKematianPenyakitServer(api, m.db).Init()
 	billingremun.NewBillingRemunServer(m.router, m.db).SetupRoutes(m.router)
 	resumemedishemodialisa.NewResumeMedisHemodialisaServer(api, m.db).Init()
 	pengkajianpasientiroid.NewPengkajianPasienTiroidServer(api, m.db, m.nc).Init()
@@ -245,7 +246,7 @@ func (m *modules) Init() {
 
 	permintaan_makanan.NewPermintaanMakananServer(api, m.db).Init()
 
-	pengkajianobgin.NewPengkajianobginServer(api,m.db).Init()
+	pengkajianobgin.NewPengkajianobginServer(api, m.db).Init()
 	pengkajianrawatjalanmata.NewPengkajianRawatJalanMataServer(api, m.db, m.nc).Init()
 
 }
@@ -309,7 +310,6 @@ func (v *version) Run() {
 			&suratpemeriksaanmata.SuratPemeriksaanMata{},
 			&pengkajianobgin.PengkajianObgin{},
 			&pengkajianrawatjalanmata.PengkajianRawatJalanMata{},
-
 		)
 		if err != nil {
 			log.Printf("Failed to auto migrate: %v", err)
