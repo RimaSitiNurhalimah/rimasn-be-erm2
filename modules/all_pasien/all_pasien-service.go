@@ -2,7 +2,9 @@ package allpasien
 
 import (
 	"be-erm/modules/simrs_client"
+	"fmt"
 	"strings"
+	"time"
 
 	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
@@ -11,6 +13,7 @@ import (
 // komen
 type AllPasienService interface {
 	GetList(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, tanggalRegistrasi string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string, kdInstalasiTujuan string, kdUnitLayananTujuan string, kdDokterTujuan string, kdDokterBpjsTujuan string, asalPasien string) ([]AllPasien, int64, error)
+	GetCount(kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) (int64, int64, int64, int64, int64, error)
 	GetListSelesaiLayanan(limit, offset, page int, search string, KDDokter int64, Dokter, KDDokterBpjs string, KDUnitLayanan, KDInstansi string, tanggalAwal, tanggalAkhir string, caraBayar string, tanggalRegistrasi string, statusSelesaiLayanan *bool, statusLayanan string, kdInstalasiTujuan string, kdUnitLayananTujuan string, kdDokterTujuan string, kdDokterBpjsTujuan string, asalPasien string) ([]AllPasien, int64, error)
 }
 
@@ -299,6 +302,86 @@ func (s *allPasienService) GetList(
 
 	return allPasien, totalRow, nil
 }
+
+func (s *allPasienService) GetCount(kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) (int64, int64, int64, int64, int64, error) {
+	var totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai int64
+
+	baseQuery := s.db.Model(&AllPasien{})
+	if kdDokter > 0 {
+		baseQuery = baseQuery.Where("kd_dokter = ?", kdDokter)
+	}
+	if dokter != "" {
+		baseQuery = baseQuery.Where("dokter ILIKE ?", "%"+dokter+"%")
+	}
+	if kdDokterBpjs != "" {
+		baseQuery = baseQuery.Where("kd_dokter_bpjs = ?", kdDokterBpjs)
+	}
+	if kd_ruangan > 0 {
+		baseQuery = baseQuery.Where("kd_ruangan = ?", kd_ruangan)
+	}
+	if search != "" {
+		baseQuery = baseQuery.Where("LOWER(all_pasien.nama_pasien) LIKE LOWER(?) OR all_pasien.no_rm LIKE ? OR all_pasien.no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
+	}
+	var kdUnitLayananArray []string
+	if kdUnitLayanan != "" {
+		kdUnitLayananArray = strings.Split(kdUnitLayanan, ",")
+		for i, v := range kdUnitLayananArray {
+			kdUnitLayananArray[i] = strings.TrimSpace(v)
+		}
+		baseQuery = baseQuery.Where("kd_unit_layanan IN ?", kdUnitLayananArray)
+	}
+
+	if kdInstalasi != "" {
+		baseQuery = baseQuery.Where("kd_instalasi = ?", kdInstalasi)
+	}
+
+	if caraBayar != "" {
+		baseQuery = baseQuery.Where("LOWER(cara_bayar) = ?", strings.ToLower(caraBayar))
+	}
+
+	if tanggalRegistrasi != "" {
+		baseQuery = baseQuery.Where("tanggal_registrasi = ?", tanggalRegistrasi)
+	} else if tanggalAwal != "" || tanggalAkhir != "" {
+		if tanggalAwal == "" || tanggalAkhir == "" {
+			return 0, 0, 0, 0, 0, fmt.Errorf("tanggal_awal dan tanggal_akhir harus diisi keduanya")
+		}
+		baseQuery = baseQuery.Where("TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') BETWEEN TO_DATE(?, 'DD-MM-YYYY') AND TO_DATE(?, 'DD-MM-YYYY')",
+			tanggalAwal, tanggalAkhir)
+	}
+
+	todayQuery := baseQuery.Session(&gorm.Session{})
+	todayQuery.Where("tanggal_registrasi = ?", time.Now().Format("02-01-2006")).Count(&totalToday)
+
+	belumKonfirmasiQuery := baseQuery.Session(&gorm.Session{})
+	belumKonfirmasiQuery.Where("status_kedatangan = ?", false).Count(&belumKonfirmasi)
+
+	sudahKonfirmasiQuery := baseQuery.Session(&gorm.Session{})
+	sudahKonfirmasiQuery.Where("status_kedatangan = ? AND status_layanan = ?", true, "proses").Count(&sudahKonfirmasi)
+
+	selesaiQuery := baseQuery.Session(&gorm.Session{})
+	selesaiQuery.Where("(status_selesai_layanan = ? OR status_layanan = ?) AND status_kedatangan = ?", true, "selesai", true).Count(&selesai)
+
+	query := baseQuery.Session(&gorm.Session{}).
+		Where("status_kedatangan = ?", true)
+
+	if statusSelesaiLayanan != nil {
+		query = query.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
+	} else {
+		query = query.Where("status_selesai_layanan = ? AND (status_layanan != ? OR status_layanan IS NULL OR status_layanan = '' OR status_layanan = 'proses')", false, "batal")
+	}
+
+	if statusLayanan != "" {
+		query = query.Where("status_layanan = ?", statusLayanan)
+	}
+
+	err := query.Count(&totalRow).Error
+	if err != nil {
+		return 0, 0, 0, 0, 0, err
+	}
+
+	return totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai, nil
+}
+
 
 func (s *allPasienService) GetListSelesaiLayanan(
 	limit, offset, page int,

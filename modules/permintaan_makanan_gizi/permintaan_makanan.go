@@ -1,0 +1,81 @@
+package permintaan_makanan
+
+import "time"
+
+type PermintaanMakanan struct {
+	NomorOrder   string    `json:"nomor_order" gorm:"primaryKey;column:nomor_order;type:varchar(255);"`
+	Tanggal      string    `json:"tanggal" gorm:"column:tanggal;type:varchar(255);"`
+	RuangRawat   string    `json:"ruang_rawat" gorm:"column:ruang_rawat;type:varchar(255);"`
+	Kapasitas    int       `json:"kapasitas" gorm:"column:kapasitas;type:int;"`
+	TanggalCetak string    `json:"tanggal_cetak" gorm:"column:tanggal_cetak;type:varchar(255);"`
+	CreatedAt    time.Time `json:"_" gorm:"autoCreateTime"`
+	UpdatedAt    time.Time `json:"_" gorm:"autoUpdateTime"`
+}
+
+type PermintaanMakananCreate struct {
+	Tanggal      string `json:"tanggal" binding:"required"`
+	RuangRawat   string `json:"ruang_rawat" binding:"required"`
+	Kapasitas    int    `json:"kapasitas" binding:"required,min=1"`
+	TanggalCetak string `json:"tanggal_cetak"`
+}
+
+type PermintaanMakananUpdate struct {
+	NomorOrder   string `json:"nomor_order" binding:"required"`
+	Tanggal      string `json:"tanggal" binding:"required"`
+	RuangRawat   string `json:"ruang_rawat" binding:"required"`
+	Kapasitas    int    `json:"kapasitas" binding:"required,min=1"`
+	TanggalCetak string `json:"tanggal_cetak"`
+}
+
+type PermintaanMakananResponse struct {
+	NomorOrder           string                 `json:"nomor_order"`
+	Tanggal              string                 `json:"tanggal"`
+	RuangRawat           string                 `json:"ruang_rawat"`
+	Kapasitas            int                    `json:"kapasitas"`
+	TanggalCetak         string                 `json:"tanggal_cetak"`
+	PasienPermintaanGizi []PasienPermintaanGizi `json:"pasien_permintaan_gizi"`
+}
+
+type PasienPermintaanGizi struct {
+	ID           string    `json:"id" gorm:"primaryKey;column:id;type:varchar(14);"`
+	NomorOrder   string    `json:"nomor_order" gorm:"column:nomor_order;type:varchar(255);"`
+	NamaPasien   string    `json:"nama_pasien" gorm:"column:nama_pasien;type:varchar(255);"`
+	NoRegistrasi string    `json:"no_registrasi" gorm:"column:no_registrasi;type:varchar(255);"`
+	NoRM         string    `json:"no_rm" gorm:"column:no_rm;type:varchar(255);"`
+	Umur         int       `json:"umur" gorm:"column:umur;type:int;"`
+	Kelas        string    `json:"kelas" gorm:"column:kelas;type:varchar(255);"`
+	JenisMakanan string    `json:"jenis_makanan" gorm:"column:jenis_makanan;type:varchar(255);"`
+	TKTP         string    `json:"tktp" gorm:"column:tktp;type:varchar(255);"`
+	DietKhusus   string    `json:"diet_khusus" gorm:"column:diet_khusus;type:varchar(255);"`
+	Keterangan   string    `json:"keterangan" gorm:"column:keterangan;type:text;"`
+	CreatedAt    time.Time `json:"_" gorm:"autoCreateTime"`
+	UpdatedAt    time.Time `json:"_" gorm:"autoUpdateTime"`
+}
+
+type PasienPermintaanGiziCreate struct {
+	ID           string `json:"id"`
+	NomorOrder   string `json:"nomor_order" binding:"required"`
+	NamaPasien   string `json:"nama_pasien" binding:"required"`
+	NoRegistrasi string `json:"no_registrasi" binding:"required"`
+	NoRM         string `json:"no_rm"`
+	Umur         int    `json:"umur"`
+	Kelas        string `json:"kelas"`
+	JenisMakanan string `json:"jenis_makanan"`
+	TKTP         string `json:"tktp"`
+	DietKhusus   string `json:"diet_khusus"`
+	Keterangan   string `json:"keterangan"`
+}
+
+type PasienPermintaanGiziUpdate struct {
+	ID           string `json:"id" binding:"required,len=14"`
+	NomorOrder   string `json:"nomor_order"`
+	NamaPasien   string `json:"nama_pasien" binding:"required"`
+	NoRegistrasi string `json:"no_registrasi" binding:"required"`
+	NoRM         string `json:"no_rm" binding:"required"`
+	Umur         int    `json:"umur"`
+	Kelas        string `json:"kelas"`
+	JenisMakanan string `json:"jenis_makanan"`
+	TKTP         string `json:"tktp"`
+	DietKhusus   string `json:"diet_khusus"`
+	Keterangan   string `json:"keterangan"`
+}
