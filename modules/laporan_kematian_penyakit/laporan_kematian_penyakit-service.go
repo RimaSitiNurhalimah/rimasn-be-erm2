@@ -218,8 +218,7 @@ func (s *laporanKematianPenyakitService) GetLaporanKematianPenyakit(bulan, tahun
 				perempuan_mati,
 				total_mati
 			FROM grouped_data
-			WHERE total_mati > 0  -- Hanya tampilkan yang ada kematian
-			ORDER BY total_mati DESC, kelompok_icd_10
+			ORDER BY total_mati DESC, total_hidup_mati DESC, kelompok_icd_10
 			LIMIT 10  -- Tampilkan 10 penyakit dengan kematian terbanyak
 		`
 	}
