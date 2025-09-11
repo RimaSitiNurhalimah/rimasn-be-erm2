@@ -15,7 +15,6 @@ type PermintaanMakananService interface {
 	GetList(limit, offset, page int, ruangRawat string, search string) ([]PermintaanMakanan, int64, error)
 	GetByNomorOrder(nomorOrder string) (*PermintaanMakananResponse, error)
 	GetByRuangRawat(ruangRawat string) ([]PermintaanMakanan, error)
-
 	CreatePasien(data *PasienPermintaanGiziCreate) (*PasienPermintaanGizi, error)
 	UpdatePasien(id string, data *PasienPermintaanGiziUpdate) (*PasienPermintaanGizi, error)
 	DeletePasien(nomorOrder string) error
@@ -51,13 +50,16 @@ func (s *permintaanMakananService) Create(input *PermintaanMakananCreate) (*Perm
 	nomorOrder := now.Format("20060102150405")
 
 	permintaan := &PermintaanMakanan{
-		NomorOrder:   nomorOrder,
-		Tanggal:      input.Tanggal,
-		RuangRawat:   input.RuangRawat,
-		Kapasitas:    input.Kapasitas,
-		TanggalCetak: input.TanggalCetak,
-		CreatedAt:    now,
-		UpdatedAt:    now,
+		NomorOrder:       nomorOrder,
+		Tanggal:          input.Tanggal,
+		RuangRawat:       input.RuangRawat,
+		Kapasitas:        input.Kapasitas,
+		TanggalCetak:     input.TanggalCetak,
+		KDPetugasMedis:   input.KDPetugasMedis,
+		TipePetugasMedis: input.TipePetugasMedis,
+		NamaPetugasMedis: input.TipePetugasMedis,
+		CreatedAt:        now,
+		UpdatedAt:        now,
 	}
 
 	if err := s.db.Create(permintaan).Error; err != nil {
@@ -78,6 +80,9 @@ func (s *permintaanMakananService) Update(nomorOrder string, input *PermintaanMa
 	permintaan.RuangRawat = input.RuangRawat
 	permintaan.Kapasitas = input.Kapasitas
 	permintaan.TanggalCetak = input.TanggalCetak
+	permintaan.KDPetugasMedis = input.KDPetugasMedis
+	permintaan.NamaPetugasMedis = input.NamaPetugasMedis
+	permintaan.TipePetugasMedis = input.TipePetugasMedis
 	permintaan.UpdatedAt = time.Now()
 
 	if err := s.db.Save(&permintaan).Error; err != nil {

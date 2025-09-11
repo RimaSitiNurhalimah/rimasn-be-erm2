@@ -3,28 +3,37 @@ package permintaan_makanan
 import "time"
 
 type PermintaanMakanan struct {
-	NomorOrder   string    `json:"nomor_order" gorm:"primaryKey;column:nomor_order;type:varchar(255);"`
-	Tanggal      string    `json:"tanggal" gorm:"column:tanggal;type:varchar(255);"`
-	RuangRawat   string    `json:"ruang_rawat" gorm:"column:ruang_rawat;type:varchar(255);"`
-	Kapasitas    int       `json:"kapasitas" gorm:"column:kapasitas;type:int;"`
-	TanggalCetak string    `json:"tanggal_cetak" gorm:"column:tanggal_cetak;type:varchar(255);"`
-	CreatedAt    time.Time `json:"_" gorm:"autoCreateTime"`
-	UpdatedAt    time.Time `json:"_" gorm:"autoUpdateTime"`
+	NomorOrder       string    `json:"nomor_order" gorm:"primaryKey;column:nomor_order;type:varchar(255);"`
+	Tanggal          string    `json:"tanggal" gorm:"column:tanggal;type:varchar(255);"`
+	RuangRawat       string    `json:"ruang_rawat" gorm:"column:ruang_rawat;type:varchar(255);"`
+	Kapasitas        int       `json:"kapasitas" gorm:"column:kapasitas;type:int;"`
+	TanggalCetak     string    `json:"tanggal_cetak" gorm:"column:tanggal_cetak;type:varchar(255);"`
+	KDPetugasMedis   int64     `json:"kd_petugas_medis" gorm:"column:kd_petugas_medis;type:int;"`
+	NamaPetugasMedis string    `json:"nama_petugas_medis" gorm:"column:nama_petugas_medis;type:varchar(255);"`
+	TipePetugasMedis string    `json:"tipe_petugas_medis" gorm:"column:tipe_petugas_medis;type:varchar(255);"`
+	CreatedAt        time.Time `json:"_" gorm:"autoCreateTime"`
+	UpdatedAt        time.Time `json:"_" gorm:"autoUpdateTime"`
 }
 
 type PermintaanMakananCreate struct {
-	Tanggal      string `json:"tanggal" binding:"required"`
-	RuangRawat   string `json:"ruang_rawat" binding:"required"`
-	Kapasitas    int    `json:"kapasitas" binding:"required,min=1"`
-	TanggalCetak string `json:"tanggal_cetak"`
+	Tanggal          string `json:"tanggal" binding:"required"`
+	RuangRawat       string `json:"ruang_rawat" binding:"required"`
+	Kapasitas        int    `json:"kapasitas" binding:"required,min=1"`
+	TanggalCetak     string `json:"tanggal_cetak"`
+	KDPetugasMedis   int64  `json:"kd_petugas_medis" binding:"required"`
+	NamaPetugasMedis string `json:"nama_petugas_medis" binding:"required"`
+	TipePetugasMedis string `json:"tipe_petugas_medis" binding:"required"`
 }
 
 type PermintaanMakananUpdate struct {
-	NomorOrder   string `json:"nomor_order" binding:"required"`
-	Tanggal      string `json:"tanggal" binding:"required"`
-	RuangRawat   string `json:"ruang_rawat" binding:"required"`
-	Kapasitas    int    `json:"kapasitas" binding:"required,min=1"`
-	TanggalCetak string `json:"tanggal_cetak"`
+	NomorOrder       string `json:"nomor_order" binding:"required"`
+	Tanggal          string `json:"tanggal" binding:"required"`
+	RuangRawat       string `json:"ruang_rawat" binding:"required"`
+	Kapasitas        int    `json:"kapasitas" binding:"required,min=1"`
+	TanggalCetak     string `json:"tanggal_cetak"`
+	KDPetugasMedis   int64  `json:"kd_petugas_medis" binding:"required"`
+	NamaPetugasMedis string `json:"nama_petugas_medis" binding:"required"`
+	TipePetugasMedis string `json:"tipe_petugas_medis" binding:"required"`
 }
 
 type PermintaanMakananResponse struct {
