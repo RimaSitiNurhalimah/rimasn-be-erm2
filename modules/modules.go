@@ -106,6 +106,7 @@ import (
 	pengkajianbidan "be-erm/modules/pengkajian_bidan"
 	"be-erm/modules/pengkajian_non_bedah"
 	pengkajianobgin "be-erm/modules/pengkajian_obgin"
+	permintaanpemeriksaanradiologi "be-erm/modules/permintaan_pemeriksaan_radiologi"
 	"be-erm/modules/spri"
 	statuspasieninstalasiRadioterapi "be-erm/modules/status_pasien_instalasi_radioterapi"
 	suratkontrol "be-erm/modules/surat_kontrol"
@@ -114,7 +115,6 @@ import (
 	"be-erm/modules/tindakan"
 	tindakan_perawat_v01 "be-erm/modules/tindakan_perawat_v01"
 	triase_v01 "be-erm/modules/triase_v01"
-	permintaanpemeriksaanradiologi "be-erm/modules/permintaan_pemeriksaan_radiologi"
 
 	"github.com/gin-gonic/gin"
 	"github.com/nats-io/nats.go"
@@ -255,9 +255,6 @@ func (m *modules) Init() {
 	permintaanpemeriksaanradiologi.NewPermintaanPemeriksaanRadiologiServer(api, m.db).Init()
 	asesmendokterpolitht.NewAsesmenDokterPoliThtServer(api, m.db, m.nc).Init()
 	blankorujukanrsLainJantung.NewBlankoRujukanRsLainJantungServer(api, m.db, m.nc).Init()
-
-	asesmendokterpolitht.NewAsesmenDokterPoliThtServer(api, m.db, m.nc).Init()
-	blankorujukanrsLainJantung.NewBlankoRujukanRsLainJantungServer(api, m.db, m.nc).Init()
 }
 
 type Version interface {
@@ -322,9 +319,6 @@ func (v *version) Run() {
 			&asesmenpopulasikhususgangguanemosional.AsesmenPopulasiKhususGangguanEmosional{},
 
 			&permintaanpemeriksaanradiologi.PermintaanPemeriksaanRadiologi{},
-			&asesmendokterpolitht.AsesmenDokterPoliTht{},
-			&blankorujukanrsLainJantung.BlankoRujukanRsLainJantung{},
-
 			&asesmendokterpolitht.AsesmenDokterPoliTht{},
 			&blankorujukanrsLainJantung.BlankoRujukanRsLainJantung{},
 		)
