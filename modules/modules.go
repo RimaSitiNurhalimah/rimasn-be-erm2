@@ -17,16 +17,16 @@ import (
 	"be-erm/modules/askep_hemodialisa"
 	assesmenawalmedis "be-erm/modules/assesmen_awal_medis"
 	assesmenawalrehabmedis "be-erm/modules/assesmen_awal_rehab_medis"
+	asesmendokterpolitht "be-erm/modules/asesmen_dokter_poli_tht"
 	berkasdigital "be-erm/modules/berkas_digital"
 	billingbarang "be-erm/modules/billing_barang"
 	billingrekammedis "be-erm/modules/billing_rekam_medik"
 	billingremun "be-erm/modules/billing_remun"
 	billingsarana "be-erm/modules/billing_sarana"
+	blankorujukanrsLainJantung "be-erm/modules/blanko_rujukan_rs_lain_jantung"
 	catatan_edukasi "be-erm/modules/catatan_edukasi_gizi"
 	catatanedukasiterintegrasipasien "be-erm/modules/catatan_edukasi_terintegrasi_pasien"
-
 	catatanperkembanganpasienterintegrasi "be-erm/modules/catatan_perkembangan_pasien_terintegrasi"
-
 	catatankegiatanpasieninstalasiradioterapi "be-erm/modules/catatan_kegiatan_pasien_instalasi_radioterapi"
 	cheklist "be-erm/modules/cheklist_planning_brakhiterapi"
 
@@ -37,6 +37,7 @@ import (
 	screeningtbanak "be-erm/modules/hasil_pemeriksaan_screaning_tb_anak"
 	informedconsent "be-erm/modules/informed_consent"
 	laporanindekspenyakit "be-erm/modules/laporan_indeks_penyakit"
+	laporankematianpenyakit "be-erm/modules/laporan_kematian_penyakit"
 	laporankemenkes "be-erm/modules/laporan_kemenkes"
 	laporanruangan "be-erm/modules/laporan_ruangan"
 	"be-erm/modules/mini_nutrional_assessment"
@@ -210,6 +211,7 @@ func (m *modules) Init() {
 	resepkacamata.NewResepKacaMataServer(api, m.db).Init()
 	pengkajiankebutuhanedukasi.NewPengkajianKebutuhanEdukasiServer(m.router, m.db).Init()
 	laporanindekspenyakit.NewLaporanIndeksPenyakitServer(api, m.db, m.nc).Init()
+	laporankematianpenyakit.NewLaporanKematianPenyakitServer(api, m.db).Init()
 	billingremun.NewBillingRemunServer(m.router, m.db).SetupRoutes(m.router)
 	resumemedishemodialisa.NewResumeMedisHemodialisaServer(api, m.db).Init()
 	pengkajianpasientiroid.NewPengkajianPasienTiroidServer(api, m.db, m.nc).Init()
@@ -248,7 +250,8 @@ func (m *modules) Init() {
 	pengkajianobgin.NewPengkajianobginServer(api, m.db).Init()
 	pengkajianrawatjalanmata.NewPengkajianRawatJalanMataServer(api, m.db, m.nc).Init()
 	asesmenpopulasikhususgangguanemosional.NewAsesmenPopulasiKhususGangguanEmosionalServer(api, m.db).Init()
-
+	asesmendokterpolitht.NewAsesmenDokterPoliThtServer(api, m.db, m.nc).Init()
+	blankorujukanrsLainJantung.NewBlankoRujukanRsLainJantungServer(api, m.db, m.nc).Init()
 }
 
 type Version interface {
@@ -311,7 +314,8 @@ func (v *version) Run() {
 			&pengkajianobgin.PengkajianObgin{},
 			&pengkajianrawatjalanmata.PengkajianRawatJalanMata{},
 			&asesmenpopulasikhususgangguanemosional.AsesmenPopulasiKhususGangguanEmosional{},
-
+			&asesmendokterpolitht.AsesmenDokterPoliTht{},
+			&blankorujukanrsLainJantung.BlankoRujukanRsLainJantung{},
 		)
 		if err != nil {
 			log.Printf("Failed to auto migrate: %v", err)
