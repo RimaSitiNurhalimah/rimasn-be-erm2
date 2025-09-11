@@ -81,8 +81,9 @@ func (c *PermintaanMakananController) GetList(ctx *gin.Context) {
 
 func (c *PermintaanMakananController) GetByNomorOrder(ctx *gin.Context) {
 	nomorOrder := ctx.Param("nomor_order")
+	kdPetugasMedis, _ := strconv.ParseInt(ctx.Query("kd_petugas_medis"), 10, 64)
 
-	permintaan, err := c.service.GetByNomorOrder(nomorOrder)
+	permintaan, err := c.service.GetByNomorOrder(nomorOrder, kdPetugasMedis)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Data tidak ditemukan: " + err.Error()})
 		return
