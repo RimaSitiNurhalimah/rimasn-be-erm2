@@ -13,7 +13,7 @@ type PermintaanMakananService interface {
 	Update(nomorOrder string, data *PermintaanMakananUpdate) (*PermintaanMakanan, error)
 	Delete(nomorOrder string) error
 	GetList(limit, offset, page int, ruangRawat string, search string) ([]PermintaanMakanan, int64, error)
-	GetByNomorOrder(nomorOrder string) (*PermintaanMakananResponse, error)
+	GetByNomorOrder(nomorOrder string, kdPetugasMedis int64) (*PermintaanMakananResponse, error)
 	GetByRuangRawat(ruangRawat string) ([]PermintaanMakanan, error)
 	CreatePasien(data *PasienPermintaanGiziCreate) (*PasienPermintaanGizi, error)
 	UpdatePasien(id string, data *PasienPermintaanGiziUpdate) (*PasienPermintaanGizi, error)
@@ -155,10 +155,16 @@ func (s *permintaanMakananService) GetList(limit, offset, page int, ruangRawat s
 	return permintaan, total, nil
 }
 
-func (s *permintaanMakananService) GetByNomorOrder(nomorOrder string) (*PermintaanMakananResponse, error) {
+func (s *permintaanMakananService) GetByNomorOrder(nomorOrder string, kdPetugasMedis int64) (*PermintaanMakananResponse, error) {
 	// Get permintaan makanan
+	if kdPetugasMedis != 0 {
+		s.db = s.db.Where("kd_petugas_medis = ?", kdPetugasMedis)
+	}
 	var permintaan PermintaanMakanan
 	if err := s.db.Where("nomor_order = ?", nomorOrder).First(&permintaan).Error; err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return nil, fmt.Errorf("data permintaan makanan dengan nomor order %s tidak ditemukan: %w", nomorOrder, err)
+		}
 		return nil, fmt.Errorf("data permintaan makanan dengan nomor order %s tidak ditemukan: %w", nomorOrder, err)
 	}
 
@@ -175,6 +181,9 @@ func (s *permintaanMakananService) GetByNomorOrder(nomorOrder string) (*Perminta
 		RuangRawat:           permintaan.RuangRawat,
 		Kapasitas:            permintaan.Kapasitas,
 		TanggalCetak:         permintaan.TanggalCetak,
+		KDPetugasMedis:       permintaan.KDPetugasMedis,
+		NamaPetugasMedis:     permintaan.NamaPetugasMedis,
+		TipePetugasMedis:     permintaan.TipePetugasMedis,
 		PasienPermintaanGizi: pasien,
 	}
 

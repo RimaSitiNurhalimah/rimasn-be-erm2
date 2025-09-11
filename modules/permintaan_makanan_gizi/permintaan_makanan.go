@@ -42,6 +42,9 @@ type PermintaanMakananResponse struct {
 	RuangRawat           string                 `json:"ruang_rawat"`
 	Kapasitas            int                    `json:"kapasitas"`
 	TanggalCetak         string                 `json:"tanggal_cetak"`
+	KDPetugasMedis       int64                  `json:"kd_petugas_medis"`
+	NamaPetugasMedis     string                 `json:"nama_petugas_medis"`
+	TipePetugasMedis     string                 `json:"tipe_petugas_medis"`
 	PasienPermintaanGizi []PasienPermintaanGizi `json:"pasien_permintaan_gizi"`
 }
 
