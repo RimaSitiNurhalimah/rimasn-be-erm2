@@ -46,16 +46,16 @@ func (s *catatanEdukasiServer) Init() {
 	service := NewCatatanEdukasiService(s.database)
 	controller := NewCatatanEdukasiController(service)
 
-	catatanEdukasi := s.apiRoutes.Group("/v1.0/erm/catatan-edukasi-terintegrasi")
+	catatanEdukasi := s.apiRoutes.Group("/v1.0/erm/catatan-edukasi-terintegrasi-pasien")
 	{
 		catatanEdukasi.POST("/create", controller.CreateCatatanEdukasi)
 		catatanEdukasi.PUT("/update", controller.UpdateCatatanEdukasi)
 		catatanEdukasi.DELETE("/delete/:id", controller.DeleteCatatanEdukasi)
 		catatanEdukasi.GET("/get-by-id/:id", controller.GetCatatanEdukasiByID)
 		catatanEdukasi.GET("/get-list", controller.GetListCatatanEdukasi)
-		catatanEdukasi.POST("/create-topik", controller.CreateTopikEdukasi)
-		catatanEdukasi.PUT("/update-topik", controller.UpdateTopikEdukasi)
-		catatanEdukasi.DELETE("/delete-topik/:id", controller.DeleteTopikEdukasi)
-		catatanEdukasi.GET("/get-with-topik", controller.GetCatatanEdukasiWithTopik)
+		catatanEdukasi.POST("/topik-edukasi/create", controller.CreateTopikEdukasi)
+		catatanEdukasi.PUT("/topik-edukasi/update", controller.UpdateTopikEdukasi)
+		catatanEdukasi.DELETE("/topik-edukasi/delete/:id", controller.DeleteTopikEdukasi)
+		catatanEdukasi.GET("/topik-edukasi/get-with/", controller.GetCatatanEdukasiWithTopik)
 	}
 }

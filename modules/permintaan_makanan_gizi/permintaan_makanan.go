@@ -3,7 +3,7 @@ package permintaan_makanan
 import "time"
 
 type PermintaanMakanan struct {
-	NomorOrder   string    `json:"nomor_order" gorm:primaryKey"column:nomor_order;type:varchar(255);"`
+	NomorOrder   string    `json:"nomor_order" gorm:"primaryKey;column:nomor_order;type:varchar(255);"`
 	Tanggal      string    `json:"tanggal" gorm:"column:tanggal;type:varchar(255);"`
 	RuangRawat   string    `json:"ruang_rawat" gorm:"column:ruang_rawat;type:varchar(255);"`
 	Kapasitas    int       `json:"kapasitas" gorm:"column:kapasitas;type:int;"`
@@ -48,7 +48,7 @@ type PasienPermintaanGizi struct {
 	TKTP         string    `json:"tktp" gorm:"column:tktp;type:varchar(255);"`
 	DietKhusus   string    `json:"diet_khusus" gorm:"column:diet_khusus;type:varchar(255);"`
 	Keterangan   string    `json:"keterangan" gorm:"column:keterangan;type:text;"`
-	CreatedAt    time.Time `json:"_" gorm:"autoCreateTime"`	
+	CreatedAt    time.Time `json:"_" gorm:"autoCreateTime"`
 	UpdatedAt    time.Time `json:"_" gorm:"autoUpdateTime"`
 }
 
