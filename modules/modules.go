@@ -8,6 +8,7 @@ import (
 	asesmen_keperawatan "be-erm/modules/asesmen_awal_keperawatan_gawat_darurat"
 	asesmenawalmedisdpjp "be-erm/modules/asesmen_awal_medis_dpjp"
 	"be-erm/modules/asesmen_awal_medis_kebidanan"
+	asesmendokterpolitht "be-erm/modules/asesmen_dokter_poli_tht"
 	"be-erm/modules/asesmen_kefarmasian"
 	asesmenlanjutanrawatjalandokter "be-erm/modules/asesmen_lanjutan_rawat_jalan_dokter"
 	asesmenlanjutanrawatjalanperawat "be-erm/modules/asesmen_lanjutan_rawat_jalan_perawat"
@@ -16,7 +17,6 @@ import (
 	"be-erm/modules/askep_hemodialisa"
 	assesmenawalmedis "be-erm/modules/assesmen_awal_medis"
 	assesmenawalrehabmedis "be-erm/modules/assesmen_awal_rehab_medis"
-	asesmendokterpolitht "be-erm/modules/asesmen_dokter_poli_tht"
 	berkasdigital "be-erm/modules/berkas_digital"
 	billingbarang "be-erm/modules/billing_barang"
 	billingrekammedis "be-erm/modules/billing_rekam_medik"
@@ -25,13 +25,14 @@ import (
 	blankorujukanrsLainJantung "be-erm/modules/blanko_rujukan_rs_lain_jantung"
 	catatan_edukasi "be-erm/modules/catatan_edukasi_gizi"
 	catatanedukasiterintegrasipasien "be-erm/modules/catatan_edukasi_terintegrasi_pasien"
-	catatanperkembanganpasienterintegrasi "be-erm/modules/catatan_perkembangan_pasien_terintegrasi"
 	catatankegiatanpasieninstalasiradioterapi "be-erm/modules/catatan_kegiatan_pasien_instalasi_radioterapi"
+	catatanperkembanganpasienterintegrasi "be-erm/modules/catatan_perkembangan_pasien_terintegrasi"
 	cheklist "be-erm/modules/cheklist_planning_brakhiterapi"
-
+	ceklistKeselamatanPasienJantung "be-erm/modules/ceklist_keselamatan_pasien_jantung"
 	"be-erm/modules/cppt"
 	edukasi_pasien "be-erm/modules/edukasi_pasien_gizi"
 	"be-erm/modules/formulir_rujukan_pindah_penderitaan_tb"
+	formulirPembatalanOperasiInstalasiBedahSentralJantung "be-erm/modules/formulir_pembatalan_operasi_instalasi_bedah_sentral_jantung"
 	"be-erm/modules/hasil_pemeriksaan_laboratorium"
 	screeningtbanak "be-erm/modules/hasil_pemeriksaan_screaning_tb_anak"
 	informedconsent "be-erm/modules/informed_consent"
@@ -241,15 +242,14 @@ func (m *modules) Init() {
 	catatan_edukasi.NewCatatanEdukasiServer(api, m.db).Init()
 	edukasi_pasien.NewEdukasiPasienServer(api, m.db).Init()
 	skrining_risiko_malnutrisi.NewSkriningRisikoMalnutrisiServer(api, m.db).Init()
-
 	suratpemeriksaanmata.NewSuratPemeriksaanMataServer(api, m.db).Init()
-
 	permintaan_makanan.NewPermintaanMakananServer(api, m.db).Init()
-
 	pengkajianobgin.NewPengkajianobginServer(api, m.db).Init()
 	pengkajianrawatjalanmata.NewPengkajianRawatJalanMataServer(api, m.db, m.nc).Init()
 	asesmendokterpolitht.NewAsesmenDokterPoliThtServer(api, m.db, m.nc).Init()
 	blankorujukanrsLainJantung.NewBlankoRujukanRsLainJantungServer(api, m.db, m.nc).Init()
+	formulirPembatalanOperasiInstalasiBedahSentralJantung.NewFormulirPembatalanOperasiInstalasiBedahSentralJantungServer(api, m.db, m.nc).Init()
+	ceklistKeselamatanPasienJantung.NewCeklistKeselamatanPasienJantungServer(api, m.db, m.nc).Init()
 }
 
 type Version interface {
@@ -313,6 +313,8 @@ func (v *version) Run() {
 			&pengkajianrawatjalanmata.PengkajianRawatJalanMata{},
 			&asesmendokterpolitht.AsesmenDokterPoliTht{},
 			&blankorujukanrsLainJantung.BlankoRujukanRsLainJantung{},
+			&formulirPembatalanOperasiInstalasiBedahSentralJantung.FormulirPembatalanOperasiInstalasiBedahSentralJantung{},
+			&ceklistKeselamatanPasienJantung.CeklistKeselamatanPasienJantung{},
 		)
 		if err != nil {
 			log.Printf("Failed to auto migrate: %v", err)
