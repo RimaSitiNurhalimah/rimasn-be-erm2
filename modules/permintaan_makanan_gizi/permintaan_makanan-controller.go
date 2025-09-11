@@ -66,8 +66,9 @@ func (c *PermintaanMakananController) GetList(ctx *gin.Context) {
 	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
 	ruangRawat := ctx.Query("ruang_rawat")
 	search := ctx.Query("search")
+	kdPetugasMedis, _ := strconv.ParseInt(ctx.Query("kd_petugas_medis"), 10, 64)
 
-	permintaan, totalRow, err := c.service.GetList(limit, offset, page, ruangRawat, search)
+	permintaan, totalRow, err := c.service.GetList(limit, offset, page, ruangRawat, search, kdPetugasMedis)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
