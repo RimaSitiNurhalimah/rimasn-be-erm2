@@ -29,16 +29,14 @@ func (c *laporanIcd10Controller) GetLaporanIcd10(ctx *gin.Context) {
 	limitStr := ctx.DefaultQuery("limit", "10")
 
 	// Validasi parameter wajib
-	if bulan == "" {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "parameter bulan harus diisi"})
-		return
-	}
-	if tahun == "" {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "parameter tahun harus diisi"})
-		return
-	}
 	if kdInstalasiStr == "" {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "parameter kd_instalasi harus diisi"})
+		return
+	}
+
+	// Validasi minimal salah satu parameter bulan atau tahun harus diisi
+	if bulan == "" && tahun == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "minimal salah satu parameter bulan atau tahun harus diisi"})
 		return
 	}
 
