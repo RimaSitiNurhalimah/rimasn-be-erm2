@@ -8,15 +8,16 @@ import (
 	asesmen_keperawatan "be-erm/modules/asesmen_awal_keperawatan_gawat_darurat"
 	asesmenawalmedisdpjp "be-erm/modules/asesmen_awal_medis_dpjp"
 	"be-erm/modules/asesmen_awal_medis_kebidanan"
+	asesmendokterpolitht "be-erm/modules/asesmen_dokter_poli_tht"
 	"be-erm/modules/asesmen_kefarmasian"
 	asesmenlanjutanrawatjalandokter "be-erm/modules/asesmen_lanjutan_rawat_jalan_dokter"
 	asesmenlanjutanrawatjalanperawat "be-erm/modules/asesmen_lanjutan_rawat_jalan_perawat"
 	asesmenlanjutanrjpsikologi "be-erm/modules/asesmen_lanjutan_rj_psikologi"
+	asesmenpopulasikhususgangguanemosional "be-erm/modules/asesmen_populasi_khusus_gangguan_emosional"
 	asesmenpopulasitertentu "be-erm/modules/asesmen_populasi_tertentu"
 	"be-erm/modules/askep_hemodialisa"
 	assesmenawalmedis "be-erm/modules/assesmen_awal_medis"
 	assesmenawalrehabmedis "be-erm/modules/assesmen_awal_rehab_medis"
-	asesmendokterpolitht "be-erm/modules/asesmen_dokter_poli_tht"
 	berkasdigital "be-erm/modules/berkas_digital"
 	billingbarang "be-erm/modules/billing_barang"
 	billingrekammedis "be-erm/modules/billing_rekam_medik"
@@ -25,9 +26,10 @@ import (
 	blankorujukanrsLainJantung "be-erm/modules/blanko_rujukan_rs_lain_jantung"
 	catatan_edukasi "be-erm/modules/catatan_edukasi_gizi"
 	catatanedukasiterintegrasipasien "be-erm/modules/catatan_edukasi_terintegrasi_pasien"
-	catatanperkembanganpasienterintegrasi "be-erm/modules/catatan_perkembangan_pasien_terintegrasi"
 	catatankegiatanpasieninstalasiradioterapi "be-erm/modules/catatan_kegiatan_pasien_instalasi_radioterapi"
+	catatanperkembanganpasienterintegrasi "be-erm/modules/catatan_perkembangan_pasien_terintegrasi"
 	cheklist "be-erm/modules/cheklist_planning_brakhiterapi"
+	"be-erm/modules/laporan_icd_10"
 
 	"be-erm/modules/cppt"
 	edukasi_pasien "be-erm/modules/edukasi_pasien_gizi"
@@ -104,6 +106,7 @@ import (
 	pengkajianbidan "be-erm/modules/pengkajian_bidan"
 	"be-erm/modules/pengkajian_non_bedah"
 	pengkajianobgin "be-erm/modules/pengkajian_obgin"
+	permintaanpemeriksaanradiologi "be-erm/modules/permintaan_pemeriksaan_radiologi"
 	"be-erm/modules/spri"
 	statuspasieninstalasiRadioterapi "be-erm/modules/status_pasien_instalasi_radioterapi"
 	suratkontrol "be-erm/modules/surat_kontrol"
@@ -241,13 +244,15 @@ func (m *modules) Init() {
 	catatan_edukasi.NewCatatanEdukasiServer(api, m.db).Init()
 	edukasi_pasien.NewEdukasiPasienServer(api, m.db).Init()
 	skrining_risiko_malnutrisi.NewSkriningRisikoMalnutrisiServer(api, m.db).Init()
-
 	suratpemeriksaanmata.NewSuratPemeriksaanMataServer(api, m.db).Init()
-
 	permintaan_makanan.NewPermintaanMakananServer(api, m.db).Init()
+	laporan_icd_10.NewLaporanIcd10Server(api, m.db).Init()
 
 	pengkajianobgin.NewPengkajianobginServer(api, m.db).Init()
 	pengkajianrawatjalanmata.NewPengkajianRawatJalanMataServer(api, m.db, m.nc).Init()
+	asesmenpopulasikhususgangguanemosional.NewAsesmenPopulasiKhususGangguanEmosionalServer(api, m.db).Init()
+
+	permintaanpemeriksaanradiologi.NewPermintaanPemeriksaanRadiologiServer(api, m.db).Init()
 	asesmendokterpolitht.NewAsesmenDokterPoliThtServer(api, m.db, m.nc).Init()
 	blankorujukanrsLainJantung.NewBlankoRujukanRsLainJantungServer(api, m.db, m.nc).Init()
 }
@@ -311,6 +316,9 @@ func (v *version) Run() {
 			&suratpemeriksaanmata.SuratPemeriksaanMata{},
 			&pengkajianobgin.PengkajianObgin{},
 			&pengkajianrawatjalanmata.PengkajianRawatJalanMata{},
+			&asesmenpopulasikhususgangguanemosional.AsesmenPopulasiKhususGangguanEmosional{},
+
+			&permintaanpemeriksaanradiologi.PermintaanPemeriksaanRadiologi{},
 			&asesmendokterpolitht.AsesmenDokterPoliTht{},
 			&blankorujukanrsLainJantung.BlankoRujukanRsLainJantung{},
 		)
