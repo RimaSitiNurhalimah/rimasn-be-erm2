@@ -13,6 +13,7 @@ import (
 	asesmenlanjutanrawatjalandokter "be-erm/modules/asesmen_lanjutan_rawat_jalan_dokter"
 	asesmenlanjutanrawatjalanperawat "be-erm/modules/asesmen_lanjutan_rawat_jalan_perawat"
 	asesmenlanjutanrjpsikologi "be-erm/modules/asesmen_lanjutan_rj_psikologi"
+	asesmenpopulasikhususgangguanemosional "be-erm/modules/asesmen_populasi_khusus_gangguan_emosional"
 	asesmenpopulasitertentu "be-erm/modules/asesmen_populasi_tertentu"
 	"be-erm/modules/askep_hemodialisa"
 	assesmenawalmedis "be-erm/modules/assesmen_awal_medis"
@@ -28,7 +29,12 @@ import (
 	catatankegiatanpasieninstalasiradioterapi "be-erm/modules/catatan_kegiatan_pasien_instalasi_radioterapi"
 	catatanperkembanganpasienterintegrasi "be-erm/modules/catatan_perkembangan_pasien_terintegrasi"
 	cheklist "be-erm/modules/cheklist_planning_brakhiterapi"
+<<<<<<< HEAD
 	ceklistKeselamatanPasienJantung "be-erm/modules/ceklist_keselamatan_pasien_jantung"
+=======
+	"be-erm/modules/laporan_icd_10"
+
+>>>>>>> dc7d5b0692fbc9578e6d1148d37171a9220e2cda
 	"be-erm/modules/cppt"
 	edukasi_pasien "be-erm/modules/edukasi_pasien_gizi"
 	"be-erm/modules/formulir_rujukan_pindah_penderitaan_tb"
@@ -105,6 +111,7 @@ import (
 	pengkajianbidan "be-erm/modules/pengkajian_bidan"
 	"be-erm/modules/pengkajian_non_bedah"
 	pengkajianobgin "be-erm/modules/pengkajian_obgin"
+	permintaanpemeriksaanradiologi "be-erm/modules/permintaan_pemeriksaan_radiologi"
 	"be-erm/modules/spri"
 	statuspasieninstalasiRadioterapi "be-erm/modules/status_pasien_instalasi_radioterapi"
 	suratkontrol "be-erm/modules/surat_kontrol"
@@ -244,8 +251,16 @@ func (m *modules) Init() {
 	skrining_risiko_malnutrisi.NewSkriningRisikoMalnutrisiServer(api, m.db).Init()
 	suratpemeriksaanmata.NewSuratPemeriksaanMataServer(api, m.db).Init()
 	permintaan_makanan.NewPermintaanMakananServer(api, m.db).Init()
+<<<<<<< HEAD
+=======
+	laporan_icd_10.NewLaporanIcd10Server(api, m.db).Init()
+
+>>>>>>> dc7d5b0692fbc9578e6d1148d37171a9220e2cda
 	pengkajianobgin.NewPengkajianobginServer(api, m.db).Init()
 	pengkajianrawatjalanmata.NewPengkajianRawatJalanMataServer(api, m.db, m.nc).Init()
+	asesmenpopulasikhususgangguanemosional.NewAsesmenPopulasiKhususGangguanEmosionalServer(api, m.db).Init()
+
+	permintaanpemeriksaanradiologi.NewPermintaanPemeriksaanRadiologiServer(api, m.db).Init()
 	asesmendokterpolitht.NewAsesmenDokterPoliThtServer(api, m.db, m.nc).Init()
 	blankorujukanrsLainJantung.NewBlankoRujukanRsLainJantungServer(api, m.db, m.nc).Init()
 	formulirPembatalanOperasiInstalasiBedahSentralJantung.NewFormulirPembatalanOperasiInstalasiBedahSentralJantungServer(api, m.db, m.nc).Init()
@@ -311,6 +326,9 @@ func (v *version) Run() {
 			&suratpemeriksaanmata.SuratPemeriksaanMata{},
 			&pengkajianobgin.PengkajianObgin{},
 			&pengkajianrawatjalanmata.PengkajianRawatJalanMata{},
+			&asesmenpopulasikhususgangguanemosional.AsesmenPopulasiKhususGangguanEmosional{},
+
+			&permintaanpemeriksaanradiologi.PermintaanPemeriksaanRadiologi{},
 			&asesmendokterpolitht.AsesmenDokterPoliTht{},
 			&blankorujukanrsLainJantung.BlankoRujukanRsLainJantung{},
 			&formulirPembatalanOperasiInstalasiBedahSentralJantung.FormulirPembatalanOperasiInstalasiBedahSentralJantung{},
