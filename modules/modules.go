@@ -29,12 +29,8 @@ import (
 	catatankegiatanpasieninstalasiradioterapi "be-erm/modules/catatan_kegiatan_pasien_instalasi_radioterapi"
 	catatanperkembanganpasienterintegrasi "be-erm/modules/catatan_perkembangan_pasien_terintegrasi"
 	cheklist "be-erm/modules/cheklist_planning_brakhiterapi"
-<<<<<<< HEAD
 	ceklistKeselamatanPasienJantung "be-erm/modules/ceklist_keselamatan_pasien_jantung"
-=======
 	"be-erm/modules/laporan_icd_10"
-
->>>>>>> dc7d5b0692fbc9578e6d1148d37171a9220e2cda
 	"be-erm/modules/cppt"
 	edukasi_pasien "be-erm/modules/edukasi_pasien_gizi"
 	"be-erm/modules/formulir_rujukan_pindah_penderitaan_tb"
@@ -46,6 +42,7 @@ import (
 	laporankematianpenyakit "be-erm/modules/laporan_kematian_penyakit"
 	laporankemenkes "be-erm/modules/laporan_kemenkes"
 	laporanruangan "be-erm/modules/laporan_ruangan"
+	laporanOperasiJantung "be-erm/modules/laporan_operasi_jantung"
 	"be-erm/modules/mini_nutrional_assessment"
 	"be-erm/modules/order_ambulance"
 	orderamhp "be-erm/modules/order_amhp"
@@ -75,7 +72,7 @@ import (
 	pengkajiankebutuhanedukasi "be-erm/modules/pengkajian_kebutuhan_edukasi"
 	pengkajianpasientiroid "be-erm/modules/pengkajian_pasien_tiroid"
 	pengkajianrawatjalanmata "be-erm/modules/pengkajian_rawat_jalan_mata"
-
+	pengkajiansebelumsedasijantung "be-erm/modules/pengkajian_sebelum_sedasi_jantung"
 	laporanbrakhiterapiovoid "be-erm/modules/laporan_brakhiterapi_ovoid"
 	"be-erm/modules/peresepan_hemodialisa"
 	"be-erm/modules/rencana_kontrol"
@@ -251,11 +248,7 @@ func (m *modules) Init() {
 	skrining_risiko_malnutrisi.NewSkriningRisikoMalnutrisiServer(api, m.db).Init()
 	suratpemeriksaanmata.NewSuratPemeriksaanMataServer(api, m.db).Init()
 	permintaan_makanan.NewPermintaanMakananServer(api, m.db).Init()
-<<<<<<< HEAD
-=======
 	laporan_icd_10.NewLaporanIcd10Server(api, m.db).Init()
-
->>>>>>> dc7d5b0692fbc9578e6d1148d37171a9220e2cda
 	pengkajianobgin.NewPengkajianobginServer(api, m.db).Init()
 	pengkajianrawatjalanmata.NewPengkajianRawatJalanMataServer(api, m.db, m.nc).Init()
 	asesmenpopulasikhususgangguanemosional.NewAsesmenPopulasiKhususGangguanEmosionalServer(api, m.db).Init()
@@ -265,6 +258,8 @@ func (m *modules) Init() {
 	blankorujukanrsLainJantung.NewBlankoRujukanRsLainJantungServer(api, m.db, m.nc).Init()
 	formulirPembatalanOperasiInstalasiBedahSentralJantung.NewFormulirPembatalanOperasiInstalasiBedahSentralJantungServer(api, m.db, m.nc).Init()
 	ceklistKeselamatanPasienJantung.NewCeklistKeselamatanPasienJantungServer(api, m.db, m.nc).Init()
+	laporanOperasiJantung.NewLaporanOperasiJantungServer(api, m.db, m.nc).Init()
+	pengkajiansebelumsedasijantung.NewPengkajianSebelumSedasiJantungServer(api, m.db, m.nc).Init()
 }
 
 type Version interface {
@@ -327,12 +322,13 @@ func (v *version) Run() {
 			&pengkajianobgin.PengkajianObgin{},
 			&pengkajianrawatjalanmata.PengkajianRawatJalanMata{},
 			&asesmenpopulasikhususgangguanemosional.AsesmenPopulasiKhususGangguanEmosional{},
-
 			&permintaanpemeriksaanradiologi.PermintaanPemeriksaanRadiologi{},
 			&asesmendokterpolitht.AsesmenDokterPoliTht{},
 			&blankorujukanrsLainJantung.BlankoRujukanRsLainJantung{},
 			&formulirPembatalanOperasiInstalasiBedahSentralJantung.FormulirPembatalanOperasiInstalasiBedahSentralJantung{},
 			&ceklistKeselamatanPasienJantung.CeklistKeselamatanPasienJantung{},
+			&laporanOperasiJantung.LaporanOperasiJantung{},
+			&pengkajiansebelumsedasijantung.PengkajianSebelumSedasiJantung{},
 		)
 		if err != nil {
 			log.Printf("Failed to auto migrate: %v", err)
