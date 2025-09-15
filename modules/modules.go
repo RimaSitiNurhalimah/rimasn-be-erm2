@@ -8,6 +8,7 @@ import (
 	asesmen_keperawatan "be-erm/modules/asesmen_awal_keperawatan_gawat_darurat"
 	asesmenawalmedisdpjp "be-erm/modules/asesmen_awal_medis_dpjp"
 	"be-erm/modules/asesmen_awal_medis_kebidanan"
+	asesmendokterpolitht "be-erm/modules/asesmen_dokter_poli_tht"
 	"be-erm/modules/asesmen_kefarmasian"
 	asesmenlanjutanrawatjalandokter "be-erm/modules/asesmen_lanjutan_rawat_jalan_dokter"
 	asesmenlanjutanrawatjalanperawat "be-erm/modules/asesmen_lanjutan_rawat_jalan_perawat"
@@ -17,7 +18,6 @@ import (
 	"be-erm/modules/askep_hemodialisa"
 	assesmenawalmedis "be-erm/modules/assesmen_awal_medis"
 	assesmenawalrehabmedis "be-erm/modules/assesmen_awal_rehab_medis"
-	asesmendokterpolitht "be-erm/modules/asesmen_dokter_poli_tht"
 	berkasdigital "be-erm/modules/berkas_digital"
 	billingbarang "be-erm/modules/billing_barang"
 	billingrekammedis "be-erm/modules/billing_rekam_medik"
@@ -26,10 +26,9 @@ import (
 	blankorujukanrsLainJantung "be-erm/modules/blanko_rujukan_rs_lain_jantung"
 	catatan_edukasi "be-erm/modules/catatan_edukasi_gizi"
 	catatanedukasiterintegrasipasien "be-erm/modules/catatan_edukasi_terintegrasi_pasien"
-	catatanperkembanganpasienterintegrasi "be-erm/modules/catatan_perkembangan_pasien_terintegrasi"
 	catatankegiatanpasieninstalasiradioterapi "be-erm/modules/catatan_kegiatan_pasien_instalasi_radioterapi"
+	catatanperkembanganpasienterintegrasi "be-erm/modules/catatan_perkembangan_pasien_terintegrasi"
 	cheklist "be-erm/modules/cheklist_planning_brakhiterapi"
-
 	"be-erm/modules/cppt"
 	edukasi_pasien "be-erm/modules/edukasi_pasien_gizi"
 	"be-erm/modules/formulir_rujukan_pindah_penderitaan_tb"
@@ -104,7 +103,10 @@ import (
 	pengkajianbedah "be-erm/modules/pengkajian_bedah"
 	pengkajianbidan "be-erm/modules/pengkajian_bidan"
 	"be-erm/modules/pengkajian_non_bedah"
+	pengkajiannyerikomprehensif "be-erm/modules/pengkajian_nyeri_komprehensif"
+	ringkasanmasukkeluarpasienrawatinap "be-erm/modules/ringkasan_masuk_keluar_pasien_rawat_inap"
 	pengkajianobgin "be-erm/modules/pengkajian_obgin"
+	permintaanpemeriksaanradiologi "be-erm/modules/permintaan_pemeriksaan_radiologi"
 	"be-erm/modules/spri"
 	statuspasieninstalasiRadioterapi "be-erm/modules/status_pasien_instalasi_radioterapi"
 	suratkontrol "be-erm/modules/surat_kontrol"
@@ -113,7 +115,9 @@ import (
 	"be-erm/modules/tindakan"
 	tindakan_perawat_v01 "be-erm/modules/tindakan_perawat_v01"
 	triase_v01 "be-erm/modules/triase_v01"
-	permintaanpemeriksaanradiologi "be-erm/modules/permintaan_pemeriksaan_radiologi"
+	pengkajianrisikojatuhdewasa "be-erm/modules/pengkajian_risiko_jatuh_dewasa"
+	formulirgeneralconsent "be-erm/modules/formulir_general_consent"
+
 
 	"github.com/gin-gonic/gin"
 	"github.com/nats-io/nats.go"
@@ -248,13 +252,13 @@ func (m *modules) Init() {
 	pengkajianobgin.NewPengkajianobginServer(api, m.db).Init()
 	pengkajianrawatjalanmata.NewPengkajianRawatJalanMataServer(api, m.db, m.nc).Init()
 	asesmenpopulasikhususgangguanemosional.NewAsesmenPopulasiKhususGangguanEmosionalServer(api, m.db).Init()
-
 	permintaanpemeriksaanradiologi.NewPermintaanPemeriksaanRadiologiServer(api, m.db).Init()
 	asesmendokterpolitht.NewAsesmenDokterPoliThtServer(api, m.db, m.nc).Init()
 	blankorujukanrsLainJantung.NewBlankoRujukanRsLainJantungServer(api, m.db, m.nc).Init()
-
-	asesmendokterpolitht.NewAsesmenDokterPoliThtServer(api, m.db, m.nc).Init()
-	blankorujukanrsLainJantung.NewBlankoRujukanRsLainJantungServer(api, m.db, m.nc).Init()
+	pengkajiannyerikomprehensif.NewPengkajianNyeriKomprehensifServer(api, m.db).Init()
+	ringkasanmasukkeluarpasienrawatinap.NewRingkasanMasukKeluarPasienRawatInapServer(api, m.db).Init()
+	pengkajianrisikojatuhdewasa.NewPengkajianRisikoJatuhDewasaServer(api, m.db).Init()
+	formulirgeneralconsent.NewFormulirGeneralConsentServer(api, m.db).Init()
 }
 
 type Version interface {
@@ -317,13 +321,14 @@ func (v *version) Run() {
 			&pengkajianobgin.PengkajianObgin{},
 			&pengkajianrawatjalanmata.PengkajianRawatJalanMata{},
 			&asesmenpopulasikhususgangguanemosional.AsesmenPopulasiKhususGangguanEmosional{},
-
 			&permintaanpemeriksaanradiologi.PermintaanPemeriksaanRadiologi{},
-			&asesmendokterpolitht.AsesmenDokterPoliTht{},
+			&asesmendokterpolitht.AsesmenDokterPoliTht{},	
 			&blankorujukanrsLainJantung.BlankoRujukanRsLainJantung{},
-
-			&asesmendokterpolitht.AsesmenDokterPoliTht{},
-			&blankorujukanrsLainJantung.BlankoRujukanRsLainJantung{},
+			&pengkajiannyerikomprehensif.PengkajianNyeriKomprehensif{},
+			&ringkasanmasukkeluarpasienrawatinap.RingkasanMasukKeluarPasienRawatInap{},
+			&pengkajianrisikojatuhdewasa.PengkajianRisikoJatuhDewasa{},
+			&formulirgeneralconsent.FormulirGeneralConsent{},
+			
 		)
 		if err != nil {
 			log.Printf("Failed to auto migrate: %v", err)
