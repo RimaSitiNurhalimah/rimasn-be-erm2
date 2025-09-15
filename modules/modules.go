@@ -43,6 +43,7 @@ import (
 	laporankemenkes "be-erm/modules/laporan_kemenkes"
 	laporanruangan "be-erm/modules/laporan_ruangan"
 	laporanOperasiJantung "be-erm/modules/laporan_operasi_jantung"
+	laporanoperasilokalanestesijantung "be-erm/modules/laporan_operasi_lokal_anestesi_jantung"
 	"be-erm/modules/mini_nutrional_assessment"
 	"be-erm/modules/order_ambulance"
 	orderamhp "be-erm/modules/order_amhp"
@@ -114,6 +115,7 @@ import (
 	suratkontrol "be-erm/modules/surat_kontrol"
 	suratpemeriksaanmata "be-erm/modules/surat_pemeriksaan_mata"
 	suratpengembalianpasienselesairadiasi "be-erm/modules/surat_pengembalian_pasien_selesai_radiasi"
+	statusanestesijantung "be-erm/modules/status_anestesi_jantung"
 	"be-erm/modules/tindakan"
 	tindakan_perawat_v01 "be-erm/modules/tindakan_perawat_v01"
 	triase_v01 "be-erm/modules/triase_v01"
@@ -252,7 +254,6 @@ func (m *modules) Init() {
 	pengkajianobgin.NewPengkajianobginServer(api, m.db).Init()
 	pengkajianrawatjalanmata.NewPengkajianRawatJalanMataServer(api, m.db, m.nc).Init()
 	asesmenpopulasikhususgangguanemosional.NewAsesmenPopulasiKhususGangguanEmosionalServer(api, m.db).Init()
-
 	permintaanpemeriksaanradiologi.NewPermintaanPemeriksaanRadiologiServer(api, m.db).Init()
 	asesmendokterpolitht.NewAsesmenDokterPoliThtServer(api, m.db, m.nc).Init()
 	blankorujukanrsLainJantung.NewBlankoRujukanRsLainJantungServer(api, m.db, m.nc).Init()
@@ -260,6 +261,9 @@ func (m *modules) Init() {
 	ceklistKeselamatanPasienJantung.NewCeklistKeselamatanPasienJantungServer(api, m.db, m.nc).Init()
 	laporanOperasiJantung.NewLaporanOperasiJantungServer(api, m.db, m.nc).Init()
 	pengkajiansebelumsedasijantung.NewPengkajianSebelumSedasiJantungServer(api, m.db, m.nc).Init()
+	statusanestesijantung.NewStatusAnestesiJantungServer(api, m.db, m.nc).Init()
+	laporanoperasilokalanestesijantung.NewLaporanOperasiLokalAnestesiJantungServer(api,m.db, m.nc).Init()
+
 }
 
 type Version interface {
@@ -329,6 +333,8 @@ func (v *version) Run() {
 			&ceklistKeselamatanPasienJantung.CeklistKeselamatanPasienJantung{},
 			&laporanOperasiJantung.LaporanOperasiJantung{},
 			&pengkajiansebelumsedasijantung.PengkajianSebelumSedasiJantung{},
+			&statusanestesijantung.StatusAnestesiJantung{},
+			&laporanoperasilokalanestesijantung.LaporanOperasiLokalAnestesiJantung{},
 		)
 		if err != nil {
 			log.Printf("Failed to auto migrate: %v", err)
