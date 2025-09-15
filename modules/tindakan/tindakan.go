@@ -137,3 +137,25 @@ type JenisKelaminData struct {
 	Pria   int `json:"pria"`
 	Wanita int `json:"wanita"`
 }
+
+// Struktur untuk menangani duplikasi tindakan
+type TindakanDuplikatResponse struct {
+	TotalDuplikat int                    `json:"total_duplikat"`
+	Data          []TindakanDuplikatData `json:"data"`
+}
+
+type TindakanDuplikatData struct {
+	NoRegistrasi      string     `json:"no_registrasi"`
+	KdTindakan        int64      `json:"kd_tindakan"`
+	DeskripsiTindakan string     `json:"deskripsi_tindakan"`
+	TanggalTindakan   string     `json:"tanggal_tindakan"`
+	JumlahDuplikat    int        `json:"jumlah_duplikat"`
+	Tindakan          []Tindakan `json:"tindakan"`
+}
+
+type TindakanDuplikatFilter struct {
+	NoRegistrasi    string `json:"no_registrasi"`
+	KdTindakan      int64  `json:"kd_tindakan"`
+	TanggalTindakan string `json:"tanggal_tindakan"`
+	KdInstalasi     int64  `json:"kd_instalasi"`
+}
