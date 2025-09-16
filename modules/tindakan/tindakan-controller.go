@@ -22,6 +22,10 @@ type TindakanController interface {
 	GetlistByIdTindakanBersama(ctx *gin.Context)
 	CreateTindakanAsuhanKeperawatan(ctx *gin.Context)
 	GetLaporanTindakan(ctx *gin.Context)
+	GetTindakanDuplikat(ctx *gin.Context)
+	HapusTindakanDuplikat(ctx *gin.Context)
+	CekTindakanDouble(ctx *gin.Context)
+	CekTindakanHariIni(ctx *gin.Context)
 }
 
 type tindakanController struct {
@@ -349,6 +353,159 @@ func (c *tindakanController) GetLaporanTindakan(ctx *gin.Context) {
 	}
 
 	result, err := c.service.GetLaporanTindakan(bulan, tahun, kdUnitLayanan)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, result)
+}
+
+func (c *tindakanController) GetTindakanDuplikat(ctx *gin.Context) {
+	// Ambil parameter dari query string
+	noRegistrasi := ctx.Query("no_registrasi")
+	kdTindakanStr := ctx.Query("kd_tindakan")
+	tanggalTindakan := ctx.Query("tanggal_tindakan")
+	kdInstalasiStr := ctx.Query("kd_instalasi")
+	limitStr := ctx.DefaultQuery("limit", "10")
+	offsetStr := ctx.DefaultQuery("offset", "0")
+
+	// Konversi parameter ke tipe yang sesuai
+	var kdTindakan int64
+	if kdTindakanStr != "" {
+		if k, err := strconv.ParseInt(kdTindakanStr, 10, 64); err == nil {
+			kdTindakan = k
+		}
+	}
+
+	var kdInstalasi int64
+	if kdInstalasiStr != "" {
+		if k, err := strconv.ParseInt(kdInstalasiStr, 10, 64); err == nil {
+			kdInstalasi = k
+		}
+	}
+
+	limit, _ := strconv.Atoi(limitStr)
+	offset, _ := strconv.Atoi(offsetStr)
+
+	// Validasi limit dan offset
+	if limit < 1 {
+		limit = 10
+	}
+	if offset < 0 {
+		offset = 0
+	}
+
+	// Buat filter
+	filter := TindakanDuplikatFilter{
+		NoRegistrasi:    noRegistrasi,
+		KdTindakan:      kdTindakan,
+		TanggalTindakan: tanggalTindakan,
+		KdInstalasi:     kdInstalasi,
+	}
+
+	result, err := c.service.GetTindakanDuplikat(filter, limit, offset)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, result)
+}
+
+func (c *tindakanController) HapusTindakanDuplikat(ctx *gin.Context) {
+	// Ambil parameter dari query string
+	noRegistrasi := ctx.Query("no_registrasi")
+	kdTindakanStr := ctx.Query("kd_tindakan")
+	tanggalTindakan := ctx.Query("tanggal_tindakan")
+
+	// Validasi parameter wajib
+	if noRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "parameter no_registrasi harus diisi"})
+		return
+	}
+	if kdTindakanStr == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "parameter kd_tindakan harus diisi"})
+		return
+	}
+	if tanggalTindakan == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "parameter tanggal_tindakan harus diisi"})
+		return
+	}
+
+	// Konversi kd_tindakan ke int64
+	kdTindakan, err := strconv.ParseInt(kdTindakanStr, 10, 64)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "kd_tindakan harus berupa angka"})
+		return
+	}
+
+	err = c.service.HapusTindakanDuplikat(noRegistrasi, kdTindakan, tanggalTindakan)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"message": "Tindakan duplikat berhasil dihapus",
+		"data": gin.H{
+			"no_registrasi":    noRegistrasi,
+			"kd_tindakan":      kdTindakan,
+			"tanggal_tindakan": tanggalTindakan,
+		},
+	})
+}
+
+func (c *tindakanController) CekTindakanDouble(ctx *gin.Context) {
+	noRegistrasi := ctx.Param("no_registrasi")
+	kdTindakanStr := ctx.Query("kd_tindakan")
+
+	if noRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi harus diisi"})
+		return
+	}
+
+	// Konversi kd_tindakan jika ada
+	var kdTindakan int64
+	if kdTindakanStr != "" {
+		if k, err := strconv.ParseInt(kdTindakanStr, 10, 64); err == nil {
+			kdTindakan = k
+		} else {
+			ctx.JSON(http.StatusBadRequest, gin.H{"error": "kd_tindakan harus berupa angka"})
+			return
+		}
+	}
+
+	// Cek duplikasi dan dapatkan detail
+	result, err := c.service.CekTindakanDoubleWithDetail(noRegistrasi, kdTindakan)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, result)
+}
+
+func (c *tindakanController) CekTindakanHariIni(ctx *gin.Context) {
+	noRegistrasi := ctx.Param("no_registrasi")
+	kdTindakanStr := ctx.Param("kd_tindakan")
+
+	if noRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "parameter no_registrasi harus diisi"})
+		return
+	}
+	if kdTindakanStr == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "parameter kd_tindakan harus diisi"})
+		return
+	}
+
+	kdTindakan, err := strconv.ParseInt(kdTindakanStr, 10, 64)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "kd_tindakan harus berupa angka"})
+		return
+	}
+
+	result, err := c.service.CekTindakanHariIni(noRegistrasi, kdTindakan)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
