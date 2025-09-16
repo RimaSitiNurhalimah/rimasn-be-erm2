@@ -28,22 +28,24 @@ import (
 	catatanedukasiterintegrasipasien "be-erm/modules/catatan_edukasi_terintegrasi_pasien"
 	catatankegiatanpasieninstalasiradioterapi "be-erm/modules/catatan_kegiatan_pasien_instalasi_radioterapi"
 	catatanperkembanganpasienterintegrasi "be-erm/modules/catatan_perkembangan_pasien_terintegrasi"
-	cheklist "be-erm/modules/cheklist_planning_brakhiterapi"
 	ceklistKeselamatanPasienJantung "be-erm/modules/ceklist_keselamatan_pasien_jantung"
-	"be-erm/modules/laporan_icd_10"
+	cheklist "be-erm/modules/cheklist_planning_brakhiterapi"
 	"be-erm/modules/cppt"
 	edukasi_pasien "be-erm/modules/edukasi_pasien_gizi"
-	"be-erm/modules/formulir_rujukan_pindah_penderitaan_tb"
+	evaluasipraanestesijantung "be-erm/modules/evaluasi_pra_anestesi_jantung"
+	formrekonsiliasijantung "be-erm/modules/form_rekonsiliasi_obat_jantung"
 	formulirPembatalanOperasiInstalasiBedahSentralJantung "be-erm/modules/formulir_pembatalan_operasi_instalasi_bedah_sentral_jantung"
+	"be-erm/modules/formulir_rujukan_pindah_penderitaan_tb"
 	"be-erm/modules/hasil_pemeriksaan_laboratorium"
 	screeningtbanak "be-erm/modules/hasil_pemeriksaan_screaning_tb_anak"
 	informedconsent "be-erm/modules/informed_consent"
+	"be-erm/modules/laporan_icd_10"
 	laporanindekspenyakit "be-erm/modules/laporan_indeks_penyakit"
 	laporankematianpenyakit "be-erm/modules/laporan_kematian_penyakit"
 	laporankemenkes "be-erm/modules/laporan_kemenkes"
-	laporanruangan "be-erm/modules/laporan_ruangan"
 	laporanOperasiJantung "be-erm/modules/laporan_operasi_jantung"
 	laporanoperasilokalanestesijantung "be-erm/modules/laporan_operasi_lokal_anestesi_jantung"
+	laporanruangan "be-erm/modules/laporan_ruangan"
 	"be-erm/modules/mini_nutrional_assessment"
 	"be-erm/modules/order_ambulance"
 	orderamhp "be-erm/modules/order_amhp"
@@ -67,6 +69,7 @@ import (
 	"be-erm/modules/skrining_risiko_malnutrisi"
 
 	// pengkajianawalpsikiatri "be-erm/modules/pengkajian_awal_psikiatri"
+	laporanbrakhiterapiovoid "be-erm/modules/laporan_brakhiterapi_ovoid"
 	pengkajianasesmenawalrjpsikologi "be-erm/modules/pengkajian_asesmen_awal_rj_psikologi"
 	pengkajianawalpsikiatri "be-erm/modules/pengkajian_awal_psikiatri"
 	pengkajianharianpasienradiasi "be-erm/modules/pengkajian_harian_pasien_radiasi"
@@ -74,7 +77,6 @@ import (
 	pengkajianpasientiroid "be-erm/modules/pengkajian_pasien_tiroid"
 	pengkajianrawatjalanmata "be-erm/modules/pengkajian_rawat_jalan_mata"
 	pengkajiansebelumsedasijantung "be-erm/modules/pengkajian_sebelum_sedasi_jantung"
-	laporanbrakhiterapiovoid "be-erm/modules/laporan_brakhiterapi_ovoid"
 	"be-erm/modules/peresepan_hemodialisa"
 	"be-erm/modules/rencana_kontrol"
 	"be-erm/modules/rencana_kontrol_pasien_umum"
@@ -111,11 +113,11 @@ import (
 	pengkajianobgin "be-erm/modules/pengkajian_obgin"
 	permintaanpemeriksaanradiologi "be-erm/modules/permintaan_pemeriksaan_radiologi"
 	"be-erm/modules/spri"
+	statusanestesijantung "be-erm/modules/status_anestesi_jantung"
 	statuspasieninstalasiRadioterapi "be-erm/modules/status_pasien_instalasi_radioterapi"
 	suratkontrol "be-erm/modules/surat_kontrol"
 	suratpemeriksaanmata "be-erm/modules/surat_pemeriksaan_mata"
 	suratpengembalianpasienselesairadiasi "be-erm/modules/surat_pengembalian_pasien_selesai_radiasi"
-	statusanestesijantung "be-erm/modules/status_anestesi_jantung"
 	"be-erm/modules/tindakan"
 	tindakan_perawat_v01 "be-erm/modules/tindakan_perawat_v01"
 	triase_v01 "be-erm/modules/triase_v01"
@@ -262,8 +264,9 @@ func (m *modules) Init() {
 	laporanOperasiJantung.NewLaporanOperasiJantungServer(api, m.db, m.nc).Init()
 	pengkajiansebelumsedasijantung.NewPengkajianSebelumSedasiJantungServer(api, m.db, m.nc).Init()
 	statusanestesijantung.NewStatusAnestesiJantungServer(api, m.db, m.nc).Init()
-	laporanoperasilokalanestesijantung.NewLaporanOperasiLokalAnestesiJantungServer(api,m.db, m.nc).Init()
-
+	laporanoperasilokalanestesijantung.NewLaporanOperasiLokalAnestesiJantungServer(api, m.db, m.nc).Init()
+	formrekonsiliasijantung.NewFormRekonsiliasiObatJantungServer(api, m.db, m.nc, m.version).Init()
+	evaluasipraanestesijantung.NewEvaluasiPraAnestesiJantungServer(api, m.db, m.nc, m.version).Init()
 }
 
 type Version interface {
@@ -335,6 +338,8 @@ func (v *version) Run() {
 			&pengkajiansebelumsedasijantung.PengkajianSebelumSedasiJantung{},
 			&statusanestesijantung.StatusAnestesiJantung{},
 			&laporanoperasilokalanestesijantung.LaporanOperasiLokalAnestesiJantung{},
+			&formrekonsiliasijantung.RekonsiliasiObatTransfer{},
+			&evaluasipraanestesijantung.EvaluasiPraAnestesiJantung{},
 		)
 		if err != nil {
 			log.Printf("Failed to auto migrate: %v", err)
