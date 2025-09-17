@@ -87,6 +87,8 @@ import (
 	"be-erm/modules/surat_rujukan"
 	"be-erm/modules/thallasemia"
 	tindakanbrakhiterapiintrakaviter "be-erm/modules/tindakan_brakhiterapi_intrakaviter"
+	tindakanKeperawatanKeseimbanganCairanJantung "be-erm/modules/tindakan_keperawatan_keseimbangan_cairan_jantung"
+	tindakanKeperawatanKebutuhanDasarManusiaJantung "be-erm/modules/tindakan_keperawatan_kebutuhan_dasar_manuasia_jantung"
 	verifikasiclaimbpjs "be-erm/modules/verifikasi_claim_bpjs"
 	"log"
 
@@ -267,6 +269,8 @@ func (m *modules) Init() {
 	laporanoperasilokalanestesijantung.NewLaporanOperasiLokalAnestesiJantungServer(api, m.db, m.nc).Init()
 	formrekonsiliasijantung.NewFormRekonsiliasiObatJantungServer(api, m.db, m.nc, m.version).Init()
 	evaluasipraanestesijantung.NewEvaluasiPraAnestesiJantungServer(api, m.db, m.nc, m.version).Init()
+	tindakanKeperawatanKeseimbanganCairanJantung.NewTindakanKeperawatanKeseimbanganCairanJantungServer(api, m.db, m.nc, m.version).Init()
+	tindakanKeperawatanKebutuhanDasarManusiaJantung.NewTindakanKeperawatanKebutuhanDasarManusiaJantungServer(api, m.db, m.nc, m.version).Init()
 }
 
 type Version interface {
@@ -340,6 +344,7 @@ func (v *version) Run() {
 			&laporanoperasilokalanestesijantung.LaporanOperasiLokalAnestesiJantung{},
 			&formrekonsiliasijantung.RekonsiliasiObatTransfer{},
 			&evaluasipraanestesijantung.EvaluasiPraAnestesiJantung{},
+			&tindakanKeperawatanKeseimbanganCairanJantung.TindakanKeperawatanKeseimbanganCairanJantung{},
 		)
 		if err != nil {
 			log.Printf("Failed to auto migrate: %v", err)
