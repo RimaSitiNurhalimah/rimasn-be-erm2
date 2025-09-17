@@ -12,7 +12,7 @@ type CatatanEdukasiService interface {
 	Create(data *CatatanEdukasiCreate) (*CatatanEdukasi, error)
 	Update(id string, data *CatatanEdukasiUpdate) (*CatatanEdukasi, error)
 	Delete(id string) error
-	GetList(limit, offset, page int, noRegistrasi string, search string, noRm string) ([]CatatanEdukasi, int64, error)
+	GetList(limit, offset, page int, noRegistrasi string, search string, noRm string, id string) ([]CatatanEdukasi, int64, error)
 	GetByID(id string) (*CatatanEdukasi, error)
 	GetByNoRM(noRm string) (*CatatanEdukasi, error)
 	GetByNoRegistrasi(noRegistrasi string) (*CatatanEdukasi, error)
@@ -140,7 +140,7 @@ func (s *catatanEdukasiService) Delete(id string) error {
 	return nil
 }
 
-func (s *catatanEdukasiService) GetList(limit, offset, page int, noRegistrasi string, search string, noRm string) ([]CatatanEdukasi, int64, error) {
+func (s *catatanEdukasiService) GetList(limit, offset, page int, noRegistrasi string, search string, noRm string, id string) ([]CatatanEdukasi, int64, error) {
 	var catatan []CatatanEdukasi
 	var total int64
 
@@ -148,6 +148,10 @@ func (s *catatanEdukasiService) GetList(limit, offset, page int, noRegistrasi st
 
 	if noRm != "" && noRegistrasi == "" {
 		return nil, 0, fmt.Errorf("no registrasi harus diisi jika no rm diisi")
+	}
+
+	if id != "" {
+		query = query.Where("id = ?", id)
 	}
 
 	if noRm != "" && noRegistrasi != "" {
