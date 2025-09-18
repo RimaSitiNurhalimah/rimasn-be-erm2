@@ -57,7 +57,7 @@ type CatatanKeperawatanPeriOperatif struct {
 	TandaVital                           string `json:"tanda_vital" gorm:"type:varchar(200)"`
 	StatusMental                         string `json:"status_mental" gorm:"type:varchar(100)"`
 	NilaiGCS                             string `json:"nilai_gcs" gorm:"type:varchar(50)"`
-	TDHal1                               string `json:"td_hal_1" gorm:"type:varchar(50)"`
+	TDHal1                               string `json:"td_hal_1" gorm:"column:td_hal_1;type:varchar(50)"`
 	RR                                   string `json:"rr" gorm:"type:varchar(50)"`
 	Suhu                                 string `json:"suhu" gorm:"type:varchar(50)"`
 	SkorNyeri                            string `json:"skor_nyeri" gorm:"type:varchar(50)"`
