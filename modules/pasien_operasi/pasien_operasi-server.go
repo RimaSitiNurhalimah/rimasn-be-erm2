@@ -60,6 +60,6 @@ func (s *PasienOperasiServer) Init() {
 		orderRadiologi.PUT("/update-dokter-operator-lima", controller.UpdateDokterOperatorLima)
 		orderRadiologi.PUT("/update-dokter-operator-by-number", controller.UpdateDokterOperatorByNumber)
 		orderRadiologi.GET("/laporan-tahunan/:tahun", controller.GenerateLaporanTahunan)
-
+		orderRadiologi.GET("/laporan", controller.GenerateLaporanRL36)
 	}
 }

@@ -748,3 +748,49 @@ func (c *PasienOperasiController) GenerateLaporanTahunan(ctx *gin.Context) {
 		"data":    result,
 	})
 }
+
+func (c *PasienOperasiController) GenerateLaporanRL36(ctx *gin.Context) {
+	tahun := ctx.Query("tahun")
+	bulan := ctx.Query("bulan")
+
+	if tahun == "" || bulan == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Parameter tahun dan bulan tidak boleh kosong"})
+		return
+	}
+
+	// Validasi format tahun (4 digit)
+	if len(tahun) != 4 {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format tahun harus 4 digit (contoh: 2024)"})
+		return
+	}
+
+	// Mapping nama bulan Indonesia ke format numerik
+	bulanMap := map[string]string{
+		"Januari": "01", "Februari": "02", "Maret": "03", "April": "04",
+		"Mei": "05", "Juni": "06", "Juli": "07", "Agustus": "08",
+		"September": "09", "Oktober": "10", "November": "11", "Desember": "12",
+	}
+
+	// Konversi nama bulan ke format numerik
+	bulanNumerik, exists := bulanMap[bulan]
+	if !exists {
+		// Jika bukan nama bulan, coba validasi sebagai angka 1-12
+		bulanInt, err := strconv.Atoi(bulan)
+		if err != nil || bulanInt < 1 || bulanInt > 12 {
+			ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format bulan tidak valid. Gunakan nama bulan (Januari-Desember)"})
+			return
+		}
+		bulanNumerik = fmt.Sprintf("%02d", bulanInt)
+	}
+
+	c.logger.Printf("Menerima request generate laporan RL 3.6 untuk tahun: %s, bulan: %s (%s)", tahun, bulan, bulanNumerik)
+
+	result, err := c.service.GenerateLaporanRL36(tahun, bulanNumerik, bulan)
+	if err != nil {
+		c.logger.Printf("Error generate laporan RL 3.6: %v", err)
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, result)
+}

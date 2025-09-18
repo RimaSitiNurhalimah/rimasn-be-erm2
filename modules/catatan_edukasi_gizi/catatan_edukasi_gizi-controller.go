@@ -68,8 +68,9 @@ func (c *CatatanEdukasiController) GetList(ctx *gin.Context) {
 	noRegistrasi := ctx.Query("no_registrasi")
 	search := ctx.Query("search")
 	noRm := ctx.Query("no_rm")
+	id := ctx.Query("id")
 
-	catatan, totalRow, err := c.service.GetList(limit, offset, page, noRegistrasi, search, noRm)
+	catatan, totalRow, err := c.service.GetList(limit, offset, page, noRegistrasi, search, noRm, id)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
