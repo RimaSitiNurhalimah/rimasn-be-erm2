@@ -12,10 +12,9 @@ type PermintaanMakananService interface {
 	Create(data *PermintaanMakananCreate) (*PermintaanMakanan, error)
 	Update(nomorOrder string, data *PermintaanMakananUpdate) (*PermintaanMakanan, error)
 	Delete(nomorOrder string) error
-	GetList(limit, offset, page int, ruangRawat string, search string) ([]PermintaanMakanan, int64, error)
-	GetByNomorOrder(nomorOrder string) (*PermintaanMakananResponse, error)
+	GetList(limit, offset, page int, ruangRawat string, search string, kdpetugasmedis int64) ([]PermintaanMakanan, int64, error)
+	GetByNomorOrder(nomorOrder string, kdPetugasMedis int64) (*PermintaanMakananResponse, error)
 	GetByRuangRawat(ruangRawat string) ([]PermintaanMakanan, error)
-
 	CreatePasien(data *PasienPermintaanGiziCreate) (*PasienPermintaanGizi, error)
 	UpdatePasien(id string, data *PasienPermintaanGiziUpdate) (*PasienPermintaanGizi, error)
 	DeletePasien(nomorOrder string) error
@@ -51,13 +50,16 @@ func (s *permintaanMakananService) Create(input *PermintaanMakananCreate) (*Perm
 	nomorOrder := now.Format("20060102150405")
 
 	permintaan := &PermintaanMakanan{
-		NomorOrder:   nomorOrder,
-		Tanggal:      input.Tanggal,
-		RuangRawat:   input.RuangRawat,
-		Kapasitas:    input.Kapasitas,
-		TanggalCetak: input.TanggalCetak,
-		CreatedAt:    now,
-		UpdatedAt:    now,
+		NomorOrder:       nomorOrder,
+		Tanggal:          input.Tanggal,
+		RuangRawat:       input.RuangRawat,
+		Kapasitas:        input.Kapasitas,
+		TanggalCetak:     input.TanggalCetak,
+		KDPetugasMedis:   input.KDPetugasMedis,
+		TipePetugasMedis: input.TipePetugasMedis,
+		NamaPetugasMedis: input.TipePetugasMedis,
+		CreatedAt:        now,
+		UpdatedAt:        now,
 	}
 
 	if err := s.db.Create(permintaan).Error; err != nil {
@@ -78,6 +80,9 @@ func (s *permintaanMakananService) Update(nomorOrder string, input *PermintaanMa
 	permintaan.RuangRawat = input.RuangRawat
 	permintaan.Kapasitas = input.Kapasitas
 	permintaan.TanggalCetak = input.TanggalCetak
+	permintaan.KDPetugasMedis = input.KDPetugasMedis
+	permintaan.NamaPetugasMedis = input.NamaPetugasMedis
+	permintaan.TipePetugasMedis = input.TipePetugasMedis
 	permintaan.UpdatedAt = time.Now()
 
 	if err := s.db.Save(&permintaan).Error; err != nil {
@@ -123,7 +128,7 @@ func (s *permintaanMakananService) Delete(nomorOrder string) error {
 	return nil
 }
 
-func (s *permintaanMakananService) GetList(limit, offset, page int, ruangRawat string, search string) ([]PermintaanMakanan, int64, error) {
+func (s *permintaanMakananService) GetList(limit, offset, page int, ruangRawat string, search string, kdPetugasMedis int64) ([]PermintaanMakanan, int64, error) {
 	var permintaan []PermintaanMakanan
 	var total int64
 
@@ -131,6 +136,10 @@ func (s *permintaanMakananService) GetList(limit, offset, page int, ruangRawat s
 
 	if ruangRawat != "" {
 		query = query.Where("ruang_rawat = ?", ruangRawat)
+	}
+
+	if kdPetugasMedis != 0 {
+		query = query.Where("kd_petugas_medis = ?", kdPetugasMedis)
 	}
 
 	if search != "" {
@@ -150,10 +159,16 @@ func (s *permintaanMakananService) GetList(limit, offset, page int, ruangRawat s
 	return permintaan, total, nil
 }
 
-func (s *permintaanMakananService) GetByNomorOrder(nomorOrder string) (*PermintaanMakananResponse, error) {
+func (s *permintaanMakananService) GetByNomorOrder(nomorOrder string, kdPetugasMedis int64) (*PermintaanMakananResponse, error) {
 	// Get permintaan makanan
+	if kdPetugasMedis != 0 {
+		s.db = s.db.Where("kd_petugas_medis = ?", kdPetugasMedis)
+	}
 	var permintaan PermintaanMakanan
 	if err := s.db.Where("nomor_order = ?", nomorOrder).First(&permintaan).Error; err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return nil, fmt.Errorf("data permintaan makanan dengan nomor order %s tidak ditemukan: %w", nomorOrder, err)
+		}
 		return nil, fmt.Errorf("data permintaan makanan dengan nomor order %s tidak ditemukan: %w", nomorOrder, err)
 	}
 
@@ -170,6 +185,9 @@ func (s *permintaanMakananService) GetByNomorOrder(nomorOrder string) (*Perminta
 		RuangRawat:           permintaan.RuangRawat,
 		Kapasitas:            permintaan.Kapasitas,
 		TanggalCetak:         permintaan.TanggalCetak,
+		KDPetugasMedis:       permintaan.KDPetugasMedis,
+		NamaPetugasMedis:     permintaan.NamaPetugasMedis,
+		TipePetugasMedis:     permintaan.TipePetugasMedis,
 		PasienPermintaanGizi: pasien,
 	}
 

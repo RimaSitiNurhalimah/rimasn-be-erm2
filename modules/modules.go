@@ -29,6 +29,8 @@ import (
 	catatankegiatanpasieninstalasiradioterapi "be-erm/modules/catatan_kegiatan_pasien_instalasi_radioterapi"
 	catatanperkembanganpasienterintegrasi "be-erm/modules/catatan_perkembangan_pasien_terintegrasi"
 	cheklist "be-erm/modules/cheklist_planning_brakhiterapi"
+	"be-erm/modules/laporan_icd_10"
+
 	"be-erm/modules/cppt"
 	edukasi_pasien "be-erm/modules/edukasi_pasien_gizi"
 	"be-erm/modules/formulir_rujukan_pindah_penderitaan_tb"
@@ -117,6 +119,12 @@ import (
 	triase_v01 "be-erm/modules/triase_v01"
 	pengkajianrisikojatuhdewasa "be-erm/modules/pengkajian_risiko_jatuh_dewasa"
 	formulirgeneralconsent "be-erm/modules/formulir_general_consent"
+	suratmasukkeperawatan  "be-erm/modules/surat_masuk_keperawatan"
+	lembarkonsultasi "be-erm/modules/lembar_konsultasi"
+	catatanedukasiterintegrasipasienkeluarga "be-erm/modules/catatan_edukasi_terintegrasi_pasien_keluarga"
+	formulirpembatalanoperasi "be-erm/modules/formulir_pembatalan_operasi"
+	catatankeperawatanperioperatif "be-erm/modules/catatan_keperawatan_peri_operatif"
+	cheklistkeselamatanpasien "be-erm/modules/cheklist_keselamatan_pasien"
 
 
 	"github.com/gin-gonic/gin"
@@ -249,6 +257,8 @@ func (m *modules) Init() {
 	skrining_risiko_malnutrisi.NewSkriningRisikoMalnutrisiServer(api, m.db).Init()
 	suratpemeriksaanmata.NewSuratPemeriksaanMataServer(api, m.db).Init()
 	permintaan_makanan.NewPermintaanMakananServer(api, m.db).Init()
+	laporan_icd_10.NewLaporanIcd10Server(api, m.db).Init()
+
 	pengkajianobgin.NewPengkajianobginServer(api, m.db).Init()
 	pengkajianrawatjalanmata.NewPengkajianRawatJalanMataServer(api, m.db, m.nc).Init()
 	asesmenpopulasikhususgangguanemosional.NewAsesmenPopulasiKhususGangguanEmosionalServer(api, m.db).Init()
@@ -259,6 +269,13 @@ func (m *modules) Init() {
 	ringkasanmasukkeluarpasienrawatinap.NewRingkasanMasukKeluarPasienRawatInapServer(api, m.db).Init()
 	pengkajianrisikojatuhdewasa.NewPengkajianRisikoJatuhDewasaServer(api, m.db).Init()
 	formulirgeneralconsent.NewFormulirGeneralConsentServer(api, m.db).Init()
+	suratmasukkeperawatan.NewSuratMasukKeperawatanServer(api, m.db).Init()
+	lembarkonsultasi.NewLembarKonsultasiServer(api, m.db).Init()
+	catatanedukasiterintegrasipasienkeluarga.NewCatatanEdukasiTerintegrasiPasienKeluargaServer(api, m.db).Init()
+	formulirpembatalanoperasi.NewFormulirPembatalanOperasiServer(api, m.db).Init()
+	catatankeperawatanperioperatif.NewCatatanKeperawatanPeriOperatifServer(api,m.db).Init()
+	cheklistkeselamatanpasien.NewCheklistKeselamatanPasienServer(api, m.db).Init()
+	
 }
 
 type Version interface {
@@ -328,7 +345,14 @@ func (v *version) Run() {
 			&ringkasanmasukkeluarpasienrawatinap.RingkasanMasukKeluarPasienRawatInap{},
 			&pengkajianrisikojatuhdewasa.PengkajianRisikoJatuhDewasa{},
 			&formulirgeneralconsent.FormulirGeneralConsent{},
-			
+			&asesmendokterpolitht.AsesmenDokterPoliTht{},
+			&blankorujukanrsLainJantung.BlankoRujukanRsLainJantung{},
+			&suratmasukkeperawatan.SuratMasukKeperawatan{},
+			&lembarkonsultasi.LembarKonsultasi{},
+			&catatanedukasiterintegrasipasienkeluarga.CatatanEdukasiTerintegrasiPasienKeluarga{},
+			&formulirpembatalanoperasi.FormulirPembatalanOperasi{},
+			&catatankeperawatanperioperatif.CatatanKeperawatanPeriOperatif{},
+			&cheklistkeselamatanpasien.CheklistKeselamatanPasien{},
 		)
 		if err != nil {
 			log.Printf("Failed to auto migrate: %v", err)

@@ -158,9 +158,7 @@ func (s *laporanKematianPenyakitService) GetLaporanKematianPenyakit(bulan, tahun
 		`
 	}
 
-	// Query utama yang berbeda untuk rawat jalan vs instalasi lain
 	if kdInstalasi == 1 {
-		// Rawat jalan - tampilkan 10 penyakit dengan jumlah pasien terbanyak (semua hidup)
 		query += `
 			grouped_data AS (
 				SELECT 
