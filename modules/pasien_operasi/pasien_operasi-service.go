@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log"
 	"os"
+	"sort"
 	"strings"
 	"time"
 
@@ -40,6 +41,7 @@ type PasienOperasiService interface {
 	UpdateDokterOperatorByNumber(nomorOrder string, input *UpdateDokterOperatorByNumber) (*PasienOperasi, error)
 	PublishStatusOperasi(input *PublishStatusOperasi) error
 	GenerateLaporanTahunan(tahun string, limitTop int, includeDetail bool) (*LaporanTahunanOperasi, error)
+	GenerateLaporanRL36(tahun, bulan, bulanAsli string) (*LaporanRL36Pembedahan, error)
 }
 
 type pasienOperasiService struct {
@@ -1186,6 +1188,138 @@ func (s *pasienOperasiService) GenerateLaporanTahunan(tahun string, limitTop int
 
 	s.logger.Printf("Berhasil generate laporan tahunan untuk tahun %s: %d operasi, %d jenis operasi",
 		tahun, totalOperasi, len(topOperasi))
+
+	return laporan, nil
+}
+
+func (s *pasienOperasiService) GenerateLaporanRL36(tahun, bulan, bulanAsli string) (*LaporanRL36Pembedahan, error) {
+	startTime := time.Now()
+	s.logger.Printf("Memulai generate laporan RL 3.6 Pembedahan untuk tahun: %s, bulan: %s (%s)", tahun, bulanAsli, bulan)
+
+	// Mapping spesialisasi berdasarkan nama unit layanan atau dokter operator
+	spesialisasiMap := map[string]string{
+		"BEDAH":            "Bedah",
+		"OBSTETRI":         "Obstetrik & Ginekologi",
+		"GYNEKOLOGI":       "Obstetrik & Ginekologi",
+		"SARAF":            "Bedah Saraf",
+		"NEURO":            "Bedah Saraf",
+		"THT":              "THT",
+		"MATA":             "Mata",
+		"GIGI":             "Gigi & Mulut",
+		"ORAL":             "Gigi & Mulut",
+		"ANAK":             "Bedah Anak",
+		"PEDIATRI":         "Bedah Anak",
+		"JANTUNG":          "Kardiovaskuler",
+		"CARDIO":           "Kardiovaskuler",
+		"ORTHOPEDI":        "Bedah Orthopedi",
+		"ORTOPEDI":         "Bedah Orthopedi",
+		"THORAK":           "Thorak",
+		"THORAX":           "Thorak",
+		"GASTRO":           "Digestive",
+		"GASTROENTEROLOGI": "Digestive",
+		"UROLOGI":          "Urologi",
+		"UROLOGY":          "Urologi",
+	}
+
+	// Query yang dioptimasi untuk performa lebih cepat
+	// Menggunakan nama_unit_layanan sebagai sumber data spesialisasi
+	query := `
+		SELECT 
+			nama_unit_layanan as spesialisasi,
+			golongan_operasi,
+			COUNT(*) as jumlah
+		FROM erm.pasien_operasi
+		WHERE tanggal_operasi_disetujui LIKE ?
+		AND status_order != ''
+		AND tanggal_operasi_disetujui IS NOT NULL
+		AND golongan_operasi IS NOT NULL
+		AND nama_unit_layanan IS NOT NULL
+		GROUP BY nama_unit_layanan, golongan_operasi
+		ORDER BY spesialisasi, golongan_operasi
+	`
+
+	// Format parameter untuk LIKE query (YYYY-MM-%)
+	likeFilter := tahun + "-" + bulan + "-%"
+	rows, err := s.database.Raw(query, likeFilter).Rows()
+	if err != nil {
+		s.logger.Printf("Error mengambil data operasi: %v", err)
+		return nil, fmt.Errorf("gagal mengambil data operasi: %v", err)
+	}
+	defer rows.Close()
+
+	// Map untuk menyimpan data per spesialisasi dengan pre-allocated capacity
+	dataMap := make(map[string]*DataSpesialisasiRL36, 15) // Pre-allocate untuk ~15 spesialisasi
+
+	for rows.Next() {
+		var spesialisasi, golonganOperasi string
+		var jumlah int64
+
+		if err := rows.Scan(&spesialisasi, &golonganOperasi, &jumlah); err != nil {
+			s.logger.Printf("Error scan data: %v", err)
+			continue
+		}
+
+		// Normalisasi nama spesialisasi
+		normalizedSpesialisasi := spesialisasi // Gunakan nama asli jika tidak ada mapping
+		for key, value := range spesialisasiMap {
+			if strings.Contains(strings.ToUpper(spesialisasi), key) {
+				normalizedSpesialisasi = value
+				break
+			}
+		}
+
+		// Inisialisasi data jika belum ada
+		if _, exists := dataMap[normalizedSpesialisasi]; !exists {
+			dataMap[normalizedSpesialisasi] = &DataSpesialisasiRL36{
+				JenisSpesialisasi: normalizedSpesialisasi,
+			}
+		}
+
+		// Tambahkan ke golongan operasi yang sesuai
+		switch strings.ToUpper(golonganOperasi) {
+		case "KHUSUS":
+			dataMap[normalizedSpesialisasi].Khusus += jumlah
+		case "BESAR":
+			dataMap[normalizedSpesialisasi].Besar += jumlah
+		case "SEDANG":
+			dataMap[normalizedSpesialisasi].Sedang += jumlah
+		case "KECIL":
+			dataMap[normalizedSpesialisasi].Kecil += jumlah
+		default:
+			// Jika golongan operasi tidak dikenali, masukkan ke khusus
+			dataMap[normalizedSpesialisasi].Khusus += jumlah
+		}
+
+		dataMap[normalizedSpesialisasi].Total += jumlah
+	}
+
+	// Konversi map ke slice dengan optimasi memory
+	dataSpesialisasi := make([]DataSpesialisasiRL36, 0, len(dataMap))
+
+	no := 1
+	for _, data := range dataMap {
+		data.No = no
+		dataSpesialisasi = append(dataSpesialisasi, *data)
+		no++
+	}
+
+	// Urutkan berdasarkan total operasi (descending) dengan sort.Slice yang lebih efisien
+	sort.Slice(dataSpesialisasi, func(i, j int) bool {
+		return dataSpesialisasi[i].Total > dataSpesialisasi[j].Total
+	})
+
+	// Update nomor urut setelah sorting
+	for i := range dataSpesialisasi {
+		dataSpesialisasi[i].No = i + 1
+	}
+
+	laporan := &LaporanRL36Pembedahan{
+		DataSpesialisasi: dataSpesialisasi,
+	}
+
+	elapsed := time.Since(startTime)
+	s.logger.Printf("Berhasil generate laporan RL 3.6 untuk tahun %s bulan %s: %d spesialisasi (waktu: %v)",
+		tahun, bulan, len(dataSpesialisasi), elapsed)
 
 	return laporan, nil
 }
