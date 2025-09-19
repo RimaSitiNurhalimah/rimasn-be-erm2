@@ -32,6 +32,13 @@ func (s *LaporanRanapSirsService) GenerateLaporanRL32(filter RequestFilter, page
 		limit = 100
 	}
 
+	// Hitung pasien awal bulan (sisa dari bulan sebelumnya)
+	pasienAwalBulanData, err := s.getPasienAwalBulanData(filter.Bulan, filter.Tahun)
+	if err != nil {
+		fmt.Printf("Warning: Gagal mendapatkan data pasien awal bulan: %v\n", err)
+		pasienAwalBulanData = make(map[string]int)
+	}
+
 	// Ambil data laporan ranap SIRS menggunakan query yang diberikan
 	sirsData, err := s.getLaporanRanapSirsData(filter.Bulan, filter.Tahun)
 	if err != nil {
@@ -39,7 +46,7 @@ func (s *LaporanRanapSirsService) GenerateLaporanRL32(filter RequestFilter, page
 	}
 
 	// Konversi data SIRS ke format response yang diharapkan
-	allData := s.convertSirsDataToJenisPelayananRanapData(sirsData)
+	allData := s.convertSirsDataToJenisPelayananRanapData(sirsData, pasienAwalBulanData)
 
 	// Hitung total row
 	totalRow := len(allData)
@@ -271,6 +278,88 @@ func (s *LaporanRanapSirsService) getLaporanRanapSirsData(bulan, tahun int) ([]m
 	return results, nil
 }
 
+// getPasienAwalBulanData menghitung pasien awal bulan (sisa dari bulan sebelumnya)
+func (s *LaporanRanapSirsService) getPasienAwalBulanData(bulan, tahun int) (map[string]int, error) {
+	// Hitung bulan dan tahun sebelumnya
+	bulanSebelumnya := bulan - 1
+	tahunSebelumnya := tahun
+
+	if bulanSebelumnya == 0 {
+		bulanSebelumnya = 12
+		tahunSebelumnya = tahun - 1
+	}
+
+	// Format untuk query bulan sebelumnya
+	bulanSebelumnyaStr := fmt.Sprintf("%02d", bulanSebelumnya)
+	tahunSebelumnyaStr := fmt.Sprintf("%04d", tahunSebelumnya)
+
+	// Format untuk query bulan saat ini (untuk mencari yang belum pulang)
+	bulanSaatIniStr := fmt.Sprintf("%02d", bulan)
+	tahunSaatIniStr := fmt.Sprintf("%04d", tahun)
+
+	query := `
+		SELECT 
+			prj.unit_layanan,
+			COUNT(*) as pasien_awal_bulan
+		FROM erm.pasien_rawat_inap prj
+		WHERE prj.status_layanan <> 'batal'
+		AND prj.status_kedatangan = true
+		AND prj.tanggal_registrasi LIKE ?
+		AND (
+			-- Pasien yang registrasi di bulan sebelumnya dan belum pulang sampai akhir bulan
+			(prj.tanggal_pulang IS NULL OR prj.tanggal_pulang = '' OR 
+			 TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') > TO_DATE(?, 'YYYY-MM-DD'))
+			OR
+			-- Pasien yang registrasi di bulan sebelumnya dan pulang di bulan saat ini
+			(prj.tanggal_pulang IS NOT NULL AND prj.tanggal_pulang <> '' AND
+			 prj.tanggal_pulang LIKE ?)
+		)
+		GROUP BY prj.unit_layanan
+		ORDER BY prj.unit_layanan
+	`
+
+	// Pattern untuk bulan sebelumnya
+	likeFilterSebelumnya := fmt.Sprintf("%s-%s-%s", "%", bulanSebelumnyaStr, tahunSebelumnyaStr)
+
+	// Tanggal akhir bulan sebelumnya
+	tanggalAkhirBulanSebelumnya := fmt.Sprintf("%s-%s-31", tahunSebelumnyaStr, bulanSebelumnyaStr)
+	if bulanSebelumnya == 2 {
+		// Februari - cek tahun kabisat
+		if tahunSebelumnya%4 == 0 && (tahunSebelumnya%100 != 0 || tahunSebelumnya%400 == 0) {
+			tanggalAkhirBulanSebelumnya = fmt.Sprintf("%s-02-29", tahunSebelumnyaStr)
+		} else {
+			tanggalAkhirBulanSebelumnya = fmt.Sprintf("%s-02-28", tahunSebelumnyaStr)
+		}
+	} else if bulanSebelumnya == 4 || bulanSebelumnya == 6 || bulanSebelumnya == 9 || bulanSebelumnya == 11 {
+		tanggalAkhirBulanSebelumnya = fmt.Sprintf("%s-%s-30", tahunSebelumnyaStr, bulanSebelumnyaStr)
+	}
+
+	// Pattern untuk bulan saat ini (untuk yang pulang di bulan saat ini)
+	likeFilterSaatIni := fmt.Sprintf("%s-%s-%s", "%", bulanSaatIniStr, tahunSaatIniStr)
+
+	rows, err := s.db.Raw(query, likeFilterSebelumnya, tanggalAkhirBulanSebelumnya, likeFilterSaatIni).Rows()
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	pasienAwalBulanMap := make(map[string]int)
+
+	for rows.Next() {
+		var unitLayanan string
+		var pasienAwalBulan int
+
+		err := rows.Scan(&unitLayanan, &pasienAwalBulan)
+		if err != nil {
+			return nil, err
+		}
+
+		pasienAwalBulanMap[unitLayanan] = pasienAwalBulan
+	}
+
+	return pasienAwalBulanMap, nil
+}
+
 // convertToInt helper function untuk konversi interface{} ke int
 func convertToInt(value interface{}) int {
 	switch v := value.(type) {
@@ -295,7 +384,7 @@ func convertToInt(value interface{}) int {
 }
 
 // convertSirsDataToJenisPelayananRanapData mengkonversi data SIRS ke format JenisPelayananRanapData
-func (s *LaporanRanapSirsService) convertSirsDataToJenisPelayananRanapData(sirsData []map[string]interface{}) []JenisPelayananRanapData {
+func (s *LaporanRanapSirsService) convertSirsDataToJenisPelayananRanapData(sirsData []map[string]interface{}, pasienAwalBulanData map[string]int) []JenisPelayananRanapData {
 	var data []JenisPelayananRanapData
 
 	for i, item := range sirsData {
@@ -322,10 +411,17 @@ func (s *LaporanRanapSirsService) convertSirsDataToJenisPelayananRanapData(sirsD
 		kelas3 := convertToInt(item["kelas_3"])
 		kelasKhusus := convertToInt(item["kelas_khusus"])
 
+		// Ambil data pasien awal bulan untuk unit layanan ini
+		pasienAwalBulan := 0
+		if val, exists := pasienAwalBulanData[jenisPelayanan]; exists {
+			pasienAwalBulan = val
+		}
+
 		// Buat data JenisPelayananRanapData
 		jenisPelayananData := JenisPelayananRanapData{
 			No:                i + 1, // Mulai dari 1
 			JenisPelayanan:    jenisPelayanan,
+			PasienAwalBulan:   pasienAwalBulan,
 			PasienMasuk:       pasienMasuk,
 			PasienKeluarHidup: pasienKeluarHidup,
 			PasienLakiLakiKeluarMati: PasienKeluarMatiData{
@@ -584,71 +680,6 @@ func (s *LaporanRanapSirsService) updateLaporanData(laporan *LaporanRanapSirsRL3
 			laporan.Data[index].PasienKeluarHidup++
 		}
 	}
-}
-
-// calculatePasienAwalBulan menghitung pasien awal bulan dari data pasien rawat inap
-func (s *LaporanRanapSirsService) calculatePasienAwalBulan(laporan *LaporanRanapSirsRL32Response, bulan, tahun int) {
-	// Ambil data pasien yang masih aktif di akhir bulan sebelumnya
-	pasienAwalBulanData, err := s.getPasienAwalBulanData(bulan, tahun)
-	if err != nil {
-		return
-	}
-
-	// Hitung pasien awal bulan per unit layanan
-	for _, pasien := range pasienAwalBulanData {
-		unitIndex := s.getUnitLayananIndex(laporan.Data, pasien.UnitLayanan)
-		if unitIndex >= 0 && unitIndex < len(laporan.Data) {
-			laporan.Data[unitIndex].PasienAwalBulan++
-
-			// Hitung lama dirawat dan hari perawatan untuk pasien awal bulan
-			lamaDirawat := s.calculateLamaDirawat(pasien.TanggalRegistrasi, pasien.TanggalPulang, pasien.TanggalMeninggal)
-			hariPerawatan := s.calculateHariPerawatan(pasien.TanggalRegistrasi, pasien.TanggalPulang, pasien.TanggalMeninggal, pasien.Kelas, pasien.KategoriKamar)
-
-			// Update data lama dirawat dan hari perawatan
-			laporan.Data[unitIndex].JumlahLamaDirawat += lamaDirawat
-			laporan.Data[unitIndex].JumlahHariPerawatan += hariPerawatan.Total
-
-			// Update rincian hari perawatan per kelas
-			laporan.Data[unitIndex].RincianHariPerawatan.VVIP += hariPerawatan.VVIP
-			laporan.Data[unitIndex].RincianHariPerawatan.VIP += hariPerawatan.VIP
-			laporan.Data[unitIndex].RincianHariPerawatan.KelasI += hariPerawatan.KelasI
-			laporan.Data[unitIndex].RincianHariPerawatan.KelasII += hariPerawatan.KelasII
-			laporan.Data[unitIndex].RincianHariPerawatan.KelasIII += hariPerawatan.KelasIII
-			laporan.Data[unitIndex].RincianHariPerawatan.KelasKhusus += hariPerawatan.KelasKhusus
-			laporan.Data[unitIndex].RincianHariPerawatan.Total += hariPerawatan.Total
-		}
-	}
-}
-
-// getPasienAwalBulanData mengambil data pasien yang masih aktif di akhir bulan sebelumnya
-func (s *LaporanRanapSirsService) getPasienAwalBulanData(bulan, tahun int) ([]PasienRawatInapData, error) {
-	var data []PasienRawatInapData
-
-	// Hitung tanggal akhir bulan sebelumnya
-	bulanSebelumnya := bulan - 1
-	tahunSebelumnya := tahun
-	if bulanSebelumnya <= 0 {
-		bulanSebelumnya = 12
-		tahunSebelumnya = tahun - 1
-	}
-
-	// Ambil data pasien yang registrasi sebelum bulan laporan dan belum pulang
-	bulanStr := fmt.Sprintf("%02d", bulanSebelumnya)
-	tahunStr := fmt.Sprintf("%04d", tahunSebelumnya)
-
-	// Pattern untuk bulan dan tahun di berbagai posisi untuk tanggal_registrasi
-	pattern1 := fmt.Sprintf("%s-%s-%s", "%", bulanStr, tahunStr) // DD-MM-YYYY
-	pattern2 := fmt.Sprintf("%s/%s/%s", "%", bulanStr, tahunStr) // DD/MM/YYYY
-	pattern3 := fmt.Sprintf("%s-%s%s", tahunStr, bulanStr, "%")  // YYYY-MM-DD
-	pattern4 := fmt.Sprintf("%s/%s%s", tahunStr, bulanStr, "%")  // YYYY/MM/DD
-
-	err := s.db.Table("erm.pasien_rawat_inap").
-		Select("no_registrasi, jenis_kelamin, tanggal_registrasi, tanggal_pulang, tanggal_meninggal, status_pulang, status_layanan, selesai_dengan, unit_layanan, nama_instalasi, kelas, kategori_kamar, created_at, updated_at").
-		Where("(tanggal_registrasi LIKE ? OR tanggal_registrasi LIKE ? OR tanggal_registrasi LIKE ? OR tanggal_registrasi LIKE ?) AND (tanggal_pulang IS NULL OR tanggal_pulang = '' OR tanggal_pulang = '0000-00-00') AND (tanggal_meninggal IS NULL OR tanggal_meninggal = '' OR tanggal_meninggal = '0000-00-00') AND unit_layanan IS NOT NULL AND unit_layanan != '' AND status_kedatangan = true",
-			pattern1, pattern2, pattern3, pattern4).
-		Find(&data).Error
-
-	return data, err
 }
 
 // calculatePasienAkhirBulan menghitung pasien akhir bulan
