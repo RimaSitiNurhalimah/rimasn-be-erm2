@@ -19,7 +19,18 @@ func NewLaporanRanapSirsService(db *gorm.DB) *LaporanRanapSirsService {
 }
 
 // GenerateLaporanRL32 menghasilkan laporan RL 3.2
-func (s *LaporanRanapSirsService) GenerateLaporanRL32(filter RequestFilter) (*LaporanRanapSirsRL32Response, error) {
+func (s *LaporanRanapSirsService) GenerateLaporanRL32(filter RequestFilter, page, limit int) (*LaporanRanapSirsRL32Response, error) {
+	// Validasi parameter pagination
+	if page < 1 {
+		page = 1
+	}
+	if limit < 1 {
+		limit = 10
+	}
+	if limit > 100 {
+		limit = 100
+	}
+
 	// Ambil data laporan ranap SIRS menggunakan query yang diberikan
 	sirsData, err := s.getLaporanRanapSirsData(filter.Bulan, filter.Tahun)
 	if err != nil {
@@ -27,9 +38,35 @@ func (s *LaporanRanapSirsService) GenerateLaporanRL32(filter RequestFilter) (*La
 	}
 
 	// Konversi data SIRS ke format response yang diharapkan
+	allData := s.convertSirsDataToJenisPelayananRanapData(sirsData)
+
+	// Hitung total row
+	totalRow := len(allData)
+
+	// Hitung offset untuk pagination
+	offset := (page - 1) * limit
+
+	// Ambil data sesuai pagination
+	var paginatedData []JenisPelayananRanapData
+	if offset < len(allData) {
+		end := offset + limit
+		if end > len(allData) {
+			end = len(allData)
+		}
+		paginatedData = allData[offset:end]
+	} else {
+		paginatedData = []JenisPelayananRanapData{}
+	}
+
+	// Update nomor urut untuk data yang dipaginasi
+	for i := range paginatedData {
+		paginatedData[i].No = offset + i + 1
+	}
+
 	laporan := &LaporanRanapSirsRL32Response{
 		BulanTahun: fmt.Sprintf("%d-%02d", filter.Tahun, filter.Bulan),
-		Data:       s.convertSirsDataToJenisPelayananRanapData(sirsData),
+		Data:       paginatedData,
+		TotalRow:   totalRow,
 	}
 
 	return laporan, nil
@@ -311,7 +348,7 @@ func (s *LaporanRanapSirsService) convertSirsDataToJenisPelayananRanapData(sirsD
 
 		// Buat data JenisPelayananRanapData
 		jenisPelayananData := JenisPelayananRanapData{
-			No:                21 + i, // Mulai dari 21
+			No:                i + 1, // Mulai dari 1
 			JenisPelayanan:    jenisPelayanan,
 			PasienMasuk:       pasienMasuk,
 			PasienKeluarHidup: pasienKeluarHidup,

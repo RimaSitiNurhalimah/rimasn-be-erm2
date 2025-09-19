@@ -20,6 +20,8 @@ func NewLaporanRanapSirsController(service *LaporanRanapSirsService) *LaporanRan
 func (c *LaporanRanapSirsController) GetLaporanRL32(ctx *gin.Context) {
 	bulanStr := ctx.Query("bulan")
 	tahunStr := ctx.Query("tahun")
+	pageStr := ctx.DefaultQuery("page", "1")
+	limitStr := ctx.DefaultQuery("limit", "10")
 
 	if bulanStr == "" || tahunStr == "" {
 		ctx.JSON(http.StatusBadRequest, gin.H{
@@ -53,12 +55,31 @@ func (c *LaporanRanapSirsController) GetLaporanRL32(ctx *gin.Context) {
 		return
 	}
 
+	// Konversi page dan limit ke int
+	page, err := strconv.Atoi(pageStr)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{
+			"error":   "Parameter page tidak valid",
+			"message": "Page harus berupa angka",
+		})
+		return
+	}
+
+	limit, err := strconv.Atoi(limitStr)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{
+			"error":   "Parameter limit tidak valid",
+			"message": "Limit harus berupa angka",
+		})
+		return
+	}
+
 	filter := RequestFilter{
 		Bulan: bulan,
 		Tahun: tahun,
 	}
 
-	laporan, err := c.service.GenerateLaporanRL32(filter)
+	laporan, err := c.service.GenerateLaporanRL32(filter, page, limit)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{
 			"error":   "Gagal generate laporan",
@@ -77,6 +98,8 @@ func (c *LaporanRanapSirsController) GetLaporanRL32(ctx *gin.Context) {
 func (c *LaporanRanapSirsController) GetLaporanRL32Summary(ctx *gin.Context) {
 	bulanStr := ctx.Query("bulan")
 	tahunStr := ctx.Query("tahun")
+	pageStr := ctx.DefaultQuery("page", "1")
+	limitStr := ctx.DefaultQuery("limit", "10")
 
 	if bulanStr == "" || tahunStr == "" {
 		ctx.JSON(http.StatusBadRequest, gin.H{
@@ -110,6 +133,25 @@ func (c *LaporanRanapSirsController) GetLaporanRL32Summary(ctx *gin.Context) {
 		return
 	}
 
+	// Konversi page dan limit ke int
+	page, err := strconv.Atoi(pageStr)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{
+			"error":   "Parameter page tidak valid",
+			"message": "Page harus berupa angka",
+		})
+		return
+	}
+
+	limit, err := strconv.Atoi(limitStr)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{
+			"error":   "Parameter limit tidak valid",
+			"message": "Limit harus berupa angka",
+		})
+		return
+	}
+
 	// Buat filter
 	filter := RequestFilter{
 		Bulan: bulan,
@@ -117,7 +159,7 @@ func (c *LaporanRanapSirsController) GetLaporanRL32Summary(ctx *gin.Context) {
 	}
 
 	// Generate laporan
-	laporan, err := c.service.GenerateLaporanRL32(filter)
+	laporan, err := c.service.GenerateLaporanRL32(filter, page, limit)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{
 			"error": err.Error(),

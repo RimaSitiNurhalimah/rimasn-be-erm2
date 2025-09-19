@@ -8,6 +8,14 @@ import (
 type LaporanRanapSirsRL32Response struct {
 	BulanTahun string                    `json:"bulan_tahun"`
 	Data       []JenisPelayananRanapData `json:"data"`
+	TotalRow   int                       `json:"total_row"`
+}
+
+// PaginationData struktur untuk pagination
+type PaginationData struct {
+	TotalRow int `json:"total_row"`
+	Page     int `json:"page"`
+	Limit    int `json:"limit"`
 }
 
 // JenisPelayananRanapData data untuk setiap jenis pelayanan rawat inap
