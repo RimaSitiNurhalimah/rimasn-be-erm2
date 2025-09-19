@@ -31,6 +31,7 @@ import (
 	cheklist "be-erm/modules/cheklist_planning_brakhiterapi"
 	"be-erm/modules/laporan_icd_10"
 	laporan_igd_sirs "be-erm/modules/laporan_igd_sirs"
+	laporanranapsirs "be-erm/modules/laporan_ranap_sirs"
 
 	"be-erm/modules/cppt"
 	edukasi_pasien "be-erm/modules/edukasi_pasien_gizi"
@@ -257,6 +258,7 @@ func (m *modules) Init() {
 	asesmendokterpolitht.NewAsesmenDokterPoliThtServer(api, m.db, m.nc).Init()
 	blankorujukanrsLainJantung.NewBlankoRujukanRsLainJantungServer(api, m.db, m.nc).Init()
 	laporan_igd_sirs.NewLaporanIgdSirsServer(api, m.db, m.nc).Init()
+	laporanranapsirs.NewLaporanRanapSirsServer(api, m.db, m.nc).Init()
 }
 
 type Version interface {
