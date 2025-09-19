@@ -2,6 +2,7 @@ package laporanranapsirs
 
 import (
 	"fmt"
+	"strconv"
 	"strings"
 	"time"
 
@@ -270,81 +271,56 @@ func (s *LaporanRanapSirsService) getLaporanRanapSirsData(bulan, tahun int) ([]m
 	return results, nil
 }
 
+// convertToInt helper function untuk konversi interface{} ke int
+func convertToInt(value interface{}) int {
+	switch v := value.(type) {
+	case int64:
+		return int(v)
+	case int:
+		return v
+	case float64:
+		return int(v)
+	case float32:
+		return int(v)
+	case string:
+		// Coba konversi string ke int
+		if i, err := strconv.Atoi(v); err == nil {
+			return i
+		}
+		return 0
+	default:
+		fmt.Printf("Debug: Unknown type %T for value %v\n", v, v)
+		return 0
+	}
+}
+
 // convertSirsDataToJenisPelayananRanapData mengkonversi data SIRS ke format JenisPelayananRanapData
 func (s *LaporanRanapSirsService) convertSirsDataToJenisPelayananRanapData(sirsData []map[string]interface{}) []JenisPelayananRanapData {
 	var data []JenisPelayananRanapData
 
 	for i, item := range sirsData {
+		// Debug: Log data mentah
+		fmt.Printf("Debug: Item %d: %+v\n", i, item)
+
 		// Konversi data dari map ke struct
 		jenisPelayanan := ""
 		if val, ok := item["unit_layanan"].(string); ok {
 			jenisPelayanan = val
 		}
 
-		pasienMasuk := 0
-		if val, ok := item["pasien_masuk"].(int64); ok {
-			pasienMasuk = int(val)
-		}
-
-		pasienKeluarHidup := 0
-		if val, ok := item["pasien_keluar_hidup"].(int64); ok {
-			pasienKeluarHidup = int(val)
-		}
-
-		pasienLakiLakiKurang2Hari := 0
-		if val, ok := item["pasien_laki_laki_keluar_mati_kurang_dari_2_hari"].(int64); ok {
-			pasienLakiLakiKurang2Hari = int(val)
-		}
-
-		pasienLakiLakiLebih2Hari := 0
-		if val, ok := item["pasien_laki_laki_keluar_mati_kurang_lebih_dari_2_hari"].(int64); ok {
-			pasienLakiLakiLebih2Hari = int(val)
-		}
-
-		pasienPerempuanKurang2Hari := 0
-		if val, ok := item["pasien_perempuan_keluar_mati_kurang_dari_2_hari"].(int64); ok {
-			pasienPerempuanKurang2Hari = int(val)
-		}
-
-		pasienPerempuanLebih2Hari := 0
-		if val, ok := item["pasien_perempuan_keluar_mati_kurang_lebih_dari_2_hari"].(int64); ok {
-			pasienPerempuanLebih2Hari = int(val)
-		}
-
-		jumlahLamaDirawat := 0
-		if val, ok := item["jumlah_lama_dirawat"].(int64); ok {
-			jumlahLamaDirawat = int(val)
-		}
-
-		kelasVvip := 0
-		if val, ok := item["kelas_vvip"].(int64); ok {
-			kelasVvip = int(val)
-		}
-
-		kelasVip := 0
-		if val, ok := item["kelas_vip"].(int64); ok {
-			kelasVip = int(val)
-		}
-
-		kelas1 := 0
-		if val, ok := item["kelas_1"].(int64); ok {
-			kelas1 = int(val)
-		}
-
-		kelas2 := 0
-		if val, ok := item["kelas_2"].(int64); ok {
-			kelas2 = int(val)
-		}
-
-		kelas3 := 0
-		if val, ok := item["kelas_3"].(int64); ok {
-			kelas3 = int(val)
-		}
-
-		kelasKhusus := 0
-		if val, ok := item["kelas_khusus"].(int64); ok {
-			kelasKhusus = int(val)
-		}
+		pasienMasuk := convertToInt(item["pasien_masuk"])
+		pasienKeluarHidup := convertToInt(item["pasien_keluar_hidup"])
+		pasienLakiLakiKurang2Hari := convertToInt(item["pasien_laki_laki_keluar_mati_kurang_dari_2_hari"])
+		pasienLakiLakiLebih2Hari := convertToInt(item["pasien_laki_laki_keluar_mati_kurang_lebih_dari_2_hari"])
+		pasienPerempuanKurang2Hari := convertToInt(item["pasien_perempuan_keluar_mati_kurang_dari_2_hari"])
+		pasienPerempuanLebih2Hari := convertToInt(item["pasien_perempuan_keluar_mati_kurang_lebih_dari_2_hari"])
+		jumlahLamaDirawat := convertToInt(item["jumlah_lama_dirawat"])
+		kelasVvip := convertToInt(item["kelas_vvip"])
+		kelasVip := convertToInt(item["kelas_vip"])
+		kelas1 := convertToInt(item["kelas_1"])
+		kelas2 := convertToInt(item["kelas_2"])
+		kelas3 := convertToInt(item["kelas_3"])
+		kelasKhusus := convertToInt(item["kelas_khusus"])
 
 		// Buat data JenisPelayananRanapData
 		jenisPelayananData := JenisPelayananRanapData{
