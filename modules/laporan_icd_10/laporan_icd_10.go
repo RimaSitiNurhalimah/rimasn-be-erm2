@@ -1,6 +1,5 @@
 package laporan_icd_10
 
-// Struktur untuk response laporan ICD-10 morbiditas pasien rawat inap per kelompok umur
 type LaporanIcd10Response struct {
 	Data     []LaporanIcd10Data `json:"data"`
 	TotalRow int                `json:"total_row"`
