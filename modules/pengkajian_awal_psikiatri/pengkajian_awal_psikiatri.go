@@ -97,7 +97,7 @@ type PengkajianAwalPsikiatri struct {
 	PerawatPengkaji             string `json:"perawat_pengkaji" gorm:"type:text"`
 	TanggalLengkapPengkajian    string `json:"tanggal_lengkap_pengkajian" gorm:"type:text"`
 	JamLengkapPengkajian        string `json:"jam_lengkap_pengkajian" gorm:"type:text"`
-	KDPerawatPelengkap          int64  `json:"kd_perawat_pelengkap"`
+	KDPerawatPelengkap          string `json:"kd_perawat_pelengkap"`
 	PerawatPelengkap            string `json:"perawat_pelengkap" gorm:"type:text"`
 	// Tambahan field psikiatri
 	KeluhanUtamaPerawat            string `json:"keluhan_utama_perawat" gorm:"type:text"`
@@ -293,7 +293,7 @@ type PengkajianAwalPsikiatriCreate struct {
 	KDDokterRuangan                int64  `json:"kd_dokter_ruangan"`
 	DokterRuangan                  string `json:"dokter_ruangan" gorm:"type:text"`
 	KDPerawatPengkaji              int64  `json:"kd_perawat_pengkaji"`
-	KDPerawatPelengkap             int64  `json:"kd_perawat_pelengkap"`
+	KDPerawatPelengkap             string `json:"kd_perawat_pelengkap"`
 	// tambahan field
 	RiwayatPekerjaan          string `json:"riwayat_pekerjaan"`
 	RiwayatPekerjaanKet       string `json:"riwayat_pekerjaan_ket"`
@@ -457,6 +457,7 @@ type PengkajianAwalPsikiatriUpdate struct {
 	NyeriAkutDurasi           string `json:"nyeri_akut_durasi"`
 	KetergantunganTerhadap    string `json:"ketergantungan_terhadap"`
 	KetergantunganLainnya     string `json:"ketergantungan_lainnya"`
+	KDPerawatPelengkap        string `json:"kd_perawat_pelengkap"`
 
 	UpdatedAt time.Time `json:"-" gorm:"autoUpdateTime"`
 }
