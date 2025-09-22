@@ -125,6 +125,12 @@ import (
 	formulirpembatalanoperasi "be-erm/modules/formulir_pembatalan_operasi"
 	catatankeperawatanperioperatif "be-erm/modules/catatan_keperawatan_peri_operatif"
 	cheklistkeselamatanpasien "be-erm/modules/cheklist_keselamatan_pasien"
+	formulirtandaterimaleaflet "be-erm/modules/formulir_tanda_terima_leaflet"
+	asesmenulangpenatalaksanaannyeri "be-erm/modules/asesmen_ulang_penatalaksanaan_nyeri"
+	catatanpemindahanpasienantarruangan "be-erm/modules/catatan_pemindahan_pasien_antar_ruangan"
+	permintaanlaboratorium  "be-erm/modules/permintaan_laboratorium"
+	formpenandalokasioperasipria "be-erm/modules/form_penanda_lokasi_operasi_pria"
+	
 
 
 	"github.com/gin-gonic/gin"
@@ -275,6 +281,11 @@ func (m *modules) Init() {
 	formulirpembatalanoperasi.NewFormulirPembatalanOperasiServer(api, m.db).Init()
 	catatankeperawatanperioperatif.NewCatatanKeperawatanPeriOperatifServer(api,m.db).Init()
 	cheklistkeselamatanpasien.NewCheklistKeselamatanPasienServer(api, m.db).Init()
+	formulirtandaterimaleaflet.NewFormulirTandaTerimaLeafletServer(api, m.db).Init()
+	asesmenulangpenatalaksanaannyeri.NewAsesmenUlangPenatalaksanaanNyeriServer(api, m.db).Init()
+	catatanpemindahanpasienantarruangan.NewCatatanPemindahanPasienAntarRuanganServer(api, m.db).Init()
+	permintaanlaboratorium.NewPermintaanLaboratoriumServer(api, m.db).Init()
+	formpenandalokasioperasipria.NewFormPenandaLokasiOperasiPriaServer(api, m.db).Init()
 	
 }
 
@@ -353,6 +364,11 @@ func (v *version) Run() {
 			&formulirpembatalanoperasi.FormulirPembatalanOperasi{},
 			&catatankeperawatanperioperatif.CatatanKeperawatanPeriOperatif{},
 			&cheklistkeselamatanpasien.CheklistKeselamatanPasien{},
+			&formulirtandaterimaleaflet.FormulirTandaTerimaLeaflet{},
+			&asesmenulangpenatalaksanaannyeri.AsesmenUlangPenatalaksanaanNyeri{},
+			&catatanpemindahanpasienantarruangan.CatatanPemindahanPasienAntarRuangan{},
+			&permintaanlaboratorium.PermintaanLaboratorium{},
+			&formpenandalokasioperasipria.FormPenandaLokasiOperasiPria{},
 		)
 		if err != nil {
 			log.Printf("Failed to auto migrate: %v", err)
