@@ -18,6 +18,7 @@ import (
 	"be-erm/modules/askep_hemodialisa"
 	assesmenawalmedis "be-erm/modules/assesmen_awal_medis"
 	assesmenawalrehabmedis "be-erm/modules/assesmen_awal_rehab_medis"
+	asesmenawalkeperawatanrawatinapjantung "be-erm/modules/asesmen_awal_keperawatan_rawat_inap_jantung"
 	berkasdigital "be-erm/modules/berkas_digital"
 	billingbarang "be-erm/modules/billing_barang"
 	billingrekammedis "be-erm/modules/billing_rekam_medik"
@@ -30,6 +31,7 @@ import (
 	catatanperkembanganpasienterintegrasi "be-erm/modules/catatan_perkembangan_pasien_terintegrasi"
 	ceklistKeselamatanPasienJantung "be-erm/modules/ceklist_keselamatan_pasien_jantung"
 	cheklist "be-erm/modules/cheklist_planning_brakhiterapi"
+	dokterpenanggungjawabpelayanandpjpjantung "be-erm/modules/dokter_penanggung_jawab_pelayanan_dpjp_jantung"
 	"be-erm/modules/cppt"
 	edukasi_pasien "be-erm/modules/edukasi_pasien_gizi"
 	evaluasipraanestesijantung "be-erm/modules/evaluasi_pra_anestesi_jantung"
@@ -70,6 +72,7 @@ import (
 
 	// pengkajianawalpsikiatri "be-erm/modules/pengkajian_awal_psikiatri"
 	laporanbrakhiterapiovoid "be-erm/modules/laporan_brakhiterapi_ovoid"
+	lembarobservasijantung "be-erm/modules/lembar_observasi_jantung"
 	pengkajianasesmenawalrjpsikologi "be-erm/modules/pengkajian_asesmen_awal_rj_psikologi"
 	pengkajianawalpsikiatri "be-erm/modules/pengkajian_awal_psikiatri"
 	pengkajianharianpasienradiasi "be-erm/modules/pengkajian_harian_pasien_radiasi"
@@ -83,12 +86,17 @@ import (
 	resepkacamata "be-erm/modules/resep_kaca_mata"
 	resumemedishemodialisa "be-erm/modules/resume_medis_hemodialisa"
 	resumemedisrawatinap "be-erm/modules/resume_medis_rawat_inap"
+	rencanakeperawatanjantung "be-erm/modules/rencana_keperawatan_jantung"
 	"be-erm/modules/riwayat_kunjungan"
 	"be-erm/modules/surat_rujukan"
 	"be-erm/modules/thallasemia"
 	tindakanbrakhiterapiintrakaviter "be-erm/modules/tindakan_brakhiterapi_intrakaviter"
 	tindakanKeperawatanKeseimbanganCairanJantung "be-erm/modules/tindakan_keperawatan_keseimbangan_cairan_jantung"
 	tindakanKeperawatanKebutuhanDasarManusiaJantung "be-erm/modules/tindakan_keperawatan_kebutuhan_dasar_manuasia_jantung"
+	tindakankeperawatankolaborasicpojantung "be-erm/modules/tindakan_keperawatan_kolaborasi_cpo_jantung"
+	tindakankeperawatantandavitaljantung "be-erm/modules/tindakan_keperawatan_tanda_vital_jantung"
+
+
 	verifikasiclaimbpjs "be-erm/modules/verifikasi_claim_bpjs"
 	"log"
 
@@ -271,6 +279,13 @@ func (m *modules) Init() {
 	evaluasipraanestesijantung.NewEvaluasiPraAnestesiJantungServer(api, m.db, m.nc, m.version).Init()
 	tindakanKeperawatanKeseimbanganCairanJantung.NewTindakanKeperawatanKeseimbanganCairanJantungServer(api, m.db, m.nc, m.version).Init()
 	tindakanKeperawatanKebutuhanDasarManusiaJantung.NewTindakanKeperawatanKebutuhanDasarManusiaJantungServer(api, m.db, m.nc, m.version).Init()
+	tindakankeperawatankolaborasicpojantung.NewTindakanKeperawatanKolaborasiCPOJantungServer(api, m.db, m.nc, m.version).Init()
+	lembarobservasijantung.NewLembarObservasiJantungServer(api, m.db, m.nc, m.version).Init()
+	tindakankeperawatantandavitaljantung.NewTindakanKeperawatanTandaVitalJantungServer(api, m.db, m.nc, m.version).Init()
+	rencanakeperawatanjantung.NewRencanaKeperawatanJantungServer(api, m.db, m.nc).Init()
+	asesmenawalkeperawatanrawatinapjantung.NewAsesmenAwalKeperawatanRawatInapJantungServer(api, m.db, m.nc, m.version).Init()
+	dokterpenanggungjawabpelayanandpjpjantung.NewDokterPenanggungJawabPelayananDpjpJantungServer(api, m.db, m.nc, m.version).Init()
+
 }
 
 type Version interface {
@@ -345,6 +360,13 @@ func (v *version) Run() {
 			&formrekonsiliasijantung.RekonsiliasiObatTransfer{},
 			&evaluasipraanestesijantung.EvaluasiPraAnestesiJantung{},
 			&tindakanKeperawatanKeseimbanganCairanJantung.TindakanKeperawatanKeseimbanganCairanJantung{},
+			&tindakankeperawatankolaborasicpojantung.TindakanKeperawatanKolaborasiCPOJantung{},
+			&lembarobservasijantung.LembarObservasiJantung{},
+			&tindakankeperawatantandavitaljantung.TindakanKeperawatanTandaVitalJantung{},
+			&rencanakeperawatanjantung.RencanaKeperawatanJantung{},
+			&asesmenawalkeperawatanrawatinapjantung.AsesmenAwalKeperawatanRawatInapJantung{},
+			&dokterpenanggungjawabpelayanandpjpjantung.DokterPenanggungJawabPelayananDpjpJantung{},
+
 		)
 		if err != nil {
 			log.Printf("Failed to auto migrate: %v", err)
