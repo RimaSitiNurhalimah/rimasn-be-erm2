@@ -131,6 +131,9 @@ func (c *Client) BatalPendaftaranIGD(noRegistrasi string) (*BatalPendaftaranIGDR
 		return nil, fmt.Errorf("gagal membuat request: %v", err)
 	}
 
+	// Tambahkan header Authorization berdasarkan konfigurasi apig
+	AddAuthHeader(req, c.apig, c.token)
+
 	client := &http.Client{}
 	resp, err := client.Do(req)
 	if err != nil {

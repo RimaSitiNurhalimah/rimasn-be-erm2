@@ -29,13 +29,26 @@ func NewPasienKemoterapiServer(router *gin.RouterGroup, db *gorm.DB, nc *nats.Co
 }
 
 func (s *PasienKemoterapiServer) Init() {
-	configEnv, err := helper.LoadConfig(".")
+	envConfig, err := helper.LoadConfig(".")
 	if err != nil {
-		log.Fatal("Cannot load config:", err)
+		log.Fatal("Cannot load config from file:", err)
+	}
+
+	apiBaseUrl := envConfig.SimrsBaseUrl
+	schema := "erm"
+	tipeBaseUrl := "be-erm2"
+
+	configEnv, err := helper.LoadConfigFromAPI(apiBaseUrl, schema, tipeBaseUrl)
+	if err != nil {
+		log.Printf("Gagal memuat konfigurasi dari API: %v", err)
+		// Fallback ke config dari file jika API gagal
+		configEnv = envConfig
+	} else {
+		log.Println("Berhasil memuat konfigurasi dari API")
 	}
 
 	// Initialize SIMRS client
-	simrsClient := simrs_client.NewClient(configEnv.SimrsBaseUrl)
+	simrsClient := simrs_client.NewClient(configEnv.SimrsBaseUrl, configEnv.Apig, configEnv.Token)
 
 	if configEnv.IsMigrate == "Y" {
 		err := s.db.AutoMigrate(&PasienKemoterapi{})
