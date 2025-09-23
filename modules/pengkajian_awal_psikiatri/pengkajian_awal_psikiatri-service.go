@@ -170,7 +170,17 @@ func (s *pengkajianAwalPsikiatriService) Create(input *PengkajianAwalPsikiatriCr
 		NyeriAkutDurasi:               input.NyeriAkutDurasi,
 		KetergantunganTerhadap:        input.KetergantunganTerhadap,
 		KetergantunganLainnya:         input.KetergantunganLainnya,
-		CreatedAt:                     now,
+		MasalahKeperawatan:            input.MasalahKeperawatan,
+		TujuanTerukur:                 input.TujuanTerukur,
+		DisusunRencanaKeperawatan:     input.DisusunRencanaKeperawatan,
+		TanggalPengkajian:             input.TanggalPengkajian,
+		KDPerawatPelengkap:            input.KDPerawatPelengkap,
+		PerawatPelengkap:              input.PerawatPelengkap,
+		TanggalLengkapPengkajian:      input.TanggalLengkapPengkajian,
+		JamLengkapPengkajian:          input.JamLengkapPengkajian,
+		PerawatPengkaji:               input.PerawatPengkaji,
+
+		CreatedAt: now,
 	}
 
 	if err := s.db.Create(pengkajian).Error; err != nil {
@@ -316,6 +326,15 @@ func (s *pengkajianAwalPsikiatriService) Update(id string, input *PengkajianAwal
 	pengkajian.NyeriAkutDurasi = input.NyeriAkutDurasi
 	pengkajian.KetergantunganTerhadap = input.KetergantunganTerhadap
 	pengkajian.KetergantunganLainnya = input.KetergantunganLainnya
+	pengkajian.MasalahKeperawatan = input.MasalahKeperawatan
+	pengkajian.TujuanTerukur = input.TujuanTerukur
+	pengkajian.DisusunRencanaKeperawatan = input.DisusunRencanaKeperawatan
+	pengkajian.TanggalPengkajian = input.TanggalPengkajian
+	pengkajian.KDPerawatPelengkap = input.KDPerawatPelengkap
+	pengkajian.PerawatPelengkap = input.PerawatPelengkap
+	pengkajian.TanggalLengkapPengkajian = input.TanggalLengkapPengkajian
+	pengkajian.JamLengkapPengkajian = input.JamLengkapPengkajian
+	pengkajian.PerawatPengkaji = input.PerawatPengkaji
 	pengkajian.UpdatedAt = time.Now()
 
 	if err := s.db.Save(&pengkajian).Error; err != nil {

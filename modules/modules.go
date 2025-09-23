@@ -32,6 +32,9 @@ import (
 	ceklistKeselamatanPasienJantung "be-erm/modules/ceklist_keselamatan_pasien_jantung"
 	cheklist "be-erm/modules/cheklist_planning_brakhiterapi"
 	dokterpenanggungjawabpelayanandpjpjantung "be-erm/modules/dokter_penanggung_jawab_pelayanan_dpjp_jantung"
+	"be-erm/modules/laporan_icd_10"
+	laporan_igd_sirs "be-erm/modules/laporan_igd_sirs"
+	laporanranapsirs "be-erm/modules/laporan_ranap_sirs"
 	"be-erm/modules/cppt"
 	edukasi_pasien "be-erm/modules/edukasi_pasien_gizi"
 	evaluasipraanestesijantung "be-erm/modules/evaluasi_pra_anestesi_jantung"
@@ -41,7 +44,6 @@ import (
 	"be-erm/modules/hasil_pemeriksaan_laboratorium"
 	screeningtbanak "be-erm/modules/hasil_pemeriksaan_screaning_tb_anak"
 	informedconsent "be-erm/modules/informed_consent"
-	"be-erm/modules/laporan_icd_10"
 	laporanindekspenyakit "be-erm/modules/laporan_indeks_penyakit"
 	laporankematianpenyakit "be-erm/modules/laporan_kematian_penyakit"
 	laporankemenkes "be-erm/modules/laporan_kemenkes"
@@ -119,9 +121,11 @@ import (
 	pengkajianawalhemodialisa "be-erm/modules/pengkajian_awal_hemodialisa"
 	pengkajianbedah "be-erm/modules/pengkajian_bedah"
 	pengkajianbidan "be-erm/modules/pengkajian_bidan"
+	pengkajianawalkeperawatanrawatinapjantung "be-erm/modules/pengkajian_awal_keperawatan_rawat_inap_jantung"
 	"be-erm/modules/pengkajian_non_bedah"
 	pengkajianobgin "be-erm/modules/pengkajian_obgin"
 	permintaanpemeriksaanradiologi "be-erm/modules/permintaan_pemeriksaan_radiologi"
+	permintaanpemeriksaanradiologijantung "be-erm/modules/permintaan_pemeriksaan_radiologi_jantung"
 	"be-erm/modules/spri"
 	statusanestesijantung "be-erm/modules/status_anestesi_jantung"
 	statuspasieninstalasiRadioterapi "be-erm/modules/status_pasien_instalasi_radioterapi"
@@ -285,6 +289,10 @@ func (m *modules) Init() {
 	rencanakeperawatanjantung.NewRencanaKeperawatanJantungServer(api, m.db, m.nc).Init()
 	asesmenawalkeperawatanrawatinapjantung.NewAsesmenAwalKeperawatanRawatInapJantungServer(api, m.db, m.nc, m.version).Init()
 	dokterpenanggungjawabpelayanandpjpjantung.NewDokterPenanggungJawabPelayananDpjpJantungServer(api, m.db, m.nc, m.version).Init()
+	laporan_igd_sirs.NewLaporanIgdSirsServer(api, m.db, m.nc).Init()
+	laporanranapsirs.NewLaporanRanapSirsServer(api, m.db, m.nc).Init()
+	pengkajianawalkeperawatanrawatinapjantung.NewPengkajianAwalKeperawatanRawatInapJantungServer(api, m.db, m.nc).Init()
+	permintaanpemeriksaanradiologijantung.NewPermintaanPemeriksaanRadiologiJantungServer(api, m.db, m.nc).Init()
 
 }
 
@@ -366,6 +374,8 @@ func (v *version) Run() {
 			&rencanakeperawatanjantung.RencanaKeperawatanJantung{},
 			&asesmenawalkeperawatanrawatinapjantung.AsesmenAwalKeperawatanRawatInapJantung{},
 			&dokterpenanggungjawabpelayanandpjpjantung.DokterPenanggungJawabPelayananDpjpJantung{},
+			&pengkajianawalkeperawatanrawatinapjantung.PengkajianAwalKeperawatanRawatInapJantung{},
+			&permintaanpemeriksaanradiologijantung.PermintaanPemeriksaanRadiologiJantung{},
 
 		)
 		if err != nil {
