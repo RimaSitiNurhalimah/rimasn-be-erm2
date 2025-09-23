@@ -1035,7 +1035,7 @@ func (s *pasienOperasiService) GenerateLaporanTahunan(tahun string, limitTop int
 		return nil, fmt.Errorf("gagal menghitung total operasi: %v", err)
 	}
 
-	var dataPerBulan []DataOperasiPerBulan
+	dataPerBulan := []DataOperasiPerBulan{}
 	if includeDetail {
 		bulanNames := []string{"Januari", "Februari", "Maret", "April", "Mei", "Juni",
 			"Juli", "Agustus", "September", "Oktober", "November", "Desember"}
@@ -1077,7 +1077,7 @@ func (s *pasienOperasiService) GenerateLaporanTahunan(tahun string, limitTop int
 		}
 	}
 
-	var topOperasi []TopJenisOperasi
+	topOperasi := []TopJenisOperasi{}
 	query := `
 		SELECT 
 			macam_operasi as jenis_operasi,
