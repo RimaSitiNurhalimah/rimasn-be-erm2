@@ -2,7 +2,7 @@ package PengkajianAwalKeperawatanRawatInapJantung
 
 import (
 	"log"
-	
+	"be-erm/helper"
 	"github.com/gin-gonic/gin"
 	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
@@ -28,19 +28,18 @@ func NewPengkajianAwalKeperawatanRawatInapJantungServer(router *gin.RouterGroup,
 
 // Init menginisialisasi rute dan layanan
 func (s *PengkajianAwalKeperawatanRawatInapJantungServer) Init() {
-	// Catatan: Asumsi `helper.LoadConfig` ada. Jika tidak ada, baris ini harus disesuaikan atau dihapus.
-	// configEnv, err := helper.LoadConfig(".")
-	// if err != nil {
-	// 	log.Fatal("Cannot load config:", err)
-	// }
-
-	// Otomatis migrasi skema database jika IsMigrate disetel ke "Y"
-	// if configEnv.IsMigrate == "Y" {
-	err := s.db.AutoMigrate(&PengkajianAwalKeperawatanRawatInapJantung{})
+	configEnv, err := helper.LoadConfig(".")
 	if err != nil {
-		log.Printf("Failed to auto migrate PengkajianAwalKeperawatanRawatInapJantung: %v", err)
+		log.Fatal("Cannot load config:", err)
 	}
-	// }
+
+	// AutoMigrate jika IsMigrate = "Y"
+	if configEnv.IsMigrate == "Y" {
+		err := s.db.AutoMigrate(&PengkajianAwalKeperawatanRawatInapJantung{})
+		if err != nil {
+			log.Printf("Failed to auto migrate PengkajianAwalKeperawatanRawatInapJantung: %v", err)
+		}
+	}
 
 	// Inisialisasi Service dan Controller
 	pengkajianAwalKeperawatanRawatInapJantungService := NewPengkajianAwalKeperawatanRawatInapJantungService(s.db, s.nc)
