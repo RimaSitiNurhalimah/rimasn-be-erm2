@@ -716,12 +716,11 @@ func (c *PasienOperasiController) GenerateLaporanTahunan(ctx *gin.Context) {
 		return
 	}
 
-	// Ambil parameter query untuk limit dan detail
 	limitTopStr := ctx.Query("limit_top")
 	includeDetailStr := ctx.Query("include_detail")
 
-	limitTop := 20        // default
-	includeDetail := true // default
+	limitTop := 20        
+	includeDetail := true 
 
 	if limitTopStr != "" {
 		if l, err := strconv.Atoi(limitTopStr); err == nil && l > 0 {
