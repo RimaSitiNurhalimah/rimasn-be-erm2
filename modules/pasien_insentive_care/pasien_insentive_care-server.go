@@ -16,40 +16,24 @@ type PasienInsentiveCareServer struct {
 	db      *gorm.DB
 	nc      *nats.Conn
 	version string
+	config  *helper.Config
 }
 
-func NewPasienInsentiveCareServer(router *gin.RouterGroup, db *gorm.DB, nc *nats.Conn) *PasienInsentiveCareServer {
+func NewPasienInsentiveCareServer(router *gin.RouterGroup, db *gorm.DB, nc *nats.Conn, config *helper.Config) *PasienInsentiveCareServer {
 	return &PasienInsentiveCareServer{
 		router:  router,
 		db:      db,
 		nc:      nc,
 		version: "/v1.0",
+		config:  config,
 	}
 }
 
 func (s *PasienInsentiveCareServer) Init() {
-	envConfig, err := helper.LoadConfig(".")
-	if err != nil {
-		log.Fatal("Cannot load config from file:", err)
-	}
-
-	apiBaseUrl := envConfig.SimrsBaseUrl
-	schema := "erm"
-	tipeBaseUrl := "be-erm2"
-
-	configEnv, err := helper.LoadConfigFromAPI(apiBaseUrl, schema, tipeBaseUrl)
-	if err != nil {
-		log.Printf("Gagal memuat konfigurasi dari API: %v", err)
-		// Fallback ke config dari file jika API gagal
-		configEnv = envConfig
-	} else {
-		log.Println("Berhasil memuat konfigurasi dari API")
-	}
-
 	// Initialize SIMRS client
-	simrsClient := simrs_client.NewClient(configEnv.SimrsBaseUrl, configEnv.Apig, configEnv.Token)
+	simrsClient := simrs_client.NewClient(s.config.SimrsBaseUrl, s.config.Apig, s.config.Token)
 
-	if configEnv.IsMigrate == "Y" {
+	if s.config.IsMigrate == "Y" {
 		err := s.db.AutoMigrate(&PasienInsentiveCare{})
 		if err != nil {
 			log.Printf("Failed to auto migrate PasienInsentiveCare: %v", err)

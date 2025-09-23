@@ -41,7 +41,7 @@ type KonfigurasiResponse struct {
 	Data     []KonfigurasiData `json:"data"`
 }
 
-func GetKonfigurasi(baseUrl string, schema string, tipeBaseUrl string) (*KonfigurasiResponse, error) {
+func GetKonfigurasi(baseUrl string, schema string, tipeBaseUrl string, apig string, token string) (*KonfigurasiResponse, error) {
 	url := fmt.Sprintf("%s/v1.0/konfigurasi/getlist?schema=%s&tipe_base_url=%s", baseUrl, schema, tipeBaseUrl)
 	log.Printf("URL Get Konfigurasi: %s", url)
 
@@ -49,6 +49,9 @@ func GetKonfigurasi(baseUrl string, schema string, tipeBaseUrl string) (*Konfigu
 	if err != nil {
 		return nil, fmt.Errorf("gagal membuat request: %v", err)
 	}
+
+	// Tambahkan header Authorization berdasarkan konfigurasi apig
+	AddAuthHeader(req, apig, token)
 
 	client := &http.Client{}
 	resp, err := client.Do(req)

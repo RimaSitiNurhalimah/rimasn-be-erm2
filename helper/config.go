@@ -50,8 +50,8 @@ type Config struct {
 	Token                              string `mapstructure:"TOKEN"`
 }
 
-func LoadConfigFromAPI(apiBaseUrl string, schema string, tipeBaseUrl string) (config Config, err error) {
-	response, err := simrs_client.GetKonfigurasi(apiBaseUrl, schema, tipeBaseUrl)
+func LoadConfigFromAPI(apiBaseUrl string, schema string, tipeBaseUrl string, apig string, token string) (config Config, err error) {
+	response, err := simrs_client.GetKonfigurasi(apiBaseUrl, schema, tipeBaseUrl, apig, token)
 	if err != nil {
 		return config, err
 	}
