@@ -24,6 +24,11 @@ type TindakanService interface {
 	SendToKasirByNoReg(noReg string) error
 	CreateTindakanAsuhanKeperawatan(input TindakanAsuhanKeperawatanCreate) (*TindakanAsuhanKeperawatan, error)
 	GetLaporanTindakan(bulan, tahun string, kdUnitLayanan int64) (*LaporanTindakanResponse, error)
+	CekTindakanDouble(noRegistrasi string) (bool, error)
+	GetTindakanDuplikat(filter TindakanDuplikatFilter, limit, offset int) (*TindakanDuplikatResponse, error)
+	HapusTindakanDuplikat(noRegistrasi string, kdTindakan int64, tanggalTindakan string) error
+	CekTindakanDoubleWithDetail(noRegistrasi string, kdTindakan int64) (*TindakanDuplikatResponse, error)
+	CekTindakanHariIni(noRegistrasi string, kdTindakan int64) (*TindakanDuplikatResponse, error)
 }
 
 type tindakanService struct {
@@ -596,4 +601,288 @@ func (s *tindakanService) GetLaporanTindakan(bulan, tahun string, kdUnitLayanan 
 	}
 
 	return response, nil
+}
+
+// GetTindakanDuplikat mendapatkan data tindakan yang duplikat berdasarkan no_registrasi, kd_tindakan, dan tanggal_tindakan
+func (s *tindakanService) GetTindakanDuplikat(filter TindakanDuplikatFilter, limit, offset int) (*TindakanDuplikatResponse, error) {
+	// Query untuk mencari duplikasi tindakan
+	query := `
+		WITH duplikat_data AS (
+			SELECT 
+				no_registrasi,
+				kd_tindakan,
+				deskripsi_tindakan,
+				tanggal_tindakan,
+				COUNT(*) as jumlah_duplikat
+			FROM erm.tindakan
+			WHERE 1=1
+	`
+
+	args := []interface{}{}
+	argIndex := 1
+
+	// Tambahkan filter berdasarkan parameter yang diberikan
+	if filter.NoRegistrasi != "" {
+		query += fmt.Sprintf(" AND no_registrasi = $%d", argIndex)
+		args = append(args, filter.NoRegistrasi)
+		argIndex++
+	}
+
+	if filter.KdTindakan != 0 {
+		query += fmt.Sprintf(" AND kd_tindakan = $%d", argIndex)
+		args = append(args, filter.KdTindakan)
+		argIndex++
+	}
+
+	if filter.TanggalTindakan != "" {
+		query += fmt.Sprintf(" AND tanggal_tindakan = $%d", argIndex)
+		args = append(args, filter.TanggalTindakan)
+		argIndex++
+	}
+
+	if filter.KdInstalasi != 0 {
+		query += fmt.Sprintf(" AND kd_instalasi = $%d", argIndex)
+		args = append(args, filter.KdInstalasi)
+		argIndex++
+	}
+
+	query += `
+			GROUP BY no_registrasi, kd_tindakan, deskripsi_tindakan, tanggal_tindakan
+			HAVING COUNT(*) > 1
+		)
+		SELECT 
+			no_registrasi,
+			kd_tindakan,
+			deskripsi_tindakan,
+			tanggal_tindakan,
+			jumlah_duplikat
+		FROM duplikat_data
+		ORDER BY jumlah_duplikat DESC, no_registrasi, kd_tindakan
+	`
+
+	// Tambahkan limit dan offset
+	if limit > 0 {
+		query += fmt.Sprintf(" LIMIT $%d", argIndex)
+		args = append(args, limit)
+		argIndex++
+	}
+
+	if offset > 0 {
+		query += fmt.Sprintf(" OFFSET $%d", argIndex)
+		args = append(args, offset)
+		argIndex++
+	}
+
+	log.Printf("Query duplikasi tindakan: %s", query)
+	log.Printf("Parameter: %v", args)
+
+	rows, err := s.db.Raw(query, args...).Rows()
+	if err != nil {
+		return nil, fmt.Errorf("gagal menjalankan query duplikasi tindakan: %w", err)
+	}
+	defer rows.Close()
+
+	var duplikatData []TindakanDuplikatData
+	totalDuplikat := 0
+
+	for rows.Next() {
+		var item TindakanDuplikatData
+		err := rows.Scan(
+			&item.NoRegistrasi,
+			&item.KdTindakan,
+			&item.DeskripsiTindakan,
+			&item.TanggalTindakan,
+			&item.JumlahDuplikat,
+		)
+		if err != nil {
+			return nil, fmt.Errorf("gagal scan data duplikasi tindakan: %w", err)
+		}
+
+		// Ambil detail tindakan untuk setiap duplikasi
+		detailTindakan, err := s.getDetailTindakanDuplikat(item.NoRegistrasi, item.KdTindakan, item.TanggalTindakan)
+		if err != nil {
+			log.Printf("Gagal mendapatkan detail tindakan untuk %s: %v", item.NoRegistrasi, err)
+			item.Tindakan = []Tindakan{}
+		} else {
+			item.Tindakan = detailTindakan
+		}
+
+		duplikatData = append(duplikatData, item)
+		totalDuplikat++
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("error saat iterasi rows duplikasi tindakan: %w", err)
+	}
+
+	if duplikatData == nil {
+		duplikatData = []TindakanDuplikatData{}
+	}
+
+	response := &TindakanDuplikatResponse{
+		TotalDuplikat: totalDuplikat,
+		Data:          duplikatData,
+	}
+
+	log.Printf("✅ Data duplikasi tindakan: %d item", totalDuplikat)
+
+	return response, nil
+}
+
+// getDetailTindakanDuplikat mendapatkan detail tindakan untuk duplikasi tertentu
+func (s *tindakanService) getDetailTindakanDuplikat(noRegistrasi string, kdTindakan int64, tanggalTindakan string) ([]Tindakan, error) {
+	query := `
+		SELECT 
+			id, kd_instalasi, nama_instalasi, no_registrasi, no_rm, nama_pasien,
+			kd_unit_layanan, unit_layanan, tipe_petugas, kd_petugas_medis, nama_petugas_medis,
+			kd_tindakan, deskripsi_tindakan, kelas, standar_pelayanan, nominal, status_kasir,
+			tanggal_tindakan, jam_layanan, rm_published, tgl_created, tgl_latest_modified,
+			dukungan_anestesi, cara_bayar
+		FROM erm.tindakan
+		WHERE no_registrasi = $1 
+		AND kd_tindakan = $2 
+		AND tanggal_tindakan = $3
+		ORDER BY tgl_created DESC
+	`
+
+	rows, err := s.db.Raw(query, noRegistrasi, kdTindakan, tanggalTindakan).Rows()
+	if err != nil {
+		return nil, fmt.Errorf("gagal menjalankan query detail tindakan: %w", err)
+	}
+	defer rows.Close()
+
+	var tindakanList []Tindakan
+
+	for rows.Next() {
+		var tindakan Tindakan
+		err := rows.Scan(
+			&tindakan.ID, &tindakan.KdInstalasi, &tindakan.NamaInstalasi, &tindakan.NoRegistrasi,
+			&tindakan.NoRm, &tindakan.NamaPasien, &tindakan.KdUnitLayanan, &tindakan.UnitLayanan,
+			&tindakan.TipePetugas, &tindakan.KdPetugasMedis, &tindakan.NamaPetugasMedis,
+			&tindakan.KdTindakan, &tindakan.DeskripsiTindakan, &tindakan.Kelas, &tindakan.StandarPelayanan,
+			&tindakan.Nominal, &tindakan.Status, &tindakan.TanggalTindakan, &tindakan.JamLayanan,
+			&tindakan.RmPublished, &tindakan.TglCreated, &tindakan.TglLatestModified,
+			&tindakan.DukunganAnestesi, &tindakan.CaraBayar,
+		)
+		if err != nil {
+			return nil, fmt.Errorf("gagal scan detail tindakan: %w", err)
+		}
+
+		tindakanList = append(tindakanList, tindakan)
+	}
+
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("error saat iterasi rows detail tindakan: %w", err)
+	}
+
+	return tindakanList, nil
+}
+
+// HapusTindakanDuplikat menghapus tindakan duplikat (menyisakan satu yang paling baru)
+func (s *tindakanService) HapusTindakanDuplikat(noRegistrasi string, kdTindakan int64, tanggalTindakan string) error {
+	// Query untuk menghapus duplikasi, menyisakan satu yang paling baru berdasarkan tgl_created
+	query := `
+		DELETE FROM erm.tindakan 
+		WHERE id IN (
+			SELECT id 
+			FROM erm.tindakan 
+			WHERE no_registrasi = $1 
+			AND kd_tindakan = $2 
+			AND tanggal_tindakan = $3
+			AND id NOT IN (
+				SELECT id 
+				FROM erm.tindakan 
+				WHERE no_registrasi = $1 
+				AND kd_tindakan = $2 
+				AND tanggal_tindakan = $3
+				ORDER BY tgl_created DESC 
+				LIMIT 1
+			)
+		)
+	`
+
+	result := s.db.Exec(query, noRegistrasi, kdTindakan, tanggalTindakan)
+	if result.Error != nil {
+		return fmt.Errorf("gagal menghapus tindakan duplikat: %w", result.Error)
+	}
+
+	log.Printf("✅ Berhasil menghapus %d tindakan duplikat untuk no_registrasi: %s, kd_tindakan: %d, tanggal: %s",
+		result.RowsAffected, noRegistrasi, kdTindakan, tanggalTindakan)
+
+	return nil
+}
+
+// CekTindakanDouble mengecek apakah ada tindakan duplikat untuk nomor registrasi tertentu
+func (s *tindakanService) CekTindakanDouble(noRegistrasi string) (bool, error) {
+	query := `
+		SELECT COUNT(*) as jumlah_duplikat
+		FROM (
+			SELECT 
+				no_registrasi,
+				kd_tindakan,
+				tanggal_tindakan,
+				COUNT(*) as jumlah
+			FROM erm.tindakan
+			WHERE no_registrasi = $1
+			GROUP BY no_registrasi, kd_tindakan, tanggal_tindakan
+			HAVING COUNT(*) > 1
+		) duplikat_data
+	`
+
+	var jumlahDuplikat int
+	err := s.db.Raw(query, noRegistrasi).Scan(&jumlahDuplikat).Error
+	if err != nil {
+		return false, fmt.Errorf("gagal mengecek duplikasi tindakan: %w", err)
+	}
+
+	return jumlahDuplikat > 0, nil
+}
+
+// CekTindakanDoubleWithDetail mengecek duplikasi tindakan dengan detail lengkap
+func (s *tindakanService) CekTindakanDoubleWithDetail(noRegistrasi string, kdTindakan int64) (*TindakanDuplikatResponse, error) {
+	// Buat filter berdasarkan parameter yang diberikan
+	filter := TindakanDuplikatFilter{
+		NoRegistrasi: noRegistrasi,
+		KdTindakan:   kdTindakan,
+	}
+
+	// Gunakan method GetTindakanDuplikat yang sudah ada
+	result, err := s.GetTindakanDuplikat(filter, 0, 0) // 0,0 = tanpa limit/offset untuk mendapatkan semua data
+	if err != nil {
+		return nil, fmt.Errorf("gagal mengecek duplikasi tindakan: %w", err)
+	}
+
+	// Jika tidak ada duplikasi, kembalikan response kosong
+	if result.TotalDuplikat == 0 {
+		return &TindakanDuplikatResponse{
+			TotalDuplikat: 0,
+			Data:          []TindakanDuplikatData{},
+		}, nil
+	}
+
+	return result, nil
+}
+
+func (s *tindakanService) CekTindakanHariIni(noRegistrasi string, kdTindakan int64) (*TindakanDuplikatResponse, error) {
+	today := time.Now().Format("02-01-2006")
+
+	filter := TindakanDuplikatFilter{
+		NoRegistrasi:    noRegistrasi,
+		KdTindakan:      kdTindakan,
+		TanggalTindakan: today,
+	}
+
+	result, err := s.GetTindakanDuplikat(filter, 0, 0)
+	if err != nil {
+		return nil, fmt.Errorf("gagal mengecek tindakan hari ini: %w", err)
+	}
+
+	if result.TotalDuplikat == 0 {
+		return &TindakanDuplikatResponse{
+			TotalDuplikat: 0,
+			Data:          []TindakanDuplikatData{},
+		}, nil
+	}
+
+	return result, nil
 }

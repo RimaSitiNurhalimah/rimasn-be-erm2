@@ -54,5 +54,9 @@ func (s *TindakanServer) Init() {
 		tindakanRouter.DELETE("/deletebyid/:id_tindakan", tindakanController.DeleteTindakan)
 		tindakanRouter.POST("/send-to-kasir/:no_registrasi", tindakanController.SendToKasir)
 		tindakanRouter.POST("/send-to-adm", tindakanController.SendByNoReg)
+		tindakanRouter.GET("/cek-tindakan-double/:no_registrasi", tindakanController.CekTindakanDouble)
+		tindakanRouter.GET("/duplikat", tindakanController.GetTindakanDuplikat)
+		tindakanRouter.DELETE("/duplikat", tindakanController.HapusTindakanDuplikat)
+		tindakanRouter.GET("/cek-hari-ini/:no_registrasi/:kd_tindakan", tindakanController.CekTindakanHariIni)
 	}
 }

@@ -163,7 +163,24 @@ func (s *pengkajianAwalPsikiatriService) Create(input *PengkajianAwalPsikiatriCr
 		MencederaiKet:                 input.MencederaiKet,
 		JumlahMenikah:                 input.JumlahMenikah,
 		HambatanPembelajaranJenis:     input.HambatanPembelajaranJenis,
-		CreatedAt:                     now,
+		NyeriKronis:                   input.NyeriKronis,
+		NyeriAkut:                     input.NyeriAkut,
+		NyeriAkutLokasi:               input.NyeriAkutLokasi,
+		NyeriAkutFrekuensi:            input.NyeriAkutFrekuensi,
+		NyeriAkutDurasi:               input.NyeriAkutDurasi,
+		KetergantunganTerhadap:        input.KetergantunganTerhadap,
+		KetergantunganLainnya:         input.KetergantunganLainnya,
+		MasalahKeperawatan:            input.MasalahKeperawatan,
+		TujuanTerukur:                 input.TujuanTerukur,
+		DisusunRencanaKeperawatan:     input.DisusunRencanaKeperawatan,
+		TanggalPengkajian:             input.TanggalPengkajian,
+		KDPerawatPelengkap:            input.KDPerawatPelengkap,
+		PerawatPelengkap:              input.PerawatPelengkap,
+		TanggalLengkapPengkajian:      input.TanggalLengkapPengkajian,
+		JamLengkapPengkajian:          input.JamLengkapPengkajian,
+		PerawatPengkaji:               input.PerawatPengkaji,
+
+		CreatedAt: now,
 	}
 
 	if err := s.db.Create(pengkajian).Error; err != nil {
@@ -302,6 +319,22 @@ func (s *pengkajianAwalPsikiatriService) Update(id string, input *PengkajianAwal
 	pengkajian.MencederaiKet = input.MencederaiKet
 	pengkajian.JumlahMenikah = input.JumlahMenikah
 	pengkajian.HambatanPembelajaranJenis = input.HambatanPembelajaranJenis
+	pengkajian.NyeriKronis = input.NyeriKronis
+	pengkajian.NyeriAkut = input.NyeriAkut
+	pengkajian.NyeriAkutLokasi = input.NyeriAkutLokasi
+	pengkajian.NyeriAkutFrekuensi = input.NyeriAkutFrekuensi
+	pengkajian.NyeriAkutDurasi = input.NyeriAkutDurasi
+	pengkajian.KetergantunganTerhadap = input.KetergantunganTerhadap
+	pengkajian.KetergantunganLainnya = input.KetergantunganLainnya
+	pengkajian.MasalahKeperawatan = input.MasalahKeperawatan
+	pengkajian.TujuanTerukur = input.TujuanTerukur
+	pengkajian.DisusunRencanaKeperawatan = input.DisusunRencanaKeperawatan
+	pengkajian.TanggalPengkajian = input.TanggalPengkajian
+	pengkajian.KDPerawatPelengkap = input.KDPerawatPelengkap
+	pengkajian.PerawatPelengkap = input.PerawatPelengkap
+	pengkajian.TanggalLengkapPengkajian = input.TanggalLengkapPengkajian
+	pengkajian.JamLengkapPengkajian = input.JamLengkapPengkajian
+	pengkajian.PerawatPengkaji = input.PerawatPengkaji
 	pengkajian.UpdatedAt = time.Now()
 
 	if err := s.db.Save(&pengkajian).Error; err != nil {

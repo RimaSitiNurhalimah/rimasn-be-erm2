@@ -97,7 +97,7 @@ type PengkajianAwalPsikiatri struct {
 	PerawatPengkaji             string `json:"perawat_pengkaji" gorm:"type:text"`
 	TanggalLengkapPengkajian    string `json:"tanggal_lengkap_pengkajian" gorm:"type:text"`
 	JamLengkapPengkajian        string `json:"jam_lengkap_pengkajian" gorm:"type:text"`
-	KDPerawatPelengkap          int64  `json:"kd_perawat_pelengkap"`
+	KDPerawatPelengkap          string `json:"kd_perawat_pelengkap"`
 	PerawatPelengkap            string `json:"perawat_pelengkap" gorm:"type:text"`
 	// Tambahan field psikiatri
 	KeluhanUtamaPerawat            string `json:"keluhan_utama_perawat" gorm:"type:text"`
@@ -140,13 +140,21 @@ type PengkajianAwalPsikiatri struct {
 	KDDokterRuangan                int64  `json:"kd_dokter_ruangan"`
 	DokterRuangan                  string `json:"dokter_ruangan" gorm:"type:text"`
 	// tambahan field
-	RiwayatPekerjaan          string    `json:"riwayat_pekerjaan"`
-	RiwayatPekerjaanKet       string    `json:"riwayat_pekerjaan_ket"`
-	MencederaiKet             string    `json:"mencederai_ket"`
-	JumlahMenikah             string    `json:"jumlah_menikah"`
-	HambatanPembelajaranJenis string    `json:"hambatan_pembelajaran_jenis"`
-	CreatedAt                 time.Time `json:"-" gorm:"autoCreateTime"`
-	UpdatedAt                 time.Time `json:"-" gorm:"autoUpdateTime"`
+	RiwayatPekerjaan          string `json:"riwayat_pekerjaan"`
+	RiwayatPekerjaanKet       string `json:"riwayat_pekerjaan_ket"`
+	MencederaiKet             string `json:"mencederai_ket"`
+	JumlahMenikah             string `json:"jumlah_menikah"`
+	HambatanPembelajaranJenis string `json:"hambatan_pembelajaran_jenis"`
+	// tambahan lagi
+	NyeriKronis            string    `json:"nyeri_kronis"`
+	NyeriAkut              string    `json:"nyeri_akut"`
+	NyeriAkutLokasi        string    `json:"nyeri_akut_lokasi"`
+	NyeriAkutFrekuensi     string    `json:"nyeri_akut_frekuensi"`
+	NyeriAkutDurasi        string    `json:"nyeri_akut_durasi"`
+	KetergantunganTerhadap string    `json:"ketergantungan_terhadap"`
+	KetergantunganLainnya  string    `json:"ketergantungan_lainnya"`
+	CreatedAt              time.Time `json:"-" gorm:"autoCreateTime"`
+	UpdatedAt              time.Time `json:"-" gorm:"autoUpdateTime"`
 }
 
 // PengkajianAwalPsikiatriCreate adalah struktur untuk membuat pengkajian baru
@@ -285,13 +293,20 @@ type PengkajianAwalPsikiatriCreate struct {
 	KDDokterRuangan                int64  `json:"kd_dokter_ruangan"`
 	DokterRuangan                  string `json:"dokter_ruangan" gorm:"type:text"`
 	KDPerawatPengkaji              int64  `json:"kd_perawat_pengkaji"`
-	KDPerawatPelengkap             int64  `json:"kd_perawat_pelengkap"`
+	KDPerawatPelengkap             string `json:"kd_perawat_pelengkap"`
 	// tambahan field
 	RiwayatPekerjaan          string `json:"riwayat_pekerjaan"`
 	RiwayatPekerjaanKet       string `json:"riwayat_pekerjaan_ket"`
 	MencederaiKet             string `json:"mencederai_ket"`
 	JumlahMenikah             string `json:"jumlah_menikah"`
 	HambatanPembelajaranJenis string `json:"hambatan_pembelajaran_jenis"`
+	NyeriKronis               string `json:"nyeri_kronis"`
+	NyeriAkut                 string `json:"nyeri_akut"`
+	NyeriAkutLokasi           string `json:"nyeri_akut_lokasi"`
+	NyeriAkutFrekuensi        string `json:"nyeri_akut_frekuensi"`
+	NyeriAkutDurasi           string `json:"nyeri_akut_durasi"`
+	KetergantunganTerhadap    string `json:"ketergantungan_terhadap"`
+	KetergantunganLainnya     string `json:"ketergantungan_lainnya"`
 
 	CreatedAt time.Time `json:"-" gorm:"autoCreateTime"`
 }
@@ -435,6 +450,14 @@ type PengkajianAwalPsikiatriUpdate struct {
 	MencederaiKet             string `json:"mencederai_ket"`
 	JumlahMenikah             string `json:"jumlah_menikah"`
 	HambatanPembelajaranJenis string `json:"hambatan_pembelajaran_jenis"`
+	NyeriKronis               string `json:"nyeri_kronis"`
+	NyeriAkut                 string `json:"nyeri_akut"`
+	NyeriAkutLokasi           string `json:"nyeri_akut_lokasi"`
+	NyeriAkutFrekuensi        string `json:"nyeri_akut_frekuensi"`
+	NyeriAkutDurasi           string `json:"nyeri_akut_durasi"`
+	KetergantunganTerhadap    string `json:"ketergantungan_terhadap"`
+	KetergantunganLainnya     string `json:"ketergantungan_lainnya"`
+	KDPerawatPelengkap        string `json:"kd_perawat_pelengkap"`
 
 	UpdatedAt time.Time `json:"-" gorm:"autoUpdateTime"`
 }

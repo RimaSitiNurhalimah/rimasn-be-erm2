@@ -328,3 +328,24 @@ type RequestLaporanTahunan struct {
 	LimitTop      int    `json:"limit_top"`      // Jumlah top operasi (default 20)
 	IncludeDetail bool   `json:"include_detail"` // Include detail per bulan
 }
+
+// Struct untuk laporan RL 3.6 Pembedahan
+type LaporanRL36Pembedahan struct {
+	DataSpesialisasi []DataSpesialisasiRL36 `json:"data"`
+}
+
+type DataSpesialisasiRL36 struct {
+	No                int    `json:"no"`
+	JenisSpesialisasi string `json:"jenis_spesialisasi"`
+	Total             int64  `json:"total"`
+	Khusus            int64  `json:"khusus"`
+	Besar             int64  `json:"besar"`
+	Sedang            int64  `json:"sedang"`
+	Kecil             int64  `json:"kecil"`
+}
+
+// Request untuk generate laporan RL 3.6
+type RequestLaporanRL36 struct {
+	Tahun string `json:"tahun" binding:"required"`
+	Bulan string `json:"bulan" binding:"required"`
+}

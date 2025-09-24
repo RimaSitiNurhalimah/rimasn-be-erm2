@@ -30,6 +30,8 @@ import (
 	catatanperkembanganpasienterintegrasi "be-erm/modules/catatan_perkembangan_pasien_terintegrasi"
 	cheklist "be-erm/modules/cheklist_planning_brakhiterapi"
 	"be-erm/modules/laporan_icd_10"
+	laporan_igd_sirs "be-erm/modules/laporan_igd_sirs"
+	laporanranapsirs "be-erm/modules/laporan_ranap_sirs"
 
 	"be-erm/modules/cppt"
 	edukasi_pasien "be-erm/modules/edukasi_pasien_gizi"
@@ -88,6 +90,16 @@ import (
 	// "be-erm/modules/order_lab_mi"
 	// "be-erm/modules/order_lab_pa"
 	asesmenawalkeperawatanrawatjalan "be-erm/modules/asesmen_awal_keperawatan_rawat_jalan"
+	asesmenulangpenatalaksanaannyeri "be-erm/modules/asesmen_ulang_penatalaksanaan_nyeri"
+	catatanedukasiterintegrasipasienkeluarga "be-erm/modules/catatan_edukasi_terintegrasi_pasien_keluarga"
+	catatankeperawatanperioperatif "be-erm/modules/catatan_keperawatan_peri_operatif"
+	catatanpemindahanpasienantarruangan "be-erm/modules/catatan_pemindahan_pasien_antar_ruangan"
+	cheklistkeselamatanpasien "be-erm/modules/cheklist_keselamatan_pasien"
+	formpenandalokasioperasipria "be-erm/modules/form_penanda_lokasi_operasi_pria"
+	formulirgeneralconsent "be-erm/modules/formulir_general_consent"
+	formulirpembatalanoperasi "be-erm/modules/formulir_pembatalan_operasi"
+	formulirtandaterimaleaflet "be-erm/modules/formulir_tanda_terima_leaflet"
+	lembarkonsultasi "be-erm/modules/lembar_konsultasi"
 	order_obat_v02 "be-erm/modules/order_obat_v02"
 	"be-erm/modules/order_operasi"
 	order_radiologi "be-erm/modules/order_radiologi"
@@ -106,31 +118,22 @@ import (
 	pengkajianbidan "be-erm/modules/pengkajian_bidan"
 	"be-erm/modules/pengkajian_non_bedah"
 	pengkajiannyerikomprehensif "be-erm/modules/pengkajian_nyeri_komprehensif"
-	ringkasanmasukkeluarpasienrawatinap "be-erm/modules/ringkasan_masuk_keluar_pasien_rawat_inap"
 	pengkajianobgin "be-erm/modules/pengkajian_obgin"
+	pengkajianrisikojatuhdewasa "be-erm/modules/pengkajian_risiko_jatuh_dewasa"
+	permintaanlaboratorium "be-erm/modules/permintaan_laboratorium"
 	permintaanpemeriksaanradiologi "be-erm/modules/permintaan_pemeriksaan_radiologi"
+	ringkasanmasukkeluarpasienrawatinap "be-erm/modules/ringkasan_masuk_keluar_pasien_rawat_inap"
 	"be-erm/modules/spri"
 	statuspasieninstalasiRadioterapi "be-erm/modules/status_pasien_instalasi_radioterapi"
 	suratkontrol "be-erm/modules/surat_kontrol"
+	suratmasukkeperawatan "be-erm/modules/surat_masuk_keperawatan"
 	suratpemeriksaanmata "be-erm/modules/surat_pemeriksaan_mata"
 	suratpengembalianpasienselesairadiasi "be-erm/modules/surat_pengembalian_pasien_selesai_radiasi"
 	"be-erm/modules/tindakan"
 	tindakan_perawat_v01 "be-erm/modules/tindakan_perawat_v01"
 	triase_v01 "be-erm/modules/triase_v01"
-	pengkajianrisikojatuhdewasa "be-erm/modules/pengkajian_risiko_jatuh_dewasa"
-	formulirgeneralconsent "be-erm/modules/formulir_general_consent"
-	suratmasukkeperawatan  "be-erm/modules/surat_masuk_keperawatan"
-	lembarkonsultasi "be-erm/modules/lembar_konsultasi"
-	catatanedukasiterintegrasipasienkeluarga "be-erm/modules/catatan_edukasi_terintegrasi_pasien_keluarga"
-	formulirpembatalanoperasi "be-erm/modules/formulir_pembatalan_operasi"
-	catatankeperawatanperioperatif "be-erm/modules/catatan_keperawatan_peri_operatif"
-	cheklistkeselamatanpasien "be-erm/modules/cheklist_keselamatan_pasien"
-	formulirtandaterimaleaflet "be-erm/modules/formulir_tanda_terima_leaflet"
-	asesmenulangpenatalaksanaannyeri "be-erm/modules/asesmen_ulang_penatalaksanaan_nyeri"
-	catatanpemindahanpasienantarruangan "be-erm/modules/catatan_pemindahan_pasien_antar_ruangan"
-	permintaanlaboratorium  "be-erm/modules/permintaan_laboratorium"
-	formpenandalokasioperasipria "be-erm/modules/form_penanda_lokasi_operasi_pria"
-	
+	resumemedisjantung "be-erm/modules/resume_medis_jantung"
+	asesmenkeperawataninstalasigawatdarurat "be-erm/modules/asesmen_keperawatan_instalasi_gawat_darurat"
 
 
 	"github.com/gin-gonic/gin"
@@ -286,8 +289,11 @@ func (m *modules) Init() {
 	catatanpemindahanpasienantarruangan.NewCatatanPemindahanPasienAntarRuanganServer(api, m.db).Init()
 	permintaanlaboratorium.NewPermintaanLaboratoriumServer(api, m.db).Init()
 	formpenandalokasioperasipria.NewFormPenandaLokasiOperasiPriaServer(api, m.db).Init()
-	
-}
+	laporan_igd_sirs.NewLaporanIgdSirsServer(api, m.db, m.nc).Init()
+	laporanranapsirs.NewLaporanRanapSirsServer(api, m.db, m.nc).Init()
+	resumemedisjantung.NewResumeMedisJantungServer(api, m.db).Init()
+	asesmenkeperawataninstalasigawatdarurat.NewAsesmenKeperawatanInstalasiGawatDaruratServer(api, m.db).Init()
+}   
 
 type Version interface {
 	Run()
@@ -369,6 +375,8 @@ func (v *version) Run() {
 			&catatanpemindahanpasienantarruangan.CatatanPemindahanPasienAntarRuangan{},
 			&permintaanlaboratorium.PermintaanLaboratorium{},
 			&formpenandalokasioperasipria.FormPenandaLokasiOperasiPria{},
+			&asesmenkeperawataninstalasigawatdarurat.AsesmenKeperawatanInstalasiGawatDarurat{},
+			&resumemedisjantung.ResumeMedisJantung{},
 		)
 		if err != nil {
 			log.Printf("Failed to auto migrate: %v", err)
