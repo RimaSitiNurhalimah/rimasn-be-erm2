@@ -12,24 +12,21 @@ type LaporanIcd10Server struct {
 	router  *gin.RouterGroup
 	db      *gorm.DB
 	version string
+	config  *helper.Config
 }
 
-func NewLaporanIcd10Server(router *gin.RouterGroup, db *gorm.DB) *LaporanIcd10Server {
+func NewLaporanIcd10Server(router *gin.RouterGroup, db *gorm.DB, config *helper.Config) *LaporanIcd10Server {
 	return &LaporanIcd10Server{
 		router:  router,
 		db:      db,
 		version: "/v1.0",
+		config:  config,
 	}
 }
 
 func (s *LaporanIcd10Server) Init() {
-	configEnv, err := helper.LoadConfig(".")
-	if err != nil {
-		log.Fatal("Cannot load config:", err)
-	}
-
 	// Auto migrate jika diperlukan
-	if configEnv.IsMigrate == "Y" {
+	if s.config.IsMigrate == "Y" {
 		// Tidak ada model yang perlu di-migrate karena menggunakan tabel yang sudah ada
 		log.Printf("Laporan ICD-10 menggunakan tabel yang sudah ada")
 	}

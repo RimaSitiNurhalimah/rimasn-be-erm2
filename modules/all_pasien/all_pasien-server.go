@@ -16,26 +16,23 @@ type AllPasienServer struct {
 	db      *gorm.DB
 	nc      *nats.Conn
 	version string
+	config  *helper.Config
 }
 
-func NewAllPasienServer(router *gin.RouterGroup, db *gorm.DB, nc *nats.Conn) *AllPasienServer {
+func NewAllPasienServer(router *gin.RouterGroup, db *gorm.DB, nc *nats.Conn, config *helper.Config) *AllPasienServer {
 	return &AllPasienServer{
 		router:  router,
 		db:      db,
 		nc:      nc,
 		version: "/v1.0",
+		config:  config,
 	}
 }
 
 func (s *AllPasienServer) Init() {
-	configEnv, err := helper.LoadConfig(".")
-	if err != nil {
-		log.Fatal("Cannot load config:", err)
-	}
+	simrsClient := simrs_client.NewClient(s.config.SimrsBaseUrl, s.config.Apig, s.config.Token)
 
-	simrsClient := simrs_client.NewClient(configEnv.SimrsBaseUrl)
-
-	if configEnv.IsMigrate == "Y" {
+	if s.config.IsMigrate == "Y" {
 		err := s.db.AutoMigrate(&AllPasien{})
 		if err != nil {
 			log.Printf("Failed to auto migrate all pasien: %v", err)

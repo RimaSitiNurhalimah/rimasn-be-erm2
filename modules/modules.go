@@ -32,6 +32,7 @@ import (
 	"be-erm/modules/laporan_icd_10"
 	laporan_igd_sirs "be-erm/modules/laporan_igd_sirs"
 	laporanranapsirs "be-erm/modules/laporan_ranap_sirs"
+	"strings"
 
 	"be-erm/modules/cppt"
 	edukasi_pasien "be-erm/modules/edukasi_pasien_gizi"
@@ -132,9 +133,10 @@ type modules struct {
 	db      *gorm.DB
 	nc      *nats.Conn
 	version string
+	config  *helper.Config
 }
 
-func NewModules(router *gin.Engine, db *gorm.DB, nc *nats.Conn, version string) Modules {
+func NewModules(router *gin.Engine, db *gorm.DB, nc *nats.Conn, version string, config *helper.Config) Modules {
 	if nc == nil || !nc.IsConnected() {
 		log.Fatal("NATS connection is not established")
 	}
@@ -143,6 +145,7 @@ func NewModules(router *gin.Engine, db *gorm.DB, nc *nats.Conn, version string) 
 		db:      db,
 		nc:      nc,
 		version: version,
+		config:  config,
 	}
 }
 
@@ -167,15 +170,15 @@ func (m *modules) Init() {
 	// order_lab_pa.NewOrderLabPaServer(api, m.db, m.nc, m.version).Init()
 	order_lab.NewOrderLabPkServer(api, m.db, m.nc, m.version).Init()
 	order_ambulance.NewOrderAmbuServer(api, m.db, m.nc, m.version).Init()
-	pasien_rawat_jalan.NewPasienRawatJalanServer(api, m.db, m.nc).Init()
-	pasienrehabilitasimedis.NewPasienRehabilitasiMedisServer(api, m.db, m.nc).Init()
+	pasien_rawat_jalan.NewPasienRawatJalanServer(api, m.db, m.nc, m.config).Init()
+	pasienrehabilitasimedis.NewPasienRehabilitasiMedisServer(api, m.db, m.nc, m.config).Init()
 	pasienmcu.NewPasienMCUServer(api, m.db, m.nc).Init()
 	pasienradiologi.NewPasienRadiologiServer(api, m.db, m.nc).Init()
-	pasienrawatinap.NewPasienRawatInapServer(api, m.db, m.nc).Init()
-	pasienradioterapi.NewPasienRadioterapiServer(api, m.db, m.nc).Init()
-	pasienkemoterapi.NewPasienKemoterapiServer(api, m.db, m.nc).Init()
-	pasienhemodialisa.NewPasienHemodialisaServer(api, m.db, m.nc).Init()
-	pasienigd.NewPasienIGDServer(api, m.db, m.nc).Init()
+	pasienrawatinap.NewPasienRawatInapServer(api, m.db, m.nc, m.config).Init()
+	pasienradioterapi.NewPasienRadioterapiServer(api, m.db, m.nc, m.config).Init()
+	pasienkemoterapi.NewPasienKemoterapiServer(api, m.db, m.nc, m.config).Init()
+	pasienhemodialisa.NewPasienHemodialisaServer(api, m.db, m.nc, m.config).Init()
+	pasienigd.NewPasienIGDServer(api, m.db, m.nc, m.config).Init()
 	billingbarang.NewBillingBarangServer(api, m.db).Init()
 	billingsarana.NewBillingSaranaServer(api, m.db).Init()
 	pasienkonsul.NewPasienKonsulServer(api, m.db, m.version, m.nc).Init()
@@ -198,7 +201,7 @@ func (m *modules) Init() {
 	order_cathlab.NewOrderCathlabServer(api, m.db, m.nc, m.version).Init()
 	pasien_cathlab.NewPasienCathlabServer(api, m.db, m.nc, m.version).Init()
 	asesmen_awal_medis_kebidanan.NewAsesmenAwalMedisKebidananServer(api, m.db).Init()
-	pasieninsentivecare.NewPasienInsentiveCareServer(api, m.db, m.nc).Init()
+	pasieninsentivecare.NewPasienInsentiveCareServer(api, m.db, m.nc, m.config).Init()
 	assesmenawalrehabmedis.NewAsesmenAwalRehabMedisServer(api, m.db).Init()
 	verifikasiclaimbpjs.NewVerifikasiClaimBPJSServer(api, m.db).Init()
 	order_forensik_v01.NewOrderForensikServer(api, m.db, m.nc, m.version).Init()
@@ -214,7 +217,7 @@ func (m *modules) Init() {
 	asesmenlanjutanrawatjalandokter.NewAsesmenLanjutanRawatJalanDokterServer(api, m.db).Init()
 	resepkacamata.NewResepKacaMataServer(api, m.db).Init()
 	pengkajiankebutuhanedukasi.NewPengkajianKebutuhanEdukasiServer(m.router, m.db).Init()
-	laporanindekspenyakit.NewLaporanIndeksPenyakitServer(api, m.db, m.nc).Init()
+	laporanindekspenyakit.NewLaporanIndeksPenyakitServer(api, m.db, m.nc, m.config).Init()
 	laporankematianpenyakit.NewLaporanKematianPenyakitServer(api, m.db).Init()
 	billingremun.NewBillingRemunServer(m.router, m.db).SetupRoutes(m.router)
 	resumemedishemodialisa.NewResumeMedisHemodialisaServer(api, m.db).Init()
@@ -227,7 +230,7 @@ func (m *modules) Init() {
 	laporanbrakhiterapiovoid.NewLaporanBrakhiterapiOvoidServer(api, m.db).Init()
 	statuspasieninstalasiRadioterapi.NewStatusPasienInstalasiRadioterapiServer(api, m.db).Init()
 	asesmen_kefarmasian.NewAsesmenKefarmasianServer(api, m.db).Init()
-	allpasien.NewAllPasienServer(api, m.db, m.nc).Init()
+	allpasien.NewAllPasienServer(api, m.db, m.nc, m.config).Init()
 	laporanruangan.NewLaporanRuanganServer(api, m.db, m.nc).Init()
 	skrininglanjutan.NewSkriningLanjutanServer(api, m.db).Init()
 	skrining_gizi_mst.NewSkriningGiziMSTServer(api, m.db).Init()
@@ -248,7 +251,7 @@ func (m *modules) Init() {
 	skrining_risiko_malnutrisi.NewSkriningRisikoMalnutrisiServer(api, m.db).Init()
 	suratpemeriksaanmata.NewSuratPemeriksaanMataServer(api, m.db).Init()
 	permintaan_makanan.NewPermintaanMakananServer(api, m.db).Init()
-	laporan_icd_10.NewLaporanIcd10Server(api, m.db).Init()
+	laporan_icd_10.NewLaporanIcd10Server(api, m.db, m.config).Init()
 
 	pengkajianobgin.NewPengkajianobginServer(api, m.db).Init()
 	pengkajianrawatjalanmata.NewPengkajianRawatJalanMataServer(api, m.db, m.nc).Init()
@@ -273,7 +276,7 @@ type version struct {
 }
 
 func NewVersion(config *helper.Config, router *gin.Engine, nc *nats.Conn) Version {
-	db := helper.PostgresConn()
+	db := helper.OpenDBResolverWithReplica(config.DB, strings.Split(config.DbCluster, ","), "erm")
 	return &version{
 		config: config,
 		router: router,
@@ -331,5 +334,5 @@ func (v *version) Run() {
 		}
 	}
 
-	NewModules(v.router, v.db, v.nc, "v1.0").Init()
+	NewModules(v.router, v.db, v.nc, "v1.0", v.config).Init()
 }

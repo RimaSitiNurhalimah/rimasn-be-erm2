@@ -16,27 +16,24 @@ type PasienRawatInapServer struct {
 	db      *gorm.DB
 	nc      *nats.Conn
 	version string
+	config  *helper.Config
 }
 
-func NewPasienRawatInapServer(router *gin.RouterGroup, db *gorm.DB, nc *nats.Conn) *PasienRawatInapServer {
+func NewPasienRawatInapServer(router *gin.RouterGroup, db *gorm.DB, nc *nats.Conn, config *helper.Config) *PasienRawatInapServer {
 	return &PasienRawatInapServer{
 		router:  router,
 		db:      db,
 		nc:      nc,
 		version: "/v1.0",
+		config:  config,
 	}
 }
 
 func (s *PasienRawatInapServer) Init() {
-	configEnv, err := helper.LoadConfig(".")
-	if err != nil {
-		log.Fatal("Cannot load config:", err)
-	}
-
 	// Inisialisasi SIMRS client
-	simrsClient := simrs_client.NewClient(configEnv.SimrsBaseUrl)
+	simrsClient := simrs_client.NewClient(s.config.SimrsBaseUrl, s.config.Apig, s.config.Token)
 
-	if configEnv.IsMigrate == "Y" {
+	if s.config.IsMigrate == "Y" {
 		err := s.db.AutoMigrate(&PasienRawatInap{})
 		if err != nil {
 			log.Printf("Failed to auto migrate PasienRawatInap: %v", err)
