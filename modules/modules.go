@@ -18,6 +18,7 @@ import (
 	"be-erm/modules/askep_hemodialisa"
 	assesmenawalmedis "be-erm/modules/assesmen_awal_medis"
 	assesmenawalrehabmedis "be-erm/modules/assesmen_awal_rehab_medis"
+	asesmenawalkeperawatanrawatinapjantung "be-erm/modules/asesmen_awal_keperawatan_rawat_inap_jantung"
 	berkasdigital "be-erm/modules/berkas_digital"
 	billingbarang "be-erm/modules/billing_barang"
 	billingrekammedis "be-erm/modules/billing_rekam_medik"
@@ -28,14 +29,18 @@ import (
 	catatanedukasiterintegrasipasien "be-erm/modules/catatan_edukasi_terintegrasi_pasien"
 	catatankegiatanpasieninstalasiradioterapi "be-erm/modules/catatan_kegiatan_pasien_instalasi_radioterapi"
 	catatanperkembanganpasienterintegrasi "be-erm/modules/catatan_perkembangan_pasien_terintegrasi"
+	ceklistKeselamatanPasienJantung "be-erm/modules/ceklist_keselamatan_pasien_jantung"
 	cheklist "be-erm/modules/cheklist_planning_brakhiterapi"
+	dokterpenanggungjawabpelayanandpjpjantung "be-erm/modules/dokter_penanggung_jawab_pelayanan_dpjp_jantung"
 	"be-erm/modules/laporan_icd_10"
 	laporan_igd_sirs "be-erm/modules/laporan_igd_sirs"
 	laporanranapsirs "be-erm/modules/laporan_ranap_sirs"
 	"strings"
-
 	"be-erm/modules/cppt"
 	edukasi_pasien "be-erm/modules/edukasi_pasien_gizi"
+	evaluasipraanestesijantung "be-erm/modules/evaluasi_pra_anestesi_jantung"
+	formrekonsiliasijantung "be-erm/modules/form_rekonsiliasi_obat_jantung"
+	formulirPembatalanOperasiInstalasiBedahSentralJantung "be-erm/modules/formulir_pembatalan_operasi_instalasi_bedah_sentral_jantung"
 	"be-erm/modules/formulir_rujukan_pindah_penderitaan_tb"
 	"be-erm/modules/hasil_pemeriksaan_laboratorium"
 	screeningtbanak "be-erm/modules/hasil_pemeriksaan_screaning_tb_anak"
@@ -43,6 +48,8 @@ import (
 	laporanindekspenyakit "be-erm/modules/laporan_indeks_penyakit"
 	laporankematianpenyakit "be-erm/modules/laporan_kematian_penyakit"
 	laporankemenkes "be-erm/modules/laporan_kemenkes"
+	laporanOperasiJantung "be-erm/modules/laporan_operasi_jantung"
+	laporanoperasilokalanestesijantung "be-erm/modules/laporan_operasi_lokal_anestesi_jantung"
 	laporanruangan "be-erm/modules/laporan_ruangan"
 	"be-erm/modules/mini_nutrional_assessment"
 	"be-erm/modules/order_ambulance"
@@ -67,24 +74,32 @@ import (
 	"be-erm/modules/skrining_risiko_malnutrisi"
 
 	// pengkajianawalpsikiatri "be-erm/modules/pengkajian_awal_psikiatri"
+	laporanbrakhiterapiovoid "be-erm/modules/laporan_brakhiterapi_ovoid"
+	lembarobservasijantung "be-erm/modules/lembar_observasi_jantung"
 	pengkajianasesmenawalrjpsikologi "be-erm/modules/pengkajian_asesmen_awal_rj_psikologi"
 	pengkajianawalpsikiatri "be-erm/modules/pengkajian_awal_psikiatri"
 	pengkajianharianpasienradiasi "be-erm/modules/pengkajian_harian_pasien_radiasi"
 	pengkajiankebutuhanedukasi "be-erm/modules/pengkajian_kebutuhan_edukasi"
 	pengkajianpasientiroid "be-erm/modules/pengkajian_pasien_tiroid"
 	pengkajianrawatjalanmata "be-erm/modules/pengkajian_rawat_jalan_mata"
-
-	laporanbrakhiterapiovoid "be-erm/modules/laporan_brakhiterapi_ovoid"
+	pengkajiansebelumsedasijantung "be-erm/modules/pengkajian_sebelum_sedasi_jantung"
 	"be-erm/modules/peresepan_hemodialisa"
 	"be-erm/modules/rencana_kontrol"
 	"be-erm/modules/rencana_kontrol_pasien_umum"
 	resepkacamata "be-erm/modules/resep_kaca_mata"
 	resumemedishemodialisa "be-erm/modules/resume_medis_hemodialisa"
 	resumemedisrawatinap "be-erm/modules/resume_medis_rawat_inap"
+	rencanakeperawatanjantung "be-erm/modules/rencana_keperawatan_jantung"
 	"be-erm/modules/riwayat_kunjungan"
 	"be-erm/modules/surat_rujukan"
 	"be-erm/modules/thallasemia"
 	tindakanbrakhiterapiintrakaviter "be-erm/modules/tindakan_brakhiterapi_intrakaviter"
+	tindakanKeperawatanKeseimbanganCairanJantung "be-erm/modules/tindakan_keperawatan_keseimbangan_cairan_jantung"
+	tindakanKeperawatanKebutuhanDasarManusiaJantung "be-erm/modules/tindakan_keperawatan_kebutuhan_dasar_manuasia_jantung"
+	tindakankeperawatankolaborasicpojantung "be-erm/modules/tindakan_keperawatan_kolaborasi_cpo_jantung"
+	tindakankeperawatantandavitaljantung "be-erm/modules/tindakan_keperawatan_tanda_vital_jantung"
+
+
 	verifikasiclaimbpjs "be-erm/modules/verifikasi_claim_bpjs"
 	"log"
 
@@ -117,14 +132,17 @@ import (
 	pengkajianawalhemodialisa "be-erm/modules/pengkajian_awal_hemodialisa"
 	pengkajianbedah "be-erm/modules/pengkajian_bedah"
 	pengkajianbidan "be-erm/modules/pengkajian_bidan"
+	pengkajianawalkeperawatanrawatinapjantung "be-erm/modules/pengkajian_awal_keperawatan_rawat_inap_jantung"
 	"be-erm/modules/pengkajian_non_bedah"
 	pengkajiannyerikomprehensif "be-erm/modules/pengkajian_nyeri_komprehensif"
 	pengkajianobgin "be-erm/modules/pengkajian_obgin"
 	pengkajianrisikojatuhdewasa "be-erm/modules/pengkajian_risiko_jatuh_dewasa"
 	permintaanlaboratorium "be-erm/modules/permintaan_laboratorium"
 	permintaanpemeriksaanradiologi "be-erm/modules/permintaan_pemeriksaan_radiologi"
+	permintaanpemeriksaanradiologijantung "be-erm/modules/permintaan_pemeriksaan_radiologi_jantung"
 	ringkasanmasukkeluarpasienrawatinap "be-erm/modules/ringkasan_masuk_keluar_pasien_rawat_inap"
 	"be-erm/modules/spri"
+	statusanestesijantung "be-erm/modules/status_anestesi_jantung"
 	statuspasieninstalasiRadioterapi "be-erm/modules/status_pasien_instalasi_radioterapi"
 	suratkontrol "be-erm/modules/surat_kontrol"
 	suratmasukkeperawatan "be-erm/modules/surat_masuk_keperawatan"
@@ -269,14 +287,34 @@ func (m *modules) Init() {
 	skrining_risiko_malnutrisi.NewSkriningRisikoMalnutrisiServer(api, m.db).Init()
 	suratpemeriksaanmata.NewSuratPemeriksaanMataServer(api, m.db).Init()
 	permintaan_makanan.NewPermintaanMakananServer(api, m.db).Init()
+	laporan_icd_10.NewLaporanIcd10Server(api, m.db).Init()
 	laporan_icd_10.NewLaporanIcd10Server(api, m.db, m.config).Init()
-
 	pengkajianobgin.NewPengkajianobginServer(api, m.db).Init()
 	pengkajianrawatjalanmata.NewPengkajianRawatJalanMataServer(api, m.db, m.nc).Init()
 	asesmenpopulasikhususgangguanemosional.NewAsesmenPopulasiKhususGangguanEmosionalServer(api, m.db).Init()
 	permintaanpemeriksaanradiologi.NewPermintaanPemeriksaanRadiologiServer(api, m.db).Init()
 	asesmendokterpolitht.NewAsesmenDokterPoliThtServer(api, m.db, m.nc).Init()
 	blankorujukanrsLainJantung.NewBlankoRujukanRsLainJantungServer(api, m.db, m.nc).Init()
+	formulirPembatalanOperasiInstalasiBedahSentralJantung.NewFormulirPembatalanOperasiInstalasiBedahSentralJantungServer(api, m.db, m.nc).Init()
+	ceklistKeselamatanPasienJantung.NewCeklistKeselamatanPasienJantungServer(api, m.db, m.nc).Init()
+	laporanOperasiJantung.NewLaporanOperasiJantungServer(api, m.db, m.nc).Init()
+	pengkajiansebelumsedasijantung.NewPengkajianSebelumSedasiJantungServer(api, m.db, m.nc).Init()
+	statusanestesijantung.NewStatusAnestesiJantungServer(api, m.db, m.nc).Init()
+	laporanoperasilokalanestesijantung.NewLaporanOperasiLokalAnestesiJantungServer(api, m.db, m.nc).Init()
+	formrekonsiliasijantung.NewFormRekonsiliasiObatJantungServer(api, m.db, m.nc, m.version).Init()
+	evaluasipraanestesijantung.NewEvaluasiPraAnestesiJantungServer(api, m.db, m.nc, m.version).Init()
+	tindakanKeperawatanKeseimbanganCairanJantung.NewTindakanKeperawatanKeseimbanganCairanJantungServer(api, m.db, m.nc, m.version).Init()
+	tindakanKeperawatanKebutuhanDasarManusiaJantung.NewTindakanKeperawatanKebutuhanDasarManusiaJantungServer(api, m.db, m.nc, m.version).Init()
+	tindakankeperawatankolaborasicpojantung.NewTindakanKeperawatanKolaborasiCPOJantungServer(api, m.db, m.nc, m.version).Init()
+	lembarobservasijantung.NewLembarObservasiJantungServer(api, m.db, m.nc, m.version).Init()
+	tindakankeperawatantandavitaljantung.NewTindakanKeperawatanTandaVitalJantungServer(api, m.db, m.nc, m.version).Init()
+	rencanakeperawatanjantung.NewRencanaKeperawatanJantungServer(api, m.db, m.nc).Init()
+	asesmenawalkeperawatanrawatinapjantung.NewAsesmenAwalKeperawatanRawatInapJantungServer(api, m.db, m.nc, m.version).Init()
+	dokterpenanggungjawabpelayanandpjpjantung.NewDokterPenanggungJawabPelayananDpjpJantungServer(api, m.db, m.nc, m.version).Init()
+	laporan_igd_sirs.NewLaporanIgdSirsServer(api, m.db, m.nc).Init()
+	laporanranapsirs.NewLaporanRanapSirsServer(api, m.db, m.nc).Init()
+	pengkajianawalkeperawatanrawatinapjantung.NewPengkajianAwalKeperawatanRawatInapJantungServer(api, m.db, m.nc).Init()
+	permintaanpemeriksaanradiologijantung.NewPermintaanPemeriksaanRadiologiJantungServer(api, m.db, m.nc).Init()
 	pengkajiannyerikomprehensif.NewPengkajianNyeriKomprehensifServer(api, m.db).Init()
 	ringkasanmasukkeluarpasienrawatinap.NewRingkasanMasukKeluarPasienRawatInapServer(api, m.db).Init()
 	pengkajianrisikojatuhdewasa.NewPengkajianRisikoJatuhDewasaServer(api, m.db).Init()
@@ -297,6 +335,7 @@ func (m *modules) Init() {
 	resumemedisjantung.NewResumeMedisJantungServer(api, m.db).Init()
 	asesmenkeperawataninstalasigawatdarurat.NewAsesmenKeperawatanInstalasiGawatDaruratServer(api, m.db).Init()
 }   
+
 
 type Version interface {
 	Run()
@@ -367,6 +406,23 @@ func (v *version) Run() {
 			&formulirgeneralconsent.FormulirGeneralConsent{},
 			&asesmendokterpolitht.AsesmenDokterPoliTht{},
 			&blankorujukanrsLainJantung.BlankoRujukanRsLainJantung{},
+			&formulirPembatalanOperasiInstalasiBedahSentralJantung.FormulirPembatalanOperasiInstalasiBedahSentralJantung{},
+			&ceklistKeselamatanPasienJantung.CeklistKeselamatanPasienJantung{},
+			&laporanOperasiJantung.LaporanOperasiJantung{},
+			&pengkajiansebelumsedasijantung.PengkajianSebelumSedasiJantung{},
+			&statusanestesijantung.StatusAnestesiJantung{},
+			&laporanoperasilokalanestesijantung.LaporanOperasiLokalAnestesiJantung{},
+			&formrekonsiliasijantung.RekonsiliasiObatTransfer{},
+			&evaluasipraanestesijantung.EvaluasiPraAnestesiJantung{},
+			&tindakanKeperawatanKeseimbanganCairanJantung.TindakanKeperawatanKeseimbanganCairanJantung{},
+			&tindakankeperawatankolaborasicpojantung.TindakanKeperawatanKolaborasiCPOJantung{},
+			&lembarobservasijantung.LembarObservasiJantung{},
+			&tindakankeperawatantandavitaljantung.TindakanKeperawatanTandaVitalJantung{},
+			&rencanakeperawatanjantung.RencanaKeperawatanJantung{},
+			&asesmenawalkeperawatanrawatinapjantung.AsesmenAwalKeperawatanRawatInapJantung{},
+			&dokterpenanggungjawabpelayanandpjpjantung.DokterPenanggungJawabPelayananDpjpJantung{},
+			&pengkajianawalkeperawatanrawatinapjantung.PengkajianAwalKeperawatanRawatInapJantung{},
+			&permintaanpemeriksaanradiologijantung.PermintaanPemeriksaanRadiologiJantung{},
 			&suratmasukkeperawatan.SuratMasukKeperawatan{},
 			&lembarkonsultasi.LembarKonsultasi{},
 			&catatanedukasiterintegrasipasienkeluarga.CatatanEdukasiTerintegrasiPasienKeluarga{},
