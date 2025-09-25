@@ -47,9 +47,11 @@ func UploadToMinio(file *multipart.FileHeader, jenis string) (string, error) {
 	schema := "erm"
 	tipeBaseUrl := "be-erm2"
 
-	configEnv, err := LoadConfigFromAPI(apiBaseUrl, schema, tipeBaseUrl)
+	configEnv, err := LoadConfigFromAPI(apiBaseUrl, schema, tipeBaseUrl, envConfig.Apig, envConfig.Token)
 	if err != nil {
 		log.Printf("Gagal memuat konfigurasi dari API: %v", err)
+		// Fallback ke config dari file jika API gagal
+		configEnv = envConfig
 	} else {
 		log.Println("Berhasil memuat konfigurasi dari API")
 	}
@@ -140,9 +142,11 @@ func DeleteFromMinio(filename string, jenis string) error {
 	schema := "erm"
 	tipeBaseUrl := "be-erm2"
 
-	configEnv, err := LoadConfigFromAPI(apiBaseUrl, schema, tipeBaseUrl)
+	configEnv, err := LoadConfigFromAPI(apiBaseUrl, schema, tipeBaseUrl, envConfig.Apig, envConfig.Token)
 	if err != nil {
 		log.Printf("Gagal memuat konfigurasi dari API: %v", err)
+		// Fallback ke config dari file jika API gagal
+		configEnv = envConfig
 	} else {
 		log.Println("Berhasil memuat konfigurasi dari API")
 	}
@@ -224,14 +228,15 @@ func GetFileFromMinio(filename string, jenis string) (io.Reader, error) {
 		return nil, err
 	}
 
-	
 	apiBaseUrl := config.SimrsBaseUrl
 	schema := "erm"
 	tipeBaseUrl := "be-erm2"
 
-	configEnv, err := LoadConfigFromAPI(apiBaseUrl, schema, tipeBaseUrl)
+	configEnv, err := LoadConfigFromAPI(apiBaseUrl, schema, tipeBaseUrl, config.Apig, config.Token)
 	if err != nil {
 		log.Printf("Gagal memuat konfigurasi dari API: %v", err)
+		// Fallback ke config dari file jika API gagal
+		configEnv = config
 	} else {
 		log.Println("Berhasil memuat konfigurasi dari API")
 	}
@@ -315,9 +320,11 @@ func GetMinioURL(filename string, jenis string) (string, error) {
 	schema := "erm"
 	tipeBaseUrl := "be-erm2"
 
-	configEnv, err := LoadConfigFromAPI(apiBaseUrl, schema, tipeBaseUrl)
+	configEnv, err := LoadConfigFromAPI(apiBaseUrl, schema, tipeBaseUrl, config.Apig, config.Token)
 	if err != nil {
 		log.Printf("Gagal memuat konfigurasi dari API: %v", err)
+		// Fallback ke config dari file jika API gagal
+		configEnv = config
 	} else {
 		log.Println("Berhasil memuat konfigurasi dari API")
 	}
