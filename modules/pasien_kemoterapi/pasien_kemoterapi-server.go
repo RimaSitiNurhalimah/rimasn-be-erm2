@@ -17,27 +17,24 @@ type PasienKemoterapiServer struct {
 	db      *gorm.DB
 	nc      *nats.Conn
 	version string
+	config  *helper.Config
 }
 
-func NewPasienKemoterapiServer(router *gin.RouterGroup, db *gorm.DB, nc *nats.Conn) *PasienKemoterapiServer {
+func NewPasienKemoterapiServer(router *gin.RouterGroup, db *gorm.DB, nc *nats.Conn, config *helper.Config) *PasienKemoterapiServer {
 	return &PasienKemoterapiServer{
 		router:  router,
 		db:      db,
 		nc:      nc,
 		version: "/v1.0",
+		config:  config,
 	}
 }
 
 func (s *PasienKemoterapiServer) Init() {
-	configEnv, err := helper.LoadConfig(".")
-	if err != nil {
-		log.Fatal("Cannot load config:", err)
-	}
-
 	// Initialize SIMRS client
-	simrsClient := simrs_client.NewClient(configEnv.SimrsBaseUrl)
+	simrsClient := simrs_client.NewClient(s.config.SimrsBaseUrl, s.config.Apig, s.config.Token)
 
-	if configEnv.IsMigrate == "Y" {
+	if s.config.IsMigrate == "Y" {
 		err := s.db.AutoMigrate(&PasienKemoterapi{})
 		if err != nil {
 			log.Printf("Failed to auto migrate PasienKemoterapi: %v", err)

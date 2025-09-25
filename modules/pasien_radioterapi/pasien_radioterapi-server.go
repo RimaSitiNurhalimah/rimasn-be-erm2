@@ -16,27 +16,24 @@ type PasienRadioterapiServer struct {
 	db      *gorm.DB
 	nc      *nats.Conn
 	version string
+	config  *helper.Config
 }
 
-func NewPasienRadioterapiServer(router *gin.RouterGroup, db *gorm.DB, nc *nats.Conn) *PasienRadioterapiServer {
+func NewPasienRadioterapiServer(router *gin.RouterGroup, db *gorm.DB, nc *nats.Conn, config *helper.Config) *PasienRadioterapiServer {
 	return &PasienRadioterapiServer{
 		router:  router,
 		db:      db,
 		nc:      nc,
 		version: "/v1.0",
+		config:  config,
 	}
 }
 
 func (s *PasienRadioterapiServer) Init() {
-	configEnv, err := helper.LoadConfig(".")
-	if err != nil {
-		log.Fatal("Cannot load config:", err)
-	}
-
 	// Initialize SIMRS client
-	simrsClient := simrs_client.NewClient(configEnv.SimrsBaseUrl)
+	simrsClient := simrs_client.NewClient(s.config.SimrsBaseUrl, s.config.Apig, s.config.Token)
 
-	if configEnv.IsMigrate == "Y" {
+	if s.config.IsMigrate == "Y" {
 		err := s.db.AutoMigrate(&PasienRadioterapi{})
 		if err != nil {
 			log.Printf("Failed to auto migrate PasienRadioterapi: %v", err)

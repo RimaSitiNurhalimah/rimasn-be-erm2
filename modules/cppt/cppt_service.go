@@ -43,6 +43,12 @@ type CpptService interface {
 	GetListDiagnosaAndTindakanDokterRekamMedik(noRegistrasi string) (map[string]interface{}, error)
 	UpdateCpptByOrderOperasi(input *UpdateCpptByOrderOperasi) (*Cppt, error)
 	GetIcd10GroupedByKategoriRekamMedik(kdInstalasi string, bulan string) (map[string]interface{}, error)
+	CreateDeskripsiTindakan(input *DeskripsiTindakanCreate) (*DeskripsiTindakan, error)
+	GetListDeskripsiTindakan(limit, offset, page int) ([]DeskripsiTindakan, int64, error)
+	GetDeskripsiTindakanByID(id string) (*DeskripsiTindakan, error)
+	UpdateDeskripsiTindakan(input *DeskripsiTindakanUpdate) (*DeskripsiTindakan, error)
+	DeleteDeskripsiTindakan(id string) error
+	GetDeskripsiTindakanByIDTindakan(idTindakan string) ([]DeskripsiTindakan, error)
 }
 
 type cpptService struct {
@@ -337,7 +343,6 @@ func (s *cpptService) RiwayatCppt(noRegistrasi, noRm string, limit, offset, page
 		return []Cppt{}, 0, nil
 	}
 
-	// Query untuk menghitung total
 	var countQuery *gorm.DB
 	if exists {
 		countQuery = s.db.Model(&Cppt{}).Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
@@ -349,7 +354,6 @@ func (s *cpptService) RiwayatCppt(noRegistrasi, noRm string, limit, offset, page
 		return []Cppt{}, 0, nil
 	}
 
-	// Query untuk mengambil data dengan pagination
 	var dataQuery *gorm.DB
 	if exists {
 		dataQuery = s.db.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
@@ -522,17 +526,14 @@ func (s *cpptService) GetListDiagnosaAndTindakanDokter(noRegistrasi string) (map
 	var diagnosa []DiagnosaSekunder
 	var tindakan []TindakanCpptDokter
 
-	// Get diagnosa sekunder independently
 	if err := s.db.Where("noregistrasi = ?", noRegistrasi).Find(&diagnosa).Error; err != nil {
 		return nil, err
 	}
 
-	// Get tindakan independently
 	if err := s.db.Where("noregistrasi = ?", noRegistrasi).Find(&tindakan).Error; err != nil {
 		return nil, err
 	}
 
-	// Return whatever data is found, even if one is empty
 	return map[string]interface{}{
 		"diagnosa_sekunder": diagnosa,
 		"tindakan":          tindakan,
@@ -543,17 +544,14 @@ func (s *cpptService) GetListDiagnosaAndTindakanPerawat(noRegistrasi string) (ma
 	var diagnosa []DiagnosaSekunderPerawat
 	var tindakan []TindakanCpptPerawat
 
-	// Get diagnosa sekunder independently
 	if err := s.db.Where("noregistrasi = ?", noRegistrasi).Find(&diagnosa).Error; err != nil {
 		return nil, err
 	}
 
-	// Get tindakan independently
 	if err := s.db.Where("noregistrasi = ?", noRegistrasi).Find(&tindakan).Error; err != nil {
 		return nil, err
 	}
 
-	// Return whatever data is found, even if one is empty
 	return map[string]interface{}{
 		"diagnosa_sekunder": diagnosa,
 		"tindakan":          tindakan,
@@ -772,11 +770,9 @@ func (s *cpptService) UpdateCpptByOrderOperasi(input *UpdateCpptByOrderOperasi) 
 func (s *cpptService) GetIcd10GroupedByKategoriRekamMedik(kdInstalasi string, bulan string) (map[string]interface{}, error) {
 	var diagnosaRekamMedik []DiagnosaSekunderRekamMedik
 
-	// Query dengan filter berdasarkan kd_instalasi
 	query := s.db.Model(&DiagnosaSekunderRekamMedik{})
 
 	if kdInstalasi == "1" {
-		// Untuk kd_instalasi = 1, join dengan semua tabel pasien rawat jalan
 		query = query.Joins(`
 			JOIN erm.cppt ON erm.diagnosa_sekunder_rekam_medik.no_registrasi = erm.cppt.no_registrasi
 			LEFT JOIN erm.pasien_rawat_jalan prj ON erm.cppt.no_registrasi = prj.no_registrasi
@@ -788,14 +784,12 @@ func (s *cpptService) GetIcd10GroupedByKategoriRekamMedik(kdInstalasi string, bu
 		`)
 		query = query.Where("erm.cppt.kd_instalasi = ?", kdInstalasi)
 	} else if kdInstalasi == "2" {
-		// Untuk kd_instalasi = 2, join dengan tabel pasien rawat inap
 		query = query.Joins(`
 			JOIN erm.cppt ON erm.diagnosa_sekunder_rekam_medik.no_registrasi = erm.cppt.no_registrasi
 			LEFT JOIN erm.pasien_rawat_inap pri ON erm.cppt.no_registrasi = pri.no_registrasi
 		`)
 		query = query.Where("erm.cppt.kd_instalasi = ?", kdInstalasi)
 	} else {
-		// Untuk kd_instalasi lainnya atau kosong, join dengan tabel CPPT saja
 		query = query.Joins("JOIN erm.cppt ON erm.diagnosa_sekunder_rekam_medik.no_registrasi = erm.cppt.no_registrasi")
 		if kdInstalasi != "" {
 			query = query.Where("erm.cppt.kd_instalasi = ?", kdInstalasi)
@@ -803,9 +797,7 @@ func (s *cpptService) GetIcd10GroupedByKategoriRekamMedik(kdInstalasi string, bu
 	}
 
 	if bulan != "" {
-		// Filter berdasarkan bulan (format: MM-YYYY) dari tanggal_registrasi
 		if kdInstalasi == "1" {
-			// Untuk kd_instalasi = 1, filter dari semua tabel pasien rawat jalan
 			query = query.Where(`
 				(SUBSTRING(prj.tanggal_registrasi, 4, 7) = ? OR 
 				 SUBSTRING(ph.tanggal_registrasi, 4, 7) = ? OR 
@@ -815,20 +807,16 @@ func (s *cpptService) GetIcd10GroupedByKategoriRekamMedik(kdInstalasi string, bu
 				 SUBSTRING(pig.tanggal_registrasi, 4, 7) = ?)`,
 				bulan, bulan, bulan, bulan, bulan, bulan)
 		} else if kdInstalasi == "2" {
-			// Untuk kd_instalasi = 2, filter dari tabel pasien rawat inap
 			query = query.Where("SUBSTRING(pri.tanggal_registrasi, 4, 7) = ?", bulan)
 		} else {
-			// Untuk kd_instalasi lainnya, filter dari tanggal_cppt
 			query = query.Where("SUBSTRING(erm.cppt.tanggal_cppt, 4, 7) = ?", bulan)
 		}
 	}
 
-	// Ambil data diagnosa sekunder rekam medik dengan filter
 	if err := query.Find(&diagnosaRekamMedik).Error; err != nil {
 		return nil, err
 	}
 
-	// Gunakan map untuk menghilangkan duplikasi
 	uniqueIcd10 := make(map[string]bool)
 
 	for _, diagnosa := range diagnosaRekamMedik {
@@ -837,7 +825,6 @@ func (s *cpptService) GetIcd10GroupedByKategoriRekamMedik(kdInstalasi string, bu
 		}
 	}
 
-	// Konversi map ke slice
 	var allIcd10 []string
 	for icd10 := range uniqueIcd10 {
 		allIcd10 = append(allIcd10, icd10)
@@ -846,4 +833,77 @@ func (s *cpptService) GetIcd10GroupedByKategoriRekamMedik(kdInstalasi string, bu
 	return map[string]interface{}{
 		"kd_icd_10": allIcd10,
 	}, nil
+}
+
+func (s *cpptService) CreateDeskripsiTindakan(input *DeskripsiTindakanCreate) (*DeskripsiTindakan, error) {
+	now := time.Now()
+	deskripsiTindakan := &DeskripsiTindakan{
+		Id:           now.Format("20060102150405"),
+		Deskripsi:    input.Deskripsi,
+		IDTindakan:   input.IDTindakan,
+		NoRegistrasi: input.NoRegistrasi,
+	}
+
+	if err := s.db.Create(deskripsiTindakan).Error; err != nil {
+		return nil, err
+	}
+
+	return deskripsiTindakan, nil
+}
+
+func (s *cpptService) GetListDeskripsiTindakan(limit, offset, page int) ([]DeskripsiTindakan, int64, error) {
+	var deskripsiTindakan []DeskripsiTindakan
+	var total int64
+
+	if err := s.db.Model(&DeskripsiTindakan{}).Count(&total).Error; err != nil {
+		return nil, 0, err
+	}
+
+	if err := s.db.Limit(limit).Offset(offset).Find(&deskripsiTindakan).Error; err != nil {
+		return nil, 0, err
+	}
+
+	return deskripsiTindakan, total, nil
+}
+
+func (s *cpptService) GetDeskripsiTindakanByID(id string) (*DeskripsiTindakan, error) {
+	var deskripsiTindakan DeskripsiTindakan
+
+	if err := s.db.Where("id = ?", id).First(&deskripsiTindakan).Error; err != nil {
+		return nil, err
+	}
+
+	return &deskripsiTindakan, nil
+}
+
+func (s *cpptService) UpdateDeskripsiTindakan(input *DeskripsiTindakanUpdate) (*DeskripsiTindakan, error) {
+	var deskripsiTindakan DeskripsiTindakan
+
+	if err := s.db.Where("id = ?", input.Id).First(&deskripsiTindakan).Error; err != nil {
+		return nil, err
+	}
+
+	deskripsiTindakan.Deskripsi = input.Deskripsi
+	deskripsiTindakan.IDTindakan = input.IDTindakan
+	deskripsiTindakan.NoRegistrasi = input.NoRegistrasi
+
+	if err := s.db.Updates(&deskripsiTindakan).Error; err != nil {
+		return nil, err
+	}
+
+	return &deskripsiTindakan, nil
+}
+
+func (s *cpptService) DeleteDeskripsiTindakan(id string) error {
+	return s.db.Where("id = ?", id).Delete(&DeskripsiTindakan{}).Error
+}
+
+func (s *cpptService) GetDeskripsiTindakanByIDTindakan(idTindakan string) ([]DeskripsiTindakan, error) {
+	var deskripsiTindakan []DeskripsiTindakan
+
+	if err := s.db.Where("id_tindakan = ?", idTindakan).Find(&deskripsiTindakan).Error; err != nil {
+		return nil, err
+	}
+
+	return deskripsiTindakan, nil
 }

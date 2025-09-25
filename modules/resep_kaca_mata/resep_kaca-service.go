@@ -133,8 +133,16 @@ func (s *resepKacaMataService) Delete(id string) error {
 }
 
 func (s *resepKacaMataService) GetList(limit, offset, page int, noRegistrasi string, search string, noRm string) ([]ResepKacaMata, int64, error) {
-	var resep []ResepKacaMata
+	resep := []ResepKacaMata{}
 	var total int64
+
+	if limit <= 0 {
+		limit = 10
+	}
+
+	if page > 0 {
+		offset = (page - 1) * limit
+	}
 
 	query := s.db.Model(&ResepKacaMata{})
 

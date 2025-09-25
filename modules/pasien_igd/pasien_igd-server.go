@@ -16,26 +16,23 @@ type PasienIGDServer struct {
 	db      *gorm.DB
 	nc      *nats.Conn
 	version string
+	config  *helper.Config
 }
 
-func NewPasienIGDServer(router *gin.RouterGroup, db *gorm.DB, nc *nats.Conn) *PasienIGDServer {
+func NewPasienIGDServer(router *gin.RouterGroup, db *gorm.DB, nc *nats.Conn, config *helper.Config) *PasienIGDServer {
 	return &PasienIGDServer{
 		router:  router,
 		db:      db,
 		nc:      nc,
 		version: "/v1.0",
+		config:  config,
 	}
 }
 
 func (s *PasienIGDServer) Init() {
-	configEnv, err := helper.LoadConfig(".")
-	if err != nil {
-		log.Fatal("Cannot load config:", err)
-	}
+	simrsClient := simrs_client.NewClient(s.config.SimrsBaseUrl, s.config.Apig, s.config.Token)
 
-	simrsClient := simrs_client.NewClient(configEnv.SimrsBaseUrl)
-
-	if configEnv.IsMigrate == "Y" {
+	if s.config.IsMigrate == "Y" {
 		err := s.db.AutoMigrate(&PasienIgd{})
 		if err != nil {
 			log.Printf("Failed to auto migrate PasienIGD: %v", err)

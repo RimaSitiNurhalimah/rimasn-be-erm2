@@ -35,6 +35,7 @@ import (
 	"be-erm/modules/laporan_icd_10"
 	laporan_igd_sirs "be-erm/modules/laporan_igd_sirs"
 	laporanranapsirs "be-erm/modules/laporan_ranap_sirs"
+	"strings"
 	"be-erm/modules/cppt"
 	edukasi_pasien "be-erm/modules/edukasi_pasien_gizi"
 	evaluasipraanestesijantung "be-erm/modules/evaluasi_pra_anestesi_jantung"
@@ -105,6 +106,16 @@ import (
 	// "be-erm/modules/order_lab_mi"
 	// "be-erm/modules/order_lab_pa"
 	asesmenawalkeperawatanrawatjalan "be-erm/modules/asesmen_awal_keperawatan_rawat_jalan"
+	asesmenulangpenatalaksanaannyeri "be-erm/modules/asesmen_ulang_penatalaksanaan_nyeri"
+	catatanedukasiterintegrasipasienkeluarga "be-erm/modules/catatan_edukasi_terintegrasi_pasien_keluarga"
+	catatankeperawatanperioperatif "be-erm/modules/catatan_keperawatan_peri_operatif"
+	catatanpemindahanpasienantarruangan "be-erm/modules/catatan_pemindahan_pasien_antar_ruangan"
+	cheklistkeselamatanpasien "be-erm/modules/cheklist_keselamatan_pasien"
+	formpenandalokasioperasipria "be-erm/modules/form_penanda_lokasi_operasi_pria"
+	formulirgeneralconsent "be-erm/modules/formulir_general_consent"
+	formulirpembatalanoperasi "be-erm/modules/formulir_pembatalan_operasi"
+	formulirtandaterimaleaflet "be-erm/modules/formulir_tanda_terima_leaflet"
+	lembarkonsultasi "be-erm/modules/lembar_konsultasi"
 	order_obat_v02 "be-erm/modules/order_obat_v02"
 	"be-erm/modules/order_operasi"
 	order_radiologi "be-erm/modules/order_radiologi"
@@ -123,18 +134,26 @@ import (
 	pengkajianbidan "be-erm/modules/pengkajian_bidan"
 	pengkajianawalkeperawatanrawatinapjantung "be-erm/modules/pengkajian_awal_keperawatan_rawat_inap_jantung"
 	"be-erm/modules/pengkajian_non_bedah"
+	pengkajiannyerikomprehensif "be-erm/modules/pengkajian_nyeri_komprehensif"
 	pengkajianobgin "be-erm/modules/pengkajian_obgin"
+	pengkajianrisikojatuhdewasa "be-erm/modules/pengkajian_risiko_jatuh_dewasa"
+	permintaanlaboratorium "be-erm/modules/permintaan_laboratorium"
 	permintaanpemeriksaanradiologi "be-erm/modules/permintaan_pemeriksaan_radiologi"
 	permintaanpemeriksaanradiologijantung "be-erm/modules/permintaan_pemeriksaan_radiologi_jantung"
+	ringkasanmasukkeluarpasienrawatinap "be-erm/modules/ringkasan_masuk_keluar_pasien_rawat_inap"
 	"be-erm/modules/spri"
 	statusanestesijantung "be-erm/modules/status_anestesi_jantung"
 	statuspasieninstalasiRadioterapi "be-erm/modules/status_pasien_instalasi_radioterapi"
 	suratkontrol "be-erm/modules/surat_kontrol"
+	suratmasukkeperawatan "be-erm/modules/surat_masuk_keperawatan"
 	suratpemeriksaanmata "be-erm/modules/surat_pemeriksaan_mata"
 	suratpengembalianpasienselesairadiasi "be-erm/modules/surat_pengembalian_pasien_selesai_radiasi"
 	"be-erm/modules/tindakan"
 	tindakan_perawat_v01 "be-erm/modules/tindakan_perawat_v01"
 	triase_v01 "be-erm/modules/triase_v01"
+	resumemedisjantung "be-erm/modules/resume_medis_jantung"
+	asesmenkeperawataninstalasigawatdarurat "be-erm/modules/asesmen_keperawatan_instalasi_gawat_darurat"
+
 
 	"github.com/gin-gonic/gin"
 	"github.com/nats-io/nats.go"
@@ -150,9 +169,10 @@ type modules struct {
 	db      *gorm.DB
 	nc      *nats.Conn
 	version string
+	config  *helper.Config
 }
 
-func NewModules(router *gin.Engine, db *gorm.DB, nc *nats.Conn, version string) Modules {
+func NewModules(router *gin.Engine, db *gorm.DB, nc *nats.Conn, version string, config *helper.Config) Modules {
 	if nc == nil || !nc.IsConnected() {
 		log.Fatal("NATS connection is not established")
 	}
@@ -161,6 +181,7 @@ func NewModules(router *gin.Engine, db *gorm.DB, nc *nats.Conn, version string) 
 		db:      db,
 		nc:      nc,
 		version: version,
+		config:  config,
 	}
 }
 
@@ -185,15 +206,15 @@ func (m *modules) Init() {
 	// order_lab_pa.NewOrderLabPaServer(api, m.db, m.nc, m.version).Init()
 	order_lab.NewOrderLabPkServer(api, m.db, m.nc, m.version).Init()
 	order_ambulance.NewOrderAmbuServer(api, m.db, m.nc, m.version).Init()
-	pasien_rawat_jalan.NewPasienRawatJalanServer(api, m.db, m.nc).Init()
-	pasienrehabilitasimedis.NewPasienRehabilitasiMedisServer(api, m.db, m.nc).Init()
+	pasien_rawat_jalan.NewPasienRawatJalanServer(api, m.db, m.nc, m.config).Init()
+	pasienrehabilitasimedis.NewPasienRehabilitasiMedisServer(api, m.db, m.nc, m.config).Init()
 	pasienmcu.NewPasienMCUServer(api, m.db, m.nc).Init()
 	pasienradiologi.NewPasienRadiologiServer(api, m.db, m.nc).Init()
-	pasienrawatinap.NewPasienRawatInapServer(api, m.db, m.nc).Init()
-	pasienradioterapi.NewPasienRadioterapiServer(api, m.db, m.nc).Init()
-	pasienkemoterapi.NewPasienKemoterapiServer(api, m.db, m.nc).Init()
-	pasienhemodialisa.NewPasienHemodialisaServer(api, m.db, m.nc).Init()
-	pasienigd.NewPasienIGDServer(api, m.db, m.nc).Init()
+	pasienrawatinap.NewPasienRawatInapServer(api, m.db, m.nc, m.config).Init()
+	pasienradioterapi.NewPasienRadioterapiServer(api, m.db, m.nc, m.config).Init()
+	pasienkemoterapi.NewPasienKemoterapiServer(api, m.db, m.nc, m.config).Init()
+	pasienhemodialisa.NewPasienHemodialisaServer(api, m.db, m.nc, m.config).Init()
+	pasienigd.NewPasienIGDServer(api, m.db, m.nc, m.config).Init()
 	billingbarang.NewBillingBarangServer(api, m.db).Init()
 	billingsarana.NewBillingSaranaServer(api, m.db).Init()
 	pasienkonsul.NewPasienKonsulServer(api, m.db, m.version, m.nc).Init()
@@ -216,7 +237,7 @@ func (m *modules) Init() {
 	order_cathlab.NewOrderCathlabServer(api, m.db, m.nc, m.version).Init()
 	pasien_cathlab.NewPasienCathlabServer(api, m.db, m.nc, m.version).Init()
 	asesmen_awal_medis_kebidanan.NewAsesmenAwalMedisKebidananServer(api, m.db).Init()
-	pasieninsentivecare.NewPasienInsentiveCareServer(api, m.db, m.nc).Init()
+	pasieninsentivecare.NewPasienInsentiveCareServer(api, m.db, m.nc, m.config).Init()
 	assesmenawalrehabmedis.NewAsesmenAwalRehabMedisServer(api, m.db).Init()
 	verifikasiclaimbpjs.NewVerifikasiClaimBPJSServer(api, m.db).Init()
 	order_forensik_v01.NewOrderForensikServer(api, m.db, m.nc, m.version).Init()
@@ -232,7 +253,7 @@ func (m *modules) Init() {
 	asesmenlanjutanrawatjalandokter.NewAsesmenLanjutanRawatJalanDokterServer(api, m.db).Init()
 	resepkacamata.NewResepKacaMataServer(api, m.db).Init()
 	pengkajiankebutuhanedukasi.NewPengkajianKebutuhanEdukasiServer(m.router, m.db).Init()
-	laporanindekspenyakit.NewLaporanIndeksPenyakitServer(api, m.db, m.nc).Init()
+	laporanindekspenyakit.NewLaporanIndeksPenyakitServer(api, m.db, m.nc, m.config).Init()
 	laporankematianpenyakit.NewLaporanKematianPenyakitServer(api, m.db).Init()
 	billingremun.NewBillingRemunServer(m.router, m.db).SetupRoutes(m.router)
 	resumemedishemodialisa.NewResumeMedisHemodialisaServer(api, m.db).Init()
@@ -245,7 +266,7 @@ func (m *modules) Init() {
 	laporanbrakhiterapiovoid.NewLaporanBrakhiterapiOvoidServer(api, m.db).Init()
 	statuspasieninstalasiRadioterapi.NewStatusPasienInstalasiRadioterapiServer(api, m.db).Init()
 	asesmen_kefarmasian.NewAsesmenKefarmasianServer(api, m.db).Init()
-	allpasien.NewAllPasienServer(api, m.db, m.nc).Init()
+	allpasien.NewAllPasienServer(api, m.db, m.nc, m.config).Init()
 	laporanruangan.NewLaporanRuanganServer(api, m.db, m.nc).Init()
 	skrininglanjutan.NewSkriningLanjutanServer(api, m.db).Init()
 	skrining_gizi_mst.NewSkriningGiziMSTServer(api, m.db).Init()
@@ -267,6 +288,7 @@ func (m *modules) Init() {
 	suratpemeriksaanmata.NewSuratPemeriksaanMataServer(api, m.db).Init()
 	permintaan_makanan.NewPermintaanMakananServer(api, m.db).Init()
 	laporan_icd_10.NewLaporanIcd10Server(api, m.db).Init()
+	laporan_icd_10.NewLaporanIcd10Server(api, m.db, m.config).Init()
 	pengkajianobgin.NewPengkajianobginServer(api, m.db).Init()
 	pengkajianrawatjalanmata.NewPengkajianRawatJalanMataServer(api, m.db, m.nc).Init()
 	asesmenpopulasikhususgangguanemosional.NewAsesmenPopulasiKhususGangguanEmosionalServer(api, m.db).Init()
@@ -293,8 +315,27 @@ func (m *modules) Init() {
 	laporanranapsirs.NewLaporanRanapSirsServer(api, m.db, m.nc).Init()
 	pengkajianawalkeperawatanrawatinapjantung.NewPengkajianAwalKeperawatanRawatInapJantungServer(api, m.db, m.nc).Init()
 	permintaanpemeriksaanradiologijantung.NewPermintaanPemeriksaanRadiologiJantungServer(api, m.db, m.nc).Init()
+	pengkajiannyerikomprehensif.NewPengkajianNyeriKomprehensifServer(api, m.db).Init()
+	ringkasanmasukkeluarpasienrawatinap.NewRingkasanMasukKeluarPasienRawatInapServer(api, m.db).Init()
+	pengkajianrisikojatuhdewasa.NewPengkajianRisikoJatuhDewasaServer(api, m.db).Init()
+	formulirgeneralconsent.NewFormulirGeneralConsentServer(api, m.db).Init()
+	suratmasukkeperawatan.NewSuratMasukKeperawatanServer(api, m.db).Init()
+	lembarkonsultasi.NewLembarKonsultasiServer(api, m.db).Init()
+	catatanedukasiterintegrasipasienkeluarga.NewCatatanEdukasiTerintegrasiPasienKeluargaServer(api, m.db).Init()
+	formulirpembatalanoperasi.NewFormulirPembatalanOperasiServer(api, m.db).Init()
+	catatankeperawatanperioperatif.NewCatatanKeperawatanPeriOperatifServer(api,m.db).Init()
+	cheklistkeselamatanpasien.NewCheklistKeselamatanPasienServer(api, m.db).Init()
+	formulirtandaterimaleaflet.NewFormulirTandaTerimaLeafletServer(api, m.db).Init()
+	asesmenulangpenatalaksanaannyeri.NewAsesmenUlangPenatalaksanaanNyeriServer(api, m.db).Init()
+	catatanpemindahanpasienantarruangan.NewCatatanPemindahanPasienAntarRuanganServer(api, m.db).Init()
+	permintaanlaboratorium.NewPermintaanLaboratoriumServer(api, m.db).Init()
+	formpenandalokasioperasipria.NewFormPenandaLokasiOperasiPriaServer(api, m.db).Init()
+	laporan_igd_sirs.NewLaporanIgdSirsServer(api, m.db, m.nc).Init()
+	laporanranapsirs.NewLaporanRanapSirsServer(api, m.db, m.nc).Init()
+	resumemedisjantung.NewResumeMedisJantungServer(api, m.db).Init()
+	asesmenkeperawataninstalasigawatdarurat.NewAsesmenKeperawatanInstalasiGawatDaruratServer(api, m.db).Init()
+}   
 
-}
 
 type Version interface {
 	Run()
@@ -308,7 +349,7 @@ type version struct {
 }
 
 func NewVersion(config *helper.Config, router *gin.Engine, nc *nats.Conn) Version {
-	db := helper.PostgresConn()
+	db := helper.OpenDBResolverWithReplica(config.DB, strings.Split(config.DbCluster, ","), "erm")
 	return &version{
 		config: config,
 		router: router,
@@ -357,6 +398,12 @@ func (v *version) Run() {
 			&pengkajianrawatjalanmata.PengkajianRawatJalanMata{},
 			&asesmenpopulasikhususgangguanemosional.AsesmenPopulasiKhususGangguanEmosional{},
 			&permintaanpemeriksaanradiologi.PermintaanPemeriksaanRadiologi{},
+			&asesmendokterpolitht.AsesmenDokterPoliTht{},	
+			&blankorujukanrsLainJantung.BlankoRujukanRsLainJantung{},
+			&pengkajiannyerikomprehensif.PengkajianNyeriKomprehensif{},
+			&ringkasanmasukkeluarpasienrawatinap.RingkasanMasukKeluarPasienRawatInap{},
+			&pengkajianrisikojatuhdewasa.PengkajianRisikoJatuhDewasa{},
+			&formulirgeneralconsent.FormulirGeneralConsent{},
 			&asesmendokterpolitht.AsesmenDokterPoliTht{},
 			&blankorujukanrsLainJantung.BlankoRujukanRsLainJantung{},
 			&formulirPembatalanOperasiInstalasiBedahSentralJantung.FormulirPembatalanOperasiInstalasiBedahSentralJantung{},
@@ -376,12 +423,24 @@ func (v *version) Run() {
 			&dokterpenanggungjawabpelayanandpjpjantung.DokterPenanggungJawabPelayananDpjpJantung{},
 			&pengkajianawalkeperawatanrawatinapjantung.PengkajianAwalKeperawatanRawatInapJantung{},
 			&permintaanpemeriksaanradiologijantung.PermintaanPemeriksaanRadiologiJantung{},
-
+			&suratmasukkeperawatan.SuratMasukKeperawatan{},
+			&lembarkonsultasi.LembarKonsultasi{},
+			&catatanedukasiterintegrasipasienkeluarga.CatatanEdukasiTerintegrasiPasienKeluarga{},
+			&formulirpembatalanoperasi.FormulirPembatalanOperasi{},
+			&catatankeperawatanperioperatif.CatatanKeperawatanPeriOperatif{},
+			&cheklistkeselamatanpasien.CheklistKeselamatanPasien{},
+			&formulirtandaterimaleaflet.FormulirTandaTerimaLeaflet{},
+			&asesmenulangpenatalaksanaannyeri.AsesmenUlangPenatalaksanaanNyeri{},
+			&catatanpemindahanpasienantarruangan.CatatanPemindahanPasienAntarRuangan{},
+			&permintaanlaboratorium.PermintaanLaboratorium{},
+			&formpenandalokasioperasipria.FormPenandaLokasiOperasiPria{},
+			&asesmenkeperawataninstalasigawatdarurat.AsesmenKeperawatanInstalasiGawatDarurat{},
+			&resumemedisjantung.ResumeMedisJantung{},
 		)
 		if err != nil {
 			log.Printf("Failed to auto migrate: %v", err)
 		}
 	}
 
-	NewModules(v.router, v.db, v.nc, "v1.0").Init()
+	NewModules(v.router, v.db, v.nc, "v1.0", v.config).Init()
 }
