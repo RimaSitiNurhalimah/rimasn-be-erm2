@@ -24,7 +24,7 @@ type BatalPendaftaranRehabResponse struct {
 	NamaAlias            string `json:"nama_alias"`
 	KdUnitLayanan        int64  `json:"kd_unit_layanan"`
 	UnitLayanan          string `json:"unit_layanan"`
-	KdInstalasi          int64 `json:"kd_instalasi"`
+	KdInstalasi          int64  `json:"kd_instalasi"`
 	NamaInstalasi        string `json:"nama_instalasi"`
 	KdUnitBpjs           string `json:"kd_unit_bpjs"`
 	StandarPelayanan     string `json:"standar_pelayanan"`
@@ -53,6 +53,9 @@ func (c *Client) BatalPendaftaranRehab(noRegistrasi string) (*BatalPendaftaranRe
 	if err != nil {
 		return nil, fmt.Errorf("gagal membuat request: %v", err)
 	}
+
+	// Tambahkan header Authorization berdasarkan konfigurasi apig
+	AddAuthHeader(req, c.apig, c.token)
 
 	client := &http.Client{}
 	resp, err := client.Do(req)

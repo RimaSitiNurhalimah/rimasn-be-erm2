@@ -34,7 +34,11 @@ func (s *CpptServer) Init() {
 	if configEnv.IsMigrate == "Y" {
 		err := s.db.AutoMigrate(&Cppt{})
 		if err != nil {
-			log.Printf("Failed to auto migrate PasienHemodialisa: %v", err)
+			log.Printf("Failed to auto migrate Cppt: %v", err)
+		}
+		err = s.db.AutoMigrate(&DeskripsiTindakan{})
+		if err != nil {
+			log.Printf("Failed to auto migrate DeskripsiTindakan: %v", err)
 		}
 	}
 	cpptService := NewCpptService(s.db, s.nc)
@@ -74,5 +78,13 @@ func (s *CpptServer) Init() {
 		cpptRouter.GET("/list-diagnosa-tindakan-dokter-rekam-medik/:no_registrasi", cpptController.GetListDiagnosaAndTindakanDokterRekamMedik)
 		cpptRouter.PUT("/update-by-order-operasi", cpptController.UpdateCpptByOrderOperasi)
 		cpptRouter.GET("/get-icd10-grouped-rekam-medik", cpptController.GetIcd10GroupedByKategoriRekamMedik)
+
+		// CRUD DeskripsiTindakan
+		cpptRouter.POST("/deskripsi-tindakan/create", cpptController.CreateDeskripsiTindakan)
+		cpptRouter.GET("/deskripsi-tindakan/getlist", cpptController.GetListDeskripsiTindakan)
+		cpptRouter.GET("/deskripsi-tindakan/get-by-id/:id", cpptController.GetDeskripsiTindakanByID)
+		cpptRouter.PUT("/deskripsi-tindakan/update", cpptController.UpdateDeskripsiTindakan)
+		cpptRouter.DELETE("/deskripsi-tindakan/delete/:id", cpptController.DeleteDeskripsiTindakan)
+		cpptRouter.GET("/deskripsi-tindakan/get-by-id-tindakan/:id_tindakan", cpptController.GetDeskripsiTindakanByIDTindakan)
 	}
 }
