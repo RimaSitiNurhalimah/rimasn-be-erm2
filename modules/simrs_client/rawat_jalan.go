@@ -12,16 +12,27 @@ import (
 type Client struct {
 	httpClient *resty.Client
 	baseURL    string
+	apig       string
+	token      string
 }
 
-func NewClient(baseURL string) *Client {
+func NewClient(baseURL string, apig string, token string) *Client {
 	if baseURL == "" {
 		panic("baseURL cannot be empty")
 	}
-	return &Client{
+	client := &Client{
 		httpClient: resty.New().SetBaseURL(baseURL),
 		baseURL:    baseURL,
+		apig:       apig,
+		token:      token,
 	}
+
+	// Set header Authorization jika apig = apisix
+	if apig == "apisix" && token != "" {
+		client.httpClient.SetHeader("Authorization", token)
+	}
+
+	return client
 }
 
 type TambahAntrianFarmasiPayload struct {

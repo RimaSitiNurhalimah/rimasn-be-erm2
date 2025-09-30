@@ -1,6 +1,7 @@
 package laporanindekspenyakit
 
 import (
+	"be-erm/helper"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -17,12 +18,14 @@ type LaporanIndeksPenyakitService interface {
 }
 
 type laporanIndeksPenyakitService struct {
-	db *gorm.DB
+	db     *gorm.DB
+	config *helper.Config
 }
 
-func NewLaporanIndeksPenyakitService(db *gorm.DB) LaporanIndeksPenyakitService {
+func NewLaporanIndeksPenyakitService(db *gorm.DB, config *helper.Config) LaporanIndeksPenyakitService {
 	return &laporanIndeksPenyakitService{
-		db: db,
+		db:     db,
+		config: config,
 	}
 }
 
@@ -653,13 +656,24 @@ func (s *laporanIndeksPenyakitService) getKodyaFromAPI(noRm string) string {
 		return kodya
 	}
 
-	url := fmt.Sprintf("https://simrs-rsudam.com/api/v1.0/rmpasien/getbynorm/%s", noRm)
+	url := fmt.Sprintf("%s/v1.0/rmpasien/getbynorm/%s", s.config.SimrsBaseUrl, noRm)
+
+	req, err := http.NewRequest("GET", url, nil)
+	if err != nil {
+		kodyaCache[noRm] = ""
+		return ""
+	}
+
+	// Tambahkan header Authorization berdasarkan konfigurasi apig
+	if s.config.Apig == "apisix" && s.config.Token != "" {
+		req.Header.Set("Authorization", s.config.Token)
+	}
 
 	client := &http.Client{
 		Timeout: 5 * time.Second,
 	}
 
-	resp, err := client.Get(url)
+	resp, err := client.Do(req)
 	if err != nil {
 		kodyaCache[noRm] = ""
 		return ""

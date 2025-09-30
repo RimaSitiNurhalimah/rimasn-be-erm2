@@ -52,10 +52,6 @@ func (c *CpptController) GetListAll(ctx *gin.Context) {
 
 func (c *CpptController) GetListBy(ctx *gin.Context) {
 	noRegistrasi := ctx.Query("no_registrasi")
-	// if noRegistrasi != "" && len(noRegistrasi) != 18 {
-	// 	ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi harus 18 digit"})
-	// 	return
-	// }
 
 	nikPetugasMedis := ctx.Query("nik")
 	if nikPetugasMedis != "" && len(nikPetugasMedis) != 16 {
@@ -113,7 +109,6 @@ func (c *CpptController) GetListBy(ctx *gin.Context) {
 	})
 }
 
-// Create handles POST request to create a new CPPT
 func (c *CpptController) Create(ctx *gin.Context) {
 	var input CpptCreate
 	if err := ctx.ShouldBindJSON(&input); err != nil {
@@ -130,7 +125,6 @@ func (c *CpptController) Create(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, cppt)
 }
 
-// Update handles PUT request to update an existing CPPT
 func (c *CpptController) Update(ctx *gin.Context) {
 	var input CpptUpdate
 	if err := ctx.ShouldBindJSON(&input); err != nil {
@@ -144,7 +138,6 @@ func (c *CpptController) Update(ctx *gin.Context) {
 		return
 	}
 
-	// Jika ada nomor order operasi, lakukan publish
 	if cppt.NomorOrderOperasi != "" && cppt.Planning != "" {
 		publishResult, publishErr := c.service.SendToRmById(cppt.ID)
 		if publishErr != nil {
@@ -215,12 +208,10 @@ func (c *CpptController) RiwayatCppt(ctx *gin.Context) {
 		return
 	}
 
-	// Parse pagination parameters
 	limit, _ := strconv.Atoi(ctx.DefaultQuery("limit", "10"))
 	offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
 	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
 
-	// Validate pagination parameters
 	if limit < 1 {
 		limit = 10
 	}
@@ -265,7 +256,6 @@ func (c *CpptController) UpdateEvaluasi(ctx *gin.Context) {
 		return
 	}
 
-	// Jika ada nomor order operasi, lakukan publish
 	if result.NomorOrderOperasi != "" {
 		publishResult, publishErr := c.service.SendToRmById(result.ID)
 		if publishErr != nil {
@@ -736,4 +726,145 @@ func (c *CpptController) GetIcd10GroupedByKategoriRekamMedik(ctx *gin.Context) {
 	}
 
 	ctx.JSON(http.StatusOK, result)
+}
+
+func (c *CpptController) CreateDeskripsiTindakan(ctx *gin.Context) {
+	var input DeskripsiTindakanCreate
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
+		return
+	}
+
+	if input.Deskripsi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Deskripsi tidak boleh kosong"})
+		return
+	}
+	if input.IDTindakan == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "ID Tindakan tidak boleh kosong"})
+		return
+	}
+
+	result, err := c.service.CreateDeskripsiTindakan(&input)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusCreated, result)
+}
+
+func (c *CpptController) GetListDeskripsiTindakan(ctx *gin.Context) {
+	limit := 10
+	offset := 0
+	page := 1
+
+	if queryLimit := ctx.DefaultQuery("limit", "10"); queryLimit != "" {
+		parsedLimit, err := strconv.Atoi(queryLimit)
+		if err != nil {
+			ctx.JSON(http.StatusBadRequest, gin.H{"error": "nilai limit tidak valid"})
+			return
+		}
+		limit = parsedLimit
+	}
+
+	if queryPage := ctx.DefaultQuery("page", "1"); queryPage != "" {
+		parsedPage, err := strconv.Atoi(queryPage)
+		if err != nil {
+			ctx.JSON(http.StatusBadRequest, gin.H{"error": "nilai halaman tidak valid"})
+			return
+		}
+		page = parsedPage
+	}
+
+	offset = (page - 1) * limit
+
+	data, total, err := c.service.GetListDeskripsiTindakan(limit, offset, page)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"data":      data,
+		"total_row": total,
+	})
+}
+
+func (c *CpptController) GetDeskripsiTindakanByID(ctx *gin.Context) {
+	id := ctx.Param("id")
+	if id == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "ID tidak boleh kosong"})
+		return
+	}
+
+	result, err := c.service.GetDeskripsiTindakanByID(id)
+	if err != nil {
+		ctx.JSON(http.StatusNotFound, gin.H{"error": "Deskripsi tindakan tidak ditemukan"})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, result)
+}
+
+func (c *CpptController) UpdateDeskripsiTindakan(ctx *gin.Context) {
+	var input DeskripsiTindakanUpdate
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
+		return
+	}
+
+	if input.Id == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "ID tidak boleh kosong"})
+		return
+	}
+	if input.Deskripsi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Deskripsi tidak boleh kosong"})
+		return
+	}
+	if input.IDTindakan == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "ID Tindakan tidak boleh kosong"})
+		return
+	}
+
+	result, err := c.service.UpdateDeskripsiTindakan(&input)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, result)
+}
+
+func (c *CpptController) DeleteDeskripsiTindakan(ctx *gin.Context) {
+	id := ctx.Param("id")
+	if id == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "ID tidak boleh kosong"})
+		return
+	}
+
+	err := c.service.DeleteDeskripsiTindakan(id)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"message": "Deskripsi tindakan berhasil dihapus",
+	})
+}
+
+func (c *CpptController) GetDeskripsiTindakanByIDTindakan(ctx *gin.Context) {
+	idTindakan := ctx.Param("id_tindakan")
+	if idTindakan == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "ID Tindakan tidak boleh kosong"})
+		return
+	}
+
+	result, err := c.service.GetDeskripsiTindakanByIDTindakan(idTindakan)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{"data": result})
 }
