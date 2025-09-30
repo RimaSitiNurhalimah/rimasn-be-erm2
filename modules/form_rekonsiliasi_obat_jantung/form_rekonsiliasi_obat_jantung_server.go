@@ -57,7 +57,7 @@ func (s *formRekonsiliasiObatJantungServerImpl) Init() {
 		// detail
 		formRekonsiliasiObatJantung.POST("/rekonsiliasi-obat-transfer/create", controller.CreateObatTransfer)
 		formRekonsiliasiObatJantung.PUT("/rekonsiliasi-obat-transfer/update", controller.UpdateObatTransfer)
-		formRekonsiliasiObatJantung.DELETE("/rekonsiliasi-obat-transfer/:id", controller.DeleteObatTransfer)
+		formRekonsiliasiObatJantung.DELETE("/rekonsiliasi-obat-transfer/delete/:id", controller.DeleteObatTransfer)
 		// master + detail
 		formRekonsiliasiObatJantung.GET("/rekonsiliasi-obat-transfer/get-with", controller.GetFormWithObatTransfer)
 	}
