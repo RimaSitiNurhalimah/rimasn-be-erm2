@@ -1,6 +1,7 @@
 package laporanbrakhiterapiovoid
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -14,7 +15,7 @@ type LaporanBrakhiterapiOvoidService interface {
 	Update(input LaporanBrakhiterapiOvoidUpdate) (*LaporanBrakhiterapiOvoid, error)
 	Delete(id string) error
 	GetByID(id string) (*LaporanBrakhiterapiOvoid, error)
-	GetList(limit, offset int, search string) ([]LaporanBrakhiterapiOvoid, int64, error)
+	GetList(limit, offset int, search string, noRm string, noRegistrasi string) ([]LaporanBrakhiterapiOvoid, int64, error) 
 }
 
 // laporanBrakhiterapiOvoidService adalah implementasi dari interface.
@@ -72,11 +73,22 @@ func (s *laporanBrakhiterapiOvoidService) GetByID(id string) (*LaporanBrakhitera
 }
 
 // GET LIST
-func (s *laporanBrakhiterapiOvoidService) GetList(limit, offset int, search string) ([]LaporanBrakhiterapiOvoid, int64, error) {
+func (s *laporanBrakhiterapiOvoidService) GetList(limit, offset int, search string, noRm string, noRegistrasi string) ([]LaporanBrakhiterapiOvoid, int64, error) {
 	var list []LaporanBrakhiterapiOvoid
 	var totalRows int64
 
 	query := s.db.Model(&LaporanBrakhiterapiOvoid{})
+
+	if noRm != "" && noRegistrasi == "" {
+    return nil, 0, errors.New("no registrasi tidak boleh kosong")
+  }
+
+  if noRm != "" && noRegistrasi != "" {
+    query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+  } else if noRegistrasi != "" {
+    query = query.Where("no_registrasi = ?", noRegistrasi)
+  }
+
 
 	if search != "" {
 		searchQuery := "%" + strings.ToLower(search) + "%"

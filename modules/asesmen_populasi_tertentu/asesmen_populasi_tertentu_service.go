@@ -1,9 +1,11 @@
 package asesmenpopulasitertentu
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 	"time"
+
 	"gorm.io/gorm"
 )
 
@@ -12,7 +14,7 @@ type AsesmenPopulasiTertentuService interface {
 	Update(input AsesmenPopulasiTertentuUpdate) (*AsesmenPopulasiTertentu, error)
 	Delete(id string) error
 	GetByID(id string) (*AsesmenPopulasiTertentu, error)
-	GetList(limit, offset int, search string) ([]AsesmenPopulasiTertentu, int64, error)
+	GetList(limit, offset int, search string, noRm string, noRegistrasi string) ([]AsesmenPopulasiTertentu, int64, error)
 }
 
 type asesmenPopulasiTertentuService struct {
@@ -68,11 +70,22 @@ func (s *asesmenPopulasiTertentuService) GetByID(id string) (*AsesmenPopulasiTer
 }
 
 // GET LIST
-func (s *asesmenPopulasiTertentuService) GetList(limit, offset int, search string) ([]AsesmenPopulasiTertentu, int64, error) {
+func (s *asesmenPopulasiTertentuService) GetList(limit, offset int, search string, noRm string, noRegistrasi string) ([]AsesmenPopulasiTertentu, int64, error) {
 	var list []AsesmenPopulasiTertentu
 	var totalRows int64
 
 	query := s.db.Model(&AsesmenPopulasiTertentu{})
+
+	if noRm != "" && noRegistrasi == "" {
+    return nil, 0, errors.New("no registrasi tidak boleh kosong")
+  }
+
+  if noRm != "" && noRegistrasi != "" {
+    query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+  } else if noRegistrasi != "" {
+    query = query.Where("no_registrasi = ?", noRegistrasi)
+  }
+
 
 
 	if search != "" {

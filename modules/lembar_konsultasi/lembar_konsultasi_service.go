@@ -1,6 +1,7 @@
 package lembarkonsultasi
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -13,7 +14,7 @@ type LembarKonsultasiService interface {
 	Update(input LembarKonsultasiUpdate) (*LembarKonsultasi, error)
 	Delete(id string) error
 	GetByID(id string) (*LembarKonsultasi, error)
-	GetList(limit, offset int, search string) ([]LembarKonsultasi, int64, error)
+	GetList(limit, offset int, search string, noRm string, noRegistrasi string) ([]LembarKonsultasi, int64, error)
 }
 
 type lembarKonsultasiService struct {
@@ -69,11 +70,22 @@ func (s *lembarKonsultasiService) GetByID(id string) (*LembarKonsultasi, error) 
 }
 
 // GET LIST
-func (s *lembarKonsultasiService) GetList(limit, offset int, search string) ([]LembarKonsultasi, int64, error) {
+func (s *lembarKonsultasiService) GetList(limit, offset int, search string, noRm string, noRegistrasi string) ([]LembarKonsultasi, int64, error) {
 	var list []LembarKonsultasi
 	var totalRows int64
 
 	query := s.db.Model(&LembarKonsultasi{})
+
+	if noRm != "" && noRegistrasi == "" {
+    return nil, 0, errors.New("no registrasi tidak boleh kosong")
+  }
+
+  if noRm != "" && noRegistrasi != "" {
+    query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+  } else if noRegistrasi != "" {
+    query = query.Where("no_registrasi = ?", noRegistrasi)
+  }
+
 
 	if search != "" {
 		searchQuery := "%" + strings.ToLower(search) + "%"

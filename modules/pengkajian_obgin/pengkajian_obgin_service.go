@@ -1,6 +1,7 @@
 package PengkajianObgin
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -14,7 +15,7 @@ type IPengkajianObginService interface {
 	Update(input PengkajianObginUpdate) (*PengkajianObgin, error)
 	Delete(id string) error
 	GetByID(id string) (*PengkajianObgin, error)
-	GetList(limit, offset int, search string) ([]PengkajianObgin, int64, error)
+	GetList(limit, offset int, search string, noRm string, noRegistrasi string) ([]PengkajianObgin, int64, error)
 }
 
 // Struct service
@@ -73,11 +74,22 @@ func (s *PengkajianObginService) GetByID(id string) (*PengkajianObgin, error) {
 }
 
 // GET LIST
-func (s *PengkajianObginService) GetList(limit, offset int, search string) ([]PengkajianObgin, int64, error) {
+func (s *PengkajianObginService) GetList(limit, offset int, search string, noRm string, noRegistrasi string) ([]PengkajianObgin, int64, error) {
 	var list []PengkajianObgin
 	var totalRows int64
 
 	query := s.db.Model(&PengkajianObgin{})
+
+	if noRm != "" && noRegistrasi == "" {
+    return nil, 0, errors.New("no registrasi tidak boleh kosong")
+  }
+
+  if noRm != "" && noRegistrasi != "" {
+    query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+  } else if noRegistrasi != "" {
+    query = query.Where("no_registrasi = ?", noRegistrasi)
+  }
+
 
 	// pencarian fleksibel
 	if search != "" {
