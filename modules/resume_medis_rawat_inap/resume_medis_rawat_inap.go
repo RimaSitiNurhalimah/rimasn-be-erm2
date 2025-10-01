@@ -3,25 +3,21 @@ package resumemedisrawatinap
 import "time"
 
 type ResumeMedisRawatInap struct {
-	ID           string `json:"id"`
-	NoRm         string `json:"no_rm"`
-	CaraBayar    string `json:"cara_bayar"`
-	NoTelepon    string `json:"no_telepon"`
-	NoRegistrasi string `json:"no_registrasi"`
-	Nama         string `json:"nama"`
-	TanggalLahir string `json:"tanggal_lahir"`
-	JenisKelamin string `json:"jenis_kelamin"`
-	NoIdentitas  string `json:"no_identitas"`
-	Alamat       string `json:"alamat"`
-
-	// Data Perawatan
+	ID              string `json:"id"`
+	NoRm            string `json:"no_rm"`
+	CaraBayar       string `json:"cara_bayar"`
+	NoTelepon       string `json:"no_telepon"`
+	NoRegistrasi    string `json:"no_registrasi"`
+	Nama            string `json:"nama"`
+	TanggalLahir    string `json:"tanggal_lahir"`
+	JenisKelamin    string `json:"jenis_kelamin"`
+	NoIdentitas     string `json:"no_identitas"`
+	Alamat          string `json:"alamat"`
 	RuangPerawatan  string `json:"ruang_perawatan"`
 	JumlahHariRawat string `json:"jumlah_hari_rawat"`
 	NoSEP           string `json:"no_sep"`
 	NoKartu         string `json:"no_kartu"`
-
-	// Indikasi Masuk Rumah Sakit
-	IndikasiMrs string `json:"indikasi_mrs"`
+	IndikasiMrs     string `json:"indikasi_mrs"`
 
 	// Tanggal-tanggal penting
 	TanggalMRS        string `json:"tanggal_mrs"` // Masuk Rumah Sakit
@@ -99,6 +95,8 @@ type ResumeMedisRawatInap struct {
 	CentangObatDua       string `json:"centang_obat_dua"`
 	HemodialisaPenunjang string `json:"hemodialisa_penunjang"`
 	ISHemodialisa        *bool  `json:"is_hemodialisa"`
+	KdDokter             int64  `json:"kd_dokter"`
+	NamaDokter           string `json:"nama_dokter"`
 
 	CreatedAt time.Time `json:"_" gorm:"autoCreateTime"`
 	UpdatedAt time.Time `json:"_" gorm:"autoUpdateTime"`
@@ -177,6 +175,8 @@ type ResumeMedisRawatInapCreate struct {
 	JumlahRacikan        string `json:"jumlah_racikan"`
 	HemodialisaPenunjang string `json:"hemodialisa_penunjang"`
 	ISHemodialisa        *bool  `json:"is_hemodialisa"`
+	KdDokter             int64  `json:"kd_dokter"`
+	NamaDokter           string `json:"nama_dokter"`
 }
 
 type ResumeMedisRawatInapUpdate struct {
@@ -253,6 +253,8 @@ type ResumeMedisRawatInapUpdate struct {
 	HemodialisaPenunjang string `json:"hemodialisa_penunjang"`
 	CaraBayar            string `json:"cara_bayar"`
 	ISHemodialisa        *bool  `json:"is_hemodialisa"`
+	KdDokter             int64  `json:"kd_dokter"`
+	NamaDokter           string `json:"nama_dokter"`
 }
 
 type UpdateStatusVerifikatorRequest struct {
