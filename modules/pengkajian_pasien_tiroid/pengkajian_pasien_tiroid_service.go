@@ -13,7 +13,7 @@ import (
 type PengkajianPasienTiroidService interface {
 	Create(pengkajian *PengkajianPasienTiroid) error
 	GetByID(id string) (*PengkajianPasienTiroid, error)
-	GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tgl string) ([]PengkajianPasienTiroid, int64)
+	GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tgl string, noRegistrasi string) ([]PengkajianPasienTiroid, int64)
 	Update(pengkajian *PengkajianPasienTiroid) error
 	Delete(id string) error
 }
@@ -55,7 +55,7 @@ func (s *pengkajianPasienTiroidService) GetByID(id string) (*PengkajianPasienTir
 }
 
 // GetList mengambil daftar data pengkajian dengan fitur paginasi, pengurutan, dan pencarian
-func (s *pengkajianPasienTiroidService) GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tgl string) ([]PengkajianPasienTiroid, int64) {
+func (s *pengkajianPasienTiroidService) GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tgl string, noRegistrasi string) ([]PengkajianPasienTiroid, int64) {
 	var pengkajianList []PengkajianPasienTiroid
 	var totalData int64
 
@@ -79,8 +79,10 @@ func (s *pengkajianPasienTiroidService) GetList(limit int64, offset int64, page 
 	if nama != "" {
 		query = query.Where("LOWER(nama) LIKE ?", "%"+strings.ToLower(nama)+"%")
 	}
-	if noRm != "" {
-		query = query.Where("TRIM(no_rm) = TRIM(?)", noRm)
+	if noRm != "" && noRegistrasi != "" {
+		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+	} else if noRegistrasi != "" {
+		query = query.Where("no_registrasi = ?", noRegistrasi)
 	}
 	if tgl != "" {
 		query = query.Where("tgl = ?", tgl)

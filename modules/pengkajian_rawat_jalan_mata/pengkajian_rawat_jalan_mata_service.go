@@ -71,21 +71,18 @@ func (s *pengkajianRawatJalanMataService) GetList(limit int64, offset int64, pag
 		)
 	}
 
-	// Filter parameter spesifik
 	if nama != "" {
 		query = query.Where("LOWER(nama) LIKE ?", "%"+strings.ToLower(nama)+"%")
 	}
-	if noRm != "" {
-		query = query.Where("TRIM(no_rm) = TRIM(?)", noRm)
-	}
-	if noRegistrasi != "" {
-		query = query.Where("TRIM(no_registrasi) = TRIM(?)", noRegistrasi)
+	if noRm != "" && noRegistrasi != "" {
+		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+	} else if noRegistrasi != "" {
+		query = query.Where("no_registrasi = ?", noRegistrasi)
 	}
 	if tanggal != "" {
 		query = query.Where("tanggal = ?", tanggal)
 	}
 
-	// Hitung total data
 	if err := query.Count(&totalData).Error; err != nil {
 		log.Printf("Gagal menghitung total data: %v", err)
 		return nil, 0

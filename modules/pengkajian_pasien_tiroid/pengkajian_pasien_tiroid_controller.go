@@ -41,6 +41,18 @@ func (c *pengkajianPasienTiroidControllerStruct) Create(ctx *gin.Context) {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": fmt.Sprintf("Format JSON tidak valid: %v", err.Error())})
 		return
 	}
+	if input.NoRm == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_rm tidak boleh kosong"})
+		return
+	}
+	if input.Nama == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nama tidak boleh kosong"})
+		return
+	}
+	if input.NoRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no registrasi tidak boleh kosong"})
+		return
+	}
 
 	newPengkajian := &PengkajianPasienTiroid{
 		ID:                          time.Now().Format("20060102150405"),
@@ -144,6 +156,7 @@ func (c *pengkajianPasienTiroidControllerStruct) GetList(ctx *gin.Context) {
 	search := ctx.DefaultQuery("search", "")
 	nama := ctx.DefaultQuery("nama", "")
 	noRm := ctx.DefaultQuery("no_rm", "")
+	noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
 	tgl := ctx.DefaultQuery("tgl", "")
 
 	// Mengubah string ke int64
@@ -160,7 +173,7 @@ func (c *pengkajianPasienTiroidControllerStruct) GetList(ctx *gin.Context) {
 	}
 
 	// Memanggil service dengan semua parameter
-	result, totalRow := c.service.GetList(limit, offset, page, sort, order, search, nama, noRm, tgl)
+	result, totalRow := c.service.GetList(limit, offset, page, sort, order, search, nama, noRm, tgl, noRegistrasi)
 
 	ctx.JSON(http.StatusOK, ListRespon{
 		TotalRow: totalRow,

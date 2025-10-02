@@ -13,8 +13,7 @@ import (
 type PermintaanPemeriksaanRadiologiJantungService interface {
 	Create(data *PermintaanPemeriksaanRadiologiJantung) error
 	GetByID(id string) (*PermintaanPemeriksaanRadiologiJantung, error)
-	GetList(limit int64, offset int64, page int64, sort string, order string,
-		search string, nama string, noRm string, tanggal string, noRegistrasi string) ([]PermintaanPemeriksaanRadiologiJantung, int64)
+	GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tanggal string, noRegistrasi string) ([]PermintaanPemeriksaanRadiologiJantung, int64)
 	Update(data *PermintaanPemeriksaanRadiologiJantung) error
 	Delete(id string) error
 }
@@ -55,10 +54,7 @@ func (s *permintaanPemeriksaanRadiologiJantungService) GetByID(id string) (*Perm
 }
 
 // GetList
-func (s *permintaanPemeriksaanRadiologiJantungService) GetList(
-	limit int64, offset int64, page int64, sort string, order string,
-	search string, nama string, noRm string, tanggal string, noRegistrasi string,
-) ([]PermintaanPemeriksaanRadiologiJantung, int64) {
+func (s *permintaanPemeriksaanRadiologiJantungService) GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tanggal string, noRegistrasi string,) ([]PermintaanPemeriksaanRadiologiJantung, int64) {
 	var list []PermintaanPemeriksaanRadiologiJantung
 	var total int64
 
@@ -67,7 +63,7 @@ func (s *permintaanPemeriksaanRadiologiJantungService) GetList(
 	if search != "" {
 		searchQuery := "%" + strings.ToLower(search) + "%"
 		query = query.Where(
-			"LOWER(id) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ?",
+			"LOWER(id) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ? OR LOWER(tanggal) LIKE ?",
 			searchQuery, searchQuery, searchQuery, searchQuery,
 		)
 	}
@@ -75,16 +71,15 @@ func (s *permintaanPemeriksaanRadiologiJantungService) GetList(
 	if nama != "" {
 		query = query.Where("LOWER(nama) LIKE ?", "%"+strings.ToLower(nama)+"%")
 	}
-	if noRm != "" {
-		query = query.Where("TRIM(no_rm) = TRIM(?)", noRm)
-	}
+	
 	if tanggal != "" {
-		query = query.Where("created_at >= ? AND created_at < ?", tanggal+" 00:00:00", tanggal+" 23:59:59")
+		query = query.Where("tanggal = ?", tanggal)
 	}
-	if noRegistrasi != "" {
-		query = query.Where("TRIM(no_registrasi) = TRIM(?)", noRegistrasi)
+	if noRm != "" && noRegistrasi != "" {
+		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+	} else if noRegistrasi != "" {
+		query = query.Where("no_registrasi = ?", noRegistrasi)
 	}
-
 	if err := query.Count(&total).Error; err != nil {
 		log.Printf("Gagal menghitung total data: %v", err)
 		return nil, 0
@@ -95,7 +90,7 @@ func (s *permintaanPemeriksaanRadiologiJantungService) GetList(
 
 	if sort != "" {
 		allowedFields := map[string]bool{
-			"id": true, "nama": true, "no_rm": true, "no_registrasi": true, "created_at": true,
+			"id": true, "nama": true, "no_rm": true, "no_registrasi": true, "tanggal": true,
 		}
 		if allowedFields[sort] {
 			if order != "desc" {
@@ -104,7 +99,7 @@ func (s *permintaanPemeriksaanRadiologiJantungService) GetList(
 			query = query.Order(sort + " " + order)
 		}
 	} else {
-		query = query.Order("created_at desc")
+		query = query.Order("tanggal desc")
 	}
 
 	if limit > 0 {

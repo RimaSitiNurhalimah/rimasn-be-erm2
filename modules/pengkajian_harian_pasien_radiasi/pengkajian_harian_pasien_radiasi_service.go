@@ -12,7 +12,7 @@ import (
 type PengkajianHarianPasienRadiasiService interface {
 	Create(data *PengkajianHarianPasienRadiasi) error
 	GetByID(id string) (*PengkajianHarianPasienRadiasi, error)
-	GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tgl string, no_registrasi string) ([]PengkajianHarianPasienRadiasi, int64)
+	GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tanggal string, noRegistrasi string) ([]PengkajianHarianPasienRadiasi, int64)
 	Update(data *PengkajianHarianPasienRadiasi) error
 	Delete(id string) error
 }
@@ -52,12 +52,8 @@ func (s *pengkajianHarianPasienRadiasiService) GetByID(id string) (*PengkajianHa
 }
 
 // GetList
-// GetList
-func (s *pengkajianHarianPasienRadiasiService) GetList(
-	limit int64, offset int64, page int64, sort string, order string,
-	search string, nama string, noRm string, tgl string, no_registrasi string,
-) ([]PengkajianHarianPasienRadiasi, int64) {
-	var list []PengkajianHarianPasienRadiasi
+func (s *pengkajianHarianPasienRadiasiService) GetList(limit int64, offset int64, page int64, sort string, order string,search string, nama string, noRm string, tanggal string, noRegistrasi string,) ([]PengkajianHarianPasienRadiasi, int64) {
+var list []PengkajianHarianPasienRadiasi
 	var total int64
 
 	query := s.db.Model(&PengkajianHarianPasienRadiasi{})
@@ -65,7 +61,7 @@ func (s *pengkajianHarianPasienRadiasiService) GetList(
 	if search != "" {
 		searchQuery := "%" + strings.ToLower(search) + "%"
 		query = query.Where(
-			"LOWER(id) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(tanggal) LIKE ? OR LOWER(no_registrasi) LIKE ?",
+			"LOWER(id) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(tanggal) LIKE ? OR LOWER(no_registrasi) LIKE ? OR LOWER(tanggal) LIKE ?",
 			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery,
 		)
 	}
@@ -73,14 +69,15 @@ func (s *pengkajianHarianPasienRadiasiService) GetList(
 	if nama != "" {
 		query = query.Where("LOWER(nama) LIKE ?", "%"+strings.ToLower(nama)+"%")
 	}
-	if noRm != "" {
-		query = query.Where("TRIM(no_rm) = TRIM(?)", noRm)
+	
+	if tanggal != "" {
+		query = query.Where("tanggal = ?", tanggal)
 	}
-	if tgl != "" {
-		query = query.Where("tanggal = ?", tgl)
-	}
-	if no_registrasi != "" {
-		query = query.Where("TRIM(no_registrasi) = TRIM(?)", no_registrasi)
+	
+	if noRm != "" && noRegistrasi != "" {
+		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+	} else if noRegistrasi != "" {
+		query = query.Where("no_registrasi = ?", noRegistrasi)
 	}
 
 	if err := query.Count(&total).Error; err != nil {

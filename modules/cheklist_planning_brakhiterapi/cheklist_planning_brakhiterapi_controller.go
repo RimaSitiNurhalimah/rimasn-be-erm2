@@ -40,10 +40,23 @@ func (c *cheklistPlanningBrakhiterapiControllerStruct) Create(ctx *gin.Context) 
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": fmt.Sprintf("Format JSON tidak valid: %v", err.Error())})
 		return
 	}
-
+	
+	if input.NoRm == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_rm tidak boleh kosong"})
+		return
+	}
+	if input.Nama == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nama tidak boleh kosong"})
+		return
+	}
+	if input.NoRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no registrasi tidak boleh kosong"})
+		return
+	}
 	// di controller kamu, bagian Create
 	newData := &CheklistPlanningBrakhiterapi{
 		ID:                           time.Now().Format("20060102150405"),
+		Nama:                         input.Nama,
 		NoRm:                         input.NoRm,
 		TglLahir:                     input.TglLahir,
 		JenisKelamin:                 input.JenisKelamin,
@@ -127,6 +140,7 @@ func (c *cheklistPlanningBrakhiterapiControllerStruct) GetList(ctx *gin.Context)
 	search := ctx.DefaultQuery("search", "")
 	nama := ctx.DefaultQuery("nama", "")
 	noRm := ctx.DefaultQuery("no_rm", "")
+	noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
 	tgl := ctx.DefaultQuery("tgl", "")
 
 	limit, _ := strconv.ParseInt(limitStr, 10, 64)
@@ -140,7 +154,7 @@ func (c *cheklistPlanningBrakhiterapiControllerStruct) GetList(ctx *gin.Context)
 		page = 1
 	}
 
-	result, totalRow := c.service.GetList(limit, offset, page, sort, order, search, nama, noRm, tgl)
+	result, totalRow := c.service.GetList(limit, offset, page, sort, order, search, nama, noRm, tgl, noRegistrasi)
 
 	ctx.JSON(http.StatusOK, ListRespon{
 		TotalRow: totalRow,
@@ -172,6 +186,7 @@ func (c *cheklistPlanningBrakhiterapiControllerStruct) Update(ctx *gin.Context) 
 	}
 
 	// mapping update
+	existingData.Nama = input.Nama
 	existingData.NoRm = input.NoRm
 	existingData.TglLahir = input.TglLahir
 	existingData.JenisKelamin = input.JenisKelamin

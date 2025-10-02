@@ -51,8 +51,7 @@ func (s *catatanPerkembanganPasienTerintegrasiService) GetByID(id string) (*Cata
 }
 
 // GetList
-func (s *catatanPerkembanganPasienTerintegrasiService) GetList(limit int64, offset int64, page int64, sort string, order string,
-	search string, nama string, noRm string, noRegistrasi string, tanggalJam string) ([]CatatanPerkembanganPasienTerintegrasi, int64) {
+func (s *catatanPerkembanganPasienTerintegrasiService) GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, noRegistrasi string, tanggalJam string) ([]CatatanPerkembanganPasienTerintegrasi, int64) {
 
 	var list []CatatanPerkembanganPasienTerintegrasi
 	var total int64
@@ -62,7 +61,7 @@ func (s *catatanPerkembanganPasienTerintegrasiService) GetList(limit int64, offs
 	if search != "" {
 		searchQuery := "%" + strings.ToLower(search) + "%"
 		query = query.Where(
-			"LOWER(id) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(tanggal_jam) LIKE ?",
+			"LOWER(id) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(tanggal_jam) LIKE ? OR LOWER(no_registrasi) LIKE ?  ",
 			searchQuery, searchQuery, searchQuery, searchQuery,
 		)
 	}
@@ -71,12 +70,10 @@ func (s *catatanPerkembanganPasienTerintegrasiService) GetList(limit int64, offs
 		query = query.Where("LOWER(nama) LIKE ?", "%"+strings.ToLower(nama)+"%")
 	}
 
-	if noRm != "" {
-		query = query.Where("TRIM(no_rm) = TRIM(?)", noRm)
-	}
-
-	if noRegistrasi != "" {
-		query = query.Where("TRIM(no_registrasi) = TRIM(?)", noRegistrasi)
+	if noRm != "" && noRegistrasi != "" {
+		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+	} else if noRegistrasi != "" {
+		query = query.Where("no_registrasi = ?", noRegistrasi)
 	}
 
 	if tanggalJam != "" {

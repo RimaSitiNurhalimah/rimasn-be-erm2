@@ -13,7 +13,7 @@ import (
 type CatatanKegiatanPasienInstalasiRadioterapiService interface {
 	Create(data *CatatanKegiatanPasienInstalasiRadioterapi) error
 	GetByID(id string) (*CatatanKegiatanPasienInstalasiRadioterapi, error)
-	GetList(limit int64, offset int64, page int64, sort string, order string,search string, nama string, noRm string, noRegistrasi string, tgl string) ([]CatatanKegiatanPasienInstalasiRadioterapi, int64)
+	GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, noRegistrasi string, tanggal string) ([]CatatanKegiatanPasienInstalasiRadioterapi, int64)
 	Update(data *CatatanKegiatanPasienInstalasiRadioterapi) error
 	Delete(id string) error
 }
@@ -52,7 +52,7 @@ func (s *catatanKegiatanPasienInstalasiRadioterapiService) GetByID(id string) (*
 
 // GetList
 func (s *catatanKegiatanPasienInstalasiRadioterapiService) GetList(limit int64, offset int64, page int64, sort string, order string,
-	search string, nama string, noRm string, noRegistrasi string, tgl string) ([]CatatanKegiatanPasienInstalasiRadioterapi, int64) {
+	search string, nama string, noRm string, noRegistrasi string, tanggal string) ([]CatatanKegiatanPasienInstalasiRadioterapi, int64) {
 
 	var list []CatatanKegiatanPasienInstalasiRadioterapi
 	var total int64
@@ -62,26 +62,23 @@ func (s *catatanKegiatanPasienInstalasiRadioterapiService) GetList(limit int64, 
 	if search != "" {
 		searchQuery := "%" + strings.ToLower(search) + "%"
 		query = query.Where(
-			"LOWER(id) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(tanggal) LIKE ?",
+			"LOWER(id) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(tanggal) LIKE ? OR LOWER(no_registrasi) LIKE ?",
 			searchQuery, searchQuery, searchQuery, searchQuery,
 		)
 	}
 
-	
 	if nama != "" {
 		query = query.Where("LOWER(nama) LIKE ?", "%"+strings.ToLower(nama)+"%")
 	}
 
-	if noRm != "" {
-		query = query.Where("TRIM(no_rm) = TRIM(?)", noRm)
+	if noRm != "" && noRegistrasi != "" {
+		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+	} else if noRegistrasi != "" {
+		query = query.Where("no_registrasi = ?", noRegistrasi)
 	}
 
-	if noRegistrasi != "" {
-		query = query.Where("TRIM(no_registrasi) = TRIM(?)", noRegistrasi)
-	}
-
-	if tgl != "" {
-		query = query.Where("tanggal = ?", tgl)
+	if tanggal != "" {
+		query = query.Where("tanggal = ?", tanggal)
 	}
 
 	if err := query.Count(&total).Error; err != nil {

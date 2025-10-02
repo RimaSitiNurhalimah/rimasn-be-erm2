@@ -12,7 +12,7 @@ import (
 type TindakanKeperawatanKeseimbanganCairanJantungService interface {
 	Create(data *TindakanKeperawatanKeseimbanganCairanJantung) error
 	GetByID(id string) (*TindakanKeperawatanKeseimbanganCairanJantung, error)
-	GetList(limit, offset, page int64, sort, order, search, nama, noRm, tglLahir, noRegistrasi, tanggal string) ([]TindakanKeperawatanKeseimbanganCairanJantung, int64)
+	GetList(limit, offset, page int64, sort, order, search, nama, noRm, noRegistrasi, tanggal string) ([]TindakanKeperawatanKeseimbanganCairanJantung, int64)
 	Update(data *TindakanKeperawatanKeseimbanganCairanJantung) error
 	Delete(id string) error
 }
@@ -44,10 +44,7 @@ func (s *tindakanKeperawatanKeseimbanganCairanJantung) GetByID(id string) (*Tind
 	return &data, nil
 }
 
-func (s *tindakanKeperawatanKeseimbanganCairanJantung) GetList(
-	limit, offset, page int64,
-	sort, order, search, nama, noRm, tglLahir, noRegistrasi, tanggal string,
-) ([]TindakanKeperawatanKeseimbanganCairanJantung, int64) {
+func (s *tindakanKeperawatanKeseimbanganCairanJantung) GetList(limit, offset, page int64, sort, order, search, nama, noRm, noRegistrasi, tanggal string,) ([]TindakanKeperawatanKeseimbanganCairanJantung, int64) {
 
 	var list []TindakanKeperawatanKeseimbanganCairanJantung
 	var total int64
@@ -57,22 +54,20 @@ func (s *tindakanKeperawatanKeseimbanganCairanJantung) GetList(
 	// Searching umum
 	if search != "" {
 		searchQ := "%" + strings.ToLower(search) + "%"
-		query = query.Where("LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ?", searchQ, searchQ, searchQ)
+		query = query.Where("LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ?  OR LOWER(tanggal) LIKE ?", searchQ, searchQ, searchQ, searchQ)
 	}
 
 	// Filter spesifik
 	if nama != "" {
 		query = query.Where("LOWER(nama) LIKE ?", "%"+strings.ToLower(nama)+"%")
 	}
-	if noRm != "" {
-		query = query.Where("TRIM(no_rm) = TRIM(?)", noRm)
+
+	if noRm != "" && noRegistrasi != "" {
+		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+	} else if noRegistrasi != "" {
+		query = query.Where("no_registrasi = ?", noRegistrasi)
 	}
-	if tglLahir != "" {
-		query = query.Where("tgl_lahir = ?", tglLahir)
-	}
-	if noRegistrasi != "" {
-		query = query.Where("TRIM(no_registrasi) = TRIM(?)", noRegistrasi)
-	}
+
 	if tanggal != "" {
 		query = query.Where("tanggal = ?", tanggal)
 	}
@@ -90,7 +85,7 @@ func (s *tindakanKeperawatanKeseimbanganCairanJantung) GetList(
 		}
 		query = query.Order(sort + " " + order)
 	} else {
-		query = query.Order("created_at desc")
+		query = query.Order("tanggal desc")
 	}
 
 	// Pagination
