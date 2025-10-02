@@ -13,7 +13,7 @@ type StatusPasienInstalasiRadioterapiService interface {
 	Update(input StatusPasienInstalasiRadioterapiUpdate) (*StatusPasienInstalasiRadioterapi, error)
 	Delete(id string) error
 	GetByID(id string) (*StatusPasienInstalasiRadioterapi, error)
-	GetList(limit, offset int, search string) ([]StatusPasienInstalasiRadioterapi, int64, error)
+	GetList(limit, offset int, search string, noRm string, noRegistrasi string) ([]StatusPasienInstalasiRadioterapi, int64, error)
 }
 
 type statusPasienInstalasiRadioterapiService struct {
@@ -69,11 +69,13 @@ func (s *statusPasienInstalasiRadioterapiService) GetByID(id string) (*StatusPas
 }
 
 // GET LIST
-func (s *statusPasienInstalasiRadioterapiService) GetList(limit, offset int, search string) ([]StatusPasienInstalasiRadioterapi, int64, error) {
+func (s *statusPasienInstalasiRadioterapiService) GetList(limit, offset int, search string, noRm string, noRegistrasi string) ([]StatusPasienInstalasiRadioterapi, int64, error) {
 	var list []StatusPasienInstalasiRadioterapi
 	var totalRows int64
 
 	query := s.db.Model(&StatusPasienInstalasiRadioterapi{})
+
+	
 
 	if search != "" {
 		searchQuery := "%" + strings.ToLower(search) + "%"

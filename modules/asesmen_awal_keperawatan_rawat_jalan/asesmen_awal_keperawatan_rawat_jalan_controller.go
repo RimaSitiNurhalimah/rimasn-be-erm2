@@ -34,7 +34,7 @@ func (c *AsesmenAwalKeperawatanRawatJalanController) Create(ctx *gin.Context) {
 
 	asesmen := AsesmenAwalKeperawatanRawatJalan{
 		ID:                      time.Now().Format("20060102150405"),
-		NoRegis:                 input.NoRegis,
+		NoRegistrasi:            input.NoRegistrasi,
 		Nama:                    input.Nama,
 		NoRM:                    input.NoRM,
 		TanggalLahir:            input.TanggalLahir,
@@ -175,6 +175,9 @@ func (c *AsesmenAwalKeperawatanRawatJalanController) GetList(ctx *gin.Context) {
 	limitStr := ctx.DefaultQuery("limit", "10")
 	offsetStr := ctx.DefaultQuery("offset", "0")
 	search := ctx.DefaultQuery("search", "")
+	norm := ctx.DefaultQuery("no_rm", "")
+    noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
+
 
 	limit, err := strconv.Atoi(limitStr)
 	if err != nil {
@@ -188,7 +191,7 @@ func (c *AsesmenAwalKeperawatanRawatJalanController) GetList(ctx *gin.Context) {
 		return
 	}
 
-	list, totalRows, err := c.service.GetList(limit, offset, search)
+	list, totalRows, err := c.service.GetList(limit, offset, search, norm, noRegistrasi)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal mengambil daftar data.", "detail": err.Error()})
 		return

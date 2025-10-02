@@ -58,12 +58,9 @@ func (c *FormulirGeneralConsentController) Create(ctx *gin.Context) {
 		HakDanKewajibanPasien: input.HakDanKewajibanPasien,
 		InformasiRawatInap:    input.InformasiRawatInap,
 		PrivasiMengizinkan:    input.PrivasiMengizinkan,
-		PrivasiTidakMengizinkan: input.PrivasiTidakMengizinkan,
 		PrivasiKeterangan:     input.PrivasiKeterangan,
 		InformasiBiaya:        input.InformasiBiaya,
-		TandaTanganWali:       input.TandaTanganWali,
 		TanggalWali:           input.TanggalWali,
-		TandaTanganSaksi:      input.TandaTanganSaksi,
 		TanggalSaksi:          input.TanggalSaksi,
 		NamaPetugasMedis:      input.NamaPetugasMedis,
 		TipePetugasMedis:      input.TipePetugasMedis,
@@ -146,6 +143,8 @@ func (c *FormulirGeneralConsentController) GetList(ctx *gin.Context) {
 	limitStr := ctx.DefaultQuery("limit", "10")
 	offsetStr := ctx.DefaultQuery("offset", "0")
 	search := ctx.DefaultQuery("search", "")
+	norm := ctx.DefaultQuery("no_rm", "")
+	noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
 
 	limit, err := strconv.Atoi(limitStr)
 	if err != nil {
@@ -159,7 +158,7 @@ func (c *FormulirGeneralConsentController) GetList(ctx *gin.Context) {
 		return
 	}
 
-	list, totalRows, err := c.service.GetList(limit, offset, search)
+	list, totalRows, err := c.service.GetList(limit, offset, search, norm, noRegistrasi)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{
 			"error":  "Gagal mengambil daftar data.",

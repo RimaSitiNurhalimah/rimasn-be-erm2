@@ -1,6 +1,7 @@
 package permintaanpemeriksaanradiologi
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -13,7 +14,7 @@ type PermintaanPemeriksaanRadiologiService interface {
 	Update(input PermintaanPemeriksaanRadiologiUpdate) (*PermintaanPemeriksaanRadiologi, error)
 	Delete(id string) error
 	GetByID(id string) (*PermintaanPemeriksaanRadiologi, error)
-	GetList(limit, offset int, search string) ([]PermintaanPemeriksaanRadiologi, int64, error)
+	GetList(limit, offset int, search string, noRm string, noRegistrasi string) ([]PermintaanPemeriksaanRadiologi, int64, error)
 }
 
 type permintaanPemeriksaanRadiologiService struct {
@@ -69,11 +70,22 @@ func (s *permintaanPemeriksaanRadiologiService) GetByID(id string) (*PermintaanP
 }
 
 // GET LIST
-func (s *permintaanPemeriksaanRadiologiService) GetList(limit, offset int, search string) ([]PermintaanPemeriksaanRadiologi, int64, error) {
+func (s *permintaanPemeriksaanRadiologiService) GetList(limit, offset int, search string, noRm string, noRegistrasi string) ([]PermintaanPemeriksaanRadiologi, int64, error) {
 	var list []PermintaanPemeriksaanRadiologi
 	var totalRows int64
 
 	query := s.db.Model(&PermintaanPemeriksaanRadiologi{})
+
+	if noRm != "" && noRegistrasi == "" {
+    return nil, 0, errors.New("no registrasi tidak boleh kosong")
+  }
+
+  if noRm != "" && noRegistrasi != "" {
+    query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+  } else if noRegistrasi != "" {
+    query = query.Where("no_registrasi = ?", noRegistrasi)
+  }
+
 
 	if search != "" {
 		searchQuery := "%" + strings.ToLower(search) + "%"

@@ -1,6 +1,7 @@
 package formulirpembatalanoperasi
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -13,7 +14,7 @@ type FormulirPembatalanOperasiService interface {
 	Update(input FormulirPembatalanOperasiUpdate) (*FormulirPembatalanOperasi, error)
 	Delete(id string) error
 	GetByID(id string) (*FormulirPembatalanOperasi, error)
-	GetList(limit, offset int, search string) ([]FormulirPembatalanOperasi, int64, error)
+	GetList(limit, offset int, search string, noRm string, noRegistrasi string) ([]FormulirPembatalanOperasi, int64, error)
 }
 
 // formulirPembatalanOperasiService is the concrete implementation.
@@ -71,11 +72,22 @@ func (s *formulirPembatalanOperasiService) GetByID(id string) (*FormulirPembatal
 }
 
 // GET LIST
-func (s *formulirPembatalanOperasiService) GetList(limit, offset int, search string) ([]FormulirPembatalanOperasi, int64, error) {
+func (s *formulirPembatalanOperasiService) GetList(limit, offset int, search string, noRm string, noRegistrasi string) ([]FormulirPembatalanOperasi, int64, error) {
 	var list []FormulirPembatalanOperasi
 	var totalRows int64
 
 	query := s.db.Model(&FormulirPembatalanOperasi{})
+
+	if noRm != "" && noRegistrasi == "" {
+    return nil, 0, errors.New("no registrasi tidak boleh kosong")
+  }
+
+  if noRm != "" && noRegistrasi != "" {
+    query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+  } else if noRegistrasi != "" {
+    query = query.Where("no_registrasi = ?", noRegistrasi)
+  }
+
 
 	if search != "" {
 		searchQuery := "%" + strings.ToLower(search) + "%"

@@ -155,11 +155,14 @@ func (c *AsesmenPopulasiKhususGangguanEmosionalController) GetList(ctx *gin.Cont
 	limitStr := ctx.DefaultQuery("limit", "10")
 	offsetStr := ctx.DefaultQuery("offset", "0")
 	search := ctx.DefaultQuery("search", "")
+	norm := ctx.DefaultQuery("no_rm", "")
+    noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
+
 
 	limit, _ := strconv.Atoi(limitStr)
 	offset, _ := strconv.Atoi(offsetStr)
 
-	list, totalRows, err := c.service.GetList(limit, offset, search)
+	list, totalRows, err := c.service.GetList(limit, offset, search, norm, noRegistrasi)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return

@@ -6,6 +6,7 @@ type FormPenandaLokasiOperasiPria struct {
 	ID            			   string    `json:"id" gorm:"primaryKey;type:varchar(50)"`
 	Nama          			   string    `json:"nama" gorm:"type:varchar(100)"`
 	NoRM          			   string    `json:"no_rm" gorm:"type:varchar(50)"`
+	NoRegistrasi               string    `json:"no_registrasi" gorm:"type:varchar(50)"`
 	JenisKelamin  			   string    `json:"jenis_kelamin" gorm:"type:varchar(20)"`
 	KdJenisKelamin 			   int       `json:"kd_jenis_kelamin" gorm:"type:int"`
 	KdDokter                   int       `json:"kd_dokter" gorm:"type:int"`
@@ -25,7 +26,8 @@ type FormPenandaLokasiOperasiPria struct {
 
 type FormPenandaLokasiOperasiPriaCreate struct {              
 	Nama          			   string    `json:"nama"`               
-	NoRM          			   string    `json:"no_rm"`              
+	NoRM          			   string    `json:"no_rm"`          
+	NoRegistrasi               string    `json:"no_registrasi"`    
 	JenisKelamin  			   string    `json:"jenis_kelamin"`    
 	KdJenisKelamin 			   int       `json:"kd_jenis_kelamin"` 
 	KdDokter                   int       `json:"kd_dokter"`  
@@ -44,7 +46,8 @@ type FormPenandaLokasiOperasiPriaCreate struct {
 type FormPenandaLokasiOperasiPriaUpdate struct {
 	ID            			   string    `json:"id"`                 
 	Nama          			   string    `json:"nama"`               
-	NoRM          			   string    `json:"no_rm"`              
+	NoRM          			   string    `json:"no_rm"` 
+	NoRegistrasi               string    `json:"no_registrasi"`             
 	JenisKelamin  			   string    `json:"jenis_kelamin"`    
 	KdJenisKelamin 			   int       `json:"kd_jenis_kelamin"` 
 	KdDokter                   int       `json:"kd_dokter"`  

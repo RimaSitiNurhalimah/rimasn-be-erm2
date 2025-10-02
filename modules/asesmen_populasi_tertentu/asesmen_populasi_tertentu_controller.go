@@ -26,49 +26,48 @@ type ListResponse struct {
 
 // CREATE
 func (c *AsesmenPopulasiTertentuController) Create(ctx *gin.Context) {
-	var input AsesmenPopulasiTertentuCreate
+	var input AsesmenPopulasiTertentu
 	if err := ctx.ShouldBindJSON(&input); err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format JSON tidak valid atau data tidak lengkap", "detail": err.Error()})
-		return
-	}
-
-	if strings.TrimSpace(input.ID) == "" {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "ID tidak boleh kosong"})
+		ctx.JSON(http.StatusBadRequest, gin.H{
+			"error":  "Format JSON tidak valid atau data tidak lengkap",
+			"detail": err.Error(),
+		})
 		return
 	}
 
 	asesmenpopulasitertentu := AsesmenPopulasiTertentu{
-		ID: input.ID,
-		NoRm: input.NoRm,
-		NamaPasien: input.NamaPasien,
-		TanggalLahir: input.TanggalLahir,
-		JenisKelamin: input.JenisKelamin,
-		UnitRawat: input.UnitRawat,
-		DiagnosaMedis: input.DiagnosaMedis,
-		RiwayatGangguanJiwaSebelumnya: input.RiwayatGangguanJiwaSebelumnya,
-		RiwayatPengobatanSebelumnya: input.RiwayatPengobatanSebelumnya,
-		AnggotaKeluargaLainYangMengalamiGangguanJiwaSerupa: input.AnggotaKeluargaLainYangMengalamiGangguanJiwaSerupa,
-		KemampuanPasienMerawatDiriSendiri: input.KemampuanPasienMerawatDiriSendiri,
-		KemampuanPasienBerkomunikasiDenganBaik: input.KemampuanPasienBerkomunikasiDenganBaik,
-		ResikoMencederaiDiriSendiri: input.ResikoMencederaiDiriSendiri,
-		ResikoMencederaiOrangLain: input.ResikoMencederaiOrangLain,
-		PengobatanPasienSaatIni: input.PengobatanPasienSaatIni,
-		JenisPenyakitMenular: input.JenisPenyakitMenular,
-		AwalTerkena: input.AwalTerkena,
-		TindakanYangDilakukan: input.TindakanYangDilakukan,
-		PerkembanganPenyakitnya: input.PerkembanganPenyakitnya,
-		KebutuhanRuangIsolasi: input.KebutuhanRuangIsolasi,
-		PaparanInfeksiAtauPenularan: input.PaparanInfeksiAtauPenularan,
-		PasienMengertiPenyakitnyaSaatIni: input.PasienMengertiPenyakitnyaSaatIni,
-		SumberInformasiTentangPenyakit: input.SumberInformasiTentangPenyakit,
-		MenerimaInformasiDalamJangkaWaktu: input.MenerimaInformasiDalamJangkaWaktu,
-		Pengobatan: input.Pengobatan,
-		MelakukanPemeriksaanRutin: input.MelakukanPemeriksaanRutin,
-		PenyakitPenyerta: input.PenyakitPenyerta,
-		TanggalAsesmen: input.TanggalAsesmen,
-		JamAsesmen: input.JamAsesmen,
-		PerawatAsesor: input.PerawatAsesor,
-		Dpjp: input.Dpjp,
+		ID:															 input.ID,
+		NoRm: 														 input.NoRm,
+		NoRegistrasi:												 input.NoRegistrasi,
+		NamaPasien:													 input.NamaPasien,
+		TanggalLahir:												 input.TanggalLahir,
+		JenisKelamin: 												 input.JenisKelamin,
+		UnitRawat: 													 input.UnitRawat,
+		DiagnosaMedis: 												 input.DiagnosaMedis,
+		RiwayatGangguanJiwaSebelumnya:								 input.RiwayatGangguanJiwaSebelumnya,
+		RiwayatPengobatanSebelumnya:								 input.RiwayatPengobatanSebelumnya,
+		AnggotaKeluargaLainYangMengalamiGangguanJiwaSerupa:			 input.AnggotaKeluargaLainYangMengalamiGangguanJiwaSerupa,
+		KemampuanPasienMerawatDiriSendiri: 							 input.KemampuanPasienMerawatDiriSendiri,
+		KemampuanPasienBerkomunikasiDenganBaik:						 input.KemampuanPasienBerkomunikasiDenganBaik,
+		ResikoMencederaiDiriSendiri:								 input.ResikoMencederaiDiriSendiri,
+		ResikoMencederaiOrangLain:									 input.ResikoMencederaiOrangLain,
+		PengobatanPasienSaatIni:									 input.PengobatanPasienSaatIni,
+		JenisPenyakitMenular:										 input.JenisPenyakitMenular,
+		AwalTerkena:												 input.AwalTerkena,
+		TindakanYangDilakukan:										 input.TindakanYangDilakukan,
+		PerkembanganPenyakitnya:									 input.PerkembanganPenyakitnya,
+		KebutuhanRuangIsolasi:										 input.KebutuhanRuangIsolasi,
+		PaparanInfeksiAtauPenularan:								 input.PaparanInfeksiAtauPenularan,
+		PasienMengertiPenyakitnyaSaatIni:							 input.PasienMengertiPenyakitnyaSaatIni,
+		SumberInformasiTentangPenyakit:								 input.SumberInformasiTentangPenyakit,
+		MenerimaInformasiDalamJangkaWaktu:							 input.MenerimaInformasiDalamJangkaWaktu,
+		Pengobatan:													 input.Pengobatan,
+		MelakukanPemeriksaanRutin:									 input.MelakukanPemeriksaanRutin,
+		PenyakitPenyerta:											 input.PenyakitPenyerta,
+		TanggalAsesmen:												 input.TanggalAsesmen,
+		JamAsesmen:													 input.JamAsesmen,
+		PerawatAsesor:												 input.PerawatAsesor,
+		Dpjp: 														 input.Dpjp,
 	}
 
 	newAsesmen, err := c.service.Create(asesmenpopulasitertentu)
@@ -154,11 +153,13 @@ func (c *AsesmenPopulasiTertentuController) GetList(ctx *gin.Context) {
 	limitStr := ctx.DefaultQuery("limit", "10")
 	offsetStr := ctx.DefaultQuery("offset", "0")
 	search := ctx.DefaultQuery("search", "")
+	norm := ctx.DefaultQuery("no_rm", "")
+    noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
 
 	limit, _ := strconv.Atoi(limitStr)
 	offset, _ := strconv.Atoi(offsetStr)
 
-	list, totalRows, err := c.service.GetList(limit, offset, search)
+	list, totalRows, err := c.service.GetList(limit, offset, search, norm, noRegistrasi)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return

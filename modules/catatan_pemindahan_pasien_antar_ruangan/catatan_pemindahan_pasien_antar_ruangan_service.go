@@ -1,6 +1,7 @@
 package catatanpemindahanpasienantarruangan
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -14,7 +15,7 @@ type CatatanPemindahanPasienAntarRuanganService interface {
 	Update(input CatatanPemindahanPasienAntarRuanganUpdate) (*CatatanPemindahanPasienAntarRuangan, error)
 	Delete(id string) error
 	GetByID(id string) (*CatatanPemindahanPasienAntarRuangan, error)
-	GetList(limit, offset int, search string) ([]CatatanPemindahanPasienAntarRuangan, int64, error)
+	GetList(limit, offset int, search string, noRm string, noRegistrasi string) ([]CatatanPemindahanPasienAntarRuangan, int64, error)
 }
 
 
@@ -71,11 +72,22 @@ func (s *catatanPemindahanPasienAntarRuanganService) GetByID(id string) (*Catata
 }
 
 // GET LIST
-func (s *catatanPemindahanPasienAntarRuanganService) GetList(limit, offset int, search string) ([]CatatanPemindahanPasienAntarRuangan, int64, error) {
+func (s *catatanPemindahanPasienAntarRuanganService) GetList(limit, offset int, search string, noRm string, noRegistrasi string) ([]CatatanPemindahanPasienAntarRuangan, int64, error) {
 	var list []CatatanPemindahanPasienAntarRuangan
 	var totalRows int64
 
 	query := s.db.Model(&CatatanPemindahanPasienAntarRuangan{})
+
+	if noRm != "" && noRegistrasi == "" {
+    return nil, 0, errors.New("no registrasi tidak boleh kosong")
+  }
+
+  if noRm != "" && noRegistrasi != "" {
+    query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+  } else if noRegistrasi != "" {
+    query = query.Where("no_registrasi = ?", noRegistrasi)
+  }
+
 
 	if search != "" {
 		searchQuery := "%" + strings.ToLower(search) + "%"

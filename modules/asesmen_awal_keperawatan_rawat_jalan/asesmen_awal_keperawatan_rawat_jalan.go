@@ -6,7 +6,7 @@ import (
 
 type AsesmenAwalKeperawatanRawatJalan struct {
 	ID                      string    `json:"id" gorm:"primary_key;type:varchar(50)"`
-	NoRegis                 string    `json:"no_regis" gorm:"type:varchar(50)"`
+	NoRegistrasi            string    `json:"no_registrasi" gorm:"type:varchar(50)"`
 	Nama                    string    `json:"nama" gorm:"type:varchar(255)"`
 	NoRM                    string    `json:"no_rm" gorm:"type:varchar(50)"`
 	TanggalLahir            string    `json:"tanggal_lahir" gorm:"type:varchar(50)"`
@@ -65,7 +65,7 @@ type AsesmenAwalKeperawatanRawatJalan struct {
 }
 
 type AsesmenAwalKeperawatanRawatJalanCreate struct {	
-	NoRegis                 string    `json:"no_regis"`
+	NoRegistrasi            string    `json:"no_registrasi"`
 	Nama                    string    `json:"nama"`
 	NoRM                    string    `json:"no_rm"`
 	TanggalLahir            string    `json:"tanggal_lahir"`
@@ -124,7 +124,7 @@ type AsesmenAwalKeperawatanRawatJalanCreate struct {
 
 type AsesmenAwalKeperawatanRawatJalanUpdate struct {
 	ID                      string    `json:"id"`
-	NoRegis                 string    `json:"no_regis"`
+	NoRegistrasi            string    `json:"no_registrasi"`
 	Nama                    string    `json:"nama"`
 	NoRM                    string    `json:"no_rm"`
 	TanggalLahir            string    `json:"tanggal_lahir"`

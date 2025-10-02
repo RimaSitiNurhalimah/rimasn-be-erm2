@@ -35,6 +35,7 @@ func (c *LaporanBrakhiterapiOvoidController) Create(ctx *gin.Context) {
 	laporanBrakhiterapiOvoid := LaporanBrakhiterapiOvoid{
 		NamaPasien:                input.NamaPasien,
 		NoRm:                      input.NoRm,
+		NoRegistrasi:              input.NoRegistrasi,
 		TanggalLahir:              input.TanggalLahir,
 		JenisKelamin:              input.JenisKelamin,
 		KdJenisKelamin:            input.KdJenisKelamin,
@@ -164,6 +165,8 @@ func (c *LaporanBrakhiterapiOvoidController) GetList(ctx *gin.Context) {
 	limitStr := ctx.DefaultQuery("limit", "10")
 	offsetStr := ctx.DefaultQuery("offset", "0")
 	search := ctx.DefaultQuery("search", "")
+	norm := ctx.DefaultQuery("no_rm", "")
+	noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
 
 	limit, err := strconv.Atoi(limitStr)
 	if err != nil {
@@ -177,7 +180,7 @@ func (c *LaporanBrakhiterapiOvoidController) GetList(ctx *gin.Context) {
 		return
 	}
 
-	list, totalRows, err := c.service.GetList(limit, offset, search)
+	list, totalRows, err := c.service.GetList(limit, offset, search, norm, noRegistrasi)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal mengambil daftar data.", "detail": err.Error()})
 		return

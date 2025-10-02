@@ -37,6 +37,7 @@ func (c *FormulirTandaTerimaLeafletController) Create(ctx *gin.Context) {
 	data := FormulirTandaTerimaLeaflet{
 		ID:           input.ID,
 		NoRM:         input.NoRM,
+		NoRegistrasi:  input.NoRegistrasi,
 		Nama:         input.Nama,
 		Petugas:      input.Petugas,
 		YangMenerima: input.YangMenerima,
@@ -118,6 +119,9 @@ func (c *FormulirTandaTerimaLeafletController) GetList(ctx *gin.Context) {
 	limitStr := ctx.DefaultQuery("limit", "10")
 	offsetStr := ctx.DefaultQuery("offset", "0")
 	search := ctx.DefaultQuery("search", "")
+	norm := ctx.DefaultQuery("no_rm", "")
+    noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
+
 
 	limit, err := strconv.Atoi(limitStr)
 	if err != nil {
@@ -131,7 +135,7 @@ func (c *FormulirTandaTerimaLeafletController) GetList(ctx *gin.Context) {
 		return
 	}
 
-	list, totalRows, err := c.service.GetList(limit, offset, search)
+	list, totalRows, err := c.service.GetList(limit, offset, search, norm, noRegistrasi)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{
 			"error":  "Gagal mengambil daftar data.",
