@@ -35,6 +35,7 @@ func (c *TindakanBrakhiterapiIntrakaviterController) Create(ctx *gin.Context) {
 	tindakanBrakhiterapiIntrakaviter := TindakanBrakhiterapiIntrakaviter{
     ID:                        input.ID,
     NoRm:                      input.NoRm,
+	NoRegistrasi:              input.NoRegistrasi,
     NamaPasien:                input.NamaPasien,
     TanggalLahir:              input.TanggalLahir,
     JenisKelamin:              input.JenisKelamin,

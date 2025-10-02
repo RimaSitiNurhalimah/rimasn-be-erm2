@@ -4,7 +4,8 @@ import "time"
 
 type FormulirTandaTerimaLeaflet struct {
     ID           string    `json:"id" gorm:"primaryKey;type:varchar(50)"`
-    NoRM         string    `json:"no_rm" gorm:"type:varchar(200)"`
+    NoRM         string    `json:"no_rm" gorm:"type:varchar(20)"`
+    NoRegistrasi string    `json:"no_registrasi" gorm:"type:varchar(20)"`
     Nama         string    `json:"nama" gorm:"type:varchar(200)"`
     Petugas      string    `json:"petugas" gorm:"type:varchar(200)"`
     YangMenerima string    `json:"yang_menerima" gorm:"type:text"`
@@ -15,6 +16,7 @@ type FormulirTandaTerimaLeaflet struct {
 
 type FormulirTandaTerimaLeafletCreate struct {
     NoRM         string    `json:"no_rm"` 
+    NoRegistrasi string    `json:"no_registrasi"`
     Nama         string    `json:"nama"` 
     Petugas      string    `json:"petugas"` 
     YangMenerima string    `json:"yang_menerima"`
@@ -24,6 +26,7 @@ type FormulirTandaTerimaLeafletCreate struct {
 type FormulirTandaTerimaLeafletUpdate struct {
     ID           string    `gorm:"primaryKey"`
     NoRM         string    `json:"no_rm"` 
+    NoRegistrasi string    `json:"no_registrasi"`
     Nama         string    `json:"nama"` 
     Petugas      string    `json:"petugas"` 
     YangMenerima string    `json:"yang_menerima"`
