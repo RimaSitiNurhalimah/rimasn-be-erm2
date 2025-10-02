@@ -6,6 +6,7 @@ type ResumeMedisJantung struct {
 	ID      	             string    `json:"id" gorm:"primaryKey;type:varchar(50)"`
 	Nama    	             string    `json:"nama" gorm:"type:varchar(100)"`
 	NoRM    	             string    `json:"no_rm" gorm:"type:varchar(50)"`
+	NoRegistrasi  	         string    `json:"no_registrasi" gorm:"type:varchar(50)"`
 	TglLahir	             string    `json:"tgl_lahir" gorm:"type:varchar(20)"`  
 	JenisKelamin       	     string    `json:"jenis_kelamin" gorm:"type:varchar(10)"` 
 	KdJenisKelamin           int       `json:"kd_jenis_kelamin" gorm:"type:int"`
@@ -63,6 +64,7 @@ type ResumeMedisJantung struct {
 type ResumeMedisJantungCreate struct {
 	Nama                     string    `json:"nama"`
 	NoRM                     string    `json:"no_rm"`
+	NoRegistrasi  	         string    `json:"no_registrasi"`
 	TglLahir                 string    `json:"tgl_lahir"`              
 	JenisKelamin             string    `json:"jenis_kelamin"`          
 	KdJenisKelamin           int       `json:"kd_jenis_kelamin"`
@@ -119,6 +121,7 @@ type ResumeMedisJantungCreate struct {
 type ResumeMedisJantungUpdate struct {
 	ID                       string    `json:"id"`
 	Nama                     string    `json:"nama"`
+	NoRegistrasi  	         string    `json:"no_registrasi"`
 	NoRM                     string    `json:"no_rm"`
 	TglLahir                 string    `json:"tgl_lahir"`              
 	JenisKelamin             string    `json:"jenis_kelamin"`          

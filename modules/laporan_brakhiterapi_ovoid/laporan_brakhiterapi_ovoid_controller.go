@@ -35,6 +35,7 @@ func (c *LaporanBrakhiterapiOvoidController) Create(ctx *gin.Context) {
 	laporanBrakhiterapiOvoid := LaporanBrakhiterapiOvoid{
 		NamaPasien:                input.NamaPasien,
 		NoRm:                      input.NoRm,
+		NoRegistrasi:              input.NoRegistrasi,
 		TanggalLahir:              input.TanggalLahir,
 		JenisKelamin:              input.JenisKelamin,
 		KdJenisKelamin:            input.KdJenisKelamin,

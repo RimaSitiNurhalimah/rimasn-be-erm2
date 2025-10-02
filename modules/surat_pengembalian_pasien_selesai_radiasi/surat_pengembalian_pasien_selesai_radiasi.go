@@ -31,7 +31,7 @@ type SuratPengembalianPasienSelesaiRadiasi struct {
 	KontrolKembaliTanggal  string    `json:"kontrol_kembali_tanggal" gorm:"type:varchar(50)"`
 	TandaTangan            string    `json:"tanda_tangan" gorm:"type:text"`
 	KdPetugasMedis         int64     `json:"kd_petugas_medis" gorm:"type:int"`
-	NoRegis                string    `json:"no_regis" gorm:"type:varchar(50)"`
+	NoRegistrasi           string    `json:"no_registrasi" gorm:"type:varchar(50)"`
 	NamaPetugasMedis       string    `json:"nama_petugas_medis" gorm:"type:varchar(255)"`
 	TipePetugas            string    `json:"tipe_petugas" gorm:"type:varchar(50)"`
 	Catatan                string    `json:"catatan" gorm:"type:text"`
@@ -65,7 +65,7 @@ type SuratPengembalianPasienSelesaiRadiasiCreate struct {
 	KontrolKembaliTanggal  string `json:"kontrol_kembali_tanggal"`
 	TandaTangan            string `json:"tanda_tangan"`
 	KdPetugasMedis         int64  `json:"kd_petugas_medis"`
-	NoRegis                string `json:"no_regis"`
+	NoRegistrasi           string `json:"no_registrasi"`
 	NamaPetugasMedis       string `json:"nama_petugas_medis"`
 	TipePetugas            string `json:"tipe_petugas"`
 	Catatan                string `json:"catatan"`
@@ -98,7 +98,7 @@ type SuratPengembalianPasienSelesaiRadiasiUpdate struct {
 	KontrolKembaliTanggal  string `json:"kontrol_kembali_tanggal"`
 	TandaTangan            string `json:"tanda_tangan"`
 	KdPetugasMedis         int64  `json:"kd_petugas_medis"`
-	NoRegis                string `json:"no_regis"`
+	NoRegistrasi           string  `json:"no_registrasi"`
 	NamaPetugasMedis       string `json:"nama_petugas_medis"`
 	TipePetugas            string `json:"tipe_petugas"`
 	Catatan                string `json:"catatan"`
