@@ -1,6 +1,7 @@
 package resumemedisjantung
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -13,7 +14,7 @@ type ResumeMedisJantungService interface {
 	Update(input ResumeMedisJantungUpdate) (*ResumeMedisJantung, error)
 	Delete(id string) error
 	GetByID(id string) (*ResumeMedisJantung, error)
-	GetList(limit, offset int, search string) ([]ResumeMedisJantung, int64, error)
+	GetList(limit, offset int, search string, noRm string, noRegistrasi string) ([]ResumeMedisJantung, int64, error)
 }
 
 type resumeMedisJantungService struct {
@@ -69,11 +70,22 @@ func (s *resumeMedisJantungService) GetByID(id string) (*ResumeMedisJantung, err
 }
 
 // GET LIST
-func (s *resumeMedisJantungService) GetList(limit, offset int, search string) ([]ResumeMedisJantung, int64, error) {
+func (s *resumeMedisJantungService) GetList(limit, offset int, search string, noRm string, noRegistrasi string) ([]ResumeMedisJantung, int64, error) {
 	var list []ResumeMedisJantung
 	var totalRows int64
 
 	query := s.db.Model(&ResumeMedisJantung{})
+
+	if noRm != "" && noRegistrasi == "" {
+    return nil, 0, errors.New("no registrasi tidak boleh kosong")
+  }
+
+  if noRm != "" && noRegistrasi != "" {
+    query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+  } else if noRegistrasi != "" {
+    query = query.Where("no_registrasi = ?", noRegistrasi)
+  }
+
 
 	if search != "" {
 		searchQuery := "%" + strings.ToLower(search) + "%"

@@ -1,6 +1,7 @@
 package asesmenulangpenatalaksanaannyeri
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -14,7 +15,7 @@ type AsesmenUlangPenatalaksanaanNyeriService interface {
 	Update(input AsesmenUlangPenatalaksanaanNyeriUpdate) (*AsesmenUlangPenatalaksanaanNyeri, error)
 	Delete(id string) error
 	GetByID(id string) (*AsesmenUlangPenatalaksanaanNyeri, error)
-	GetList(limit, offset int, search string) ([]AsesmenUlangPenatalaksanaanNyeri, int64, error)
+	GetList(limit, offset int, search string, noRm string, noRegistrasi string) ([]AsesmenUlangPenatalaksanaanNyeri, int64, error)
 }
 
 // IMPLEMENTASI STRUCT
@@ -72,11 +73,22 @@ func (s *asesmenUlangPenatalaksanaanNyeriService) GetByID(id string) (*AsesmenUl
 }
 
 // GET LIST
-func (s *asesmenUlangPenatalaksanaanNyeriService) GetList(limit, offset int, search string) ([]AsesmenUlangPenatalaksanaanNyeri, int64, error) {
+func (s *asesmenUlangPenatalaksanaanNyeriService) GetList(limit, offset int, search string, noRm string, noRegistrasi string) ([]AsesmenUlangPenatalaksanaanNyeri, int64, error) {
 	var list []AsesmenUlangPenatalaksanaanNyeri
 	var totalRows int64
 
 	query := s.db.Model(&AsesmenUlangPenatalaksanaanNyeri{})
+
+	if noRm != "" && noRegistrasi == "" {
+    return nil, 0, errors.New("no registrasi tidak boleh kosong")
+  }
+
+  if noRm != "" && noRegistrasi != "" {
+    query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+  } else if noRegistrasi != "" {
+    query = query.Where("no_registrasi = ?", noRegistrasi)
+  }
+
 
 	if search != "" {
 		searchQuery := "%" + strings.ToLower(search) + "%"
