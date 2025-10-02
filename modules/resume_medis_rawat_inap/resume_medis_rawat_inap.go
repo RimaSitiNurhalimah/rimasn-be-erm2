@@ -97,6 +97,7 @@ type ResumeMedisRawatInap struct {
 	ISHemodialisa        *bool  `json:"is_hemodialisa"`
 	KdDokter             int64  `json:"kd_dokter"`
 	NamaDokter           string `json:"nama_dokter"`
+	Cppt                 string `json:"cppt"`
 
 	CreatedAt time.Time `json:"_" gorm:"autoCreateTime"`
 	UpdatedAt time.Time `json:"_" gorm:"autoUpdateTime"`
@@ -177,6 +178,7 @@ type ResumeMedisRawatInapCreate struct {
 	ISHemodialisa        *bool  `json:"is_hemodialisa"`
 	KdDokter             int64  `json:"kd_dokter"`
 	NamaDokter           string `json:"nama_dokter"`
+	Cppt                 string `json:"cppt"`
 }
 
 type ResumeMedisRawatInapUpdate struct {
@@ -255,6 +257,7 @@ type ResumeMedisRawatInapUpdate struct {
 	ISHemodialisa        *bool  `json:"is_hemodialisa"`
 	KdDokter             int64  `json:"kd_dokter"`
 	NamaDokter           string `json:"nama_dokter"`
+	Cppt                 string `json:"cppt"`
 }
 
 type UpdateStatusVerifikatorRequest struct {
