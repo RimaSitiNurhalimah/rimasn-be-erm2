@@ -1,6 +1,7 @@
 package cheklistkeselamatanpasien
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -13,7 +14,7 @@ type CheklistKeselamatanPasienService interface {
 	Update(input CheklistKeselamatanPasienUpdate) (*CheklistKeselamatanPasien, error)
 	Delete(id string) error
 	GetByID(id string) (*CheklistKeselamatanPasien, error)
-	GetList(limit, offset int, search string) ([]CheklistKeselamatanPasien, int64, error)
+	GetList(limit, offset int, search string, noRm string, noRegistrasi string) ([]CheklistKeselamatanPasien, int64, error)
 }
 
 type cheklistKeselamatanPasienService struct {
@@ -69,11 +70,22 @@ func (s *cheklistKeselamatanPasienService) GetByID(id string) (*CheklistKeselama
 }
 
 // GET LIST
-func (s *cheklistKeselamatanPasienService) GetList(limit, offset int, search string) ([]CheklistKeselamatanPasien, int64, error) {
+func (s *cheklistKeselamatanPasienService) GetList(limit, offset int, search string, noRm string, noRegistrasi string) ([]CheklistKeselamatanPasien, int64, error) {
 	var list []CheklistKeselamatanPasien
 	var totalRows int64
 
 	query := s.db.Model(&CheklistKeselamatanPasien{})
+
+	if noRm != "" && noRegistrasi == "" {
+    return nil, 0, errors.New("no registrasi tidak boleh kosong")
+  }
+
+  if noRm != "" && noRegistrasi != "" {
+    query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+  } else if noRegistrasi != "" {
+    query = query.Where("no_registrasi = ?", noRegistrasi)
+  }
+
 
 	if search != "" {
 		searchQuery := "%" + strings.ToLower(search) + "%"

@@ -1,6 +1,7 @@
 package catatankeperawatanperioperatif
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -13,7 +14,7 @@ type CatatanKeperawatanPeriOperatifService interface {
 	Update(input CatatanKeperawatanPeriOperatifUpdate) (*CatatanKeperawatanPeriOperatif, error)
 	Delete(id string) error
 	GetByID(id string) (*CatatanKeperawatanPeriOperatif, error)
-	GetList(limit, offset int, search string) ([]CatatanKeperawatanPeriOperatif, int64, error)
+	GetList(limit, offset int, search string, noRm string, noRegistrasi string) ([]CatatanKeperawatanPeriOperatif, int64, error)
 }
 
 // catatanKeperawatanPeriOperatifService is the concrete implementation.
@@ -71,11 +72,22 @@ func (s *catatanKeperawatanPeriOperatifService) GetByID(id string) (*CatatanKepe
 }
 
 // GET LIST
-func (s *catatanKeperawatanPeriOperatifService) GetList(limit, offset int, search string) ([]CatatanKeperawatanPeriOperatif, int64, error) {
+func (s *catatanKeperawatanPeriOperatifService) GetList(limit, offset int, search string, noRm string, noRegistrasi string) ([]CatatanKeperawatanPeriOperatif, int64, error) {
 	var list []CatatanKeperawatanPeriOperatif
 	var totalRows int64
 
 	query := s.db.Model(&CatatanKeperawatanPeriOperatif{})
+
+	if noRm != "" && noRegistrasi == "" {
+    return nil, 0, errors.New("no registrasi tidak boleh kosong")
+  }
+
+  if noRm != "" && noRegistrasi != "" {
+    query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+  } else if noRegistrasi != "" {
+    query = query.Where("no_registrasi = ?", noRegistrasi)
+  }
+
 
 	if search != "" {
 		searchQuery := "%" + strings.ToLower(search) + "%"

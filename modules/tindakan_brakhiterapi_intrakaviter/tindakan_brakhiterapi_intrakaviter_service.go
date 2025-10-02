@@ -1,9 +1,11 @@
 package tindakanbrakhiterapiintrakaviter
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 	"time"
+
 	"gorm.io/gorm"
 )
 
@@ -12,7 +14,7 @@ type TindakanBrakhiterapiIntrakaviterService interface {
 	Update(input TindakanBrakhiterapiIntrakaviterUpdate) (*TindakanBrakhiterapiIntrakaviter, error)
 	Delete(id string) error
 	GetByID(id string) (*TindakanBrakhiterapiIntrakaviter, error)
-	GetList(limit, offset int, search string) ([]TindakanBrakhiterapiIntrakaviter, int64, error)
+	GetList(limit, offset int, search string, noRm string, noRegistrasi string) ([]TindakanBrakhiterapiIntrakaviter, int64, error)
 }
 
 type tindakanBrakhiterapiIntrakaviterService struct {
@@ -68,11 +70,22 @@ func (s *tindakanBrakhiterapiIntrakaviterService) GetByID(id string) (*TindakanB
 }
 
 // GET LIST
-func (s *tindakanBrakhiterapiIntrakaviterService) GetList(limit, offset int, search string) ([]TindakanBrakhiterapiIntrakaviter, int64, error) {
+func (s *tindakanBrakhiterapiIntrakaviterService) GetList(limit, offset int, search string, noRm string, noRegistrasi string) ([]TindakanBrakhiterapiIntrakaviter, int64, error) {
 	var list []TindakanBrakhiterapiIntrakaviter
 	var totalRows int64
 
 	query := s.db.Model(&TindakanBrakhiterapiIntrakaviter{})
+
+	if noRm != "" && noRegistrasi == "" {
+    return nil, 0, errors.New("no registrasi tidak boleh kosong")
+  }
+
+  if noRm != "" && noRegistrasi != "" {
+    query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+  } else if noRegistrasi != "" {
+    query = query.Where("no_registrasi = ?", noRegistrasi)
+  }
+
 
 	if search != "" {
 		searchQuery := "%" + strings.ToLower(search) + "%"

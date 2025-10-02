@@ -1,6 +1,7 @@
 package SuratPemeriksaanMata
 
 import (
+	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -13,7 +14,7 @@ type SuratPemeriksaanMataService interface {
 	Update(input SuratPemeriksaanMataUpdate) (*SuratPemeriksaanMata, error)
 	Delete(id string) error
 	GetByID(id string) (*SuratPemeriksaanMata, error)
-	GetList(limit, offset int, search string) ([]SuratPemeriksaanMata, int64, error)
+	GetList(limit, offset int, search string, noRm string, noRegistrasi string) ([]SuratPemeriksaanMata, int64, error)
 }
 
 type suratPemeriksaanMataService struct {
@@ -69,11 +70,22 @@ func (s *suratPemeriksaanMataService) GetByID(id string) (*SuratPemeriksaanMata,
 }
 
 // GET LIST
-func (s *suratPemeriksaanMataService) GetList(limit, offset int, search string) ([]SuratPemeriksaanMata, int64, error) {
+func (s *suratPemeriksaanMataService)GetList(limit, offset int, search string, noRm string, noRegistrasi string) ([]SuratPemeriksaanMata, int64, error) {
 	var list []SuratPemeriksaanMata
 	var totalRows int64
 
 	query := s.db.Model(&SuratPemeriksaanMata{})
+
+	if noRm != "" && noRegistrasi == "" {
+    return nil, 0, errors.New("no registrasi tidak boleh kosong")
+  }
+
+  if noRm != "" && noRegistrasi != "" {
+    query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+  } else if noRegistrasi != "" {
+    query = query.Where("no_registrasi = ?", noRegistrasi)
+  }
+
 
 	if search != "" {
 		searchQuery := "%" + strings.ToLower(search) + "%"
