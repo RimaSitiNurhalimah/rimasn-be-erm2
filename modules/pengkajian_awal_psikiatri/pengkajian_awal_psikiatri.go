@@ -155,6 +155,7 @@ type PengkajianAwalPsikiatri struct {
 	KetergantunganLainnya       string    `json:"ketergantungan_lainnya"`
 	RiwayatPenyakitDahuluDokter string    `json:"riwayat_penyakit_dahulu_dokter"`
 	PemeriksaanPenunjang        string    `json:"pemeriksaan_penunjang"`
+	Dirawat                     string    `json:"dirawat"`
 	CreatedAt                   time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt                   time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -311,6 +312,7 @@ type PengkajianAwalPsikiatriCreate struct {
 	KetergantunganLainnya       string `json:"ketergantungan_lainnya"`
 	RiwayatPenyakitDahuluDokter string `json:"riwayat_penyakit_dahulu_dokter"`
 	PemeriksaanPenunjang        string `json:"pemeriksaan_penunjang"`
+	Dirawat                     string `json:"dirawat"`
 
 	CreatedAt time.Time `json:"-" gorm:"autoCreateTime"`
 }
@@ -444,9 +446,11 @@ type PengkajianAwalPsikiatriUpdate struct {
 	Rencana                        string `json:"rencana" gorm:"type:text"`
 	TglPengkajianDokterPoliklinik  string `json:"tgl_pengkajian_dokter_poliklinik" gorm:"type:text"`
 	JamPengkajianDokterPoliklinik  string `json:"jam_pengkajian_dokter_poliklinik" gorm:"type:text"`
+	KDDokterPoliklinik             int64  `json:"kd_dokter_poliklinik"`
 	DokterPoliklinik               string `json:"dokter_poliklinik" gorm:"type:text"`
 	TglPengkajianDokterRuangan     string `json:"tgl_pengkajian_dokter_ruangan" gorm:"type:text"`
 	JamPengkajianDokterRuangan     string `json:"jam_pengkajian_dokter_ruangan" gorm:"type:text"`
+	KDDokterRuangan                int64  `json:"kd_dokter_ruangan"`
 	DokterRuangan                  string `json:"dokter_ruangan" gorm:"type:text"`
 	// tambahan field
 	RiwayatPekerjaan            string `json:"riwayat_pekerjaan"`
@@ -464,7 +468,7 @@ type PengkajianAwalPsikiatriUpdate struct {
 	KDPerawatPelengkap          int64  `json:"kd_perawat_pelengkap"`
 	RiwayatPenyakitDahuluDokter string `json:"riwayat_penyakit_dahulu_dokter"`
 	PemeriksaanPenunjang        string `json:"pemeriksaan_penunjang"`
-
+	Dirawat                     string `json:"dirawat"`
 	UpdatedAt time.Time `json:"-" gorm:"autoUpdateTime"`
 }
 
