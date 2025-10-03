@@ -37,6 +37,7 @@ func (c *FormulirTandaTerimaLeafletController) Create(ctx *gin.Context) {
 	data := FormulirTandaTerimaLeaflet{
 		ID:           input.ID,
 		NoRM:         input.NoRM,
+		NoRegistrasi:  input.NoRegistrasi,
 		Nama:         input.Nama,
 		Petugas:      input.Petugas,
 		YangMenerima: input.YangMenerima,

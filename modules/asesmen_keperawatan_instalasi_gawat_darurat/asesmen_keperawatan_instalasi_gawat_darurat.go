@@ -200,7 +200,7 @@ type AsesmenKeperawatanInstalasiGawatDaruratCreate struct {
 type AsesmenKeperawatanInstalasiGawatDaruratUpdate struct {
 	ID                       string    `json:"id"`
 	NoRM                     string    `json:"no_rm"`
-	NoRegistrasi             string    `json:"no_registrasi"`
+	NoRegistrasi            string    `json:"no_registrasi"`
 	Nama                     string    `json:"nama"`
 	Umur                     string    `json:"umur"`
 	TanggalLahir             string    `json:"tanggal_lahir"`

@@ -36,6 +36,7 @@ func (c *PengkajianObginController) Create(ctx *gin.Context) {
 		ID:                        time.Now().Format("20060102150405"),
 		Nama:                      input.Nama,
 		NoRM:                      input.NoRM,
+		NoRegistrasi:              input.NoRegistrasi,
 		TanggalLahir:              input.TanggalLahir,
 		JenisKelamin:              input.JenisKelamin,
 		KdJenisKelamin:            input.KdJenisKelamin,

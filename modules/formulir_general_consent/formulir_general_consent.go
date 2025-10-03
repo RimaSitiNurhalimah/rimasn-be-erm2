@@ -26,12 +26,9 @@ type FormulirGeneralConsent struct {
   HakDanKewajibanPasien   string    `json:"hak_dan_kewajiban_pasien" gorm:"type:varchar(20);column:hak_dan_kewajiban_pasien"`
   InformasiRawatInap      string    `json:"informasi_rawat_inap" gorm:"type:varchar(20);column:informasi_rawat_inap"`
   PrivasiMengizinkan      string    `json:"privasi_mengizinkan" gorm:"type:varchar(20);column:privasi_mengizinkan"`
-  PrivasiTidakMengizinkan string    `json:"privasi_tidak_mengizinkan" gorm:"type:varchar(20);column:privasi_tidak_mengizinkan"`
   PrivasiKeterangan       string    `json:"privasi_keterangan" gorm:"type:text;column:privasi_keterangan"`
   InformasiBiaya          string    `json:"informasi_biaya" gorm:"type:varchar(20);column:informasi_biaya"`
-  TandaTanganWali         string    `json:"tanda_tangan_wali" gorm:"type:varchar(100);column:tanda_tangan_wali"`
   TanggalWali             string    `json:"tanggal_wali" gorm:"type:date;column:tanggal_wali"`
-  TandaTanganSaksi        string    `json:"tanda_tangan_saksi" gorm:"type:varchar(100);column:tanda_tangan_saksi"`
   TanggalSaksi            string    `json:"tanggal_saksi" gorm:"type:date;column:tanggal_saksi"`
   NamaPetugasMedis        string    `json:"nama_petugas_medis" gorm:"type:varchar(100);column:nama_petugas_medis"`
   TipePetugasMedis        string    `json:"tipe_petugas_medis" gorm:"type:varchar(20);column:tipe_petugas_medis"`
@@ -62,12 +59,9 @@ type FormulirGeneralConsentCreate struct {
 	HakDanKewajibanPasien   string    `json:"hak_dan_kewajiban_pasien"`
 	InformasiRawatInap      string    `json:"informasi_rawat_inap"`
 	PrivasiMengizinkan      string    `json:"privasi_mengizinkan"`
-	PrivasiTidakMengizinkan string    `json:"privasi_tidak_mengizinkan"`
 	PrivasiKeterangan       string    `json:"privasi_keterangan"`
 	InformasiBiaya          string    `json:"informasi_biaya"`
-	TandaTanganWali         string    `json:"tanda_tangan_wali"`
 	TanggalWali             string    `json:"tanggal_wali"`
-	TandaTanganSaksi        string    `json:"tanda_tangan_saksi"`
 	TanggalSaksi            string    `json:"tanggal_saksi"`
 	NamaPetugasMedis        string    `json:"nama_petugas_medis"`
 	TipePetugasMedis        string    `json:"tipe_petugas_medis"`
@@ -98,12 +92,9 @@ type FormulirGeneralConsentUpdate struct {
 	HakDanKewajibanPasien   string    `json:"hak_dan_kewajiban_pasien"`
 	InformasiRawatInap      string    `json:"informasi_rawat_inap"`
 	PrivasiMengizinkan      string    `json:"privasi_mengizinkan"`
-	PrivasiTidakMengizinkan string    `json:"privasi_tidak_mengizinkan"`
 	PrivasiKeterangan       string    `json:"privasi_keterangan"`
 	InformasiBiaya          string    `json:"informasi_biaya"`
-	TandaTanganWali         string    `json:"tanda_tangan_wali"`
 	TanggalWali             string    `json:"tanggal_wali"`
-	TandaTanganSaksi        string    `json:"tanda_tangan_saksi"`
 	TanggalSaksi            string    `json:"tanggal_saksi"`
 	NamaPetugasMedis        string    `json:"nama_petugas_medis"`
 	TipePetugasMedis        string    `json:"tipe_petugas_medis"`
