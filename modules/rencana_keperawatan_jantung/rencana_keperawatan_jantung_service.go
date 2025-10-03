@@ -33,14 +33,22 @@ func NewRencanaKeperawatanJantungService(db *gorm.DB, nc *nats.Conn) RencanaKepe
 
 // Create
 func (s *rencanaKeperawatanJantungService) Create(data *RencanaKeperawatanJantung) error {
-	if data.ID == "" {
-		return fmt.Errorf("ID tidak boleh kosong")
+	var existingOrder RencanaKeperawatanJantung
+	if err := s.db.Table("erm.rencana_keperawatan_jantung").
+		Where("no_registrasi = ? AND tanggal = ?", data.NoRegistrasi, data.Tanggal).
+		First(&existingOrder).Error; err == nil {
+		return fmt.Errorf(
+			"rencana keperawatan jantung dengan nomor registrasi %s pada tanggal %s sudah ada",
+			data.NoRegistrasi, data.Tanggal,
+		)
 	}
+
 	if err := s.db.Create(&data).Error; err != nil {
 		return fmt.Errorf("gagal menyimpan data: %v", err)
 	}
 	return nil
 }
+
 
 // GetByID
 func (s *rencanaKeperawatanJantungService) GetByID(id string) (*RencanaKeperawatanJantung, error) {
@@ -54,7 +62,7 @@ func (s *rencanaKeperawatanJantungService) GetByID(id string) (*RencanaKeperawat
 }
 
 // GetList
-func (s *rencanaKeperawatanJantungService) GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tanggal string, noRegistrasi string,) ([]RencanaKeperawatanJantung, int64) {
+func (s *rencanaKeperawatanJantungService) GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tanggal string, noRegistrasi string) ([]RencanaKeperawatanJantung, int64) {
 	var list []RencanaKeperawatanJantung
 	var total int64
 
@@ -64,7 +72,7 @@ func (s *rencanaKeperawatanJantungService) GetList(limit int64, offset int64, pa
 		searchQuery := "%" + strings.ToLower(search) + "%"
 		query = query.Where(
 			"LOWER(id) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ? OR LOWER(tanggal) LIKE ?",
-			searchQuery, searchQuery, searchQuery, searchQuery,
+			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery,
 		)
 	}
 
@@ -79,7 +87,6 @@ func (s *rencanaKeperawatanJantungService) GetList(limit int64, offset int64, pa
 	if tanggal != "" {
 		query = query.Where("tanggal = ?", tanggal)
 	}
-	
 
 	if err := query.Count(&total).Error; err != nil {
 		log.Printf("Gagal menghitung total data: %v", err)
