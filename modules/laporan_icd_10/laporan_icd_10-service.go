@@ -74,87 +74,134 @@ func (s *laporanIcd10Service) GetLaporanIcd10(bulan, tahun string, kdInstalasi i
 	// Query untuk laporan ICD-10 morbiditas pasien rawat inap dengan detail per kelompok umur
 	var query string
 	if kdInstalasi == 2 {
-		// Hanya rawat inap - Query sederhana tanpa CTE
+		// Hanya rawat inap - Query dengan CTE untuk konsistensi total count
 		query = `
+			WITH base_data AS (
+				SELECT 
+					d.kd_icd_10,
+					d.nama_icd_10,
+					p.jenis_kelamin,
+					p.status_pulang
+				FROM erm.diagnosa_sekunder_rekam_medik d
+				INNER JOIN erm.pasien_rawat_inap p ON d.no_registrasi = p.no_registrasi
+				WHERE p.tanggal_registrasi LIKE $1
+				AND p.kd_instalasi = $2
+				AND p.jenis_kelamin IN ('Laki-laki', 'Perempuan')
+				AND d.kd_icd_10 IS NOT NULL 
+				AND d.kd_icd_10 != ''
+				AND LENGTH(d.kd_icd_10) >= 3
+			),
+			grouped_data AS (
+				SELECT 
+					kd_icd_10,
+					nama_icd_10,
+					COUNT(CASE WHEN jenis_kelamin = 'Laki-laki' THEN 1 END) as laki_laki_hidup_mati,
+					COUNT(CASE WHEN jenis_kelamin = 'Perempuan' THEN 1 END) as perempuan_hidup_mati,
+					COUNT(*) as total_hidup_mati,
+					COUNT(CASE WHEN jenis_kelamin = 'Laki-laki' AND status_pulang = '4' THEN 1 END) as laki_laki_mati,
+					COUNT(CASE WHEN jenis_kelamin = 'Perempuan' AND status_pulang = '4' THEN 1 END) as perempuan_mati,
+					COUNT(CASE WHEN status_pulang = '4' THEN 1 END) as total_mati
+				FROM base_data
+				GROUP BY kd_icd_10, nama_icd_10
+			),
+			total_count AS (
+				SELECT COUNT(*) as total_items FROM grouped_data
+			),
+			total_summary AS (
+				SELECT 
+					SUM(laki_laki_hidup_mati) as total_laki_laki_hidup_mati,
+					SUM(perempuan_hidup_mati) as total_perempuan_hidup_mati,
+					SUM(total_hidup_mati) as total_hidup_mati,
+					SUM(laki_laki_mati) as total_laki_laki_mati,
+					SUM(perempuan_mati) as total_perempuan_mati,
+					SUM(total_mati) as total_mati
+				FROM grouped_data
+			)
 			SELECT 
-				d.kd_icd_10,
-				d.nama_icd_10,
-				COUNT(CASE WHEN p.jenis_kelamin = 'Laki-laki' THEN 1 END) as laki_laki_hidup_mati,
-				COUNT(CASE WHEN p.jenis_kelamin = 'Perempuan' THEN 1 END) as perempuan_hidup_mati,
-				COUNT(*) as total_hidup_mati,
-				COUNT(CASE WHEN p.jenis_kelamin = 'Laki-laki' AND p.status_pulang = '4' THEN 1 END) as laki_laki_mati,
-				COUNT(CASE WHEN p.jenis_kelamin = 'Perempuan' AND p.status_pulang = '4' THEN 1 END) as perempuan_mati,
-				COUNT(CASE WHEN p.status_pulang = '4' THEN 1 END) as total_mati,
-				(SELECT COUNT(DISTINCT d2.kd_icd_10) FROM erm.diagnosa_sekunder_rekam_medik d2 
-				 INNER JOIN erm.pasien_rawat_inap p2 ON d2.no_registrasi = p2.no_registrasi 
-				 WHERE p2.tanggal_registrasi LIKE $1 AND p2.kd_instalasi = $2) as total_items,
-				(SELECT COUNT(CASE WHEN p3.jenis_kelamin = 'Laki-laki' THEN 1 END) FROM erm.diagnosa_sekunder_rekam_medik d3 
-				 INNER JOIN erm.pasien_rawat_inap p3 ON d3.no_registrasi = p3.no_registrasi 
-				 WHERE p3.tanggal_registrasi LIKE $1 AND p3.kd_instalasi = $2) as grand_total_laki_laki_hidup_mati,
-				(SELECT COUNT(CASE WHEN p4.jenis_kelamin = 'Perempuan' THEN 1 END) FROM erm.diagnosa_sekunder_rekam_medik d4 
-				 INNER JOIN erm.pasien_rawat_inap p4 ON d4.no_registrasi = p4.no_registrasi 
-				 WHERE p4.tanggal_registrasi LIKE $1 AND p4.kd_instalasi = $2) as grand_total_perempuan_hidup_mati,
-				(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik d5 
-				 INNER JOIN erm.pasien_rawat_inap p5 ON d5.no_registrasi = p5.no_registrasi 
-				 WHERE p5.tanggal_registrasi LIKE $1 AND p5.kd_instalasi = $2) as grand_total_hidup_mati,
-				(SELECT COUNT(CASE WHEN p6.jenis_kelamin = 'Laki-laki' AND p6.status_pulang = '4' THEN 1 END) FROM erm.diagnosa_sekunder_rekam_medik d6 
-				 INNER JOIN erm.pasien_rawat_inap p6 ON d6.no_registrasi = p6.no_registrasi 
-				 WHERE p6.tanggal_registrasi LIKE $1 AND p6.kd_instalasi = $2) as grand_total_laki_laki_mati,
-				(SELECT COUNT(CASE WHEN p7.jenis_kelamin = 'Perempuan' AND p7.status_pulang = '4' THEN 1 END) FROM erm.diagnosa_sekunder_rekam_medik d7 
-				 INNER JOIN erm.pasien_rawat_inap p7 ON d7.no_registrasi = p7.no_registrasi 
-				 WHERE p7.tanggal_registrasi LIKE $1 AND p7.kd_instalasi = $2) as grand_total_perempuan_mati,
-				(SELECT COUNT(CASE WHEN p8.status_pulang = '4' THEN 1 END) FROM erm.diagnosa_sekunder_rekam_medik d8 
-				 INNER JOIN erm.pasien_rawat_inap p8 ON d8.no_registrasi = p8.no_registrasi 
-				 WHERE p8.tanggal_registrasi LIKE $1 AND p8.kd_instalasi = $2) as grand_total_mati
-			FROM erm.diagnosa_sekunder_rekam_medik d
-			INNER JOIN erm.pasien_rawat_inap p ON d.no_registrasi = p.no_registrasi
-			WHERE p.tanggal_registrasi LIKE $1
-			AND p.kd_instalasi = $2
-			AND p.jenis_kelamin IN ('Laki-laki', 'Perempuan')
-			AND d.kd_icd_10 IS NOT NULL 
-			AND d.kd_icd_10 != ''
-			AND LENGTH(d.kd_icd_10) >= 3
-			GROUP BY d.kd_icd_10, d.nama_icd_10
-			ORDER BY total_hidup_mati DESC, d.kd_icd_10
+				gd.kd_icd_10,
+				gd.nama_icd_10,
+				gd.laki_laki_hidup_mati,
+				gd.perempuan_hidup_mati,
+				gd.total_hidup_mati,
+				gd.laki_laki_mati,
+				gd.perempuan_mati,
+				gd.total_mati,
+				tc.total_items,
+				ts.total_laki_laki_hidup_mati,
+				ts.total_perempuan_hidup_mati,
+				ts.total_hidup_mati as grand_total_hidup_mati,
+				ts.total_laki_laki_mati,
+				ts.total_perempuan_mati,
+				ts.total_mati as grand_total_mati
+			FROM grouped_data gd
+			CROSS JOIN total_count tc
+			CROSS JOIN total_summary ts
+			ORDER BY gd.total_hidup_mati DESC, gd.kd_icd_10
 			LIMIT $3 OFFSET $4
 		`
 	} else if kdInstalasi == 1 {
-		// Rawat jalan - Hanya dari tabel pasien_rawat_jalan, tidak ada status kematian, semua dianggap hidup
+		// Rawat jalan - Query dengan CTE untuk konsistensi total count
 		query = `
+			WITH base_data AS (
+				SELECT 
+					d.kd_icd_10,
+					d.nama_icd_10,
+					p.jenis_kelamin
+				FROM erm.diagnosa_sekunder_rekam_medik d
+				INNER JOIN erm.pasien_rawat_jalan p ON d.no_registrasi = p.no_registrasi
+				WHERE p.tanggal_registrasi LIKE $1
+				AND p.kd_instalasi = $2
+				AND p.jenis_kelamin IN ('Laki-laki', 'Perempuan')
+				AND d.kd_icd_10 IS NOT NULL 
+				AND d.kd_icd_10 != ''
+				AND LENGTH(d.kd_icd_10) >= 3
+			),
+			grouped_data AS (
+				SELECT 
+					kd_icd_10,
+					nama_icd_10,
+					COUNT(CASE WHEN jenis_kelamin = 'Laki-laki' THEN 1 END) as laki_laki_hidup_mati,
+					COUNT(CASE WHEN jenis_kelamin = 'Perempuan' THEN 1 END) as perempuan_hidup_mati,
+					COUNT(*) as total_hidup_mati,
+					0 as laki_laki_mati,
+					0 as perempuan_mati,
+					0 as total_mati
+				FROM base_data
+				GROUP BY kd_icd_10, nama_icd_10
+			),
+			total_count AS (
+				SELECT COUNT(*) as total_items FROM grouped_data
+			),
+			total_summary AS (
+				SELECT 
+					SUM(laki_laki_hidup_mati) as total_laki_laki_hidup_mati,
+					SUM(perempuan_hidup_mati) as total_perempuan_hidup_mati,
+					SUM(total_hidup_mati) as total_hidup_mati,
+					0 as total_laki_laki_mati,
+					0 as total_perempuan_mati,
+					0 as total_mati
+				FROM grouped_data
+			)
 			SELECT 
-				d.kd_icd_10,
-				d.nama_icd_10,
-				COUNT(CASE WHEN p.jenis_kelamin = 'Laki-laki' THEN 1 END) as laki_laki_hidup_mati,
-				COUNT(CASE WHEN p.jenis_kelamin = 'Perempuan' THEN 1 END) as perempuan_hidup_mati,
-				COUNT(*) as total_hidup_mati,
-				0 as laki_laki_mati,
-				0 as perempuan_mati,
-				0 as total_mati,
-				(SELECT COUNT(DISTINCT d2.kd_icd_10) FROM erm.diagnosa_sekunder_rekam_medik d2 
-				 INNER JOIN erm.pasien_rawat_jalan p2 ON d2.no_registrasi = p2.no_registrasi 
-				 WHERE p2.tanggal_registrasi LIKE $1 AND p2.kd_instalasi = $2) as total_items,
-				(SELECT COUNT(CASE WHEN p3.jenis_kelamin = 'Laki-laki' THEN 1 END) FROM erm.diagnosa_sekunder_rekam_medik d3 
-				 INNER JOIN erm.pasien_rawat_jalan p3 ON d3.no_registrasi = p3.no_registrasi 
-				 WHERE p3.tanggal_registrasi LIKE $1 AND p3.kd_instalasi = $2) as grand_total_laki_laki_hidup_mati,
-				(SELECT COUNT(CASE WHEN p4.jenis_kelamin = 'Perempuan' THEN 1 END) FROM erm.diagnosa_sekunder_rekam_medik d4 
-				 INNER JOIN erm.pasien_rawat_jalan p4 ON d4.no_registrasi = p4.no_registrasi 
-				 WHERE p4.tanggal_registrasi LIKE $1 AND p4.kd_instalasi = $2) as grand_total_perempuan_hidup_mati,
-				(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik d5 
-				 INNER JOIN erm.pasien_rawat_jalan p5 ON d5.no_registrasi = p5.no_registrasi 
-				 WHERE p5.tanggal_registrasi LIKE $1 AND p5.kd_instalasi = $2) as grand_total_hidup_mati,
-				0 as grand_total_laki_laki_mati,
-				0 as grand_total_perempuan_mati,
-				0 as grand_total_mati
-			FROM erm.diagnosa_sekunder_rekam_medik d
-			INNER JOIN erm.pasien_rawat_jalan p ON d.no_registrasi = p.no_registrasi
-			WHERE p.tanggal_registrasi LIKE $1
-			AND p.kd_instalasi = $2
-			AND p.jenis_kelamin IN ('Laki-laki', 'Perempuan')
-			AND d.kd_icd_10 IS NOT NULL 
-			AND d.kd_icd_10 != ''
-			AND LENGTH(d.kd_icd_10) >= 3
-			GROUP BY d.kd_icd_10, d.nama_icd_10
-			ORDER BY total_hidup_mati DESC, d.kd_icd_10
+				gd.kd_icd_10,
+				gd.nama_icd_10,
+				gd.laki_laki_hidup_mati,
+				gd.perempuan_hidup_mati,
+				gd.total_hidup_mati,
+				gd.laki_laki_mati,
+				gd.perempuan_mati,
+				gd.total_mati,
+				tc.total_items,
+				ts.total_laki_laki_hidup_mati,
+				ts.total_perempuan_hidup_mati,
+				ts.total_hidup_mati as grand_total_hidup_mati,
+				ts.total_laki_laki_mati,
+				ts.total_perempuan_mati,
+				ts.total_mati as grand_total_mati
+			FROM grouped_data gd
+			CROSS JOIN total_count tc
+			CROSS JOIN total_summary ts
+			ORDER BY gd.total_hidup_mati DESC, gd.kd_icd_10
 			LIMIT $3 OFFSET $4
 		`
 	} else {
