@@ -15,7 +15,7 @@ type FormulirGeneralConsentService interface {
 	Update(input FormulirGeneralConsentUpdate) (*FormulirGeneralConsent, error)
 	Delete(id string) error
 	GetByID(id string) (*FormulirGeneralConsent, error)
-	GetList(limit,page, offset int, search string, noRm string, noRegistrasi string) ([]FormulirGeneralConsent, int64, error)
+	GetList(limit, page, offset int, search string, noRm string, noRegistrasi string) ([]FormulirGeneralConsent, int64, error)
 }
 
 // formulirGeneralConsentService is the concrete implementation of FormulirGeneralConsentService.
@@ -73,9 +73,9 @@ func (s *formulirGeneralConsentService) GetByID(id string) (*FormulirGeneralCons
 }
 
 // GET LIST
-func (s *formulirGeneralConsentService) GetList(limit,page, offset int, search string, noRm string, noRegistrasi string) ([]FormulirGeneralConsent, int64, error) {
+func (s *formulirGeneralConsentService) GetList(limit, page, offset int, search string, noRm string, noRegistrasi string) ([]FormulirGeneralConsent, int64, error) {
 	var list []FormulirGeneralConsent
-	var totalRows int64
+	var totalRow int64
 
 	query := s.db.Model(&FormulirGeneralConsent{})
 	if noRm != "" && noRegistrasi == "" {
@@ -106,7 +106,7 @@ func (s *formulirGeneralConsentService) GetList(limit,page, offset int, search s
 		query.Limit(int(limit)).Offset(int(startIndex))
 	}
 
-	if err := query.Count(&totalRows).Error; err != nil {
+	if err := query.Count(&totalRow).Error; err != nil {
 		return nil, 0, fmt.Errorf("gagal menghitung total data: %v", err)
 	}
 
@@ -114,5 +114,5 @@ func (s *formulirGeneralConsentService) GetList(limit,page, offset int, search s
 		return nil, 0, fmt.Errorf("gagal mengambil daftar formulir general consent: %v", err)
 	}
 
-	return list, totalRows, nil
+	return list, totalRow, nil
 }
