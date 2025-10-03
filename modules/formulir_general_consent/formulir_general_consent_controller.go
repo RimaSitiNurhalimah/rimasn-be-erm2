@@ -21,7 +21,7 @@ func NewFormulirGeneralConsentController(service FormulirGeneralConsentService) 
 // ListResponse is a generic struct for list responses.
 type ListResponse struct {
 	Data      []FormulirGeneralConsent `json:"data"`
-	TotalRows int64                    `json:"total_rows"`
+	TotalRow  int64                    `json:"total_row"`
 }
 
 // CREATE handles the creation of a new general consent form.
@@ -142,6 +142,7 @@ func (c *FormulirGeneralConsentController) GetByID(ctx *gin.Context) {
 func (c *FormulirGeneralConsentController) GetList(ctx *gin.Context) {
 	limitStr := ctx.DefaultQuery("limit", "10")
 	offsetStr := ctx.DefaultQuery("offset", "0")
+	pageStr := ctx.DefaultQuery("page", "1")
 	search := ctx.DefaultQuery("search", "")
 	norm := ctx.DefaultQuery("no_rm", "")
 	noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
@@ -158,7 +159,13 @@ func (c *FormulirGeneralConsentController) GetList(ctx *gin.Context) {
 		return
 	}
 
-	list, totalRows, err := c.service.GetList(limit, offset, search, norm, noRegistrasi)
+	page, err := strconv.Atoi(pageStr)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Parameter 'page' harus berupa angka."})
+		return
+	}
+
+	list, totalRow, err := c.service.GetList(limit, page, offset, search, norm, noRegistrasi)
 	if err != nil {
 		ctx.JSON(http.StatusInternalServerError, gin.H{
 			"error":  "Gagal mengambil daftar data.",
@@ -168,7 +175,7 @@ func (c *FormulirGeneralConsentController) GetList(ctx *gin.Context) {
 	}
 
 	ctx.JSON(http.StatusOK, ListResponse{
-		TotalRows: totalRows,
+		TotalRow: totalRow,
 		Data:      list,
 	})
 }
