@@ -31,9 +31,16 @@ func NewCatatanKegiatanPasienInstalasiRadioterapiService(db *gorm.DB, nc *nats.C
 
 // Create
 func (s *catatanKegiatanPasienInstalasiRadioterapiService) Create(data *CatatanKegiatanPasienInstalasiRadioterapi) error {
-	if data.ID == "" {
-		return fmt.Errorf("ID tidak boleh kosong")
-	}
+	// var existingOrder CatatanKegiatanPasienInstalasiRadioterapi
+	// if err := s.db.Table("erm.catatan_kegiatan_pasien_instalasi_radioterapi").
+	// 	Where("no_registrasi = ? AND tanggal = ?", data.NoRegistrasi, data.Tanggal).
+	// 	First(&existingOrder).Error; err == nil {
+	// 	return fmt.Errorf(
+	// 		"catatan kegiatan pasien instalasi radioterapi dengan nomor registrasi %s pada tanggal %s sudah ada",
+	// 		data.NoRegistrasi, data.Tanggal,
+	// 	)
+	// }
+
 	if err := s.db.Create(&data).Error; err != nil {
 		return fmt.Errorf("gagal menyimpan data: %v", err)
 	}
@@ -53,7 +60,6 @@ func (s *catatanKegiatanPasienInstalasiRadioterapiService) GetByID(id string) (*
 // GetList
 func (s *catatanKegiatanPasienInstalasiRadioterapiService) GetList(limit int64, offset int64, page int64, sort string, order string,
 	search string, nama string, noRm string, noRegistrasi string, tanggal string) ([]CatatanKegiatanPasienInstalasiRadioterapi, int64) {
-
 	var list []CatatanKegiatanPasienInstalasiRadioterapi
 	var total int64
 
@@ -63,7 +69,7 @@ func (s *catatanKegiatanPasienInstalasiRadioterapiService) GetList(limit int64, 
 		searchQuery := "%" + strings.ToLower(search) + "%"
 		query = query.Where(
 			"LOWER(id) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(tanggal) LIKE ? OR LOWER(no_registrasi) LIKE ?",
-			searchQuery, searchQuery, searchQuery, searchQuery,
+			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery,
 		)
 	}
 

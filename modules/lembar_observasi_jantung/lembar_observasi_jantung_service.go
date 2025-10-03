@@ -33,9 +33,15 @@ func NewLembarObservasiJantungService(db *gorm.DB, nc *nats.Conn) LembarObservas
 
 // Create
 func (s *lembarObservasiJantungService) Create(data *LembarObservasiJantung) error {
-	if data.ID == "" {
-		return fmt.Errorf("ID tidak boleh kosong")
-	}
+	// var existingOrder LembarObservasiJantung
+    // if err := s.db.Table("erm.lembar_observasi_jantung").
+    //     Where("no_registrasi = ? AND tanggal = ?", data.NoRegistrasi, data.Tanggal).
+    //     First(&existingOrder).Error; err == nil {
+    //     return fmt.Errorf(
+    //         "lembar observasi jantung dengan nomor registrasi %s pada tanggal %s sudah ada",
+    //         data.NoRegistrasi, data.Tanggal,
+    //     )
+    // }
 	if err := s.db.Create(&data).Error; err != nil {
 		return fmt.Errorf("gagal menyimpan data: %v", err)
 	}
@@ -65,7 +71,7 @@ func (s *lembarObservasiJantungService) GetList(limit int64, offset int64, page 
 	if search != "" {
 		searchQuery := "%" + strings.ToLower(search) + "%"
 		query = query.Where(
-			"LOWER(id) LIKE ? OR LOWER(nama_pasien) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ? OR LOWER(tanggal) LIKE ?",
+			"LOWER(id) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ? OR LOWER(tanggal) LIKE ?",
 			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery,
 		)
 	}

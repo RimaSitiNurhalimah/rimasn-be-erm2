@@ -102,7 +102,7 @@ func (c *catatanKegiatanPasienInstalasiRadioterapiControllerStruct) GetList(ctx 
 	limitStr := ctx.DefaultQuery("limit", "10")
 	offsetStr := ctx.DefaultQuery("offset", "0")
 	pageStr := ctx.DefaultQuery("page", "1")
-	sort := ctx.DefaultQuery("sort", "created_at")
+	sort := ctx.DefaultQuery("sort", "tanggal")
 	order := ctx.DefaultQuery("order", "desc")
 	search := ctx.DefaultQuery("search", "")
 	nama := ctx.DefaultQuery("nama", "")

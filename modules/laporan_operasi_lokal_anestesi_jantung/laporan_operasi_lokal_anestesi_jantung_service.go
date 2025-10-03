@@ -27,9 +27,6 @@ func NewLaporanOperasiLokalAnestesiJantungService(db *gorm.DB, nc *nats.Conn) La
 }
 
 func (s *laporanOperasiLokalAnestesiJantung) Create(data *LaporanOperasiLokalAnestesiJantung) error {
-	if data.ID == "" {
-		return fmt.Errorf("ID tidak boleh kosong")
-	}
 	if err := s.db.Create(data).Error; err != nil {
 		return fmt.Errorf("gagal menyimpan data: %v", err)
 	}

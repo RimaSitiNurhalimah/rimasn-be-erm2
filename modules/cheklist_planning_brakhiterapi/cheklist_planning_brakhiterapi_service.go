@@ -34,9 +34,15 @@ func NewCheklistPlanningBrakhiterapiService(db *gorm.DB, nc *nats.Conn) Cheklist
 
 // Create
 func (s *cheklistPlanningBrakhiterapiService) Create(data *CheklistPlanningBrakhiterapi) error {
-	if data.ID == "" {
-		return fmt.Errorf("ID tidak boleh kosong")
-	}
+	// var existingOrder CheklistPlanningBrakhiterapi
+	// if err := s.db.Table("erm.cheklist_planning_brakhiterapi").
+	// 	Where("no_registrasi = ? AND tanggal = ?", data.NoRegistrasi, data.Tanggal).
+	// 	First(&existingOrder).Error; err == nil {
+	// 	return fmt.Errorf(
+	// 		"cheklist planning brakhiterapi dengan nomor registrasi %s pada tanggal %s sudah ada",
+	// 		data.NoRegistrasi, data.Tanggal,
+	// 	)
+	// }
 	if err := s.db.Create(&data).Error; err != nil {
 		return fmt.Errorf("gagal menyimpan data: %v", err)
 	}
@@ -93,7 +99,7 @@ func (s *cheklistPlanningBrakhiterapiService) GetList(limit int64, offset int64,
 
 	if sort != "" {
 		allowedFields := map[string]bool{
-			"id": true, "nama": true, "no_rm": true, "tanggal": true,
+			"id": true, "nama": true, "no_rm": true, "tanggal": true, "no_registrasi": true,
 		}
 		if allowedFields[sort] {
 			if order != "desc" {

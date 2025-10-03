@@ -27,9 +27,15 @@ func NewTindakanKeperawatanKolaborasiCPOJantungService(db *gorm.DB, nc *nats.Con
 }
 
 func (s *tindakanKeperawatanKolaborasiCPOJantung) Create(data *TindakanKeperawatanKolaborasiCPOJantung) error {
-	if data.ID == "" {
-		return fmt.Errorf("ID tidak boleh kosong")
-	}
+	// var existingOrder TindakanKeperawatanKolaborasiCPOJantung
+	// if err := s.db.Table("erm.tindakan_keperawatan_kolaborasi_cpo_jantung").
+	// 	Where("no_registrasi = ? AND tanggal = ?", data.NoRegistrasi, data.Tanggal).
+	// 	First(&existingOrder).Error; err == nil {
+	// 	return fmt.Errorf(
+	// 		"tindakan keperawatan kolaborasi cpo jantung dengan nomor registrasi %s pada tanggal %s sudah ada",
+	// 		data.NoRegistrasi, data.Tanggal,
+	// 	)
+	// }
 	if err := s.db.Create(data).Error; err != nil {
 		return fmt.Errorf("gagal menyimpan data: %v", err)
 	}
@@ -54,7 +60,7 @@ func (s *tindakanKeperawatanKolaborasiCPOJantung) GetList(limit, offset, page in
 	// Searching umum
 	if search != "" {
 		searchQ := "%" + strings.ToLower(search) + "%"
-	query = query.Where("LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ?  OR LOWER(tanggal) LIKE ?", searchQ, searchQ, searchQ, searchQ)
+	query = query.Where("LOWER(nama_pasien) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ?  OR LOWER(tanggal) LIKE ?", searchQ, searchQ, searchQ, searchQ)
 	}
 
 	// Filter spesifik

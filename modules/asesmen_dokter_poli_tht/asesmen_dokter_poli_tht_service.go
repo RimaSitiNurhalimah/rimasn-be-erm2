@@ -31,9 +31,6 @@ func NewAsesmenDokterPoliThtService(db *gorm.DB, nc *nats.Conn) AsesmenDokterPol
 }
 
 func (s *asesmenDokterPoliThtService) Create(asesmen *AsesmenDokterPoliTht) error {
-	if asesmen.ID == "" {
-		return fmt.Errorf("ID tidak boleh kosong")
-	}
 	if err := s.db.Create(&asesmen).Error; err != nil {
 		return fmt.Errorf("gagal menyimpan data asesmen: %v", err)
 	}
@@ -65,7 +62,7 @@ func (s *asesmenDokterPoliThtService) GetList(limit int64, offset int64, page in
 				"LOWER(no_registrasi) LIKE ? OR "+
 				"LOWER(nama) LIKE ? OR "+
 				"LOWER(tanggal_lahir) LIKE ?",
-			searchQuery, searchQuery, searchQuery, searchQuery,
+			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery,
 		)
 	}
 

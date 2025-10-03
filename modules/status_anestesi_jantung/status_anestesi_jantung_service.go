@@ -27,9 +27,15 @@ func NewStatusAnestesiJantungService(db *gorm.DB, nc *nats.Conn) StatusAnestesiJ
 }
 
 func (s *statusAnestesiService) Create(data *StatusAnestesiJantung) error {
-	if data.ID == "" {
-		return fmt.Errorf("ID tidak boleh kosong")
-	}
+	// var existingOrder StatusAnestesiJantung
+	// if err := s.db.Table("erm.status_anestesi_jantung").
+	// 	Where("no_registrasi = ? AND tanggal = ?", data.NoRegistrasi, data.Tanggal).
+	// 	First(&existingOrder).Error; err == nil {
+	// 	return fmt.Errorf(
+	// 		"status anestesi jantung dengan nomor registrasi %s pada tanggal %s sudah ada",
+	// 		data.NoRegistrasi, data.Tanggal,
+	// 	)
+	// }
 	if err := s.db.Create(data).Error; err != nil {
 		return fmt.Errorf("gagal menyimpan data: %v", err)
 	}
@@ -49,7 +55,6 @@ func (s *statusAnestesiService) GetList(limit, offset, page int64, sort, order, 
 	var total int64
 	query := s.db.Model(&StatusAnestesiJantung{})
 
-
 	if search != "" {
 		searchQ := "%" + strings.ToLower(search) + "%"
 		query = query.Where("LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ? OR LOWER(tanggal) LIKE ?", searchQ, searchQ, searchQ, searchQ)
@@ -66,8 +71,8 @@ func (s *statusAnestesiService) GetList(limit, offset, page int64, sort, order, 
 	}
 
 	if tanggal != "" {
-		query = query.Where("DATE(tanggal) = ?", tanggal)
-	}
+    query = query.Where("tanggal = ?", tanggal) 
+}
 
 	if err := query.Count(&total).Error; err != nil {
 		log.Printf("gagal menghitung total data: %v", err)

@@ -31,9 +31,15 @@ func NewPengkajianHarianPasienRadiasiService(db *gorm.DB, nc *nats.Conn) Pengkaj
 
 // Create
 func (s *pengkajianHarianPasienRadiasiService) Create(data *PengkajianHarianPasienRadiasi) error {
-	if data.ID == "" {
-		return fmt.Errorf("ID tidak boleh kosong")
-	}
+	// var existingOrder PengkajianHarianPasienRadiasi
+    // if err := s.db.Table("erm.pengkajian_harian_pasien_radiasi").
+    //     Where("no_registrasi = ? AND tanggal = ?", data.NoRegistrasi, data.Tanggal).
+    //     First(&existingOrder).Error; err == nil {
+    //     return fmt.Errorf(
+    //         "pengkajian harian pasien radiasi dengan nomor registrasi %s pada tanggal %s sudah ada",
+    //         data.NoRegistrasi, data.Tanggal,
+    //     )
+    // }
 	if err := s.db.Create(&data).Error; err != nil {
 		return fmt.Errorf("gagal menyimpan data: %v", err)
 	}
@@ -62,7 +68,7 @@ var list []PengkajianHarianPasienRadiasi
 		searchQuery := "%" + strings.ToLower(search) + "%"
 		query = query.Where(
 			"LOWER(id) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(tanggal) LIKE ? OR LOWER(no_registrasi) LIKE ? OR LOWER(tanggal) LIKE ?",
-			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery,
+			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery, searchQuery,
 		)
 	}
 

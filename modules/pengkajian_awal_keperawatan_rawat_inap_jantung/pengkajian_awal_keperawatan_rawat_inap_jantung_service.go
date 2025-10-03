@@ -33,9 +33,15 @@ func NewPengkajianAwalKeperawatanRawatInapJantungService(db *gorm.DB, nc *nats.C
 
 // Create menyimpan data pengkajian baru.
 func (s *pengkajianAwalKeperawatanRawatInapJantungService) Create(data *PengkajianAwalKeperawatanRawatInapJantung) error {
-	if data.ID == "" {
-		return fmt.Errorf("ID tidak boleh kosong")
-	}
+	// 	var existingOrder PengkajianAwalKeperawatanRawatInapJantung
+    // if err := s.db.Table("erm.pengkajian_awal_keperawatan_rawat_inap_jantung").
+    //     Where("no_registrasi = ? AND tanggal = ?", data.NoRegistrasi, data.Tanggal).
+    //     First(&existingOrder).Error; err == nil {
+    //     return fmt.Errorf(
+    //         "pengkajian awal keperawatan rawat inap jantung dengan nomor registrasi %s pada tanggal %s sudah ada",
+    //         data.NoRegistrasi, data.Tanggal,
+    //     )
+	// }
 	if err := s.db.Create(&data).Error; err != nil {
 		return fmt.Errorf("gagal menyimpan data: %v", err)
 	}
@@ -64,7 +70,7 @@ func (s *pengkajianAwalKeperawatanRawatInapJantungService) GetList(limit int64, 
 		searchQuery := "%" + strings.ToLower(search) + "%"
 		query = query.Where(
 			"LOWER(id) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ? OR LOWER(tanggal) LIKE ?",
-			searchQuery, searchQuery, searchQuery, searchQuery,
+			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery,
 		)
 	}
 

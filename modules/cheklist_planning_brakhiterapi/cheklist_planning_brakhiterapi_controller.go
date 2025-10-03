@@ -135,13 +135,13 @@ func (c *cheklistPlanningBrakhiterapiControllerStruct) GetList(ctx *gin.Context)
 	limitStr := ctx.DefaultQuery("limit", "10")
 	offsetStr := ctx.DefaultQuery("offset", "0")
 	pageStr := ctx.DefaultQuery("page", "1")
-	sort := ctx.DefaultQuery("sort", "created_at")
+	sort := ctx.DefaultQuery("sort", "tanggal")
 	order := ctx.DefaultQuery("order", "desc")
 	search := ctx.DefaultQuery("search", "")
 	nama := ctx.DefaultQuery("nama", "")
 	noRm := ctx.DefaultQuery("no_rm", "")
 	noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
-	tgl := ctx.DefaultQuery("tgl", "")
+	tanggal := ctx.DefaultQuery("tanggal", "")
 
 	limit, _ := strconv.ParseInt(limitStr, 10, 64)
 	offset, _ := strconv.ParseInt(offsetStr, 10, 64)
@@ -154,7 +154,7 @@ func (c *cheklistPlanningBrakhiterapiControllerStruct) GetList(ctx *gin.Context)
 		page = 1
 	}
 
-	result, totalRow := c.service.GetList(limit, offset, page, sort, order, search, nama, noRm, tgl, noRegistrasi)
+	result, totalRow := c.service.GetList(limit, offset, page, sort, order, search, nama, noRm, tanggal, noRegistrasi)
 
 	ctx.JSON(http.StatusOK, ListRespon{
 		TotalRow: totalRow,

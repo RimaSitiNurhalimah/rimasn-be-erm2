@@ -33,9 +33,6 @@ func NewPengkajianSebelumSedasiJantungService(db *gorm.DB, nc *nats.Conn) Pengka
 
 // Create
 func (s *pengkajianSebelumSedasiJantungService) Create(data *PengkajianSebelumSedasiJantung) error {
-	if data.ID == "" {
-		return fmt.Errorf("ID tidak boleh kosong")
-	}
 	if err := s.db.Create(&data).Error; err != nil {
 		return fmt.Errorf("gagal menyimpan data: %v", err)
 	}
@@ -64,7 +61,7 @@ func (s *pengkajianSebelumSedasiJantungService) GetList(limit int64, offset int6
 		searchQuery := "%" + strings.ToLower(search) + "%"
 		query = query.Where(
 			"LOWER(id) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ? OR LOWER(tgl_lahir) LIKE ?",
-			searchQuery, searchQuery, searchQuery, searchQuery,
+			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery,
 		)
 	}
 

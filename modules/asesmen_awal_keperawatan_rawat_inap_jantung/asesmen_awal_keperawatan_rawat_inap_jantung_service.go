@@ -30,9 +30,16 @@ func NewAsesmenAwalKeperawatanRawatInapJantungService(db *gorm.DB, nc *nats.Conn
 }
 
 func (s *asesmenAwalKeperawatanRawatInapJantung) Create(data *AsesmenAwalKeperawatanRawatInapJantung) error {
-	if data.ID == "" {
-		return fmt.Errorf("ID tidak boleh kosong")
-	}
+	// var existingOrder AsesmenAwalKeperawatanRawatInapJantung
+	// if err := s.db.Table("erm.asesmen_awal_keperawatan_rawat_inap_jantung").
+	// 	Where("no_registrasi = ? AND tanggal = ?", data.NoRegistrasi, data.Tanggal).
+	// 	First(&existingOrder).Error; err == nil {
+	// 	return fmt.Errorf(
+	// 		"asesmen awal keperawatan rawat inap jantung dengan nomor registrasi %s pada tanggal %s sudah ada",
+	// 		data.NoRegistrasi, data.Tanggal,
+	// 	)
+	// }
+
 	if err := s.db.Create(data).Error; err != nil {
 		return fmt.Errorf("gagal menyimpan data: %v", err)
 	}
@@ -54,12 +61,14 @@ func (s *asesmenAwalKeperawatanRawatInapJantung) GetList(limit, offset, page int
 
 	if search != "" {
 		searchQ := "%" + strings.ToLower(search) + "%"
-		query = query.Where("LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE OR LOWER(tanggal) LIKE?", searchQ, searchQ, searchQ, searchQ)
+		query = query.Where("LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ? OR LOWER(tanggal) LIKE ?",
+			searchQ, searchQ, searchQ, searchQ)
 	}
+
 	if nama != "" {
 		query = query.Where("LOWER(nama) LIKE ?", "%"+strings.ToLower(nama)+"%")
 	}
-	
+
 	if tanggal != "" {
 		query = query.Where("tanggal = ?", tanggal)
 	}

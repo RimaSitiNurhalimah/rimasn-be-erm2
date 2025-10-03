@@ -27,9 +27,15 @@ func NewTindakanKeperawatanKeseimbanganCairanJantungService(db *gorm.DB, nc *nat
 }
 
 func (s *tindakanKeperawatanKeseimbanganCairanJantung) Create(data *TindakanKeperawatanKeseimbanganCairanJantung) error {
-	if data.ID == "" {
-		return fmt.Errorf("ID tidak boleh kosong")
-	}
+	// var existingOrder TindakanKeperawatanKeseimbanganCairanJantung
+	// if err := s.db.Table("erm.tindakan_keperawatan_keseimbangan_cairan_jantung").
+	// 	Where("no_registrasi = ? AND tanggal = ?", data.NoRegistrasi, data.Tanggal).
+	// 	First(&existingOrder).Error; err == nil {
+	// 	return fmt.Errorf(
+	// 		"tindakan keperawatan keseimbangan cairan jantung dengan nomor registrasi %s pada tanggal %s sudah ada",
+	// 		data.NoRegistrasi, data.Tanggal,
+	// 	)
+	// }
 	if err := s.db.Create(data).Error; err != nil {
 		return fmt.Errorf("gagal menyimpan data: %v", err)
 	}

@@ -27,9 +27,6 @@ func NewDokterPenanggungJawabPelayananDpjpJantungService(db *gorm.DB, nc *nats.C
 }
 
 func (s *dokterPenanggungJawabPelayananDpjpJantung) Create(data *DokterPenanggungJawabPelayananDpjpJantung) error {
-	if data.ID == "" {
-		return fmt.Errorf("ID tidak boleh kosong")
-	}
 	if err := s.db.Create(data).Error; err != nil {
 		return fmt.Errorf("gagal menyimpan data: %v", err)
 	}

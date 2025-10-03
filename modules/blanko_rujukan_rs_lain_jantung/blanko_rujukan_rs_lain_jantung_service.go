@@ -32,9 +32,15 @@ func NewBlankoRujukanRsLainJantungService(db *gorm.DB, nc *nats.Conn) BlankoRuju
 
 // Create
 func (s *blankoRujukanRsLainJantungService) Create(data *BlankoRujukanRsLainJantung) error {
-	if data.ID == "" {
-		return fmt.Errorf("ID tidak boleh kosong")
-	}
+	// var existingOrder BlankoRujukanRsLainJantung
+	// if err := s.db.Table("erm.blanko_rujukan_rs_lain_jantung").
+	// 	Where("no_registrasi = ? AND tanggal = ?", data.NoRegistrasi, data.Tanggal).
+	// 	First(&existingOrder).Error; err == nil {
+	// 	return fmt.Errorf(
+	// 		"blanko rujukan rs lain jantung dengan nomor registrasi %s pada tanggal %s sudah ada",
+	// 		data.NoRegistrasi, data.Tanggal,
+	// 	)
+	// }
 	if err := s.db.Create(&data).Error; err != nil {
 		return fmt.Errorf("gagal menyimpan data: %v", err)
 	}

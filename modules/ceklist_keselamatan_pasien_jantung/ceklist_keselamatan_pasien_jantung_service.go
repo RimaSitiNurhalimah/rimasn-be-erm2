@@ -33,9 +33,15 @@ func NewCeklistKeselamatanPasienJantungService(db *gorm.DB, nc *nats.Conn) Cekli
 
 // Create
 func (s *ceklistKeselamatanPasienJantungService) Create(data *CeklistKeselamatanPasienJantung) error {
-	if data.ID == "" {
-		return fmt.Errorf("ID tidak boleh kosong")
-	}
+	// var existingOrder CeklistKeselamatanPasienJantung
+	// if err := s.db.Table("erm.ceklist_keselamatan_pasien_jantung").
+	// 	Where("no_registrasi = ? AND tanggal = ?", data.NoRegistrasi, data.TanggalTindakan).
+	// 	First(&existingOrder).Error; err == nil {
+	// 	return fmt.Errorf(
+	// 		"ceklist keselamatan pasien jantung dengan nomor registrasi %s pada tanggal %s sudah ada",
+	// 		data.NoRegistrasi, data.TanggalTindakan,
+	// 	)
+	// }
 	if err := s.db.Create(&data).Error; err != nil {
 		return fmt.Errorf("gagal menyimpan data: %v", err)
 	}

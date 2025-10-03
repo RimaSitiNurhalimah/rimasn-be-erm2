@@ -31,9 +31,15 @@ func NewCatatanPerkembanganPasienTerintegrasiService(db *gorm.DB, nc *nats.Conn)
 
 // Create
 func (s *catatanPerkembanganPasienTerintegrasiService) Create(data *CatatanPerkembanganPasienTerintegrasi) error {
-	if data.ID == "" {
-		return fmt.Errorf("ID tidak boleh kosong")
-	}
+// var existingOrder CatatanPerkembanganPasienTerintegrasi
+// 	if err := s.db.Table("erm.catatan_perkembangan_pasien_terintegrasi").
+// 		Where("no_registrasi = ? AND tanggal = ?", data.NoRegistrasi, data.TanggalJam).
+// 		First(&existingOrder).Error; err == nil {
+// 		return fmt.Errorf(
+// 			"catatan perkembangan pasien terintegrasi dengan nomor registrasi %s pada tanggal %s sudah ada",
+// 			data.NoRegistrasi, data.TanggalJam,
+// 		)
+// 	}
 	if err := s.db.Create(&data).Error; err != nil {
 		return fmt.Errorf("gagal menyimpan data: %v", err)
 	}
@@ -62,7 +68,7 @@ func (s *catatanPerkembanganPasienTerintegrasiService) GetList(limit int64, offs
 		searchQuery := "%" + strings.ToLower(search) + "%"
 		query = query.Where(
 			"LOWER(id) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(tanggal_jam) LIKE ? OR LOWER(no_registrasi) LIKE ?  ",
-			searchQuery, searchQuery, searchQuery, searchQuery,
+			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery, 
 		)
 	}
 
@@ -89,7 +95,7 @@ func (s *catatanPerkembanganPasienTerintegrasiService) GetList(limit int64, offs
 	}
 
 	if sort != "" {
-		allowed := map[string]bool{"id": true, "nama": true, "no_rm": true, "tanggal_jam": true}
+		allowed := map[string]bool{"id": true, "nama": true, "no_rm": true, "tanggal_jam": true, "no_registrasi": true}
 		if allowed[sort] {
 			if order != "desc" {
 				order = "asc"

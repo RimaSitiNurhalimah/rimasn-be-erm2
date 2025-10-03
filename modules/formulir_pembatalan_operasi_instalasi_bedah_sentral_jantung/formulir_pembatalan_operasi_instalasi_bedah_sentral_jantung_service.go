@@ -33,9 +33,15 @@ func NewFormulirPembatalanOperasiInstalasiBedahSentralJantungService(db *gorm.DB
 
 // Create
 func (s *formulirPembatalanOperasiInstalasiBedahSentralJantungService) Create(data *FormulirPembatalanOperasiInstalasiBedahSentralJantung) error {
-	if data.ID == "" {
-		return fmt.Errorf("ID tidak boleh kosong")
-	}
+	// var existingOrder FormulirPembatalanOperasiInstalasiBedahSentralJantung
+	// if err := s.db.Table("erm.formulir_pembatalan_operasi_instalasi_bedah_sentral_jantung").
+	// 	Where("no_registrasi = ? AND tanggal = ?", data.NoRegistrasi, data.Tanggal).
+	// 	First(&existingOrder).Error; err == nil {
+	// 	return fmt.Errorf(
+	// 		"formulir pembatalan operasi instalasi bedah sentral jantung dengan nomor registrasi %s pada tanggal %s sudah ada",
+	// 		data.NoRegistrasi, data.Tanggal,
+	// 	)
+	// }
 	if err := s.db.Create(&data).Error; err != nil {
 		return fmt.Errorf("gagal menyimpan data: %v", err)
 	}

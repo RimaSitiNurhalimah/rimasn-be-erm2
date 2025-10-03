@@ -63,7 +63,6 @@ func (c *pengkajianPasienTiroidControllerStruct) Create(ctx *gin.Context) {
 		NoRegistrasi:                input.NoRegistrasi,
 		KdPetugasMedis:              input.KdPetugasMedis,
 		TglLahir:                    input.TglLahir,
-		Tgl:                         input.Tgl,
 		SumberData:                  input.SumberData,
 		Lainnya:                     input.Lainnya,
 		Rujukan:                     input.Rujukan,
@@ -151,20 +150,18 @@ func (c *pengkajianPasienTiroidControllerStruct) GetList(ctx *gin.Context) {
 	limitStr := ctx.DefaultQuery("limit", "10")
 	offsetStr := ctx.DefaultQuery("offset", "0")
 	pageStr := ctx.DefaultQuery("page", "1")
-	sort := ctx.DefaultQuery("sort", "tgl")
+	sort := ctx.DefaultQuery("sort", "tanggal")
 	order := ctx.DefaultQuery("order", "desc")
 	search := ctx.DefaultQuery("search", "")
 	nama := ctx.DefaultQuery("nama", "")
 	noRm := ctx.DefaultQuery("no_rm", "")
 	noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
-	tgl := ctx.DefaultQuery("tgl", "")
+	tanggal := ctx.DefaultQuery("tanggal", "")
 
-	// Mengubah string ke int64
 	limit, _ := strconv.ParseInt(limitStr, 10, 64)
 	offset, _ := strconv.ParseInt(offsetStr, 10, 64)
 	page, _ := strconv.ParseInt(pageStr, 10, 64)
 
-	// Memastikan limit dan page tidak negatif
 	if limit < 1 {
 		limit = 10
 	}
@@ -172,8 +169,7 @@ func (c *pengkajianPasienTiroidControllerStruct) GetList(ctx *gin.Context) {
 		page = 1
 	}
 
-	// Memanggil service dengan semua parameter
-	result, totalRow := c.service.GetList(limit, offset, page, sort, order, search, nama, noRm, tgl, noRegistrasi)
+	result, totalRow := c.service.GetList(limit, offset, page, sort, order, search, nama, noRm, tanggal, noRegistrasi)
 
 	ctx.JSON(http.StatusOK, ListRespon{
 		TotalRow: totalRow,
@@ -213,7 +209,6 @@ func (c *pengkajianPasienTiroidControllerStruct) Update(ctx *gin.Context) {
 	existingData.NoRegistrasi = input.NoRegistrasi
 	existingData.KdPetugasMedis = input.KdPetugasMedis
 	existingData.TglLahir = input.TglLahir
-	existingData.Tgl = input.Tgl
 	existingData.SumberData = input.SumberData
 	existingData.Lainnya = input.Lainnya
 	existingData.Rujukan = input.Rujukan
