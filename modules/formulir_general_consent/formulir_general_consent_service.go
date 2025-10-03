@@ -15,7 +15,7 @@ type FormulirGeneralConsentService interface {
 	Update(input FormulirGeneralConsentUpdate) (*FormulirGeneralConsent, error)
 	Delete(id string) error
 	GetByID(id string) (*FormulirGeneralConsent, error)
-	GetList(limit, offset int, search string, noRm string, noRegistrasi string) ([]FormulirGeneralConsent, int64, error)
+	GetList(limit,page, offset int, search string, noRm string, noRegistrasi string) ([]FormulirGeneralConsent, int64, error)
 }
 
 // formulirGeneralConsentService is the concrete implementation of FormulirGeneralConsentService.
@@ -73,7 +73,7 @@ func (s *formulirGeneralConsentService) GetByID(id string) (*FormulirGeneralCons
 }
 
 // GET LIST
-func (s *formulirGeneralConsentService) GetList(limit, offset int, search string, noRm string, noRegistrasi string) ([]FormulirGeneralConsent, int64, error) {
+func (s *formulirGeneralConsentService) GetList(limit,page, offset int, search string, noRm string, noRegistrasi string) ([]FormulirGeneralConsent, int64, error) {
 	var list []FormulirGeneralConsent
 	var totalRows int64
 
@@ -96,6 +96,14 @@ func (s *formulirGeneralConsentService) GetList(limit, offset int, search string
 				"LOWER(nama_pasien) LIKE ?",
 			searchQuery, searchQuery,
 		)
+	}
+
+	if limit > 0 {
+		startIndex := (page - 1) * limit
+		if offset > 0 {
+			startIndex = offset
+		}
+		query.Limit(int(limit)).Offset(int(startIndex))
 	}
 
 	if err := query.Count(&totalRows).Error; err != nil {
