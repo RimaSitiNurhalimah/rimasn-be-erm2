@@ -13,7 +13,7 @@ import (
 type PengkajianRawatJalanMataService interface {
 	Create(pengkajian *PengkajianRawatJalanMata) error
 	GetByID(id string) (*PengkajianRawatJalanMata, error)
-	GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, noRegistrasi string, tanggal string) ([]PengkajianRawatJalanMata, int64)
+	GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, noRegistrasi string, tanggal string, diagnosaKerja string, keluhan string, rencanaPengobatan string) ([]PengkajianRawatJalanMata, int64)
 	Update(pengkajian *PengkajianRawatJalanMata) error
 	Delete(id string) error
 }
@@ -57,7 +57,7 @@ func (s *pengkajianRawatJalanMataService) GetByID(id string) (*PengkajianRawatJa
 	return &pengkajian, nil
 }
 
-func (s *pengkajianRawatJalanMataService) GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, noRegistrasi string, tanggal string) ([]PengkajianRawatJalanMata, int64) {
+func (s *pengkajianRawatJalanMataService) GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, noRegistrasi string, tanggal string, diagnosaKerja string, keluhan string, rencanaPengobatan string) ([]PengkajianRawatJalanMata, int64) {
 	var pengkajianList []PengkajianRawatJalanMata
 	var totalData int64
 
@@ -71,8 +71,11 @@ func (s *pengkajianRawatJalanMataService) GetList(limit int64, offset int64, pag
 				"LOWER(no_rm) LIKE ? OR "+
 				"LOWER(no_registrasi) LIKE ? OR "+
 				"LOWER(nama) LIKE ? OR "+
+				"LOWER(keluhan) LIKE ? OR "+
+				"LOWER(diagnosa_kerja) LIKE ? OR "+
+				"LOWER(rencana_pengobatan) LIKE ? OR "+
 				"LOWER(tanggal) LIKE ?",
-			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery, 
+			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery, searchQuery, searchQuery, 
 		)
 	}
 
@@ -87,6 +90,15 @@ func (s *pengkajianRawatJalanMataService) GetList(limit int64, offset int64, pag
 	if tanggal != "" {
 		query = query.Where("tanggal = ?", tanggal)
 	}
+	if diagnosaKerja != "" {
+		query = query.Where("diagnosa_kerja = ?", diagnosaKerja)
+	}
+	if keluhan != "" {
+		query = query.Where("keluhan = ?", keluhan)
+	}
+	if rencanaPengobatan != "" {
+		query = query.Where("rencana_pengobatan = ?", rencanaPengobatan)
+	}
 
 	if err := query.Count(&totalData).Error; err != nil {
 		log.Printf("Gagal menghitung total data: %v", err)
@@ -99,7 +111,7 @@ func (s *pengkajianRawatJalanMataService) GetList(limit int64, offset int64, pag
 	// Sorting
 	if sort != "" {
 		allowedFields := map[string]bool{
-			"id": true, "nama": true, "no_rm": true, "no_registrasi": true, "tanggal": true,
+			"id": true, "nama": true, "no_rm": true, "no_registrasi": true, "tanggal": true, "keluhan": true, "diagnosa_kerja": true, "tarencana_pengobatannggal": true,
 		}
 		if allowedFields[sort] {
 			if order != "desc" {
