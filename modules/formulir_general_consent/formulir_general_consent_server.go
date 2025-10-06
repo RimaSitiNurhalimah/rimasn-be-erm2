@@ -8,7 +8,6 @@ import (
 	"gorm.io/gorm"
 )
 
-// FormulirGeneralConsentServer manages the routes, services, and controllers for the general consent feature.
 type FormulirGeneralConsentServer struct {
 	router  *gin.RouterGroup
 	db      *gorm.DB
