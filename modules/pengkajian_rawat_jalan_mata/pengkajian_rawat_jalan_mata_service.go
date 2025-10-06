@@ -30,14 +30,21 @@ func NewPengkajianRawatJalanMataService(db *gorm.DB, nc *nats.Conn) PengkajianRa
 	}
 }
 
-func (s *pengkajianRawatJalanMataService) Create(pengkajian *PengkajianRawatJalanMata) error {
-	if pengkajian.ID == "" {
-		return fmt.Errorf("ID tidak boleh kosong")
-	}
-	if err := s.db.Create(&pengkajian).Error; err != nil {
-		return fmt.Errorf("gagal menyimpan data pengkajian: %v", err)
-	}
-	return nil
+func (s *pengkajianRawatJalanMataService) Create(data *PengkajianRawatJalanMata) error { 
+    // var existingOrder PengkajianRawatJalanMata
+    // if err := s.db.Table("erm.pengkajian_rawat_jalan_mata").
+    //     Where("no_registrasi = ? AND tanggal = ?", data.NoRegistrasi, data.Tanggal).
+    //     First(&existingOrder).Error; err == nil {
+    //     return fmt.Errorf(
+    //         "pengkajian rawat jalan mata dengan nomor registrasi %s pada tanggal %s sudah ada",
+    //         data.NoRegistrasi, data.Tanggal,
+    //     )
+    // }
+    
+    if err := s.db.Create(&data).Error; err != nil { 
+        return fmt.Errorf("gagal menyimpan data pengkajian: %v", err)
+    }
+    return nil
 }
 
 func (s *pengkajianRawatJalanMataService) GetByID(id string) (*PengkajianRawatJalanMata, error) {
@@ -64,28 +71,23 @@ func (s *pengkajianRawatJalanMataService) GetList(limit int64, offset int64, pag
 				"LOWER(no_rm) LIKE ? OR "+
 				"LOWER(no_registrasi) LIKE ? OR "+
 				"LOWER(nama) LIKE ? OR "+
-				"LOWER(nama_lengkap) LIKE ? OR "+
-				"LOWER(diagnosa_rujukan) LIKE ? OR "+
 				"LOWER(tanggal) LIKE ?",
-			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery, searchQuery, searchQuery,
+			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery, 
 		)
 	}
 
-	// Filter parameter spesifik
 	if nama != "" {
 		query = query.Where("LOWER(nama) LIKE ?", "%"+strings.ToLower(nama)+"%")
 	}
-	if noRm != "" {
-		query = query.Where("TRIM(no_rm) = TRIM(?)", noRm)
-	}
-	if noRegistrasi != "" {
-		query = query.Where("TRIM(no_registrasi) = TRIM(?)", noRegistrasi)
+	if noRm != "" && noRegistrasi != "" {
+		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+	} else if noRegistrasi != "" {
+		query = query.Where("no_registrasi = ?", noRegistrasi)
 	}
 	if tanggal != "" {
 		query = query.Where("tanggal = ?", tanggal)
 	}
 
-	// Hitung total data
 	if err := query.Count(&totalData).Error; err != nil {
 		log.Printf("Gagal menghitung total data: %v", err)
 		return nil, 0

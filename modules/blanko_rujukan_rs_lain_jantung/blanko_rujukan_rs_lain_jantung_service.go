@@ -13,7 +13,7 @@ import (
 type BlankoRujukanRsLainJantungService interface {
 	Create(data *BlankoRujukanRsLainJantung) error
 	GetByID(id string) (*BlankoRujukanRsLainJantung, error)
-	GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tanggal string, no_registrasi string) ([]BlankoRujukanRsLainJantung, int64)
+	GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tanggal string, noRegistrasi string) ([]BlankoRujukanRsLainJantung, int64)
 	Update(data *BlankoRujukanRsLainJantung) error
 	Delete(id string) error
 }
@@ -32,9 +32,15 @@ func NewBlankoRujukanRsLainJantungService(db *gorm.DB, nc *nats.Conn) BlankoRuju
 
 // Create
 func (s *blankoRujukanRsLainJantungService) Create(data *BlankoRujukanRsLainJantung) error {
-	if data.ID == "" {
-		return fmt.Errorf("ID tidak boleh kosong")
-	}
+	// var existingOrder BlankoRujukanRsLainJantung
+	// if err := s.db.Table("erm.blanko_rujukan_rs_lain_jantung").
+	// 	Where("no_registrasi = ? AND tanggal = ?", data.NoRegistrasi, data.Tanggal).
+	// 	First(&existingOrder).Error; err == nil {
+	// 	return fmt.Errorf(
+	// 		"blanko rujukan rs lain jantung dengan nomor registrasi %s pada tanggal %s sudah ada",
+	// 		data.NoRegistrasi, data.Tanggal,
+	// 	)
+	// }
 	if err := s.db.Create(&data).Error; err != nil {
 		return fmt.Errorf("gagal menyimpan data: %v", err)
 	}
@@ -53,10 +59,7 @@ func (s *blankoRujukanRsLainJantungService) GetByID(id string) (*BlankoRujukanRs
 }
 
 // GetList
-func (s *blankoRujukanRsLainJantungService) GetList(
-	limit int64, offset int64, page int64, sort string, order string,
-	search string, nama string, noRm string, tanggal string, no_registrasi string,
-) ([]BlankoRujukanRsLainJantung, int64) {
+func (s *blankoRujukanRsLainJantungService) GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tanggal string, noRegistrasi string,) ([]BlankoRujukanRsLainJantung, int64) {
 	var list []BlankoRujukanRsLainJantung
 	var total int64
 
@@ -73,15 +76,17 @@ func (s *blankoRujukanRsLainJantungService) GetList(
 	if nama != "" {
 		query = query.Where("LOWER(nama) LIKE ?", "%"+strings.ToLower(nama)+"%")
 	}
-	if noRm != "" {
-		query = query.Where("TRIM(no_rm) = TRIM(?)", noRm)
+
+	if noRm != "" && noRegistrasi != "" {
+		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+	} else if noRegistrasi != "" {
+		query = query.Where("no_registrasi = ?", noRegistrasi)
 	}
+
 	if tanggal != "" {
 		query = query.Where("tanggal = ?", tanggal)
 	}
-	if no_registrasi != "" {
-		query = query.Where("TRIM(no_registrasi) = TRIM(?)", no_registrasi)
-	}
+	
 
 	if err := query.Count(&total).Error; err != nil {
 		log.Printf("Gagal menghitung total data: %v", err)

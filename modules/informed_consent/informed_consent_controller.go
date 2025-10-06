@@ -24,15 +24,14 @@ type InformedConsentController interface {
 
 // ListRespon adalah struktur untuk respons daftar data dengan paginasi
 type ListResponInformed struct {
-    TotalRow int64              `json:"total_row"`
-    Data     []InformedConsent  `json:"data"`
+	TotalRow int64             `json:"total_row"`
+	Data     []InformedConsent `json:"data"`
 }
 
 type ListResponJenisInformasi struct {
-    TotalRow int64             `json:"total_row"`
-    Data     []PayloadInformedConsent `json:"data"`
+	TotalRow int64                    `json:"total_row"`
+	Data     []PayloadInformedConsent `json:"data"`
 }
-
 
 // informedConsentControllerImpl adalah implementasi dari InformedConsentController.
 type informedConsentControllerImpl struct {
@@ -83,6 +82,9 @@ func (db *informedConsentControllerImpl) GetInformedConsentByID(c *gin.Context) 
 // GetListInformedConsent menangani permintaan GET untuk mendapatkan daftar informed consent.
 func (db *informedConsentControllerImpl) GetListInformedConsent(c *gin.Context) {
 	noRm := c.DefaultQuery("no_rm", "")
+	nama := c.DefaultQuery("nama", "")
+	tanggal := c.DefaultQuery("tanggal", "")
+	noRegistrasi := c.DefaultQuery("no_registrasi", "")
 	limit := c.DefaultQuery("limit", "10")
 	page := c.DefaultQuery("page", "1")
 	search := c.DefaultQuery("search", "")
@@ -92,18 +94,18 @@ func (db *informedConsentControllerImpl) GetListInformedConsent(c *gin.Context) 
 	offset := (pageInt - 1) * limitInt
 
 	// informedConsents akan memiliki tipe yang sama dengan Data di ListRespon
-	informedConsents, total, err := db.service.GetListInformedConsent(noRm, limitInt, offset, pageInt, search)
+	informedConsents, total, err := db.service.GetListInformedConsent(noRm, nama, tanggal, noRegistrasi, limitInt, offset, pageInt, search)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
 	// Menggunakan struct ListRespon yang telah disesuaikan
-	 response := ListResponInformed{
-        TotalRow: total,
-        Data:     informedConsents,
-    }
-    c.JSON(http.StatusOK, response)
+	response := ListResponInformed{
+		TotalRow: total,
+		Data:     informedConsents,
+	}
+	c.JSON(http.StatusOK, response)
 }
 
 // UpdateInformedConsent menangani permintaan PUT untuk memperbarui data informed consent.
@@ -213,9 +215,9 @@ func (db *informedConsentControllerImpl) GetInformedConsentWithJenisInformasi(c 
 		return
 	}
 
-	 response := ListResponJenisInformasi{
-        TotalRow: total,
-        Data:     informedConsents,
-    }
-    c.JSON(http.StatusOK, response)
+	response := ListResponJenisInformasi{
+		TotalRow: total,
+		Data:     informedConsents,
+	}
+	c.JSON(http.StatusOK, response)
 }

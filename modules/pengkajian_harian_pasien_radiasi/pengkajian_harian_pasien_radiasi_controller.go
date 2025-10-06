@@ -41,6 +41,19 @@ func (c *pengkajianHarianPasienRadiasiControllerStruct) Create(ctx *gin.Context)
 		return
 	}
 
+	if input.NoRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no registrasi tidak boleh kosong"})
+		return
+	}
+	if input.NoRm == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no rm tidak boleh kosong"})
+		return
+	}
+	if input.Nama == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nama tidak boleh kosong"})
+		return
+	}
+
 	newData := &PengkajianHarianPasienRadiasi{
 		ID:               time.Now().Format("20060102150405"),
 		Nama:             input.Nama,
@@ -99,12 +112,12 @@ func (c *pengkajianHarianPasienRadiasiControllerStruct) GetList(ctx *gin.Context
 	limitStr := ctx.DefaultQuery("limit", "10")
 	offsetStr := ctx.DefaultQuery("offset", "0")
 	pageStr := ctx.DefaultQuery("page", "1")
-	sort := ctx.DefaultQuery("sort", "created_at")
+	sort := ctx.DefaultQuery("sort", "tanggal")
 	order := ctx.DefaultQuery("order", "desc")
 	search := ctx.DefaultQuery("search", "")
 	nama := ctx.DefaultQuery("nama", "")
 	noRm := ctx.DefaultQuery("no_rm", "")
-	tgl := ctx.DefaultQuery("tgl", "")
+	tanggal := ctx.DefaultQuery("tanggal", "")
 	no_registrasi := ctx.DefaultQuery("no_registrasi", "")
 
 	limit, _ := strconv.ParseInt(limitStr, 10, 64)
@@ -118,7 +131,7 @@ func (c *pengkajianHarianPasienRadiasiControllerStruct) GetList(ctx *gin.Context
 		page = 1
 	}
 
-	result, totalRow := c.service.GetList(limit, offset, page, sort, order, search, nama, noRm, tgl, no_registrasi)
+	result, totalRow := c.service.GetList(limit, offset, page, sort, order, search, nama, noRm, tanggal, no_registrasi)
 
 	ctx.JSON(http.StatusOK, ListResponse{
 		TotalRow: totalRow,

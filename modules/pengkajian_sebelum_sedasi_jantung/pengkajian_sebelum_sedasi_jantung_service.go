@@ -13,7 +13,7 @@ import (
 type PengkajianSebelumSedasiJantungService interface {
 	Create(data *PengkajianSebelumSedasiJantung) error
 	GetByID(id string) (*PengkajianSebelumSedasiJantung, error)
-	GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tanggal string, noRegistrasi string) ([]PengkajianSebelumSedasiJantung, int64)
+	GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tglLahir string, noRegistrasi string) ([]PengkajianSebelumSedasiJantung, int64)
 	Update(data *PengkajianSebelumSedasiJantung) error
 	Delete(id string) error
 }
@@ -33,9 +33,6 @@ func NewPengkajianSebelumSedasiJantungService(db *gorm.DB, nc *nats.Conn) Pengka
 
 // Create
 func (s *pengkajianSebelumSedasiJantungService) Create(data *PengkajianSebelumSedasiJantung) error {
-	if data.ID == "" {
-		return fmt.Errorf("ID tidak boleh kosong")
-	}
 	if err := s.db.Create(&data).Error; err != nil {
 		return fmt.Errorf("gagal menyimpan data: %v", err)
 	}
@@ -54,10 +51,7 @@ func (s *pengkajianSebelumSedasiJantungService) GetByID(id string) (*PengkajianS
 }
 
 // GetList
-func (s *pengkajianSebelumSedasiJantungService) GetList(
-	limit int64, offset int64, page int64, sort string, order string,
-	search string, nama string, noRm string, tanggal string, noRegistrasi string,
-) ([]PengkajianSebelumSedasiJantung, int64) {
+func (s *pengkajianSebelumSedasiJantungService) GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tglLahir string, noRegistrasi string,) ([]PengkajianSebelumSedasiJantung, int64) {
 	var list []PengkajianSebelumSedasiJantung
 	var total int64
 
@@ -66,23 +60,25 @@ func (s *pengkajianSebelumSedasiJantungService) GetList(
 	if search != "" {
 		searchQuery := "%" + strings.ToLower(search) + "%"
 		query = query.Where(
-			"LOWER(id) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ?",
-			searchQuery, searchQuery, searchQuery, searchQuery,
+			"LOWER(id) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ? OR LOWER(tgl_lahir) LIKE ?",
+			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery,
 		)
 	}
 
 	if nama != "" {
 		query = query.Where("LOWER(nama) LIKE ?", "%"+strings.ToLower(nama)+"%")
 	}
-	if noRm != "" {
-		query = query.Where("TRIM(no_rm) = TRIM(?)", noRm)
+	
+	if noRm != "" && noRegistrasi != "" {
+		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+	} else if noRegistrasi != "" {
+		query = query.Where("no_registrasi = ?", noRegistrasi)
 	}
-	if tanggal != "" {
-		query = query.Where("created_at >= ? AND created_at < ?", tanggal+" 00:00:00", tanggal+" 23:59:59")
+
+	if tglLahir != "" {
+		query = query.Where("tgl_lahir = ?", tglLahir)
 	}
-	if noRegistrasi != "" {
-		query = query.Where("TRIM(no_registrasi) = TRIM(?)", noRegistrasi)
-	}
+	
 
 	if err := query.Count(&total).Error; err != nil {
 		log.Printf("Gagal menghitung total data: %v", err)
@@ -94,7 +90,7 @@ func (s *pengkajianSebelumSedasiJantungService) GetList(
 
 	if sort != "" {
 		allowedFields := map[string]bool{
-			"id": true, "nama": true, "no_rm": true, "no_registrasi": true, "created_at": true,
+			"id": true, "nama": true, "no_rm": true, "no_registrasi": true, "tgl_lahir": true,
 		}
 		if allowedFields[sort] {
 			if order != "desc" {
@@ -103,7 +99,7 @@ func (s *pengkajianSebelumSedasiJantungService) GetList(
 			query = query.Order(sort + " " + order)
 		}
 	} else {
-		query = query.Order("created_at desc")
+		query = query.Order("tgl_lahir desc")
 	}
 
 	if limit > 0 {

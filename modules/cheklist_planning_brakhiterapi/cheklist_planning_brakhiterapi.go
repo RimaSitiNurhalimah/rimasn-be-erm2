@@ -6,6 +6,7 @@ import (
 
 type CheklistPlanningBrakhiterapi struct {
 	ID                           string    `json:"id" gorm:"type:varchar(50);primaryKey"`
+	Nama                         string    `json:"nama" gorm:"type:varchar(20)"`
 	NoRm                         string    `json:"no_rm" gorm:"type:varchar(20)"`
 	TglLahir                     string    `json:"tgl_lahir" gorm:"type:varchar(50)"`
 	JenisKelamin                 string    `json:"jenis_kelamin" gorm:"type:varchar(50)"`
@@ -50,6 +51,7 @@ type CheklistPlanningBrakhiterapi struct {
 }
 
 type CheklistPlanningBrakhiterapiCreate struct {
+	Nama                         string `json:"nama"`
 	NoRm                         string `json:"no_rm"`
 	TglLahir                     string `json:"tgl_lahir"`
 	JenisKelamin                 string `json:"jenis_kelamin"`
@@ -93,6 +95,7 @@ type CheklistPlanningBrakhiterapiCreate struct {
 
 type CheklistPlanningBrakhiterapiUpdate struct {
 	ID                           string `json:"id" binding:"required"`
+	Nama                         string `json:"nama"`
 	NoRm                         string `json:"no_rm"`
 	TglLahir                     string `json:"tgl_lahir"`
 	JenisKelamin                 string `json:"jenis_kelamin"`

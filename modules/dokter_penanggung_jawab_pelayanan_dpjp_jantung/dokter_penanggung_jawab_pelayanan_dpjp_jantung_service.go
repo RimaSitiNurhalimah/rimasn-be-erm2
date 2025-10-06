@@ -27,9 +27,6 @@ func NewDokterPenanggungJawabPelayananDpjpJantungService(db *gorm.DB, nc *nats.C
 }
 
 func (s *dokterPenanggungJawabPelayananDpjpJantung) Create(data *DokterPenanggungJawabPelayananDpjpJantung) error {
-	if data.ID == "" {
-		return fmt.Errorf("ID tidak boleh kosong")
-	}
 	if err := s.db.Create(data).Error; err != nil {
 		return fmt.Errorf("gagal menyimpan data: %v", err)
 	}
@@ -51,19 +48,20 @@ func (s *dokterPenanggungJawabPelayananDpjpJantung) GetList(limit, offset, page 
 
 	if search != "" {
 		searchQ := "%" + strings.ToLower(search) + "%"
-		query = query.Where("LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ?", searchQ, searchQ, searchQ)
+		query = query.Where("LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ? OR LOWER(tgl_lahir) LIKE ?", searchQ, searchQ, searchQ, searchQ)
 	}
 	if nama != "" {
 		query = query.Where("LOWER(nama) LIKE ?", "%"+strings.ToLower(nama)+"%")
 	}
-	if noRm != "" {
-		query = query.Where("TRIM(no_rm) = TRIM(?)", noRm)
-	}
+
 	if tglLahir != "" {
 		query = query.Where("tgl_lahir = ?", tglLahir)
 	}
-	if noRegistrasi != "" {
-		query = query.Where("TRIM(no_registrasi) = TRIM(?)", noRegistrasi)
+
+	if noRm != "" && noRegistrasi != "" {
+		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+	} else if noRegistrasi != "" {
+		query = query.Where("no_registrasi = ?", noRegistrasi)
 	}
 
 	if err := query.Count(&total).Error; err != nil {
@@ -77,7 +75,7 @@ func (s *dokterPenanggungJawabPelayananDpjpJantung) GetList(limit, offset, page 
 		}
 		query = query.Order(sort + " " + order)
 	} else {
-		query = query.Order("created_at desc")
+		query = query.Order("tgl_lahir desc")
 	}
 
 	if limit > 0 {

@@ -41,6 +41,19 @@ func (c *pengkajianRawatJalanMataControllerStruct) Create(ctx *gin.Context) {
 		return
 	}
 
+	if input.NoRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no registrasi tidak boleh kosong"})
+		return
+	}
+	if input.NoRm == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no rm tidak boleh kosong"})
+		return
+	}
+	if input.Nama == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nama tidak boleh kosong"})
+		return
+	}
+
 	newPengkajian := &PengkajianRawatJalanMata{
 		ID:                   time.Now().Format("20060102150405"),
 		Nama:                 input.Nama,

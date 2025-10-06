@@ -13,7 +13,7 @@ import (
 type LaporanOperasiJantungService interface {
 	Create(data *LaporanOperasiJantung) error
 	GetByID(id string) (*LaporanOperasiJantung, error)
-	GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tanggal string, noRegistrasi string) ([]LaporanOperasiJantung, int64)
+	GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tanggalOperasi string, noRegistrasi string) ([]LaporanOperasiJantung, int64)
 	Update(data *LaporanOperasiJantung) error
 	Delete(id string) error
 }
@@ -33,9 +33,6 @@ func NewLaporanOperasiJantungService(db *gorm.DB, nc *nats.Conn) LaporanOperasiJ
 
 // Create
 func (s *laporanOperasiJantungService) Create(data *LaporanOperasiJantung) error {
-	if data.ID == "" {
-		return fmt.Errorf("ID tidak boleh kosong")
-	}
 	if err := s.db.Create(&data).Error; err != nil {
 		return fmt.Errorf("gagal menyimpan data: %v", err)
 	}
@@ -54,10 +51,7 @@ func (s *laporanOperasiJantungService) GetByID(id string) (*LaporanOperasiJantun
 }
 
 // GetList
-func (s *laporanOperasiJantungService) GetList(
-	limit int64, offset int64, page int64, sort string, order string,
-	search string, nama string, noRm string, tanggal string, noRegistrasi string,
-) ([]LaporanOperasiJantung, int64) {
+func (s *laporanOperasiJantungService) GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tanggalOperasi string, noRegistrasi string,) ([]LaporanOperasiJantung, int64) {
 	var list []LaporanOperasiJantung
 	var total int64
 
@@ -74,14 +68,15 @@ func (s *laporanOperasiJantungService) GetList(
 	if nama != "" {
 		query = query.Where("LOWER(nama) LIKE ?", "%"+strings.ToLower(nama)+"%")
 	}
-	if noRm != "" {
-		query = query.Where("TRIM(no_rm) = TRIM(?)", noRm)
+	
+	if tanggalOperasi != "" {
+		query = query.Where("tanggal_operasi = ?", tanggalOperasi)
 	}
-	if tanggal != "" {
-		query = query.Where("tanggal_operasi = ?", tanggal)
-	}
-	if noRegistrasi != "" {
-		query = query.Where("TRIM(no_registrasi) = TRIM(?)", noRegistrasi)
+	
+	if noRm != "" && noRegistrasi != "" {
+		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+	} else if noRegistrasi != "" {
+		query = query.Where("no_registrasi = ?", noRegistrasi)
 	}
 
 	if err := query.Count(&total).Error; err != nil {

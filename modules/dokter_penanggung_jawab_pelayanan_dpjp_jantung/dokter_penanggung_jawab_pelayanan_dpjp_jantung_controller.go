@@ -38,6 +38,19 @@ func (c *dokterPenanggungJawabPelayananDpjpJantungController) Create(ctx *gin.Co
 		return
 	}
 
+	if input.NoRm == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_rm tidak boleh kosong"})
+		return
+	}
+	if input.Nama == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nama tidak boleh kosong"})
+		return
+	}
+	if input.NoRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no registrasi tidak boleh kosong"})
+		return
+	}
+
 	newData := &DokterPenanggungJawabPelayananDpjpJantung{
 		ID:                  time.Now().Format("20060102150405"),
 		Nama:                input.Nama,
@@ -80,7 +93,7 @@ func (c *dokterPenanggungJawabPelayananDpjpJantungController) GetList(ctx *gin.C
 	limit, _ := strconv.ParseInt(ctx.DefaultQuery("limit", "10"), 10, 64)
 	offset, _ := strconv.ParseInt(ctx.DefaultQuery("offset", "0"), 10, 64)
 	page, _ := strconv.ParseInt(ctx.DefaultQuery("page", "1"), 10, 64)
-	sort := ctx.DefaultQuery("sort", "created_at")
+	sort := ctx.DefaultQuery("sort", "tgl_lahir")
 	order := ctx.DefaultQuery("order", "desc")
 	search := ctx.DefaultQuery("search", "")
 	nama := ctx.DefaultQuery("nama", "")

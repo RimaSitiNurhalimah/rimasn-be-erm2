@@ -13,8 +13,7 @@ import (
 type CeklistKeselamatanPasienJantungService interface {
 	Create(data *CeklistKeselamatanPasienJantung) error
 	GetByID(id string) (*CeklistKeselamatanPasienJantung, error)
-	GetList(limit int64, offset int64, page int64, sort string, order string,
-		search string, nama string, noRm string, tanggal string, noRegistrasi string) ([]CeklistKeselamatanPasienJantung, int64)
+	GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tanggalTindakan string, noRegistrasi string) ([]CeklistKeselamatanPasienJantung, int64)
 	Update(data *CeklistKeselamatanPasienJantung) error
 	Delete(id string) error
 }
@@ -34,9 +33,15 @@ func NewCeklistKeselamatanPasienJantungService(db *gorm.DB, nc *nats.Conn) Cekli
 
 // Create
 func (s *ceklistKeselamatanPasienJantungService) Create(data *CeklistKeselamatanPasienJantung) error {
-	if data.ID == "" {
-		return fmt.Errorf("ID tidak boleh kosong")
-	}
+	// var existingOrder CeklistKeselamatanPasienJantung
+	// if err := s.db.Table("erm.ceklist_keselamatan_pasien_jantung").
+	// 	Where("no_registrasi = ? AND tanggal = ?", data.NoRegistrasi, data.TanggalTindakan).
+	// 	First(&existingOrder).Error; err == nil {
+	// 	return fmt.Errorf(
+	// 		"ceklist keselamatan pasien jantung dengan nomor registrasi %s pada tanggal %s sudah ada",
+	// 		data.NoRegistrasi, data.TanggalTindakan,
+	// 	)
+	// }
 	if err := s.db.Create(&data).Error; err != nil {
 		return fmt.Errorf("gagal menyimpan data: %v", err)
 	}
@@ -55,10 +60,7 @@ func (s *ceklistKeselamatanPasienJantungService) GetByID(id string) (*CeklistKes
 }
 
 // GetList
-func (s *ceklistKeselamatanPasienJantungService) GetList(
-	limit int64, offset int64, page int64, sort string, order string,
-	search string, nama string, noRm string, tanggal string, noRegistrasi string,
-) ([]CeklistKeselamatanPasienJantung, int64) {
+func (s *ceklistKeselamatanPasienJantungService) GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tanggalTindakan string, noRegistrasi string) ([]CeklistKeselamatanPasienJantung, int64) {
 	var list []CeklistKeselamatanPasienJantung
 	var total int64
 
@@ -75,15 +77,17 @@ func (s *ceklistKeselamatanPasienJantungService) GetList(
 	if nama != "" {
 		query = query.Where("LOWER(nama) LIKE ?", "%"+strings.ToLower(nama)+"%")
 	}
-	if noRm != "" {
-		query = query.Where("TRIM(no_rm) = TRIM(?)", noRm)
+	
+	if tanggalTindakan != "" {
+		query = query.Where("tanggal_tindakan = ?", tanggalTindakan)
 	}
-	if tanggal != "" {
-		query = query.Where("tanggal_tindakan = ?", tanggal)
+	
+	if noRm != "" && noRegistrasi != "" {
+		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+	} else if noRegistrasi != "" {
+		query = query.Where("no_registrasi = ?", noRegistrasi)
 	}
-	if noRegistrasi != "" {
-		query = query.Where("TRIM(no_registrasi) = TRIM(?)", noRegistrasi)
-	}
+
 
 	if err := query.Count(&total).Error; err != nil {
 		log.Printf("Gagal menghitung total data: %v", err)
