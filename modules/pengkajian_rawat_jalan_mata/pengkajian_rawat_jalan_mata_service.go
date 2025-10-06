@@ -75,7 +75,7 @@ func (s *pengkajianRawatJalanMataService) GetList(limit int64, offset int64, pag
 				"LOWER(diagnosa_kerja) LIKE ? OR "+
 				"LOWER(rencana_pengobatan) LIKE ? OR "+
 				"LOWER(tanggal) LIKE ?",
-			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery, searchQuery, searchQuery, 
+			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery, searchQuery, searchQuery, searchQuery,
 		)
 	}
 
