@@ -134,23 +134,32 @@ func (c *FormulirGeneralConsentController) GetByID(ctx *gin.Context) {
 }
 
 type ListResponse struct {
-  TotalRows int64                    `json:"total_row"`
+  TotalRow int64                    `json:"total_row"`
   Data      []FormulirGeneralConsent `json:"data"`
 }
 
-func (c *FormulirGeneralConsentController) GetList(ctx *gin.Context) ListResponse {
-  limit, _ := strconv.ParseInt(ctx.DefaultQuery("limit", "10"), 10, 64)
-  offset, _ := strconv.ParseInt(ctx.DefaultQuery("offset", "0"), 10, 64)
-  page, _ := strconv.ParseInt(ctx.DefaultQuery("page", "1"), 10, 64)
-  search := ctx.DefaultQuery("search", "")
-  noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
-  noRm := ctx.DefaultQuery("no_rm", "")
+func (c *FormulirGeneralConsentController) GetList(ctx *gin.Context) {
+	limit, _ := strconv.ParseInt(ctx.DefaultQuery("limit", "10"), 10, 64)
+	offset, _ := strconv.ParseInt(ctx.DefaultQuery("offset", "0"), 10, 64)
+	page, _ := strconv.ParseInt(ctx.DefaultQuery("page", "1"), 10, 64)
+	search := ctx.DefaultQuery("search", "")
+	noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
+	noRm := ctx.DefaultQuery("no_rm", "")
 
-  data, totalData := c.service.GetList(limit, offset, page, search, noRegistrasi, noRm)
+	data, totalData, err := c.service.GetList(limit, offset, page, search, noRegistrasi, noRm)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{
+			"error": err.Error(),
+		})
+		return
+	}
 
-  return ListResponse{
-    TotalRows: totalData,
-    Data:      data,
-  }
+	response := ListResponse{
+		TotalRow: totalData,
+		Data:     data,
+	}
+
+	ctx.JSON(http.StatusOK, response)
 }
+	
 
