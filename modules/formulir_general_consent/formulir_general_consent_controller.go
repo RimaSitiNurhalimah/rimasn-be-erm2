@@ -18,11 +18,6 @@ func NewFormulirGeneralConsentController(service FormulirGeneralConsentService) 
 	return &FormulirGeneralConsentController{service: service}
 }
 
-// ListResponse is a generic struct for list responses.
-type ListResponse struct {
-	Data      []FormulirGeneralConsent `json:"data"`
-	TotalRow  int64                    `json:"total_row"`
-}
 
 // CREATE handles the creation of a new general consent form.
 func (c *FormulirGeneralConsentController) Create(ctx *gin.Context) {
@@ -138,44 +133,24 @@ func (c *FormulirGeneralConsentController) GetByID(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, gin.H{"data": data})
 }
 
-// GET LIST retrieves a paginated list of general consent forms.
-func (c *FormulirGeneralConsentController) GetList(ctx *gin.Context) {
-	limitStr := ctx.DefaultQuery("limit", "10")
-	offsetStr := ctx.DefaultQuery("offset", "0")
-	pageStr := ctx.DefaultQuery("page", "1")
-	search := ctx.DefaultQuery("search", "")
-	norm := ctx.DefaultQuery("no_rm", "")
-	noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
-
-	limit, err := strconv.Atoi(limitStr)
-	if err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Parameter 'limit' harus berupa angka."})
-		return
-	}
-
-	offset, err := strconv.Atoi(offsetStr)
-	if err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Parameter 'offset' harus berupa angka."})
-		return
-	}
-
-	page, err := strconv.Atoi(pageStr)
-	if err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Parameter 'page' harus berupa angka."})
-		return
-	}
-
-	list, totalRow, err := c.service.GetList(limit, page, offset, search, norm, noRegistrasi)
-	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"error":  "Gagal mengambil daftar data.",
-			"detail": err.Error(),
-		})
-		return
-	}
-
-	ctx.JSON(http.StatusOK, ListResponse{
-		TotalRow: totalRow,
-		Data:      list,
-	})
+type ListResponse struct {
+  TotalRows int64                    `json:"total_row"`
+  Data      []FormulirGeneralConsent `json:"data"`
 }
+
+func (c *FormulirGeneralConsentController) GetList(ctx *gin.Context) ListResponse {
+  limit, _ := strconv.ParseInt(ctx.DefaultQuery("limit", "10"), 10, 64)
+  offset, _ := strconv.ParseInt(ctx.DefaultQuery("offset", "0"), 10, 64)
+  page, _ := strconv.ParseInt(ctx.DefaultQuery("page", "1"), 10, 64)
+  search := ctx.DefaultQuery("search", "")
+  noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
+  noRm := ctx.DefaultQuery("no_rm", "")
+
+  data, totalData := c.service.GetList(limit, offset, page, search, noRegistrasi, noRm)
+
+  return ListResponse{
+    TotalRows: totalData,
+    Data:      data,
+  }
+}
+

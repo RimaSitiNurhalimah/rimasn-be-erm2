@@ -1,7 +1,6 @@
 package formulirgeneralconsent
 
 import (
-	"errors"
 	"fmt"
 	"strings"
 	"time"
@@ -15,9 +14,8 @@ type FormulirGeneralConsentService interface {
 	Update(input FormulirGeneralConsentUpdate) (*FormulirGeneralConsent, error)
 	Delete(id string) error
 	GetByID(id string) (*FormulirGeneralConsent, error)
-	GetList(limit, page, offset int, search string, noRm string, noRegistrasi string) ([]FormulirGeneralConsent, int64, error)
+	GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string) ([]FormulirGeneralConsent, int64)
 }
-
 // formulirGeneralConsentService is the concrete implementation of FormulirGeneralConsentService.
 type formulirGeneralConsentService struct {
 	db *gorm.DB
@@ -73,13 +71,14 @@ func (s *formulirGeneralConsentService) GetByID(id string) (*FormulirGeneralCons
 }
 
 // GET LIST
-func (s *formulirGeneralConsentService) GetList(limit, page, offset int, search string, noRm string, noRegistrasi string) ([]FormulirGeneralConsent, int64, error) {
-	var list []FormulirGeneralConsent
-	var totalRow int64
+func (service *formulirGeneralConsentService) GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string) ([]FormulirGeneralConsent, int64) {
+  var formulirGeneralConsents []FormulirGeneralConsent
+  var totalData int64
 
-	query := s.db.Model(&FormulirGeneralConsent{})
-	if noRm != "" && noRegistrasi == "" {
-    return nil, 0, errors.New("no registrasi tidak boleh kosong")
+  query := service.db.Model(&FormulirGeneralConsent{})
+
+  if noRm != "" && noRegistrasi == "" {
+    return []FormulirGeneralConsent{}, 0
   }
 
   if noRm != "" && noRegistrasi != "" {
@@ -88,31 +87,32 @@ func (s *formulirGeneralConsentService) GetList(limit, page, offset int, search 
     query = query.Where("no_registrasi = ?", noRegistrasi)
   }
 
+  if search != "" {
+    searchQuery := "%" + strings.ToLower(search) + "%"
+    query = query.Where(
+      "LOWER(no_rm) LIKE ? OR "+
+        "LOWER(nama_pasien) LIKE ?",
+      searchQuery, searchQuery,
+    )
+  }
 
-	if search != "" {
-		searchQuery := "%" + strings.ToLower(search) + "%"
-		query = query.Where(
-			"LOWER(no_rm) LIKE ? OR "+
-				"LOWER(nama_pasien) LIKE ?",
-			searchQuery, searchQuery,
-		)
-	}
+  query.Count(&totalData)
 
-	if limit > 0 {
-		startIndex := (page - 1) * limit
-		if offset > 0 {
-			startIndex = offset
-		}
-		query.Limit(int(limit)).Offset(int(startIndex))
-	}
+  if totalData == 0 {
+    return []FormulirGeneralConsent{}, totalData
+  }
 
-	if err := query.Count(&totalRow).Error; err != nil {
-		return nil, 0, fmt.Errorf("gagal menghitung total data: %v", err)
-	}
+  var startIndex int64
+  if offset > 0 {
+    startIndex = offset
+  } else {
+    startIndex = (page - 1) * limit
+  }
 
-	if err := query.Limit(limit).Offset(offset).Find(&list).Error; err != nil {
-		return nil, 0, fmt.Errorf("gagal mengambil daftar formulir general consent: %v", err)
-	}
+  query.Limit(int(limit)).Offset(int(startIndex)).Find(&formulirGeneralConsents)
 
-	return list, totalRow, nil
+  result := make([]FormulirGeneralConsent, len(formulirGeneralConsents))
+  copy(result, formulirGeneralConsents)
+
+  return result, totalData
 }
