@@ -19,8 +19,8 @@ type RencanaKeperawatanJantungController interface {
 }
 
 type ListRespon struct {
-	TotalRow int64                         `json:"total_row"`
-	Data     []RencanaKeperawatanJantung   `json:"data"`
+	TotalRow int64                       `json:"total_row"`
+	Data     []RencanaKeperawatanJantung `json:"data"`
 }
 
 type rencanaKeperawatanJantungControllerStruct struct {
@@ -41,7 +41,7 @@ func (c *rencanaKeperawatanJantungControllerStruct) Create(ctx *gin.Context) {
 		return
 	}
 
-if input.NoRegistrasi == "" {
+	if input.NoRegistrasi == "" {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no registrasi tidak boleh kosong"})
 		return
 	}
@@ -118,6 +118,9 @@ func (c *rencanaKeperawatanJantungControllerStruct) GetList(ctx *gin.Context) {
 	noRm := ctx.DefaultQuery("no_rm", "")
 	noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
 	tanggal := ctx.DefaultQuery("tanggal", "")
+	diagnosisKeperawatan := ctx.DefaultQuery("diagnosis_keperawatan", "")
+	tujuan := ctx.DefaultQuery("tujuan", "")
+	rencanaTindakanKeperawatan := ctx.DefaultQuery("rencana_tindakan_keperawatan", "")
 
 	limit, _ := strconv.ParseInt(limitStr, 10, 64)
 	offset, _ := strconv.ParseInt(offsetStr, 10, 64)
@@ -130,7 +133,7 @@ func (c *rencanaKeperawatanJantungControllerStruct) GetList(ctx *gin.Context) {
 		page = 1
 	}
 
-	result, totalRow := c.service.GetList(limit, offset, page, sort, order, search, nama, noRm, tanggal, noRegistrasi)
+	result, totalRow := c.service.GetList(limit, offset, page, sort, order, search, nama, noRm, tanggal, noRegistrasi, rencanaTindakanKeperawatan, tujuan, diagnosisKeperawatan)
 
 	ctx.JSON(http.StatusOK, ListRespon{
 		TotalRow: totalRow,
