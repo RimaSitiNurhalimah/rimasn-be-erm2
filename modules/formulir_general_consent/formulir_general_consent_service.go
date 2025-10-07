@@ -14,7 +14,7 @@ type FormulirGeneralConsentService interface {
 	Update(input FormulirGeneralConsentUpdate) (*FormulirGeneralConsent, error)
 	Delete(id string) error
 	GetByID(id string) (*FormulirGeneralConsent, error)
-	GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string) ([]FormulirGeneralConsent, int64, error)
+	GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string,) ([]FormulirGeneralConsent, int64, error)
 }
 
 // formulirGeneralConsentService is the concrete implementation of FormulirGeneralConsentService.
@@ -72,25 +72,24 @@ func (s *formulirGeneralConsentService) GetByID(id string) (*FormulirGeneralCons
 }
 
 // GET LIST
-func (s *formulirGeneralConsentService) GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string) ([]FormulirGeneralConsent, int64, error) {
+func (s *formulirGeneralConsentService) GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string,
+) ([]FormulirGeneralConsent, int64, error) {
+
 	var list []FormulirGeneralConsent
 	var totalRow int64
 
 	query := s.db.Model(&FormulirGeneralConsent{})
 
-	// Validasi noRm dan noRegistrasi
 	if noRm != "" && noRegistrasi == "" {
 		return nil, 0, fmt.Errorf("no registrasi tidak boleh kosong")
 	}
 
-	// Filter berdasarkan no_rm dan no_registrasi
 	if noRm != "" && noRegistrasi != "" {
 		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
 	} else if noRegistrasi != "" {
 		query = query.Where("no_registrasi = ?", noRegistrasi)
 	}
 
-	// Filter berdasarkan search
 	if search != "" {
 		searchQuery := "%" + strings.ToLower(search) + "%"
 		query = query.Where(
@@ -99,7 +98,6 @@ func (s *formulirGeneralConsentService) GetList(limit int64, offset int64, page 
 		)
 	}
 
-	// Hitung total data
 	countQuery := query.Session(&gorm.Session{})
 	if err := countQuery.Count(&totalRow).Error; err != nil {
 		return nil, 0, fmt.Errorf("gagal menghitung total data: %v", err)
@@ -121,7 +119,25 @@ func (s *formulirGeneralConsentService) GetList(limit int64, offset int64, page 
 		query = query.Limit(int(limit)).Offset(int(startIndex))
 	}
 
-	// Eksekusi query
+	if sort != "" {
+		allowedFields := map[string]bool{
+			"id": true, "id_interop": true, "flag": true, "status": true,
+			"created_at": true, "no_rm": true, "no_registrasi": true, "nama_pasien": true,
+		}
+
+		if allowedFields[sort] {
+			if order != "desc" {
+				order = "asc"
+			}
+			query = query.Order(sort + " " + order)
+		} else {
+			// fallback jika kolom tidak valid
+			query = query.Order("created_at DESC")
+		}
+	} else {
+		query = query.Order("created_at DESC")
+	}
+
 	if err := query.Find(&list).Error; err != nil {
 		return nil, 0, fmt.Errorf("gagal mengambil daftar formulir general consent: %v", err)
 	}

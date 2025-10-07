@@ -145,8 +145,10 @@ func (c *FormulirGeneralConsentController) GetList(ctx *gin.Context) {
 	search := ctx.DefaultQuery("search", "")
 	noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
 	noRm := ctx.DefaultQuery("no_rm", "")
+	sort := ctx.DefaultQuery("sort", "")
+	order := ctx.DefaultQuery("order", "")
 
-	data, totalData, err := c.service.GetList(limit, offset, page, search, noRegistrasi, noRm)
+	data, totalData, err := c.service.GetList(limit, offset, page, search, noRegistrasi, noRm, sort, order,)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{
 			"error": err.Error(),
