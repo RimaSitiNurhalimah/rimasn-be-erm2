@@ -20,11 +20,6 @@ func NewStatusPasienInstalasiRadioterapiController(service StatusPasienInstalasi
 	}
 }
 
-type ListResponse struct {
-	TotalRows int64 `json:"total_row"`
-	Data      []StatusPasienInstalasiRadioterapi `json:"data"`
-}
-
 // CREATE
 func (c *StatusPasienInstalasiRadioterapiController) Create(ctx *gin.Context) {
 	var input StatusPasienInstalasiRadioterapiCreate
@@ -137,32 +132,22 @@ func (c *StatusPasienInstalasiRadioterapiController) GetByID(ctx *gin.Context) {
 
 // GET LIST
 func (c *StatusPasienInstalasiRadioterapiController) GetList(ctx *gin.Context) {
-	limitStr := ctx.DefaultQuery("limit", "10")
-	offsetStr := ctx.DefaultQuery("offset", "0")
-	search := ctx.DefaultQuery("search", "")
-	norm := ctx.DefaultQuery("no_rm", "")
+    limit, _ := strconv.ParseInt(ctx.DefaultQuery("limit", "10"), 10, 64)
+    offset, _ := strconv.ParseInt(ctx.DefaultQuery("offset", "0"), 10, 64)
+    page, _ := strconv.ParseInt(ctx.DefaultQuery("page", "1"), 10, 64)
+    search := ctx.DefaultQuery("search", "")
     noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
-	
-	limit, err := strconv.Atoi(limitStr)
-	if err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Parameter 'limit' harus berupa angka."})
-		return
-	}
+    noRm := ctx.DefaultQuery("no_rm", "")
 
-	offset, err := strconv.Atoi(offsetStr)
-	if err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Parameter 'offset' harus berupa angka."})
-		return
-	}
+    // Ambil data dari service (3 return values)
+    data, totalData, err := c.service.GetList(limit, offset, page, search, noRegistrasi, noRm)
+    if err != nil {
+        ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+        return
+    }
 
-	list, totalRows, err := c.service.GetList(limit, offset, search, norm, noRegistrasi)
-	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal mengambil daftar data.", "detail": err.Error()})
-		return
-	}
-
-	ctx.JSON(http.StatusOK, gin.H{
-		"total_rows": totalRows,
-		"data":       list,
-	})
+    ctx.JSON(http.StatusOK, gin.H{
+        "total_row": totalData,
+        "data":      data,
+    })
 }
