@@ -39,8 +39,6 @@ func (s *pengkajianAwalPsikiatriService) Create(input *PengkajianAwalPsikiatriCr
 
 	pengkajian := &PengkajianAwalPsikiatri{
 		ID: now.Format("20060102150405"),
-
-		// Identitas Pasien
 		NamaPasien:                     input.NamaPasien,
 		NoRegistrasi:                   input.NoRegistrasi,
 		NoRM:                           input.NoRM,
@@ -190,7 +188,6 @@ func (s *pengkajianAwalPsikiatriService) Create(input *PengkajianAwalPsikiatriCr
 		RiwayatPenyakitDahuluDokter:    input.RiwayatPenyakitDahuluDokter,
 		PemeriksaanPenunjang:           input.PemeriksaanPenunjang,
 		Dirawat:                        input.Dirawat,
-
 		CreatedAt: now,
 	}
 
