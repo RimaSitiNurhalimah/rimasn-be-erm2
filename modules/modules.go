@@ -49,6 +49,8 @@ import (
 	laporanOperasiJantung "be-erm/modules/laporan_operasi_jantung"
 	laporanoperasilokalanestesijantung "be-erm/modules/laporan_operasi_lokal_anestesi_jantung"
 	laporanranapsirs "be-erm/modules/laporan_ranap_sirs"
+	laporanrl36 "be-erm/modules/laporan_rl_36"
+	laporanrl37 "be-erm/modules/laporan_rl_37"
 	laporanruangan "be-erm/modules/laporan_ruangan"
 	"be-erm/modules/mini_nutrional_assessment"
 	"be-erm/modules/order_ambulance"
@@ -310,6 +312,8 @@ func (m *modules) Init() {
 	dokterpenanggungjawabpelayanandpjpjantung.NewDokterPenanggungJawabPelayananDpjpJantungServer(api, m.db, m.nc, m.version).Init()
 	laporan_igd_sirs.NewLaporanIgdSirsServer(api, m.db, m.nc).Init()
 	laporanranapsirs.NewLaporanRanapSirsServer(api, m.db, m.nc).Init()
+	laporanrl36.NewLaporanRL36Server(api, m.db, m.nc).Init()
+	laporanrl37.NewLaporanRL37Server(api, m.db, m.nc).Init()
 	pengkajianawalkeperawatanrawatinapjantung.NewPengkajianAwalKeperawatanRawatInapJantungServer(api, m.db, m.nc).Init()
 	permintaanpemeriksaanradiologijantung.NewPermintaanPemeriksaanRadiologiJantungServer(api, m.db, m.nc).Init()
 	pengkajiannyerikomprehensif.NewPengkajianNyeriKomprehensifServer(api, m.db).Init()
