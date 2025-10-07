@@ -13,7 +13,7 @@ type CatatanEdukasiService interface {
 	UpdateCatatanEdukasi(input *CatatanEdukasiTerintegrasiPasienUpdate) (*CatatanEdukasiTerintegrasiPasien, error)
 	DeleteCatatanEdukasi(id string) error
 	GetCatatanEdukasiByID(id string) (*CatatanEdukasiTerintegrasiPasien, error)
-	GetListCatatanEdukasi(noRm string, noRegistrasi string, limit, offset, page int, search string) ([]CatatanEdukasiTerintegrasiPasien, int64, error)
+	GetListCatatanEdukasi(noRm string, tanggalLahir string, nama string, noRegistrasi string, limit, offset, page int, search string) ([]CatatanEdukasiTerintegrasiPasien, int64, error)
 	CreateTopikEdukasi(input *TopikEdukasiCreate) (*TopikEdukasi, error)
 	UpdateTopikEdukasi(input *TopikEdukasiUpdate) (*TopikEdukasi, error)
 	DeleteTopikEdukasi(input *TopikEdukasi) (*TopikEdukasi, error)
@@ -28,8 +28,6 @@ func NewCatatanEdukasiService(db *gorm.DB) CatatanEdukasiService {
 	return &catatanEdukasiService{db: db}
 }
 
-// ===================== MASTER =====================
-
 func (s *catatanEdukasiService) CreateCatatanEdukasi(input *CatatanEdukasiTerintegrasiPasienCreate) (*CatatanEdukasiTerintegrasiPasien, error) {
 	now := time.Now()
 
@@ -38,6 +36,9 @@ func (s *catatanEdukasiService) CreateCatatanEdukasi(input *CatatanEdukasiTerint
 	}
 	if input.Nama == "" {
 		return nil, fmt.Errorf("nama tidak boleh kosong")
+	}
+	if input.NoRegistrasi == "" {
+		return nil, fmt.Errorf("no registrasi tidak boleh kosong")
 	}
 
 	data := CatatanEdukasiTerintegrasiPasien{
@@ -148,20 +149,26 @@ func (s *catatanEdukasiService) GetCatatanEdukasiByID(id string) (*CatatanEdukas
 	return &data, nil
 }
 
-func (s *catatanEdukasiService) GetListCatatanEdukasi(noRm string, noRegistrasi string, limit, offset, page int, search string) ([]CatatanEdukasiTerintegrasiPasien, int64, error) {
+func (s *catatanEdukasiService) GetListCatatanEdukasi(noRm string, noRegistrasi string, nama string,tanggalLahir string, limit, offset, page int, search string) ([]CatatanEdukasiTerintegrasiPasien, int64, error) {
 	var results []CatatanEdukasiTerintegrasiPasien
 	var total int64
 
 	query := s.db.Table("erm.catatan_edukasi_terintegrasi_pasien").Model(&CatatanEdukasiTerintegrasiPasien{})
 
-	if noRm != "" {
-		query = query.Where("no_rm = ?", noRm)
-	}
-	if noRegistrasi != "" {
+	if noRm != "" && noRegistrasi != "" {
+		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+	} else if noRegistrasi != "" {
 		query = query.Where("no_registrasi = ?", noRegistrasi)
 	}
+	if tanggalLahir != "" {
+		query = query.Where("tanggal_lahir = ?", tanggalLahir)
+	}
+
+	if nama != "" {
+		query = query.Where("nama = ?", nama)
+	}
 	if search != "" {
-		query = query.Where("LOWER(nama) LIKE LOWER(?) OR LOWER(no_rm) LIKE LOWER(?)", "%"+search+"%", "%"+search+"%")
+		query = query.Where("LOWER(nama) LIKE LOWER(?) OR LOWER(no_rm) LIKE LOWER(?) OR LOWER(no_registrasi) LIKE LOWER(?)OR LOWER(tgl_lahir) LIKE LOWER(?)", "%"+search+"%", "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
 
 	if err := query.Count(&total).Error; err != nil {
@@ -283,7 +290,7 @@ func (s *catatanEdukasiService) GetListCatatanEdukasiWithTopik(noRm string, noRe
 		}
 		result = append(result, PayloadCatatanEdukasiTerintegrasi{
 			CatatanEdukasiTerintegrasiPasien: m,
-			TopikEdukasiList: details,
+			TopikEdukasiList:                 details,
 		})
 	}
 

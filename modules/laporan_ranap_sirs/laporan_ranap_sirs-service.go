@@ -182,49 +182,91 @@ func (s *LaporanRanapSirsService) getLaporanRanapSirsData(bulan, tahun int) ([]m
 			SUM(
 				CASE 
 					WHEN prj.kd_kamar IS NOT NULL AND prj.kd_kamar not in (0,77,103,108,81,76,66,67)
-					THEN (TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+					THEN (
+						CASE 
+							WHEN prj.tanggal_pulang IS NOT NULL AND prj.tanggal_pulang <> ''
+							THEN (TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+							ELSE (CURRENT_DATE - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+						END
+					)
 					ELSE 0
 				END
 			) AS jumlah_lama_dirawat,
 			SUM(
 				CASE 
 					WHEN (upper(prj.kamar) like '%VVIP%')
-					THEN (TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+					THEN (
+						CASE 
+							WHEN prj.tanggal_pulang IS NOT NULL AND prj.tanggal_pulang <> ''
+							THEN (TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+							ELSE (CURRENT_DATE - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+						END
+					)
 					ELSE 0
 				END
 			) AS kelas_vvip,
 			SUM(
 				CASE 
 					WHEN (upper(prj.kamar) like 'VIP')
-					THEN (TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+					THEN (
+						CASE 
+							WHEN prj.tanggal_pulang IS NOT NULL AND prj.tanggal_pulang <> ''
+							THEN (TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+							ELSE (CURRENT_DATE - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+						END
+					)
 					ELSE 0
 				END
 			) AS kelas_vip,
 			SUM(
 				CASE 
 					WHEN (prj.kamar like 'I' or prj.kamar like 'kelas 1' or prj.kamar like 'bad 1')
-					THEN (TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+					THEN (
+						CASE 
+							WHEN prj.tanggal_pulang IS NOT NULL AND prj.tanggal_pulang <> ''
+							THEN (TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+							ELSE (CURRENT_DATE - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+						END
+					)
 					ELSE 0
 				END
 			) AS kelas_1,
 			SUM(
 				CASE 
 					WHEN (prj.kamar like 'II' or prj.kamar like 'kelas 2' or prj.kamar like 'II A')
-					THEN (TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+					THEN (
+						CASE 
+							WHEN prj.tanggal_pulang IS NOT NULL AND prj.tanggal_pulang <> ''
+							THEN (TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+							ELSE (CURRENT_DATE - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+						END
+					)
 					ELSE 0
 				END
 			) AS kelas_2,
 			SUM(
 				CASE 
 					WHEN (prj.kamar like 'III' or prj.kamar like 'Kelas 3')
-					THEN (TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+					THEN (
+						CASE 
+							WHEN prj.tanggal_pulang IS NOT NULL AND prj.tanggal_pulang <> ''
+							THEN (TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+							ELSE (CURRENT_DATE - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+						END
+					)
 					ELSE 0
 				END
 			) AS kelas_3,
 			SUM(
 				CASE 
 					WHEN (prj.kamar like 'Khusus')
-					THEN (TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+					THEN (
+						CASE 
+							WHEN prj.tanggal_pulang IS NOT NULL AND prj.tanggal_pulang <> ''
+							THEN (TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+							ELSE (CURRENT_DATE - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+						END
+					)
 					ELSE 0
 				END
 			) AS kelas_khusus
@@ -417,6 +459,9 @@ func (s *LaporanRanapSirsService) convertSirsDataToJenisPelayananRanapData(sirsD
 			pasienAwalBulan = val
 		}
 
+		// Hitung total hari perawatan dari rincian kelas
+		totalHariPerawatan := kelasVvip + kelasVip + kelas1 + kelas2 + kelas3 + kelasKhusus
+
 		// Buat data JenisPelayananRanapData
 		jenisPelayananData := JenisPelayananRanapData{
 			No:                i + 1, // Mulai dari 1
@@ -434,7 +479,8 @@ func (s *LaporanRanapSirsService) convertSirsDataToJenisPelayananRanapData(sirsD
 				Lebih48Jam:  pasienPerempuanLebih2Hari,
 				Total:       pasienPerempuanKurang2Hari + pasienPerempuanLebih2Hari,
 			},
-			JumlahLamaDirawat: jumlahLamaDirawat,
+			JumlahLamaDirawat:   jumlahLamaDirawat,
+			JumlahHariPerawatan: totalHariPerawatan,
 			RincianHariPerawatan: RincianHariPerawatanData{
 				VVIP:        kelasVvip,
 				VIP:         kelasVip,
@@ -442,7 +488,7 @@ func (s *LaporanRanapSirsService) convertSirsDataToJenisPelayananRanapData(sirsD
 				KelasII:     kelas2,
 				KelasIII:    kelas3,
 				KelasKhusus: kelasKhusus,
-				Total:       kelasVvip + kelasVip + kelas1 + kelas2 + kelas3 + kelasKhusus,
+				Total:       totalHariPerawatan,
 			},
 		}
 
@@ -689,10 +735,10 @@ func (s *LaporanRanapSirsService) calculatePasienAkhirBulan(laporan *LaporanRana
 			continue // Skip baris TOTAL
 		}
 
-		// Formula: Pasien awal bulan + Pasien masuk - Pasien keluar hidup - Pasien keluar mati
+		// Formula sesuai Poin 13: {Pasien awal bulan + pasien masuk + pasien pindahan} - {pasien keluar hidup + pasien keluar mati (<48 jam + ≥ 48 jam) + pasien dipindahkan}
 		totalKeluarMati := laporan.Data[i].PasienLakiLakiKeluarMati.Total + laporan.Data[i].PasienPerempuanKeluarMati.Total
-		laporan.Data[i].PasienAkhirBulan = laporan.Data[i].PasienAwalBulan + laporan.Data[i].PasienMasuk -
-			laporan.Data[i].PasienKeluarHidup - totalKeluarMati
+		laporan.Data[i].PasienAkhirBulan = laporan.Data[i].PasienAwalBulan + laporan.Data[i].PasienMasuk + laporan.Data[i].PasienPindahan -
+			laporan.Data[i].PasienKeluarHidup - totalKeluarMati - laporan.Data[i].Dipindahkan
 
 		// Update total untuk pasien keluar mati
 		laporan.Data[i].PasienLakiLakiKeluarMati.Total = laporan.Data[i].PasienLakiLakiKeluarMati.Kurang48Jam + laporan.Data[i].PasienLakiLakiKeluarMati.Lebih48Jam

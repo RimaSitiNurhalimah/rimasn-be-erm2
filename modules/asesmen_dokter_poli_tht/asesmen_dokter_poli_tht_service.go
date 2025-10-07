@@ -13,7 +13,7 @@ import (
 type AsesmenDokterPoliThtService interface {
 	Create(asesmen *AsesmenDokterPoliTht) error
 	GetByID(id string) (*AsesmenDokterPoliTht, error)
-	GetList(limit int64, offset int64, page int64, sort string, order string, search string, noRm string, noRegistrasi string, nama string) ([]AsesmenDokterPoliTht, int64)
+	GetList(limit int64, offset int64, page int64, sort string, order string, search string, tanggalLahir string, noRm string, noRegistrasi string, nama string) ([]AsesmenDokterPoliTht, int64)
 	Update(asesmen *AsesmenDokterPoliTht) error
 	Delete(id string) error
 }
@@ -31,9 +31,6 @@ func NewAsesmenDokterPoliThtService(db *gorm.DB, nc *nats.Conn) AsesmenDokterPol
 }
 
 func (s *asesmenDokterPoliThtService) Create(asesmen *AsesmenDokterPoliTht) error {
-	if asesmen.ID == "" {
-		return fmt.Errorf("ID tidak boleh kosong")
-	}
 	if err := s.db.Create(&asesmen).Error; err != nil {
 		return fmt.Errorf("gagal menyimpan data asesmen: %v", err)
 	}
@@ -50,7 +47,7 @@ func (s *asesmenDokterPoliThtService) GetByID(id string) (*AsesmenDokterPoliTht,
 	return &asesmen, nil
 }
 
-func (s *asesmenDokterPoliThtService) GetList(limit int64, offset int64, page int64, sort string, order string, search string, noRm string, noRegistrasi string, nama string) ([]AsesmenDokterPoliTht, int64) {
+func (s *asesmenDokterPoliThtService) GetList(limit int64, offset int64, page int64, sort string, order string, tanggalLahir string, search string, noRm string, noRegistrasi string, nama string) ([]AsesmenDokterPoliTht, int64) {
 	var asesmenList []AsesmenDokterPoliTht
 	var totalData int64
 
@@ -63,21 +60,25 @@ func (s *asesmenDokterPoliThtService) GetList(limit int64, offset int64, page in
 			"LOWER(id) LIKE ? OR "+
 				"LOWER(no_rm) LIKE ? OR "+
 				"LOWER(no_registrasi) LIKE ? OR "+
-				"LOWER(nama) LIKE ?",
-			searchQuery, searchQuery, searchQuery, searchQuery,
+				"LOWER(nama) LIKE ? OR "+
+				"LOWER(tanggal_lahir) LIKE ?",
+			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery,
 		)
 	}
 
 	// Filter parameter spesifik
-	if noRm != "" {
-		query = query.Where("TRIM(no_rm) = TRIM(?)", noRm)
-	}
-	if noRegistrasi != "" {
-		query = query.Where("TRIM(no_registrasi) = TRIM(?)", noRegistrasi)
+	if noRm != "" && noRegistrasi != "" {
+		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+	} else if noRegistrasi != "" {
+		query = query.Where("no_registrasi = ?", noRegistrasi)
 	}
 	if nama != "" {
 		query = query.Where("LOWER(nama) LIKE ?", "%"+strings.ToLower(nama)+"%")
 	}
+	if tanggalLahir  != "" {
+		query = query.Where("tanggal_lahir  = ?", tanggalLahir )
+	}
+
 
 	// Hitung total data
 	if err := query.Count(&totalData).Error; err != nil {
@@ -91,7 +92,7 @@ func (s *asesmenDokterPoliThtService) GetList(limit int64, offset int64, page in
 	// Sorting
 	if sort != "" {
 		allowedFields := map[string]bool{
-			"id": true, "nama": true, "no_rm": true, "no_registrasi": true,
+			"id": true, "nama": true, "no_rm": true, "no_registrasi": true, "tanggal_lahir": true,
 		}
 		if allowedFields[sort] {
 			if order != "desc" {
@@ -100,7 +101,7 @@ func (s *asesmenDokterPoliThtService) GetList(limit int64, offset int64, page in
 			query = query.Order(sort + " " + order)
 		}
 	} else {
-		query = query.Order("created_at desc")
+		query = query.Order("tanggal_lahir desc")
 	}
 
 	// Pagination

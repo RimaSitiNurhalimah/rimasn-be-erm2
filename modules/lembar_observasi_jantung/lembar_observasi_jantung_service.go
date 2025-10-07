@@ -13,7 +13,7 @@ import (
 type LembarObservasiJantungService interface {
 	Create(data *LembarObservasiJantung) error
 	GetByID(id string) (*LembarObservasiJantung, error)
-	GetList(limit int64, offset int64, page int64, sort string, order string, search string, namaPasien string, noRm string, tanggal string, noRegistrasi string) ([]LembarObservasiJantung, int64)
+	GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tanggal string, noRegistrasi string) ([]LembarObservasiJantung, int64)
 	Update(data *LembarObservasiJantung) error
 	Delete(id string) error
 }
@@ -33,9 +33,15 @@ func NewLembarObservasiJantungService(db *gorm.DB, nc *nats.Conn) LembarObservas
 
 // Create
 func (s *lembarObservasiJantungService) Create(data *LembarObservasiJantung) error {
-	if data.ID == "" {
-		return fmt.Errorf("ID tidak boleh kosong")
-	}
+	// var existingOrder LembarObservasiJantung
+    // if err := s.db.Table("erm.lembar_observasi_jantung").
+    //     Where("no_registrasi = ? AND tanggal = ?", data.NoRegistrasi, data.Tanggal).
+    //     First(&existingOrder).Error; err == nil {
+    //     return fmt.Errorf(
+    //         "lembar observasi jantung dengan nomor registrasi %s pada tanggal %s sudah ada",
+    //         data.NoRegistrasi, data.Tanggal,
+    //     )
+    // }
 	if err := s.db.Create(&data).Error; err != nil {
 		return fmt.Errorf("gagal menyimpan data: %v", err)
 	}
@@ -54,9 +60,7 @@ func (s *lembarObservasiJantungService) GetByID(id string) (*LembarObservasiJant
 }
 
 // GetList
-func (s *lembarObservasiJantungService) GetList(
-	limit int64, offset int64, page int64, sort string, order string,
-	search string, namaPasien string, noRm string, tanggal string, noRegistrasi string,
+func (s *lembarObservasiJantungService) GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tanggal string, noRegistrasi string,
 ) ([]LembarObservasiJantung, int64) {
 	var list []LembarObservasiJantung
 	var total int64
@@ -67,23 +71,23 @@ func (s *lembarObservasiJantungService) GetList(
 	if search != "" {
 		searchQuery := "%" + strings.ToLower(search) + "%"
 		query = query.Where(
-			"LOWER(id) LIKE ? OR LOWER(nama_pasien) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ? OR LOWER(tanggal) LIKE ?",
+			"LOWER(id) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ? OR LOWER(tanggal) LIKE ?",
 			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery,
 		)
 	}
 
-	// Filters
-	if namaPasien != "" {
-		query = query.Where("LOWER(nama_pasien) LIKE ?", "%"+strings.ToLower(namaPasien)+"%")
+	if nama != "" {
+		query = query.Where("LOWER(nama) LIKE ?", "%"+strings.ToLower(nama)+"%")
 	}
-	if noRm != "" {
-		query = query.Where("TRIM(no_rm) = TRIM(?)", noRm)
-	}
+	
 	if tanggal != "" {
 		query = query.Where("tanggal = ?", tanggal)
 	}
-	if noRegistrasi != "" {
-		query = query.Where("TRIM(no_registrasi) = TRIM(?)", noRegistrasi)
+
+	if noRm != "" && noRegistrasi != "" {
+		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+	} else if noRegistrasi != "" {
+		query = query.Where("no_registrasi = ?", noRegistrasi)
 	}
 
 	// Count total
