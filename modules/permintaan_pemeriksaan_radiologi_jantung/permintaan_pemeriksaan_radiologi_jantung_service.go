@@ -126,7 +126,7 @@ func (s *permintaanPemeriksaanRadiologiJantungService) GetList(limit int64, offs
 
 // Update
 func (s *permintaanPemeriksaanRadiologiJantungService) Update(permintaan *PermintaanPemeriksaanRadiologiJantung) error {
-	if err := s.db.Model(&PermintaanPemeriksaanRadiologiJantung{}).Where("no_registrasi = ?", permintaan.NoRegistrasi).Updates(permintaan).Error; err != nil {
+	if err := s.db.Model(&PermintaanPemeriksaanRadiologiJantung{}).Where("id = ?", permintaan.ID).Updates(permintaan).Error; err != nil {
 		return fmt.Errorf("gagal memperbarui PermintaanPemeriksaanRadiologiJantungService: %v", err)
 	}
 	return nil

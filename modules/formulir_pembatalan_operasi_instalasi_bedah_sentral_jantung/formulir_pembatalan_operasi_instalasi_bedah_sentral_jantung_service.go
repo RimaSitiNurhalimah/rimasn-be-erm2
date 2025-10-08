@@ -128,7 +128,7 @@ func (s *formulirPembatalanOperasiInstalasiBedahSentralJantungService) GetList(l
 
 // Update
 func (s *formulirPembatalanOperasiInstalasiBedahSentralJantungService) Update(formulir *FormulirPembatalanOperasiInstalasiBedahSentralJantung) error {
-	if err := s.db.Model(&FormulirPembatalanOperasiInstalasiBedahSentralJantung{}).Where("no_registrasi = ?", formulir.NoRegistrasi).Updates(formulir).Error; err != nil {
+	if err := s.db.Model(&FormulirPembatalanOperasiInstalasiBedahSentralJantung{}).Where("id = ?", formulir.ID).Updates(formulir).Error; err != nil {
 		return fmt.Errorf("gagal memperbarui FormulirPembatalanOperasiInstalasiBedahSentralJantungService: %v", err)
 	}
 	return nil

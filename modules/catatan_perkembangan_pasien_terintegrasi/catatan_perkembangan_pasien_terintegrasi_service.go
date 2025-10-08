@@ -123,7 +123,7 @@ func (s *catatanPerkembanganPasienTerintegrasiService) GetList(limit int64, offs
 
 // Update
 func (s *catatanPerkembanganPasienTerintegrasiService) Update(catatan *CatatanPerkembanganPasienTerintegrasi) error {
-	if err := s.db.Model(&CatatanPerkembanganPasienTerintegrasi{}).Where("no_registrasi = ?", catatan.NoRegistrasi).Updates(catatan).Error; err != nil {
+	if err := s.db.Model(&CatatanPerkembanganPasienTerintegrasi{}).Where("id = ?", catatan.ID).Updates(catatan).Error; err != nil {
 		return fmt.Errorf("gagal memperbarui CatatanPerkembanganPasienTerintegrasiService: %v", err)
 	}
 	return nil

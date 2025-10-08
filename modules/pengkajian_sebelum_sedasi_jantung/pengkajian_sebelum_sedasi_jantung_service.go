@@ -120,7 +120,7 @@ func (s *pengkajianSebelumSedasiJantungService) GetList(limit int64, offset int6
 
 // Update
 func (s *pengkajianSebelumSedasiJantungService) Update(pengkajian *PengkajianSebelumSedasiJantung) error {
-	if err := s.db.Model(&PengkajianSebelumSedasiJantung{}).Where("no_registrasi = ?", pengkajian.NoRegistrasi).Updates(pengkajian).Error; err != nil {
+	if err := s.db.Model(&PengkajianSebelumSedasiJantung{}).Where("id = ?", pengkajian.ID).Updates(pengkajian).Error; err != nil {
 		return fmt.Errorf("gagal memperbarui PengkajianSebelumSedasiJantungService: %v", err)
 	}
 	return nil

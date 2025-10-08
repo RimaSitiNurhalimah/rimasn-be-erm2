@@ -139,7 +139,7 @@ func (s *pengkajianPasienTiroidService) GetList(limit int64, offset int64, page 
 }
 
 func (s *pengkajianPasienTiroidService) Update(pengkajian *PengkajianPasienTiroid) error {
-	if err := s.db.Model(&PengkajianPasienTiroid{}).Where("no_registrasi = ?", pengkajian.NoRegistrasi).Updates(pengkajian).Error; err != nil {
+	if err := s.db.Model(&PengkajianPasienTiroid{}).Where("id = ?", pengkajian.ID).Updates(pengkajian).Error; err != nil {
 		return fmt.Errorf("gagal memperbarui pengkajianPasienTiroidService: %v", err)
 	}
 	return nil

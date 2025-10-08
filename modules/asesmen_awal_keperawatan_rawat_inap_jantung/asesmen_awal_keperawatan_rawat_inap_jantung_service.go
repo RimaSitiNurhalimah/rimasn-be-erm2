@@ -111,7 +111,7 @@ func (s *asesmenAwalKeperawatanRawatInapJantungService) GetList(limit, offset, p
 
 
 func (s *asesmenAwalKeperawatanRawatInapJantungService) Update(asesmen *AsesmenAwalKeperawatanRawatInapJantung) error {
-	if err := s.db.Model(&AsesmenAwalKeperawatanRawatInapJantung{}).Where("no_registrasi = ?", asesmen.NoRegistrasi).Updates(asesmen).Error; err != nil {
+	if err := s.db.Model(&AsesmenAwalKeperawatanRawatInapJantung{}).Where("id = ?", asesmen.ID).Updates(asesmen).Error; err != nil {
 		return fmt.Errorf("gagal memperbarui AsesmenAwalKeperawatanRawatInapJantungService: %v", err)
 	}
 	return nil

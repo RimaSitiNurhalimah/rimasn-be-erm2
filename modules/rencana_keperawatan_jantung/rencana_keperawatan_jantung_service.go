@@ -137,7 +137,7 @@ func (s *rencanaKeperawatanJantungService) GetList(limit int64, offset int64, pa
 
 // Update
 func (s *rencanaKeperawatanJantungService) Update(rencana *RencanaKeperawatanJantung) error {
-	if err := s.db.Model(&RencanaKeperawatanJantung{}).Where("no_registrasi = ?", rencana.NoRegistrasi).Updates(rencana).Error; err != nil {
+	if err := s.db.Model(&RencanaKeperawatanJantung{}).Where("id = ?", rencana.ID).Updates(rencana).Error; err != nil { 
 		return fmt.Errorf("gagal memperbarui RencanaKeperawatanJantung: %v", err)
 	}
 	return nil
