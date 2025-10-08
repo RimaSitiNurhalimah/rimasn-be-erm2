@@ -40,6 +40,7 @@ import (
 	"be-erm/modules/formulir_rujukan_pindah_penderitaan_tb"
 	"be-erm/modules/hasil_pemeriksaan_laboratorium"
 	hasilpemeriksaanobgynmcu "be-erm/modules/hasil_pemeriksaan_obgyn_mcu"
+	hasilpemeriksaanbedahmcu "be-erm/modules/hasil_pemeriksaaan_bedah_mcu"
 	screeningtbanak "be-erm/modules/hasil_pemeriksaan_screaning_tb_anak"
 	informedconsent "be-erm/modules/informed_consent"
 	"be-erm/modules/laporan_icd_10"
@@ -335,6 +336,7 @@ func (m *modules) Init() {
 	resumemedisjantung.NewResumeMedisJantungServer(api, m.db).Init()
 	asesmenkeperawataninstalasigawatdarurat.NewAsesmenKeperawatanInstalasiGawatDaruratServer(api, m.db).Init()
 	hasilpemeriksaanobgynmcu.NewHasilPemeriksaanObgynMcuServer(api, m.db, m.nc).Init()
+	hasilpemeriksaanbedahmcu.NewHasilPemeriksaanBedahMcuServer(api, m.db, m.nc).Init()
 }
 
 type Version interface {
@@ -437,6 +439,7 @@ func (v *version) Run() {
 			&asesmenkeperawataninstalasigawatdarurat.AsesmenKeperawatanInstalasiGawatDarurat{},
 			&resumemedisjantung.ResumeMedisJantung{},
 			&hasilpemeriksaanobgynmcu.HasilPemeriksaanObgynMcu{},
+			&hasilpemeriksaanbedahmcu.HasilPemeriksaanBedahMcu{},
 		)
 		if err != nil {
 			log.Printf("Failed to auto migrate: %v", err)
