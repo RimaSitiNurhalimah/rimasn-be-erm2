@@ -17,23 +17,23 @@ type DokterPenanggungJawabPelayananDpjpJantungService interface {
 	Delete(id string) error
 }
 
-type dokterPenanggungJawabPelayananDpjpJantung struct {
+type dokterPenanggungJawabPelayananDpjpJantungService struct {
 	db *gorm.DB
 	nc *nats.Conn
 }
 
 func NewDokterPenanggungJawabPelayananDpjpJantungService(db *gorm.DB, nc *nats.Conn) DokterPenanggungJawabPelayananDpjpJantungService {
-	return &dokterPenanggungJawabPelayananDpjpJantung{db: db, nc: nc}
+	return &dokterPenanggungJawabPelayananDpjpJantungService{db: db, nc: nc}
 }
 
-func (s *dokterPenanggungJawabPelayananDpjpJantung) Create(data *DokterPenanggungJawabPelayananDpjpJantung) error {
+func (s *dokterPenanggungJawabPelayananDpjpJantungService) Create(data *DokterPenanggungJawabPelayananDpjpJantung) error {
 	if err := s.db.Create(data).Error; err != nil {
 		return fmt.Errorf("gagal menyimpan data: %v", err)
 	}
 	return nil
 }
 
-func (s *dokterPenanggungJawabPelayananDpjpJantung) GetByID(id string) (*DokterPenanggungJawabPelayananDpjpJantung, error) {
+func (s *dokterPenanggungJawabPelayananDpjpJantungService) GetByID(id string) (*DokterPenanggungJawabPelayananDpjpJantung, error) {
 	var data DokterPenanggungJawabPelayananDpjpJantung
 	if err := s.db.Where("TRIM(id) = TRIM(?)", strings.TrimSpace(id)).First(&data).Error; err != nil {
 		return nil, fmt.Errorf("data dengan ID %s tidak ditemukan", id)
@@ -41,7 +41,7 @@ func (s *dokterPenanggungJawabPelayananDpjpJantung) GetByID(id string) (*DokterP
 	return &data, nil
 }
 
-func (s *dokterPenanggungJawabPelayananDpjpJantung) GetList(limit, offset, page int64, sort, order, search, nama, noRm, tglLahir, noRegistrasi string) ([]DokterPenanggungJawabPelayananDpjpJantung, int64) {
+func (s *dokterPenanggungJawabPelayananDpjpJantungService) GetList(limit, offset, page int64, sort, order, search, nama, noRm, tglLahir, noRegistrasi string) ([]DokterPenanggungJawabPelayananDpjpJantung, int64) {
 	var list []DokterPenanggungJawabPelayananDpjpJantung
 	var total int64
 	query := s.db.Model(&DokterPenanggungJawabPelayananDpjpJantung{})
@@ -94,14 +94,14 @@ func (s *dokterPenanggungJawabPelayananDpjpJantung) GetList(limit, offset, page 
 	return list, total
 }
 
-func (s *dokterPenanggungJawabPelayananDpjpJantung) Update(data *DokterPenanggungJawabPelayananDpjpJantung) error {
-	if err := s.db.Save(data).Error; err != nil {
-		return fmt.Errorf("gagal memperbarui data: %v", err)
+func (s *dokterPenanggungJawabPelayananDpjpJantungService) Update(dokter *DokterPenanggungJawabPelayananDpjpJantung) error {
+	if err := s.db.Model(&DokterPenanggungJawabPelayananDpjpJantung{}).Where("no_registrasi = ?", dokter.NoRegistrasi).Updates(dokter).Error; err != nil {
+		return fmt.Errorf("gagal memperbarui DokterPenanggungJawabPelayananDpjpJantungService: %v", err)
 	}
 	return nil
 }
 
-func (s *dokterPenanggungJawabPelayananDpjpJantung) Delete(id string) error {
+func (s *dokterPenanggungJawabPelayananDpjpJantungService) Delete(id string) error {
 	if err := s.db.Where("TRIM(id) = TRIM(?)", strings.TrimSpace(id)).Delete(&DokterPenanggungJawabPelayananDpjpJantung{}).Error; err != nil {
 		return fmt.Errorf("gagal menghapus data: %v", err)
 	}

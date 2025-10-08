@@ -128,12 +128,13 @@ func (s *cheklistPlanningBrakhiterapiService) GetList(limit int64, offset int64,
 }
 
 // Update
-func (s *cheklistPlanningBrakhiterapiService) Update(data *CheklistPlanningBrakhiterapi) error {
-	if err := s.db.Save(&data).Error; err != nil {
-		return fmt.Errorf("gagal memperbarui data: %v", err)
+func (s *cheklistPlanningBrakhiterapiService) Update(cheklist *CheklistPlanningBrakhiterapi) error {
+	if err := s.db.Model(&CheklistPlanningBrakhiterapi{}).Where("no_registrasi = ?", cheklist.NoRegistrasi).Updates(cheklist).Error; err != nil {
+		return fmt.Errorf("gagal memperbarui CheklistPlanningBrakhiterapiService: %v", err)
 	}
 	return nil
 }
+
 
 // Delete
 func (s *cheklistPlanningBrakhiterapiService) Delete(id string) error {

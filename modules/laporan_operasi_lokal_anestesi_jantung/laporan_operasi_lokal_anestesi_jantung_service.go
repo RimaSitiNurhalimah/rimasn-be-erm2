@@ -17,23 +17,23 @@ type LaporanOperasiLokalAnestesiJantungService interface {
 	Delete(id string) error
 }
 
-type laporanOperasiLokalAnestesiJantung struct {
+type laporanOperasiLokalAnestesiJantungService struct {
 	db *gorm.DB
 	nc *nats.Conn
 }
 
 func NewLaporanOperasiLokalAnestesiJantungService(db *gorm.DB, nc *nats.Conn) LaporanOperasiLokalAnestesiJantungService {
-	return &laporanOperasiLokalAnestesiJantung{db: db, nc: nc}
+	return &laporanOperasiLokalAnestesiJantungService{db: db, nc: nc}
 }
 
-func (s *laporanOperasiLokalAnestesiJantung) Create(data *LaporanOperasiLokalAnestesiJantung) error {
+func (s *laporanOperasiLokalAnestesiJantungService) Create(data *LaporanOperasiLokalAnestesiJantung) error {
 	if err := s.db.Create(data).Error; err != nil {
 		return fmt.Errorf("gagal menyimpan data: %v", err)
 	}
 	return nil
 }
 
-func (s *laporanOperasiLokalAnestesiJantung) GetByID(id string) (*LaporanOperasiLokalAnestesiJantung, error) {
+func (s *laporanOperasiLokalAnestesiJantungService) GetByID(id string) (*LaporanOperasiLokalAnestesiJantung, error) {
 	var data LaporanOperasiLokalAnestesiJantung
 	if err := s.db.Where("TRIM(id) = TRIM(?)", strings.TrimSpace(id)).First(&data).Error; err != nil {
 		return nil, fmt.Errorf("data dengan ID %s tidak ditemukan", id)
@@ -41,7 +41,7 @@ func (s *laporanOperasiLokalAnestesiJantung) GetByID(id string) (*LaporanOperasi
 	return &data, nil
 }
 
-func (s *laporanOperasiLokalAnestesiJantung) GetList(limit, offset, page int64, sort, order, search, namaPasien, noRm, tanggalMasuk, noRegistrasi string) ([]LaporanOperasiLokalAnestesiJantung, int64) {
+func (s *laporanOperasiLokalAnestesiJantungService) GetList(limit, offset, page int64, sort, order, search, namaPasien, noRm, tanggalMasuk, noRegistrasi string) ([]LaporanOperasiLokalAnestesiJantung, int64) {
 	var list []LaporanOperasiLokalAnestesiJantung
 	var total int64
 	query := s.db.Model(&LaporanOperasiLokalAnestesiJantung{})
@@ -94,14 +94,14 @@ func (s *laporanOperasiLokalAnestesiJantung) GetList(limit, offset, page int64, 
 	return list, total
 }
 
-func (s *laporanOperasiLokalAnestesiJantung) Update(data *LaporanOperasiLokalAnestesiJantung) error {
-	if err := s.db.Save(data).Error; err != nil {
-		return fmt.Errorf("gagal memperbarui data: %v", err)
+func (s *laporanOperasiLokalAnestesiJantungService) Update(laporan *LaporanOperasiLokalAnestesiJantung) error {
+	if err := s.db.Model(&LaporanOperasiLokalAnestesiJantung{}).Where("no_registrasi = ?", laporan.NoRegistrasi).Updates(laporan).Error; err != nil {
+		return fmt.Errorf("gagal memperbarui LaporanOperasiLokalAnestesiJantung: %v", err)
 	}
 	return nil
 }
 
-func (s *laporanOperasiLokalAnestesiJantung) Delete(id string) error {
+func (s *laporanOperasiLokalAnestesiJantungService) Delete(id string) error {
 	if err := s.db.Where("TRIM(id) = TRIM(?)", strings.TrimSpace(id)).Delete(&LaporanOperasiLokalAnestesiJantung{}).Error; err != nil {
 		return fmt.Errorf("gagal menghapus data: %v", err)
 	}

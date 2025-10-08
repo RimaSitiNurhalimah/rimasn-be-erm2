@@ -141,12 +141,14 @@ func (s *pengkajianRawatJalanMataService) GetList(limit int64, offset int64, pag
 	return pengkajianList, totalData
 }
 
+
 func (s *pengkajianRawatJalanMataService) Update(pengkajian *PengkajianRawatJalanMata) error {
-	if err := s.db.Save(&pengkajian).Error; err != nil {
-		return fmt.Errorf("gagal memperbarui data pengkajian: %v", err)
+	if err := s.db.Model(&PengkajianRawatJalanMata{}).Where("no_registrasi = ?", pengkajian.NoRegistrasi).Updates(pengkajian).Error; err != nil {
+		return fmt.Errorf("gagal memperbarui PengkajianRawatJalanMataService: %v", err)
 	}
 	return nil
 }
+
 
 func (s *pengkajianRawatJalanMataService) Delete(id string) error {
 	var pengkajian PengkajianRawatJalanMata
