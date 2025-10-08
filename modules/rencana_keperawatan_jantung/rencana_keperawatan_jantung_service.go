@@ -96,10 +96,15 @@ func (s *rencanaKeperawatanJantungService) GetList(limit int64, offset int64, pa
 		query = query.Where("diagnosis_keperawatan = ?", diagnosisKeperawatan)
 	}
 
+	if err := query.Count(&total).Error; err != nil {
+		log.Printf("Gagal menghitung total data: %v", err)
+		return nil, 0
+	}
+    
 	if total == 0 {
 		return []RencanaKeperawatanJantung{}, 0
 	}
-
+    
 	if sort != "" {
 		allowedFields := map[string]bool{
 			"id": true, "nama": true, "no_rm": true, "no_registrasi": true, "tanggal": true, "diagnosis_keperawatan": true, "tujuan": true, "rencana_tindakan_keperawatan": true,
