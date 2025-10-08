@@ -61,7 +61,9 @@ func (c *AsesmenPopulasiTertentuController) Create(ctx *gin.Context) {
 		TanggalAsesmen:												 input.TanggalAsesmen,
 		JamAsesmen:													 input.JamAsesmen,
 		PerawatAsesor:												 input.PerawatAsesor,
+		KdPerawatAsesor:                                             input.KdPerawatAsesor,
 		Dpjp: 														 input.Dpjp,
+		KdDpjp:                                                      input.KdDpjp,
 	}
 
 	newAsesmen, err := c.service.Create(asesmenpopulasitertentu)

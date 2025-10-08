@@ -38,7 +38,9 @@ type AsesmenPopulasiTertentu struct {
 	TanggalAsesmen 											string    `json:"tanggal_asesmen" gorm:"type:varchar(255)"`
 	JamAsesmen 												string    `json:"jam_asesmen" gorm:"type:varchar(255)"`
 	PerawatAsesor 											string    `json:"perawat_asesor" gorm:"type:varchar(255)"`
+	KdPerawatAsesor											int       `json:"kd_perawat_asesor" gorm:"type:int"`
 	Dpjp 													string    `json:"dpjp" gorm:"type:varchar(255)"`
+	KdDpjp													int       `json:"kd_dpjp" gorm:"type:varchar(255)"`
 	CreatedAt 												time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt 												time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -74,7 +76,9 @@ type AsesmenPopulasiTertentuCreate struct {
 	TanggalAsesmen 											string `json:"tanggal_asesmen"`
 	JamAsesmen 												string `json:"jam_asesmen"`
 	PerawatAsesor 											string `json:"perawat_asesor"`
+	KdPerawatAsesor											int    `json:"kd_perawat_asesor"`
 	Dpjp 													string `json:"dpjp"`
+	KdDpjp													int    `json:"kd_dpjp"`
 }
 
 type AsesmenPopulasiTertentuUpdate struct {
@@ -109,6 +113,9 @@ type AsesmenPopulasiTertentuUpdate struct {
 	TanggalAsesmen 											string `json:"tanggal_asesmen"`
 	JamAsesmen 												string `json:"jam_asesmen"`
 	PerawatAsesor 											string `json:"perawat_asesor"`
+	KdPerawatAsesor											int    `json:"kd_perawat_asesor"`
 	Dpjp 													string `json:"dpjp"`
+	KdDpjp													int    `json:"kd_dpjp"`
+
 }
 
