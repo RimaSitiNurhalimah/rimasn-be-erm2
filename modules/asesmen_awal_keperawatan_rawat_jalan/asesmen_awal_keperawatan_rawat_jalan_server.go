@@ -28,22 +28,24 @@ func (s *AsesmenAwalKeperawatanRawatJalanServer) Init() {
 		log.Fatal("Cannot load config:", err)
 	}
 
-	// auto migrate tabel
+	// Auto migrate entity
 	if configEnv.IsMigrate == "Y" {
 		if err := s.db.AutoMigrate(&AsesmenAwalKeperawatanRawatJalan{}); err != nil {
 			log.Printf("Failed to auto migrate AsesmenAwalKeperawatanRawatJalan: %v", err)
 		}
 	}
 
-	// inisialisasi service dan controller
-	asesmenService := NewAsesmenAwalKeperawatanRawatJalanService(s.db)
-	asesmenController := NewAsesmenAwalKeperawatanRawatJalanController(asesmenService)
+	// init service dan controller
+	service := NewAsesmenAwalKeperawatanRawatJalanService(s.db)
+	controller := NewAsesmenAwalKeperawatanRawatJalanController(service)
 
-	// definisi route
-	asesmenRouter := s.router.Group(s.version + "/asesmen-awal-keperawatan-rawat-jalan")
-	asesmenRouter.POST("/create", asesmenController.Create)
-	asesmenRouter.PUT("/update", asesmenController.Update)
-	asesmenRouter.DELETE("/delete/:id", asesmenController.Delete)
-	asesmenRouter.GET("/get-by-id/:id", asesmenController.GetByID)
-	asesmenRouter.GET("/get-list", asesmenController.GetList)
+	// define API routes
+	asesmenRoute := s.router.Group(s.version + "/asesmen-awal-keperawatan-rawat-jalan")
+	{
+		asesmenRoute.POST("/create", controller.Create)
+		asesmenRoute.PUT("/update", controller.Update)
+		asesmenRoute.DELETE("/delete/:id", controller.Delete)
+		asesmenRoute.GET("/get-by-id/:id", controller.GetByID)
+		asesmenRoute.GET("/get-list", controller.GetList)
+	}
 }

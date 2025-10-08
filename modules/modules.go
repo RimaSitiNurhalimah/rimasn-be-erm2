@@ -149,6 +149,7 @@ import (
 	suratmasukkeperawatan "be-erm/modules/surat_masuk_keperawatan"
 	suratpemeriksaanmata "be-erm/modules/surat_pemeriksaan_mata"
 	suratpengembalianpasienselesairadiasi "be-erm/modules/surat_pengembalian_pasien_selesai_radiasi"
+	hasilpemeriksaanspirometrimcu "be-erm/modules/hasil_pemeriksaan_spirometri_mcu"
 	"be-erm/modules/tindakan"
 	tindakan_perawat_v01 "be-erm/modules/tindakan_perawat_v01"
 	triase_v01 "be-erm/modules/triase_v01"
@@ -286,7 +287,7 @@ func (m *modules) Init() {
 	suratpemeriksaanmata.NewSuratPemeriksaanMataServer(api, m.db).Init()
 	permintaan_makanan.NewPermintaanMakananServer(api, m.db).Init()
 	laporan_icd_10.NewLaporanIcd10Server(api, m.db, m.config).Init()
-	pengkajianobgin.NewPengkajianobginServer(api, m.db).Init()
+	pengkajianobgin.NewPengkajianObginServer(api, m.db).Init()
 	pengkajianrawatjalanmata.NewPengkajianRawatJalanMataServer(api, m.db, m.nc).Init()
 	asesmenpopulasikhususgangguanemosional.NewAsesmenPopulasiKhususGangguanEmosionalServer(api, m.db).Init()
 	permintaanpemeriksaanradiologi.NewPermintaanPemeriksaanRadiologiServer(api, m.db).Init()
@@ -329,6 +330,7 @@ func (m *modules) Init() {
 	formpenandalokasioperasipria.NewFormPenandaLokasiOperasiPriaServer(api, m.db).Init()
 	resumemedisjantung.NewResumeMedisJantungServer(api, m.db).Init()
 	asesmenkeperawataninstalasigawatdarurat.NewAsesmenKeperawatanInstalasiGawatDaruratServer(api, m.db).Init()
+	hasilpemeriksaanspirometrimcu.NewHasilPemeriksaanSpirometriMCUServer(api, m.db).Init()
 }
 
 type Version interface {
@@ -430,6 +432,7 @@ func (v *version) Run() {
 			&formpenandalokasioperasipria.FormPenandaLokasiOperasiPria{},
 			&asesmenkeperawataninstalasigawatdarurat.AsesmenKeperawatanInstalasiGawatDarurat{},
 			&resumemedisjantung.ResumeMedisJantung{},
+			&hasilpemeriksaanspirometrimcu.HasilPemeriksaanSpirometriMCU{},
 		)
 		if err != nil {
 			log.Printf("Failed to auto migrate: %v", err)

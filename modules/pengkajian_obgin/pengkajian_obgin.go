@@ -1,4 +1,4 @@
-package PengkajianObgin
+package pengkajianobgin
 
 import "time"
 
