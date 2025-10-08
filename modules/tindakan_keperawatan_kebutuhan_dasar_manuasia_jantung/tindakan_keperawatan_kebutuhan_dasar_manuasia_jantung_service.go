@@ -102,7 +102,7 @@ func (s *tindakanKeperawatanKebutuhanDasarManusiaJantungService) GetList(limit, 
 }
 
 func (s *tindakanKeperawatanKebutuhanDasarManusiaJantungService) Update(tindakan *TindakanKeperawatanKebutuhanDasarManusiaJantung) error {
-	if err := s.db.Model(&TindakanKeperawatanKebutuhanDasarManusiaJantung{}).Where("no_registrasi = ?", tindakan.NoRegistrasi).Updates(tindakan).Error; err != nil {
+	if err := s.db.Model(&TindakanKeperawatanKebutuhanDasarManusiaJantung{}).Where("id = ?", tindakan.ID).Updates(tindakan).Error; err != nil {
 		return fmt.Errorf("gagal memperbarui TindakanKeperawatanKebutuhanDasarManusiaJantungServer: %v", err)
 	}
 	return nil

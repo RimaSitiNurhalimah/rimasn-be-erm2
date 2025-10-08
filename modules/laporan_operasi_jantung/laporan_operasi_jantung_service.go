@@ -119,7 +119,7 @@ func (s *laporanOperasiJantungService) GetList(limit int64, offset int64, page i
 
 // Update
 func (s *laporanOperasiJantungService) Update(laporan *LaporanOperasiJantung) error {
-	if err := s.db.Model(&LaporanOperasiJantung{}).Where("no_registrasi = ?", laporan.NoRegistrasi).Updates(laporan).Error; err != nil {
+	if err := s.db.Model(&LaporanOperasiJantung{}).Where("id = ?", laporan.ID).Updates(laporan).Error; err != nil {
 		return fmt.Errorf("gagal memperbarui LaporanOperasiJantungService: %v", err)
 	}
 	return nil

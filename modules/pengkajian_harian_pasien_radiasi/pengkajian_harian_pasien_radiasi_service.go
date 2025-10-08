@@ -127,7 +127,7 @@ var list []PengkajianHarianPasienRadiasi
 
 // Update
 func (s *pengkajianHarianPasienRadiasiService) Update(pengkajian *PengkajianHarianPasienRadiasi) error {
-	if err := s.db.Model(&PengkajianHarianPasienRadiasi{}).Where("no_registrasi = ?", pengkajian.NoRegistrasi).Updates(pengkajian).Error; err != nil {
+	if err := s.db.Model(&PengkajianHarianPasienRadiasi{}).Where("id = ?", pengkajian.ID).Updates(pengkajian).Error; err != nil {
 		return fmt.Errorf("gagal memperbarui PengkajianHarianPasienRadiasiService: %v", err)
 	}
 	return nil
