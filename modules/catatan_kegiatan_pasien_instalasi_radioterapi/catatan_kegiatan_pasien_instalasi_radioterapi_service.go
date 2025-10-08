@@ -123,9 +123,9 @@ func (s *catatanKegiatanPasienInstalasiRadioterapiService) GetList(limit int64, 
 }
 
 // Update
-func (s *catatanKegiatanPasienInstalasiRadioterapiService) Update(data *CatatanKegiatanPasienInstalasiRadioterapi) error {
-	if err := s.db.Save(&data).Error; err != nil {
-		return fmt.Errorf("gagal memperbarui data: %v", err)
+func (s *catatanKegiatanPasienInstalasiRadioterapiService) Update(catatan *CatatanKegiatanPasienInstalasiRadioterapi) error {
+	if err := s.db.Model(&CatatanKegiatanPasienInstalasiRadioterapi{}).Where("no_registrasi = ?", catatan.NoRegistrasi).Updates(catatan).Error; err != nil {
+		return fmt.Errorf("gagal memperbarui CatatanKegiatanPasienInstalasiRadioterapiService: %v", err)
 	}
 	return nil
 }

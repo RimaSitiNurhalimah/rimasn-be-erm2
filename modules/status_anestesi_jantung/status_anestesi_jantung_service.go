@@ -106,9 +106,9 @@ func (s *statusAnestesiService) GetList(limit, offset, page int64, sort, order, 
 	return list, total
 }
 
-func (s *statusAnestesiService) Update(data *StatusAnestesiJantung) error {
-	if err := s.db.Save(data).Error; err != nil {
-		return fmt.Errorf("gagal memperbarui data: %v", err)
+func (s *statusAnestesiService) Update(status *StatusAnestesiJantung) error {
+	if err := s.db.Model(&StatusAnestesiJantung{}).Where("no_registrasi = ?", status.NoRegistrasi).Updates(status).Error; err != nil {
+		return fmt.Errorf("gagal memperbarui StatusAnestesiService: %v", err)
 	}
 	return nil
 }
