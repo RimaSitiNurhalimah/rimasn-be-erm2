@@ -70,7 +70,7 @@ func (s *rencanaKeperawatanJantungService) GetList(limit int64, offset int64, pa
 	if search != "" {
 		searchQuery := "%" + strings.ToLower(search) + "%"
 		query = query.Where(
-			"LOWER(id) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ? OR LOWER(tanggal) LIKE  OR LOWER(rencana_tindakan_keperawatan) LIKE OR LOWER(tujuan) LIKE OR LOWER(diagnosis_keperawatan) LIKE ?",
+			"LOWER(id) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ? OR LOWER(tanggal) LIKE ? OR LOWER(rencana_tindakan_keperawatan) LIKE ? OR LOWER(tujuan) LIKE ? OR LOWER(diagnosis_keperawatan) LIKE ?",
 			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery, searchQuery, searchQuery, searchQuery,
 		)
 	}

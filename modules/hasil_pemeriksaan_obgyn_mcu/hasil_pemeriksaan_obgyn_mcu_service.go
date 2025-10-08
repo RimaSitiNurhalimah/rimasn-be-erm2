@@ -33,6 +33,15 @@ func NewHasilPemeriksaanObgynMcuService(db *gorm.DB, nc *nats.Conn) HasilPemerik
 
 // Create
 func (s *hasilPemeriksaanObgynMcuService) Create(data *HasilPemeriksaanObgynMcu) error {
+	// var existingOrder LembarObservasiJantung
+    // if err := s.db.Table("erm.lembar_observasi_jantung").
+    //     Where("no_registrasi = ? AND tanggal = ?", data.NoRegistrasi, data.Tanggal).
+    //     First(&existingOrder).Error; err == nil {
+    //     return fmt.Errorf(
+    //         "lembar observasi jantung dengan nomor registrasi %s pada tanggal %s sudah ada",
+    //         data.NoRegistrasi, data.Tanggal,
+    //     )
+    // }
 	if err := s.db.Create(&data).Error; err != nil {
 		return fmt.Errorf("gagal menyimpan data: %v", err)
 	}
