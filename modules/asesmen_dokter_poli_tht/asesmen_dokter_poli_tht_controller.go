@@ -44,6 +44,19 @@ func (c *asesmenDokterPoliThtControllerStruct) Create(ctx *gin.Context) {
 		return
 	}
 
+	if input.NoRm == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_rm tidak boleh kosong"})
+		return
+	}
+	if input.Nama == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nama tidak boleh kosong"})
+		return
+	}
+	if input.NoRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no registrasi tidak boleh kosong"})
+		return
+	}
+
 	newAsesmen := &AsesmenDokterPoliTht{
 		ID:                  time.Now().Format("20060102150405"),
 		Nama:                input.Nama,
@@ -129,6 +142,7 @@ func (c *asesmenDokterPoliThtControllerStruct) GetList(ctx *gin.Context) {
 	nama := ctx.DefaultQuery("nama", "")
 	noRm := ctx.DefaultQuery("no_rm", "")
 	noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
+	tanggalLahir := ctx.DefaultQuery("tanggal_lahir", "")
 
 	limit, _ := strconv.ParseInt(limitStr, 10, 64)
 	offset, _ := strconv.ParseInt(offsetStr, 10, 64)
@@ -141,7 +155,7 @@ func (c *asesmenDokterPoliThtControllerStruct) GetList(ctx *gin.Context) {
 		page = 1
 	}
 
-	result, totalRow := c.service.GetList(limit, offset, page, sort, order, search, noRm, noRegistrasi, nama)
+	result, totalRow := c.service.GetList(limit, offset, page, sort, order, search, noRm, noRegistrasi, tanggalLahir, nama)
 
 	ctx.JSON(http.StatusOK, ListRespon{
 		TotalRow: totalRow,

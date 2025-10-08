@@ -12,31 +12,37 @@ import (
 type TindakanKeperawatanTandaVitalJantungService interface {
 	Create(data *TindakanKeperawatanTandaVitalJantung) error
 	GetByID(id string) (*TindakanKeperawatanTandaVitalJantung, error)
-	GetList(limit, offset, page int64, sort, order, search, nama, noRm, tglLahir, noRegistrasi, tanggal string) ([]TindakanKeperawatanTandaVitalJantung, int64)
+	GetList(limit, offset, page int64, sort, order, search, nama, noRm, noRegistrasi, tanggal string) ([]TindakanKeperawatanTandaVitalJantung, int64)
 	Update(data *TindakanKeperawatanTandaVitalJantung) error
 	Delete(id string) error
 }
 
-type tindakanKeperawatanTandaVitalJantung struct {
+type tindakanKeperawatanTandaVitalJantungService struct {
 	db *gorm.DB
 	nc *nats.Conn
 }
 
 func NewTindakanKeperawatanTandaVitalJantungService(db *gorm.DB, nc *nats.Conn) TindakanKeperawatanTandaVitalJantungService {
-	return &tindakanKeperawatanTandaVitalJantung{db: db, nc: nc}
+	return &tindakanKeperawatanTandaVitalJantungService{db: db, nc: nc}
 }
 
-func (s *tindakanKeperawatanTandaVitalJantung) Create(data *TindakanKeperawatanTandaVitalJantung) error {
-	if data.ID == "" {
-		return fmt.Errorf("ID tidak boleh kosong")
-	}
+func (s *tindakanKeperawatanTandaVitalJantungService) Create(data *TindakanKeperawatanTandaVitalJantung) error {
+	// var existingOrder TindakanKeperawatanTandaVitalJantung
+	// if err := s.db.Table("erm.tindakan_keperawatan_tanda_vital_jantung").
+	// 	Where("no_registrasi = ? AND tanggal = ?", data.NoRegistrasi, data.Tanggal).
+	// 	First(&existingOrder).Error; err == nil {
+	// 	return fmt.Errorf(
+	// 		"tindakan keperawatan tanda vital jantung dengan nomor registrasi %s pada tanggal %s sudah ada",
+	// 		data.NoRegistrasi, data.Tanggal,
+	// 	)
+	// }
 	if err := s.db.Create(data).Error; err != nil {
 		return fmt.Errorf("gagal menyimpan data: %v", err)
 	}
 	return nil
 }
 
-func (s *tindakanKeperawatanTandaVitalJantung) GetByID(id string) (*TindakanKeperawatanTandaVitalJantung, error) {
+func (s *tindakanKeperawatanTandaVitalJantungService) GetByID(id string) (*TindakanKeperawatanTandaVitalJantung, error) {
 	var data TindakanKeperawatanTandaVitalJantung
 	if err := s.db.Where("TRIM(id) = TRIM(?)", strings.TrimSpace(id)).First(&data).Error; err != nil {
 		return nil, fmt.Errorf("data dengan ID %s tidak ditemukan", id)
@@ -44,10 +50,7 @@ func (s *tindakanKeperawatanTandaVitalJantung) GetByID(id string) (*TindakanKepe
 	return &data, nil
 }
 
-func (s *tindakanKeperawatanTandaVitalJantung) GetList(
-	limit, offset, page int64,
-	sort, order, search, nama, noRm, tglLahir, noRegistrasi, tanggal string,
-) ([]TindakanKeperawatanTandaVitalJantung, int64) {
+func (s *tindakanKeperawatanTandaVitalJantungService) GetList(limit, offset, page int64, sort, order, search, nama, noRm, noRegistrasi, tanggal string,) ([]TindakanKeperawatanTandaVitalJantung, int64) {
 
 	var list []TindakanKeperawatanTandaVitalJantung
 	var total int64
@@ -57,22 +60,20 @@ func (s *tindakanKeperawatanTandaVitalJantung) GetList(
 	// Searching umum
 	if search != "" {
 		searchQ := "%" + strings.ToLower(search) + "%"
-		query = query.Where("LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ?", searchQ, searchQ, searchQ)
+		query = query.Where("LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ?  OR LOWER(tanggal) LIKE ?", searchQ, searchQ, searchQ, searchQ)
 	}
 
 	// Filter spesifik
 	if nama != "" {
 		query = query.Where("LOWER(nama) LIKE ?", "%"+strings.ToLower(nama)+"%")
 	}
-	if noRm != "" {
-		query = query.Where("TRIM(no_rm) = TRIM(?)", noRm)
+
+		if noRm != "" && noRegistrasi != "" {
+		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+	} else if noRegistrasi != "" {
+		query = query.Where("no_registrasi = ?", noRegistrasi)
 	}
-	if tglLahir != "" {
-		query = query.Where("tgl_lahir = ?", tglLahir)
-	}
-	if noRegistrasi != "" {
-		query = query.Where("TRIM(no_registrasi) = TRIM(?)", noRegistrasi)
-	}
+	
 	if tanggal != "" {
 		query = query.Where("tanggal = ?", tanggal)
 	}
@@ -90,7 +91,7 @@ func (s *tindakanKeperawatanTandaVitalJantung) GetList(
 		}
 		query = query.Order(sort + " " + order)
 	} else {
-		query = query.Order("created_at desc")
+		query = query.Order("tanggal desc")
 	}
 
 	// Pagination
@@ -111,14 +112,14 @@ func (s *tindakanKeperawatanTandaVitalJantung) GetList(
 	return list, total
 }
 
-func (s *tindakanKeperawatanTandaVitalJantung) Update(data *TindakanKeperawatanTandaVitalJantung) error {
-	if err := s.db.Save(data).Error; err != nil {
-		return fmt.Errorf("gagal memperbarui data: %v", err)
+func (s *tindakanKeperawatanTandaVitalJantungService) Update(tindakan *TindakanKeperawatanTandaVitalJantung) error {
+	if err := s.db.Model(&TindakanKeperawatanTandaVitalJantung{}).Where("no_registrasi = ?", tindakan.NoRegistrasi).Updates(tindakan).Error; err != nil {
+		return fmt.Errorf("gagal memperbarui TindakanKeperawatanTandaVitalJantungService: %v", err)
 	}
 	return nil
 }
 
-func (s *tindakanKeperawatanTandaVitalJantung) Delete(id string) error {
+func (s *tindakanKeperawatanTandaVitalJantungService) Delete(id string) error {
 	if err := s.db.Where("TRIM(id) = TRIM(?)", strings.TrimSpace(id)).Delete(&TindakanKeperawatanTandaVitalJantung{}).Error; err != nil {
 		return fmt.Errorf("gagal menghapus data: %v", err)
 	}

@@ -15,31 +15,38 @@ import (
 type AsesmenAwalKeperawatanRawatInapJantungService interface {
 	Create(data *AsesmenAwalKeperawatanRawatInapJantung) error
 	GetByID(id string) (*AsesmenAwalKeperawatanRawatInapJantung, error)
-	GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tglLahir string, noRegistrasi string) ([]AsesmenAwalKeperawatanRawatInapJantung, int64)
+	GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tanggal string, noRegistrasi string) ([]AsesmenAwalKeperawatanRawatInapJantung, int64)
 	Update(data *AsesmenAwalKeperawatanRawatInapJantung) error
 	Delete(id string) error
 }
 
-type asesmenAwalKeperawatanRawatInapJantung struct {
+type asesmenAwalKeperawatanRawatInapJantungService struct {
 	db *gorm.DB
 	nc *nats.Conn
 }
 
 func NewAsesmenAwalKeperawatanRawatInapJantungService(db *gorm.DB, nc *nats.Conn) AsesmenAwalKeperawatanRawatInapJantungService {
-	return &asesmenAwalKeperawatanRawatInapJantung{db: db, nc: nc}
+	return &asesmenAwalKeperawatanRawatInapJantungService{db: db, nc: nc}
 }
 
-func (s *asesmenAwalKeperawatanRawatInapJantung) Create(data *AsesmenAwalKeperawatanRawatInapJantung) error {
-	if data.ID == "" {
-		return fmt.Errorf("ID tidak boleh kosong")
-	}
+func (s *asesmenAwalKeperawatanRawatInapJantungService) Create(data *AsesmenAwalKeperawatanRawatInapJantung) error {
+	// var existingOrder AsesmenAwalKeperawatanRawatInapJantung
+	// if err := s.db.Table("erm.asesmen_awal_keperawatan_rawat_inap_jantung").
+	// 	Where("no_registrasi = ? AND tanggal = ?", data.NoRegistrasi, data.Tanggal).
+	// 	First(&existingOrder).Error; err == nil {
+	// 	return fmt.Errorf(
+	// 		"asesmen awal keperawatan rawat inap jantung dengan nomor registrasi %s pada tanggal %s sudah ada",
+	// 		data.NoRegistrasi, data.Tanggal,
+	// 	)
+	// }
+
 	if err := s.db.Create(data).Error; err != nil {
 		return fmt.Errorf("gagal menyimpan data: %v", err)
 	}
 	return nil
 }
 
-func (s *asesmenAwalKeperawatanRawatInapJantung) GetByID(id string) (*AsesmenAwalKeperawatanRawatInapJantung, error) {
+func (s *asesmenAwalKeperawatanRawatInapJantungService) GetByID(id string) (*AsesmenAwalKeperawatanRawatInapJantung, error) {
 	var data AsesmenAwalKeperawatanRawatInapJantung
 	if err := s.db.Where("TRIM(id) = TRIM(?)", strings.TrimSpace(id)).First(&data).Error; err != nil {
 		return nil, fmt.Errorf("data dengan ID %s tidak ditemukan", id)
@@ -47,26 +54,29 @@ func (s *asesmenAwalKeperawatanRawatInapJantung) GetByID(id string) (*AsesmenAwa
 	return &data, nil
 }
 
-func (s *asesmenAwalKeperawatanRawatInapJantung) GetList(limit, offset, page int64, sort, order, search, nama, noRm, tglLahir, noRegistrasi string) ([]AsesmenAwalKeperawatanRawatInapJantung, int64) {
+func (s *asesmenAwalKeperawatanRawatInapJantungService) GetList(limit, offset, page int64, sort, order, search, nama, noRm, tanggal, noRegistrasi string) ([]AsesmenAwalKeperawatanRawatInapJantung, int64) {
 	var list []AsesmenAwalKeperawatanRawatInapJantung
 	var total int64
 	query := s.db.Model(&AsesmenAwalKeperawatanRawatInapJantung{})
 
 	if search != "" {
 		searchQ := "%" + strings.ToLower(search) + "%"
-		query = query.Where("LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ?", searchQ, searchQ, searchQ)
+		query = query.Where("LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ? OR LOWER(tanggal) LIKE ?",
+			searchQ, searchQ, searchQ, searchQ)
 	}
+
 	if nama != "" {
 		query = query.Where("LOWER(nama) LIKE ?", "%"+strings.ToLower(nama)+"%")
 	}
-	if noRm != "" {
-		query = query.Where("TRIM(no_rm) = TRIM(?)", noRm)
+
+	if tanggal != "" {
+		query = query.Where("tanggal = ?", tanggal)
 	}
-	if tglLahir != "" {
-		query = query.Where("tgl_lahir = ?", tglLahir)
-	}
-	if noRegistrasi != "" {
-		query = query.Where("TRIM(no_registrasi) = TRIM(?)", noRegistrasi)
+
+	if noRm != "" && noRegistrasi != "" {
+		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+	} else if noRegistrasi != "" {
+		query = query.Where("no_registrasi = ?", noRegistrasi)
 	}
 
 	if err := query.Count(&total).Error; err != nil {
@@ -80,7 +90,7 @@ func (s *asesmenAwalKeperawatanRawatInapJantung) GetList(limit, offset, page int
 		}
 		query = query.Order(sort + " " + order)
 	} else {
-		query = query.Order("created_at desc")
+		query = query.Order("tanggal desc")
 	}
 
 	if limit > 0 {
@@ -99,14 +109,15 @@ func (s *asesmenAwalKeperawatanRawatInapJantung) GetList(limit, offset, page int
 	return list, total
 }
 
-func (s *asesmenAwalKeperawatanRawatInapJantung) Update(data *AsesmenAwalKeperawatanRawatInapJantung) error {
-	if err := s.db.Save(data).Error; err != nil {
-		return fmt.Errorf("gagal memperbarui data: %v", err)
+
+func (s *asesmenAwalKeperawatanRawatInapJantungService) Update(asesmen *AsesmenAwalKeperawatanRawatInapJantung) error {
+	if err := s.db.Model(&AsesmenAwalKeperawatanRawatInapJantung{}).Where("no_registrasi = ?", asesmen.NoRegistrasi).Updates(asesmen).Error; err != nil {
+		return fmt.Errorf("gagal memperbarui AsesmenAwalKeperawatanRawatInapJantungService: %v", err)
 	}
 	return nil
 }
 
-func (s *asesmenAwalKeperawatanRawatInapJantung) Delete(id string) error {
+func (s *asesmenAwalKeperawatanRawatInapJantungService) Delete(id string) error {
 	if err := s.db.Where("TRIM(id) = TRIM(?)", strings.TrimSpace(id)).Delete(&AsesmenAwalKeperawatanRawatInapJantung{}).Error; err != nil {
 		return fmt.Errorf("gagal menghapus data: %v", err)
 	}

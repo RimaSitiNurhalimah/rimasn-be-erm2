@@ -75,15 +75,17 @@ func (db *catatanEdukasiControllerImpl) GetCatatanEdukasiByID(c *gin.Context) {
 func (db *catatanEdukasiControllerImpl) GetListCatatanEdukasi(c *gin.Context) {
 	noRm := c.DefaultQuery("no_rm", "")
 	noRegistrasi := c.DefaultQuery("no_registrasi", "") 
+	nama := c.DefaultQuery("nama", "") 
 	limit := c.DefaultQuery("limit", "10")
 	page := c.DefaultQuery("page", "1")
 	search := c.DefaultQuery("search", "")
+	tanggalLahir := c.DefaultQuery("tanggal_lahir", "")
 
 	limitInt, _ := strconv.Atoi(limit)
 	pageInt, _ := strconv.Atoi(page)
 	offset := (pageInt - 1) * limitInt
 
-	data, total, err := db.service.GetListCatatanEdukasi(noRm, noRegistrasi, limitInt, offset, pageInt, search)
+	data, total, err := db.service.GetListCatatanEdukasi(noRm, nama, noRegistrasi, tanggalLahir, limitInt, offset, pageInt, search)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return

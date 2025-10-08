@@ -41,6 +41,20 @@ func (c *tindakanKeperawatanTandaVitalJantungControllerStruct) Create(ctx *gin.C
 		return
 	}
 
+	if input.NoRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no registrasi tidak boleh kosong"})
+		return
+	}
+	if input.NoRm == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no rm tidak boleh kosong"})
+		return
+	}
+	if input.Nama == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nama tidak boleh kosong"})
+		return
+	}
+
+
 	newData := &TindakanKeperawatanTandaVitalJantung{
 		ID:                     time.Now().Format("20060102150405"),
 		Nama:                   input.Nama,
@@ -107,7 +121,6 @@ func (c *tindakanKeperawatanTandaVitalJantungControllerStruct) GetList(ctx *gin.
 	search := ctx.DefaultQuery("search", "")
 	noRm := ctx.DefaultQuery("no_rm", "")
 	noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
-	tglLahir := ctx.DefaultQuery("tgl_lahir", "")
 	tanggal := ctx.DefaultQuery("tanggal", "")
 	nama := ctx.DefaultQuery("nama", "")
 
@@ -122,7 +135,7 @@ func (c *tindakanKeperawatanTandaVitalJantungControllerStruct) GetList(ctx *gin.
 		page = 1
 	}
 
-	result, totalRow := c.service.GetList(limit, offset, page, sort, order, search, nama, noRm, noRegistrasi, tglLahir, tanggal)
+	result, totalRow := c.service.GetList(limit, offset, page, sort, order, search, nama, noRm, noRegistrasi, tanggal)
 
 	ctx.JSON(http.StatusOK, ListRespon{
 		TotalRow: totalRow,

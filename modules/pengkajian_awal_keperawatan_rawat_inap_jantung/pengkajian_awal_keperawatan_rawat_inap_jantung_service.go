@@ -33,9 +33,15 @@ func NewPengkajianAwalKeperawatanRawatInapJantungService(db *gorm.DB, nc *nats.C
 
 // Create menyimpan data pengkajian baru.
 func (s *pengkajianAwalKeperawatanRawatInapJantungService) Create(data *PengkajianAwalKeperawatanRawatInapJantung) error {
-	if data.ID == "" {
-		return fmt.Errorf("ID tidak boleh kosong")
-	}
+	// 	var existingOrder PengkajianAwalKeperawatanRawatInapJantung
+    // if err := s.db.Table("erm.pengkajian_awal_keperawatan_rawat_inap_jantung").
+    //     Where("no_registrasi = ? AND tanggal = ?", data.NoRegistrasi, data.Tanggal).
+    //     First(&existingOrder).Error; err == nil {
+    //     return fmt.Errorf(
+    //         "pengkajian awal keperawatan rawat inap jantung dengan nomor registrasi %s pada tanggal %s sudah ada",
+    //         data.NoRegistrasi, data.Tanggal,
+    //     )
+	// }
 	if err := s.db.Create(&data).Error; err != nil {
 		return fmt.Errorf("gagal menyimpan data: %v", err)
 	}
@@ -54,10 +60,7 @@ func (s *pengkajianAwalKeperawatanRawatInapJantungService) GetByID(id string) (*
 }
 
 // GetList mengambil daftar data pengkajian dengan paginasi, sorting, dan filter.
-func (s *pengkajianAwalKeperawatanRawatInapJantungService) GetList(
-	limit int64, offset int64, page int64, sort string, order string,
-	search string, nama string, noRm string, tanggal string, noRegistrasi string,
-) ([]PengkajianAwalKeperawatanRawatInapJantung, int64) {
+func (s *pengkajianAwalKeperawatanRawatInapJantungService) GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tanggal string, noRegistrasi string,) ([]PengkajianAwalKeperawatanRawatInapJantung, int64) {
 	var list []PengkajianAwalKeperawatanRawatInapJantung
 	var total int64
 
@@ -66,24 +69,24 @@ func (s *pengkajianAwalKeperawatanRawatInapJantungService) GetList(
 	if search != "" {
 		searchQuery := "%" + strings.ToLower(search) + "%"
 		query = query.Where(
-			"LOWER(id) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ?",
-			searchQuery, searchQuery, searchQuery, searchQuery,
+			"LOWER(id) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ? OR LOWER(tanggal) LIKE ?",
+			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery,
 		)
 	}
 
 	if nama != "" {
 		query = query.Where("LOWER(nama) LIKE ?", "%"+strings.ToLower(nama)+"%")
 	}
-	if noRm != "" {
-		query = query.Where("TRIM(no_rm) = TRIM(?)", noRm)
-	}
+	
 	if tanggal != "" {
-		query = query.Where("created_at >= ? AND created_at < ?", tanggal+" 00:00:00", tanggal+" 23:59:59")
-	}
-	if noRegistrasi != "" {
-		query = query.Where("TRIM(no_registrasi) = TRIM(?)", noRegistrasi)
+		query = query.Where("tanggal = ?", tanggal)
 	}
 
+	if noRm != "" && noRegistrasi != "" {
+		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+	} else if noRegistrasi != "" {
+		query = query.Where("no_registrasi = ?", noRegistrasi)
+	}
 	if err := query.Count(&total).Error; err != nil {
 		log.Printf("Gagal menghitung total data: %v", err)
 		return nil, 0
@@ -94,7 +97,7 @@ func (s *pengkajianAwalKeperawatanRawatInapJantungService) GetList(
 
 	if sort != "" {
 		allowedFields := map[string]bool{
-			"id": true, "nama": true, "no_rm": true, "no_registrasi": true, "created_at": true,
+			"id": true, "nama": true, "no_rm": true, "no_registrasi": true, "tanggal": true,
 		}
 		if allowedFields[sort] {
 			if order != "desc" {
@@ -103,7 +106,7 @@ func (s *pengkajianAwalKeperawatanRawatInapJantungService) GetList(
 			query = query.Order(sort + " " + order)
 		}
 	} else {
-		query = query.Order("created_at desc")
+		query = query.Order("tanggal desc")
 	}
 
 	if limit > 0 {
@@ -123,13 +126,12 @@ func (s *pengkajianAwalKeperawatanRawatInapJantungService) GetList(
 }
 
 // Update memperbarui data pengkajian yang sudah ada.
-func (s *pengkajianAwalKeperawatanRawatInapJantungService) Update(data *PengkajianAwalKeperawatanRawatInapJantung) error {
-	if err := s.db.Save(&data).Error; err != nil {
-		return fmt.Errorf("gagal memperbarui data: %v", err)
+func (s *pengkajianAwalKeperawatanRawatInapJantungService) Update(pengkajian *PengkajianAwalKeperawatanRawatInapJantung) error {
+	if err := s.db.Model(&PengkajianAwalKeperawatanRawatInapJantung{}).Where("no_registrasi = ?", pengkajian.NoRegistrasi).Updates(pengkajian).Error; err != nil {
+		return fmt.Errorf("gagal memperbarui PengkajianAwalKeperawatanRawatInapJantungService: %v", err)
 	}
 	return nil
 }
-
 // Delete menghapus data pengkajian berdasarkan ID.
 func (s *pengkajianAwalKeperawatanRawatInapJantungService) Delete(id string) error {
 	var data PengkajianAwalKeperawatanRawatInapJantung
