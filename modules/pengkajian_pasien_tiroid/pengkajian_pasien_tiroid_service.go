@@ -34,20 +34,20 @@ func NewPengkajianPasienTiroidService(db *gorm.DB, nc *nats.Conn) PengkajianPasi
 
 // Create berfungsi untuk menyimpan data pengkajian pasien tiroid baru ke database
 func (s *pengkajianPasienTiroidService) Create(data *PengkajianPasienTiroid) error {
-    // var existingOrder PengkajianPasienTiroid
-    // if err := s.db.Table("erm.pengkajian_pasien_tiroid").
-    //     Where("no_registrasi = ? AND tanggal = ?", data.NoRegistrasi, data.Tanggal).
-    //     First(&existingOrder).Error; err == nil {
-    //     return fmt.Errorf(
-    //         "pengkajian pasien tiroid dengan nomor registrasi %s pada tanggal %s sudah ada",
-    //         data.NoRegistrasi, data.Tanggal,
-    //     )
-    // }
-    
-    if err := s.db.Create(&data).Error; err != nil { 
-        return fmt.Errorf("gagal menyimpan data : %v", err)
-    }
-    return nil
+	// var existingOrder PengkajianPasienTiroid
+	// if err := s.db.Table("erm.pengkajian_pasien_tiroid").
+	//     Where("no_registrasi = ? AND tanggal = ?", data.NoRegistrasi, data.Tanggal).
+	//     First(&existingOrder).Error; err == nil {
+	//     return fmt.Errorf(
+	//         "pengkajian pasien tiroid dengan nomor registrasi %s pada tanggal %s sudah ada",
+	//         data.NoRegistrasi, data.Tanggal,
+	//     )
+	// }
+
+	if err := s.db.Create(&data).Error; err != nil {
+		return fmt.Errorf("gagal menyimpan data : %v", err)
+	}
+	return nil
 }
 
 // GetByID mengambil data pengkajian berdasarkan ID unik
@@ -138,10 +138,9 @@ func (s *pengkajianPasienTiroidService) GetList(limit int64, offset int64, page 
 	return pengkajianList, totalData
 }
 
-// Update memperbarui data pengkajian pasien tiroid yang sudah ada
 func (s *pengkajianPasienTiroidService) Update(pengkajian *PengkajianPasienTiroid) error {
-	if err := s.db.Save(&pengkajian).Error; err != nil {
-		return fmt.Errorf("gagal memperbarui data pengkajian: %v", err)
+	if err := s.db.Model(&PengkajianPasienTiroid{}).Where("no_registrasi = ?", pengkajian.NoRegistrasi).Updates(pengkajian).Error; err != nil {
+		return fmt.Errorf("gagal memperbarui pengkajianPasienTiroidService: %v", err)
 	}
 	return nil
 }
