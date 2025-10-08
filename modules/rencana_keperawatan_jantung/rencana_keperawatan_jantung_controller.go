@@ -19,8 +19,8 @@ type RencanaKeperawatanJantungController interface {
 }
 
 type ListRespon struct {
-	TotalRow int64                         `json:"total_row"`
-	Data     []RencanaKeperawatanJantung   `json:"data"`
+	TotalRow int64                       `json:"total_row"`
+	Data     []RencanaKeperawatanJantung `json:"data"`
 }
 
 type rencanaKeperawatanJantungControllerStruct struct {
@@ -38,6 +38,19 @@ func (c *rencanaKeperawatanJantungControllerStruct) Create(ctx *gin.Context) {
 	var input RencanaKeperawatanJantungCreate
 	if err := ctx.ShouldBindJSON(&input); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": fmt.Sprintf("Format JSON tidak valid: %v", err.Error())})
+		return
+	}
+
+	if input.NoRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no registrasi tidak boleh kosong"})
+		return
+	}
+	if input.NoRm == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no rm tidak boleh kosong"})
+		return
+	}
+	if input.Nama == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nama tidak boleh kosong"})
 		return
 	}
 
@@ -98,13 +111,16 @@ func (c *rencanaKeperawatanJantungControllerStruct) GetList(ctx *gin.Context) {
 	limitStr := ctx.DefaultQuery("limit", "10")
 	offsetStr := ctx.DefaultQuery("offset", "0")
 	pageStr := ctx.DefaultQuery("page", "1")
-	sort := ctx.DefaultQuery("sort", "created_at")
+	sort := ctx.DefaultQuery("sort", "tanggal")
 	order := ctx.DefaultQuery("order", "desc")
 	search := ctx.DefaultQuery("search", "")
 	nama := ctx.DefaultQuery("nama", "")
 	noRm := ctx.DefaultQuery("no_rm", "")
 	noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
-	tanggal := ctx.DefaultQuery("created_at", "")
+	tanggal := ctx.DefaultQuery("tanggal", "")
+	diagnosisKeperawatan := ctx.DefaultQuery("diagnosis_keperawatan", "")
+	tujuan := ctx.DefaultQuery("tujuan", "")
+	rencanaTindakanKeperawatan := ctx.DefaultQuery("rencana_tindakan_keperawatan", "")
 
 	limit, _ := strconv.ParseInt(limitStr, 10, 64)
 	offset, _ := strconv.ParseInt(offsetStr, 10, 64)
@@ -117,7 +133,7 @@ func (c *rencanaKeperawatanJantungControllerStruct) GetList(ctx *gin.Context) {
 		page = 1
 	}
 
-	result, totalRow := c.service.GetList(limit, offset, page, sort, order, search, nama, noRm, tanggal, noRegistrasi)
+	result, totalRow := c.service.GetList(limit, offset, page, sort, order, search, nama, noRm, tanggal, noRegistrasi, rencanaTindakanKeperawatan, tujuan, diagnosisKeperawatan)
 
 	ctx.JSON(http.StatusOK, ListRespon{
 		TotalRow: totalRow,

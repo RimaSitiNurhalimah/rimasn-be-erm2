@@ -13,7 +13,7 @@ type InformedConsentService interface {
 	UpdateInformedConsent(input *InformedConsentUpdate) (*InformedConsent, error)
 	DeleteInformedConsent(id string) error
 	GetInformedConsentByID(id string) (*InformedConsent, error)
-	GetListInformedConsent(noRm string, limit, offset, page int, search string) ([]InformedConsent, int64, error)
+	GetListInformedConsent(noRm string, nama string, tanggal string, noRegistrasi string, limit, offset, page int, search string) ([]InformedConsent, int64, error)
 
 	CreateJenisInformasi(input *JenisInformasiCreate) (*JenisInformasi, error)
 	UpdateJenisInformasi(input *JenisInformasiUpdate) (*JenisInformasi, error)
@@ -55,7 +55,11 @@ func (s *informedConsentService) CreateInformedConsent(input *InformedConsentCre
 	if input.Nama == "" {
 		return nil, fmt.Errorf("nama tidak boleh kosong")
 	}
+	if input.NoRegistrasi == "" {
+		return nil, fmt.Errorf("no registrasi tidak boleh kosong")
+	}
 
+	
 	informedConsent := InformedConsent{
 		ID:                          now.Format("20060102150405"),
 		Nama:                        input.Nama,
@@ -188,18 +192,27 @@ func (s *informedConsentService) GetInformedConsentByID(id string) (*InformedCon
 	return &informedConsent, nil
 }
 
-func (s *informedConsentService) GetListInformedConsent(noRm string, limit, offset, page int, search string) ([]InformedConsent, int64, error) {
+func (s *informedConsentService) GetListInformedConsent(noRm, tanggal, nama, noRegistrasi string, limit, offset, page int, search string) ([]InformedConsent, int64, error) {
 	var informedConsents []InformedConsent
 	var totalRows int64
 
 	query := s.db.Table("erm.informed_consent").Model(&InformedConsent{})
 
-	if noRm != "" {
-		query = query.Where("no_rm = ?", noRm)
+	if tanggal != "" {
+		query = query.Where("tanggal = ?", tanggal)
+	}
+	if noRm != "" && noRegistrasi != "" {
+		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+	} else if noRegistrasi != "" {
+		query = query.Where("no_registrasi = ?", noRegistrasi)
+	}
+
+	if nama != "" {
+		query = query.Where("nama = ?", nama)
 	}
 
 	if search != "" {
-		query = query.Where("LOWER(id) LIKE LOWER(?) OR LOWER(nama) LIKE LOWER(?) OR LOWER(no_rm) LIKE LOWER(?)",
+		query = query.Where("LOWER(id) LIKE LOWER(?) OR LOWER(nama) LIKE LOWER(?) OR LOWER(no_rm) LIKE LOWER(?) OR LOWER(tanggal) LIKE LOWER(?)",
 			"%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
 

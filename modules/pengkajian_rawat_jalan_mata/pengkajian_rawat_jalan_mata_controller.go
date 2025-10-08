@@ -41,6 +41,19 @@ func (c *pengkajianRawatJalanMataControllerStruct) Create(ctx *gin.Context) {
 		return
 	}
 
+	if input.NoRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no registrasi tidak boleh kosong"})
+		return
+	}
+	if input.NoRm == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no rm tidak boleh kosong"})
+		return
+	}
+	if input.Nama == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nama tidak boleh kosong"})
+		return
+	}
+
 	newPengkajian := &PengkajianRawatJalanMata{
 		ID:                   time.Now().Format("20060102150405"),
 		Nama:                 input.Nama,
@@ -113,6 +126,9 @@ func (c *pengkajianRawatJalanMataControllerStruct) GetList(ctx *gin.Context) {
 	noRm := ctx.DefaultQuery("no_rm", "")
 	noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
 	tanggal := ctx.DefaultQuery("tanggal", "")
+	diagnosaKerja := ctx.DefaultQuery("diagnosa_kerja", "")
+	keluhan := ctx.DefaultQuery("keluhan", "")
+	rencanaPengobatan := ctx.DefaultQuery("rencana_pengobatan", "")
 
 	limit, _ := strconv.ParseInt(limitStr, 10, 64)
 	offset, _ := strconv.ParseInt(offsetStr, 10, 64)
@@ -125,7 +141,7 @@ func (c *pengkajianRawatJalanMataControllerStruct) GetList(ctx *gin.Context) {
 		page = 1
 	}
 
-	result, totalRow := c.service.GetList(limit, offset, page, sort, order, search, nama, noRm, noRegistrasi, tanggal)
+	result, totalRow := c.service.GetList(limit, offset, page, sort, order, search, nama, noRm, noRegistrasi, tanggal, diagnosaKerja, keluhan, rencanaPengobatan)
 
 	ctx.JSON(http.StatusOK, ListRespon{
 		TotalRow: totalRow,

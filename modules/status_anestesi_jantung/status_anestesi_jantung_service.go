@@ -27,10 +27,16 @@ func NewStatusAnestesiJantungService(db *gorm.DB, nc *nats.Conn) StatusAnestesiJ
 }
 
 func (s *statusAnestesiService) Create(data *StatusAnestesiJantung) error {
-	if data.ID == "" {
-		return fmt.Errorf("ID tidak boleh kosong")
-	}
-	if err := s.db.Create(&data).Error; err != nil {
+	// var existingOrder StatusAnestesiJantung
+	// if err := s.db.Table("erm.status_anestesi_jantung").
+	// 	Where("no_registrasi = ? AND tanggal = ?", data.NoRegistrasi, data.Tanggal).
+	// 	First(&existingOrder).Error; err == nil {
+	// 	return fmt.Errorf(
+	// 		"status anestesi jantung dengan nomor registrasi %s pada tanggal %s sudah ada",
+	// 		data.NoRegistrasi, data.Tanggal,
+	// 	)
+	// }
+	if err := s.db.Create(data).Error; err != nil {
 		return fmt.Errorf("gagal menyimpan data: %v", err)
 	}
 	return nil
@@ -44,43 +50,46 @@ func (s *statusAnestesiService) GetByID(id string) (*StatusAnestesiJantung, erro
 	return &data, nil
 }
 
-func (s *statusAnestesiService) GetList(limit, offset, page int64, sort, order, search, nama, noRm, tanggal , noRegistrasi string) ([]StatusAnestesiJantung, int64) {
+func (s *statusAnestesiService) GetList(limit, offset, page int64, sort, order, search, nama, noRm, tanggal, noRegistrasi string) ([]StatusAnestesiJantung, int64) {
 	var list []StatusAnestesiJantung
 	var total int64
 	query := s.db.Model(&StatusAnestesiJantung{})
 
 	if search != "" {
 		searchQ := "%" + strings.ToLower(search) + "%"
-		query = query.Where("LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ?", searchQ, searchQ, searchQ)
+		query = query.Where("LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ? OR LOWER(tanggal) LIKE ?", searchQ, searchQ, searchQ, searchQ)
 	}
+
 	if nama != "" {
 		query = query.Where("LOWER(nama) LIKE ?", "%"+strings.ToLower(nama)+"%")
 	}
-	if noRm != "" {
-		query = query.Where("TRIM(no_rm) = TRIM(?)", noRm)
-	}
-	if noRegistrasi != "" {
-		query = query.Where("TRIM(no_registrasi) = TRIM(?)", noRegistrasi)
+
+	if noRm != "" && noRegistrasi != "" {
+		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+	} else if noRegistrasi != "" {
+		query = query.Where("no_registrasi = ?", noRegistrasi)
 	}
 
-		if tanggal != "" {
-		query = query.Where("DATE(tanggal) = ?", tanggal)
-	}
+	if tanggal != "" {
+    query = query.Where("tanggal = ?", tanggal) 
+}
 
 	if err := query.Count(&total).Error; err != nil {
 		log.Printf("gagal menghitung total data: %v", err)
 		return nil, 0
 	}
 
+	// sorting
 	if sort != "" {
-		if order != "desc" {
+		if strings.ToLower(order) != "desc" {
 			order = "asc"
 		}
 		query = query.Order(sort + " " + order)
 	} else {
-		query = query.Order("created_at desc")
+		query = query.Order("tanggal desc")
 	}
 
+	// pagination
 	if limit > 0 {
 		startIndex := (page - 1) * limit
 		if offset > 0 {
@@ -97,9 +106,9 @@ func (s *statusAnestesiService) GetList(limit, offset, page int64, sort, order, 
 	return list, total
 }
 
-func (s *statusAnestesiService) Update(data *StatusAnestesiJantung) error {
-	if err := s.db.Save(&data).Error; err != nil {
-		return fmt.Errorf("gagal memperbarui data: %v", err)
+func (s *statusAnestesiService) Update(status *StatusAnestesiJantung) error {
+	if err := s.db.Model(&StatusAnestesiJantung{}).Where("no_registrasi = ?", status.NoRegistrasi).Updates(status).Error; err != nil {
+		return fmt.Errorf("gagal memperbarui StatusAnestesiService: %v", err)
 	}
 	return nil
 }

@@ -13,7 +13,7 @@ type FormRekonsiliasiObatJantungService interface {
 	UpdateForm(input *FormRekonsiliasiObatJantungUpdate) (*FormRekonsiliasiObatJantung, error)
 	DeleteForm(id string) error
 	GetFormByID(id string) (*FormRekonsiliasiObatJantung, error)
-	GetListForm(noRm string, limit, offset, page int, search string, noRegistrasi string) ([]FormRekonsiliasiObatJantung, int64, error)
+	GetListForm(noRm string, limit, offset, page int, search string, noRegistrasi, nama, tanggal string) ([]FormRekonsiliasiObatJantung, int64, error)
 
 	CreateObatTransfer(input *RekonsiliasiObatTransferCreate) (*RekonsiliasiObatTransfer, error)
 	UpdateObatTransfer(input *RekonsiliasiObatTransferUpdate) (*RekonsiliasiObatTransfer, error)
@@ -29,9 +29,21 @@ func NewFormRekonsiliasiObatJantungService(db *gorm.DB) FormRekonsiliasiObatJant
 	return &formRekonsiliasiObatJantungService{db: db}
 }
 
+
+
 func (s *formRekonsiliasiObatJantungService) CreateForm(input *FormRekonsiliasiObatJantungCreate) (*FormRekonsiliasiObatJantung, error) {
+		if input.NoRm == "" {
+		return nil, fmt.Errorf("no_rm tidak boleh kosong")
+	}
+	if input.Nama == "" {
+		return nil, fmt.Errorf("nama tidak boleh kosong")
+	}
+	if input.NoRegistrasi == "" {
+		return nil, fmt.Errorf("no registrasi tidak boleh kosong")
+	}
 	now := time.Now()
 	form := FormRekonsiliasiObatJantung{
+		
 		ID:               now.Format("20060102150405"),
 		Nama:             input.Nama,
 		NoRm:             input.NoRm,
@@ -112,24 +124,29 @@ func (s *formRekonsiliasiObatJantungService) GetFormByID(id string) (*FormRekons
 }
 
 // GetListForm: Menambahkan parameter noRegistrasi
-func (s *formRekonsiliasiObatJantungService) GetListForm(noRm string, limit, offset, page int, search string, noRegistrasi string) ([]FormRekonsiliasiObatJantung, int64, error) {
+func (s *formRekonsiliasiObatJantungService) GetListForm(noRm string, limit, offset, page int, search string, noRegistrasi, nama, tanggal string) ([]FormRekonsiliasiObatJantung, int64, error) {
 	var forms []FormRekonsiliasiObatJantung
 	var totalRows int64
 
 	query := s.db.Table("erm.form_rekonsiliasi_obat_jantung").Model(&FormRekonsiliasiObatJantung{})
 
-	if noRm != "" {
-		query = query.Where("no_rm = ?", noRm)
+	if nama != "" {
+		query = query.Where("nama = ?", nama)
 	}
-	
-	// Menambahkan filter no_registrasi
-	if noRegistrasi != "" {
+
+	if tanggal != "" {
+		query = query.Where("tanggal = ?", tanggal)
+	}
+
+	if noRm != "" && noRegistrasi != "" {
+		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+	} else if noRegistrasi != "" {
 		query = query.Where("no_registrasi = ?", noRegistrasi)
 	}
 
 	if search != "" {
 		searchPattern := "%" + search + "%"
-		query = query.Where("LOWER(id) LIKE LOWER(?) OR LOWER(nama) LIKE LOWER(?) OR LOWER(no_rm) LIKE LOWER(?)", searchPattern, searchPattern, searchPattern)
+		query = query.Where("LOWER(id) LIKE LOWER(?) OR LOWER(nama) LIKE LOWER(?) OR LOWER(no_rm)  OR LOWER(no_registrasi)  OR LOWER(tanggal) LIKE LOWER(?)", searchPattern, searchPattern, searchPattern)
 	}
 
 	if err := query.Count(&totalRows).Error; err != nil {

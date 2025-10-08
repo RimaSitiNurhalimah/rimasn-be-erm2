@@ -21,7 +21,7 @@ type PengkajianAwalKeperawatanRawatInapJantungController interface {
 
 // ListRespon adalah struktur untuk respons daftar data.
 type ListRespon struct {
-	TotalRow int64                                  `json:"total_row"`
+	TotalRow int64                                       `json:"total_row"`
 	Data     []PengkajianAwalKeperawatanRawatInapJantung `json:"data"`
 }
 
@@ -41,6 +41,19 @@ func (c *pengkajianAwalKeperawatanRawatInapJantungControllerStruct) Create(ctx *
 	var input PengkajianAwalKeperawatanRawatInapJantungCreate
 	if err := ctx.ShouldBindJSON(&input); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": fmt.Sprintf("Format JSON tidak valid: %v", err.Error())})
+		return
+	}
+
+	if input.NoRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no registrasi tidak boleh kosong"})
+		return
+	}
+	if input.NoRm == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no rm tidak boleh kosong"})
+		return
+	}
+	if input.Nama == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nama tidak boleh kosong"})
 		return
 	}
 
@@ -187,13 +200,13 @@ func (c *pengkajianAwalKeperawatanRawatInapJantungControllerStruct) GetList(ctx 
 	limitStr := ctx.DefaultQuery("limit", "10")
 	offsetStr := ctx.DefaultQuery("offset", "0")
 	pageStr := ctx.DefaultQuery("page", "1")
-	sort := ctx.DefaultQuery("sort", "created_at")
+	sort := ctx.DefaultQuery("sort", "tanggal")
 	order := ctx.DefaultQuery("order", "desc")
 	search := ctx.DefaultQuery("search", "")
 	nama := ctx.DefaultQuery("nama", "")
 	noRm := ctx.DefaultQuery("no_rm", "")
 	noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
-	tanggal := ctx.DefaultQuery("created_at", "")
+	tanggal := ctx.DefaultQuery("tanggal", "")
 
 	limit, _ := strconv.ParseInt(limitStr, 10, 64)
 	offset, _ := strconv.ParseInt(offsetStr, 10, 64)

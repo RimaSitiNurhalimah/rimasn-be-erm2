@@ -13,7 +13,6 @@ type PengkajianPasienTiroid struct {
 	NoRegistrasi                string    `json:"no_registrasi" gorm:"type:varchar(225)"`
 	KdPetugasMedis              int64     `json:"kd_petugas_medis" gorm:"type:int"`
 	TglLahir                    string    `json:"tgl_lahir" gorm:"type:varchar(50)"`
-	Tgl                         string    `json:"tgl" gorm:"type:varchar(50)"`
 	SumberData                  string    `json:"sumber_data" gorm:"type:varchar(225)"`
 	Lainnya                     string    `json:"lainnya" gorm:"type:varchar(225)"`
 	Rujukan                     string    `json:"rujukan" gorm:"type:varchar(50)"`
@@ -69,7 +68,6 @@ type PengkajianPasienTiroidCreate struct {
 	NoRegistrasi                string `json:"no_registrasi"`
 	KdPetugasMedis              int64  `json:"kd_petugas_medis"`
 	TglLahir                    string `json:"tgl_lahir"`
-	Tgl                         string `json:"tgl"`
 	SumberData                  string `json:"sumber_data"`
 	Lainnya                     string `json:"lainnya"`
 	Rujukan                     string `json:"rujukan"`
@@ -124,7 +122,6 @@ type PengkajianPasienTiroidUpdate struct {
 	NoRegistrasi                string `json:"no_registrasi"`
 	KdPetugasMedis              int64  `json:"kd_petugas_medis"`
 	TglLahir                    string `json:"tgl_lahir"`
-	Tgl                         string `json:"tgl"`
 	SumberData                  string `json:"sumber_data"`
 	Lainnya                     string `json:"lainnya"`
 	Rujukan                     string `json:"rujukan"`

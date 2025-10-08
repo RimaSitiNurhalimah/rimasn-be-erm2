@@ -13,8 +13,7 @@ import (
 type PermintaanPemeriksaanRadiologiJantungService interface {
 	Create(data *PermintaanPemeriksaanRadiologiJantung) error
 	GetByID(id string) (*PermintaanPemeriksaanRadiologiJantung, error)
-	GetList(limit int64, offset int64, page int64, sort string, order string,
-		search string, nama string, noRm string, tanggal string, noRegistrasi string) ([]PermintaanPemeriksaanRadiologiJantung, int64)
+	GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tanggal string, noRegistrasi string) ([]PermintaanPemeriksaanRadiologiJantung, int64)
 	Update(data *PermintaanPemeriksaanRadiologiJantung) error
 	Delete(id string) error
 }
@@ -34,9 +33,15 @@ func NewPermintaanPemeriksaanRadiologiJantungService(db *gorm.DB, nc *nats.Conn)
 
 // Create
 func (s *permintaanPemeriksaanRadiologiJantungService) Create(data *PermintaanPemeriksaanRadiologiJantung) error {
-	if data.ID == "" {
-		return fmt.Errorf("ID tidak boleh kosong")
-	}
+	// var existingOrder PermintaanPemeriksaanRadiologiJantung
+	// if err := s.db.Table("erm.permintaan_pemeriksaan_radiologi_jantung").
+	// 	Where("no_registrasi = ? AND tanggal = ?", data.NoRegistrasi, data.Tanggal).
+	// 	First(&existingOrder).Error; err == nil {
+	// 	return fmt.Errorf(
+	// 		"permintaan pemeriksaan radiologi jantung dengan nomor registrasi %s pada tanggal %s sudah ada",
+	// 		data.NoRegistrasi, data.Tanggal,
+	// 	)
+	// }
 	if err := s.db.Create(&data).Error; err != nil {
 		return fmt.Errorf("gagal menyimpan data: %v", err)
 	}
@@ -55,10 +60,7 @@ func (s *permintaanPemeriksaanRadiologiJantungService) GetByID(id string) (*Perm
 }
 
 // GetList
-func (s *permintaanPemeriksaanRadiologiJantungService) GetList(
-	limit int64, offset int64, page int64, sort string, order string,
-	search string, nama string, noRm string, tanggal string, noRegistrasi string,
-) ([]PermintaanPemeriksaanRadiologiJantung, int64) {
+func (s *permintaanPemeriksaanRadiologiJantungService) GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tanggal string, noRegistrasi string) ([]PermintaanPemeriksaanRadiologiJantung, int64) {
 	var list []PermintaanPemeriksaanRadiologiJantung
 	var total int64
 
@@ -67,24 +69,23 @@ func (s *permintaanPemeriksaanRadiologiJantungService) GetList(
 	if search != "" {
 		searchQuery := "%" + strings.ToLower(search) + "%"
 		query = query.Where(
-			"LOWER(id) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ?",
-			searchQuery, searchQuery, searchQuery, searchQuery,
+			"LOWER(id) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ? OR LOWER(tanggal) LIKE ?",
+			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery,
 		)
 	}
 
 	if nama != "" {
 		query = query.Where("LOWER(nama) LIKE ?", "%"+strings.ToLower(nama)+"%")
 	}
-	if noRm != "" {
-		query = query.Where("TRIM(no_rm) = TRIM(?)", noRm)
-	}
-	if tanggal != "" {
-		query = query.Where("created_at >= ? AND created_at < ?", tanggal+" 00:00:00", tanggal+" 23:59:59")
-	}
-	if noRegistrasi != "" {
-		query = query.Where("TRIM(no_registrasi) = TRIM(?)", noRegistrasi)
-	}
 
+	if tanggal != "" {
+		query = query.Where("tanggal = ?", tanggal)
+	}
+	if noRm != "" && noRegistrasi != "" {
+		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+	} else if noRegistrasi != "" {
+		query = query.Where("no_registrasi = ?", noRegistrasi)
+	}
 	if err := query.Count(&total).Error; err != nil {
 		log.Printf("Gagal menghitung total data: %v", err)
 		return nil, 0
@@ -95,7 +96,7 @@ func (s *permintaanPemeriksaanRadiologiJantungService) GetList(
 
 	if sort != "" {
 		allowedFields := map[string]bool{
-			"id": true, "nama": true, "no_rm": true, "no_registrasi": true, "created_at": true,
+			"id": true, "nama": true, "no_rm": true, "no_registrasi": true, "tanggal": true,
 		}
 		if allowedFields[sort] {
 			if order != "desc" {
@@ -104,7 +105,7 @@ func (s *permintaanPemeriksaanRadiologiJantungService) GetList(
 			query = query.Order(sort + " " + order)
 		}
 	} else {
-		query = query.Order("created_at desc")
+		query = query.Order("tanggal desc")
 	}
 
 	if limit > 0 {
@@ -124,9 +125,9 @@ func (s *permintaanPemeriksaanRadiologiJantungService) GetList(
 }
 
 // Update
-func (s *permintaanPemeriksaanRadiologiJantungService) Update(data *PermintaanPemeriksaanRadiologiJantung) error {
-	if err := s.db.Save(&data).Error; err != nil {
-		return fmt.Errorf("gagal memperbarui data: %v", err)
+func (s *permintaanPemeriksaanRadiologiJantungService) Update(permintaan *PermintaanPemeriksaanRadiologiJantung) error {
+	if err := s.db.Model(&PermintaanPemeriksaanRadiologiJantung{}).Where("no_registrasi = ?", permintaan.NoRegistrasi).Updates(permintaan).Error; err != nil {
+		return fmt.Errorf("gagal memperbarui PermintaanPemeriksaanRadiologiJantungService: %v", err)
 	}
 	return nil
 }

@@ -31,9 +31,15 @@ func NewCatatanPerkembanganPasienTerintegrasiService(db *gorm.DB, nc *nats.Conn)
 
 // Create
 func (s *catatanPerkembanganPasienTerintegrasiService) Create(data *CatatanPerkembanganPasienTerintegrasi) error {
-	if data.ID == "" {
-		return fmt.Errorf("ID tidak boleh kosong")
-	}
+// var existingOrder CatatanPerkembanganPasienTerintegrasi
+// 	if err := s.db.Table("erm.catatan_perkembangan_pasien_terintegrasi").
+// 		Where("no_registrasi = ? AND tanggal = ?", data.NoRegistrasi, data.TanggalJam).
+// 		First(&existingOrder).Error; err == nil {
+// 		return fmt.Errorf(
+// 			"catatan perkembangan pasien terintegrasi dengan nomor registrasi %s pada tanggal %s sudah ada",
+// 			data.NoRegistrasi, data.TanggalJam,
+// 		)
+// 	}
 	if err := s.db.Create(&data).Error; err != nil {
 		return fmt.Errorf("gagal menyimpan data: %v", err)
 	}
@@ -51,8 +57,7 @@ func (s *catatanPerkembanganPasienTerintegrasiService) GetByID(id string) (*Cata
 }
 
 // GetList
-func (s *catatanPerkembanganPasienTerintegrasiService) GetList(limit int64, offset int64, page int64, sort string, order string,
-	search string, nama string, noRm string, noRegistrasi string, tanggalJam string) ([]CatatanPerkembanganPasienTerintegrasi, int64) {
+func (s *catatanPerkembanganPasienTerintegrasiService) GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, noRegistrasi string, tanggalJam string) ([]CatatanPerkembanganPasienTerintegrasi, int64) {
 
 	var list []CatatanPerkembanganPasienTerintegrasi
 	var total int64
@@ -62,8 +67,8 @@ func (s *catatanPerkembanganPasienTerintegrasiService) GetList(limit int64, offs
 	if search != "" {
 		searchQuery := "%" + strings.ToLower(search) + "%"
 		query = query.Where(
-			"LOWER(id) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(tanggal_jam) LIKE ?",
-			searchQuery, searchQuery, searchQuery, searchQuery,
+			"LOWER(id) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(tanggal_jam) LIKE ? OR LOWER(no_registrasi) LIKE ?  ",
+			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery, 
 		)
 	}
 
@@ -71,12 +76,10 @@ func (s *catatanPerkembanganPasienTerintegrasiService) GetList(limit int64, offs
 		query = query.Where("LOWER(nama) LIKE ?", "%"+strings.ToLower(nama)+"%")
 	}
 
-	if noRm != "" {
-		query = query.Where("TRIM(no_rm) = TRIM(?)", noRm)
-	}
-
-	if noRegistrasi != "" {
-		query = query.Where("TRIM(no_registrasi) = TRIM(?)", noRegistrasi)
+	if noRm != "" && noRegistrasi != "" {
+		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+	} else if noRegistrasi != "" {
+		query = query.Where("no_registrasi = ?", noRegistrasi)
 	}
 
 	if tanggalJam != "" {
@@ -92,7 +95,7 @@ func (s *catatanPerkembanganPasienTerintegrasiService) GetList(limit int64, offs
 	}
 
 	if sort != "" {
-		allowed := map[string]bool{"id": true, "nama": true, "no_rm": true, "tanggal_jam": true}
+		allowed := map[string]bool{"id": true, "nama": true, "no_rm": true, "tanggal_jam": true, "no_registrasi": true}
 		if allowed[sort] {
 			if order != "desc" {
 				order = "asc"
@@ -119,13 +122,12 @@ func (s *catatanPerkembanganPasienTerintegrasiService) GetList(limit int64, offs
 }
 
 // Update
-func (s *catatanPerkembanganPasienTerintegrasiService) Update(data *CatatanPerkembanganPasienTerintegrasi) error {
-	if err := s.db.Save(&data).Error; err != nil {
-		return fmt.Errorf("gagal memperbarui data: %v", err)
+func (s *catatanPerkembanganPasienTerintegrasiService) Update(catatan *CatatanPerkembanganPasienTerintegrasi) error {
+	if err := s.db.Model(&CatatanPerkembanganPasienTerintegrasi{}).Where("no_registrasi = ?", catatan.NoRegistrasi).Updates(catatan).Error; err != nil {
+		return fmt.Errorf("gagal memperbarui CatatanPerkembanganPasienTerintegrasiService: %v", err)
 	}
 	return nil
 }
-
 // Delete
 func (s *catatanPerkembanganPasienTerintegrasiService) Delete(id string) error {
 	var data CatatanPerkembanganPasienTerintegrasi
