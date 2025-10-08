@@ -138,7 +138,6 @@ func (s *pengkajianPasienTiroidService) GetList(limit int64, offset int64, page 
 	return pengkajianList, totalData
 }
 
-// Update memperbarui data pengkajian pasien tiroid yang sudah ada
 func (s *pengkajianPasienTiroidService) Update(pengkajian *PengkajianPasienTiroid) error {
 	if err := s.db.Model(&PengkajianPasienTiroid{}).Where("no_registrasi = ?", pengkajian.NoRegistrasi).Updates(pengkajian).Error; err != nil {
 		return fmt.Errorf("gagal memperbarui pengkajianPasienTiroidService: %v", err)
