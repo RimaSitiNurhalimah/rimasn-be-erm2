@@ -8,12 +8,14 @@ import (
 	"gorm.io/gorm"
 )
 
+// PermintaanLaboratoriumServer manages the routes, services, and controllers for the laboratory request feature.
 type PermintaanLaboratoriumServer struct {
 	router  *gin.RouterGroup
 	db      *gorm.DB
 	version string
 }
 
+// NewPermintaanLaboratoriumServer creates and returns a new server instance.
 func NewPermintaanLaboratoriumServer(router *gin.RouterGroup, db *gorm.DB) *PermintaanLaboratoriumServer {
 	return &PermintaanLaboratoriumServer{
 		router:  router,
@@ -29,21 +31,21 @@ func (s *PermintaanLaboratoriumServer) Init() {
 	}
 
 	if configEnv.IsMigrate == "Y" {
-		err := s.db.AutoMigrate(&PermintaanLaboratorium{})
-		if err != nil {
+		if err := s.db.AutoMigrate(&PermintaanLaboratorium{}); err != nil {
 			log.Printf("Failed to auto migrate PermintaanLaboratorium: %v", err)
 		}
 	}
 
-	service := NewPermintaanLaboratoriumService(s.db)
-	controller := NewPermintaanLaboratoriumController(service)
+	permintaanLaboratoriumService := NewPermintaanLaboratoriumService(s.db)
+	permintaanLaboratoriumController := NewPermintaanLaboratoriumController(permintaanLaboratoriumService)
 
+	// routes
 	permintaanRouter := s.router.Group(s.version + "/permintaan-laboratorium")
 	{
-		permintaanRouter.POST("/create", controller.Create)
-		permintaanRouter.PUT("/update", controller.Update)
-		permintaanRouter.DELETE("/delete/:id", controller.Delete)
-		permintaanRouter.GET("/get-by-id/:id", controller.GetByID)
-		permintaanRouter.GET("/get-list", controller.GetList)
+		permintaanRouter.POST("/create", permintaanLaboratoriumController.Create)
+		permintaanRouter.PUT("/update", permintaanLaboratoriumController.Update)
+		permintaanRouter.DELETE("/delete/:id", permintaanLaboratoriumController.Delete)
+		permintaanRouter.GET("/get-by-id/:id", permintaanLaboratoriumController.GetByID)
+		permintaanRouter.GET("/get-list", permintaanLaboratoriumController.GetList)
 	}
 }

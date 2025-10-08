@@ -18,12 +18,6 @@ func NewPengkajianRisikoJatuhDewasaController(service PengkajianRisikoJatuhDewas
 	return &PengkajianRisikoJatuhDewasaController{service: service}
 }
 
-// ListResponse is a generic struct for list responses.
-type ListResponse struct {
-	Data      []PengkajianRisikoJatuhDewasa `json:"data"`
-	TotalRows int64                         `json:"total_rows"`
-}
-
 // CREATE handles the creation of a new fall risk assessment.
 func (c *PengkajianRisikoJatuhDewasaController) Create(ctx *gin.Context) {
 	var input PengkajianRisikoJatuhDewasa
@@ -177,38 +171,33 @@ func (c *PengkajianRisikoJatuhDewasaController) GetByID(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, gin.H{"data": data})
 }
 
-// GET LIST retrieves a paginated list of fall risk assessments.
+type ListResponse struct {
+	TotalRow int64                            `json:"total_row"`
+	Data     []PengkajianRisikoJatuhDewasa    `json:"data"`
+}
+
 func (c *PengkajianRisikoJatuhDewasaController) GetList(ctx *gin.Context) {
-	limitStr := ctx.DefaultQuery("limit", "10")
-	offsetStr := ctx.DefaultQuery("offset", "0")
+	limit, _ := strconv.ParseInt(ctx.DefaultQuery("limit", "10"), 10, 64)
+	offset, _ := strconv.ParseInt(ctx.DefaultQuery("offset", "0"), 10, 64)
+	page, _ := strconv.ParseInt(ctx.DefaultQuery("page", "1"), 10, 64)
 	search := ctx.DefaultQuery("search", "")
-	norm := ctx.DefaultQuery("no_rm", "")
-    noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
+	noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
+	noRm := ctx.DefaultQuery("no_rm", "")
+	sort := ctx.DefaultQuery("sort", "")
+	order := ctx.DefaultQuery("order", "")
 
-
-	limit, err := strconv.Atoi(limitStr)
+	data, totalData, err := c.service.GetList(limit, offset, page, search, noRegistrasi, noRm, sort, order)
 	if err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Parameter 'limit' harus berupa angka."})
-		return
-	}
-
-	offset, err := strconv.Atoi(offsetStr)
-	if err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Parameter 'offset' harus berupa angka."})
-		return
-	}
-
-	list, totalRows, err := c.service.GetList(limit, offset, search, norm, noRegistrasi)
-	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"error":  "Gagal mengambil daftar data.",
-			"detail": err.Error(),
+		ctx.JSON(http.StatusBadRequest, gin.H{
+			"error": err.Error(),
 		})
 		return
 	}
 
-	ctx.JSON(http.StatusOK, ListResponse{
-		TotalRows: totalRows,
-		Data:      list,
-	})
+	response := ListResponse{
+		TotalRow: totalData,
+		Data:     data,
+	}
+
+	ctx.JSON(http.StatusOK, response)
 }

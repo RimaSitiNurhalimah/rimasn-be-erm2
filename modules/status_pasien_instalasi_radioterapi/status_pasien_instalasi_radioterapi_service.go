@@ -13,7 +13,7 @@ type StatusPasienInstalasiRadioterapiService interface {
 	Update(input StatusPasienInstalasiRadioterapiUpdate) (*StatusPasienInstalasiRadioterapi, error)
 	Delete(id string) error
 	GetByID(id string) (*StatusPasienInstalasiRadioterapi, error)
-	GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string) ([]StatusPasienInstalasiRadioterapi, int64, error)
+	GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string) ([]StatusPasienInstalasiRadioterapi, int64, error)
 }
 
 type statusPasienInstalasiRadioterapiService struct {
@@ -69,25 +69,22 @@ func (s *statusPasienInstalasiRadioterapiService) GetByID(id string) (*StatusPas
 }
 
 // GET LIST
-func (s *statusPasienInstalasiRadioterapiService) GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string) ([]StatusPasienInstalasiRadioterapi, int64, error) {
+func (s *statusPasienInstalasiRadioterapiService) GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string) ([]StatusPasienInstalasiRadioterapi, int64, error) {
 	var list []StatusPasienInstalasiRadioterapi
 	var totalRow int64
 
 	query := s.db.Model(&StatusPasienInstalasiRadioterapi{})
 
-	// Validasi noRm dan noRegistrasi
 	if noRm != "" && noRegistrasi == "" {
 		return nil, 0, fmt.Errorf("no registrasi tidak boleh kosong")
 	}
 
-	// Filter berdasarkan no_rm dan no_registrasi
 	if noRm != "" && noRegistrasi != "" {
 		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
 	} else if noRegistrasi != "" {
 		query = query.Where("no_registrasi = ?", noRegistrasi)
 	}
 
-	// Filter berdasarkan search
 	if search != "" {
 		searchQuery := "%" + strings.ToLower(search) + "%"
 		query = query.Where(
@@ -96,7 +93,6 @@ func (s *statusPasienInstalasiRadioterapiService) GetList(limit int64, offset in
 		)
 	}
 
-	// Hitung total data
 	countQuery := query.Session(&gorm.Session{})
 	if err := countQuery.Count(&totalRow).Error; err != nil {
 		return nil, 0, fmt.Errorf("gagal menghitung total data: %v", err)
@@ -118,9 +114,27 @@ func (s *statusPasienInstalasiRadioterapiService) GetList(limit int64, offset in
 		query = query.Limit(int(limit)).Offset(int(startIndex))
 	}
 
-	// Eksekusi query
+	// Sorting
+	if sort != "" {
+		allowedFields := map[string]bool{
+			"id": true, "id_interop": true, "flag": true, "status": true,
+			"created_at": true, "no_rm": true, "no_registrasi": true, "nama_pasien": true,
+		}
+
+		if allowedFields[sort] {
+			if order != "desc" {
+				order = "asc"
+			}
+			query = query.Order(sort + " " + order)
+		} else {
+			query = query.Order("created_at DESC")
+		}
+	} else {
+		query = query.Order("created_at DESC")
+	}
+
 	if err := query.Find(&list).Error; err != nil {
-		return nil, 0, fmt.Errorf("gagal mengambil daftar formulir general consent: %v", err)
+		return nil, 0, fmt.Errorf("gagal mengambil daftar status pasien instalasi radioterapi: %v", err)
 	}
 
 	return list, totalRow, nil
