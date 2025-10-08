@@ -76,13 +76,15 @@ func (h *formRekonsiliasiObatJantungControllerImpl) GetListForm(c *gin.Context) 
 	pageStr := c.DefaultQuery("page", "1")
 	search := c.DefaultQuery("search", "")
 	noRegistrasi := c.DefaultQuery("no_registrasi", "") 
+	nama := c.DefaultQuery("nama", "") 
+	tanggal := c.DefaultQuery("tanggal", "") 
 
 	limit, _ := strconv.Atoi(limitStr)
 	page, _ := strconv.Atoi(pageStr)
 	offset := (page - 1) * limit
 
 	
-	forms, total, err := h.service.GetListForm(noRm, limit, offset, page, search, noRegistrasi)
+	forms, total, err := h.service.GetListForm(noRm, limit, offset, page, search, noRegistrasi, nama, tanggal)
 	if err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return

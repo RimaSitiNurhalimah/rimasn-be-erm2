@@ -34,7 +34,7 @@ func (c *AsesmenAwalKeperawatanRawatJalanController) Create(ctx *gin.Context) {
 
 	asesmen := AsesmenAwalKeperawatanRawatJalan{
 		ID:                      time.Now().Format("20060102150405"),
-		NoRegis:                 input.NoRegis,
+		NoRegistrasi:            input.NoRegistrasi,
 		Nama:                    input.Nama,
 		NoRM:                    input.NoRM,
 		TanggalLahir:            input.TanggalLahir,

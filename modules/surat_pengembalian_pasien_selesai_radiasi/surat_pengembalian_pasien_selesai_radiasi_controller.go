@@ -59,7 +59,7 @@ func (c *SuratPengembalianPasienSelesaiRadiasiController) Create(ctx *gin.Contex
 		KontrolKembaliTanggal: input.KontrolKembaliTanggal,
 		TandaTangan:           input.TandaTangan,
 		KdPetugasMedis:        input.KdPetugasMedis,
-		NoRegis:               input.NoRegis,
+		NoRegistrasi:          input.NoRegistrasi,
 		NamaPetugasMedis:      input.NamaPetugasMedis,
 		TipePetugas:           input.TipePetugas,
 		Catatan:               input.Catatan,

@@ -38,6 +38,19 @@ func (c *laporanOperasiController) Create(ctx *gin.Context) {
 		return
 	}
 
+	if input.NoRm == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_rm tidak boleh kosong"})
+		return
+	}
+	if input.NamaPasien == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nama pasien tidak boleh kosong"})
+		return
+	}
+	if input.NoRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no registrasi tidak boleh kosong"})
+		return
+	}
+
 	newData := &LaporanOperasiLokalAnestesiJantung{
 		ID:                        time.Now().Format("20060102150405"),
 		NamaPasien:                input.NamaPasien,
@@ -93,15 +106,15 @@ func (c *laporanOperasiController) GetList(ctx *gin.Context) {
 	limit, _ := strconv.ParseInt(ctx.DefaultQuery("limit", "10"), 10, 64)
 	offset, _ := strconv.ParseInt(ctx.DefaultQuery("offset", "0"), 10, 64)
 	page, _ := strconv.ParseInt(ctx.DefaultQuery("page", "1"), 10, 64)
-	sort := ctx.DefaultQuery("sort", "tanggal_operasi")
+	sort := ctx.DefaultQuery("sort", "tanggal_masuk")
 	order := ctx.DefaultQuery("order", "desc")
 	search := ctx.DefaultQuery("search", "")
 	namaPasien := ctx.DefaultQuery("nama_pasien", "")
 	noRm := ctx.DefaultQuery("no_rm", "")
 	noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
-	tanggal := ctx.DefaultQuery("tanggal_operasi", "")
+	tanggalMasuk := ctx.DefaultQuery("tanggal_masuk", "")
 
-	result, totalRow := c.service.GetList(limit, offset, page, sort, order, search, namaPasien, noRm, tanggal, noRegistrasi)
+	result, totalRow := c.service.GetList(limit, offset, page, sort, order, search, namaPasien, noRm, tanggalMasuk, noRegistrasi)
 	ctx.JSON(http.StatusOK, ListResponse{TotalRow: totalRow, Data: result})
 }
 

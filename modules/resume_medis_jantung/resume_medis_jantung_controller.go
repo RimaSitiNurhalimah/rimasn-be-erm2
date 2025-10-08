@@ -36,6 +36,7 @@ func (c *ResumeMedisJantungController) Create(ctx *gin.Context) {
 		ID:                      input.ID,
 		Nama:                    input.Nama,
 		NoRM:                    input.NoRM,
+		NoRegistrasi:            input.NoRegistrasi,
 		TglLahir:                input.TglLahir,
 		JenisKelamin:            input.JenisKelamin,
 		KdJenisKelamin:          input.KdJenisKelamin,

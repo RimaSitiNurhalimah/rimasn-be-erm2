@@ -36,6 +36,7 @@ func (c *FormPenandaLokasiOperasiPriaController) Create(ctx *gin.Context) {
 		ID:                   input.ID,
 		Nama:                 input.Nama,
 		NoRM:                 input.NoRM,
+		NoRegistrasi:         input.NoRegistrasi,
 		JenisKelamin:         input.JenisKelamin,
 		KdJenisKelamin:       input.KdJenisKelamin,
 		Prosedur:             input.Prosedur,

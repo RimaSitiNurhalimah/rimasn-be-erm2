@@ -13,7 +13,7 @@ import (
 type RencanaKeperawatanJantungService interface {
 	Create(data *RencanaKeperawatanJantung) error
 	GetByID(id string) (*RencanaKeperawatanJantung, error)
-	GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tanggal string, noRegistrasi string) ([]RencanaKeperawatanJantung, int64)
+	GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tanggal string, noRegistrasi string, rencanaTindakanKeperawatan string, tujuan string, diagnosisKeperawatan string) ([]RencanaKeperawatanJantung, int64)
 	Update(data *RencanaKeperawatanJantung) error
 	Delete(id string) error
 }
@@ -33,9 +33,16 @@ func NewRencanaKeperawatanJantungService(db *gorm.DB, nc *nats.Conn) RencanaKepe
 
 // Create
 func (s *rencanaKeperawatanJantungService) Create(data *RencanaKeperawatanJantung) error {
-	if data.ID == "" {
-		return fmt.Errorf("ID tidak boleh kosong")
+	var existingOrder RencanaKeperawatanJantung
+	if err := s.db.Table("erm.rencana_keperawatan_jantung").
+		Where("no_registrasi = ? AND tanggal = ?", data.NoRegistrasi, data.Tanggal).
+		First(&existingOrder).Error; err == nil {
+		return fmt.Errorf(
+			"rencana keperawatan jantung dengan nomor registrasi %s pada tanggal %s sudah ada",
+			data.NoRegistrasi, data.Tanggal,
+		)
 	}
+
 	if err := s.db.Create(&data).Error; err != nil {
 		return fmt.Errorf("gagal menyimpan data: %v", err)
 	}
@@ -54,10 +61,7 @@ func (s *rencanaKeperawatanJantungService) GetByID(id string) (*RencanaKeperawat
 }
 
 // GetList
-func (s *rencanaKeperawatanJantungService) GetList(
-	limit int64, offset int64, page int64, sort string, order string,
-	search string, nama string, noRm string, tanggal string, noRegistrasi string,
-) ([]RencanaKeperawatanJantung, int64) {
+func (s *rencanaKeperawatanJantungService) GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tanggal string, noRegistrasi string, rencanaTindakanKeperawatan string, tujuan string, diagnosisKeperawatan string) ([]RencanaKeperawatanJantung, int64) {
 	var list []RencanaKeperawatanJantung
 	var total int64
 
@@ -66,35 +70,39 @@ func (s *rencanaKeperawatanJantungService) GetList(
 	if search != "" {
 		searchQuery := "%" + strings.ToLower(search) + "%"
 		query = query.Where(
-			"LOWER(id) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ?",
-			searchQuery, searchQuery, searchQuery, searchQuery,
+			"LOWER(id) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ? OR LOWER(tanggal) LIKE ? OR LOWER(rencana_tindakan_keperawatan) LIKE ? OR LOWER(tujuan) LIKE ? OR LOWER(diagnosis_keperawatan) LIKE ?",
+			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery, searchQuery, searchQuery, searchQuery,
 		)
 	}
 
 	if nama != "" {
 		query = query.Where("LOWER(nama) LIKE ?", "%"+strings.ToLower(nama)+"%")
 	}
-	if noRm != "" {
-		query = query.Where("TRIM(no_rm) = TRIM(?)", noRm)
+	if noRm != "" && noRegistrasi != "" {
+		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+	} else if noRegistrasi != "" {
+		query = query.Where("no_registrasi = ?", noRegistrasi)
 	}
 	if tanggal != "" {
-		query = query.Where("created_at >= ? AND created_at < ?", tanggal+" 00:00:00", tanggal+" 23:59:59")
+		query = query.Where("tanggal = ?", tanggal)
 	}
-	if noRegistrasi != "" {
-		query = query.Where("TRIM(no_registrasi) = TRIM(?)", noRegistrasi)
+	if rencanaTindakanKeperawatan != "" {
+		query = query.Where("rencana_tindakan_keperawatan = ?", rencanaTindakanKeperawatan)
+	}
+	if tujuan != "" {
+		query = query.Where("tujuan = ?", tujuan)
+	}
+	if diagnosisKeperawatan != "" {
+		query = query.Where("diagnosis_keperawatan = ?", diagnosisKeperawatan)
 	}
 
-	if err := query.Count(&total).Error; err != nil {
-		log.Printf("Gagal menghitung total data: %v", err)
-		return nil, 0
-	}
 	if total == 0 {
 		return []RencanaKeperawatanJantung{}, 0
 	}
 
 	if sort != "" {
 		allowedFields := map[string]bool{
-			"id": true, "nama": true, "no_rm": true, "no_registrasi": true, "created_at": true,
+			"id": true, "nama": true, "no_rm": true, "no_registrasi": true, "tanggal": true, "diagnosis_keperawatan": true, "tujuan": true, "rencana_tindakan_keperawatan": true,
 		}
 		if allowedFields[sort] {
 			if order != "desc" {
@@ -103,7 +111,7 @@ func (s *rencanaKeperawatanJantungService) GetList(
 			query = query.Order(sort + " " + order)
 		}
 	} else {
-		query = query.Order("created_at desc")
+		query = query.Order("tanggal desc")
 	}
 
 	if limit > 0 {
