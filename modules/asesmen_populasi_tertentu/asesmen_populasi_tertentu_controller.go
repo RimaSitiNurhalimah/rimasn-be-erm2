@@ -18,12 +18,6 @@ func NewAsesmenPopulasiTertentuController(service AsesmenPopulasiTertentuService
 	}
 }
 
-// Struct untuk respons list
-type ListResponse struct {
-	TotalRows int64 			    	`json:"total_row"`
-	Data 	  []AsesmenPopulasiTertentu `json:"data"`
-}
-
 // CREATE
 func (c *AsesmenPopulasiTertentuController) Create(ctx *gin.Context) {
 	var input AsesmenPopulasiTertentu
@@ -149,24 +143,33 @@ func (c *AsesmenPopulasiTertentuController) GetByID(ctx *gin.Context) {
 }
 
 // GET LIST
+type ListResponse struct {
+  TotalRow int64                    `json:"total_row"`
+  Data      []AsesmenPopulasiTertentu `json:"data"`
+}
+
 func (c *AsesmenPopulasiTertentuController) GetList(ctx *gin.Context) {
-	limitStr := ctx.DefaultQuery("limit", "10")
-	offsetStr := ctx.DefaultQuery("offset", "0")
+	limit, _ := strconv.ParseInt(ctx.DefaultQuery("limit", "10"), 10, 64)
+	offset, _ := strconv.ParseInt(ctx.DefaultQuery("offset", "0"), 10, 64)
+	page, _ := strconv.ParseInt(ctx.DefaultQuery("page", "1"), 10, 64)
 	search := ctx.DefaultQuery("search", "")
-	norm := ctx.DefaultQuery("no_rm", "")
-    noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
+	noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
+	noRm := ctx.DefaultQuery("no_rm", "")
+	sort := ctx.DefaultQuery("sort", "")
+	order := ctx.DefaultQuery("order", "")
 
-	limit, _ := strconv.Atoi(limitStr)
-	offset, _ := strconv.Atoi(offsetStr)
-
-	list, totalRows, err := c.service.GetList(limit, offset, search, norm, noRegistrasi)
+	data, totalData, err := c.service.GetList(limit, offset, page, search, noRegistrasi, noRm, sort, order)
 	if err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{
+			"error": err.Error(),
+		})
 		return
 	}
 
-	ctx.JSON(http.StatusOK, gin.H{
-		"total_rows": totalRows,
-		"data": list,
-	})
+	response := ListResponse{
+		TotalRow: totalData,
+		Data:     data,
+	}
+
+	ctx.JSON(http.StatusOK, response)
 }

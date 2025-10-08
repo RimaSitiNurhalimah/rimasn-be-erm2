@@ -1,4 +1,4 @@
-package PengkajianObgin
+package pengkajianobgin
 
 import (
 	"be-erm/helper"
@@ -8,21 +8,21 @@ import (
 	"gorm.io/gorm"
 )
 
-type PengkajianobginServer struct {
+type PengkajianObginServer struct {
 	router  *gin.RouterGroup
 	db      *gorm.DB
 	version string
 }
 
-func NewPengkajianobginServer(router *gin.RouterGroup, db *gorm.DB) *PengkajianobginServer {
-	return &PengkajianobginServer{
+func NewPengkajianObginServer(router *gin.RouterGroup, db *gorm.DB) *PengkajianObginServer {
+	return &PengkajianObginServer{
 		router:  router,
 		db:      db,
 		version: "/v1.0",
 	}
 }
 
-func (s *PengkajianobginServer) Init() {
+func (s *PengkajianObginServer) Init() {
 	// load config
 	configEnv, err := helper.LoadConfig(".")
 	if err != nil {
@@ -37,16 +37,16 @@ func (s *PengkajianobginServer) Init() {
 	}
 
 	// init service & controller
-	pengkajianobginService := NewPengkajianObginService(s.db)
-	pengkajianobginController := NewPengkajianObginController(pengkajianobginService)
+	pengkajianObginService := NewPengkajianObginService(s.db)
+	pengkajianObginController := NewPengkajianObginController(pengkajianObginService)
 
 	// definisi route
-	pengkajianobginRouter := s.router.Group(s.version + "/pengkajian-obgin")
+	pengkajianObginRouter := s.router.Group(s.version + "/pengkajian-obgin")
 	{
-		pengkajianobginRouter.POST("/create", pengkajianobginController.Create)
-		pengkajianobginRouter.PUT("/update", pengkajianobginController.Update)
-		pengkajianobginRouter.DELETE("/delete/:id", pengkajianobginController.Delete)
-		pengkajianobginRouter.GET("/get-by-id/:id", pengkajianobginController.GetByID)
-		pengkajianobginRouter.GET("/get-list", pengkajianobginController.GetList)
+		pengkajianObginRouter.POST("/create", pengkajianObginController.Create)
+		pengkajianObginRouter.PUT("/update", pengkajianObginController.Update)
+		pengkajianObginRouter.DELETE("/delete/:id", pengkajianObginController.Delete)
+		pengkajianObginRouter.GET("/get-by-id/:id", pengkajianObginController.GetByID)
+		pengkajianObginRouter.GET("/get-list", pengkajianObginController.GetList)
 	}
 }
