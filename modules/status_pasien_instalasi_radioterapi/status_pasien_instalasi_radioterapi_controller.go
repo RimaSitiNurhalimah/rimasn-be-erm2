@@ -40,7 +40,7 @@ func (c *StatusPasienInstalasiRadioterapiController) Create(ctx *gin.Context) {
 		DokterPerujuk:   input.DokterPerujuk,
 		NamaPetugasMedis:input.NamaPetugasMedis,
 		KdPetugasMedis:  input.KdPetugasMedis,
-		TipePetugasMedis:input.TempatTglLahir,
+		TipePetugasMedis:input.TipePetugasMedis,
 		Alamat:          input.Alamat,
 		NoTelp:          input.NoTelp,
 		DiagnosisUtama:  input.DiagnosisUtama,

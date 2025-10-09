@@ -85,6 +85,7 @@ func (c *AsesmenAwalKeperawatanRawatJalanController) Create(ctx *gin.Context) {
 		TanggalPelaksanaan:      input.TanggalPelaksanaan,
 		JamPelaksanaan:          input.JamPelaksanaan,
 		Perawat:                 input.Perawat,
+		KdPerawat:               input.KdPerawat,
 		CreatedAt:               time.Now(),
 		UpdatedAt:               time.Now(),
 	}
