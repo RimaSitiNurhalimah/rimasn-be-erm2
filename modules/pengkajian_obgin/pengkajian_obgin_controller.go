@@ -168,6 +168,8 @@ func (c *pengkajianObginController) Create(ctx *gin.Context) {
 	NamaPetugasMedis:          input.NamaPetugasMedis,
 	TipePetugasMedis:          input.TipePetugasMedis,
 	KdPetugasMedis:            input.KdPetugasMedis,
+	TanggalPengkajian:         input.TanggalPengkajian,
+	JamPengkajian:             input.JamPengkajian ,		   
 	CreatedAt:             	   time.Now(),
 	UpdatedAt:                 time.Now(),
 }

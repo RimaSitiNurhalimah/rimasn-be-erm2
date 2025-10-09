@@ -142,7 +142,9 @@ type PengkajianObgin struct {
 	KdBidan                   int       `json:"kd_bidan" gorm:"type:int"`
 	NamaPetugasMedis          string    `json:"nama_petugas_medis" gorm:"type:varchar(100)"`
 	TipePetugasMedis          string    `json:"tipe_petugas_medis" gorm:"type:varchar(50)"`
-	KdPetugasMedis            int       `json:"kd_petugas_medis"`
+	KdPetugasMedis            int       `json:"kd_petugas_medis" gorm:"type:int"`
+	TanggalPengkajian		  string    `json:"tanggal_pengkajian" gorm:"type:date"`
+	JamPengkajian			  string    `json:"jam_pengkajian" gorm:"type:date"`
 	CreatedAt                 time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt                 time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -287,6 +289,8 @@ type PengkajianObginCreate struct {
 	NamaPetugasMedis          string `json:"nama_petugas_medis"`
 	TipePetugasMedis          string `json:"tipe_petugas_medis"`
 	KdPetugasMedis            int    `json:"kd_petugas_medis"`
+	TanggalPengkajian		  string `json:"tanggal_pengkajian"`
+	JamPengkajian			  string `json:"jam_pengkajian"`
 }
 type PengkajianObginUpdate struct {
 	ID                        string `json:"id" binding:"required"`
@@ -429,4 +433,6 @@ type PengkajianObginUpdate struct {
 	NamaPetugasMedis          string `json:"nama_petugas_medis"`
 	TipePetugasMedis          string `json:"tipe_petugas_medis"`
 	KdPetugasMedis            int    `json:"kd_petugas_medis"`
+	TanggalPengkajian		  string `json:"tanggal_pengkajian"`
+	JamPengkajian			  string `json:"jam_pengkajian"`
 }
