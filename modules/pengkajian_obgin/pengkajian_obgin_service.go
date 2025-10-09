@@ -88,7 +88,7 @@ func (s *pengkajianObginService) GetList(limit int64, offset int64, page int64, 
 	if search != "" {
 		searchQuery := "%" + strings.ToLower(search) + "%"
 		query = query.Where(
-			"LOWER(no_rm) LIKE ? OR LOWER(nama_pasien) LIKE ? OR LOWER(no_registrasi) LIKE ?",
+			"LOWER(no_rm) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_registrasi) LIKE ?",
 			searchQuery, searchQuery, searchQuery,
 		)
 	}
