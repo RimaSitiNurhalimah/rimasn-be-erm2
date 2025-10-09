@@ -134,7 +134,7 @@ func (s *lembarObservasiJantungService) GetList(limit int64, offset int64, page 
 
 // Update
 func (s *lembarObservasiJantungService) Update(lembar *LembarObservasiJantung) error {
-	if err := s.db.Model(&LembarObservasiJantung{}).Where("no_registrasi = ?", lembar.NoRegistrasi).Updates(lembar).Error; err != nil {
+	if err := s.db.Model(&LembarObservasiJantung{}).Where("id = ?", lembar.ID).Updates(lembar).Error; err != nil {
 		return fmt.Errorf("gagal memperbarui TembarObservasiJantungService: %v", err)
 	}
 	return nil

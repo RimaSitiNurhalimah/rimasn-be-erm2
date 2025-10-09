@@ -59,7 +59,8 @@ type AsesmenAwalKeperawatanRawatJalan struct {
 	TempatPelaksanaan       string    `json:"tempat_pelaksanaan" gorm:"type:varchar(100)"` 
     TanggalPelaksanaan      string    `json:"tanggal_pelaksanaan" gorm:"type:varchar(50)"`  
     JamPelaksanaan          string    `json:"jam_pelaksanaan" gorm:"type:varchar(50)"`  
-    Perawat                 string    `json:"perawat" gorm:"type:varchar(100)"`  
+    Perawat                 string    `json:"perawat" gorm:"type:varchar(100)"` 
+	KdPerawat               int       `json:"kd_perawat" gorm:"type:int"`
 	CreatedAt               time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt               time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -119,6 +120,7 @@ type AsesmenAwalKeperawatanRawatJalanCreate struct {
 	TanggalPelaksanaan      string    `json:"tanggal_pelaksanaan"`
 	JamPelaksanaan          string    `json:"jam_pelaksanaan"`
 	Perawat                 string    `json:"perawat"`
+	KdPerawat               int       `json:"kd_perawat"`
 }
 	
 
@@ -178,4 +180,5 @@ type AsesmenAwalKeperawatanRawatJalanUpdate struct {
 	TanggalPelaksanaan      string    `json:"tanggal_pelaksanaan"`
 	JamPelaksanaan          string    `json:"jam_pelaksanaan"`
 	Perawat                 string    `json:"perawat"`
+	KdPerawat               int       `json:"kd_perawat"`
 }

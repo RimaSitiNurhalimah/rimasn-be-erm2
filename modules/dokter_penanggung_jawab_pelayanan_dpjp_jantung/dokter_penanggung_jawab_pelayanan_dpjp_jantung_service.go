@@ -95,7 +95,7 @@ func (s *dokterPenanggungJawabPelayananDpjpJantungService) GetList(limit, offset
 }
 
 func (s *dokterPenanggungJawabPelayananDpjpJantungService) Update(dokter *DokterPenanggungJawabPelayananDpjpJantung) error {
-	if err := s.db.Model(&DokterPenanggungJawabPelayananDpjpJantung{}).Where("no_registrasi = ?", dokter.NoRegistrasi).Updates(dokter).Error; err != nil {
+	if err := s.db.Model(&DokterPenanggungJawabPelayananDpjpJantung{}).Where("id = ?", dokter.ID).Updates(dokter).Error; err != nil {
 		return fmt.Errorf("gagal memperbarui DokterPenanggungJawabPelayananDpjpJantungService: %v", err)
 	}
 	return nil
