@@ -144,6 +144,8 @@ import (
 	permintaanlaboratorium "be-erm/modules/permintaan_laboratorium"
 	permintaanpemeriksaanradiologi "be-erm/modules/permintaan_pemeriksaan_radiologi"
 	permintaanpemeriksaanradiologijantung "be-erm/modules/permintaan_pemeriksaan_radiologi_jantung"
+	permintaanpemeriksaansitologimcu "be-erm/modules/permintaan_pemeriksaan_sitologi_mcu"
+	pemeriksaanlabmkmcu "be-erm/modules/pemeriksaan_lab_mk_mcu"
 	resumemedisjantung "be-erm/modules/resume_medis_jantung"
 	ringkasanmasukkeluarpasienrawatinap "be-erm/modules/ringkasan_masuk_keluar_pasien_rawat_inap"
 	"be-erm/modules/spri"
@@ -339,6 +341,8 @@ func (m *modules) Init() {
 	hasilpemeriksaanspirometrimcu.NewHasilPemeriksaanSpirometriMCUServer(api, m.db).Init()
 	hasilpemeriksaanobgynmcu.NewHasilPemeriksaanObgynMcuServer(api, m.db, m.nc).Init()
 	hasilpemeriksaanbedahmcu.NewHasilPemeriksaanBedahMcuServer(api, m.db, m.nc).Init()
+	permintaanpemeriksaansitologimcu.NewPermintaanPemeriksaanSitologiMcuServer(api, m.db, m.nc).Init()
+	pemeriksaanlabmkmcu.NewPemeriksaanLabMkMcuServer(api, m.db, m.nc).Init()
 }
 
 type Version interface {
@@ -443,6 +447,8 @@ func (v *version) Run() {
 			&hasilpemeriksaanspirometrimcu.HasilPemeriksaanSpirometriMCU{},
 			&hasilpemeriksaanobgynmcu.HasilPemeriksaanObgynMcu{},
 			&hasilpemeriksaanbedahmcu.HasilPemeriksaanBedahMcu{},
+			&permintaanpemeriksaansitologimcu.PermintaanPemeriksaanSitologiMcu{},
+			&pemeriksaanlabmkmcu.PemeriksaanLabMkMcu{},
 		)
 		if err != nil {
 			log.Printf("Failed to auto migrate: %v", err)
