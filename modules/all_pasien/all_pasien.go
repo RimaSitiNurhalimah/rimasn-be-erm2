@@ -9,6 +9,7 @@ type AllPasien struct {
 	NoAntrian               string    `json:"no_antrian" gorm:"type:text"`
 	NamaPasien              string    `json:"nama_pasien" gorm:"type:text" required:"true"`
 	JenisKelamin            string    `json:"jenis_kelamin"`
+	CaraBayar               string    `json:"cara_bayar"`
 	TanggalLahir            string    `json:"tanggal_lahir" gorm:"type:text"`
 	NoRegistrasi            string    `json:"no_registrasi" gorm:"type:text" required:"true"`
 	TanggalRegistrasi       string    `json:"tanggal_registrasi" gorm:"type:text" required:"true"`
