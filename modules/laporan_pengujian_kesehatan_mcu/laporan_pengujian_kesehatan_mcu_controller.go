@@ -29,6 +29,7 @@ func (c *LaporanPengujianKesehatanMCUController) Create(ctx *gin.Context) {
 
 	data := LaporanPengujianKesehatanMCU{
 	ID:                          input.ID,
+	IdItem:                      input.IdItem,
 	NoRM:                        input.NoRM,
 	NoRegistrasi:                input.NoRegistrasi,
 	NoKwitansi:                  input.NoKwitansi,

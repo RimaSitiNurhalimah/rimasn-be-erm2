@@ -4,6 +4,7 @@ import "time"
 
 type LaporanPengujianKesehatanMCU struct {
 	ID                          string    `json:"id" gorm:"primaryKey;type:varchar(50)"`
+	IdItem                      string    `json:"id_item" gorm:"type:varchar(255)"`
 	NoRM                        string    `json:"no_rm" gorm:"type:varchar(20)"`
 	NoRegistrasi                string    `json:"no_registrasi" gorm:"type:varchar(20)"`
 	NoKwitansi                  string    `json:"no_kwitansi" gorm:"type:varchar(50)"`
@@ -155,6 +156,7 @@ type LaporanPengujianKesehatanMCU struct {
 }
 
 type LaporanPengujianKesehatanMCUCreate struct {
+	IdItem                      string    `json:"id_item"`
 	NoRM                        string    `json:"no_rm"`
 	NoRegistrasi                string    `json:"no_registrasi"`
 	NoKwitansi                  string    `json:"no_kwitansi"`
@@ -305,6 +307,7 @@ type LaporanPengujianKesehatanMCUCreate struct {
 
 type LaporanPengujianKesehatanMCUUpdate struct {
 	ID                          string    `json:"id"`
+	IdItem                      string    `json:"id_item"`
 	NoRM                        string    `json:"no_rm"`
 	NoRegistrasi                string    `json:"no_registrasi"`
 	NoKwitansi                  string    `json:"no_kwitansi"`

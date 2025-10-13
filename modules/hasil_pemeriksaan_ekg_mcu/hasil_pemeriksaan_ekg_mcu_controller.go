@@ -29,6 +29,7 @@ func (c *HasilPemeriksaanEKGMCUController) Create(ctx *gin.Context) {
 
 	data := HasilPemeriksaanEKGMCU{
 		ID:                    input.ID,
+		IdItem:                input.IdItem,
 		NoRM:                  input.NoRM,
 		NoRegistrasi:          input.NoRegistrasi,
 		Nama:                  input.Nama,
