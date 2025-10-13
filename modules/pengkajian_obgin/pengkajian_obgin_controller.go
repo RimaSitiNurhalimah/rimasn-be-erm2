@@ -159,6 +159,7 @@ func (c *pengkajianObginController) Create(ctx *gin.Context) {
 	DiagnosaKerja:             input.DiagnosaKerja,
 	RencanaDiagnostik:         input.RencanaDiagnostik,
 	Terapi:                    input.Terapi,
+	Obat:                      input.Obat,
 	RencanaEdukasi:            input.RencanaEdukasi,
 	TanggalPrognosis:          input.TanggalPrognosis,
 	JamPrognosis:              input.JamPrognosis,

@@ -134,6 +134,7 @@ type PengkajianObgin struct {
 	DiagnosaKerja             string    `json:"diagnosa_kerja" gorm:"type:text"`
 	RencanaDiagnostik         string    `json:"rencana_diagnostik" gorm:"type:text"`
 	Terapi                    string    `json:"terapi" gorm:"type:text"`
+	Obat                      string    `json:"obat" gorm:"type:varchar(100)"`
 	RencanaEdukasi            string    `json:"rencana_edukasi" gorm:"type:text"`
 	TanggalPrognosis          string    `json:"tanggal_prognosis" gorm:"type:date"`
 	JamPrognosis              string    `json:"jam_prognosis" gorm:"type:varchar(20)"`
@@ -280,6 +281,7 @@ type PengkajianObginCreate struct {
 	DiagnosaKerja             string `json:"diagnosa_kerja"`
 	RencanaDiagnostik         string `json:"rencana_diagnostik"`
 	Terapi                    string `json:"terapi"`
+	Obat                      string `json:"obat"`
 	RencanaEdukasi            string `json:"rencana_edukasi"`
 	TanggalPrognosis          string `json:"tanggal_prognosis"`
 	JamPrognosis              string `json:"jam_prognosis"`
@@ -424,6 +426,7 @@ type PengkajianObginUpdate struct {
 	DiagnosaKerja             string `json:"diagnosa_kerja"`
 	RencanaDiagnostik         string `json:"rencana_diagnostik"`
 	Terapi                    string `json:"terapi"`
+	Obat                      string `json:"obat"`
 	RencanaEdukasi            string `json:"rencana_edukasi"`
 	TanggalPrognosis          string `json:"tanggal_prognosis"`
 	JamPrognosis              string `json:"jam_prognosis"`
