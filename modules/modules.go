@@ -39,11 +39,11 @@ import (
 	formulirPembatalanOperasiInstalasiBedahSentralJantung "be-erm/modules/formulir_pembatalan_operasi_instalasi_bedah_sentral_jantung"
 	formulirrawatjalanlayanankedokteranfisikmcu "be-erm/modules/formulir_rawat_jalan_layanan_kedokteran_fisik_mcu"
 	"be-erm/modules/formulir_rujukan_pindah_penderitaan_tb"
-	"be-erm/modules/hasil_pemeriksaan_laboratorium"
-	hasilpemeriksaanobgynmcu "be-erm/modules/hasil_pemeriksaan_obgyn_mcu"
 	hasilpemeriksaanbedahmcu "be-erm/modules/hasil_pemeriksaaan_bedah_mcu"
 	hasilpemeriksaangigimcu "be-erm/modules/hasil_pemeriksaan_gigi_mcu"
+	"be-erm/modules/hasil_pemeriksaan_laboratorium"
 	hasilpemeriksaanmantouxtestmcu "be-erm/modules/hasil_pemeriksaan_mantoux_test_mcu"
+	hasilpemeriksaanobgynmcu "be-erm/modules/hasil_pemeriksaan_obgyn_mcu"
 	screeningtbanak "be-erm/modules/hasil_pemeriksaan_screaning_tb_anak"
 	informedconsent "be-erm/modules/informed_consent"
 	"be-erm/modules/laporan_icd_10"
@@ -121,7 +121,11 @@ import (
 	formpenandalokasioperasipria "be-erm/modules/form_penanda_lokasi_operasi_pria"
 	formulirgeneralconsent "be-erm/modules/formulir_general_consent"
 	formulirpembatalanoperasi "be-erm/modules/formulir_pembatalan_operasi"
+	formulir_rj_fisik_rehab "be-erm/modules/formulir_rj_fisik_rehab"
 	formulirtandaterimaleaflet "be-erm/modules/formulir_tanda_terima_leaflet"
+	hasilpemeriksaanekgmcu "be-erm/modules/hasil_pemeriksaan_ekg_mcu"
+	hasilpemeriksaankulitkelaminmcu "be-erm/modules/hasil_pemeriksaan_kulit_kelamin_mcu"
+	hasilpemeriksaanspirometrimcu "be-erm/modules/hasil_pemeriksaan_spirometri_mcu"
 	lembarkonsultasi "be-erm/modules/lembar_konsultasi"
 	order_obat_v02 "be-erm/modules/order_obat_v02"
 	"be-erm/modules/order_operasi"
@@ -135,6 +139,7 @@ import (
 	pasienrawatinap "be-erm/modules/pasien_rawat_inap"
 	"be-erm/modules/pasien_rawat_jalan"
 	pasienrehabilitasimedis "be-erm/modules/pasien_rehabilitasi_medis"
+	pemeriksaanlabmkmcu "be-erm/modules/pemeriksaan_lab_mk_mcu"
 	pengkajiananak "be-erm/modules/pengkajian_anak"
 	pengkajianawalhemodialisa "be-erm/modules/pengkajian_awal_hemodialisa"
 	pengkajianawalkeperawatanrawatinapjantung "be-erm/modules/pengkajian_awal_keperawatan_rawat_inap_jantung"
@@ -147,6 +152,7 @@ import (
 	permintaanlaboratorium "be-erm/modules/permintaan_laboratorium"
 	permintaanpemeriksaanradiologi "be-erm/modules/permintaan_pemeriksaan_radiologi"
 	permintaanpemeriksaanradiologijantung "be-erm/modules/permintaan_pemeriksaan_radiologi_jantung"
+	permintaanpemeriksaanradiologimcu "be-erm/modules/permintaan_pemeriksaan_radiologi_mcu"
 	permintaanpemeriksaansitologimcu "be-erm/modules/permintaan_pemeriksaan_sitologi_mcu"
 	permintaanlaboratoriummcu "be-erm/modules/permintaan_laboratorium_mcu"
 	pemeriksaanlabmkmcu "be-erm/modules/pemeriksaan_lab_mk_mcu"
@@ -155,11 +161,12 @@ import (
 	"be-erm/modules/spri"
 	statusanestesijantung "be-erm/modules/status_anestesi_jantung"
 	statuspasieninstalasiRadioterapi "be-erm/modules/status_pasien_instalasi_radioterapi"
+	suratketeranganhasilpemeriksaanmatamcu "be-erm/modules/surat_keterangan_hasil_pemeriksaan_mata_mcu"
 	suratkontrol "be-erm/modules/surat_kontrol"
 	suratmasukkeperawatan "be-erm/modules/surat_masuk_keperawatan"
 	suratpemeriksaanmata "be-erm/modules/surat_pemeriksaan_mata"
 	suratpengembalianpasienselesairadiasi "be-erm/modules/surat_pengembalian_pasien_selesai_radiasi"
-	hasilpemeriksaanspirometrimcu "be-erm/modules/hasil_pemeriksaan_spirometri_mcu"
+	laporanpengujiankesehatanmcu "be-erm/modules/laporan_pengujian_kesehatan_mcu"
 	"be-erm/modules/tindakan"
 	tindakan_perawat_v01 "be-erm/modules/tindakan_perawat_v01"
 	triase_v01 "be-erm/modules/triase_v01"
@@ -345,12 +352,18 @@ func (m *modules) Init() {
 	hasilpemeriksaanspirometrimcu.NewHasilPemeriksaanSpirometriMCUServer(api, m.db).Init()
 	hasilpemeriksaanobgynmcu.NewHasilPemeriksaanObgynMcuServer(api, m.db, m.nc).Init()
 	hasilpemeriksaanbedahmcu.NewHasilPemeriksaanBedahMcuServer(api, m.db, m.nc).Init()
+	formulir_rj_fisik_rehab.NewLayananKedokteranFisikDanRehabilitasiMcuServer(api, m.db).Init()
+	hasilpemeriksaankulitkelaminmcu.NewHasilPemeriksaanKulitKelaminMCUServer(api, m.db).Init()
+	suratketeranganhasilpemeriksaanmatamcu.NewSuratKeteranganHasilPemeriksaanMataMCUServer(api, m.db).Init()
+	permintaanpemeriksaanradiologimcu.NewPermintaanPemeriksaanRadiologiMCUServer(api, m.db).Init()
 	permintaanpemeriksaansitologimcu.NewPermintaanPemeriksaanSitologiMcuServer(api, m.db, m.nc).Init()
 	pemeriksaanlabmkmcu.NewPemeriksaanLabMkMcuServer(api, m.db, m.nc).Init()
 	hasilpemeriksaangigimcu.NewHasilPemeriksaanGigiMcuServer(api, m.db, m.nc, m.version).Init()
 	hasilpemeriksaanmantouxtestmcu.NewHasilPemeriksaanMantouxTestMcuServer(api, m.db, m.nc, m.version).Init()
 	permintaanlaboratoriummcu.NewPermintaanLaboratoriumMcuServer(api, m.db, m.nc, m.version).Init()
 	formulirrawatjalanlayanankedokteranfisikmcu.NewFormulirRawatJalanLayananKedokteranFisikMcuServer(api, m.db, m.nc, m.version).Init()
+	hasilpemeriksaanekgmcu.NewHasilPemeriksaanEKGMCUServer(api, m.db).Init()
+	laporanpengujiankesehatanmcu.NewLaporanPengujianKesehatanMCUServer(api, m.db).Init()
 }
 
 type Version interface {
@@ -455,12 +468,18 @@ func (v *version) Run() {
 			&hasilpemeriksaanspirometrimcu.HasilPemeriksaanSpirometriMCU{},
 			&hasilpemeriksaanobgynmcu.HasilPemeriksaanObgynMcu{},
 			&hasilpemeriksaanbedahmcu.HasilPemeriksaanBedahMcu{},
+			&formulir_rj_fisik_rehab.LayananKedokteranFisikDanRehabilitasiMcu{},
+			&hasilpemeriksaankulitkelaminmcu.HasilPemeriksaanKulitKelaminMCU{},
+			&suratketeranganhasilpemeriksaanmatamcu.SuratKeteranganHasilPemeriksaanMataMCU{},
+			&permintaanpemeriksaanradiologimcu.PermintaanPemeriksaanRadiologiMCU{},
 			&permintaanpemeriksaansitologimcu.PermintaanPemeriksaanSitologiMcu{},
 			&pemeriksaanlabmkmcu.PemeriksaanLabMkMcu{},
 			&hasilpemeriksaangigimcu.HasilPemeriksaanGigiMcu{},
 			&hasilpemeriksaanmantouxtestmcu.HasilPemeriksaanMantouxTestMcu{},
 			&permintaanlaboratoriummcu.PermintaanLaboratoriumMcu{},
 			&formulirrawatjalanlayanankedokteranfisikmcu.FormulirRawatJalanLayananKedokteranFisikMcu{},
+			&hasilpemeriksaanekgmcu.HasilPemeriksaanEKGMCU{},
+			&laporanpengujiankesehatanmcu.LaporanPengujianKesehatanMCU{},
 		)
 		if err != nil {
 			log.Printf("Failed to auto migrate: %v", err)
