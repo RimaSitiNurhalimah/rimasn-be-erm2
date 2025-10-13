@@ -15,7 +15,6 @@ type CheklistPlanningBrakhiterapi struct {
 	TipePetugasMedis             string    `json:"tipe_petugas_medis" gorm:"type:varchar(225)"`
 	NoRegistrasi                 string    `json:"no_registrasi" gorm:"type:varchar(225)"`
 	KdPetugasMedis               int64     `json:"kd_petugas_medis" gorm:"type:int"`
-	NamaPasien                   string    `json:"nama_pasien" gorm:"type:varchar(225)"`
 	Umur                         string    `json:"umur" gorm:"type:varchar(225)"`
 	Diagnosis                    string    `json:"diagnosis" gorm:"type:varchar(255)"`
 	Teknik                       string    `json:"teknik" gorm:"type:text"`

@@ -23,18 +23,18 @@ type ListRespon struct {
 	Data     []HasilPemeriksaanGigiMcu `json:"data"`
 }
 
-type hasilPemeriksaanGigiMcuControllerStruct struct {
+type hasilPemeriksaanGigiMcuController struct {
 	service HasilPemeriksaanGigiMcuService
 }
 
 func NewHasilPemeriksaanGigiMcuController(service HasilPemeriksaanGigiMcuService) HasilPemeriksaanGigiMcuController {
-	return &hasilPemeriksaanGigiMcuControllerStruct{
+	return &hasilPemeriksaanGigiMcuController{
 		service: service,
 	}
 }
 
 // Create
-func (c *hasilPemeriksaanGigiMcuControllerStruct) Create(ctx *gin.Context) {
+func (c *hasilPemeriksaanGigiMcuController) Create(ctx *gin.Context) {
 	var input HasilPemeriksaanGigiMcuCreate
 	if err := ctx.ShouldBindJSON(&input); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": fmt.Sprintf("Format JSON tidak valid: %v", err.Error())})
@@ -103,7 +103,7 @@ func (c *hasilPemeriksaanGigiMcuControllerStruct) Create(ctx *gin.Context) {
 }
 
 // GetByID
-func (c *hasilPemeriksaanGigiMcuControllerStruct) GetByID(ctx *gin.Context) {
+func (c *hasilPemeriksaanGigiMcuController) GetByID(ctx *gin.Context) {
 	id := strings.TrimSpace(ctx.Param("id"))
 	if id == "" {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "ID tidak boleh kosong"})
@@ -124,7 +124,7 @@ func (c *hasilPemeriksaanGigiMcuControllerStruct) GetByID(ctx *gin.Context) {
 }
 
 // GetList
-func (c *hasilPemeriksaanGigiMcuControllerStruct) GetList(ctx *gin.Context) {
+func (c *hasilPemeriksaanGigiMcuController) GetList(ctx *gin.Context) {
 	limitStr := ctx.DefaultQuery("limit", "10")
 	offsetStr := ctx.DefaultQuery("offset", "0")
 	pageStr := ctx.DefaultQuery("page", "1")
@@ -156,7 +156,7 @@ func (c *hasilPemeriksaanGigiMcuControllerStruct) GetList(ctx *gin.Context) {
 }
 
 // Update
-func (c *hasilPemeriksaanGigiMcuControllerStruct) Update(ctx *gin.Context) {
+func (c *hasilPemeriksaanGigiMcuController) Update(ctx *gin.Context) {
 	var input HasilPemeriksaanGigiMcuUpdate
 	if err := ctx.ShouldBindJSON(&input); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format JSON tidak valid"})
@@ -224,7 +224,7 @@ func (c *hasilPemeriksaanGigiMcuControllerStruct) Update(ctx *gin.Context) {
 }
 
 // Delete
-func (c *hasilPemeriksaanGigiMcuControllerStruct) Delete(ctx *gin.Context) {
+func (c *hasilPemeriksaanGigiMcuController) Delete(ctx *gin.Context) {
 	id := strings.TrimSpace(ctx.Param("id"))
 	if id == "" {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "ID tidak boleh kosong"})

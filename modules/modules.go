@@ -37,6 +37,7 @@ import (
 	evaluasipraanestesijantung "be-erm/modules/evaluasi_pra_anestesi_jantung"
 	formrekonsiliasijantung "be-erm/modules/form_rekonsiliasi_obat_jantung"
 	formulirPembatalanOperasiInstalasiBedahSentralJantung "be-erm/modules/formulir_pembatalan_operasi_instalasi_bedah_sentral_jantung"
+	formulirrawatjalanlayanankedokteranfisikmcu "be-erm/modules/formulir_rawat_jalan_layanan_kedokteran_fisik_mcu"
 	"be-erm/modules/formulir_rujukan_pindah_penderitaan_tb"
 	hasilpemeriksaanbedahmcu "be-erm/modules/hasil_pemeriksaaan_bedah_mcu"
 	hasilpemeriksaangigimcu "be-erm/modules/hasil_pemeriksaan_gigi_mcu"
@@ -153,6 +154,8 @@ import (
 	permintaanpemeriksaanradiologijantung "be-erm/modules/permintaan_pemeriksaan_radiologi_jantung"
 	permintaanpemeriksaanradiologimcu "be-erm/modules/permintaan_pemeriksaan_radiologi_mcu"
 	permintaanpemeriksaansitologimcu "be-erm/modules/permintaan_pemeriksaan_sitologi_mcu"
+	permintaanlaboratoriummcu "be-erm/modules/permintaan_laboratorium_mcu"
+	pemeriksaanlabmkmcu "be-erm/modules/pemeriksaan_lab_mk_mcu"
 	resumemedisjantung "be-erm/modules/resume_medis_jantung"
 	ringkasanmasukkeluarpasienrawatinap "be-erm/modules/ringkasan_masuk_keluar_pasien_rawat_inap"
 	"be-erm/modules/spri"
@@ -357,6 +360,8 @@ func (m *modules) Init() {
 	pemeriksaanlabmkmcu.NewPemeriksaanLabMkMcuServer(api, m.db, m.nc).Init()
 	hasilpemeriksaangigimcu.NewHasilPemeriksaanGigiMcuServer(api, m.db, m.nc, m.version).Init()
 	hasilpemeriksaanmantouxtestmcu.NewHasilPemeriksaanMantouxTestMcuServer(api, m.db, m.nc, m.version).Init()
+	permintaanlaboratoriummcu.NewPermintaanLaboratoriumMcuServer(api, m.db, m.nc, m.version).Init()
+	formulirrawatjalanlayanankedokteranfisikmcu.NewFormulirRawatJalanLayananKedokteranFisikMcuServer(api, m.db, m.nc, m.version).Init()
 	hasilpemeriksaanekgmcu.NewHasilPemeriksaanEKGMCUServer(api, m.db).Init()
 	laporanpengujiankesehatanmcu.NewLaporanPengujianKesehatanMCUServer(api, m.db).Init()
 }
@@ -471,6 +476,8 @@ func (v *version) Run() {
 			&pemeriksaanlabmkmcu.PemeriksaanLabMkMcu{},
 			&hasilpemeriksaangigimcu.HasilPemeriksaanGigiMcu{},
 			&hasilpemeriksaanmantouxtestmcu.HasilPemeriksaanMantouxTestMcu{},
+			&permintaanlaboratoriummcu.PermintaanLaboratoriumMcu{},
+			&formulirrawatjalanlayanankedokteranfisikmcu.FormulirRawatJalanLayananKedokteranFisikMcu{},
 			&hasilpemeriksaanekgmcu.HasilPemeriksaanEKGMCU{},
 			&laporanpengujiankesehatanmcu.LaporanPengujianKesehatanMCU{},
 		)
