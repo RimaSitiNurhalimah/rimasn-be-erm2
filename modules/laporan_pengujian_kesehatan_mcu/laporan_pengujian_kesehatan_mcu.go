@@ -84,11 +84,11 @@ type LaporanPengujianKesehatanMCU struct {
 	DarahSistolik               string    `json:"darah_sistolik" gorm:"type:varchar(10)"`
 	BatasJantung                string    `json:"batas_jantung" gorm:"type:varchar(255)"`
 	BunyiJantung                string    `json:"bunyi_jantung" gorm:"type:varchar(255)"`
-	DetakJantung                string    `json:"detak_jantung" gorm:"type:varchar(255)"`
+	DetikJantung                string    `json:"detik_jantung" gorm:"type:varchar(255)"`
 	DenyutNadiIstirahat         string    `json:"denyut_nadi_istirahat" gorm:"type:varchar(50)"`
 	DenyutNadiSesudahGerak      string    `json:"denyut_nadi_sesudah_gerak" gorm:"type:varchar(50)"`
 	DenyutNadiSetelah1Menit     string    `json:"denyut_nadi_setelah_1_menit" gorm:"type:varchar(50)"`
-	KualitasNadi                string    `json:"kualitas_nadi" gorm:"type:varchar(255)"`
+	KwalitetNadi                string    `json:"kwalitet_nadi" gorm:"type:varchar(255)"`
 	PerutRaba                   string    `json:"perut_raba" gorm:"type:varchar(255)"`
 	Hati                        string    `json:"hati" gorm:"type:varchar(100)"`
 	Limpa                       string    `json:"limpa" gorm:"type:varchar(100)"`
@@ -236,11 +236,11 @@ type LaporanPengujianKesehatanMCUCreate struct {
 	DarahSistolik               string    `json:"darah_sistolik"`
 	BatasJantung                string    `json:"batas_jantung"`
 	BunyiJantung                string    `json:"bunyi_jantung"`
-	DetakJantung                string    `json:"detak_jantung"`
+	DetikJantung                string    `json:"detik_jantung"`
 	DenyutNadiIstirahat         string    `json:"denyut_nadi_istirahat"`
 	DenyutNadiSesudahGerak      string    `json:"denyut_nadi_sesudah_gerak"`
 	DenyutNadiSetelah1Menit     string    `json:"denyut_nadi_setelah_1_menit"`
-	KualitasNadi                string    `json:"kualitas_nadi"`
+	KwalitetNadi                string    `json:"kwalitet_nadi"`
 	PerutRaba                   string    `json:"perut_raba"`
 	Hati                        string    `json:"hati"`
 	Limpa                       string    `json:"limpa"`
@@ -387,11 +387,11 @@ type LaporanPengujianKesehatanMCUUpdate struct {
 	DarahSistolik               string    `json:"darah_sistolik"`
 	BatasJantung                string    `json:"batas_jantung"`
 	BunyiJantung                string    `json:"bunyi_jantung"`
-	DetakJantung                string    `json:"detak_jantung"`
+	DetikJantung                string    `json:"detik_jantung"`
 	DenyutNadiIstirahat         string    `json:"denyut_nadi_istirahat"`
 	DenyutNadiSesudahGerak      string    `json:"denyut_nadi_sesudah_gerak"`
 	DenyutNadiSetelah1Menit     string    `json:"denyut_nadi_setelah_1_menit"`
-	KualitasNadi                string    `json:"kualitas_nadi"`
+	KwalitetNadi                string    `json:"kwalitet_nadi"`
 	PerutRaba                   string    `json:"perut_raba"`
 	Hati                        string    `json:"hati"`
 	Limpa                       string    `json:"limpa"`
