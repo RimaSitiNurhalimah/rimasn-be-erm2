@@ -194,7 +194,7 @@ func (s *pengkajianKebutuhanEdukasiService) GetList(limit, offset, page int, noR
 
 	// Hitung offset yang benar berdasarkan page
 	if page > 0 {
-		offset = (page-1)*limit + offset
+		offset = (page - 1) * limit
 	}
 
 	query := s.db.Model(&PengkajianKebutuhanEdukasi{})
