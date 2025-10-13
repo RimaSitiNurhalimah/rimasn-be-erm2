@@ -123,7 +123,7 @@ func (s *asesmenDokterPoliThtService) GetList(limit int64, offset int64, page in
 }
 
 func (s *asesmenDokterPoliThtService) Update(asesmen *AsesmenDokterPoliTht) error {
-	if err := s.db.Model(&AsesmenDokterPoliTht{}).Where("no_registrasi = ?", asesmen.NoRegistrasi).Updates(asesmen).Error; err != nil {
+	if err := s.db.Model(&AsesmenDokterPoliTht{}).Where("id = ?", asesmen.ID).Updates(asesmen).Error; err != nil {
 		return fmt.Errorf("gagal memperbarui AsesmenDokterPoliThtService: %v", err)
 	}
 	return nil

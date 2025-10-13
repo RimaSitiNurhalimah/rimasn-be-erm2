@@ -129,7 +129,7 @@ func (s *cheklistPlanningBrakhiterapiService) GetList(limit int64, offset int64,
 
 // Update
 func (s *cheklistPlanningBrakhiterapiService) Update(cheklist *CheklistPlanningBrakhiterapi) error {
-	if err := s.db.Model(&CheklistPlanningBrakhiterapi{}).Where("no_registrasi = ?", cheklist.NoRegistrasi).Updates(cheklist).Error; err != nil {
+	if err := s.db.Model(&CheklistPlanningBrakhiterapi{}).Where("id = ?", cheklist.ID).Updates(cheklist).Error; err != nil {
 		return fmt.Errorf("gagal memperbarui CheklistPlanningBrakhiterapiService: %v", err)
 	}
 	return nil

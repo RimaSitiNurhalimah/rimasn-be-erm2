@@ -3,7 +3,6 @@ package modules
 import (
 	"be-erm/helper"
 	"be-erm/modules/adime"
-	"strings"
 	allpasien "be-erm/modules/all_pasien"
 	asesmenawaligd "be-erm/modules/asesmen_awal_igd"
 	asesmen_keperawatan "be-erm/modules/asesmen_awal_keperawatan_gawat_darurat"
@@ -40,7 +39,9 @@ import (
 	formulirPembatalanOperasiInstalasiBedahSentralJantung "be-erm/modules/formulir_pembatalan_operasi_instalasi_bedah_sentral_jantung"
 	"be-erm/modules/formulir_rujukan_pindah_penderitaan_tb"
 	hasilpemeriksaanbedahmcu "be-erm/modules/hasil_pemeriksaaan_bedah_mcu"
+	hasilpemeriksaangigimcu "be-erm/modules/hasil_pemeriksaan_gigi_mcu"
 	"be-erm/modules/hasil_pemeriksaan_laboratorium"
+	hasilpemeriksaanmantouxtestmcu "be-erm/modules/hasil_pemeriksaan_mantoux_test_mcu"
 	hasilpemeriksaanobgynmcu "be-erm/modules/hasil_pemeriksaan_obgyn_mcu"
 	screeningtbanak "be-erm/modules/hasil_pemeriksaan_screaning_tb_anak"
 	informedconsent "be-erm/modules/informed_consent"
@@ -76,6 +77,7 @@ import (
 	skrining_gizi_mst "be-erm/modules/skrining_gizi_mst"
 	skrininglanjutan "be-erm/modules/skrining_lanjutan"
 	"be-erm/modules/skrining_risiko_malnutrisi"
+	"strings"
 
 	// pengkajianawalpsikiatri "be-erm/modules/pengkajian_awal_psikiatri"
 	laporanbrakhiterapiovoid "be-erm/modules/laporan_brakhiterapi_ovoid"
@@ -120,6 +122,7 @@ import (
 	formulirpembatalanoperasi "be-erm/modules/formulir_pembatalan_operasi"
 	formulir_rj_fisik_rehab "be-erm/modules/formulir_rj_fisik_rehab"
 	formulirtandaterimaleaflet "be-erm/modules/formulir_tanda_terima_leaflet"
+	hasilpemeriksaanekgmcu "be-erm/modules/hasil_pemeriksaan_ekg_mcu"
 	hasilpemeriksaankulitkelaminmcu "be-erm/modules/hasil_pemeriksaan_kulit_kelamin_mcu"
 	hasilpemeriksaanspirometrimcu "be-erm/modules/hasil_pemeriksaan_spirometri_mcu"
 	lembarkonsultasi "be-erm/modules/lembar_konsultasi"
@@ -135,6 +138,7 @@ import (
 	pasienrawatinap "be-erm/modules/pasien_rawat_inap"
 	"be-erm/modules/pasien_rawat_jalan"
 	pasienrehabilitasimedis "be-erm/modules/pasien_rehabilitasi_medis"
+	pemeriksaanlabmkmcu "be-erm/modules/pemeriksaan_lab_mk_mcu"
 	pengkajiananak "be-erm/modules/pengkajian_anak"
 	pengkajianawalhemodialisa "be-erm/modules/pengkajian_awal_hemodialisa"
 	pengkajianawalkeperawatanrawatinapjantung "be-erm/modules/pengkajian_awal_keperawatan_rawat_inap_jantung"
@@ -147,17 +151,19 @@ import (
 	permintaanlaboratorium "be-erm/modules/permintaan_laboratorium"
 	permintaanpemeriksaanradiologi "be-erm/modules/permintaan_pemeriksaan_radiologi"
 	permintaanpemeriksaanradiologijantung "be-erm/modules/permintaan_pemeriksaan_radiologi_jantung"
+	permintaanpemeriksaanradiologimcu "be-erm/modules/permintaan_pemeriksaan_radiologi_mcu"
+	permintaanpemeriksaansitologimcu "be-erm/modules/permintaan_pemeriksaan_sitologi_mcu"
 	resumemedisjantung "be-erm/modules/resume_medis_jantung"
 	ringkasanmasukkeluarpasienrawatinap "be-erm/modules/ringkasan_masuk_keluar_pasien_rawat_inap"
 	"be-erm/modules/spri"
 	statusanestesijantung "be-erm/modules/status_anestesi_jantung"
 	statuspasieninstalasiRadioterapi "be-erm/modules/status_pasien_instalasi_radioterapi"
 	suratketeranganhasilpemeriksaanmatamcu "be-erm/modules/surat_keterangan_hasil_pemeriksaan_mata_mcu"
-	permintaanpemeriksaanradiologimcu "be-erm/modules/permintaan_pemeriksaan_radiologi_mcu"
 	suratkontrol "be-erm/modules/surat_kontrol"
 	suratmasukkeperawatan "be-erm/modules/surat_masuk_keperawatan"
 	suratpemeriksaanmata "be-erm/modules/surat_pemeriksaan_mata"
 	suratpengembalianpasienselesairadiasi "be-erm/modules/surat_pengembalian_pasien_selesai_radiasi"
+	laporanpengujiankesehatanmcu "be-erm/modules/laporan_pengujian_kesehatan_mcu"
 	"be-erm/modules/tindakan"
 	tindakan_perawat_v01 "be-erm/modules/tindakan_perawat_v01"
 	triase_v01 "be-erm/modules/triase_v01"
@@ -347,6 +353,12 @@ func (m *modules) Init() {
 	hasilpemeriksaankulitkelaminmcu.NewHasilPemeriksaanKulitKelaminMCUServer(api, m.db).Init()
 	suratketeranganhasilpemeriksaanmatamcu.NewSuratKeteranganHasilPemeriksaanMataMCUServer(api, m.db).Init()
 	permintaanpemeriksaanradiologimcu.NewPermintaanPemeriksaanRadiologiMCUServer(api, m.db).Init()
+	permintaanpemeriksaansitologimcu.NewPermintaanPemeriksaanSitologiMcuServer(api, m.db, m.nc).Init()
+	pemeriksaanlabmkmcu.NewPemeriksaanLabMkMcuServer(api, m.db, m.nc).Init()
+	hasilpemeriksaangigimcu.NewHasilPemeriksaanGigiMcuServer(api, m.db, m.nc, m.version).Init()
+	hasilpemeriksaanmantouxtestmcu.NewHasilPemeriksaanMantouxTestMcuServer(api, m.db, m.nc, m.version).Init()
+	hasilpemeriksaanekgmcu.NewHasilPemeriksaanEKGMCUServer(api, m.db).Init()
+	laporanpengujiankesehatanmcu.NewLaporanPengujianKesehatanMCUServer(api, m.db).Init()
 }
 
 type Version interface {
@@ -455,6 +467,12 @@ func (v *version) Run() {
 			&hasilpemeriksaankulitkelaminmcu.HasilPemeriksaanKulitKelaminMCU{},
 			&suratketeranganhasilpemeriksaanmatamcu.SuratKeteranganHasilPemeriksaanMataMCU{},
 			&permintaanpemeriksaanradiologimcu.PermintaanPemeriksaanRadiologiMCU{},
+			&permintaanpemeriksaansitologimcu.PermintaanPemeriksaanSitologiMcu{},
+			&pemeriksaanlabmkmcu.PemeriksaanLabMkMcu{},
+			&hasilpemeriksaangigimcu.HasilPemeriksaanGigiMcu{},
+			&hasilpemeriksaanmantouxtestmcu.HasilPemeriksaanMantouxTestMcu{},
+			&hasilpemeriksaanekgmcu.HasilPemeriksaanEKGMCU{},
+			&laporanpengujiankesehatanmcu.LaporanPengujianKesehatanMCU{},
 		)
 		if err != nil {
 			log.Printf("Failed to auto migrate: %v", err)

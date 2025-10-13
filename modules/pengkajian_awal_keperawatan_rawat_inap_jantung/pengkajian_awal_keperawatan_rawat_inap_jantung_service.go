@@ -127,7 +127,7 @@ func (s *pengkajianAwalKeperawatanRawatInapJantungService) GetList(limit int64, 
 
 // Update memperbarui data pengkajian yang sudah ada.
 func (s *pengkajianAwalKeperawatanRawatInapJantungService) Update(pengkajian *PengkajianAwalKeperawatanRawatInapJantung) error {
-	if err := s.db.Model(&PengkajianAwalKeperawatanRawatInapJantung{}).Where("no_registrasi = ?", pengkajian.NoRegistrasi).Updates(pengkajian).Error; err != nil {
+	if err := s.db.Model(&PengkajianAwalKeperawatanRawatInapJantung{}).Where("id = ?", pengkajian.ID).Updates(pengkajian).Error; err != nil {
 		return fmt.Errorf("gagal memperbarui PengkajianAwalKeperawatanRawatInapJantungService: %v", err)
 	}
 	return nil
