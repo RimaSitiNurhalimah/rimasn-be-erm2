@@ -8,7 +8,7 @@ type LaporanPengujianKesehatanMCU struct {
 	NoRM                        string    `json:"no_rm" gorm:"type:varchar(20)"`
 	NoRegistrasi                string    `json:"no_registrasi" gorm:"type:varchar(20)"`
 	NoKwitansi                  string    `json:"no_kwitansi" gorm:"type:varchar(50)"`
-	NIP                         string    `json:"nip" gorm:"type:varchar(50)"`
+	NIP 						string    `json:"nip" gorm:"type:varchar(50);column:nip"`
 	NomorHp                     string    `json:"nomor_hp" gorm:"type:varchar(20)"`
 	JabatanNegaraDokterMenguji  string    `json:"jabatan_negara_dokter_menguji" gorm:"type:varchar(255)"`
 	KdDokterPenguji             int       `json:"kd_dokter_penguji" gorm:"type:int"`

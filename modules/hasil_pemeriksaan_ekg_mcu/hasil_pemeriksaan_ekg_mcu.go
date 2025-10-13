@@ -15,7 +15,7 @@ type HasilPemeriksaanEKGMCU struct {
 	KdPetugasMedis	      int       `json:"kd_petugas_medis" gorm:"type:int"`
 	Kesimpulan            string    `json:"kesimpulan" gorm:"type:text"`
     TanggalDibuat      	  string    `json:"tanggal_dibuat" gorm:"type:varchar(200)"`
-	DokterSpsialisJantung string    `json:"dokter_spesialis_jantung" gorm:"type:varchar(255)"`
+	DokterSpesialisJantung string    `json:"dokter_spesialis_jantung" gorm:"type:varchar(255)"`
 	KdDokter              int       `json:"kd_dokter" gorm:"type:int"`
     CreatedAt    	      time.Time `json:"created_at" gorm:"autoCreateTime"`
     UpdatedAt             time.Time `json:"updated_at" gorm:"autoUpdateTime"`
@@ -33,7 +33,7 @@ type HasilPemeriksaanEKGMCUCreate struct {
 	KdPetugasMedis	      int       `json:"kd_petugas_medis"`
 	Kesimpulan            string    `json:"kesimpulan"`
     TanggalDibuat      	  string    `json:"tanggal_dibuat"`
-	DokterSpsialisJantung string    `json:"dokter_spesialis_jantung"`
+	DokterSpesialisJantung string    `json:"dokter_spesialis_jantung"`
 	KdDokter              int       `json:"kd_dokter"`
 }
 
@@ -50,6 +50,6 @@ type HasilPemeriksaanEKGMCUUpdate struct {
 	KdPetugasMedis	      int       `json:"kd_petugas_medis"`
 	Kesimpulan            string    `json:"kesimpulan"`
     TanggalDibuat      	  string    `json:"tanggal_dibuat"`
-	DokterSpsialisJantung string    `json:"dokter_spesialis_jantung"`
+	DokterSpesialisJantung string    `json:"dokter_spesialis_jantung"`
 	KdDokter              int       `json:"kd_dokter"`
 }
