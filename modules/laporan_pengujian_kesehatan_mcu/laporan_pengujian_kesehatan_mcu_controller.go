@@ -97,7 +97,7 @@ func (c *LaporanPengujianKesehatanMCUController) Create(ctx *gin.Context) {
 	Gigi:                        input.Gigi,
 	JumlahGigiHilang:            input.JumlahGigiHilang,
 	LeherGondok:                 input.LeherGondok,
-	HidungDalam:                 input.HidungDalam,
+	Hiliran:                     input.Hiliran,
 	Tenggorokan:                 input.Tenggorokan,
 	DadaSetangkup:               input.DadaSetangkup,
 	TidakSetangkup:              input.TidakSetangkup,

@@ -72,7 +72,7 @@ type LaporanPengujianKesehatanMCU struct {
 	Gigi                        string    `json:"gigi" gorm:"type:varchar(255)"`
 	JumlahGigiHilang            string    `json:"jumlah_gigi_hilang" gorm:"type:varchar(10)"`
 	LeherGondok                 string    `json:"leher_gondok" gorm:"type:varchar(100)"`
-	HidungDalam                 string    `json:"hidung_dalam" gorm:"type:varchar(100)"`
+	Hiliran                     string    `json:"hiliran" gorm:"type:varchar(100)"`
 	Tenggorokan                 string    `json:"tenggorokan" gorm:"type:varchar(100)"`
 	DadaSetangkup               string    `json:"dada_setangkup" gorm:"type:varchar(10)"`
 	TidakSetangkup              string    `json:"tidak_setangkup" gorm:"type:varchar(10)"`
@@ -224,7 +224,7 @@ type LaporanPengujianKesehatanMCUCreate struct {
 	Gigi                        string    `json:"gigi"`
 	JumlahGigiHilang            string    `json:"jumlah_gigi_hilang"`
 	LeherGondok                 string    `json:"leher_gondok"`
-	HidungDalam                 string    `json:"hidung_dalam"`
+	Hiliran                     string    `json:"hiliran"`
 	Tenggorokan                 string    `json:"tenggorokan"`
 	DadaSetangkup               string    `json:"dada_setangkup"`
 	TidakSetangkup              string    `json:"tidak_setangkup"`
@@ -375,7 +375,7 @@ type LaporanPengujianKesehatanMCUUpdate struct {
 	Gigi                        string    `json:"gigi"`
 	JumlahGigiHilang            string    `json:"jumlah_gigi_hilang"`
 	LeherGondok                 string    `json:"leher_gondok"`
-	HidungDalam                 string    `json:"hidung_dalam"`
+	Hiliran                     string    `json:"hiliran"`
 	Tenggorokan                 string    `json:"tenggorokan"`
 	DadaSetangkup               string    `json:"dada_setangkup"`
 	TidakSetangkup              string    `json:"tidak_setangkup"`
