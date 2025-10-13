@@ -37,6 +37,7 @@ import (
 	evaluasipraanestesijantung "be-erm/modules/evaluasi_pra_anestesi_jantung"
 	formrekonsiliasijantung "be-erm/modules/form_rekonsiliasi_obat_jantung"
 	formulirPembatalanOperasiInstalasiBedahSentralJantung "be-erm/modules/formulir_pembatalan_operasi_instalasi_bedah_sentral_jantung"
+	formulirrawatjalanlayanankedokteranfisikmcu "be-erm/modules/formulir_rawat_jalan_layanan_kedokteran_fisik_mcu"
 	"be-erm/modules/formulir_rujukan_pindah_penderitaan_tb"
 	"be-erm/modules/hasil_pemeriksaan_laboratorium"
 	hasilpemeriksaanobgynmcu "be-erm/modules/hasil_pemeriksaan_obgyn_mcu"
@@ -147,6 +148,7 @@ import (
 	permintaanpemeriksaanradiologi "be-erm/modules/permintaan_pemeriksaan_radiologi"
 	permintaanpemeriksaanradiologijantung "be-erm/modules/permintaan_pemeriksaan_radiologi_jantung"
 	permintaanpemeriksaansitologimcu "be-erm/modules/permintaan_pemeriksaan_sitologi_mcu"
+	permintaanlaboratoriummcu "be-erm/modules/permintaan_laboratorium_mcu"
 	pemeriksaanlabmkmcu "be-erm/modules/pemeriksaan_lab_mk_mcu"
 	resumemedisjantung "be-erm/modules/resume_medis_jantung"
 	ringkasanmasukkeluarpasienrawatinap "be-erm/modules/ringkasan_masuk_keluar_pasien_rawat_inap"
@@ -347,6 +349,8 @@ func (m *modules) Init() {
 	pemeriksaanlabmkmcu.NewPemeriksaanLabMkMcuServer(api, m.db, m.nc).Init()
 	hasilpemeriksaangigimcu.NewHasilPemeriksaanGigiMcuServer(api, m.db, m.nc, m.version).Init()
 	hasilpemeriksaanmantouxtestmcu.NewHasilPemeriksaanMantouxTestMcuServer(api, m.db, m.nc, m.version).Init()
+	permintaanlaboratoriummcu.NewPermintaanLaboratoriumMcuServer(api, m.db, m.nc, m.version).Init()
+	formulirrawatjalanlayanankedokteranfisikmcu.NewFormulirRawatJalanLayananKedokteranFisikMcuServer(api, m.db, m.nc, m.version).Init()
 }
 
 type Version interface {
@@ -455,6 +459,8 @@ func (v *version) Run() {
 			&pemeriksaanlabmkmcu.PemeriksaanLabMkMcu{},
 			&hasilpemeriksaangigimcu.HasilPemeriksaanGigiMcu{},
 			&hasilpemeriksaanmantouxtestmcu.HasilPemeriksaanMantouxTestMcu{},
+			&permintaanlaboratoriummcu.PermintaanLaboratoriumMcu{},
+			&formulirrawatjalanlayanankedokteranfisikmcu.FormulirRawatJalanLayananKedokteranFisikMcu{},
 		)
 		if err != nil {
 			log.Printf("Failed to auto migrate: %v", err)
