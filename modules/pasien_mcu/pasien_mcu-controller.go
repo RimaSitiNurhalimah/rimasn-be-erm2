@@ -14,6 +14,7 @@ type PasienMCUController interface {
 	UpdateStatus(ctx *gin.Context)
 	GetListSelesaiLayanan(ctx *gin.Context)
 	GetByNoRegistrasi(ctx *gin.Context)
+	GetByNoRegistrasiWithOrderLab(ctx *gin.Context)
 }
 
 type pasienMCUController struct {
@@ -120,13 +121,33 @@ func (c *pasienMCUController) GetByNoRegistrasi(ctx *gin.Context) {
 		return
 	}
 
-	pasien, err := c.service.GetByNoRegistrasi(noRegistrasi)
+	// Gunakan method baru yang menyertakan data orderlab
+	pasienWithOrderLab, err := c.service.GetByNoRegistrasiWithOrderLab(noRegistrasi)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
 	ctx.JSON(http.StatusOK, gin.H{
-		"data": pasien,
+		"data": pasienWithOrderLab,
+	})
+}
+
+func (c *pasienMCUController) GetByNoRegistrasiWithOrderLab(ctx *gin.Context) {
+	noRegistrasi := ctx.Param("no_registrasi")
+
+	if noRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
+		return
+	}
+
+	pasienWithOrderLab, err := c.service.GetByNoRegistrasiWithOrderLab(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"data": pasienWithOrderLab,
 	})
 }
