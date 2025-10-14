@@ -10,7 +10,7 @@ import (
 
 type PengkajianObginService interface {
 	Create(input PengkajianObgin) (*PengkajianObgin, error)
-	Update(input PengkajianObginUpdate) (*PengkajianObgin, error)
+	Update(input PengkajianObgin) (*PengkajianObgin, error)
 	Delete(id string) error
 	GetByID(id string) (*PengkajianObgin, error)
 	GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string) ([]PengkajianObgin, int64, error)
@@ -35,16 +35,16 @@ func (s *pengkajianObginService) Create(input PengkajianObgin) (*PengkajianObgin
 	return &input, nil
 }
 
-// UPDATE
-func (s *pengkajianObginService) Update(input PengkajianObginUpdate) (*PengkajianObgin, error) {
+func (s *pengkajianObginService) Update(input PengkajianObgin) (*PengkajianObgin, error) {
 	var data PengkajianObgin
 	if err := s.db.First(&data, "id = ?", input.ID).Error; err != nil {
 		return nil, fmt.Errorf("pengkajian obgin dengan ID %s tidak ditemukan", input.ID)
 	}
-	if err := s.db.Model(&data).Updates(input).Error; err != nil {
+
+	if err := s.db.Updates(&input).Error; err != nil {
 		return nil, fmt.Errorf("gagal memperbarui pengkajian obgin: %v", err)
 	}
-	return &data, nil
+	return &input, nil
 }
 
 // DELETE
