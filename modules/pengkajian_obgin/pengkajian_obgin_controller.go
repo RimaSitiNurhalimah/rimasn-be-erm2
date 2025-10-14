@@ -170,8 +170,8 @@ func (c *pengkajianObginController) Create(ctx *gin.Context) {
 	TipePetugasMedis:          input.TipePetugasMedis,
 	KdPetugasMedis:            input.KdPetugasMedis,
 	TanggalPengkajian:         input.TanggalPengkajian,
-	JamPengkajian:             input.JamPengkajian ,		   
-	CreatedAt:             	   time.Now(),
+	JamPengkajian:             input.JamPengkajian,
+	CreatedAt:                 time.Now(),
 	UpdatedAt:                 time.Now(),
 }
 
@@ -205,7 +205,7 @@ func (c *pengkajianObginController) Update(ctx *gin.Context) {
 	}
 
 	ctx.JSON(http.StatusOK, gin.H{
-		"message": "Data Pengkajian OBGYN berhasil diperbarui",
+		"message": "Pengkajian Obgyn berhasil diperbarui",
 		"data":    updatedData,
 	})
 }
