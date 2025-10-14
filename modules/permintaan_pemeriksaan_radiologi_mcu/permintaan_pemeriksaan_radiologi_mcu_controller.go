@@ -40,6 +40,7 @@ func (c *permintaanPemeriksaanRadiologiMCUController) Create(ctx *gin.Context) {
 		JenisKelamin:               input.JenisKelamin,
 		KdJenisKelamin:             input.KdJenisKelamin,
 		Ruangan:                    input.Ruangan,
+		KdRuangan:                  input.KdRuangan,
 		NoHp:                       input.NoHp,
 		Dokter:                     input.Dokter,
 		Klinis:                     input.Klinis,
