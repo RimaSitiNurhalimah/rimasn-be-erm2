@@ -155,7 +155,6 @@ import (
 	permintaanpemeriksaanradiologimcu "be-erm/modules/permintaan_pemeriksaan_radiologi_mcu"
 	permintaanpemeriksaansitologimcu "be-erm/modules/permintaan_pemeriksaan_sitologi_mcu"
 	permintaanlaboratoriummcu "be-erm/modules/permintaan_laboratorium_mcu"
-	pemeriksaanlabmkmcu "be-erm/modules/pemeriksaan_lab_mk_mcu"
 	resumemedisjantung "be-erm/modules/resume_medis_jantung"
 	ringkasanmasukkeluarpasienrawatinap "be-erm/modules/ringkasan_masuk_keluar_pasien_rawat_inap"
 	"be-erm/modules/spri"
