@@ -43,6 +43,7 @@ import (
 	hasilpemeriksaangigimcu "be-erm/modules/hasil_pemeriksaan_gigi_mcu"
 	"be-erm/modules/hasil_pemeriksaan_laboratorium"
 	hasilpemeriksaanmantouxtestmcu "be-erm/modules/hasil_pemeriksaan_mantoux_test_mcu"
+	"be-erm/modules/hasil_pemeriksaan_mcu"
 	hasilpemeriksaanobgynmcu "be-erm/modules/hasil_pemeriksaan_obgyn_mcu"
 	screeningtbanak "be-erm/modules/hasil_pemeriksaan_screaning_tb_anak"
 	informedconsent "be-erm/modules/informed_consent"
@@ -126,6 +127,7 @@ import (
 	hasilpemeriksaanekgmcu "be-erm/modules/hasil_pemeriksaan_ekg_mcu"
 	hasilpemeriksaankulitkelaminmcu "be-erm/modules/hasil_pemeriksaan_kulit_kelamin_mcu"
 	hasilpemeriksaanspirometrimcu "be-erm/modules/hasil_pemeriksaan_spirometri_mcu"
+	laporanpengujiankesehatanmcu "be-erm/modules/laporan_pengujian_kesehatan_mcu"
 	lembarkonsultasi "be-erm/modules/lembar_konsultasi"
 	order_obat_v02 "be-erm/modules/order_obat_v02"
 	"be-erm/modules/order_operasi"
@@ -150,11 +152,11 @@ import (
 	pengkajianobgin "be-erm/modules/pengkajian_obgin"
 	pengkajianrisikojatuhdewasa "be-erm/modules/pengkajian_risiko_jatuh_dewasa"
 	permintaanlaboratorium "be-erm/modules/permintaan_laboratorium"
+	permintaanlaboratoriummcu "be-erm/modules/permintaan_laboratorium_mcu"
 	permintaanpemeriksaanradiologi "be-erm/modules/permintaan_pemeriksaan_radiologi"
 	permintaanpemeriksaanradiologijantung "be-erm/modules/permintaan_pemeriksaan_radiologi_jantung"
 	permintaanpemeriksaanradiologimcu "be-erm/modules/permintaan_pemeriksaan_radiologi_mcu"
 	permintaanpemeriksaansitologimcu "be-erm/modules/permintaan_pemeriksaan_sitologi_mcu"
-	permintaanlaboratoriummcu "be-erm/modules/permintaan_laboratorium_mcu"
 	resumemedisjantung "be-erm/modules/resume_medis_jantung"
 	ringkasanmasukkeluarpasienrawatinap "be-erm/modules/ringkasan_masuk_keluar_pasien_rawat_inap"
 	"be-erm/modules/spri"
@@ -165,7 +167,6 @@ import (
 	suratmasukkeperawatan "be-erm/modules/surat_masuk_keperawatan"
 	suratpemeriksaanmata "be-erm/modules/surat_pemeriksaan_mata"
 	suratpengembalianpasienselesairadiasi "be-erm/modules/surat_pengembalian_pasien_selesai_radiasi"
-	laporanpengujiankesehatanmcu "be-erm/modules/laporan_pengujian_kesehatan_mcu"
 	"be-erm/modules/tindakan"
 	tindakan_perawat_v01 "be-erm/modules/tindakan_perawat_v01"
 	triase_v01 "be-erm/modules/triase_v01"
@@ -363,6 +364,7 @@ func (m *modules) Init() {
 	formulirrawatjalanlayanankedokteranfisikmcu.NewFormulirRawatJalanLayananKedokteranFisikMcuServer(api, m.db, m.nc, m.version).Init()
 	hasilpemeriksaanekgmcu.NewHasilPemeriksaanEKGMCUServer(api, m.db).Init()
 	laporanpengujiankesehatanmcu.NewLaporanPengujianKesehatanMCUServer(api, m.db).Init()
+	hasil_pemeriksaan_mcu.NewHasilPemeriksaanMCUServer(api, m.db).Init()
 }
 
 type Version interface {
