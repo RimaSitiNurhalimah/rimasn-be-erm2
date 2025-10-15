@@ -25,6 +25,7 @@ import (
 	billingremun "be-erm/modules/billing_remun"
 	billingsarana "be-erm/modules/billing_sarana"
 	blankorujukanrsLainJantung "be-erm/modules/blanko_rujukan_rs_lain_jantung"
+	barthelindeksmcu "be-erm/modules/barthel_indeks_mcu"
 	catatan_edukasi "be-erm/modules/catatan_edukasi_gizi"
 	catatanedukasiterintegrasipasien "be-erm/modules/catatan_edukasi_terintegrasi_pasien"
 	catatankegiatanpasieninstalasiradioterapi "be-erm/modules/catatan_kegiatan_pasien_instalasi_radioterapi"
@@ -47,6 +48,7 @@ import (
 	hasilpemeriksaanobgynmcu "be-erm/modules/hasil_pemeriksaan_obgyn_mcu"
 	screeningtbanak "be-erm/modules/hasil_pemeriksaan_screaning_tb_anak"
 	informedconsent "be-erm/modules/informed_consent"
+	keterangandokterthtmcu "be-erm/modules/keterangan_dokter_tht_mcu"
 	"be-erm/modules/laporan_icd_10"
 	laporan_igd_sirs "be-erm/modules/laporan_igd_sirs"
 	laporanindekspenyakit "be-erm/modules/laporan_indeks_penyakit"
@@ -157,6 +159,7 @@ import (
 	permintaanpemeriksaanradiologijantung "be-erm/modules/permintaan_pemeriksaan_radiologi_jantung"
 	permintaanpemeriksaanradiologimcu "be-erm/modules/permintaan_pemeriksaan_radiologi_mcu"
 	permintaanpemeriksaansitologimcu "be-erm/modules/permintaan_pemeriksaan_sitologi_mcu"
+	permintaanlaboratoriummcu "be-erm/modules/permintaan_laboratorium_mcu"
 	resumemedisjantung "be-erm/modules/resume_medis_jantung"
 	ringkasanmasukkeluarpasienrawatinap "be-erm/modules/ringkasan_masuk_keluar_pasien_rawat_inap"
 	"be-erm/modules/spri"
@@ -367,6 +370,8 @@ func (m *modules) Init() {
 	formulirrawatjalanlayanankedokteranfisikmcu.NewFormulirRawatJalanLayananKedokteranFisikMcuServer(api, m.db, m.nc, m.version).Init()
 	hasilpemeriksaanekgmcu.NewHasilPemeriksaanEKGMCUServer(api, m.db).Init()
 	laporanpengujiankesehatanmcu.NewLaporanPengujianKesehatanMCUServer(api, m.db).Init()
+	barthelindeksmcu.NewBarthelIndeksMcuServer(api, m.db, m.nc, m.version).Init()
+	keterangandokterthtmcu.NewKeteranganDokterThtMcuServer(api, m.db, m.nc, m.version).Init()
 	suratketeranganscreeningtbanakmcu.NewSuratKeteranganScreeningTBAnakMCUServer(api, m.db).Init()
 	pemeriksaanklinisneuorologimcu.NewPemeriksaanKlinisNeuorologiMCUServer(api, m.db).Init()
 	hasil_pemeriksaan_mcu.NewHasilPemeriksaanMCUServer(api, m.db).Init()
@@ -486,6 +491,8 @@ func (v *version) Run() {
 			&formulirrawatjalanlayanankedokteranfisikmcu.FormulirRawatJalanLayananKedokteranFisikMcu{},
 			&hasilpemeriksaanekgmcu.HasilPemeriksaanEKGMCU{},
 			&laporanpengujiankesehatanmcu.LaporanPengujianKesehatanMCU{},
+			&barthelindeksmcu.BarthelIndeksMcu{},
+			&keterangandokterthtmcu.KeteranganDokterThtMcu{},
 			&suratketeranganscreeningtbanakmcu.SuratKeteranganScreeningTBAnakMCU{},
 			&pemeriksaanklinisneuorologimcu.PemeriksaanKlinisNeuorologiMCU{},
 		)
