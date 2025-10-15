@@ -37,11 +37,13 @@ import (
 	evaluasipraanestesijantung "be-erm/modules/evaluasi_pra_anestesi_jantung"
 	formrekonsiliasijantung "be-erm/modules/form_rekonsiliasi_obat_jantung"
 	formulirPembatalanOperasiInstalasiBedahSentralJantung "be-erm/modules/formulir_pembatalan_operasi_instalasi_bedah_sentral_jantung"
+	formulirrawatjalanlayanankedokteranfisikmcu "be-erm/modules/formulir_rawat_jalan_layanan_kedokteran_fisik_mcu"
 	"be-erm/modules/formulir_rujukan_pindah_penderitaan_tb"
 	hasilpemeriksaanbedahmcu "be-erm/modules/hasil_pemeriksaaan_bedah_mcu"
 	hasilpemeriksaangigimcu "be-erm/modules/hasil_pemeriksaan_gigi_mcu"
 	"be-erm/modules/hasil_pemeriksaan_laboratorium"
 	hasilpemeriksaanmantouxtestmcu "be-erm/modules/hasil_pemeriksaan_mantoux_test_mcu"
+	"be-erm/modules/hasil_pemeriksaan_mcu"
 	hasilpemeriksaanobgynmcu "be-erm/modules/hasil_pemeriksaan_obgyn_mcu"
 	screeningtbanak "be-erm/modules/hasil_pemeriksaan_screaning_tb_anak"
 	informedconsent "be-erm/modules/informed_consent"
@@ -125,6 +127,7 @@ import (
 	hasilpemeriksaanekgmcu "be-erm/modules/hasil_pemeriksaan_ekg_mcu"
 	hasilpemeriksaankulitkelaminmcu "be-erm/modules/hasil_pemeriksaan_kulit_kelamin_mcu"
 	hasilpemeriksaanspirometrimcu "be-erm/modules/hasil_pemeriksaan_spirometri_mcu"
+	laporanpengujiankesehatanmcu "be-erm/modules/laporan_pengujian_kesehatan_mcu"
 	lembarkonsultasi "be-erm/modules/lembar_konsultasi"
 	order_obat_v02 "be-erm/modules/order_obat_v02"
 	"be-erm/modules/order_operasi"
@@ -149,6 +152,7 @@ import (
 	pengkajianobgin "be-erm/modules/pengkajian_obgin"
 	pengkajianrisikojatuhdewasa "be-erm/modules/pengkajian_risiko_jatuh_dewasa"
 	permintaanlaboratorium "be-erm/modules/permintaan_laboratorium"
+	permintaanlaboratoriummcu "be-erm/modules/permintaan_laboratorium_mcu"
 	permintaanpemeriksaanradiologi "be-erm/modules/permintaan_pemeriksaan_radiologi"
 	permintaanpemeriksaanradiologijantung "be-erm/modules/permintaan_pemeriksaan_radiologi_jantung"
 	permintaanpemeriksaanradiologimcu "be-erm/modules/permintaan_pemeriksaan_radiologi_mcu"
@@ -359,10 +363,13 @@ func (m *modules) Init() {
 	pemeriksaanlabmkmcu.NewPemeriksaanLabMkMcuServer(api, m.db, m.nc).Init()
 	hasilpemeriksaangigimcu.NewHasilPemeriksaanGigiMcuServer(api, m.db, m.nc, m.version).Init()
 	hasilpemeriksaanmantouxtestmcu.NewHasilPemeriksaanMantouxTestMcuServer(api, m.db, m.nc, m.version).Init()
+	permintaanlaboratoriummcu.NewPermintaanLaboratoriumMcuServer(api, m.db, m.nc, m.version).Init()
+	formulirrawatjalanlayanankedokteranfisikmcu.NewFormulirRawatJalanLayananKedokteranFisikMcuServer(api, m.db, m.nc, m.version).Init()
 	hasilpemeriksaanekgmcu.NewHasilPemeriksaanEKGMCUServer(api, m.db).Init()
 	laporanpengujiankesehatanmcu.NewLaporanPengujianKesehatanMCUServer(api, m.db).Init()
 	suratketeranganscreeningtbanakmcu.NewSuratKeteranganScreeningTBAnakMCUServer(api, m.db).Init()
 	pemeriksaanklinisneuorologimcu.NewPemeriksaanKlinisNeuorologiMCUServer(api, m.db).Init()
+	hasil_pemeriksaan_mcu.NewHasilPemeriksaanMCUServer(api, m.db).Init()
 }
 
 type Version interface {
@@ -475,6 +482,8 @@ func (v *version) Run() {
 			&pemeriksaanlabmkmcu.PemeriksaanLabMkMcu{},
 			&hasilpemeriksaangigimcu.HasilPemeriksaanGigiMcu{},
 			&hasilpemeriksaanmantouxtestmcu.HasilPemeriksaanMantouxTestMcu{},
+			&permintaanlaboratoriummcu.PermintaanLaboratoriumMcu{},
+			&formulirrawatjalanlayanankedokteranfisikmcu.FormulirRawatJalanLayananKedokteranFisikMcu{},
 			&hasilpemeriksaanekgmcu.HasilPemeriksaanEKGMCU{},
 			&laporanpengujiankesehatanmcu.LaporanPengujianKesehatanMCU{},
 			&suratketeranganscreeningtbanakmcu.SuratKeteranganScreeningTBAnakMCU{},
