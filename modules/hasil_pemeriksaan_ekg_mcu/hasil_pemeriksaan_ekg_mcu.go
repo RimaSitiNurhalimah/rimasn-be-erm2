@@ -4,6 +4,7 @@ import "time"
 
 type HasilPemeriksaanEKGMCU struct {
     ID                    string    `json:"id" gorm:"primaryKey;type:varchar(50)"`
+    IdItem                string    `json:"id_item" gorm:"type:varchar(255)"`
     NoRM          	      string    `json:"no_rm" gorm:"type:varchar(20)"`
     NoRegistrasi 	      string    `json:"no_registrasi" gorm:"type:varchar(20)"`
     Nama         	      string    `json:"nama" gorm:"type:varchar(200)"`
@@ -14,13 +15,14 @@ type HasilPemeriksaanEKGMCU struct {
 	KdPetugasMedis	      int       `json:"kd_petugas_medis" gorm:"type:int"`
 	Kesimpulan            string    `json:"kesimpulan" gorm:"type:text"`
     TanggalDibuat      	  string    `json:"tanggal_dibuat" gorm:"type:varchar(200)"`
-	DokterSpsialisJantung string    `json:"dokter_spesialis_jantung" gorm:"type:varchar(255)"`
+	DokterSpesialisJantung string    `json:"dokter_spesialis_jantung" gorm:"type:varchar(255)"`
 	KdDokter              int       `json:"kd_dokter" gorm:"type:int"`
     CreatedAt    	      time.Time `json:"created_at" gorm:"autoCreateTime"`
     UpdatedAt             time.Time `json:"updated_at" gorm:"autoUpdateTime"`
 }
 
 type HasilPemeriksaanEKGMCUCreate struct {
+    IdItem                string    `json:"id_item"`
     NoRM          	      string    `json:"no_rm"`
     NoRegistrasi 	      string    `json:"no_registrasi"`
     Nama         	      string    `json:"nama"`
@@ -31,12 +33,13 @@ type HasilPemeriksaanEKGMCUCreate struct {
 	KdPetugasMedis	      int       `json:"kd_petugas_medis"`
 	Kesimpulan            string    `json:"kesimpulan"`
     TanggalDibuat      	  string    `json:"tanggal_dibuat"`
-	DokterSpsialisJantung string    `json:"dokter_spesialis_jantung"`
+	DokterSpesialisJantung string    `json:"dokter_spesialis_jantung"`
 	KdDokter              int       `json:"kd_dokter"`
 }
 
 type HasilPemeriksaanEKGMCUUpdate struct {
     ID                    string    `json:"id"`
+    IdItem                string    `json:"id_item"`
     NoRM          	      string    `json:"no_rm"`
     NoRegistrasi 	      string    `json:"no_registrasi"`
     Nama         	      string    `json:"nama"`
@@ -47,6 +50,6 @@ type HasilPemeriksaanEKGMCUUpdate struct {
 	KdPetugasMedis	      int       `json:"kd_petugas_medis"`
 	Kesimpulan            string    `json:"kesimpulan"`
     TanggalDibuat      	  string    `json:"tanggal_dibuat"`
-	DokterSpsialisJantung string    `json:"dokter_spesialis_jantung"`
+	DokterSpesialisJantung string    `json:"dokter_spesialis_jantung"`
 	KdDokter              int       `json:"kd_dokter"`
 }

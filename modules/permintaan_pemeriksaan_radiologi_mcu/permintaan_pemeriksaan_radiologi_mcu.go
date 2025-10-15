@@ -17,6 +17,7 @@ type PermintaanPemeriksaanRadiologiMCU struct {
 	JenisKelamin             string    `json:"jenis_kelamin" gorm:"type:varchar(50)"`
 	KdJenisKelamin           int       `json:"kd_jenis_kelamin" gorm:"type:int"`
 	Ruangan                  string    `json:"ruangan" gorm:"type:text"`
+	KdRuangan                int	   `json:"kd_ruangan" gorm:"type:int"`
 	NoHp                     string    `json:"no_hp" gorm:"type:text"`
 	Dokter                   string    `json:"dokter" gorm:"type:text"`
 	Klinis                   string    `json:"klinis" gorm:"type:text"`
@@ -128,6 +129,7 @@ type PermintaanPemeriksaanRadiologiMCUCreate struct {
 	JenisKelamin              string    `json:"jenis_kelamin"`
 	KdJenisKelamin            int       `json:"kd_jenis_kelamin"`
 	Ruangan                   string    `json:"ruangan"`
+	KdRuangan                 int	    `json:"kd_ruangan"`
 	NoHp                      string    `json:"no_hp"`
 	Dokter                    string    `json:"dokter"`
 	Klinis                    string    `json:"klinis"`
@@ -238,6 +240,7 @@ type PermintaanPemeriksaanRadiologiMCUUpdate struct {
 	JenisKelamin              string    `json:"jenis_kelamin"`
 	KdJenisKelamin            int       `json:"kd_jenis_kelamin"`
 	Ruangan                   string    `json:"ruangan"`
+	KdRuangan                 int	    `json:"kd_ruangan"`
 	NoHp                      string    `json:"no_hp"`
 	Dokter                    string    `json:"dokter"`
 	Klinis                    string    `json:"klinis"`
