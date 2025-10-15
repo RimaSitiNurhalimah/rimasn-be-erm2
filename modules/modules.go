@@ -167,6 +167,9 @@ import (
 	suratmasukkeperawatan "be-erm/modules/surat_masuk_keperawatan"
 	suratpemeriksaanmata "be-erm/modules/surat_pemeriksaan_mata"
 	suratpengembalianpasienselesairadiasi "be-erm/modules/surat_pengembalian_pasien_selesai_radiasi"
+	laporanpengujiankesehatanmcu "be-erm/modules/laporan_pengujian_kesehatan_mcu"
+	suratketeranganscreeningtbanakmcu "be-erm/modules/surat_keterangan_screening_tb_anak_mcu"
+	pemeriksaanklinisneuorologimcu "be-erm/modules/pemeriksaan_klinis_neuorologi_mcu"
 	"be-erm/modules/tindakan"
 	tindakan_perawat_v01 "be-erm/modules/tindakan_perawat_v01"
 	triase_v01 "be-erm/modules/triase_v01"
@@ -364,6 +367,8 @@ func (m *modules) Init() {
 	formulirrawatjalanlayanankedokteranfisikmcu.NewFormulirRawatJalanLayananKedokteranFisikMcuServer(api, m.db, m.nc, m.version).Init()
 	hasilpemeriksaanekgmcu.NewHasilPemeriksaanEKGMCUServer(api, m.db).Init()
 	laporanpengujiankesehatanmcu.NewLaporanPengujianKesehatanMCUServer(api, m.db).Init()
+	suratketeranganscreeningtbanakmcu.NewSuratKeteranganScreeningTBAnakMCUServer(api, m.db).Init()
+	pemeriksaanklinisneuorologimcu.NewPemeriksaanKlinisNeuorologiMCUServer(api, m.db).Init()
 	hasil_pemeriksaan_mcu.NewHasilPemeriksaanMCUServer(api, m.db).Init()
 }
 
@@ -481,6 +486,8 @@ func (v *version) Run() {
 			&formulirrawatjalanlayanankedokteranfisikmcu.FormulirRawatJalanLayananKedokteranFisikMcu{},
 			&hasilpemeriksaanekgmcu.HasilPemeriksaanEKGMCU{},
 			&laporanpengujiankesehatanmcu.LaporanPengujianKesehatanMCU{},
+			&suratketeranganscreeningtbanakmcu.SuratKeteranganScreeningTBAnakMCU{},
+			&pemeriksaanklinisneuorologimcu.PemeriksaanKlinisNeuorologiMCU{},
 		)
 		if err != nil {
 			log.Printf("Failed to auto migrate: %v", err)
