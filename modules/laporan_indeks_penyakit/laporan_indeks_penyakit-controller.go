@@ -21,6 +21,8 @@ func NewLaporanIndeksPenyakitController(service LaporanIndeksPenyakitService) *L
 func (c *LaporanIndeksPenyakitController) GetLaporanIndeksPenyakit(ctx *gin.Context) {
 	caraBayar := strings.TrimSpace(ctx.Query("cara_bayar"))
 	kdInstalasi := strings.TrimSpace(ctx.Query("kd_instalasi"))
+	kdUnitLayanan := strings.TrimSpace(ctx.Query("kd_unit_layanan"))
+	unitLayanan := strings.TrimSpace(ctx.Query("unit_layanan"))
 	tanggalAwal := strings.TrimSpace(ctx.Query("tanggal_awal"))
 	tanggalAkhir := strings.TrimSpace(ctx.Query("tanggal_akhir"))
 	search := strings.TrimSpace(ctx.Query("search"))
@@ -59,13 +61,15 @@ func (c *LaporanIndeksPenyakitController) GetLaporanIndeksPenyakit(ctx *gin.Cont
 	}
 
 	filter := &FilterLaporan{
-		CaraBayar:    caraBayar,
-		KdInstalasi:  kdInstalasi,
-		TanggalAwal:  tanggalAwal,
-		TanggalAkhir: tanggalAkhir,
-		Search:       search,
-		Page:         page,
-		Limit:        limit,
+		CaraBayar:     caraBayar,
+		KdInstalasi:   kdInstalasi,
+		KdUnitLayanan: kdUnitLayanan,
+		UnitLayanan:   unitLayanan,
+		TanggalAwal:   tanggalAwal,
+		TanggalAkhir:  tanggalAkhir,
+		Search:        search,
+		Page:          page,
+		Limit:         limit,
 	}
 
 	result, err := c.service.GetLaporanIndeksPenyakit(filter)

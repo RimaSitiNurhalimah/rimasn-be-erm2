@@ -38,6 +38,8 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 
 	filter.CaraBayar = strings.TrimSpace(filter.CaraBayar)
 	filter.KdInstalasi = strings.TrimSpace(filter.KdInstalasi)
+	filter.KdUnitLayanan = strings.TrimSpace(filter.KdUnitLayanan)
+	filter.UnitLayanan = strings.TrimSpace(filter.UnitLayanan)
 	filter.TanggalAwal = strings.TrimSpace(filter.TanggalAwal)
 	filter.TanggalAkhir = strings.TrimSpace(filter.TanggalAkhir)
 	filter.Search = strings.TrimSpace(filter.Search)
@@ -61,8 +63,22 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				return nil, fmt.Errorf("format tanggal akhir tidak valid: %v", err)
 			}
 
+			// Validasi urutan tanggal - jika tanggal awal > tanggal akhir, tukar posisinya
+			tanggalAwal := filter.TanggalAwal
+			tanggalAkhir := filter.TanggalAkhir
+
+			// Parse tanggal untuk membandingkan
+			awalTime, _ := time.Parse("02-01-2006", filter.TanggalAwal)
+			akhirTime, _ := time.Parse("02-01-2006", filter.TanggalAkhir)
+
+			if awalTime.After(akhirTime) {
+				// Jika tanggal awal > tanggal akhir, tukar posisinya
+				tanggalAwal = filter.TanggalAkhir
+				tanggalAkhir = filter.TanggalAwal
+			}
+
 			dateConditionRawatInap = fmt.Sprintf(" AND TO_DATE(p.tanggal_registrasi, 'DD-MM-YYYY') >= TO_DATE('%s', 'DD-MM-YYYY') AND TO_DATE(p.tanggal_registrasi, 'DD-MM-YYYY') <= TO_DATE('%s', 'DD-MM-YYYY')",
-				filter.TanggalAwal, filter.TanggalAkhir)
+				tanggalAwal, tanggalAkhir)
 		}
 
 		// Optimized query untuk rawat inap dengan JOIN yang lebih efisien
@@ -87,6 +103,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 			p.kd_instalasi,
 			p.nama_instalasi,
 			p.unit_layanan as smf,
+			p.kd_unit_layanan,
 			p.tanggal_registrasi as masuk,
 			p.tanggal_pulang as keluar,
 			p.status_pulang as cara_keluar,
@@ -112,8 +129,23 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 			if err != nil {
 				return nil, fmt.Errorf("format tanggal akhir tidak valid: %v", err)
 			}
+
+			// Validasi urutan tanggal - jika tanggal awal > tanggal akhir, tukar posisinya
+			tanggalAwal := filter.TanggalAwal
+			tanggalAkhir := filter.TanggalAkhir
+
+			// Parse tanggal untuk membandingkan
+			awalTime, _ := time.Parse("02-01-2006", filter.TanggalAwal)
+			akhirTime, _ := time.Parse("02-01-2006", filter.TanggalAkhir)
+
+			if awalTime.After(akhirTime) {
+				// Jika tanggal awal > tanggal akhir, tukar posisinya
+				tanggalAwal = filter.TanggalAkhir
+				tanggalAkhir = filter.TanggalAwal
+			}
+
 			dateFilterCondition = fmt.Sprintf(" AND TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') >= TO_DATE('%s', 'DD-MM-YYYY') AND TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') <= TO_DATE('%s', 'DD-MM-YYYY')",
-				filter.TanggalAwal, filter.TanggalAkhir)
+				tanggalAwal, tanggalAkhir)
 		}
 
 		baseQuery := `
@@ -141,6 +173,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 			p.kd_instalasi,
 			p.nama_instalasi,
 			p.unit_layanan as smf,
+			p.kd_unit_layanan,
 			p.tanggal_registrasi as masuk,
 			COALESCE(p.tanggal_pulang, p.tanggal_registrasi) as keluar,
 			p.status_pulang as cara_keluar,
@@ -170,8 +203,22 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				return nil, fmt.Errorf("format tanggal akhir tidak valid: %v", err)
 			}
 
+			// Validasi urutan tanggal - jika tanggal awal > tanggal akhir, tukar posisinya
+			tanggalAwal := filter.TanggalAwal
+			tanggalAkhir := filter.TanggalAkhir
+
+			// Parse tanggal untuk membandingkan
+			awalTime, _ := time.Parse("02-01-2006", filter.TanggalAwal)
+			akhirTime, _ := time.Parse("02-01-2006", filter.TanggalAkhir)
+
+			if awalTime.After(akhirTime) {
+				// Jika tanggal awal > tanggal akhir, tukar posisinya
+				tanggalAwal = filter.TanggalAkhir
+				tanggalAkhir = filter.TanggalAwal
+			}
+
 			dateFilterCondition = fmt.Sprintf(" AND TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') >= TO_DATE('%s', 'DD-MM-YYYY') AND TO_DATE(tanggal_registrasi, 'DD-MM-YYYY') <= TO_DATE('%s', 'DD-MM-YYYY')",
-				filter.TanggalAwal, filter.TanggalAkhir)
+				tanggalAwal, tanggalAkhir)
 		}
 
 		// Optimized base query dengan EXISTS untuk performa lebih cepat
@@ -179,7 +226,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 			FROM (
 				SELECT 
 					no_registrasi, no_rm, nama_pasien, jenis_kelamin, tanggal_lahir,
-					cara_bayar, CAST(kd_instalasi AS TEXT) as kd_instalasi, nama_instalasi, unit_layanan,
+					cara_bayar, CAST(kd_instalasi AS TEXT) as kd_instalasi, nama_instalasi, unit_layanan, kd_unit_layanan,
 					tanggal_registrasi, 
 					COALESCE(tanggal_pulang, tanggal_registrasi) as tanggal_pulang, 
 					status_pulang, sebab_meninggal
@@ -190,7 +237,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				
 				SELECT 
 					no_registrasi, no_rm, nama_pasien, jenis_kelamin, tanggal_lahir,
-					cara_bayar, CAST(kd_instalasi AS TEXT) as kd_instalasi, nama_instalasi, unit_layanan,
+					cara_bayar, CAST(kd_instalasi AS TEXT) as kd_instalasi, nama_instalasi, unit_layanan, kd_unit_layanan,
 					tanggal_registrasi, 
 					COALESCE(tanggal_pulang, tanggal_registrasi) as tanggal_pulang, 
 					status_pulang, sebab_meninggal
@@ -201,7 +248,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				
 				SELECT 
 					no_registrasi, no_rm, nama_pasien, jenis_kelamin, tanggal_lahir,
-					cara_bayar, CAST(kd_instalasi AS TEXT) as kd_instalasi, nama_instalasi, unit_layanan,
+					cara_bayar, CAST(kd_instalasi AS TEXT) as kd_instalasi, nama_instalasi, unit_layanan, kd_unit_layanan,
 					tanggal_registrasi, 
 					COALESCE(tanggal_pulang, tanggal_registrasi) as tanggal_pulang, 
 					status_pulang, sebab_meninggal
@@ -212,7 +259,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				
 				SELECT 
 					no_registrasi, no_rm, nama_pasien, jenis_kelamin, tanggal_lahir,
-					cara_bayar, CAST(kd_instalasi AS TEXT) as kd_instalasi, nama_instalasi, unit_layanan,
+					cara_bayar, CAST(kd_instalasi AS TEXT) as kd_instalasi, nama_instalasi, unit_layanan, kd_unit_layanan,
 					tanggal_registrasi, 
 					COALESCE(tanggal_pulang, tanggal_registrasi) as tanggal_pulang, 
 					status_pulang, sebab_meninggal
@@ -223,7 +270,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 				
 				SELECT 
 					no_registrasi, no_rm, nama_pasien, jenis_kelamin, tanggal_lahir,
-					cara_bayar, CAST(kd_instalasi AS TEXT) as kd_instalasi, 'Rehabilitasi Medis' as nama_instalasi, unit_layanan,
+					cara_bayar, CAST(kd_instalasi AS TEXT) as kd_instalasi, 'Rehabilitasi Medis' as nama_instalasi, unit_layanan, kd_unit_layanan,
 					tanggal_registrasi, 
 					COALESCE(tanggal_pulang, tanggal_registrasi) as tanggal_pulang, 
 					status_pulang, sebab_meninggal
@@ -250,6 +297,7 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 			p.kd_instalasi,
 			p.nama_instalasi,
 			p.unit_layanan as smf,
+			p.kd_unit_layanan,
 			p.tanggal_registrasi as masuk,
 			p.tanggal_pulang as keluar,
 			p.status_pulang as cara_keluar,
@@ -278,6 +326,18 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 	if filter.KdInstalasi != "" && filter.KdInstalasi != "2" {
 		whereConditions = append(whereConditions, "p.kd_instalasi = ?")
 		args = append(args, filter.KdInstalasi)
+	}
+
+	// Filter kd_unit_layanan
+	if filter.KdUnitLayanan != "" {
+		whereConditions = append(whereConditions, "p.kd_unit_layanan = ?")
+		args = append(args, filter.KdUnitLayanan)
+	}
+
+	// Filter unit_layanan
+	if filter.UnitLayanan != "" {
+		whereConditions = append(whereConditions, "LOWER(p.unit_layanan) ILIKE LOWER(?)")
+		args = append(args, "%"+filter.UnitLayanan+"%")
 	}
 
 	// Filter Search (No RM, Nama Pasien, ICD 10, ICD 9) - FIXED
@@ -322,13 +382,13 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 		countQuery += " AND " + strings.Join(whereConditions, " AND ")
 	}
 
-	// Tambahkan ORDER BY
+	// Tambahkan ORDER BY - urutkan berdasarkan tanggal ASC (dari tanggal 1-31)
 	if filter.Search != "" {
-		// Jika ada search, urutkan berdasarkan relevansi search
-		query += ` ORDER BY p.tanggal_registrasi DESC`
+		// Jika ada search, urutkan berdasarkan tanggal ASC dulu, lalu relevansi search
+		query += ` ORDER BY p.tanggal_registrasi ASC, p.no_rm ASC`
 	} else {
-		// Jika tidak ada search, urutkan berdasarkan tanggal terbaru saja (lebih cepat)
-		query += ` ORDER BY p.tanggal_registrasi DESC`
+		// Jika tidak ada search, urutkan berdasarkan tanggal ASC (dari tanggal 1-31)
+		query += ` ORDER BY p.tanggal_registrasi ASC, p.no_rm ASC`
 	}
 
 	var totalData int64
@@ -403,11 +463,12 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 			kdInstalasi                                                            *string
 			lamaRawat                                                              int
 			diagnosaPrimer, diagnosaSekunder, tindakanICD9                         *string
+			kdUnitLayanan                                                          *int64
 		)
 
 		err = rows.Scan(
 			&noRegistrasi, &noRm, &namaPasien, &jenisKelamin, &tanggalLahir,
-			&caraBayar, &kdInstalasi, &namaInstalasi, &smf, &masuk, &keluar,
+			&caraBayar, &kdInstalasi, &namaInstalasi, &smf, &kdUnitLayanan, &masuk, &keluar,
 			&caraKeluar, &sebabMeninggal, &source, &umurCalculated, &lamaRawat,
 			&diagnosaPrimer, &diagnosaSekunder, &tindakanICD9,
 		)
@@ -510,6 +571,15 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 			}
 		}
 
+		// Handle kd_unit_layanan dan unit_layanan
+		kdUnitLayananValue := int64(0)
+		if kdUnitLayanan != nil {
+			kdUnitLayananValue = *kdUnitLayanan
+		}
+
+		// unit_layanan sama dengan smf (unit_layanan as smf)
+		unitLayananValue := smfValue
+
 		laporan := LaporanIndeksPenyakit{
 			NoUrut:             noUrut,
 			NoRm:               noRmValue,
@@ -518,6 +588,8 @@ func (s *laporanIndeksPenyakitService) GetLaporanIndeksPenyakit(filter *FilterLa
 			JenisKelamin:       jenisKelaminFormatted,
 			Kodya:              s.getKodyaFromAPI(noRmValue),
 			SMF:                smfValue,
+			KdUnitLayanan:      kdUnitLayananValue,
+			UnitLayanan:        unitLayananValue,
 			NamaInstalasi:      namaInstalasiValue,
 			Masuk:              masukFormatted,
 			Keluar:             keluarFormatted,
