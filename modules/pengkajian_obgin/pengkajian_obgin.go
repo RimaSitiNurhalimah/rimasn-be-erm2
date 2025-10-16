@@ -157,6 +157,14 @@ type PengkajianObgin struct {
 	Prognosis                 string    `json:"prognosis" gorm:"type:varchar(255)"`
 	TanggalLaporan            string    `json:"tanggal_laporan" gorm:"type:date"`
 	JamLaporan                string    `json:"jam_laporan" gorm:"type:date"`
+	RiwayatPenyakitKeluargaLain string  `json:"riwayat_penyakit_keluarga_lain" gorm:"type:varchar(255)"`
+	JenisZatLain				string  `json:"jenis_zat_lain " gorm:"type:varchar(255)"`
+	RiwayatPekerjaanKet			string  `json:"riwayat_pekerjaan_ket" gorm:"type:varchar(255)"`
+	RiwayatAlergiLain			string  `json:"riwayat_alergi_lain" gorm:"type:varchar(255)"`
+	StatusEkonomiLain			string  `json:"status_ekonomi_lain" gorm:"type:varchar(255)"`
+	DiagnosaKhususLain			string  `json:"diagnosa_khusus_lain" gorm:"type:varchar(255)"`
+	DiagnosaKhususKet			string  `json:"diagnosa_khusus_ket" gorm:"type:varchar(255)"`
+	DisusunRencanaKebidanan		string  `json:"disusun_rencana_kebidanan" gorm:"type:varchar(255)"`
 	CreatedAt                 time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt                 time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -315,6 +323,14 @@ type PengkajianObginCreate struct {
 	Prognosis                 string `json:"prognosis"`
 	TanggalLaporan            string `json:"tanggal_laporan"`
 	JamLaporan                string `json:"jam_laporan"`
+	RiwayatPenyakitKeluargaLain string    `json:"riwayat_penyakit_keluarga_lain"`
+	JenisZatLain				string    `json:"jenis_zat_lain"`
+	RiwayatPekerjaanKet			string    `json:"riwayat_pekerjaan_ket"`
+	RiwayatAlergiLain			string    `json:"riwayat_alergi_lain"`
+	StatusEkonomiLain			string    `json:"status_ekonomi_lain"`
+	DiagnosaKhususLain			string    `json:"diagnosa_khusus_lain"`
+	DiagnosaKhususKet			string    `json:"diagnosa_khusus_ket"`
+	DisusunRencanaKebidanan		string    `json:"disusun_rencana_kebidanan"`
 }
 type PengkajianObginUpdate struct {
 	ID                        string `json:"id" binding:"required"`
@@ -471,4 +487,12 @@ type PengkajianObginUpdate struct {
 	Prognosis                 string `json:"prognosis"`
 	TanggalLaporan            string `json:"tanggal_laporan"`
 	JamLaporan                string `json:"jam_laporan"`
+	RiwayatPenyakitKeluargaLain string    `json:"riwayat_penyakit_keluarga_lain"`
+	JenisZatLain				string    `json:"jenis_zat_lain"`
+	RiwayatPekerjaanKet			string    `json:"riwayat_pekerjaan_ket"`
+	RiwayatAlergiLain			string    `json:"riwayat_alergi_lain"`
+	StatusEkonomiLain			string    `json:"status_ekonomi_lain"`
+	DiagnosaKhususLain			string    `json:"diagnosa_khusus_lain"`
+	DiagnosaKhususKet			string    `json:"diagnosa_khusus_ket"`
+	DisusunRencanaKebidanan		string    `json:"disusun_rencana_kebidanan"`
 }

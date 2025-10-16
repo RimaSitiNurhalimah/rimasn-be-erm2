@@ -43,6 +43,11 @@ type ResponseLaporan struct {
 	Limit      int                     `json:"limit"`
 }
 
+type ResponseLaporanAll struct {
+	Data      []LaporanIndeksPenyakit `json:"data"`
+	TotalData int64                   `json:"total_data"`
+}
+
 type DiagnosaData struct {
 	KdICD10   string `json:"kd_icd_10"`
 	NamaICD10 string `json:"nama_icd_10"`
