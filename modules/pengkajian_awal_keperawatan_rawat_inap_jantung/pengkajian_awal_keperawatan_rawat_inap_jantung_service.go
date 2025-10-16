@@ -126,13 +126,12 @@ func (s *pengkajianAwalKeperawatanRawatInapJantungService) GetList(limit int64, 
 }
 
 // Update memperbarui data pengkajian yang sudah ada.
-func (s *pengkajianAwalKeperawatanRawatInapJantungService) Update(data *PengkajianAwalKeperawatanRawatInapJantung) error {
-	if err := s.db.Save(&data).Error; err != nil {
-		return fmt.Errorf("gagal memperbarui data: %v", err)
+func (s *pengkajianAwalKeperawatanRawatInapJantungService) Update(pengkajian *PengkajianAwalKeperawatanRawatInapJantung) error {
+	if err := s.db.Model(&PengkajianAwalKeperawatanRawatInapJantung{}).Where("id = ?", pengkajian.ID).Updates(pengkajian).Error; err != nil {
+		return fmt.Errorf("gagal memperbarui PengkajianAwalKeperawatanRawatInapJantungService: %v", err)
 	}
 	return nil
 }
-
 // Delete menghapus data pengkajian berdasarkan ID.
 func (s *pengkajianAwalKeperawatanRawatInapJantungService) Delete(id string) error {
 	var data PengkajianAwalKeperawatanRawatInapJantung

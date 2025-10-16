@@ -127,9 +127,9 @@ func (s *hasilPemeriksaanObgynMcuService) GetList(limit int64, offset int64, pag
 }
 
 // Update
-func (s *hasilPemeriksaanObgynMcuService) Update(data *HasilPemeriksaanObgynMcu) error {
-	if err := s.db.Save(&data).Error; err != nil {
-		return fmt.Errorf("gagal memperbarui data: %v", err)
+func (s *hasilPemeriksaanObgynMcuService) Update(hasil *HasilPemeriksaanObgynMcu) error {
+	if err := s.db.Model(&HasilPemeriksaanObgynMcu{}).Where("id = ?", hasil.ID).Updates(hasil).Error; err != nil {
+		return fmt.Errorf("gagal memperbarui HasilPemeriksaanObgynMcuService: %v", err)
 	}
 	return nil
 }

@@ -26,11 +26,17 @@ type PasienMCU struct {
 	KDDokter             int64     `json:"kd_dokter"`
 	Dokter               string    `json:"dokter"`
 	KDDokterBpjs         string    `json:"kd_dokter_bpjs"`
-	CreatedAt            time.Time `json:"-" gorm:"autoCreateTime"`
-	UpdatedAt            time.Time `json:"-" gorm:"autoUpdateTime"`
+	TipePetugasMedis     string    `json:"tipe_petugas_medis"`
 	StatusSelesaiLayanan bool      `json:"status_selesai_layanan" gorm:"type:boolean;default:false"`
 	WaktuSelesaiLayanan  string    `json:"waktu_selesai_layanan"`
 	StatusKedatangan     bool      `json:"status_kedatangan" gorm:"type:boolean;default:false"`
 	TanggalLahir         string    `json:"tanggal_lahir" gorm:"type:varchar(100)"`
+	CreatedAt            time.Time `json:"-" gorm:"autoCreateTime"`
+	UpdatedAt            time.Time `json:"-" gorm:"autoUpdateTime"`
 }
 
+// PasienMCUWithOrderLab untuk response yang menyertakan data orderlab
+type PasienMCUWithOrderLab struct {
+	PasienMCU PasienMCU   `json:"pasien_mcu"`
+	OrderLab  interface{} `json:"list_order_mcu_items"`
+}

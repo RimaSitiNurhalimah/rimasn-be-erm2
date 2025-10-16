@@ -96,10 +96,15 @@ func (s *rencanaKeperawatanJantungService) GetList(limit int64, offset int64, pa
 		query = query.Where("diagnosis_keperawatan = ?", diagnosisKeperawatan)
 	}
 
+	if err := query.Count(&total).Error; err != nil {
+		log.Printf("Gagal menghitung total data: %v", err)
+		return nil, 0
+	}
+    
 	if total == 0 {
 		return []RencanaKeperawatanJantung{}, 0
 	}
-
+    
 	if sort != "" {
 		allowedFields := map[string]bool{
 			"id": true, "nama": true, "no_rm": true, "no_registrasi": true, "tanggal": true, "diagnosis_keperawatan": true, "tujuan": true, "rencana_tindakan_keperawatan": true,
@@ -131,9 +136,9 @@ func (s *rencanaKeperawatanJantungService) GetList(limit int64, offset int64, pa
 }
 
 // Update
-func (s *rencanaKeperawatanJantungService) Update(data *RencanaKeperawatanJantung) error {
-	if err := s.db.Save(&data).Error; err != nil {
-		return fmt.Errorf("gagal memperbarui data: %v", err)
+func (s *rencanaKeperawatanJantungService) Update(rencana *RencanaKeperawatanJantung) error {
+	if err := s.db.Model(&RencanaKeperawatanJantung{}).Where("id = ?", rencana.ID).Updates(rencana).Error; err != nil { 
+		return fmt.Errorf("gagal memperbarui RencanaKeperawatanJantung: %v", err)
 	}
 	return nil
 }

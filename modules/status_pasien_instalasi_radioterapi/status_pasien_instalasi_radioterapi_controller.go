@@ -40,7 +40,7 @@ func (c *StatusPasienInstalasiRadioterapiController) Create(ctx *gin.Context) {
 		DokterPerujuk:   input.DokterPerujuk,
 		NamaPetugasMedis:input.NamaPetugasMedis,
 		KdPetugasMedis:  input.KdPetugasMedis,
-		TipePetugasMedis:input.TempatTglLahir,
+		TipePetugasMedis:input.TipePetugasMedis,
 		Alamat:          input.Alamat,
 		NoTelp:          input.NoTelp,
 		DiagnosisUtama:  input.DiagnosisUtama,
@@ -130,6 +130,12 @@ func (c *StatusPasienInstalasiRadioterapiController) GetByID(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, gin.H{"data": status})
 }
 
+// LIST RESPONSE
+type ListResponse struct {
+	TotalRow int64                     			 `json:"total_row"`
+	Data     []StatusPasienInstalasiRadioterapi  `json:"data"`
+}
+
 // GET LIST
 func (c *StatusPasienInstalasiRadioterapiController) GetList(ctx *gin.Context) {
     limit, _ := strconv.ParseInt(ctx.DefaultQuery("limit", "10"), 10, 64)
@@ -138,16 +144,19 @@ func (c *StatusPasienInstalasiRadioterapiController) GetList(ctx *gin.Context) {
     search := ctx.DefaultQuery("search", "")
     noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
     noRm := ctx.DefaultQuery("no_rm", "")
+    sort := ctx.DefaultQuery("sort", "")
+    order := ctx.DefaultQuery("order", "")
 
-    // Ambil data dari service (3 return values)
-    data, totalData, err := c.service.GetList(limit, offset, page, search, noRegistrasi, noRm)
+    data, totalData, err := c.service.GetList(limit, offset, page, search, noRegistrasi, noRm, sort, order)
     if err != nil {
         ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
         return
     }
 
-    ctx.JSON(http.StatusOK, gin.H{
-        "total_row": totalData,
-        "data":      data,
-    })
+    response := ListResponse{
+        TotalRow: totalData,
+        Data:     data,
+    }
+
+    ctx.JSON(http.StatusOK, response)
 }

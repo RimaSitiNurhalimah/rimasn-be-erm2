@@ -8,22 +8,17 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
-type PermintaanLaboratoriumController struct {
-	service PermintaanLaboratoriumServiceInterface
+type permintaanLaboratoriumController struct {
+	service PermintaanLaboratoriumService
 }
 
-
-func NewPermintaanLaboratoriumController(service PermintaanLaboratoriumServiceInterface) *PermintaanLaboratoriumController {
-	return &PermintaanLaboratoriumController{service: service}
-}
-
-type ListResponse struct {
-	Data      []PermintaanLaboratorium `json:"data"`
-	TotalRows int64                    `json:"total_rows"`
+// constructor
+func NewPermintaanLaboratoriumController(service PermintaanLaboratoriumService) *permintaanLaboratoriumController {
+	return &permintaanLaboratoriumController{service: service}
 }
 
 // CREATE
-func (c *PermintaanLaboratoriumController) Create(ctx *gin.Context) {
+func (c *permintaanLaboratoriumController) Create(ctx *gin.Context) {
 	var input PermintaanLaboratorium
 	if err := ctx.ShouldBindJSON(&input); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{
@@ -127,6 +122,7 @@ func (c *PermintaanLaboratoriumController) Create(ctx *gin.Context) {
     BiakanBahan:          input.BiakanBahan,
     Resistensi:           input.Resistensi,
     BiakanEmpedu:         input.BiakanEmpedu,
+    
     BiakanGO:             input.BiakanGO,
     BiakanTinja:          input.BiakanTinja,
     BiakanJamur:          input.BiakanJamur,
@@ -164,6 +160,7 @@ func (c *PermintaanLaboratoriumController) Create(ctx *gin.Context) {
     UpdatedAt:            time.Now(),
   }
 
+
 	newData, err := c.service.Create(data)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -171,13 +168,13 @@ func (c *PermintaanLaboratoriumController) Create(ctx *gin.Context) {
 	}
 
 	ctx.JSON(http.StatusOK, gin.H{
-		"message": "Permintaan Laboratorium berhasil dibuat",
+		"message": "Data Permintaan Laboratorium berhasil dibuat",
 		"data":    newData,
 	})
 }
 
 // UPDATE
-func (c *PermintaanLaboratoriumController) Update(ctx *gin.Context) {
+func (c *permintaanLaboratoriumController) Update(ctx *gin.Context) {
 	var input PermintaanLaboratoriumUpdate
 	if err := ctx.ShouldBindJSON(&input); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{
@@ -194,13 +191,13 @@ func (c *PermintaanLaboratoriumController) Update(ctx *gin.Context) {
 	}
 
 	ctx.JSON(http.StatusOK, gin.H{
-		"message": "Permintaan Laboratorium berhasil diperbarui",
+		"message": "Data Permintaan Laboratorium berhasil diperbarui",
 		"data":    updatedData,
 	})
 }
 
 // DELETE
-func (c *PermintaanLaboratoriumController) Delete(ctx *gin.Context) {
+func (c *permintaanLaboratoriumController) Delete(ctx *gin.Context) {
 	id := ctx.Param("id")
 	if id == "" {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "ID harus diisi"})
@@ -212,11 +209,11 @@ func (c *PermintaanLaboratoriumController) Delete(ctx *gin.Context) {
 		return
 	}
 
-	ctx.JSON(http.StatusOK, gin.H{"message": "Permintaan Laboratorium berhasil dihapus"})
+	ctx.JSON(http.StatusOK, gin.H{"message": "Data Permintaan Laboratorium berhasil dihapus"})
 }
 
 // GET BY ID
-func (c *PermintaanLaboratoriumController) GetByID(ctx *gin.Context) {
+func (c *permintaanLaboratoriumController) GetByID(ctx *gin.Context) {
 	id := ctx.Param("id")
 	if id == "" {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "ID harus diisi"})
@@ -232,38 +229,33 @@ func (c *PermintaanLaboratoriumController) GetByID(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, gin.H{"data": data})
 }
 
+// LIST RESPONSE
+type ListResponse struct {
+	TotalRow int64                     `json:"total_row"`
+	Data     []PermintaanLaboratorium  `json:"data"`
+}
+
 // GET LIST
-func (c *PermintaanLaboratoriumController) GetList(ctx *gin.Context) {
-	limitStr := ctx.DefaultQuery("limit", "10")
-	offsetStr := ctx.DefaultQuery("offset", "0")
+func (c *permintaanLaboratoriumController) GetList(ctx *gin.Context) {
+	limit, _ := strconv.ParseInt(ctx.DefaultQuery("limit", "10"), 10, 64)
+	offset, _ := strconv.ParseInt(ctx.DefaultQuery("offset", "0"), 10, 64)
+	page, _ := strconv.ParseInt(ctx.DefaultQuery("page", "1"), 10, 64)
 	search := ctx.DefaultQuery("search", "")
-  norm := ctx.DefaultQuery("no_rm", "")
-  noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
+	noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
+	noRm := ctx.DefaultQuery("no_rm", "")
+	sort := ctx.DefaultQuery("sort", "")
+	order := ctx.DefaultQuery("order", "")
 
-
-	limit, err := strconv.Atoi(limitStr)
+	data, totalData, err := c.service.GetList(limit, offset, page, search, noRegistrasi, noRm, sort, order)
 	if err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Parameter 'limit' harus berupa angka."})
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	offset, err := strconv.Atoi(offsetStr)
-	if err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Parameter 'offset' harus berupa angka."})
-		return
+	response := ListResponse{
+		TotalRow: totalData,
+		Data:     data,
 	}
 
-	list, totalRows, err := c.service.GetList(limit, offset, search, norm, noRegistrasi)
-	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{
-			"error":  "Gagal mengambil daftar data.",
-			"detail": err.Error(),
-		})
-		return
-	}
-
-	ctx.JSON(http.StatusOK, ListResponse{
-		TotalRows: totalRows,
-		Data:      list,
-	})
+	ctx.JSON(http.StatusOK, response)
 }

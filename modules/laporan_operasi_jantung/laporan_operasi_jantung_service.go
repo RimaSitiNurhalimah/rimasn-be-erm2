@@ -118,12 +118,13 @@ func (s *laporanOperasiJantungService) GetList(limit int64, offset int64, page i
 }
 
 // Update
-func (s *laporanOperasiJantungService) Update(data *LaporanOperasiJantung) error {
-	if err := s.db.Save(&data).Error; err != nil {
-		return fmt.Errorf("gagal memperbarui data: %v", err)
+func (s *laporanOperasiJantungService) Update(laporan *LaporanOperasiJantung) error {
+	if err := s.db.Model(&LaporanOperasiJantung{}).Where("id = ?", laporan.ID).Updates(laporan).Error; err != nil {
+		return fmt.Errorf("gagal memperbarui LaporanOperasiJantungService: %v", err)
 	}
 	return nil
 }
+
 
 // Delete
 func (s *laporanOperasiJantungService) Delete(id string) error {

@@ -20,16 +20,16 @@ type AsesmenAwalKeperawatanRawatInapJantungService interface {
 	Delete(id string) error
 }
 
-type asesmenAwalKeperawatanRawatInapJantung struct {
+type asesmenAwalKeperawatanRawatInapJantungService struct {
 	db *gorm.DB
 	nc *nats.Conn
 }
 
 func NewAsesmenAwalKeperawatanRawatInapJantungService(db *gorm.DB, nc *nats.Conn) AsesmenAwalKeperawatanRawatInapJantungService {
-	return &asesmenAwalKeperawatanRawatInapJantung{db: db, nc: nc}
+	return &asesmenAwalKeperawatanRawatInapJantungService{db: db, nc: nc}
 }
 
-func (s *asesmenAwalKeperawatanRawatInapJantung) Create(data *AsesmenAwalKeperawatanRawatInapJantung) error {
+func (s *asesmenAwalKeperawatanRawatInapJantungService) Create(data *AsesmenAwalKeperawatanRawatInapJantung) error {
 	// var existingOrder AsesmenAwalKeperawatanRawatInapJantung
 	// if err := s.db.Table("erm.asesmen_awal_keperawatan_rawat_inap_jantung").
 	// 	Where("no_registrasi = ? AND tanggal = ?", data.NoRegistrasi, data.Tanggal).
@@ -46,7 +46,7 @@ func (s *asesmenAwalKeperawatanRawatInapJantung) Create(data *AsesmenAwalKeperaw
 	return nil
 }
 
-func (s *asesmenAwalKeperawatanRawatInapJantung) GetByID(id string) (*AsesmenAwalKeperawatanRawatInapJantung, error) {
+func (s *asesmenAwalKeperawatanRawatInapJantungService) GetByID(id string) (*AsesmenAwalKeperawatanRawatInapJantung, error) {
 	var data AsesmenAwalKeperawatanRawatInapJantung
 	if err := s.db.Where("TRIM(id) = TRIM(?)", strings.TrimSpace(id)).First(&data).Error; err != nil {
 		return nil, fmt.Errorf("data dengan ID %s tidak ditemukan", id)
@@ -54,7 +54,7 @@ func (s *asesmenAwalKeperawatanRawatInapJantung) GetByID(id string) (*AsesmenAwa
 	return &data, nil
 }
 
-func (s *asesmenAwalKeperawatanRawatInapJantung) GetList(limit, offset, page int64, sort, order, search, nama, noRm, tanggal, noRegistrasi string) ([]AsesmenAwalKeperawatanRawatInapJantung, int64) {
+func (s *asesmenAwalKeperawatanRawatInapJantungService) GetList(limit, offset, page int64, sort, order, search, nama, noRm, tanggal, noRegistrasi string) ([]AsesmenAwalKeperawatanRawatInapJantung, int64) {
 	var list []AsesmenAwalKeperawatanRawatInapJantung
 	var total int64
 	query := s.db.Model(&AsesmenAwalKeperawatanRawatInapJantung{})
@@ -109,14 +109,15 @@ func (s *asesmenAwalKeperawatanRawatInapJantung) GetList(limit, offset, page int
 	return list, total
 }
 
-func (s *asesmenAwalKeperawatanRawatInapJantung) Update(data *AsesmenAwalKeperawatanRawatInapJantung) error {
-	if err := s.db.Save(data).Error; err != nil {
-		return fmt.Errorf("gagal memperbarui data: %v", err)
+
+func (s *asesmenAwalKeperawatanRawatInapJantungService) Update(asesmen *AsesmenAwalKeperawatanRawatInapJantung) error {
+	if err := s.db.Model(&AsesmenAwalKeperawatanRawatInapJantung{}).Where("id = ?", asesmen.ID).Updates(asesmen).Error; err != nil {
+		return fmt.Errorf("gagal memperbarui AsesmenAwalKeperawatanRawatInapJantungService: %v", err)
 	}
 	return nil
 }
 
-func (s *asesmenAwalKeperawatanRawatInapJantung) Delete(id string) error {
+func (s *asesmenAwalKeperawatanRawatInapJantungService) Delete(id string) error {
 	if err := s.db.Where("TRIM(id) = TRIM(?)", strings.TrimSpace(id)).Delete(&AsesmenAwalKeperawatanRawatInapJantung{}).Error; err != nil {
 		return fmt.Errorf("gagal menghapus data: %v", err)
 	}

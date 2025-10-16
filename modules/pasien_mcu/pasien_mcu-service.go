@@ -13,6 +13,7 @@ type PasienMCUService interface {
 	UpdateStatus(noRegistrasi string) error
 	GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, tanggalRegistrasi string) ([]PasienMCU, int64, error)
 	GetByNoRegistrasi(noRegistrasi string) (*PasienMCU, error)
+	GetByNoRegistrasiWithOrderLab(noRegistrasi string) (*PasienMCUWithOrderLab, error)
 }
 
 type pasienMCUService struct {
@@ -158,4 +159,68 @@ func (s *pasienMCUService) GetByNoRegistrasi(noRegistrasi string) (*PasienMCU, e
 	}
 
 	return &pasien, nil
+}
+
+func (s *pasienMCUService) GetByNoRegistrasiWithOrderLab(noRegistrasi string) (*PasienMCUWithOrderLab, error) {
+	if noRegistrasi == "" {
+		return nil, fmt.Errorf("no_registrasi tidak boleh kosong")
+	}
+
+	var pasien PasienMCU
+	err := s.db.Model(&PasienMCU{}).
+		Where("no_registrasi = ?", noRegistrasi).
+		First(&pasien).Error
+
+	if err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return nil, fmt.Errorf("no_registrasi %s tidak ditemukan", noRegistrasi)
+		}
+		return nil, fmt.Errorf("gagal mengambil data: %v", err)
+	}
+
+	// Ambil data item MCU berdasarkan no_registrasi dan dokter yang sama
+	var orderLabItems []map[string]interface{}
+
+	// Debug: log nilai yang akan digunakan
+	fmt.Printf("Debug - noRegistrasi: %s, KDDokter: %d\n", noRegistrasi, pasien.KDDokter)
+
+	// Query untuk mengambil item MCU yang sesuai dengan kriteria
+	query := `
+		SELECT 
+			omi.id,
+			omi.nomor_order,
+			omi.id_item,
+			omi.nama_item,
+			omi.tipe_item,
+			omi.tipe_petugas_medis,
+			omi.kd_petugas_medis,
+			omi.nama_petugas_medis,
+			omi.harga_item
+		FROM erm.order_mcu_items omi
+		INNER JOIN erm.order_mcu om ON omi.nomor_order = om.nomor_order
+		WHERE om.no_registrasi = ? 
+		AND om.kd_petugas_medis = ?
+	`
+
+	err = s.db.Raw(query,
+		noRegistrasi,
+		pasien.KDDokter,
+	).Scan(&orderLabItems).Error
+
+	fmt.Printf("Debug - Found %d items\n", len(orderLabItems))
+
+	if err != nil {
+		// Jika error, tetap return data pasien tapi tanpa orderlab
+		return &PasienMCUWithOrderLab{
+			PasienMCU: pasien,
+			OrderLab:  nil,
+		}, nil
+	}
+
+	result := &PasienMCUWithOrderLab{
+		PasienMCU: pasien,
+		OrderLab:  orderLabItems,
+	}
+
+	return result, nil
 }

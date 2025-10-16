@@ -127,9 +127,9 @@ func (s *blankoRujukanRsLainJantungService) GetList(limit int64, offset int64, p
 }
 
 // Update
-func (s *blankoRujukanRsLainJantungService) Update(data *BlankoRujukanRsLainJantung) error {
-	if err := s.db.Save(&data).Error; err != nil {
-		return fmt.Errorf("gagal memperbarui data: %v", err)
+func (s *blankoRujukanRsLainJantungService) Update(blanko *BlankoRujukanRsLainJantung) error {
+	if err := s.db.Model(&BlankoRujukanRsLainJantung{}).Where("id = ?", blanko.ID).Updates(blanko).Error; err != nil {
+		return fmt.Errorf("gagal memperbarui BlankoRujukanRsLainJantungService: %v", err)
 	}
 	return nil
 }

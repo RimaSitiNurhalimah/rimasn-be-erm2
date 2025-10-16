@@ -65,7 +65,6 @@ func (c *cheklistPlanningBrakhiterapiControllerStruct) Create(ctx *gin.Context) 
 		TipePetugasMedis:             input.TipePetugasMedis,
 		NoRegistrasi:                 input.NoRegistrasi,
 		KdPetugasMedis:               input.KdPetugasMedis,
-		NamaPasien:                   input.NamaPasien,
 		Umur:                         input.Umur,
 		Diagnosis:                    input.Diagnosis,
 		Teknik:                       input.Teknik,
@@ -195,7 +194,6 @@ func (c *cheklistPlanningBrakhiterapiControllerStruct) Update(ctx *gin.Context) 
 	existingData.TipePetugasMedis = input.TipePetugasMedis
 	existingData.NoRegistrasi = input.NoRegistrasi
 	existingData.KdPetugasMedis = input.KdPetugasMedis
-	existingData.NamaPasien = input.NamaPasien
 	existingData.Umur = input.Umur
 	existingData.Diagnosis = input.Diagnosis
 	existingData.Teknik = input.Teknik
