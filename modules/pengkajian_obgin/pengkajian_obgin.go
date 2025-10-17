@@ -158,7 +158,7 @@ type PengkajianObgin struct {
 	TanggalLaporan            string    `json:"tanggal_laporan" gorm:"type:date"`
 	JamLaporan                string    `json:"jam_laporan" gorm:"type:date"`
 	RiwayatPenyakitKeluargaLain string  `json:"riwayat_penyakit_keluarga_lain" gorm:"type:varchar(255)"`
-	JenisZatLain				string  `json:"jenis_zat_lain " gorm:"type:varchar(255)"`
+	JenisZatLain				string  `json:"jenis_zat_lain" gorm:"type:varchar(255)"`
 	RiwayatPekerjaanKet			string  `json:"riwayat_pekerjaan_ket" gorm:"type:varchar(255)"`
 	RiwayatAlergiLain			string  `json:"riwayat_alergi_lain" gorm:"type:varchar(255)"`
 	StatusEkonomiLain			string  `json:"status_ekonomi_lain" gorm:"type:varchar(255)"`
