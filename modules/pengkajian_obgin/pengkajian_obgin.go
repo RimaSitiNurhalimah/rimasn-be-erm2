@@ -165,15 +165,16 @@ type PengkajianObgin struct {
 	DiagnosaKhususLain			string  `json:"diagnosa_khusus_lain" gorm:"type:varchar(255)"`
 	DiagnosaKhususKet			string  `json:"diagnosa_khusus_ket" gorm:"type:varchar(255)"`
 	DisusunRencanaKebidanan		string  `json:"disusun_rencana_kebidanan" gorm:"type:varchar(255)"`
-	RujukTimTerapiGiziObs		string  `json:"rujuk_tim_terapi_gizi_obs" gorm:"type:text"`
 	TanggalRujukanObs			string  `json:"tanggal_rujukan_obs" gorm:"type:date"`
 	JamRujukanObs			    string  `json:"jam_rujukan_obs" gorm:"type:date"`
 	RujukanTimTerapiGin			string  `json:"rujuk_tim_terapi_gizi_gin" gorm:"type:varchar(255)"`
 	TanggalRujukanGin			string  `json:"tanggal_rujukan_gin" gorm:"type:date"`
 	JamRujukanGin				string  `json:"jam_rujukan_gin" gorm:"type:date"`
-	RiwayatPenyakitKeluargaKet  string  `json:"riwayat_penyakit_keluarga_ket" gorm:"type:text"`    
-	CreatedAt                 time.Time `json:"-" gorm:"autoCreateTime"`
-	UpdatedAt                 time.Time `json:"-" gorm:"autoUpdateTime"`
+	RiwayatPenyakitKeluargaKet  string  `json:"riwayat_penyakit_keluarga_ket" gorm:"type:text"` 
+	RujukTimTerapiGiziObsetri   string  `json:"rujuk_tim_terapi_gizi_obsetri" gorm:"type:text"`
+	RujukTimTerapiGiziGinekologi string `json:"rujuk_tim_terapi_gizi_ginekologi" gorm:"type:text"` 
+	CreatedAt                    time.Time `json:"-" gorm:"autoCreateTime"`
+	UpdatedAt                    time.Time `json:"-" gorm:"autoUpdateTime"`
 }
 
 type PengkajianObginCreate struct {
@@ -338,13 +339,14 @@ type PengkajianObginCreate struct {
 	DiagnosaKhususLain			string  `json:"diagnosa_khusus_lain"`
 	DiagnosaKhususKet			string  `json:"diagnosa_khusus_ket"`
 	DisusunRencanaKebidanan		string  `json:"disusun_rencana_kebidanan"`
-	RujukTimTerapiGiziObs		string  `json:"rujuk_tim_terapi_gizi_obs"`
 	TanggalRujukanObs			string  `json:"tanggal_rujukan_obs"`
 	JamRujukanObs			    string  `json:"jam_rujukan_obs"`
 	RujukanTimTerapiGin			string  `json:"rujuk_tim_terapi_gizi_gin"`
 	TanggalRujukanGin			string  `json:"tanggal_rujukan_gin"`
 	JamRujukanGin				string  `json:"jam_rujukan_gin"`
-	RiwayatPenyakitKeluargaKet  string  `json:"riwayat_penyakit_keluarga_ket"`  
+	RiwayatPenyakitKeluargaKet  string  `json:"riwayat_penyakit_keluarga_ket"`
+	RujukTimTerapiGiziObsetri   string  `json:"rujuk_tim_terapi_gizi_obsetri"`
+	RujukTimTerapiGiziGinekologi string `json:"rujuk_tim_terapi_gizi_ginekologi"`   
 }
 type PengkajianObginUpdate struct {
 	ID                        string `json:"id" binding:"required"`
@@ -509,11 +511,12 @@ type PengkajianObginUpdate struct {
 	DiagnosaKhususLain			string  `json:"diagnosa_khusus_lain"`
 	DiagnosaKhususKet			string  `json:"diagnosa_khusus_ket"`
 	DisusunRencanaKebidanan		string  `json:"disusun_rencana_kebidanan"`
-	RujukTimTerapiGiziObs		string  `json:"rujuk_tim_terapi_gizi_obs"`
 	TanggalRujukanObs			string  `json:"tanggal_rujukan_obs"`
 	JamRujukanObs			    string  `json:"jam_rujukan_obs"`
 	RujukanTimTerapiGin			string  `json:"rujuk_tim_terapi_gizi_gin"`
 	TanggalRujukanGin			string  `json:"tanggal_rujukan_gin"`
 	JamRujukanGin				string  `json:"jam_rujukan_gin"`
-	RiwayatPenyakitKeluargaKet  string  `json:"riwayat_penyakit_keluarga_ket"` 
+	RiwayatPenyakitKeluargaKet  string  `json:"riwayat_penyakit_keluarga_ket"`
+	RujukTimTerapiGiziObsetri   string  `json:"rujuk_tim_terapi_gizi_obsetri"`
+	RujukTimTerapiGiziGinekologi string `json:"rujuk_tim_terapi_gizi_ginekologi"`  
 }
