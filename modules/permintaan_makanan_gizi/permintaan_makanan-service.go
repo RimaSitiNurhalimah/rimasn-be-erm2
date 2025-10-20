@@ -274,15 +274,15 @@ func (s *permintaanMakananService) UpdatePasien(id string, input *PasienPerminta
 	return &pasien, nil
 }
 
-func (s *permintaanMakananService) DeletePasien(nomorOrder string) error {
-	if nomorOrder == "" {
-		return fmt.Errorf("nomor order tidak boleh kosong")
+func (s *permintaanMakananService) DeletePasien(id string) error {
+	if id == "" {
+		return fmt.Errorf("id tidak boleh kosong")
 	}
 
 	var existingData PasienPermintaanGizi
-	if err := s.db.Where("nomor_order = ?", nomorOrder).First(&existingData).Error; err != nil {
+	if err := s.db.Where("id = ?", id).First(&existingData).Error; err != nil {
 		if err == gorm.ErrRecordNotFound {
-			return fmt.Errorf("data dengan nomor order %s tidak ditemukan", nomorOrder)
+			return fmt.Errorf("data dengan id %s tidak ditemukan", id)
 		}
 		return fmt.Errorf("gagal mencari data: %w", err)
 	}
@@ -292,13 +292,13 @@ func (s *permintaanMakananService) DeletePasien(nomorOrder string) error {
 		return fmt.Errorf("gagal memulai transaction: %w", tx.Error)
 	}
 
-	if err := tx.Where("nomor_order = ?", nomorOrder).Delete(&PasienPermintaanGizi{}).Error; err != nil {
+	if err := tx.Where("id = ?", id).Delete(&PasienPermintaanGizi{}).Error; err != nil {
 		tx.Rollback()
 		return fmt.Errorf("gagal menghapus data: %w", err)
 	}
 
 	var checkData PasienPermintaanGizi
-	if err := tx.Where("nomor_order = ?", nomorOrder).First(&checkData).Error; err == nil {
+	if err := tx.Where("id = ?", id).First(&checkData).Error; err == nil {
 		tx.Rollback()
 		return fmt.Errorf("data masih ada setelah penghapusan")
 	}

@@ -51,7 +51,7 @@ func (s *PermintaanMakananServer) Init() {
 	{
 		pasienPermintaanGiziRouter.POST("/create", permintaanMakananController.CreatePasien)
 		pasienPermintaanGiziRouter.PUT("/update", permintaanMakananController.UpdatePasien)
-		pasienPermintaanGiziRouter.DELETE("/delete/:nomor_order", permintaanMakananController.DeletePasien)
+		pasienPermintaanGiziRouter.DELETE("/delete/:id", permintaanMakananController.DeletePasien)
 		pasienPermintaanGiziRouter.GET("/getlist", permintaanMakananController.GetListPasien)
 		pasienPermintaanGiziRouter.GET("/get-by-id/:id", permintaanMakananController.GetPasienByID)
 		pasienPermintaanGiziRouter.GET("/get-by-nomor-order/:nomor_order", permintaanMakananController.GetPasienByNomorOrder)
