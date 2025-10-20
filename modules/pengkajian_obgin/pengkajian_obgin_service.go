@@ -8,18 +8,21 @@ import (
 	"gorm.io/gorm"
 )
 
+// PengkajianObginService defines the interface for managing pengkajian obgin.
 type PengkajianObginService interface {
 	Create(input PengkajianObgin) (*PengkajianObgin, error)
-	Update(input PengkajianObginUpdate) (*PengkajianObgin, error)
+	Update(input PengkajianObgin) (*PengkajianObgin, error)
 	Delete(id string) error
 	GetByID(id string) (*PengkajianObgin, error)
 	GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string) ([]PengkajianObgin, int64, error)
 }
 
+// pengkajianObginService is the concrete implementation of PengkajianObginService.
 type pengkajianObginService struct {
 	db *gorm.DB
 }
 
+// NewPengkajianObginService creates a new service instance.
 func NewPengkajianObginService(db *gorm.DB) PengkajianObginService {
 	return &pengkajianObginService{
 		db: db,
@@ -35,16 +38,16 @@ func (s *pengkajianObginService) Create(input PengkajianObgin) (*PengkajianObgin
 	return &input, nil
 }
 
-// UPDATE
-func (s *pengkajianObginService) Update(input PengkajianObginUpdate) (*PengkajianObgin, error) {
+func (s *pengkajianObginService) Update(input PengkajianObgin) (*PengkajianObgin, error) {
 	var data PengkajianObgin
 	if err := s.db.First(&data, "id = ?", input.ID).Error; err != nil {
 		return nil, fmt.Errorf("pengkajian obgin dengan ID %s tidak ditemukan", input.ID)
 	}
-	if err := s.db.Model(&data).Updates(input).Error; err != nil {
+
+	if err := s.db.Updates(&input).Error; err != nil {
 		return nil, fmt.Errorf("gagal memperbarui pengkajian obgin: %v", err)
 	}
-	return &data, nil
+	return &input, nil
 }
 
 // DELETE
@@ -93,43 +96,21 @@ func (s *pengkajianObginService) GetList(limit int64, offset int64, page int64, 
 		)
 	}
 
-	countQuery := query.Session(&gorm.Session{})
+	countQuery := query
 	if err := countQuery.Count(&totalRow).Error; err != nil {
 		return nil, 0, fmt.Errorf("gagal menghitung total data: %v", err)
 	}
 
-	if totalRow == 0 {
-		return []PengkajianObgin{}, 0, nil
-	}
-
-	// Pagination
-	var startIndex int64
-	if offset > 0 {
-		startIndex = offset
-	} else {
-		startIndex = (page - 1) * limit
+	if sort != "" {
+		sortOrder := "asc"
+		if strings.ToLower(order) == "desc" {
+			sortOrder = "desc"
+		}
+		query = query.Order(fmt.Sprintf("%s %s", sort, sortOrder))
 	}
 
 	if limit > 0 {
-		query = query.Limit(int(limit)).Offset(int(startIndex))
-	}
-
-	if sort != "" {
-		allowedFields := map[string]bool{
-			"id": true, "id_interop": true, "flag": true, "status": true,
-			"created_at": true, "no_rm": true, "no_registrasi": true, "nama_pasien": true,
-		}
-
-		if allowedFields[sort] {
-			if order != "desc" {
-				order = "asc"
-			}
-			query = query.Order(sort + " " + order)
-		} else {
-			query = query.Order("created_at DESC")
-		}
-	} else {
-		query = query.Order("created_at DESC")
+		query = query.Limit(int(limit)).Offset(int(offset))
 	}
 
 	if err := query.Find(&list).Error; err != nil {
