@@ -5,6 +5,7 @@ import "time"
 type PermintaanMakanan struct {
 	NomorOrder       string    `json:"nomor_order" gorm:"primaryKey;column:nomor_order;type:varchar(255);"`
 	Tanggal          string    `json:"tanggal" gorm:"column:tanggal;type:varchar(255);"`
+	KDRuangRawat     int64     `json:"kd_ruang_rawat" gorm:"column:kd_ruang_rawat;type:int;"`
 	RuangRawat       string    `json:"ruang_rawat" gorm:"column:ruang_rawat;type:varchar(255);"`
 	Kapasitas        int       `json:"kapasitas" gorm:"column:kapasitas;type:int;"`
 	TanggalCetak     string    `json:"tanggal_cetak" gorm:"column:tanggal_cetak;type:varchar(255);"`
@@ -17,6 +18,7 @@ type PermintaanMakanan struct {
 
 type PermintaanMakananCreate struct {
 	Tanggal          string `json:"tanggal" binding:"required"`
+	KDRuangRawat     int64  `json:"kd_ruang_rawat" binding:"required"`
 	RuangRawat       string `json:"ruang_rawat" binding:"required"`
 	Kapasitas        int    `json:"kapasitas" binding:"required,min=1"`
 	TanggalCetak     string `json:"tanggal_cetak"`
@@ -28,6 +30,7 @@ type PermintaanMakananCreate struct {
 type PermintaanMakananUpdate struct {
 	NomorOrder       string `json:"nomor_order" binding:"required"`
 	Tanggal          string `json:"tanggal" binding:"required"`
+	KDRuangRawat     int64  `json:"kd_ruang_rawat" binding:"required"`
 	RuangRawat       string `json:"ruang_rawat" binding:"required"`
 	Kapasitas        int    `json:"kapasitas" binding:"required,min=1"`
 	TanggalCetak     string `json:"tanggal_cetak"`

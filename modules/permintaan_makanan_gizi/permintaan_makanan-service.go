@@ -52,6 +52,7 @@ func (s *permintaanMakananService) Create(input *PermintaanMakananCreate) (*Perm
 	permintaan := &PermintaanMakanan{
 		NomorOrder:       nomorOrder,
 		Tanggal:          input.Tanggal,
+		KDRuangRawat:     input.KDRuangRawat,
 		RuangRawat:       input.RuangRawat,
 		Kapasitas:        input.Kapasitas,
 		TanggalCetak:     input.TanggalCetak,
@@ -77,6 +78,7 @@ func (s *permintaanMakananService) Update(nomorOrder string, input *PermintaanMa
 	}
 
 	permintaan.Tanggal = input.Tanggal
+	permintaan.KDRuangRawat = input.KDRuangRawat
 	permintaan.RuangRawat = input.RuangRawat
 	permintaan.Kapasitas = input.Kapasitas
 	permintaan.TanggalCetak = input.TanggalCetak
