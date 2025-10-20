@@ -43,6 +43,7 @@ type PemeriksaanLabMkMcu struct {
 	PewarnaanNeisser               string    `json:"pewarnaan_neisser" gorm:"type:varchar(225)"`
 	WaktuPengambilanSampel         string    `json:"waktu_pengambilan_sampel" gorm:"type:varchar(225)"`
 	WaktuPenerimaanSampel          string    `json:"waktu_penerimaan_sampel" gorm:"type:varchar(225)"`
+	HasilUmumMcu                   string    `json:"hasil_umum_mcu" gorm:"type:varchar(225)"`
 	CreatedAt                      time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt                      time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -85,6 +86,7 @@ type PemeriksaanLabMkMcuCreate struct {
 	PewarnaanNeisser               string `json:"pewarnaan_neisser"`
 	WaktuPengambilanSampel         string `json:"waktu_pengambilan_sampel"`
 	WaktuPenerimaanSampel          string `json:"waktu_penerimaan_sampel"`
+	HasilUmumMcu                   string `json:"hasil_umum_mcu"`
 }
 
 type PemeriksaanLabMkMcuUpdate struct {
@@ -126,4 +128,5 @@ type PemeriksaanLabMkMcuUpdate struct {
 	PewarnaanNeisser               string `json:"pewarnaan_neisser"`
 	WaktuPengambilanSampel         string `json:"waktu_pengambilan_sampel"`
 	WaktuPenerimaanSampel          string `json:"waktu_penerimaan_sampel"`
+	HasilUmumMcu                   string `json:"hasil_umum_mcu"`
 }

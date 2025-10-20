@@ -32,6 +32,7 @@ type HasilPemeriksaanBedahMcu struct {
 	ExtremitasBawah   string    `json:"extremitas_bawah" gorm:"type:varchar(225)"`
 	XBeen             string    `json:"x_been" gorm:"type:varchar(225)"`
 	OBeen             string    `json:"o_been" gorm:"type:varchar(225)"`
+	HasilUmumMcu      string    `json:"hasil_umum_mcu" gorm:"type:varchar(225)"`
 	CreatedAt         time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt         time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -63,6 +64,7 @@ type HasilPemeriksaanBedahMcuCreate struct {
 	ExtremitasBawah   string `json:"extremitas_bawah"`
 	XBeen             string `json:"x_been"`
 	OBeen             string `json:"o_been"`
+	HasilUmumMcu      string `json:"hasil_umum_mcu"`
 }
 
 type HasilPemeriksaanBedahMcuUpdate struct {
@@ -93,4 +95,5 @@ type HasilPemeriksaanBedahMcuUpdate struct {
 	ExtremitasBawah   string `json:"extremitas_bawah"`
 	XBeen             string `json:"x_been"`
 	OBeen             string `json:"o_been"`
+	HasilUmumMcu      string `json:"hasil_umum_mcu"`
 }

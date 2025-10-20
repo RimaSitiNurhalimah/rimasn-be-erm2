@@ -39,6 +39,7 @@ type HasilPemeriksaanGigiMcu struct {
 	LL               string    `json:"ll" gorm:"type:varchar(225)"`
 	Saran            string    `json:"saran" gorm:"type:varchar(225)"`
 	Kesimpulan       string    `json:"kesimpulan" gorm:"type:varchar(225)"`
+	HasilUmumMcu     string    `json:"hasil_umum_mcu" gorm:"type:varchar(225)"`
 	CreatedAt        time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt        time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -77,6 +78,7 @@ type HasilPemeriksaanGigiMcuCreate struct {
 	LL               string `json:"ll"`
 	Saran            string `json:"saran"`
 	Kesimpulan       string `json:"kesimpulan"`
+	HasilUmumMcu     string `json:"hasil_umum_mcu"`
 }
 
 type HasilPemeriksaanGigiMcuUpdate struct {
@@ -114,4 +116,5 @@ type HasilPemeriksaanGigiMcuUpdate struct {
 	LL               string `json:"ll"`
 	Saran            string `json:"saran"`
 	Kesimpulan       string `json:"kesimpulan"`
+	HasilUmumMcu     string `json:"hasil_umum_mcu"`
 }

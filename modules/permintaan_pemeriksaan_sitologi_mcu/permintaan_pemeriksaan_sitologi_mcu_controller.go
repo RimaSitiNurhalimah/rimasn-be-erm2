@@ -88,6 +88,7 @@ func (c *permintaanPemeriksaanSitologiMcuControllerStruct) Create(ctx *gin.Conte
 		DiagnosaKlinik:                   input.DiagnosaKlinik,
 		KeteranganKlinik:                 input.KeteranganKlinik,
 		HasilPemeriksaanPenunjangLainnya: input.HasilPemeriksaanPenunjangLainnya,
+		HasilUmumMcu:                     input.HasilUmumMcu,
 	}
 
 	if err := c.service.Create(newData); err != nil {
@@ -207,6 +208,7 @@ func (c *permintaanPemeriksaanSitologiMcuControllerStruct) Update(ctx *gin.Conte
 	existingData.DiagnosaKlinik = input.DiagnosaKlinik
 	existingData.KeteranganKlinik = input.KeteranganKlinik
 	existingData.HasilPemeriksaanPenunjangLainnya = input.HasilPemeriksaanPenunjangLainnya
+	existingData.HasilUmumMcu = input.HasilUmumMcu
 
 	if err := c.service.Update(existingData); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal memperbarui data: " + err.Error()})

@@ -39,6 +39,7 @@ type PermintaanPemeriksaanSitologiMcu struct {
 	DiagnosaKlinik                   string    `json:"diagnosa_klinik" gorm:"type:varchar(225)"`
 	KeteranganKlinik                 string    `json:"keterangan_klinik" gorm:"type:varchar(225)"`
 	HasilPemeriksaanPenunjangLainnya string    `json:"hasil_pemeriksaan_penunjang_lainnya" gorm:"type:varchar(225)"`
+	HasilUmumMcu                     string    `json:"hasil_umum_mcu" gorm:"type:varchar(225)"`
 	CreatedAt                        time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt                        time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -77,6 +78,7 @@ type PermintaanPemeriksaanSitologiMcuCreate struct {
 	DiagnosaKlinik                   string `json:"diagnosa_klinik"`
 	KeteranganKlinik                 string `json:"keterangan_klinik"`
 	HasilPemeriksaanPenunjangLainnya string `json:"hasil_pemeriksaan_penunjang_lainnya"`
+	HasilUmumMcu                     string `json:"hasil_umum_mcu"`
 }
 
 type PermintaanPemeriksaanSitologiMcuUpdate struct {
@@ -115,4 +117,5 @@ type PermintaanPemeriksaanSitologiMcuUpdate struct {
 	DiagnosaKlinik                   string `json:"diagnosa_klinik"`
 	KeteranganKlinik                 string `json:"keterangan_klinik"`
 	HasilPemeriksaanPenunjangLainnya string `json:"hasil_pemeriksaan_penunjang_lainnya"`
+	HasilUmumMcu                     string `json:"hasil_umum_mcu"`
 }

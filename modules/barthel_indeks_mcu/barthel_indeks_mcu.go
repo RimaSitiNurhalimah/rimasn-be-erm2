@@ -21,6 +21,7 @@ type BarthelIndeksMcu struct {
 	Nilai             string    `json:"nilai" gorm:"type:varchar(225)"`
 	Tanggal           string    `json:"tanggal" gorm:"type:varchar(225)"`
 	InterpretasiHasil string    `json:"interpretasi_hasil" gorm:"type:varchar(225)"`
+	HasilUmumMcu      string    `json:"hasil_umum_mcu" gorm:"type:varchar(225)"`
 	CreatedAt         time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt         time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -41,6 +42,7 @@ type BarthelIndeksMcuCreate struct {
 	Nilai             string `json:"nilai"`
 	Tanggal           string `json:"tanggal"`
 	InterpretasiHasil string `json:"interpretasi_hasil"`
+	HasilUmumMcu      string `json:"hasil_umum_mcu"`
 }
 
 type BarthelIndeksMcuUpdate struct {
@@ -60,4 +62,5 @@ type BarthelIndeksMcuUpdate struct {
 	Nilai             string `json:"nilai"`
 	Tanggal           string `json:"tanggal"`
 	InterpretasiHasil string `json:"interpretasi_hasil"`
+	HasilUmumMcu      string `json:"hasil_umum_mcu"`
 }

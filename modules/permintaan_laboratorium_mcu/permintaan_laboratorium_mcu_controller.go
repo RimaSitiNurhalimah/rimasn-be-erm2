@@ -20,7 +20,7 @@ type PermintaanLaboratoriumMcuController interface {
 }
 
 type ListRespon struct {
-	TotalRow int64                      `json:"total_row"`
+	TotalRow int64                       `json:"total_row"`
 	Data     []PermintaanLaboratoriumMcu `json:"data"`
 }
 
@@ -90,6 +90,7 @@ func (c *permintaanLaboratoriumMcuController) Create(ctx *gin.Context) {
 		Phs:                    input.Phs,
 		ImunologiLain:          input.ImunologiLain,
 		PenandaTumor:           input.PenandaTumor,
+		HasilUmumMcu:           input.HasilUmumMcu,
 	}
 
 	if err := c.service.Create(newData); err != nil {
@@ -211,6 +212,7 @@ func (c *permintaanLaboratoriumMcuController) Update(ctx *gin.Context) {
 	existingData.Phs = input.Phs
 	existingData.ImunologiLain = input.ImunologiLain
 	existingData.PenandaTumor = input.PenandaTumor
+	existingData.HasilUmumMcu = input.HasilUmumMcu
 
 	if err := c.service.Update(existingData); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal memperbarui data: " + err.Error()})

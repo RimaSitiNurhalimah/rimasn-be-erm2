@@ -80,6 +80,7 @@ func (c *formulirRawatJalanLayananKedokteranFisikMcuController) Create(ctx *gin.
 		Anjuran:                   input.Anjuran,
 		Evaluasi:                  input.Evaluasi,
 		SuspekPenyakitAkibatKerja: input.SuspekPenyakitAkibatKerja,
+		HasilUmumMcu:              input.HasilUmumMcu,
 	}
 
 	if err := c.service.Create(newData); err != nil {
@@ -193,6 +194,7 @@ func (c *formulirRawatJalanLayananKedokteranFisikMcuController) Update(ctx *gin.
 	existingData.Anjuran = input.Anjuran
 	existingData.Evaluasi = input.Evaluasi
 	existingData.SuspekPenyakitAkibatKerja = input.SuspekPenyakitAkibatKerja
+	existingData.HasilUmumMcu = input.HasilUmumMcu
 
 	if err := c.service.Update(existingData); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal memperbarui data: " + err.Error()})

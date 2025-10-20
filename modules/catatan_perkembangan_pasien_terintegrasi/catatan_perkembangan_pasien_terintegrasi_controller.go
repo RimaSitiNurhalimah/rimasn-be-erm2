@@ -66,6 +66,8 @@ func (c *catatanPerkembanganPasienTerintegrasiControllerStruct) Create(ctx *gin.
 		TanggalJam:                          input.TanggalJam,
 		Profesi:                             input.Profesi,
 		HasilPemeriksaanDenganTargetTerukur: input.HasilPemeriksaanDenganTargetTerukur,
+		IntruksiTenagaKesehatan:             input.IntruksiTenagaKesehatan,
+		VerifikasiDpjp:                      input.VerifikasiDpjp,
 	}
 
 	if err := c.service.Create(newData); err != nil {
@@ -156,6 +158,8 @@ func (c *catatanPerkembanganPasienTerintegrasiControllerStruct) Update(ctx *gin.
 	existing.TanggalJam = input.TanggalJam
 	existing.Profesi = input.Profesi
 	existing.HasilPemeriksaanDenganTargetTerukur = input.HasilPemeriksaanDenganTargetTerukur
+	existing.IntruksiTenagaKesehatan = input.IntruksiTenagaKesehatan
+	existing.VerifikasiDpjp = input.VerifikasiDpjp
 
 	if err := c.service.Update(existing); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal memperbarui data: " + err.Error()})
