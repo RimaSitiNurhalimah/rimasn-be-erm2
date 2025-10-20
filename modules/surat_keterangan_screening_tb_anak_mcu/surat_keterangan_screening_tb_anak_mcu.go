@@ -62,6 +62,7 @@ type SuratKeteranganScreeningTBAnakMCU struct {
 	TanggalDibuat               string    `json:"tanggal_dibuat" gorm:"type:varchar(255)"`
 	DokterPemeriksa             string    `json:"dokter_pemeriksa" gorm:"type:varchar(255)"`
 	KdDokter                    int       `json:"kd_dokter" gorm:"type:int"`
+	HasilUmumMCU                string    `json:"hasil_umum_mcu" gorm:"typevarchar(255)"`
 	CreatedAt                   time.Time `json:"created_at" gorm:"autoCreateTime"`
 	UpdatedAt                   time.Time `json:"updated_at" gorm:"autoUpdateTime"`
 }
@@ -125,6 +126,7 @@ type SuratKeteranganScreeningTBAnakMCUCreate struct {
 	TanggalDibuat               string    `json:"tanggal_dibuat"`
 	DokterPemeriksa             string    `json:"dokter_pemeriksa"`
 	KdDokter                    int       `json:"kd_dokter"`
+	HasilUmumMCU                string    `json:"hasil_umum_mcu"`
 }
 
 type SuratKeteranganScreeningTBAnakMCUUpdate struct {
@@ -187,6 +189,7 @@ type SuratKeteranganScreeningTBAnakMCUUpdate struct {
 	TanggalDibuat               string    `json:"tanggal_dibuat"`
 	DokterPemeriksa             string    `json:"dokter_pemeriksa"`
 	KdDokter                    int       `json:"kd_dokter"`
+	HasilUmumMCU                string    `json:"hasil_umum_mcu"`
 }
 
 

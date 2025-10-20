@@ -25,6 +25,7 @@ type PengkajianObgin struct {
 	GolDarahSuami             string    `json:"gol_darah_suami" gorm:"type:varchar(5)"`
 	KeluhanUtama              string    `json:"keluhan_utama" gorm:"type:text"`
 	RiwayatPenyakitLalu       string    `json:"riwayat_penyakit_lalu" gorm:"type:text"`
+	RiwayatPenyakitLaluKet    string    `json:"riwayat_penyakit_lalu_ket" gorm:"type:text"`
 	PernahDirawat             string    `json:"pernah_dirawat" gorm:"type:varchar(20)"`
 	Diagnosa                  string    `json:"diagnosa" gorm:"type:text"`
 	KapanPernahDirawat        string    `json:"kapan_pernah_dirawat" gorm:"type:text"`
@@ -35,6 +36,7 @@ type PengkajianObgin struct {
 	MasihDalamPengobatan      string    `json:"masih_dalam_pengobatan" gorm:"type:text"`
 	RiwayatPenyakitKeluarga   string    `json:"riwayat_penyakit_keluarga" gorm:"type:varchar(20)"`
 	KetergantunganZat         string    `json:"ketergantungan_zat" gorm:"type:text"`
+	JenisZat                  string    `json:"jenis_zat" gorm:"type:text"`
 	RiwayatPekerjaan          string    `json:"riwayat_pekerjaan" gorm:"type:text"`
 	RiwayatAlergi             string    `json:"riwayat_alergi" gorm:"type:varchar(20)"`
 	Reaksi                    string    `json:"reaksi" gorm:"type:text"`
@@ -53,6 +55,7 @@ type PengkajianObgin struct {
 	BerapaLama                string    `json:"berapa_lama" gorm:"type:varchar(20)"`
 	Volume                    string    `json:"volume" gorm:"type:varchar(50)"`
 	KeluhanSaatHaid           string    `json:"keluhan_saat_haid" gorm:"type:text"`
+	KeluhanSaatHaidKet        string    `json:"keluhan_saat_haid_ket" gorm:"type:text"`
 	HPHT                      string    `json:"hpht" gorm:"type:date"`
 	TaksiranPersalinan        string    `json:"taksiran_persalinan" gorm:"type:date"`
 	RiwayatPenyakitGinekologi string    `json:"riwayat_penyakit_ginekologi" gorm:"type:varchar(20)"`
@@ -78,6 +81,7 @@ type PengkajianObgin struct {
 	KeadaanAnak               string    `json:"keadaan_anak" gorm:"type:varchar(50)"`
 	StatusEkonomi             string    `json:"status_ekonomi" gorm:"type:varchar(50)"`
 	Bicara                    string    `json:"bicara" gorm:"type:varchar(50)"`
+	JenisGangguanBicara       string    `json:"jenis_gangguan_bicara" gorm:"type:varchar(50)"`
 	ButuhPenerjemah           string    `json:"butuh_penerjemah" gorm:"type:varchar(50)"`
 	JenisPenerjemah           string    `json:"jenis_penerjemah" gorm:"type:varchar(50)"`
 	BahasaIsyarat             string    `json:"bahasa_isyarat" gorm:"type:varchar(50)"`
@@ -90,6 +94,7 @@ type PengkajianObgin struct {
 	AktivitasMobilisasi       string    `json:"aktivitas_mobilisasi" gorm:"type:varchar(50)"`
 	JenisBantuan              string    `json:"jenis_bantuan" gorm:"type:varchar(50)"`
 	SkalaNyeri                string    `json:"skala_nyeri" gorm:"type:varchar(20)"`
+	Nyeri                     string    `json:"nyeri" gorm:"type:varchar(255)"`
 	NyeriKronis               string    `json:"nyeri_kronis" gorm:"type:varchar(20)"`
 	NyeriAkut                 string    `json:"nyeri_akut" gorm:"type:varchar(20)"`
 	SkorNyeri                 string    `json:"skor_nyeri" gorm:"type:varchar(10)"`
@@ -146,8 +151,30 @@ type PengkajianObgin struct {
 	KdPetugasMedis            int       `json:"kd_petugas_medis" gorm:"type:int"`
 	TanggalPengkajian		  string    `json:"tanggal_pengkajian" gorm:"type:date"`
 	JamPengkajian			  string    `json:"jam_pengkajian" gorm:"type:date"`
-	CreatedAt                 time.Time `json:"-" gorm:"autoCreateTime"`
-	UpdatedAt                 time.Time `json:"-" gorm:"autoUpdateTime"`
+	DiberitahukanKeDokter     string    `json:"diberitahukan_ke_dokter" gorm:"type:varchar(255)"`
+	AlatBantu                 string    `json:"alat_bantu" gorm:"type:varchar(255)"`
+	JenisAlergi               string    `json:"jenis_alergi" gorm:"type:varchar(255)"`
+	Prognosis                 string    `json:"prognosis" gorm:"type:varchar(255)"`
+	TanggalLaporan            string    `json:"tanggal_laporan" gorm:"type:date"`
+	JamLaporan                string    `json:"jam_laporan" gorm:"type:date"`
+	RiwayatPenyakitKeluargaLain string  `json:"riwayat_penyakit_keluarga_lain" gorm:"type:varchar(255)"`
+	JenisZatLain				string  `json:"jenis_zat_lain" gorm:"type:varchar(255)"`
+	RiwayatPekerjaanKet			string  `json:"riwayat_pekerjaan_ket" gorm:"type:varchar(255)"`
+	RiwayatAlergiLain			string  `json:"riwayat_alergi_lain" gorm:"type:varchar(255)"`
+	StatusEkonomiLain			string  `json:"status_ekonomi_lain" gorm:"type:varchar(255)"`
+	DiagnosaKhususLain			string  `json:"diagnosa_khusus_lain" gorm:"type:varchar(255)"`
+	DiagnosaKhususKet			string  `json:"diagnosa_khusus_ket" gorm:"type:varchar(255)"`
+	DisusunRencanaKebidanan		string  `json:"disusun_rencana_kebidanan" gorm:"type:varchar(255)"`
+	TanggalRujukanObs			string  `json:"tanggal_rujukan_obs" gorm:"type:date"`
+	JamRujukanObs			    string  `json:"jam_rujukan_obs" gorm:"type:date"`
+	RujukanTimTerapiGin			string  `json:"rujuk_tim_terapi_gizi_gin" gorm:"type:varchar(255)"`
+	TanggalRujukanGin			string  `json:"tanggal_rujukan_gin" gorm:"type:date"`
+	JamRujukanGin				string  `json:"jam_rujukan_gin" gorm:"type:date"`
+	RiwayatPenyakitKeluargaKet  string  `json:"riwayat_penyakit_keluarga_ket" gorm:"type:text"` 
+	RujukTimTerapiGiziObsetri   string  `json:"rujuk_tim_terapi_gizi_obsetri" gorm:"type:text"`
+	RujukTimTerapiGiziGinekologi string `json:"rujuk_tim_terapi_gizi_ginekologi" gorm:"type:text"` 
+	CreatedAt                    time.Time `json:"-" gorm:"autoCreateTime"`
+	UpdatedAt                    time.Time `json:"-" gorm:"autoUpdateTime"`
 }
 
 type PengkajianObginCreate struct {
@@ -172,6 +199,7 @@ type PengkajianObginCreate struct {
 	GolDarahSuami             string `json:"gol_darah_suami"`
 	KeluhanUtama              string `json:"keluhan_utama"`
 	RiwayatPenyakitLalu       string `json:"riwayat_penyakit_lalu"`
+	RiwayatPenyakitLaluKet    string `json:"riwayat_penyakit_lalu_ket"`
 	PernahDirawat             string `json:"pernah_dirawat"`
 	Diagnosa                  string `json:"diagnosa"`
 	KapanPernahDirawat        string `json:"kapan_pernah_dirawat"`
@@ -182,6 +210,7 @@ type PengkajianObginCreate struct {
 	MasihDalamPengobatan      string `json:"masih_dalam_pengobatan"`
 	RiwayatPenyakitKeluarga   string `json:"riwayat_penyakit_keluarga"`
 	KetergantunganZat         string `json:"ketergantungan_zat"`
+	JenisZat                  string `json:"jenis_zat"`
 	RiwayatPekerjaan          string `json:"riwayat_pekerjaan"`
 	RiwayatAlergi             string `json:"riwayat_alergi"`
 	Reaksi                    string `json:"reaksi"`
@@ -200,6 +229,7 @@ type PengkajianObginCreate struct {
 	BerapaLama                string `json:"berapa_lama"`
 	Volume                    string `json:"volume"`
 	KeluhanSaatHaid           string `json:"keluhan_saat_haid"`
+	KeluhanSaatHaidKet        string `json:"keluhan_saat_haid_ket"`
 	HPHT                      string `json:"hpht"`
 	TaksiranPersalinan        string `json:"taksiran_persalinan"`
 	RiwayatPenyakitGinekologi string `json:"riwayat_penyakit_ginekologi"`
@@ -225,6 +255,7 @@ type PengkajianObginCreate struct {
 	KeadaanAnak               string `json:"keadaan_anak"`
 	StatusEkonomi             string `json:"status_ekonomi"`
 	Bicara                    string `json:"bicara"`
+	JenisGangguanBicara       string `json:"jenis_gangguan_bicara"`
 	ButuhPenerjemah           string `json:"butuh_penerjemah"`
 	JenisPenerjemah           string `json:"jenis_penerjemah"`
 	BahasaIsyarat             string `json:"bahasa_isyarat"`
@@ -237,6 +268,7 @@ type PengkajianObginCreate struct {
 	AktivitasMobilisasi       string `json:"aktivitas_mobilisasi"`
 	JenisBantuan              string `json:"jenis_bantuan"`
 	SkalaNyeri                string `json:"skala_nyeri"`
+	Nyeri                     string `json:"nyeri"`
 	NyeriKronis               string `json:"nyeri_kronis"`
 	NyeriAkut                 string `json:"nyeri_akut"`
 	SkorNyeri                 string `json:"skor_nyeri"`
@@ -293,6 +325,28 @@ type PengkajianObginCreate struct {
 	KdPetugasMedis            int    `json:"kd_petugas_medis"`
 	TanggalPengkajian		  string `json:"tanggal_pengkajian"`
 	JamPengkajian			  string `json:"jam_pengkajian"`
+	DiberitahukanKeDokter     string `json:"diberitahukan_ke_dokter"`
+	AlatBantu                 string `json:"alat_bantu"`
+	JenisAlergi               string `json:"jenis_alergi"` 
+	Prognosis                 string `json:"prognosis"`
+	TanggalLaporan            string `json:"tanggal_laporan"`
+	JamLaporan                string `json:"jam_laporan"`
+	RiwayatPenyakitKeluargaLain string  `json:"riwayat_penyakit_keluarga_lain"`
+	JenisZatLain				string  `json:"jenis_zat_lain"`
+	RiwayatPekerjaanKet			string  `json:"riwayat_pekerjaan_ket"`
+	RiwayatAlergiLain			string  `json:"riwayat_alergi_lain"`
+	StatusEkonomiLain			string  `json:"status_ekonomi_lain"`
+	DiagnosaKhususLain			string  `json:"diagnosa_khusus_lain"`
+	DiagnosaKhususKet			string  `json:"diagnosa_khusus_ket"`
+	DisusunRencanaKebidanan		string  `json:"disusun_rencana_kebidanan"`
+	TanggalRujukanObs			string  `json:"tanggal_rujukan_obs"`
+	JamRujukanObs			    string  `json:"jam_rujukan_obs"`
+	RujukanTimTerapiGin			string  `json:"rujuk_tim_terapi_gizi_gin"`
+	TanggalRujukanGin			string  `json:"tanggal_rujukan_gin"`
+	JamRujukanGin				string  `json:"jam_rujukan_gin"`
+	RiwayatPenyakitKeluargaKet  string  `json:"riwayat_penyakit_keluarga_ket"`
+	RujukTimTerapiGiziObsetri   string  `json:"rujuk_tim_terapi_gizi_obsetri"`
+	RujukTimTerapiGiziGinekologi string `json:"rujuk_tim_terapi_gizi_ginekologi"`   
 }
 type PengkajianObginUpdate struct {
 	ID                        string `json:"id" binding:"required"`
@@ -317,6 +371,7 @@ type PengkajianObginUpdate struct {
 	GolDarahSuami             string `json:"gol_darah_suami"`
 	KeluhanUtama              string `json:"keluhan_utama"`
 	RiwayatPenyakitLalu       string `json:"riwayat_penyakit_lalu"`
+	RiwayatPenyakitLaluKet    string `json:"riwayat_penyakit_lalu_ket"`
 	PernahDirawat             string `json:"pernah_dirawat"`
 	Diagnosa                  string `json:"diagnosa"`
 	KapanPernahDirawat        string `json:"kapan_pernah_dirawat"`
@@ -327,6 +382,7 @@ type PengkajianObginUpdate struct {
 	MasihDalamPengobatan      string `json:"masih_dalam_pengobatan"`
 	RiwayatPenyakitKeluarga   string `json:"riwayat_penyakit_keluarga"`
 	KetergantunganZat         string `json:"ketergantungan_zat"`
+	JenisZat                  string `json:"jenis_zat"`
 	RiwayatPekerjaan          string `json:"riwayat_pekerjaan"`
 	RiwayatAlergi             string `json:"riwayat_alergi"`
 	Reaksi                    string `json:"reaksi"`
@@ -345,6 +401,7 @@ type PengkajianObginUpdate struct {
 	BerapaLama                string `json:"berapa_lama"`
 	Volume                    string `json:"volume"`
 	KeluhanSaatHaid           string `json:"keluhan_saat_haid"`
+	KeluhanSaatHaidKet        string `json:"keluhan_saat_haid_ket"`
 	HPHT                      string `json:"hpht"`
 	TaksiranPersalinan        string `json:"taksiran_persalinan"`
 	RiwayatPenyakitGinekologi string `json:"riwayat_penyakit_ginekologi"`
@@ -370,6 +427,7 @@ type PengkajianObginUpdate struct {
 	KeadaanAnak               string `json:"keadaan_anak"`
 	StatusEkonomi             string `json:"status_ekonomi"`
 	Bicara                    string `json:"bicara"`
+	JenisGangguanBicara       string `json:"jenis_gangguan_bicara"`
 	ButuhPenerjemah           string `json:"butuh_penerjemah"`
 	JenisPenerjemah           string `json:"jenis_penerjemah"`
 	BahasaIsyarat             string `json:"bahasa_isyarat"`
@@ -382,6 +440,7 @@ type PengkajianObginUpdate struct {
 	AktivitasMobilisasi       string `json:"aktivitas_mobilisasi"`
 	JenisBantuan              string `json:"jenis_bantuan"`
 	SkalaNyeri                string `json:"skala_nyeri"`
+	Nyeri                     string `json:"nyeri"`
 	NyeriKronis               string `json:"nyeri_kronis"`
 	NyeriAkut                 string `json:"nyeri_akut"`
 	SkorNyeri                 string `json:"skor_nyeri"`
@@ -438,4 +497,26 @@ type PengkajianObginUpdate struct {
 	KdPetugasMedis            int    `json:"kd_petugas_medis"`
 	TanggalPengkajian		  string `json:"tanggal_pengkajian"`
 	JamPengkajian			  string `json:"jam_pengkajian"`
+	DiberitahukanKeDokter     string `json:"diberitahukan_ke_dokter"`
+	AlatBantu                 string `json:"alat_bantu"`
+	JenisAlergi               string `json:"jenis_alergi"` 
+	Prognosis                 string `json:"prognosis"`
+	TanggalLaporan            string `json:"tanggal_laporan"`
+	JamLaporan                string `json:"jam_laporan"`
+	RiwayatPenyakitKeluargaLain string  `json:"riwayat_penyakit_keluarga_lain"`
+	JenisZatLain				string  `json:"jenis_zat_lain"`
+	RiwayatPekerjaanKet			string  `json:"riwayat_pekerjaan_ket"`
+	RiwayatAlergiLain			string  `json:"riwayat_alergi_lain"`
+	StatusEkonomiLain			string  `json:"status_ekonomi_lain"`
+	DiagnosaKhususLain			string  `json:"diagnosa_khusus_lain"`
+	DiagnosaKhususKet			string  `json:"diagnosa_khusus_ket"`
+	DisusunRencanaKebidanan		string  `json:"disusun_rencana_kebidanan"`
+	TanggalRujukanObs			string  `json:"tanggal_rujukan_obs"`
+	JamRujukanObs			    string  `json:"jam_rujukan_obs"`
+	RujukanTimTerapiGin			string  `json:"rujuk_tim_terapi_gizi_gin"`
+	TanggalRujukanGin			string  `json:"tanggal_rujukan_gin"`
+	JamRujukanGin				string  `json:"jam_rujukan_gin"`
+	RiwayatPenyakitKeluargaKet  string  `json:"riwayat_penyakit_keluarga_ket"`
+	RujukTimTerapiGiziObsetri   string  `json:"rujuk_tim_terapi_gizi_obsetri"`
+	RujukTimTerapiGiziGinekologi string `json:"rujuk_tim_terapi_gizi_ginekologi"`  
 }

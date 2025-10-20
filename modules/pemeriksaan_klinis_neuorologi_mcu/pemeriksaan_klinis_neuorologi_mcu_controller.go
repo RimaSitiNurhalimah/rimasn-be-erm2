@@ -100,6 +100,7 @@ func (c *PemeriksaanKlinisNeuorologiMCUController) Create(ctx *gin.Context) {
 		KdPetugasMedis:          input.KdPetugasMedis,
 		Kesimpulan:              input.Kesimpulan,
 		TanggalDibuat:           input.TanggalDibuat,
+		HasilUmumMCU:            input.HasilUmumMCU,
 		CreatedAt:               time.Now(),
 		UpdatedAt:               time.Now(),
 	}

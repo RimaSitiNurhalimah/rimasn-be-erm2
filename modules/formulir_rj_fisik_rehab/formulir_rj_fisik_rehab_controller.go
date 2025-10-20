@@ -59,6 +59,7 @@ func (c *LayananKedokteranFisikDanRehabilitasiMcuController) Create(ctx *gin.Con
 		NIPDokterSpKFR:           input.NIPDokterSpKFR,
 		TempatTtd:                input.TempatTtd,
 		TanggalTtd:               input.TanggalTtd,
+		HasilUmumMCU:             input.HasilUmumMCU,
 		CreatedAt:                time.Now(),
 		UpdatedAt:                time.Now(),
 	}

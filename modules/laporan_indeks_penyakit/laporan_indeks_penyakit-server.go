@@ -33,5 +33,6 @@ func (s *LaporanIndeksPenyakitServer) Init() {
 	laporanRouter := s.router.Group(s.version + "/erm/laporan-indeks-penyakit")
 	{
 		laporanRouter.GET("/getlist", laporanController.GetLaporanIndeksPenyakit)
+		laporanRouter.GET("/get-all", laporanController.GetAllLaporanIndeksPenyakit)
 	}
 }
