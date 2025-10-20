@@ -73,6 +73,7 @@ func (c *barthelIndeksMcuController) Create(ctx *gin.Context) {
 		Nilai:             input.Nilai,
 		Tanggal:           input.Tanggal,
 		InterpretasiHasil: input.InterpretasiHasil,
+		HasilUmumMcu:      input.HasilUmumMcu,
 	}
 
 	if err := c.service.Create(newData); err != nil {
@@ -177,6 +178,7 @@ func (c *barthelIndeksMcuController) Update(ctx *gin.Context) {
 	existingData.Nilai = input.Nilai
 	existingData.Tanggal = input.Tanggal
 	existingData.InterpretasiHasil = input.InterpretasiHasil
+	existingData.HasilUmumMcu = input.HasilUmumMcu
 
 	if err := c.service.Update(existingData); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal memperbarui data: " + err.Error()})

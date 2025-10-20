@@ -79,6 +79,7 @@ func (c *keteranganDokterThtMcuController) Create(ctx *gin.Context) {
 		Audiometris:      input.Audiometris,
 		TelingaKanan:     input.TelingaKanan,
 		TelingaKiri:      input.TelingaKiri,
+		HasilUmumMcu:     input.HasilUmumMcu,
 	}
 
 	if err := c.service.Create(newData); err != nil {
@@ -189,6 +190,7 @@ func (c *keteranganDokterThtMcuController) Update(ctx *gin.Context) {
 	existingData.Audiometris = input.Audiometris
 	existingData.TelingaKanan = input.TelingaKanan
 	existingData.TelingaKiri = input.TelingaKiri
+	existingData.HasilUmumMcu = input.HasilUmumMcu
 
 	if err := c.service.Update(existingData); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal memperbarui data: " + err.Error()})

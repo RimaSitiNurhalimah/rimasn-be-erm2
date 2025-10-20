@@ -30,6 +30,7 @@ type FormulirRawatJalanLayananKedokteranFisikMcu struct {
 	Anjuran                   string    `json:"anjuran" gorm:"type:text"`
 	Evaluasi                  string    `json:"evaluasi" gorm:"type:text"`
 	SuspekPenyakitAkibatKerja string    `json:"suspek_penyakit_akibat_kerja" gorm:"type:varchar(225)"`
+	HasilUmumMcu           string    `json:"hasil_umum_mcu" gorm:"type:varchar(225)"`
 	CreatedAt                 time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt                 time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -59,6 +60,7 @@ type FormulirRawatJalanLayananKedokteranFisikMcuCreate struct {
 	Anjuran                   string `json:"anjuran"`
 	Evaluasi                  string `json:"evaluasi"`
 	SuspekPenyakitAkibatKerja string `json:"suspek_penyakit_akibat_kerja"`
+	HasilUmumMcu           string    `json:"hasil_umum_mcu"`
 }
 
 type FormulirRawatJalanLayananKedokteranFisikMcuUpdate struct {
@@ -87,4 +89,5 @@ type FormulirRawatJalanLayananKedokteranFisikMcuUpdate struct {
 	Anjuran                   string `json:"anjuran"`
 	Evaluasi                  string `json:"evaluasi"`
 	SuspekPenyakitAkibatKerja string `json:"suspek_penyakit_akibat_kerja"`
+	HasilUmumMcu           string    `json:"hasil_umum_mcu"`
 }

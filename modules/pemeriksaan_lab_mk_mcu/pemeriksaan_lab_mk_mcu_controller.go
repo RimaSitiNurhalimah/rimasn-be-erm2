@@ -93,6 +93,7 @@ func (c *pemeriksaanLabMkMcuControllerStruct) Create(ctx *gin.Context) {
 		PewarnaanNeisser:               input.PewarnaanNeisser,
 		WaktuPengambilanSampel:         input.WaktuPengambilanSampel,
 		WaktuPenerimaanSampel:          input.WaktuPenerimaanSampel,
+		HasilUmumMcu:                   input.HasilUmumMcu,
 	}
 
 	if err := c.service.Create(newData); err != nil {
@@ -220,6 +221,7 @@ func (c *pemeriksaanLabMkMcuControllerStruct) Update(ctx *gin.Context) {
 	existingData.PewarnaanNeisser = input.PewarnaanNeisser
 	existingData.WaktuPengambilanSampel = input.WaktuPengambilanSampel
 	existingData.WaktuPenerimaanSampel = input.WaktuPenerimaanSampel
+	existingData.HasilUmumMcu = input.HasilUmumMcu
 
 	if err := c.service.Update(existingData); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal memperbarui data: " + err.Error()})
