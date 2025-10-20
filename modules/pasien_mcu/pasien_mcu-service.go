@@ -212,14 +212,73 @@ func (s *pasienMCUService) GetByNoRegistrasiWithOrderLab(noRegistrasi string) (*
 	if err != nil {
 		// Jika error, tetap return data pasien tapi tanpa orderlab
 		return &PasienMCUWithOrderLab{
-			PasienMCU: pasien,
-			OrderLab:  nil,
+			NoRegistrasi:         pasien.NoRegistrasi,
+			TanggalRegistrasi:    pasien.TanggalRegistrasi,
+			JamMasuk:             pasien.JamMasuk,
+			NoPesertaBpjs:        pasien.NoPesertaBpjs,
+			CaraBayar:            pasien.CaraBayar,
+			NoRm:                 pasien.NoRm,
+			NoSep:                pasien.NoSep,
+			NamaPasien:           pasien.NamaPasien,
+			JenisKelamin:         pasien.JenisKelamin,
+			KdUnitLayanan:        pasien.KdUnitLayanan,
+			KdInstalasi:          pasien.KdInstalasi,
+			NamaInstalasi:        pasien.NamaInstalasi,
+			UnitLayanan:          pasien.UnitLayanan,
+			Kelas:                pasien.Kelas,
+			KdUnitBpjs:           pasien.KdUnitBpjs,
+			StandarPelayanan:     pasien.StandarPelayanan,
+			FotoURLPasien:        pasien.FotoURLPasien,
+			FotoURLIdentitas:     pasien.FotoURLIdentitas,
+			FotoPasien:           pasien.FotoPasien,
+			FotoIdentitas:        pasien.FotoIdentitas,
+			KDDokter:             pasien.KDDokter,
+			Dokter:               pasien.Dokter,
+			KDDokterBpjs:         pasien.KDDokterBpjs,
+			TipePetugasMedis:     pasien.TipePetugasMedis,
+			StatusSelesaiLayanan: pasien.StatusSelesaiLayanan,
+			WaktuSelesaiLayanan:  pasien.WaktuSelesaiLayanan,
+			StatusKedatangan:     pasien.StatusKedatangan,
+			TanggalLahir:         pasien.TanggalLahir,
+			OrderLab:             []map[string]interface{}{},
 		}, nil
 	}
 
+	// Pastikan OrderLab selalu array, bukan nil
+	if orderLabItems == nil {
+		orderLabItems = []map[string]interface{}{}
+	}
+
 	result := &PasienMCUWithOrderLab{
-		PasienMCU: pasien,
-		OrderLab:  orderLabItems,
+		NoRegistrasi:         pasien.NoRegistrasi,
+		TanggalRegistrasi:    pasien.TanggalRegistrasi,
+		JamMasuk:             pasien.JamMasuk,
+		NoPesertaBpjs:        pasien.NoPesertaBpjs,
+		CaraBayar:            pasien.CaraBayar,
+		NoRm:                 pasien.NoRm,
+		NoSep:                pasien.NoSep,
+		NamaPasien:           pasien.NamaPasien,
+		JenisKelamin:         pasien.JenisKelamin,
+		KdUnitLayanan:        pasien.KdUnitLayanan,
+		KdInstalasi:          pasien.KdInstalasi,
+		NamaInstalasi:        pasien.NamaInstalasi,
+		UnitLayanan:          pasien.UnitLayanan,
+		Kelas:                pasien.Kelas,
+		KdUnitBpjs:           pasien.KdUnitBpjs,
+		StandarPelayanan:     pasien.StandarPelayanan,
+		FotoURLPasien:        pasien.FotoURLPasien,
+		FotoURLIdentitas:     pasien.FotoURLIdentitas,
+		FotoPasien:           pasien.FotoPasien,
+		FotoIdentitas:        pasien.FotoIdentitas,
+		KDDokter:             pasien.KDDokter,
+		Dokter:               pasien.Dokter,
+		KDDokterBpjs:         pasien.KDDokterBpjs,
+		TipePetugasMedis:     pasien.TipePetugasMedis,
+		StatusSelesaiLayanan: pasien.StatusSelesaiLayanan,
+		WaktuSelesaiLayanan:  pasien.WaktuSelesaiLayanan,
+		StatusKedatangan:     pasien.StatusKedatangan,
+		TanggalLahir:         pasien.TanggalLahir,
+		OrderLab:             orderLabItems,
 	}
 
 	return result, nil
