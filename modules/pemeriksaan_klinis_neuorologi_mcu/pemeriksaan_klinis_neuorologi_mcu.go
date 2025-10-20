@@ -75,6 +75,7 @@ type PemeriksaanKlinisNeuorologiMCU struct {
 	KdPetugasMedis           int       `json:"kd_petugas_medis" gorm:"type:int"`
 	Kesimpulan               string    `json:"kesimpulan" gorm:"type:text"`
 	TanggalDibuat            string    `json:"tanggal_dibuat" gorm:"type:varchar(200)"`
+	HasilUmumMCU             string    `json:"hasil_umum_mcu" gorm:"typevarchar(255)"`
 	CreatedAt                time.Time `json:"created_at" gorm:"autoCreateTime"`
 	UpdatedAt                time.Time `json:"updated_at" gorm:"autoUpdateTime"`
 }
@@ -151,6 +152,7 @@ type PemeriksaanKlinisNeuorologiMCUCreate struct {
 	KdPetugasMedis          int       `json:"kd_petugas_medis"`
 	Kesimpulan              string    `json:"kesimpulan"`
 	TanggalDibuat           string    `json:"tanggal_dibuat"`
+	HasilUmumMCU            string    `json:"hasil_umum_mcu"`
 }
 
 type PemeriksaanKlinisNeuorologiMCUUpdate struct {
@@ -226,4 +228,5 @@ type PemeriksaanKlinisNeuorologiMCUUpdate struct {
 	KdPetugasMedis          int       `json:"kd_petugas_medis"`
 	Kesimpulan              string    `json:"kesimpulan"`
 	TanggalDibuat           string    `json:"tanggal_dibuat"`
+	HasilUmumMCU            string    `json:"hasil_umum_mcu"`
 }

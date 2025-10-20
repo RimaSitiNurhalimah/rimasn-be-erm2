@@ -113,6 +113,7 @@ type PermintaanPemeriksaanRadiologiMCU struct {
 	UriumAtauKrentinin       string    `json:"urium_atau_krentinin" gorm:"type:varchar(225)"`
 	TandaTanganDokterPengirim string   `json:"tanda_tangan_dokter_pengirim" gorm:"type:varchar(225)"`
 	KdDokterPengirim          int       `json:"kd_dokter_pengirim" gorm:"type:int"`
+	HasilUmumMCU              string   `json:"hasil_umum_mcu" gorm:"typevarchar(255)"`
 	CreatedAt                 time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt                 time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -225,6 +226,7 @@ type PermintaanPemeriksaanRadiologiMCUCreate struct {
 	UriumAtauKrentinin        string    `json:"urium_atau_krentinin"`
 	TandaTanganDokterPengirim string    `json:"tanda_tangan_dokter_pengirim"`
 	KdDokterPengirim          int       `json:"kd_dokter_pengirim"`
+	HasilUmumMCU              string    `json:"hasil_umum_mcu"`
 }
 
 type PermintaanPemeriksaanRadiologiMCUUpdate struct {
@@ -336,5 +338,6 @@ type PermintaanPemeriksaanRadiologiMCUUpdate struct {
 	UriumAtauKrentinin        string    `json:"urium_atau_krentinin"`
 	TandaTanganDokterPengirim string    `json:"tanda_tangan_dokter_pengirim"`
 	KdDokterPengirim          int       `json:"kd_dokter_pengirim"`
+	HasilUmumMCU              string    `json:"hasil_umum_mcu"`
 }
 

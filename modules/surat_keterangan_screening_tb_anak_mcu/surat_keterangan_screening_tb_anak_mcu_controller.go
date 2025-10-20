@@ -87,6 +87,7 @@ func (c *suratKeteranganScreeningTBAnakMCUController) Create(ctx *gin.Context) {
 		TanggalDibuat:            input.TanggalDibuat,
 		DokterPemeriksa:          input.DokterPemeriksa,
 		KdDokter:                 input.KdDokter,
+		HasilUmumMCU:             input.HasilUmumMCU,
 		CreatedAt:                time.Now(),
 		UpdatedAt:                time.Now(),
 	}

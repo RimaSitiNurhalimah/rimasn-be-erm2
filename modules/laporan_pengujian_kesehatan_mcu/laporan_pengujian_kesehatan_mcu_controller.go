@@ -176,6 +176,7 @@ func (c *LaporanPengujianKesehatanMCUController) Create(ctx *gin.Context) {
 	TanggalDibuat:               input.TanggalDibuat,
 	DokterSpesialisJantung:      input.DokterSpesialisJantung,
 	KdDokter:                    input.KdDokter,
+	HasilUmumMCU:                input.HasilUmumMCU,
 	CreatedAt:                   time.Now(),
 	UpdatedAt:                   time.Now(),
 }

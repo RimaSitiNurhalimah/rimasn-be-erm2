@@ -32,6 +32,7 @@ type LayananKedokteranFisikDanRehabilitasiMcu struct {
 	NIPDokterSpKFR             string    `json:"nip_dokter_spkfr" gorm:"type:varchar(255);column:nip_dokter_spkfr"`
 	TempatTtd                  string    `json:"tempat_ttd" gorm:"type:varchar(255);column:tempat_ttd"`
 	TanggalTtd                 string    `json:"tanggal_ttd" gorm:"type:date;column:tanggal_ttd"`
+	HasilUmumMCU               string    `json:"hasil_umum_mcu" gorm:"typevarchar(255);column:hasil_umum_mcu"`
 	CreatedAt                  time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt                  time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -65,6 +66,8 @@ type LayananKedokteranFisikDanRehabilitasiMcuCreate struct {
 	NIPDokterSpKFR            string    `json:"nip_dokter_spkfr"`
 	TempatTtd                 string    `json:"tempat_ttd"`
 	TanggalTtd                string    `json:"tanggal_ttd"`
+	HasilUmumMCU              string    `json:"hasil_umum_mcu"`
+	
 }
 
 type LayananKedokteranFisikDanRehabilitasiMcuUpdate struct {
@@ -97,6 +100,7 @@ type LayananKedokteranFisikDanRehabilitasiMcuUpdate struct {
 	NIPDokterSpKFR            string    `json:"nip_dokter_spkfr"`
 	TempatTtd                 string    `json:"tempat_ttd"`
 	TanggalTtd                string    `json:"tanggal_ttd"`
+	HasilUmumMCU              string    `json:"hasil_umum_mcu"`
 }
 
 

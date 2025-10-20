@@ -24,6 +24,7 @@ type HasilPemeriksaanKulitKelaminMCU struct {
 	KdPetugasMedis      int       `json:"kd_petugas_medis" gorm:"type:int"`
 	NamaPetugasMedis    string    `json:"nama_petugas_medis" gorm:"type:varchar(255)"`
 	TipePetugasMedis    string    `json:"tipe_petugas_medis" gorm:"type:varchar(50)"`
+	HasilUmumMCU        string    `json:"hasil_umum_mcu" gorm:"typevarchar(255)"`
 	CreatedAt           time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt           time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -50,6 +51,7 @@ type HasilPemeriksaanKulitKelaminMCUCreate struct {
 	KdPetugasMedis     int       `json:"kd_petugas_medis"`
 	NamaPetugasMedis   string    `json:"nama_petugas_medis"`
 	TipePetugasMedis   string    `json:"tipe_petugas_medis"`
+	HasilUmumMCU       string    `json:"hasil_umum_mcu"`
 }
 
 type HasilPemeriksaanKulitKelaminMCUUpdate struct {
@@ -74,4 +76,5 @@ type HasilPemeriksaanKulitKelaminMCUUpdate struct {
 	KdPetugasMedis     int       `json:"kd_petugas_medis"`
 	NamaPetugasMedis   string    `json:"nama_petugas_medis"`
 	TipePetugasMedis   string    `json:"tipe_petugas_medis"`
+	HasilUmumMCU       string    `json:"hasil_umum_mcu"`
 }

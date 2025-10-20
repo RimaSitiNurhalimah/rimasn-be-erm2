@@ -29,6 +29,7 @@ type HasilPemeriksaanSpirometriMCU struct {
 	NamaPetugasMedis    string    `json:"nama_petugas_medis" gorm:"type:varchar(255)"`
 	TipePetugasMedis    string    `json:"tipe_petugas_medis" gorm:"type:varchar(255)"`
 	KdPetugasMedis      int       `json:"kd_petugas_medis" gorm:"type:int"`
+	HasilUmumMCU        string    `json:"hasil_umum_mcu" gorm:"typevarchar(255)"`
     CreatedAt   		time.Time `json:"created_at"`
 	UpdatedAt   		time.Time `json:"updated_at"`
 }
@@ -58,6 +59,7 @@ type HasilPemeriksaanSpirometriMCUCreate struct {
 	NamaPetugasMedis    string    `json:"nama_petugas_medis"`
 	TipePetugasMedis    string    `json:"tipe_petugas_medis"`
 	KdPetugasMedis      int       `json:"kd_petugas_medis"`
+	HasilUmumMCU        string    `json:"hasil_umum_mcu"`
 }
 type HasilPemeriksaanSpirometriMCUUpdate struct {
 	ID                  string    `json:"id"`
@@ -86,5 +88,6 @@ type HasilPemeriksaanSpirometriMCUUpdate struct {
 	NamaPetugasMedis    string    `json:"nama_petugas_medis"`
 	TipePetugasMedis    string    `json:"tipe_petugas_medis"`
 	KdPetugasMedis      int       `json:"kd_petugas_medis"`
+	HasilUmumMCU        string    `json:"hasil_umum_mcu"`
 }
 

@@ -136,6 +136,7 @@ func (c *permintaanPemeriksaanRadiologiMCUController) Create(ctx *gin.Context) {
 		UriumAtauKrentinin:         input.UriumAtauKrentinin,
 		TandaTanganDokterPengirim:  input.TandaTanganDokterPengirim,
 		KdDokterPengirim:           input.KdDokterPengirim,
+		HasilUmumMCU:               input.HasilUmumMCU,
 		CreatedAt:                  time.Now(),
 		UpdatedAt:                  time.Now(),
 	}
