@@ -50,6 +50,7 @@ func (c *suratKeteranganHasilPemeriksaanMataMCUController) Create(ctx *gin.Conte
 		KdPetugasMedis:         input.KdPetugasMedis,
 		NamaPetugasMedis:       input.NamaPetugasMedis,
 		TipePetugasMedis:       input.TipePetugasMedis,
+		HasilUmumMCU:           input.HasilUmumMCU,
 		CreatedAt:              time.Now(),
 		UpdatedAt:              time.Now(),
 	}

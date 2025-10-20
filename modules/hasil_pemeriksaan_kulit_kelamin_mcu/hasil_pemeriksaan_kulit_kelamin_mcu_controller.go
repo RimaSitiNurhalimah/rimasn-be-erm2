@@ -49,6 +49,7 @@ func (c *HasilPemeriksaanKulitKelaminMCUController) Create(ctx *gin.Context) {
 		KdPetugasMedis:      input.KdPetugasMedis,
 		NamaPetugasMedis:    input.NamaPetugasMedis,
 		TipePetugasMedis:    input.TipePetugasMedis,
+		HasilUmumMCU:        input.HasilUmumMCU,
 		CreatedAt:           time.Now(),
 		UpdatedAt:           time.Now(),
 	}
