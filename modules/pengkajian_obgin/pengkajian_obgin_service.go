@@ -95,9 +95,7 @@ func (s *pengkajianObginService) GetList(limit int64, offset int64, page int64, 
 			searchQuery, searchQuery, searchQuery,
 		)
 	}
-
-	countQuery := query
-	if err := countQuery.Count(&totalRow).Error; err != nil {
+	if err := query.Count(&totalRow).Error; err != nil {
 		return nil, 0, fmt.Errorf("gagal menghitung total data: %v", err)
 	}
 
@@ -109,13 +107,11 @@ func (s *pengkajianObginService) GetList(limit int64, offset int64, page int64, 
 		query = query.Order(fmt.Sprintf("%s %s", sort, sortOrder))
 	}
 
-	if limit > 0 {
-		query = query.Limit(int(limit)).Offset(int(offset))
-	}
-
+	// pagination fix
+	query = query.Limit(int(limit)).Offset(int(offset))
+	// ambil data
 	if err := query.Find(&list).Error; err != nil {
 		return nil, 0, fmt.Errorf("gagal mengambil daftar pengkajian obgin: %v", err)
 	}
-
 	return list, totalRow, nil
 }
