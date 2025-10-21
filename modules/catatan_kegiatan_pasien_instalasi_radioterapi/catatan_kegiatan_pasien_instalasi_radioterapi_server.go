@@ -51,7 +51,7 @@ func (s *CatatanKegiatanPasienInstalasiRadioterapiServer) Init() {
 	service := NewCatatanKegiatanPasienInstalasiRadioterapiService(s.db, s.nc)
 	controller := NewCatatanKegiatanPasienInstalasiRadioterapiController(service)
 
-	router := s.router.Group(s.version + "/catatan-kegiatan-pasien-radioterapi")
+	router := s.router.Group(s.version + "/catatan-kegiatan-pasien-instalasi-radioterapi")
 	{
 		router.POST("/create", controller.Create)
 		router.GET("/get-by-id/:id", controller.GetByID)

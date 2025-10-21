@@ -188,8 +188,9 @@ func (c *PemeriksaanKlinisNeuorologiMCUController) GetList(ctx *gin.Context) {
 	noRm := ctx.DefaultQuery("no_rm", "")
 	sort := ctx.DefaultQuery("sort", "")
 	order := ctx.DefaultQuery("order", "")
+	idItem := ctx.DefaultQuery("idItem", "")
 
-	data, totalData, err := c.service.GetList(limit, offset, page, search, noRegistrasi, noRm, sort, order)
+	data, totalData, err := c.service.GetList(limit, offset, page, search, noRegistrasi, noRm, sort, order, idItem)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{
 			"error": err.Error(),

@@ -278,25 +278,29 @@ type ListResponse struct {
 
 // GET LIST
 func (c *pengkajianObginController) GetList(ctx *gin.Context) {
-	limit, _ := strconv.ParseInt(ctx.DefaultQuery("limit", "10"), 10, 64)
-	offset, _ := strconv.ParseInt(ctx.DefaultQuery("offset", "0"), 10, 64)
-	page, _ := strconv.ParseInt(ctx.DefaultQuery("page", "1"), 10, 64)
-	search := ctx.DefaultQuery("search", "")
-	noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
-	noRm := ctx.DefaultQuery("no_rm", "")
-	sort := ctx.DefaultQuery("sort", "")
-	order := ctx.DefaultQuery("order", "")
+    limit, _ := strconv.ParseInt(ctx.DefaultQuery("limit", "10"), 10, 64)
+    page, _ := strconv.ParseInt(ctx.DefaultQuery("page", "1"), 10, 64)
+    search := ctx.DefaultQuery("search", "")
+    noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
+    noRm := ctx.DefaultQuery("no_rm", "")
+    sort := ctx.DefaultQuery("sort", "")
+    order := ctx.DefaultQuery("order", "")
 
-	data, totalData, err := c.service.GetList(limit, offset, page, search, noRegistrasi, noRm, sort, order)
-	if err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-		return
-	}
+    if page < 1 {
+        page = 1
+    }
+    offset := (page - 1) * limit
 
-	response := ListResponse{
-		TotalRow: totalData,
-		Data:     data,
-	}
+    data, totalData, err := c.service.GetList(limit, offset, page, search, noRegistrasi, noRm, sort, order)
+    if err != nil {
+        ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+        return
+    }
 
-	ctx.JSON(http.StatusOK, response)
+    response := ListResponse{
+        TotalRow: totalData,
+        Data:     data,
+    }
+
+    ctx.JSON(http.StatusOK, response)
 }
