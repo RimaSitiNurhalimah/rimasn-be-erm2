@@ -14,7 +14,7 @@ type LayananKedokteranFisikDanRehabilitasiMcuService interface {
 	Update(input LayananKedokteranFisikDanRehabilitasiMcu) (*LayananKedokteranFisikDanRehabilitasiMcu, error)
 	Delete(id string) error
 	GetByID(id string) (*LayananKedokteranFisikDanRehabilitasiMcu, error)
-	GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string) ([]LayananKedokteranFisikDanRehabilitasiMcu, int64, error)
+	GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string, idItem string) ([]LayananKedokteranFisikDanRehabilitasiMcu, int64, error)
 }
 
 // layananKedokteranFisikDanRehabilitasiMcuService is the concrete implementation.
@@ -72,7 +72,7 @@ func (s *layananKedokteranFisikDanRehabilitasiMcuService) GetByID(id string) (*L
 }
 
 // GET LIST
-func (s *layananKedokteranFisikDanRehabilitasiMcuService) GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string,) ([]LayananKedokteranFisikDanRehabilitasiMcu, int64, error) {
+func (s *layananKedokteranFisikDanRehabilitasiMcuService) GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string, idItem string) ([]LayananKedokteranFisikDanRehabilitasiMcu, int64, error) {
 	var list []LayananKedokteranFisikDanRehabilitasiMcu
 	var totalRow int64
 

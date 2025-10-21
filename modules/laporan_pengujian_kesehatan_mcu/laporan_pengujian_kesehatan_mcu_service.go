@@ -13,7 +13,7 @@ type LaporanPengujianKesehatanMCUService interface {
 	Update(input LaporanPengujianKesehatanMCUUpdate) (*LaporanPengujianKesehatanMCU, error)
 	Delete(id string) error
 	GetByID(id string) (*LaporanPengujianKesehatanMCU, error)
-	GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string) ([]LaporanPengujianKesehatanMCU, int64, error)
+	GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string, idItem string) ([]LaporanPengujianKesehatanMCU, int64, error)
 }
 
 type laporanPengujianKesehatanMCUService struct {
@@ -69,7 +69,7 @@ func (s *laporanPengujianKesehatanMCUService) GetByID(id string) (*LaporanPenguj
 }
 
 // GET LIST
-func (s *laporanPengujianKesehatanMCUService) GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string) (
+func (s *laporanPengujianKesehatanMCUService) GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order , idItem string) (
 	[]LaporanPengujianKesehatanMCU, int64, error) {
 
 	var list []LaporanPengujianKesehatanMCU

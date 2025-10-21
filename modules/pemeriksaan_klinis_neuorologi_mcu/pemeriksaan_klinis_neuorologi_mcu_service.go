@@ -13,7 +13,7 @@ type PemeriksaanKlinisNeuorologiMCUService interface {
 	Update(input PemeriksaanKlinisNeuorologiMCUUpdate) (*PemeriksaanKlinisNeuorologiMCU, error)
 	Delete(id string) error
 	GetByID(id string) (*PemeriksaanKlinisNeuorologiMCU, error)
-	GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string) ([]PemeriksaanKlinisNeuorologiMCU, int64, error)
+	GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string, idItem string) ([]PemeriksaanKlinisNeuorologiMCU, int64, error)
 }
 
 type pemeriksaanKlinisNeuorologiMCUService struct {
@@ -69,7 +69,7 @@ func (s *pemeriksaanKlinisNeuorologiMCUService) GetByID(id string) (*Pemeriksaan
 }
 
 // GET LIST
-func (s *pemeriksaanKlinisNeuorologiMCUService) GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string) (
+func (s *pemeriksaanKlinisNeuorologiMCUService) GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string, idItem string) (
 	[]PemeriksaanKlinisNeuorologiMCU, int64, error) {
 
 	var list []PemeriksaanKlinisNeuorologiMCU
