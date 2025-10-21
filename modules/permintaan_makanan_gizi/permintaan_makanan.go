@@ -94,3 +94,17 @@ type PasienPermintaanGiziUpdate struct {
 	DietKhusus   string `json:"diet_khusus"`
 	Keterangan   string `json:"keterangan"`
 }
+
+// Response model untuk menggabungkan data order dengan data pasien
+type PermintaanMakananWithPasien struct {
+	NomorOrder       string                 `json:"nomor_order"`
+	Tanggal          string                 `json:"tanggal"`
+	KDRuangRawat     int64                  `json:"kd_ruang_rawat"`
+	RuangRawat       string                 `json:"ruang_rawat"`
+	Kapasitas        int                    `json:"kapasitas"`
+	TanggalCetak     string                 `json:"tanggal_cetak"`
+	KDPetugasMedis   int64                  `json:"kd_petugas_medis"`
+	NamaPetugasMedis string                 `json:"nama_petugas_medis"`
+	TipePetugasMedis string                 `json:"tipe_petugas_medis"`
+	DataPasien       []PasienPermintaanGizi `json:"data_pasien"`
+}

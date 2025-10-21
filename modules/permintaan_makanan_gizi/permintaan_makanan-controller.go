@@ -66,8 +66,25 @@ func (c *PermintaanMakananController) GetList(ctx *gin.Context) {
 	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
 	ruangRawat := ctx.Query("ruang_rawat")
 	search := ctx.Query("search")
+	noRegistrasi := ctx.Query("no_registrasi")
 	kdPetugasMedis, _ := strconv.ParseInt(ctx.Query("kd_petugas_medis"), 10, 64)
 
+	// Jika ada filter no_registrasi, return data order dengan data pasien
+	if noRegistrasi != "" {
+		ordersWithPasien, totalRow, err := c.service.GetListWithPasien(limit, offset, page, ruangRawat, search, kdPetugasMedis, noRegistrasi)
+		if err != nil {
+			ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+			return
+		}
+
+		ctx.JSON(http.StatusOK, gin.H{
+			"data":      ordersWithPasien,
+			"total_row": totalRow,
+		})
+		return
+	}
+
+	// Jika tidak ada filter no_registrasi, return data order makanan seperti biasa
 	permintaan, totalRow, err := c.service.GetList(limit, offset, page, ruangRawat, search, kdPetugasMedis)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -154,9 +171,10 @@ func (c *PermintaanMakananController) GetListPasien(ctx *gin.Context) {
 	offset, _ := strconv.Atoi(ctx.DefaultQuery("offset", "0"))
 	page, _ := strconv.Atoi(ctx.DefaultQuery("page", "1"))
 	noRM := ctx.Query("no_rm")
+	noRegistrasi := ctx.Query("no_registrasi")
 	search := ctx.Query("search")
 
-	pasien, totalRow, err := c.service.GetListPasien(limit, offset, page, noRM, search)
+	pasien, totalRow, err := c.service.GetListPasien(limit, offset, page, noRM, noRegistrasi, search)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return

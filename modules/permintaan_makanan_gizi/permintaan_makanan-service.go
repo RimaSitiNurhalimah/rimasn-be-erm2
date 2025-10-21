@@ -18,11 +18,12 @@ type PermintaanMakananService interface {
 	CreatePasien(data *PasienPermintaanGiziCreate) (*PasienPermintaanGizi, error)
 	UpdatePasien(id string, data *PasienPermintaanGiziUpdate) (*PasienPermintaanGizi, error)
 	DeletePasien(nomorOrder string) error
-	GetListPasien(limit, offset, page int, noRM string, search string) ([]PasienPermintaanGizi, int64, error)
+	GetListPasien(limit, offset, page int, noRM string, noRegistrasi string, search string) ([]PasienPermintaanGizi, int64, error)
 	GetPasienByID(id string) (*PasienPermintaanGizi, error)
 	GetPasienByNomorOrder(nomorOrder string) (*PasienPermintaanGizi, error)
 	GetPasienByNoRM(noRM string) ([]PasienPermintaanGizi, error)
 	GetPasienByNoRegistrasi(noRegistrasi string) ([]PasienPermintaanGizi, error)
+	GetListWithPasien(limit, offset, page int, ruangRawat string, search string, kdpetugasmedis int64, noRegistrasi string) ([]PermintaanMakananWithPasien, int64, error)
 }
 
 type permintaanMakananService struct {
@@ -310,7 +311,7 @@ func (s *permintaanMakananService) DeletePasien(id string) error {
 	return nil
 }
 
-func (s *permintaanMakananService) GetListPasien(limit, offset, page int, noRM string, search string) ([]PasienPermintaanGizi, int64, error) {
+func (s *permintaanMakananService) GetListPasien(limit, offset, page int, noRM string, noRegistrasi string, search string) ([]PasienPermintaanGizi, int64, error) {
 	var pasien []PasienPermintaanGizi
 	var total int64
 
@@ -318,6 +319,10 @@ func (s *permintaanMakananService) GetListPasien(limit, offset, page int, noRM s
 
 	if noRM != "" {
 		query = query.Where("no_rm = ?", noRM)
+	}
+
+	if noRegistrasi != "" {
+		query = query.Where("no_registrasi = ?", noRegistrasi)
 	}
 
 	if search != "" {
@@ -375,4 +380,72 @@ func (s *permintaanMakananService) GetPasienByNoRegistrasi(noRegistrasi string) 
 		return nil, fmt.Errorf("data dengan no registrasi %s tidak ditemukan: %w", noRegistrasi, err)
 	}
 	return pasien, nil
+}
+
+func (s *permintaanMakananService) GetListWithPasien(limit, offset, page int, ruangRawat string, search string, kdpetugasmedis int64, noRegistrasi string) ([]PermintaanMakananWithPasien, int64, error) {
+	var orders []PermintaanMakanan
+	var total int64
+
+	// Build query untuk order makanan
+	query := s.db.Model(&PermintaanMakanan{})
+
+	if ruangRawat != "" {
+		query = query.Where("ruang_rawat = ?", ruangRawat)
+	}
+	if kdpetugasmedis > 0 {
+		query = query.Where("kd_petugas_medis = ?", kdpetugasmedis)
+	}
+	if search != "" {
+		searchLower := strings.ToLower(search)
+		query = query.Where("LOWER(nomor_order) LIKE ? OR LOWER(ruang_rawat) LIKE ? OR LOWER(nama_petugas_medis) LIKE ?",
+			"%"+searchLower+"%", "%"+searchLower+"%", "%"+searchLower+"%")
+	}
+
+	// Count total
+	if err := query.Count(&total).Error; err != nil {
+		return nil, 0, err
+	}
+
+	// Get orders
+	if err := query.Offset(offset).Limit(limit).Order("created_at DESC").Find(&orders).Error; err != nil {
+		return nil, 0, err
+	}
+
+	// Build response dengan data pasien
+	var result []PermintaanMakananWithPasien
+	for _, order := range orders {
+		// Get data pasien untuk setiap order
+		var pasien []PasienPermintaanGizi
+		pasienQuery := s.db.Model(&PasienPermintaanGizi{}).Where("nomor_order = ?", order.NomorOrder)
+
+		// Jika ada filter no_registrasi, tambahkan filter
+		if noRegistrasi != "" {
+			pasienQuery = pasienQuery.Where("no_registrasi = ?", noRegistrasi)
+		}
+
+		if err := pasienQuery.Find(&pasien).Error; err != nil {
+			// Jika error, tetap return order tapi tanpa data pasien
+			pasien = []PasienPermintaanGizi{}
+		}
+
+		// Hanya include order yang memiliki data pasien jika ada filter no_registrasi
+		if noRegistrasi != "" && len(pasien) == 0 {
+			continue
+		}
+
+		result = append(result, PermintaanMakananWithPasien{
+			NomorOrder:       order.NomorOrder,
+			Tanggal:          order.Tanggal,
+			KDRuangRawat:     order.KDRuangRawat,
+			RuangRawat:       order.RuangRawat,
+			Kapasitas:        order.Kapasitas,
+			TanggalCetak:     order.TanggalCetak,
+			KDPetugasMedis:   order.KDPetugasMedis,
+			NamaPetugasMedis: order.NamaPetugasMedis,
+			TipePetugasMedis: order.TipePetugasMedis,
+			DataPasien:       pasien,
+		})
+	}
+
+	return result, total, nil
 }
