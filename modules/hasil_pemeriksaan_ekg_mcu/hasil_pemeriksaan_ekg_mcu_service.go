@@ -13,7 +13,7 @@ type HasilPemeriksaanEKGMCUService interface {
 	Update(input HasilPemeriksaanEKGMCUUpdate) (*HasilPemeriksaanEKGMCU, error)
 	Delete(id string) error
 	GetByID(id string) (*HasilPemeriksaanEKGMCU, error)
-	GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string) ([]HasilPemeriksaanEKGMCU, int64, error)
+	GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string, idItem string) ([]HasilPemeriksaanEKGMCU, int64, error)
 }
 
 type hasilPemeriksaanEKGMCUService struct {
@@ -69,7 +69,7 @@ func (s *hasilPemeriksaanEKGMCUService) GetByID(id string) (*HasilPemeriksaanEKG
 }
 
 // GET LIST
-func (s *hasilPemeriksaanEKGMCUService) GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string) (
+func (s *hasilPemeriksaanEKGMCUService) GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string, idItem string) (
 	[]HasilPemeriksaanEKGMCU, int64, error) {
 
 	var list []HasilPemeriksaanEKGMCU

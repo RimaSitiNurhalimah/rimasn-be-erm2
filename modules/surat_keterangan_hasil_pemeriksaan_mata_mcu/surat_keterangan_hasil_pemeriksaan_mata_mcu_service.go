@@ -13,7 +13,7 @@ type SuratKeteranganHasilPemeriksaanMataMCUService interface {
 	Update(input SuratKeteranganHasilPemeriksaanMataMCUUpdate) (*SuratKeteranganHasilPemeriksaanMataMCU, error)
 	Delete(id string) error
 	GetByID(id string) (*SuratKeteranganHasilPemeriksaanMataMCU, error)
-	GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string) ([]SuratKeteranganHasilPemeriksaanMataMCU, int64, error)
+	GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string, idItem string) ([]SuratKeteranganHasilPemeriksaanMataMCU, int64, error)
 }
 
 type suratKeteranganHasilPemeriksaanMataMCUService struct {
@@ -69,7 +69,7 @@ func (s *suratKeteranganHasilPemeriksaanMataMCUService) GetByID(id string) (*Sur
 }
 
 // GET LIST
-func (s *suratKeteranganHasilPemeriksaanMataMCUService) GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string) ([]SuratKeteranganHasilPemeriksaanMataMCU, int64, error) {
+func (s *suratKeteranganHasilPemeriksaanMataMCUService) GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string, idItem string) ([]SuratKeteranganHasilPemeriksaanMataMCU, int64, error) {
 	var list []SuratKeteranganHasilPemeriksaanMataMCU
 	var totalRow int64
 

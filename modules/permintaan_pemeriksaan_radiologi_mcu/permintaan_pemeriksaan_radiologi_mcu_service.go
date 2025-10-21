@@ -13,7 +13,7 @@ type PermintaanPemeriksaanRadiologiMCUService interface {
 	Update(input PermintaanPemeriksaanRadiologiMCUUpdate) (*PermintaanPemeriksaanRadiologiMCU, error)
 	Delete(id string) error
 	GetByID(id string) (*PermintaanPemeriksaanRadiologiMCU, error)
-	GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string) ([]PermintaanPemeriksaanRadiologiMCU, int64, error)
+	GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string, idItem string) ([]PermintaanPemeriksaanRadiologiMCU, int64, error)
 }
 
 type permintaanPemeriksaanRadiologiMCUService struct {
@@ -74,7 +74,7 @@ func (s *permintaanPemeriksaanRadiologiMCUService) GetByID(id string) (*Perminta
 }
 
 // GET LIST
-func (s *permintaanPemeriksaanRadiologiMCUService) GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string) ([]PermintaanPemeriksaanRadiologiMCU, int64, error) {
+func (s *permintaanPemeriksaanRadiologiMCUService) GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string, idItem string) ([]PermintaanPemeriksaanRadiologiMCU, int64, error) {
 	var list []PermintaanPemeriksaanRadiologiMCU
 	var totalRow int64
 
