@@ -9,7 +9,6 @@ import (
 	"gorm.io/gorm"
 )
 
-// Service interface
 type HasilPemeriksaanMantouxTestMcuService interface {
 	Create(data *HasilPemeriksaanMantouxTestMcu) error
 	GetByID(id string) (*HasilPemeriksaanMantouxTestMcu, error)
@@ -23,7 +22,6 @@ type hasilPemeriksaanMantouxTestMcuService struct {
 	nc *nats.Conn
 }
 
-// Constructor
 func NewHasilPemeriksaanMantouxTestMcuService(db *gorm.DB, nc *nats.Conn) HasilPemeriksaanMantouxTestMcuService {
 	return &hasilPemeriksaanMantouxTestMcuService{
 		db: db,
@@ -33,7 +31,7 @@ func NewHasilPemeriksaanMantouxTestMcuService(db *gorm.DB, nc *nats.Conn) HasilP
 
 // Create
 func (s *hasilPemeriksaanMantouxTestMcuService) Create(data *HasilPemeriksaanMantouxTestMcu) error {
-	// Validasi duplikat (optional)
+	// Validasi duplikat (optional, aktifkan jika diperlukan)
 	// var existing HasilPemeriksaanMantouxTestMcu
 	// if err := s.db.Table("erm.hasil_pemeriksaan_mantoux_test_mcu").
 	//     Where("no_registrasi = ? AND tanggal = ?", data.NoRegistrasi, data.Tanggal).
@@ -68,7 +66,7 @@ func (s *hasilPemeriksaanMantouxTestMcuService) GetList(limit int64, offset int6
 	if search != "" {
 		searchQuery := "%" + strings.ToLower(search) + "%"
 		query = query.Where(
-			"LOWER(id) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(tanggal) LIKE ? OR LOWER (id_item) LIKE ? OR LOWER(no_registrasi) LIKE ?",
+			"LOWER(id) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(tanggal) LIKE ? OR LOWER(id_item) LIKE ? OR LOWER(no_registrasi) LIKE ?",
 			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery, searchQuery,
 		)
 	}
@@ -101,7 +99,7 @@ func (s *hasilPemeriksaanMantouxTestMcuService) GetList(limit int64, offset int6
 
 	if sort != "" {
 		allowedFields := map[string]bool{
-			"id": true, "nama": true, "no_rm": true, "tanggal": true, "no_registrasi": true,   "id_item": true,
+			"id": true, "nama": true, "no_rm": true, "tanggal": true, "no_registrasi": true, "id_item": true,
 		}
 		if allowedFields[sort] {
 			if order != "desc" {
@@ -132,7 +130,7 @@ func (s *hasilPemeriksaanMantouxTestMcuService) GetList(limit int64, offset int6
 // Update
 func (s *hasilPemeriksaanMantouxTestMcuService) Update(hasil *HasilPemeriksaanMantouxTestMcu) error {
 	if err := s.db.Model(&HasilPemeriksaanMantouxTestMcu{}).Where("id = ?", hasil.ID).Updates(hasil).Error; err != nil {
-		return fmt.Errorf("gagal memperbarui HasilPemeriksaanMantouxTestMcuService: %v", err)
+		return fmt.Errorf("gagal memperbarui HasilPemeriksaanMantouxTestMcu: %v", err)
 	}
 	return nil
 }

@@ -31,7 +31,7 @@ func NewHasilPemeriksaanGigiMcuService(db *gorm.DB, nc *nats.Conn) HasilPemeriks
 
 // Create
 func (s *hasilPemeriksaanGigiMcuService) Create(data *HasilPemeriksaanGigiMcu) error {
-	// Validasi duplikat (optional, bisa kamu aktifkan jika butuh)
+	// Validasi duplikat (optional, aktifkan jika dibutuhkan)
 	// var existing HasilPemeriksaanGigiMcu
 	// if err := s.db.Table("erm.hasil_pemeriksaan_gigi_mcu").
 	//     Where("no_registrasi = ? AND tanggal = ?", data.NoRegistrasi, data.Tanggal).
@@ -66,7 +66,7 @@ func (s *hasilPemeriksaanGigiMcuService) GetList(limit int64, offset int64, page
 	if search != "" {
 		searchQuery := "%" + strings.ToLower(search) + "%"
 		query = query.Where(
-			"LOWER(id) LIKE ? OR LOWER(nama_lengkap) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(tanggal) LIKE ? OR LOWER (id_item) LIKE ? OR LOWER(no_registrasi) LIKE ?",
+			"LOWER(id) LIKE ? OR LOWER(nama_lengkap) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(tanggal) LIKE ? OR LOWER(id_item) LIKE ? OR LOWER(no_registrasi) LIKE ?",
 			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery, searchQuery,
 		)
 	}
@@ -84,7 +84,7 @@ func (s *hasilPemeriksaanGigiMcuService) GetList(limit int64, offset int64, page
 	}
 
 	if noRm != "" && noRegistrasi != "" {
-		query = query.Where("no_rm = ? AND no_registrasi = ?", noRm, noRegistrasi)
+		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
 	} else if noRegistrasi != "" {
 		query = query.Where("no_registrasi = ?", noRegistrasi)
 	}
@@ -130,7 +130,7 @@ func (s *hasilPemeriksaanGigiMcuService) GetList(limit int64, offset int64, page
 // Update
 func (s *hasilPemeriksaanGigiMcuService) Update(hasil *HasilPemeriksaanGigiMcu) error {
 	if err := s.db.Model(&HasilPemeriksaanGigiMcu{}).Where("id = ?", hasil.ID).Updates(hasil).Error; err != nil {
-		return fmt.Errorf("gagal memperbarui HasilPemeriksaanGigiMcuService: %v", err)
+		return fmt.Errorf("gagal memperbarui HasilPemeriksaanGigiMcu: %v", err)
 	}
 	return nil
 }

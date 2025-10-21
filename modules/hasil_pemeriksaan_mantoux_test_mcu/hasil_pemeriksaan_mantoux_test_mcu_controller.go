@@ -132,7 +132,7 @@ func (c *hasilPemeriksaanMantouxTestMcuController) GetList(ctx *gin.Context) {
 		page = 1
 	}
 
-	result, totalRow := c.service.GetList(limit, offset, page, sort, order, search, nama, noRm, tanggal, idItem, noRegistrasi)
+	result, totalRow := c.service.GetList(limit, offset, page, sort, order, search, nama, noRm, tanggal, noRegistrasi, idItem)
 
 	ctx.JSON(http.StatusOK, ListRespon{
 		TotalRow: totalRow,
