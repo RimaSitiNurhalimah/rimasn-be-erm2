@@ -233,3 +233,21 @@ func (c *PermintaanMakananController) GetPasienByNoRegistrasi(ctx *gin.Context) 
 
 	ctx.JSON(http.StatusOK, pasien)
 }
+
+func (c *PermintaanMakananController) PublishPermintaanMakanan(ctx *gin.Context) {
+	nomorOrder := ctx.Param("nomor_order")
+	if nomorOrder == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nomor order tidak boleh kosong"})
+		return
+	}
+
+	// Publish permintaan makanan
+	if err := c.service.PublishPermintaanMakanan(nomorOrder); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"message": "Permintaan makanan berhasil dikirim ke gizi",
+	})
+}

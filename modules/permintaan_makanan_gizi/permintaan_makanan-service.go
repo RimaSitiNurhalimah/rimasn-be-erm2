@@ -1,10 +1,13 @@
 package permintaan_makanan
 
 import (
+	"encoding/json"
+	"errors"
 	"fmt"
 	"strings"
 	"time"
 
+	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
 )
 
@@ -24,15 +27,18 @@ type PermintaanMakananService interface {
 	GetPasienByNoRM(noRM string) ([]PasienPermintaanGizi, error)
 	GetPasienByNoRegistrasi(noRegistrasi string) ([]PasienPermintaanGizi, error)
 	GetListWithPasien(limit, offset, page int, ruangRawat string, search string, kdpetugasmedis int64, noRegistrasi string) ([]PermintaanMakananWithPasien, int64, error)
+	PublishPermintaanMakanan(nomorOrder string) error
 }
 
 type permintaanMakananService struct {
 	db *gorm.DB
+	nc *nats.Conn
 }
 
-func NewPermintaanMakananService(db *gorm.DB) PermintaanMakananService {
+func NewPermintaanMakananService(db *gorm.DB, nc *nats.Conn) PermintaanMakananService {
 	return &permintaanMakananService{
 		db: db,
+		nc: nc,
 	}
 }
 
@@ -448,4 +454,69 @@ func (s *permintaanMakananService) GetListWithPasien(limit, offset, page int, ru
 	}
 
 	return result, total, nil
+}
+
+func (s *permintaanMakananService) PublishPermintaanMakanan(nomorOrder string) error {
+	var permintaanMakanan PermintaanMakanan
+	var dataPasien []PasienPermintaanGizi
+
+	// Get permintaan makanan data
+	if err := s.db.Where("nomor_order = ?", nomorOrder).First(&permintaanMakanan).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return fmt.Errorf("nomor order tidak ditemukan: %s", nomorOrder)
+		}
+		return fmt.Errorf("gagal mencari data di database: %v", err)
+	}
+
+	// Get data pasien berdasarkan nomor order
+	if err := s.db.Where("nomor_order = ?", nomorOrder).Find(&dataPasien).Error; err != nil {
+		return fmt.Errorf("gagal mendapatkan data pasien: %v", err)
+	}
+
+	// Check if there's at least one patient data
+	if len(dataPasien) == 0 {
+		return fmt.Errorf("tidak dapat mengirim permintaan makanan ke gizi karena tidak ada data pasien")
+	}
+
+	now := time.Now()
+	formattedTime := now.Format("02-01-2006 15:04:05")
+
+	// Update status order
+	queryU := `UPDATE erm.permintaan_makanan
+		SET kirim_ke_gizi = ?,
+			status_order = ?
+		WHERE nomor_order = ?`
+
+	if err := s.db.Exec(queryU,
+		formattedTime,
+		"Terkirim ke gizi",
+		nomorOrder).Error; err != nil {
+		return fmt.Errorf("gagal update status KirimKeGizi permintaan makanan: %v", err)
+	}
+
+	// Get updated data
+	if err := s.db.Where("nomor_order = ?", nomorOrder).First(&permintaanMakanan).Error; err != nil {
+		return fmt.Errorf("gagal mendapatkan data permintaan yang diupdate: %v", err)
+	}
+
+	// Create payload
+	payload := PayloadPermintaanMakanan{
+		PermintaanMakanan: permintaanMakanan,
+		DataPasien:        dataPasien,
+	}
+
+	// Convert to JSON
+	dataJson, err := json.Marshal(payload)
+	if err != nil {
+		return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err)
+	}
+
+	fmt.Println("Data JSON yang akan dikirim:", string(dataJson))
+
+	// Send to NATS
+	if _, err := s.nc.Request("terima.permintaan.gizi", dataJson, 5*time.Second); err != nil {
+		return fmt.Errorf("gagal publish ke NATS: %v", err)
+	}
+
+	return nil
 }

@@ -5,19 +5,22 @@ import (
 	"log"
 
 	"github.com/gin-gonic/gin"
+	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
 )
 
 type PermintaanMakananServer struct {
 	router  *gin.RouterGroup
 	db      *gorm.DB
+	nc      *nats.Conn
 	version string
 }
 
-func NewPermintaanMakananServer(router *gin.RouterGroup, db *gorm.DB) *PermintaanMakananServer {
+func NewPermintaanMakananServer(router *gin.RouterGroup, db *gorm.DB, nc *nats.Conn) *PermintaanMakananServer {
 	return &PermintaanMakananServer{
 		router:  router,
 		db:      db,
+		nc:      nc,
 		version: "/v1.0",
 	}
 }
@@ -34,7 +37,7 @@ func (s *PermintaanMakananServer) Init() {
 		}
 	}
 
-	permintaanMakananService := NewPermintaanMakananService(s.db)
+	permintaanMakananService := NewPermintaanMakananService(s.db, s.nc)
 	permintaanMakananController := NewPermintaanMakananController(permintaanMakananService)
 
 	permintaanMakananRouter := s.router.Group(s.version + "/erm/permintaan-makanan-gizi")
@@ -43,6 +46,7 @@ func (s *PermintaanMakananServer) Init() {
 		permintaanMakananRouter.PUT("/update", permintaanMakananController.Update)
 		permintaanMakananRouter.DELETE("/delete/:nomor_order", permintaanMakananController.Delete)
 		permintaanMakananRouter.GET("/getlist", permintaanMakananController.GetList)
+		permintaanMakananRouter.POST("/send-permintaan-makanan/:nomor_order", permintaanMakananController.PublishPermintaanMakanan)
 		permintaanMakananRouter.GET("/get-by-nomor-order/:nomor_order", permintaanMakananController.GetByNomorOrder)
 		permintaanMakananRouter.GET("/get-by-ruang-rawat/:ruang_rawat", permintaanMakananController.GetByRuangRawat)
 	}
