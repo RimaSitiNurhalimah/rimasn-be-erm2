@@ -12,6 +12,8 @@ type PermintaanMakanan struct {
 	KDPetugasMedis   int64     `json:"kd_petugas_medis" gorm:"column:kd_petugas_medis;type:int;"`
 	NamaPetugasMedis string    `json:"nama_petugas_medis" gorm:"column:nama_petugas_medis;type:varchar(255);"`
 	TipePetugasMedis string    `json:"tipe_petugas_medis" gorm:"column:tipe_petugas_medis;type:varchar(255);"`
+	KirimKeGizi      string    `json:"kirim_ke_gizi" gorm:"column:kirim_ke_gizi;type:varchar(255);"`
+	StatusOrder      string    `json:"status_order" gorm:"column:status_order;type:varchar(255);"`
 	CreatedAt        time.Time `json:"_" gorm:"autoCreateTime"`
 	UpdatedAt        time.Time `json:"_" gorm:"autoUpdateTime"`
 }
@@ -107,4 +109,10 @@ type PermintaanMakananWithPasien struct {
 	NamaPetugasMedis string                 `json:"nama_petugas_medis"`
 	TipePetugasMedis string                 `json:"tipe_petugas_medis"`
 	DataPasien       []PasienPermintaanGizi `json:"data_pasien"`
+}
+
+// Payload untuk mengirim data ke gizi
+type PayloadPermintaanMakanan struct {
+	PermintaanMakanan PermintaanMakanan      `json:"permintaan_makanan"`
+	DataPasien        []PasienPermintaanGizi `json:"data_pasien"`
 }
