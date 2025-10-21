@@ -13,7 +13,7 @@ import (
 type HasilPemeriksaanBedahMcuService interface {
 	Create(data *HasilPemeriksaanBedahMcu) error
 	GetByID(id string) (*HasilPemeriksaanBedahMcu, error)
-	GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tanggal string, noRegistrasi string) ([]HasilPemeriksaanBedahMcu, int64)
+	GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tanggal string, noRegistrasi string, idItem string) ([]HasilPemeriksaanBedahMcu, int64)
 	Update(data *HasilPemeriksaanBedahMcu) error
 	Delete(id string) error
 }
@@ -34,14 +34,14 @@ func NewHasilPemeriksaanBedahMcuService(db *gorm.DB, nc *nats.Conn) HasilPemerik
 // Create
 func (s *hasilPemeriksaanBedahMcuService) Create(data *HasilPemeriksaanBedahMcu) error {
 	// var existingOrder LembarObservasiJantung
-    // if err := s.db.Table("erm.lembar_observasi_jantung").
-    //     Where("no_registrasi = ? AND tanggal = ?", data.NoRegistrasi, data.Tanggal).
-    //     First(&existingOrder).Error; err == nil {
-    //     return fmt.Errorf(
-    //         "lembar observasi jantung dengan nomor registrasi %s pada tanggal %s sudah ada",
-    //         data.NoRegistrasi, data.Tanggal,
-    //     )
-    // }
+	// if err := s.db.Table("erm.lembar_observasi_jantung").
+	//     Where("no_registrasi = ? AND tanggal = ?", data.NoRegistrasi, data.Tanggal).
+	//     First(&existingOrder).Error; err == nil {
+	//     return fmt.Errorf(
+	//         "lembar observasi jantung dengan nomor registrasi %s pada tanggal %s sudah ada",
+	//         data.NoRegistrasi, data.Tanggal,
+	//     )
+	// }
 	if err := s.db.Create(&data).Error; err != nil {
 		return fmt.Errorf("gagal menyimpan data: %v", err)
 	}
@@ -60,7 +60,7 @@ func (s *hasilPemeriksaanBedahMcuService) GetByID(id string) (*HasilPemeriksaanB
 }
 
 // GetList
-func (s *hasilPemeriksaanBedahMcuService) GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tanggal string, noRegistrasi string) ([]HasilPemeriksaanBedahMcu, int64) {
+func (s *hasilPemeriksaanBedahMcuService) GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tanggal string, noRegistrasi string, idItem string) ([]HasilPemeriksaanBedahMcu, int64) {
 	var list []HasilPemeriksaanBedahMcu
 	var total int64
 
@@ -69,8 +69,8 @@ func (s *hasilPemeriksaanBedahMcuService) GetList(limit int64, offset int64, pag
 	if search != "" {
 		searchQuery := "%" + strings.ToLower(search) + "%"
 		query = query.Where(
-			"LOWER(id) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(no_registrasi) LIKE ?",
-			searchQuery, searchQuery, searchQuery, searchQuery,
+			"LOWER(id) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER (tanggal) LIKE ? OR LOWER (id_item) LIKE ? OR LOWER(no_registrasi) LIKE ?",
+			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery, searchQuery,
 		)
 	}
 
@@ -80,6 +80,10 @@ func (s *hasilPemeriksaanBedahMcuService) GetList(limit int64, offset int64, pag
 
 	if tanggal != "" {
 		query = query.Where("DATE(tanggal) = ?", tanggal)
+	}
+
+	if idItem != "" {
+		query = query.Where("id_item = ?", idItem)
 	}
 
 	if noRm != "" && noRegistrasi != "" {
@@ -98,7 +102,7 @@ func (s *hasilPemeriksaanBedahMcuService) GetList(limit int64, offset int64, pag
 
 	if sort != "" {
 		allowedFields := map[string]bool{
-			"id": true, "nama": true, "no_rm": true, "no_registrasi": true, "tanggal": true,
+			"id": true, "nama": true, "no_rm": true, "no_registrasi": true, "tanggal": true, "id_item": true,
 		}
 		if allowedFields[sort] {
 			if order != "desc" {

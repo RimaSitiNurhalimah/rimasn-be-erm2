@@ -12,7 +12,7 @@ import (
 type PermintaanPemeriksaanSitologiMcuService interface {
 	Create(data *PermintaanPemeriksaanSitologiMcu) error
 	GetByID(id string) (*PermintaanPemeriksaanSitologiMcu, error)
-	GetList(limit int64, offset int64, page int64, sort string, order string, search string, namaPasien string, noRm string, tanggal string, noRegistrasi string) ([]PermintaanPemeriksaanSitologiMcu, int64)
+	GetList(limit int64, offset int64, page int64, sort string, order string, search string, namaPasien string, noRm string, tanggal string, noRegistrasi string, idItem string) ([]PermintaanPemeriksaanSitologiMcu, int64)
 	Update(data *PermintaanPemeriksaanSitologiMcu) error
 	Delete(id string) error
 }
@@ -46,7 +46,7 @@ func (s *permintaanPemeriksaanSitologiMcuService) GetByID(id string) (*Permintaa
 	return &data, nil
 }
 
-func (s *permintaanPemeriksaanSitologiMcuService) GetList(limit int64, offset int64, page int64, sort string, order string, search string, namaPasien string, noRm string, tanggal string, noRegistrasi string) ([]PermintaanPemeriksaanSitologiMcu, int64) {
+func (s *permintaanPemeriksaanSitologiMcuService) GetList(limit int64, offset int64, page int64, sort string, order string, search string, namaPasien string, noRm string, tanggal string, noRegistrasi string, idItem string) ([]PermintaanPemeriksaanSitologiMcu, int64) {
 	var list []PermintaanPemeriksaanSitologiMcu
 	var total int64
 
@@ -55,8 +55,8 @@ func (s *permintaanPemeriksaanSitologiMcuService) GetList(limit int64, offset in
 	if search != "" {
 		searchQuery := "%" + strings.ToLower(search) + "%"
 		query = query.Where(
-			"LOWER(id) LIKE ? OR LOWER(nama_pasien) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(tanggal) LIKE ? OR LOWER(no_registrasi) LIKE ?",
-			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery,
+			"LOWER(id) LIKE ? OR LOWER(nama_pasien) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(tanggal) LIKE ? OR LOWER (id_item) LIKE ? OR LOWER(no_registrasi) LIKE ?",
+			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery, searchQuery,
 		)
 	}
 
@@ -66,6 +66,10 @@ func (s *permintaanPemeriksaanSitologiMcuService) GetList(limit int64, offset in
 
 	if tanggal != "" {
 		query = query.Where("tanggal = ?", tanggal)
+	}
+
+	if idItem != "" {
+		query = query.Where("id_item = ?", idItem)
 	}
 
 	if noRm != "" && noRegistrasi != "" {
@@ -84,7 +88,7 @@ func (s *permintaanPemeriksaanSitologiMcuService) GetList(limit int64, offset in
 
 	if sort != "" {
 		allowedFields := map[string]bool{
-			"id": true, "nama_pasien": true, "no_rm": true, "tanggal": true, "no_registrasi": true,
+			"id": true, "nama_pasien": true, "no_rm": true, "tanggal": true, "no_registrasi": true, "id_item": true,
 		}
 		if allowedFields[sort] {
 			if order != "desc" {

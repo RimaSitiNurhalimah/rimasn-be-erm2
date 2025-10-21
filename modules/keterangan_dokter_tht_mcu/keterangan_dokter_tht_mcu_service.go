@@ -12,7 +12,7 @@ import (
 type KeteranganDokterThtMcuService interface {
 	Create(data *KeteranganDokterThtMcu) error
 	GetByID(id string) (*KeteranganDokterThtMcu, error)
-	GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tanggal string, noRegistrasi string) ([]KeteranganDokterThtMcu, int64)
+	GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tanggal string, noRegistrasi string, idItem string) ([]KeteranganDokterThtMcu, int64)
 	Update(data *KeteranganDokterThtMcu) error
 	Delete(id string) error
 }
@@ -57,7 +57,7 @@ func (s *keteranganDokterThtMcuService) GetByID(id string) (*KeteranganDokterTht
 }
 
 // GetList
-func (s *keteranganDokterThtMcuService) GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tanggal string, noRegistrasi string) ([]KeteranganDokterThtMcu, int64) {
+func (s *keteranganDokterThtMcuService) GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tanggal string, noRegistrasi string, idItem string) ([]KeteranganDokterThtMcu, int64) {
 	var list []KeteranganDokterThtMcu
 	var total int64
 
@@ -66,8 +66,8 @@ func (s *keteranganDokterThtMcuService) GetList(limit int64, offset int64, page 
 	if search != "" {
 		searchQuery := "%" + strings.ToLower(search) + "%"
 		query = query.Where(
-			"LOWER(id) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(tanggal) LIKE ? OR LOWER(no_registrasi) LIKE ?",
-			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery,
+			"LOWER(id) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(tanggal) LIKE ? OR LOWER (id_item) LIKE ? OR LOWER(no_registrasi) LIKE ?",
+			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery, searchQuery,
 		)
 	}
 
@@ -77,6 +77,10 @@ func (s *keteranganDokterThtMcuService) GetList(limit int64, offset int64, page 
 
 	if tanggal != "" {
 		query = query.Where("tanggal = ?", tanggal)
+	}
+	
+	if idItem != "" {
+		query = query.Where("id_item = ?", idItem)
 	}
 
 	if noRm != "" && noRegistrasi != "" {
@@ -95,7 +99,7 @@ func (s *keteranganDokterThtMcuService) GetList(limit int64, offset int64, page 
 
 	if sort != "" {
 		allowedFields := map[string]bool{
-			"id": true, "nama": true, "no_rm": true, "tanggal": true, "no_registrasi": true,
+			"id": true, "nama": true, "no_rm": true, "tanggal": true, "no_registrasi": true, "id_item": true,
 		}
 		if allowedFields[sort] {
 			if order != "desc" {

@@ -126,6 +126,7 @@ func (c *keteranganDokterThtMcuController) GetList(ctx *gin.Context) {
 	noRm := ctx.DefaultQuery("no_rm", "")
 	noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
 	tanggal := ctx.DefaultQuery("tanggal", "")
+	idItem := ctx.DefaultQuery("id_item", "")
 
 	limit, _ := strconv.ParseInt(limitStr, 10, 64)
 	offset, _ := strconv.ParseInt(offsetStr, 10, 64)
@@ -138,7 +139,7 @@ func (c *keteranganDokterThtMcuController) GetList(ctx *gin.Context) {
 		page = 1
 	}
 
-	result, totalRow := c.service.GetList(limit, offset, page, sort, order, search, nama, noRm, tanggal, noRegistrasi)
+	result, totalRow := c.service.GetList(limit, offset, page, sort, order, search, nama, noRm, tanggal, idItem, noRegistrasi)
 
 	ctx.JSON(http.StatusOK, ListRespon{
 		TotalRow: totalRow,

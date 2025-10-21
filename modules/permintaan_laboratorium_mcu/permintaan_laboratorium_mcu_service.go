@@ -13,7 +13,7 @@ import (
 type PermintaanLaboratoriumMcuService interface {
 	Create(data *PermintaanLaboratoriumMcu) error
 	GetByID(id string) (*PermintaanLaboratoriumMcu, error)
-	GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tanggal string, noRegistrasi string) ([]PermintaanLaboratoriumMcu, int64)
+	GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tanggal string, noRegistrasi string, idItem string) ([]PermintaanLaboratoriumMcu, int64)
 	Update(data *PermintaanLaboratoriumMcu) error
 	Delete(id string) error
 }
@@ -59,7 +59,7 @@ func (s *permintaanLaboratoriumMcuService) GetByID(id string) (*PermintaanLabora
 }
 
 // GetList
-func (s *permintaanLaboratoriumMcuService) GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tanggal string, noRegistrasi string) ([]PermintaanLaboratoriumMcu, int64) {
+func (s *permintaanLaboratoriumMcuService) GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tanggal string, noRegistrasi string, idItem string) ([]PermintaanLaboratoriumMcu, int64) {
 	var list []PermintaanLaboratoriumMcu
 	var total int64
 
@@ -68,8 +68,8 @@ func (s *permintaanLaboratoriumMcuService) GetList(limit int64, offset int64, pa
 	if search != "" {
 		searchQuery := "%" + strings.ToLower(search) + "%"
 		query = query.Where(
-			"LOWER(id) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(tanggal) LIKE ? OR LOWER(no_registrasi) LIKE ?",
-			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery,
+			"LOWER(id) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(tanggal) LIKE ? OR LOWER (id_item) LIKE ? OR LOWER(no_registrasi) LIKE ?",
+			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery, searchQuery,
 		)
 	}
 
@@ -79,6 +79,10 @@ func (s *permintaanLaboratoriumMcuService) GetList(limit int64, offset int64, pa
 
 	if tanggal != "" {
 		query = query.Where("tanggal = ?", tanggal)
+	}
+
+	if idItem != "" {
+		query = query.Where("id_item = ?", idItem)
 	}
 
 	if noRm != "" && noRegistrasi != "" {
@@ -97,7 +101,7 @@ func (s *permintaanLaboratoriumMcuService) GetList(limit int64, offset int64, pa
 
 	if sort != "" {
 		allowedFields := map[string]bool{
-			"id": true, "nama": true, "no_rm": true, "tanggal": true, "no_registrasi": true,
+			"id": true, "nama": true, "no_rm": true, "tanggal": true, "no_registrasi": true, "id_item": true,
 		}
 		if allowedFields[sort] {
 			if order != "desc" {
