@@ -473,9 +473,22 @@ func (s *permintaanMakananService) PublishPermintaanMakanan(nomorOrder string) e
 		return fmt.Errorf("gagal mendapatkan data pasien: %v", err)
 	}
 
-	// Check if there's at least one patient data
+	// Validasi: Harus ada data pasien minimal 1
 	if len(dataPasien) == 0 {
-		return fmt.Errorf("tidak dapat mengirim permintaan makanan ke gizi karena tidak ada data pasien")
+		return fmt.Errorf("tidak dapat mengirim permintaan makanan ke gizi karena tidak ada data pasien untuk nomor order %s", nomorOrder)
+	}
+
+	// Validasi: Pastikan data pasien memiliki field yang diperlukan
+	for i, pasien := range dataPasien {
+		if pasien.NamaPasien == "" {
+			return fmt.Errorf("data pasien ke-%d tidak memiliki nama pasien", i+1)
+		}
+		if pasien.NoRegistrasi == "" {
+			return fmt.Errorf("data pasien ke-%d tidak memiliki nomor registrasi", i+1)
+		}
+		if pasien.NoRM == "" {
+			return fmt.Errorf("data pasien ke-%d tidak memiliki nomor RM", i+1)
+		}
 	}
 
 	now := time.Now()
