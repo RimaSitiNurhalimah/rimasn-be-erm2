@@ -85,12 +85,17 @@ func (s *suratKeteranganHasilPemeriksaanMataMCUService) GetList(limit int64, off
 		query = query.Where("no_registrasi = ?", noRegistrasi)
 	}
 
-	if search != "" {
-		searchQuery := "%" + strings.ToLower(search) + "%"
-		query = query.Where(
-			"LOWER(no_rm) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_registrasi) LIKE ?",
-			searchQuery, searchQuery, searchQuery,
-		)
+	if idItem != "" {
+    query = query.Where("id_item = ?", idItem)
+}
+
+if search != "" {
+    searchQuery := "%" + strings.ToLower(search) + "%"
+    query = query.Where(
+        "LOWER(no_rm) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_registrasi) LIKE ?",
+        searchQuery, searchQuery, searchQuery,
+    )
+
 	}
 
 	countQuery := query.Session(&gorm.Session{})
