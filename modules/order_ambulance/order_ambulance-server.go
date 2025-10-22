@@ -37,13 +37,11 @@ func (s *OrderAmbunceServer) Init() {
 			log.Printf("Failed to auto migrate Order Ambunce: %v", err)
 		}
 
-		// Auto migrate untuk OrderAmbulanceItem
 		err_2 := s.database.AutoMigrate(&OrderAmbulanceItems{})
 		if err_2 != nil {
 			log.Printf("Failed to auto migrate Order Ambulance Item: %v", err)
 		}
 
-		// Auto migrate untuk PetugasMedisAmbulance
 		err_3 := s.database.AutoMigrate(&PetugasMedisAmbulance{})
 		if err_3 != nil {
 			log.Printf("Failed to auto migrate Petugas Medis Ambulance: %v", err)
