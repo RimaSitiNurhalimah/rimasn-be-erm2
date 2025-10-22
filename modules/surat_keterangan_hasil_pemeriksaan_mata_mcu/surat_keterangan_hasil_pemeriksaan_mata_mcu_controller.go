@@ -103,7 +103,7 @@ func (c *suratKeteranganHasilPemeriksaanMataMCUController) Update(ctx *gin.Conte
 		HasilUmumMCU:           input.HasilUmumMCU,
 		UpdatedAt:              time.Now(), // updated timestamp
 	}
-	
+
 	updatedData, err := c.service.Update(data)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -166,7 +166,7 @@ func (c *suratKeteranganHasilPemeriksaanMataMCUController) GetList(ctx *gin.Cont
 	noRm := ctx.DefaultQuery("no_rm", "")
 	sort := ctx.DefaultQuery("sort", "")
 	order := ctx.DefaultQuery("order", "")
-	idItem := ctx.DefaultQuery("idItem", "")
+	idItem := ctx.DefaultQuery("id_item", "")
 
 	data, totalData, err := c.service.GetList(limit, offset, page, search, noRegistrasi, noRm, sort, order, idItem)
 	if err != nil {
