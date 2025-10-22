@@ -10,7 +10,7 @@ import (
 
 type SuratKeteranganHasilPemeriksaanMataMCUService interface {
 	Create(input SuratKeteranganHasilPemeriksaanMataMCU) (*SuratKeteranganHasilPemeriksaanMataMCU, error)
-	Update(input SuratKeteranganHasilPemeriksaanMataMCUUpdate) (*SuratKeteranganHasilPemeriksaanMataMCU, error)
+	Update(data SuratKeteranganHasilPemeriksaanMataMCU) (*SuratKeteranganHasilPemeriksaanMataMCU, error)
 	Delete(id string) error
 	GetByID(id string) (*SuratKeteranganHasilPemeriksaanMataMCU, error)
 	GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string, idItem string) ([]SuratKeteranganHasilPemeriksaanMataMCU, int64, error)
@@ -36,16 +36,19 @@ func (s *suratKeteranganHasilPemeriksaanMataMCUService) Create(input SuratKetera
 }
 
 // UPDATE
-func (s *suratKeteranganHasilPemeriksaanMataMCUService) Update(input SuratKeteranganHasilPemeriksaanMataMCUUpdate) (*SuratKeteranganHasilPemeriksaanMataMCU, error) {
-	var data SuratKeteranganHasilPemeriksaanMataMCU
-	if err := s.db.First(&data, "id = ?", input.ID).Error; err != nil {
-		return nil, fmt.Errorf("surat keterangan hasil pemeriksaan mata MCU dengan ID %s tidak ditemukan", input.ID)
+func (s *suratKeteranganHasilPemeriksaanMataMCUService) Update(data SuratKeteranganHasilPemeriksaanMataMCU) (*SuratKeteranganHasilPemeriksaanMataMCU, error) {
+	var existing SuratKeteranganHasilPemeriksaanMataMCU
+
+	if err := s.db.First(&existing, "id = ?", data.ID).Error; err != nil {
+		return nil, fmt.Errorf("data dengan ID %s tidak ditemukan", data.ID)
 	}
-	if err := s.db.Model(&data).Updates(input).Error; err != nil {
-		return nil, fmt.Errorf("gagal memperbarui surat keterangan hasil pemeriksaan mata MCU: %v", err)
+	if err := s.db.Model(&existing).Select("*").Updates(data).Error; err != nil {
+		return nil, fmt.Errorf("gagal mengupdate data: %v", err)
 	}
-	return &data, nil
+
+	return &existing, nil
 }
+
 
 // DELETE
 func (s *suratKeteranganHasilPemeriksaanMataMCUService) Delete(id string) error {

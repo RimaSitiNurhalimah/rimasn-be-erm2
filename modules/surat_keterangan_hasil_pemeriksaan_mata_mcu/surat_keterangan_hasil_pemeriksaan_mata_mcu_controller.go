@@ -77,8 +77,34 @@ func (c *suratKeteranganHasilPemeriksaanMataMCUController) Update(ctx *gin.Conte
 		})
 		return
 	}
-
-	updatedData, err := c.service.Update(input)
+	data := SuratKeteranganHasilPemeriksaanMataMCU{
+		ID:                     input.ID, // gunakan ID dari input agar update berdasarkan ID lama
+		NoRegistrasi:           input.NoRegistrasi,
+		IdItem:                 input.IdItem,
+		NoRm:                   input.NoRm,
+		Nama:                   input.Nama,
+		JenisKelamin:           input.JenisKelamin,
+		KdJenisKelamin:         input.KdJenisKelamin,
+		Umur:                   input.Umur,
+		Alamat:                 input.Alamat,
+		UntukKeperluan:         input.UntukKeperluan,
+		VisusOD:                input.VisusOD,
+		VisusOS:                input.VisusOS,
+		PenglihatanWarna:       input.PenglihatanWarna,
+		Catatan:                input.Catatan,
+		Kesimpulan:             input.Kesimpulan,
+		TempatTandaTangan:      input.TempatTandaTangan,
+		TanggalPemeriksaan:     input.TanggalPemeriksaan,
+		TtdDokterSpesialisMata: input.TtdDokterSpesialisMata,
+		KdDokterSpesialisMata:  input.KdDokterSpesialisMata,
+		KdPetugasMedis:         input.KdPetugasMedis,
+		NamaPetugasMedis:       input.NamaPetugasMedis,
+		TipePetugasMedis:       input.TipePetugasMedis,
+		HasilUmumMCU:           input.HasilUmumMCU,
+		UpdatedAt:              time.Now(), // updated timestamp
+	}
+	
+	updatedData, err := c.service.Update(data)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
@@ -89,6 +115,7 @@ func (c *suratKeteranganHasilPemeriksaanMataMCUController) Update(ctx *gin.Conte
 		"data":    updatedData,
 	})
 }
+
 
 // DELETE
 func (c *suratKeteranganHasilPemeriksaanMataMCUController) Delete(ctx *gin.Context) {
