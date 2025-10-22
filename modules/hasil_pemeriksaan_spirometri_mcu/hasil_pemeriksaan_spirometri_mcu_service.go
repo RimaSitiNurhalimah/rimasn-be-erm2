@@ -85,14 +85,18 @@ func (s *hasilPemeriksaanSpirometriMCUService) GetList(limit int64, offset int64
 	} else if noRegistrasi != "" {
 		query = query.Where("no_registrasi = ?", noRegistrasi)
 	}
+if idItem != "" {
+    query = query.Where("id_item = ?", idItem)
+}
 
-	if search != "" {
-		searchQuery := "%" + strings.ToLower(search) + "%"
-		query = query.Where(
-			"LOWER(no_rm) LIKE ? OR LOWER(nama_pasien) LIKE ? OR LOWER(no_registrasi) LIKE ?",
-			searchQuery, searchQuery, searchQuery,
-		)
-	}
+if search != "" {
+    searchQuery := "%" + strings.ToLower(search) + "%"
+    query = query.Where(
+        "LOWER(no_rm) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_registrasi) LIKE ?",
+        searchQuery, searchQuery, searchQuery,
+    )
+}
+
 
 	countQuery := query.Session(&gorm.Session{})
 	if err := countQuery.Count(&totalRow).Error; err != nil {
