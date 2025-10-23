@@ -45,7 +45,7 @@ func UploadToMinio(file *multipart.FileHeader, jenis string) (string, error) {
 
 	apiBaseUrl := envConfig.SimrsBaseUrl
 	schema := "erm"
-	tipeBaseUrl := "his-his-be-erm2"
+	tipeBaseUrl := "be-erm2"
 
 	configEnv, err := LoadConfigFromAPI(apiBaseUrl, schema, tipeBaseUrl, envConfig.Apig, envConfig.Token)
 	if err != nil {
@@ -140,7 +140,7 @@ func DeleteFromMinio(filename string, jenis string) error {
 
 	apiBaseUrl := envConfig.SimrsBaseUrl
 	schema := "erm"
-	tipeBaseUrl := "his-be-erm2"
+	tipeBaseUrl := "be-erm2"
 
 	configEnv, err := LoadConfigFromAPI(apiBaseUrl, schema, tipeBaseUrl, envConfig.Apig, envConfig.Token)
 	if err != nil {
@@ -230,7 +230,7 @@ func GetFileFromMinio(filename string, jenis string) (io.Reader, error) {
 
 	apiBaseUrl := config.SimrsBaseUrl
 	schema := "erm"
-	tipeBaseUrl := "his-be-erm2"
+	tipeBaseUrl := "be-erm2"
 
 	configEnv, err := LoadConfigFromAPI(apiBaseUrl, schema, tipeBaseUrl, config.Apig, config.Token)
 	if err != nil {
@@ -318,7 +318,7 @@ func GetMinioURL(filename string, jenis string) (string, error) {
 
 	apiBaseUrl := config.SimrsBaseUrl
 	schema := "erm"
-	tipeBaseUrl := "his-be-erm2"
+	tipeBaseUrl := "be-erm2"
 
 	configEnv, err := LoadConfigFromAPI(apiBaseUrl, schema, tipeBaseUrl, config.Apig, config.Token)
 	if err != nil {
