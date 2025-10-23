@@ -213,7 +213,7 @@ func (m *modules) Init() {
 	tindakan_perawat_v01.NewTindakanPerawatServer(api, m.db, m.nc, m.version).Init()
 	spri.NewSpriServer(api, m.db, m.nc).Init()
 	suratkontrol.NewSuratKontrolServer(api, m.db, m.nc).Init()
-	triase_v01.NewTriaseServer(api, m.db, m.nc, m.version).Init()
+	triase_v01.NewTriaseServer(api, m.db, m.nc, m.version, m.config).Init()
 	pengkajiananak.NewPengkajianAnakServer(api, m.db).Init()
 	pengkajianawalhemodialisa.NewPengkajianAwalHemodialisaServer(api, m.db).Init()
 	pengkajian_non_bedah.NewPengkajianNonBedahServer(api, m.db).Init()
