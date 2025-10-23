@@ -51,7 +51,7 @@ func (c *PermintaanMakananController) Update(ctx *gin.Context) {
 }
 
 func (c *PermintaanMakananController) Delete(ctx *gin.Context) {
-	id := ctx.Param("id")
+	id := ctx.Param("nomor_order")
 	if err := c.service.Delete(id); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal menghapus data: " + err.Error()})
 		return
@@ -157,7 +157,7 @@ func (c *PermintaanMakananController) UpdatePasien(ctx *gin.Context) {
 }
 
 func (c *PermintaanMakananController) DeletePasien(ctx *gin.Context) {
-	nomorOrder := ctx.Param("nomor_order")
+	nomorOrder := ctx.Param("id")
 	if err := c.service.DeletePasien(nomorOrder); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal menghapus data: " + err.Error()})
 		return
