@@ -30,26 +30,28 @@ type TriaseService interface {
 }
 
 type triaseService struct {
-	db *gorm.DB
-	nc *nats.Conn
+	db    *gorm.DB
+	nc      *nats.Conn
+	baseUrl string
+	apig    string
+	token   string
+	config  *helper.Config
+
 }
 
-func NewTriaseService(db *gorm.DB, nc *nats.Conn) TriaseService {
-	configEnv, errEnv := helper.LoadConfig("../.")
-	if errEnv != nil {
-		log.Fatal("cannot load config:", errEnv)
-	}
+func NewTriaseService(db *gorm.DB, nc *nats.Conn, config *helper.Config) TriaseService {
+	if config.AutoMigrate == "on" {
+		db.AutoMigrate(&Triase{})
 
-	if configEnv.IsMigrate == "Y" {
-		err := db.AutoMigrate(&Triase{})
-		if err != nil {
-			log.Printf("Failed to auto migrate Triase: %v", err)
-		}
 	}
 
 	return &triaseService{
-		db: db,
-		nc: nc,
+		db:    db,
+		nc:      nc,
+		baseUrl: config.SimrsBaseUrl,
+		apig:    config.Apig,
+		token:   config.Token,
+		config:  config,
 	}
 }
 
@@ -70,7 +72,7 @@ func (service *triaseService) GetAll() ([]Triase, error) {
 
 	for i := range result {
 		if result[i].FotoTriase != "" {
-			url, err := helper.GetMinioURL(result[i].FotoTriase, helper.TRIASE)
+			url, err := helper.GetMinioURLTriase(result[i].FotoTriase, helper.TRIASE, service.config)
 			if err != nil {
 				log.Printf("Peringatan: Tidak dapat mengambil URL foto untuk %s: %v", result[i].NomorTriase, err)
 			} else {
@@ -99,7 +101,7 @@ func (service *triaseService) Create(triase Triase) (string, error) {
 	triase.CreatedAt = time.Now()
 
 	if triase.FotoTriase != "" {
-		url, err := helper.GetMinioURL(triase.FotoTriase, helper.TRIASE)
+		url, err := helper.GetMinioURLTriase(triase.FotoTriase, helper.TRIASE, service.config)
 		if err != nil {
 			log.Printf("Peringatan: Tidak dapat mengambil URL foto: %v", err)
 		} else {
@@ -134,7 +136,7 @@ func (service *triaseService) Update(triase Triase) (Triase, error) {
 	triase.UpdatedAt = time.Now()
 
 	if triase.FotoTriase != "" {
-		url, err := helper.GetMinioURL(triase.FotoTriase, helper.TRIASE)
+		url, err := helper.GetMinioURLTriase(triase.FotoTriase, helper.TRIASE, service.config)
 		if err != nil {
 			log.Printf("Peringatan: Tidak dapat mengambil URL foto: %v", err)
 		} else {
@@ -355,7 +357,7 @@ func (service *triaseService) GetList(limit int64, offset int64, page int64, sor
 
 	for i := range result {
 		if result[i].FotoTriase != "" {
-			url, err := helper.GetMinioURL(result[i].FotoTriase, helper.TRIASE)
+			url, err := helper.GetMinioURLTriase(result[i].FotoTriase, helper.TRIASE, service.config)
 			if err != nil {
 				log.Printf("Peringatan: Tidak dapat mengambil URL foto untuk %s: %v", result[i].NomorTriase, err)
 			} else {
@@ -377,7 +379,7 @@ func (service *triaseService) GetByNomorTriase(nomorTriase string) (Triase, erro
 	}
 
 	if triase.FotoTriase != "" {
-		url, err := helper.GetMinioURL(triase.FotoTriase, helper.TRIASE)
+		url, err := helper.GetMinioURLTriase(triase.FotoTriase, helper.TRIASE, service.config)
 		if err != nil {
 			log.Printf("Peringatan: tidak dapat mengambil URL foto, silakan periksa kembali file foto yang diberikan")
 		} else {
@@ -460,7 +462,7 @@ func (service *triaseService) GetByNoRegistrasi(noRegistrasi string) (Triase, er
 	}
 
 	if triase.FotoTriase != "" {
-		url, err := helper.GetMinioURL(triase.FotoTriase, helper.TRIASE)
+		url, err := helper.GetMinioURLTriase(triase.FotoTriase, helper.TRIASE, service.config)
 		if err != nil {
 			log.Printf("Peringatan: Tidak dapat mengambil URL foto, silakan periksa kembali file foto yang diberikan")
 		} else {

@@ -29,11 +29,19 @@ type TriaseController interface {
 
 type triaseController struct {
 	service TriaseService
+	baseUrl string
+	apig    string
+	token   string
+	config  *helper.Config
 }
 
-func NewTriaseController(db *gorm.DB, nc *nats.Conn) TriaseController {
+func NewTriaseController(db *gorm.DB, nc *nats.Conn, config *helper.Config) TriaseController {
 	return &triaseController{
-		service: NewTriaseService(db, nc),
+		service: NewTriaseService(db, nc, config),
+		baseUrl: config.SimrsBaseUrl,
+		apig:    config.Apig,
+		token:   config.Token,
+		config:  config,
 	}
 }
 
@@ -146,7 +154,7 @@ func (c *triaseController) Create(ctx *gin.Context) (Triase, error) {
 
 	file, err := ctx.FormFile("foto_triase")
 	if err == nil {
-		filename, err := helper.UploadToMinio(file, helper.TRIASE)
+		filename, err := helper.UploadToMinioTriase(file, helper.TRIASE, c.config)
 		if err != nil {
 			return Triase{}, errors.New("Permintaan tidak dapat diproses saat mengupload foto triase, silakan coba lagi")
 		}
@@ -250,7 +258,7 @@ func (c *triaseController) Update(ctx *gin.Context) (Triase, error) {
 	file, err := ctx.FormFile("foto_triase")
 	if err == nil { // Ada file foto baru yang diupload
 		if triaseLama.FotoTriase == "" {
-			filename, err := helper.UploadToMinio(file, helper.TRIASE)
+			filename, err := helper.UploadToMinioTriase(file, helper.TRIASE, c.config)
 			if err != nil {
 				return Triase{}, errors.New("permintaan tidak dapat diproses saat mengupload foto triase, silakan coba lagi")
 			}
@@ -268,14 +276,14 @@ func (c *triaseController) Update(ctx *gin.Context) (Triase, error) {
 			}
 			newFileHash := fmt.Sprintf("%x", newHash.Sum(nil))
 
-			oldFile, err := helper.GetFileFromMinio(triaseLama.FotoTriase, helper.TRIASE)
+			oldFile, err := helper.GetFileFromMinioTriase(triaseLama.FotoTriase, helper.TRIASE, c.config)
 			if err != nil {
 				newFile.Seek(0, 0)
-				filename, err := helper.UploadToMinio(file, helper.TRIASE)
+				filename, err := helper.UploadToMinioTriase(file, helper.TRIASE, c.config)
 				if err != nil {
 					return Triase{}, errors.New("permintaan tidak dapat diproses saat mengupload foto triase, silakan coba lagi")
 				}
-				if err := helper.DeleteFromMinio(triaseLama.FotoTriase, helper.TRIASE); err != nil {
+				if err := helper.DeleteFromMinioTriase(triaseLama.FotoTriase, helper.TRIASE, c.config); err != nil {
 					log.Printf("Peringatan: Gagal menghapus foto triase lama dari storage")
 				}
 				triase.FotoTriase = filename
@@ -283,11 +291,11 @@ func (c *triaseController) Update(ctx *gin.Context) (Triase, error) {
 				oldHash := sha256.New()
 				if _, err := io.Copy(oldHash, oldFile); err != nil {
 					newFile.Seek(0, 0)
-					filename, err := helper.UploadToMinio(file, helper.TRIASE)
+					filename, err := helper.UploadToMinioTriase(file, helper.TRIASE, c.config)
 					if err != nil {
 						return Triase{}, errors.New("permintaan tidak dapat diproses saat mengupload foto triase, silakan coba lagi")
 					}
-					if err := helper.DeleteFromMinio(triaseLama.FotoTriase, helper.TRIASE); err != nil {
+					if err := helper.DeleteFromMinioTriase(triaseLama.FotoTriase, helper.TRIASE, c.config); err != nil {
 						log.Printf("Peringatan: Gagal menghapus foto triase lama dari storage")
 					}
 					triase.FotoTriase = filename
@@ -295,11 +303,11 @@ func (c *triaseController) Update(ctx *gin.Context) (Triase, error) {
 					oldFileHash := fmt.Sprintf("%x", oldHash.Sum(nil))
 					if newFileHash != oldFileHash {
 						newFile.Seek(0, 0)
-						filename, err := helper.UploadToMinio(file, helper.TRIASE)
+						filename, err := helper.UploadToMinioTriase(file, helper.TRIASE, c.config)
 						if err != nil {
 							return Triase{}, errors.New("permintaan tidak dapat diproses saat mengupload foto triase, silakan coba lagi")
 						}
-						if err := helper.DeleteFromMinio(triaseLama.FotoTriase, helper.TRIASE); err != nil {
+						if err := helper.DeleteFromMinioTriase(triaseLama.FotoTriase, helper.TRIASE, c.config); err != nil {
 							log.Printf("Peringatan: Gagal menghapus foto triase lama dari storage")
 						}
 						triase.FotoTriase = filename
