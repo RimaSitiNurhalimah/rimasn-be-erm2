@@ -20,7 +20,7 @@ type PermintaanLaboratoriumMcuController interface {
 }
 
 type ListRespon struct {
-	TotalRow int64                      `json:"total_row"`
+	TotalRow int64                       `json:"total_row"`
 	Data     []PermintaanLaboratoriumMcu `json:"data"`
 }
 
@@ -90,6 +90,7 @@ func (c *permintaanLaboratoriumMcuController) Create(ctx *gin.Context) {
 		Phs:                    input.Phs,
 		ImunologiLain:          input.ImunologiLain,
 		PenandaTumor:           input.PenandaTumor,
+		HasilUmumMcu:           input.HasilUmumMcu,
 	}
 
 	if err := c.service.Create(newData); err != nil {
@@ -136,6 +137,8 @@ func (c *permintaanLaboratoriumMcuController) GetList(ctx *gin.Context) {
 	noRm := ctx.DefaultQuery("no_rm", "")
 	noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
 	tanggal := ctx.DefaultQuery("tanggal", "")
+	idItem := ctx.DefaultQuery("id_item", "")
+
 
 	limit, _ := strconv.ParseInt(limitStr, 10, 64)
 	offset, _ := strconv.ParseInt(offsetStr, 10, 64)
@@ -148,7 +151,7 @@ func (c *permintaanLaboratoriumMcuController) GetList(ctx *gin.Context) {
 		page = 1
 	}
 
-	result, totalRow := c.service.GetList(limit, offset, page, sort, order, search, nama, noRm, tanggal, noRegistrasi)
+	result, totalRow := c.service.GetList(limit, offset, page, sort, order, search, nama, noRm, tanggal, noRegistrasi, idItem)
 
 	ctx.JSON(http.StatusOK, ListRespon{
 		TotalRow: totalRow,
@@ -211,6 +214,7 @@ func (c *permintaanLaboratoriumMcuController) Update(ctx *gin.Context) {
 	existingData.Phs = input.Phs
 	existingData.ImunologiLain = input.ImunologiLain
 	existingData.PenandaTumor = input.PenandaTumor
+	existingData.HasilUmumMcu = input.HasilUmumMcu
 
 	if err := c.service.Update(existingData); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal memperbarui data: " + err.Error()})

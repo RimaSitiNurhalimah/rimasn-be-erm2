@@ -89,9 +89,9 @@ type OrderMCUListWithItems struct {
 }
 
 func (OrderMCU) TableName() string {
-	return "adm_layanan.order_mcu"
+	return "erm.order_mcu"
 }
 
 func (OrderMCUItem) TableName() string {
-	return "adm_layanan.order_mcu_items"
+	return "erm.order_mcu_items"
 }

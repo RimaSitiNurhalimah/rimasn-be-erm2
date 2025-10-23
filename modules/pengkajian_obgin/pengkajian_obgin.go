@@ -158,15 +158,29 @@ type PengkajianObgin struct {
 	TanggalLaporan            string    `json:"tanggal_laporan" gorm:"type:date"`
 	JamLaporan                string    `json:"jam_laporan" gorm:"type:date"`
 	RiwayatPenyakitKeluargaLain string  `json:"riwayat_penyakit_keluarga_lain" gorm:"type:varchar(255)"`
-	JenisZatLain				string  `json:"jenis_zat_lain " gorm:"type:varchar(255)"`
+	JenisZatLain				string  `json:"jenis_zat_lain" gorm:"type:varchar(255)"`
 	RiwayatPekerjaanKet			string  `json:"riwayat_pekerjaan_ket" gorm:"type:varchar(255)"`
 	RiwayatAlergiLain			string  `json:"riwayat_alergi_lain" gorm:"type:varchar(255)"`
 	StatusEkonomiLain			string  `json:"status_ekonomi_lain" gorm:"type:varchar(255)"`
 	DiagnosaKhususLain			string  `json:"diagnosa_khusus_lain" gorm:"type:varchar(255)"`
 	DiagnosaKhususKet			string  `json:"diagnosa_khusus_ket" gorm:"type:varchar(255)"`
 	DisusunRencanaKebidanan		string  `json:"disusun_rencana_kebidanan" gorm:"type:varchar(255)"`
-	CreatedAt                 time.Time `json:"-" gorm:"autoCreateTime"`
-	UpdatedAt                 time.Time `json:"-" gorm:"autoUpdateTime"`
+	TanggalRujukanObs			string  `json:"tanggal_rujukan_obs" gorm:"type:date"`
+	JamRujukanObs			    string  `json:"jam_rujukan_obs" gorm:"type:date"`
+	RujukanTimTerapiGin			string  `json:"rujuk_tim_terapi_gizi_gin" gorm:"type:varchar(255)"`
+	TanggalRujukanGin			string  `json:"tanggal_rujukan_gin" gorm:"type:date"`
+	JamRujukanGin				string  `json:"jam_rujukan_gin" gorm:"type:date"`
+	RiwayatPenyakitKeluargaKet  string  `json:"riwayat_penyakit_keluarga_ket" gorm:"type:text"` 
+	RujukTimTerapiGiziObsetri   string  `json:"rujuk_tim_terapi_gizi_obsetri" gorm:"type:text"`
+	RujukTimTerapiGiziGinekologi string `json:"rujuk_tim_terapi_gizi_ginekologi" gorm:"type:text"`
+	SumberData                   string `json:"sumber_data" gorm:"type:varchar(255)"`
+	SumberDataLain				 string `json:"sumber_data_lain" gorm:"type:varchar(255)"`
+	Rujukan                      string `json:"rujukan" gorm:"type:varchar(255)"`
+	AsalRujukan                  string `json:"asal_rujukan" gorm:"type:varchar(255)"`
+	Rs                           string `json:"rs" gorm:"type:varchar(255)"`
+	DiagnosaRujukan              string `json:"diagnosa_rujukan" gorm:"type:varchar(255)"`
+	CreatedAt                    time.Time `json:"-" gorm:"autoCreateTime"`
+	UpdatedAt                    time.Time `json:"-" gorm:"autoUpdateTime"`
 }
 
 type PengkajianObginCreate struct {
@@ -323,14 +337,28 @@ type PengkajianObginCreate struct {
 	Prognosis                 string `json:"prognosis"`
 	TanggalLaporan            string `json:"tanggal_laporan"`
 	JamLaporan                string `json:"jam_laporan"`
-	RiwayatPenyakitKeluargaLain string    `json:"riwayat_penyakit_keluarga_lain"`
-	JenisZatLain				string    `json:"jenis_zat_lain"`
-	RiwayatPekerjaanKet			string    `json:"riwayat_pekerjaan_ket"`
-	RiwayatAlergiLain			string    `json:"riwayat_alergi_lain"`
-	StatusEkonomiLain			string    `json:"status_ekonomi_lain"`
-	DiagnosaKhususLain			string    `json:"diagnosa_khusus_lain"`
-	DiagnosaKhususKet			string    `json:"diagnosa_khusus_ket"`
-	DisusunRencanaKebidanan		string    `json:"disusun_rencana_kebidanan"`
+	RiwayatPenyakitKeluargaLain string  `json:"riwayat_penyakit_keluarga_lain"`
+	JenisZatLain				string  `json:"jenis_zat_lain"`
+	RiwayatPekerjaanKet			string  `json:"riwayat_pekerjaan_ket"`
+	RiwayatAlergiLain			string  `json:"riwayat_alergi_lain"`
+	StatusEkonomiLain			string  `json:"status_ekonomi_lain"`
+	DiagnosaKhususLain			string  `json:"diagnosa_khusus_lain"`
+	DiagnosaKhususKet			string  `json:"diagnosa_khusus_ket"`
+	DisusunRencanaKebidanan		string  `json:"disusun_rencana_kebidanan"`
+	TanggalRujukanObs			string  `json:"tanggal_rujukan_obs"`
+	JamRujukanObs			    string  `json:"jam_rujukan_obs"`
+	RujukanTimTerapiGin			string  `json:"rujuk_tim_terapi_gizi_gin"`
+	TanggalRujukanGin			string  `json:"tanggal_rujukan_gin"`
+	JamRujukanGin				string  `json:"jam_rujukan_gin"`
+	RiwayatPenyakitKeluargaKet  string  `json:"riwayat_penyakit_keluarga_ket"`
+	RujukTimTerapiGiziObsetri   string  `json:"rujuk_tim_terapi_gizi_obsetri"`
+	RujukTimTerapiGiziGinekologi string `json:"rujuk_tim_terapi_gizi_ginekologi"`
+	SumberData                   string `json:"sumber_data"`
+	SumberDataLain				 string `json:"sumber_data_lain"`
+	Rujukan                      string `json:"rujukan"`
+	AsalRujukan                  string `json:"asal_rujukan"`
+	Rs                           string `json:"rs"`
+	DiagnosaRujukan              string `json:"diagnosa_rujukan"`   
 }
 type PengkajianObginUpdate struct {
 	ID                        string `json:"id" binding:"required"`
@@ -487,12 +515,26 @@ type PengkajianObginUpdate struct {
 	Prognosis                 string `json:"prognosis"`
 	TanggalLaporan            string `json:"tanggal_laporan"`
 	JamLaporan                string `json:"jam_laporan"`
-	RiwayatPenyakitKeluargaLain string    `json:"riwayat_penyakit_keluarga_lain"`
-	JenisZatLain				string    `json:"jenis_zat_lain"`
-	RiwayatPekerjaanKet			string    `json:"riwayat_pekerjaan_ket"`
-	RiwayatAlergiLain			string    `json:"riwayat_alergi_lain"`
-	StatusEkonomiLain			string    `json:"status_ekonomi_lain"`
-	DiagnosaKhususLain			string    `json:"diagnosa_khusus_lain"`
-	DiagnosaKhususKet			string    `json:"diagnosa_khusus_ket"`
-	DisusunRencanaKebidanan		string    `json:"disusun_rencana_kebidanan"`
+	RiwayatPenyakitKeluargaLain string  `json:"riwayat_penyakit_keluarga_lain"`
+	JenisZatLain				string  `json:"jenis_zat_lain"`
+	RiwayatPekerjaanKet			string  `json:"riwayat_pekerjaan_ket"`
+	RiwayatAlergiLain			string  `json:"riwayat_alergi_lain"`
+	StatusEkonomiLain			string  `json:"status_ekonomi_lain"`
+	DiagnosaKhususLain			string  `json:"diagnosa_khusus_lain"`
+	DiagnosaKhususKet			string  `json:"diagnosa_khusus_ket"`
+	DisusunRencanaKebidanan		string  `json:"disusun_rencana_kebidanan"`
+	TanggalRujukanObs			string  `json:"tanggal_rujukan_obs"`
+	JamRujukanObs			    string  `json:"jam_rujukan_obs"`
+	RujukanTimTerapiGin			string  `json:"rujuk_tim_terapi_gizi_gin"`
+	TanggalRujukanGin			string  `json:"tanggal_rujukan_gin"`
+	JamRujukanGin				string  `json:"jam_rujukan_gin"`
+	RiwayatPenyakitKeluargaKet  string  `json:"riwayat_penyakit_keluarga_ket"`
+	RujukTimTerapiGiziObsetri   string  `json:"rujuk_tim_terapi_gizi_obsetri"`
+	RujukTimTerapiGiziGinekologi string `json:"rujuk_tim_terapi_gizi_ginekologi"`
+	SumberData                   string `json:"sumber_data"`
+	SumberDataLain				 string `json:"sumber_data_lain"`
+	Rujukan                      string `json:"rujukan"`
+	AsalRujukan                  string `json:"asal_rujukan"`
+	Rs                           string `json:"rs"`
+	DiagnosaRujukan              string `json:"diagnosa_rujukan"`     
 }

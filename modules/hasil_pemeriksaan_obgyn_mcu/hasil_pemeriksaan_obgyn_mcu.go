@@ -22,6 +22,7 @@ type HasilPemeriksaanObgynMcu struct {
 	HasilPemeriksaan string    `json:"hasil_pemeriksaan" gorm:"type:varchar(225)"`
 	Kesimpulan       string    `json:"kesimpulan" gorm:"type:varchar(225)"`
 	Tanggal          string    `json:"tanggal" gorm:"type:varchar(225)"`
+	HasilUmumMcu     string    `json:"hasil_umum_mcu" gorm:"type:varchar(225)"`
 	CreatedAt        time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt        time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -43,6 +44,7 @@ type HasilPemeriksaanObgynMcuCreate struct {
 	HasilPemeriksaan string `json:"hasil_pemeriksaan"`
 	Kesimpulan       string `json:"kesimpulan"`
 	Tanggal          string `json:"tanggal"`
+	HasilUmumMcu     string `json:"hasil_umum_mcu"`
 }
 
 type HasilPemeriksaanObgynMcuUpdate struct {
@@ -63,4 +65,5 @@ type HasilPemeriksaanObgynMcuUpdate struct {
 	HasilPemeriksaan string `json:"hasil_pemeriksaan"`
 	Kesimpulan       string `json:"kesimpulan"`
 	Tanggal          string `json:"tanggal"`
+	HasilUmumMcu     string `json:"hasil_umum_mcu"`
 }

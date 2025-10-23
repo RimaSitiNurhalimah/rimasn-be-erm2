@@ -19,13 +19,13 @@ import (
 	"be-erm/modules/askep_hemodialisa"
 	assesmenawalmedis "be-erm/modules/assesmen_awal_medis"
 	assesmenawalrehabmedis "be-erm/modules/assesmen_awal_rehab_medis"
+	barthelindeksmcu "be-erm/modules/barthel_indeks_mcu"
 	berkasdigital "be-erm/modules/berkas_digital"
 	billingbarang "be-erm/modules/billing_barang"
 	billingrekammedis "be-erm/modules/billing_rekam_medik"
 	billingremun "be-erm/modules/billing_remun"
 	billingsarana "be-erm/modules/billing_sarana"
 	blankorujukanrsLainJantung "be-erm/modules/blanko_rujukan_rs_lain_jantung"
-	barthelindeksmcu "be-erm/modules/barthel_indeks_mcu"
 	catatan_edukasi "be-erm/modules/catatan_edukasi_gizi"
 	catatanedukasiterintegrasipasien "be-erm/modules/catatan_edukasi_terintegrasi_pasien"
 	catatankegiatanpasieninstalasiradioterapi "be-erm/modules/catatan_kegiatan_pasien_instalasi_radioterapi"
@@ -143,6 +143,7 @@ import (
 	pasienrawatinap "be-erm/modules/pasien_rawat_inap"
 	"be-erm/modules/pasien_rawat_jalan"
 	pasienrehabilitasimedis "be-erm/modules/pasien_rehabilitasi_medis"
+	pemeriksaanklinisneuorologimcu "be-erm/modules/pemeriksaan_klinis_neuorologi_mcu"
 	pemeriksaanlabmkmcu "be-erm/modules/pemeriksaan_lab_mk_mcu"
 	pengkajiananak "be-erm/modules/pengkajian_anak"
 	pengkajianawalhemodialisa "be-erm/modules/pengkajian_awal_hemodialisa"
@@ -165,12 +166,11 @@ import (
 	statusanestesijantung "be-erm/modules/status_anestesi_jantung"
 	statuspasieninstalasiRadioterapi "be-erm/modules/status_pasien_instalasi_radioterapi"
 	suratketeranganhasilpemeriksaanmatamcu "be-erm/modules/surat_keterangan_hasil_pemeriksaan_mata_mcu"
+	suratketeranganscreeningtbanakmcu "be-erm/modules/surat_keterangan_screening_tb_anak_mcu"
 	suratkontrol "be-erm/modules/surat_kontrol"
 	suratmasukkeperawatan "be-erm/modules/surat_masuk_keperawatan"
 	suratpemeriksaanmata "be-erm/modules/surat_pemeriksaan_mata"
 	suratpengembalianpasienselesairadiasi "be-erm/modules/surat_pengembalian_pasien_selesai_radiasi"
-	suratketeranganscreeningtbanakmcu "be-erm/modules/surat_keterangan_screening_tb_anak_mcu"
-	pemeriksaanklinisneuorologimcu "be-erm/modules/pemeriksaan_klinis_neuorologi_mcu"
 	"be-erm/modules/tindakan"
 	tindakan_perawat_v01 "be-erm/modules/tindakan_perawat_v01"
 	triase_v01 "be-erm/modules/triase_v01"
@@ -306,7 +306,7 @@ func (m *modules) Init() {
 	edukasi_pasien.NewEdukasiPasienServer(api, m.db).Init()
 	skrining_risiko_malnutrisi.NewSkriningRisikoMalnutrisiServer(api, m.db).Init()
 	suratpemeriksaanmata.NewSuratPemeriksaanMataServer(api, m.db).Init()
-	permintaan_makanan.NewPermintaanMakananServer(api, m.db).Init()
+	permintaan_makanan.NewPermintaanMakananServer(api, m.db, m.nc).Init()
 	laporan_icd_10.NewLaporanIcd10Server(api, m.db, m.config).Init()
 	pengkajianobgin.NewPengkajianObginServer(api, m.db).Init()
 	pengkajianrawatjalanmata.NewPengkajianRawatJalanMataServer(api, m.db, m.nc).Init()

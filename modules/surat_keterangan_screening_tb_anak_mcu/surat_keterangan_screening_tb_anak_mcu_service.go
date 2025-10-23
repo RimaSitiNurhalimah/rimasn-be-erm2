@@ -13,7 +13,7 @@ type SuratKeteranganScreeningTBAnakMCUService interface {
 	Update(input SuratKeteranganScreeningTBAnakMCUUpdate) (*SuratKeteranganScreeningTBAnakMCU, error)
 	Delete(id string) error
 	GetByID(id string) (*SuratKeteranganScreeningTBAnakMCU, error)
-	GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string) ([]SuratKeteranganScreeningTBAnakMCU, int64, error)
+	GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string, idItem string) ([]SuratKeteranganScreeningTBAnakMCU, int64, error)
 }
 
 type suratKeteranganScreeningTBAnakMCUService struct {
@@ -74,7 +74,7 @@ func (s *suratKeteranganScreeningTBAnakMCUService) GetByID(id string) (*SuratKet
 }
 
 // GET LIST
-func (s *suratKeteranganScreeningTBAnakMCUService) GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string) ([]SuratKeteranganScreeningTBAnakMCU, int64, error) {
+func (s *suratKeteranganScreeningTBAnakMCUService) GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string, idItem string) ([]SuratKeteranganScreeningTBAnakMCU, int64, error) {
 	var list []SuratKeteranganScreeningTBAnakMCU
 	var totalRow int64
 
@@ -90,13 +90,18 @@ func (s *suratKeteranganScreeningTBAnakMCUService) GetList(limit int64, offset i
 		query = query.Where("no_registrasi = ?", noRegistrasi)
 	}
 
-	if search != "" {
-		searchQuery := "%" + strings.ToLower(search) + "%"
-		query = query.Where(
-			"LOWER(no_rm) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_registrasi) LIKE ?",
-			searchQuery, searchQuery, searchQuery,
-		)
-	}
+	if idItem != "" {
+    query = query.Where("id_item = ?", idItem)
+}
+
+if search != "" {
+    searchQuery := "%" + strings.ToLower(search) + "%"
+    query = query.Where(
+        "LOWER(no_rm) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_registrasi) LIKE ?",
+        searchQuery, searchQuery, searchQuery,
+    )
+}
+
 
 	countQuery := query.Session(&gorm.Session{})
 	if err := countQuery.Count(&totalRow).Error; err != nil {

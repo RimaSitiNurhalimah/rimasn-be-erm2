@@ -55,8 +55,8 @@ func (c *hasilPemeriksaanBedahMcuController) Create(ctx *gin.Context) {
 		NoRegistrasi:      input.NoRegistrasi,
 		KdPetugasMedis:    input.KdPetugasMedis,
 		TglLahir:          input.TglLahir,
-		JenisKelamin:     input.JenisKelamin,
-		KdJenisKelamin:   input.KdJenisKelamin,
+		JenisKelamin:      input.JenisKelamin,
+		KdJenisKelamin:    input.KdJenisKelamin,
 		IdItem:            input.IdItem,
 		HaemoroidInterna:  input.HaemoroidInterna,
 		StrikturProlaps:   input.StrikturProlaps,
@@ -74,6 +74,7 @@ func (c *hasilPemeriksaanBedahMcuController) Create(ctx *gin.Context) {
 		ExtremitasBawah:   input.ExtremitasBawah,
 		XBeen:             input.XBeen,
 		OBeen:             input.OBeen,
+		HasilUmumMcu:      input.HasilUmumMcu,
 	}
 
 	if err := c.service.Create(newData); err != nil {
@@ -120,6 +121,7 @@ func (c *hasilPemeriksaanBedahMcuController) GetList(ctx *gin.Context) {
 	noRm := ctx.DefaultQuery("no_rm", "")
 	noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
 	tanggal := ctx.DefaultQuery("tanggal", "")
+	idItem := ctx.DefaultQuery("id_item", "")
 
 	limit, _ := strconv.ParseInt(limitStr, 10, 64)
 	offset, _ := strconv.ParseInt(offsetStr, 10, 64)
@@ -132,7 +134,7 @@ func (c *hasilPemeriksaanBedahMcuController) GetList(ctx *gin.Context) {
 		page = 1
 	}
 
-	result, totalRow := c.service.GetList(limit, offset, page, sort, order, search, nama, noRm, tanggal, noRegistrasi)
+	result, totalRow := c.service.GetList(limit, offset, page, sort, order, search, nama, noRm, tanggal, noRegistrasi, idItem)
 
 	ctx.JSON(http.StatusOK, ListRespon{
 		TotalRow: totalRow,
@@ -189,6 +191,7 @@ func (c *hasilPemeriksaanBedahMcuController) Update(ctx *gin.Context) {
 	existingData.ExtremitasBawah = input.ExtremitasBawah
 	existingData.XBeen = input.XBeen
 	existingData.OBeen = input.OBeen
+	existingData.HasilUmumMcu = input.HasilUmumMcu
 
 	if err := c.service.Update(existingData); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal memperbarui data: " + err.Error()})

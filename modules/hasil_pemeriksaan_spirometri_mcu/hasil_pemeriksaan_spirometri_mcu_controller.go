@@ -31,7 +31,7 @@ func (c *HasilPemeriksaanSpirometriMCUController) Create(ctx *gin.Context) {
 	data := HasilPemeriksaanSpirometriMCU{
 		ID:                input.ID,
 		NoRM:              input.NoRM,
-		IdItemMCU:         input.IdItemMCU,
+		IdItem:            input.IdItem,
 		NoRegistrasi:      input.NoRegistrasi,
 		Nama:              input.Nama,
 	    JenisKelamin:      input.JenisKelamin,        
@@ -55,6 +55,7 @@ func (c *HasilPemeriksaanSpirometriMCUController) Create(ctx *gin.Context) {
 		NamaPetugasMedis:  input.NamaPetugasMedis,    
 	    TipePetugasMedis:  input.TipePetugasMedis,
 	    KdPetugasMedis:    input.KdPetugasMedis,
+		HasilUmumMCU:      input.HasilUmumMCU,
 		CreatedAt:         time.Now(),
 		UpdatedAt:         time.Now(),
 	}
@@ -141,8 +142,9 @@ func (c *HasilPemeriksaanSpirometriMCUController) GetList(ctx *gin.Context) {
 	noRm := ctx.DefaultQuery("no_rm", "")
 	sort := ctx.DefaultQuery("sort", "")
 	order := ctx.DefaultQuery("order", "")
+	idItem := ctx.DefaultQuery("id_item", "")
 
-	data, totalData, err := c.service.GetList(limit, offset, page, search, noRegistrasi, noRm, sort, order)
+	data, totalData, err := c.service.GetList(limit, offset, page, search, noRegistrasi, noRm, sort, order, idItem)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{
 			"error": err.Error(),

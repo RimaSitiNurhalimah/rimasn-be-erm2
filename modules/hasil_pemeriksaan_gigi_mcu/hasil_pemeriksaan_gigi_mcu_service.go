@@ -12,7 +12,7 @@ import (
 type HasilPemeriksaanGigiMcuService interface {
 	Create(data *HasilPemeriksaanGigiMcu) error
 	GetByID(id string) (*HasilPemeriksaanGigiMcu, error)
-	GetList(limit int64, offset int64, page int64, sort string, order string, search string, namaLengkap string, noRm string, tanggal string, noRegistrasi string) ([]HasilPemeriksaanGigiMcu, int64)
+	GetList(limit int64, offset int64, page int64, sort string, order string, search string, namaLengkap string, noRm string, tanggal string, noRegistrasi string, idItem string) ([]HasilPemeriksaanGigiMcu, int64)
 	Update(data *HasilPemeriksaanGigiMcu) error
 	Delete(id string) error
 }
@@ -31,7 +31,7 @@ func NewHasilPemeriksaanGigiMcuService(db *gorm.DB, nc *nats.Conn) HasilPemeriks
 
 // Create
 func (s *hasilPemeriksaanGigiMcuService) Create(data *HasilPemeriksaanGigiMcu) error {
-	// Validasi duplikat (optional, bisa kamu aktifkan jika butuh)
+	// Validasi duplikat (optional, aktifkan jika dibutuhkan)
 	// var existing HasilPemeriksaanGigiMcu
 	// if err := s.db.Table("erm.hasil_pemeriksaan_gigi_mcu").
 	//     Where("no_registrasi = ? AND tanggal = ?", data.NoRegistrasi, data.Tanggal).
@@ -57,7 +57,7 @@ func (s *hasilPemeriksaanGigiMcuService) GetByID(id string) (*HasilPemeriksaanGi
 }
 
 // GetList
-func (s *hasilPemeriksaanGigiMcuService) GetList(limit int64, offset int64, page int64, sort string, order string, search string, namaLengkap string, noRm string, tanggal string, noRegistrasi string) ([]HasilPemeriksaanGigiMcu, int64) {
+func (s *hasilPemeriksaanGigiMcuService) GetList(limit int64, offset int64, page int64, sort string, order string, search string, namaLengkap string, noRm string, tanggal string, noRegistrasi string, idItem string) ([]HasilPemeriksaanGigiMcu, int64) {
 	var list []HasilPemeriksaanGigiMcu
 	var total int64
 
@@ -66,8 +66,8 @@ func (s *hasilPemeriksaanGigiMcuService) GetList(limit int64, offset int64, page
 	if search != "" {
 		searchQuery := "%" + strings.ToLower(search) + "%"
 		query = query.Where(
-			"LOWER(id) LIKE ? OR LOWER(nama_lengkap) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(tanggal) LIKE ? OR LOWER(no_registrasi) LIKE ?",
-			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery,
+			"LOWER(id) LIKE ? OR LOWER(nama_lengkap) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(tanggal) LIKE ? OR LOWER(id_item) LIKE ? OR LOWER(no_registrasi) LIKE ?",
+			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery, searchQuery,
 		)
 	}
 
@@ -77,6 +77,10 @@ func (s *hasilPemeriksaanGigiMcuService) GetList(limit int64, offset int64, page
 
 	if tanggal != "" {
 		query = query.Where("tanggal = ?", tanggal)
+	}
+
+	if idItem != "" {
+		query = query.Where("id_item = ?", idItem)
 	}
 
 	if noRm != "" && noRegistrasi != "" {
@@ -95,7 +99,7 @@ func (s *hasilPemeriksaanGigiMcuService) GetList(limit int64, offset int64, page
 
 	if sort != "" {
 		allowedFields := map[string]bool{
-			"id": true, "nama_lengkap": true, "no_rm": true, "tanggal": true, "no_registrasi": true,
+			"id": true, "nama_lengkap": true, "no_rm": true, "tanggal": true, "no_registrasi": true, "id_item": true,
 		}
 		if allowedFields[sort] {
 			if order != "desc" {
@@ -126,7 +130,7 @@ func (s *hasilPemeriksaanGigiMcuService) GetList(limit int64, offset int64, page
 // Update
 func (s *hasilPemeriksaanGigiMcuService) Update(hasil *HasilPemeriksaanGigiMcu) error {
 	if err := s.db.Model(&HasilPemeriksaanGigiMcu{}).Where("id = ?", hasil.ID).Updates(hasil).Error; err != nil {
-		return fmt.Errorf("gagal memperbarui HasilPemeriksaanGigiMcuService: %v", err)
+		return fmt.Errorf("gagal memperbarui HasilPemeriksaanGigiMcu: %v", err)
 	}
 	return nil
 }

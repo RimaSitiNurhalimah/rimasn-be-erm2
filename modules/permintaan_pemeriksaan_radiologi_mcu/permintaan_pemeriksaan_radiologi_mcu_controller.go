@@ -136,6 +136,7 @@ func (c *permintaanPemeriksaanRadiologiMCUController) Create(ctx *gin.Context) {
 		UriumAtauKrentinin:         input.UriumAtauKrentinin,
 		TandaTanganDokterPengirim:  input.TandaTanganDokterPengirim,
 		KdDokterPengirim:           input.KdDokterPengirim,
+		HasilUmumMCU:               input.HasilUmumMCU,
 		CreatedAt:                  time.Now(),
 		UpdatedAt:                  time.Now(),
 	}
@@ -224,8 +225,9 @@ func (c *permintaanPemeriksaanRadiologiMCUController) GetList(ctx *gin.Context) 
 	noRm := ctx.DefaultQuery("no_rm", "")
 	sort := ctx.DefaultQuery("sort", "")
 	order := ctx.DefaultQuery("order", "")
+	idItem := ctx.DefaultQuery("id_item", "")
 
-	data, totalData, err := c.service.GetList(limit, offset, page, search, noRegistrasi, noRm, sort, order)
+	data, totalData, err := c.service.GetList(limit, offset, page, search, noRegistrasi, noRm, sort, order, idItem)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return

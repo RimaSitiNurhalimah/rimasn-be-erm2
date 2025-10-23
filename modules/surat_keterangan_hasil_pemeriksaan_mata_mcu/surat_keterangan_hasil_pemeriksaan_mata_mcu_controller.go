@@ -50,6 +50,7 @@ func (c *suratKeteranganHasilPemeriksaanMataMCUController) Create(ctx *gin.Conte
 		KdPetugasMedis:         input.KdPetugasMedis,
 		NamaPetugasMedis:       input.NamaPetugasMedis,
 		TipePetugasMedis:       input.TipePetugasMedis,
+		HasilUmumMCU:           input.HasilUmumMCU,
 		CreatedAt:              time.Now(),
 		UpdatedAt:              time.Now(),
 	}
@@ -76,8 +77,34 @@ func (c *suratKeteranganHasilPemeriksaanMataMCUController) Update(ctx *gin.Conte
 		})
 		return
 	}
+	data := SuratKeteranganHasilPemeriksaanMataMCU{
+		ID:                     input.ID, // gunakan ID dari input agar update berdasarkan ID lama
+		NoRegistrasi:           input.NoRegistrasi,
+		IdItem:                 input.IdItem,
+		NoRm:                   input.NoRm,
+		Nama:                   input.Nama,
+		JenisKelamin:           input.JenisKelamin,
+		KdJenisKelamin:         input.KdJenisKelamin,
+		Umur:                   input.Umur,
+		Alamat:                 input.Alamat,
+		UntukKeperluan:         input.UntukKeperluan,
+		VisusOD:                input.VisusOD,
+		VisusOS:                input.VisusOS,
+		PenglihatanWarna:       input.PenglihatanWarna,
+		Catatan:                input.Catatan,
+		Kesimpulan:             input.Kesimpulan,
+		TempatTandaTangan:      input.TempatTandaTangan,
+		TanggalPemeriksaan:     input.TanggalPemeriksaan,
+		TtdDokterSpesialisMata: input.TtdDokterSpesialisMata,
+		KdDokterSpesialisMata:  input.KdDokterSpesialisMata,
+		KdPetugasMedis:         input.KdPetugasMedis,
+		NamaPetugasMedis:       input.NamaPetugasMedis,
+		TipePetugasMedis:       input.TipePetugasMedis,
+		HasilUmumMCU:           input.HasilUmumMCU,
+		UpdatedAt:              time.Now(), // updated timestamp
+	}
 
-	updatedData, err := c.service.Update(input)
+	updatedData, err := c.service.Update(data)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
@@ -88,6 +115,7 @@ func (c *suratKeteranganHasilPemeriksaanMataMCUController) Update(ctx *gin.Conte
 		"data":    updatedData,
 	})
 }
+
 
 // DELETE
 func (c *suratKeteranganHasilPemeriksaanMataMCUController) Delete(ctx *gin.Context) {
@@ -138,8 +166,9 @@ func (c *suratKeteranganHasilPemeriksaanMataMCUController) GetList(ctx *gin.Cont
 	noRm := ctx.DefaultQuery("no_rm", "")
 	sort := ctx.DefaultQuery("sort", "")
 	order := ctx.DefaultQuery("order", "")
+	idItem := ctx.DefaultQuery("id_item", "")
 
-	data, totalData, err := c.service.GetList(limit, offset, page, search, noRegistrasi, noRm, sort, order)
+	data, totalData, err := c.service.GetList(limit, offset, page, search, noRegistrasi, noRm, sort, order, idItem)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return

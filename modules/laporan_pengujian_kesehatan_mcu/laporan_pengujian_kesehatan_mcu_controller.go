@@ -176,6 +176,7 @@ func (c *LaporanPengujianKesehatanMCUController) Create(ctx *gin.Context) {
 	TanggalDibuat:               input.TanggalDibuat,
 	DokterSpesialisJantung:      input.DokterSpesialisJantung,
 	KdDokter:                    input.KdDokter,
+	HasilUmumMCU:                input.HasilUmumMCU,
 	CreatedAt:                   time.Now(),
 	UpdatedAt:                   time.Now(),
 }
@@ -264,8 +265,9 @@ func (c *LaporanPengujianKesehatanMCUController) GetList(ctx *gin.Context) {
 	noRm := ctx.DefaultQuery("no_rm", "")
 	sort := ctx.DefaultQuery("sort", "")
 	order := ctx.DefaultQuery("order", "")
+	idItem := ctx.DefaultQuery("id_item", "")
 
-	data, totalData, err := c.service.GetList(limit, offset, page, search, noRegistrasi, noRm, sort, order)
+	data, totalData, err := c.service.GetList(limit, offset, page, search, noRegistrasi, noRm, sort, order, idItem)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{
 			"error": err.Error(),

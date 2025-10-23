@@ -88,6 +88,7 @@ func (c *permintaanPemeriksaanSitologiMcuControllerStruct) Create(ctx *gin.Conte
 		DiagnosaKlinik:                   input.DiagnosaKlinik,
 		KeteranganKlinik:                 input.KeteranganKlinik,
 		HasilPemeriksaanPenunjangLainnya: input.HasilPemeriksaanPenunjangLainnya,
+		HasilUmumMcu:                     input.HasilUmumMcu,
 	}
 
 	if err := c.service.Create(newData); err != nil {
@@ -132,6 +133,7 @@ func (c *permintaanPemeriksaanSitologiMcuControllerStruct) GetList(ctx *gin.Cont
 	noRm := ctx.DefaultQuery("no_rm", "")
 	noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
 	tanggal := ctx.DefaultQuery("tanggal", "")
+	idItem := ctx.DefaultQuery("id_item", "")
 
 	limit, _ := strconv.ParseInt(limitStr, 10, 64)
 	offset, _ := strconv.ParseInt(offsetStr, 10, 64)
@@ -144,7 +146,7 @@ func (c *permintaanPemeriksaanSitologiMcuControllerStruct) GetList(ctx *gin.Cont
 		page = 1
 	}
 
-	result, totalRow := c.service.GetList(limit, offset, page, sort, order, search, namaPasien, noRm, tanggal, noRegistrasi)
+	result, totalRow := c.service.GetList(limit, offset, page, sort, order, search, namaPasien, noRm, tanggal, noRegistrasi, idItem)
 
 	ctx.JSON(http.StatusOK, ListRespon{
 		TotalRow: totalRow,
@@ -207,6 +209,7 @@ func (c *permintaanPemeriksaanSitologiMcuControllerStruct) Update(ctx *gin.Conte
 	existingData.DiagnosaKlinik = input.DiagnosaKlinik
 	existingData.KeteranganKlinik = input.KeteranganKlinik
 	existingData.HasilPemeriksaanPenunjangLainnya = input.HasilPemeriksaanPenunjangLainnya
+	existingData.HasilUmumMcu = input.HasilUmumMcu
 
 	if err := c.service.Update(existingData); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal memperbarui data: " + err.Error()})

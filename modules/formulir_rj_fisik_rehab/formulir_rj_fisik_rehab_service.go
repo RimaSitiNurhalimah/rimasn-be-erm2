@@ -14,7 +14,7 @@ type LayananKedokteranFisikDanRehabilitasiMcuService interface {
 	Update(input LayananKedokteranFisikDanRehabilitasiMcu) (*LayananKedokteranFisikDanRehabilitasiMcu, error)
 	Delete(id string) error
 	GetByID(id string) (*LayananKedokteranFisikDanRehabilitasiMcu, error)
-	GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string) ([]LayananKedokteranFisikDanRehabilitasiMcu, int64, error)
+	GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string, idItem string) ([]LayananKedokteranFisikDanRehabilitasiMcu, int64, error)
 }
 
 // layananKedokteranFisikDanRehabilitasiMcuService is the concrete implementation.
@@ -72,7 +72,7 @@ func (s *layananKedokteranFisikDanRehabilitasiMcuService) GetByID(id string) (*L
 }
 
 // GET LIST
-func (s *layananKedokteranFisikDanRehabilitasiMcuService) GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string,) ([]LayananKedokteranFisikDanRehabilitasiMcu, int64, error) {
+func (s *layananKedokteranFisikDanRehabilitasiMcuService) GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string, idItem string) ([]LayananKedokteranFisikDanRehabilitasiMcu, int64, error) {
 	var list []LayananKedokteranFisikDanRehabilitasiMcu
 	var totalRow int64
 
@@ -88,13 +88,18 @@ func (s *layananKedokteranFisikDanRehabilitasiMcuService) GetList(limit int64, o
 		query = query.Where("no_registrasi = ?", noRegistrasi)
 	}
 
-	if search != "" {
-		searchQuery := "%" + strings.ToLower(search) + "%"
-		query = query.Where(
-			"LOWER(no_rm) LIKE ? OR LOWER(nama_pasien) LIKE ? OR LOWER(no_registrasi) LIKE ?",
-			searchQuery, searchQuery, searchQuery,
-		)
-	}
+	if idItem != "" {
+    query = query.Where("id_item = ?", idItem)
+}
+
+if search != "" {
+    searchQuery := "%" + strings.ToLower(search) + "%"
+    query = query.Where(
+        "LOWER(no_rm) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_registrasi) LIKE ?",
+        searchQuery, searchQuery, searchQuery,
+    )
+}
+
 
 	countQuery := query.Session(&gorm.Session{})
 	if err := countQuery.Count(&totalRow).Error; err != nil {

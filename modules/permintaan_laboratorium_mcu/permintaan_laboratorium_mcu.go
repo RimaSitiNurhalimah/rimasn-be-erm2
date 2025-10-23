@@ -38,6 +38,7 @@ type PermintaanLaboratoriumMcu struct {
 	Phs                    string    `json:"phs" gorm:"type:varchar(225)"`
 	ImunologiLain          string    `json:"imunologi_lain" gorm:"type:varchar(225)"`
 	PenandaTumor           string    `json:"penanda_tumor" gorm:"type:varchar(225)"`
+	HasilUmumMcu           string    `json:"hasil_umum_mcu" gorm:"type:varchar(225)"`
 	CreatedAt              time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt              time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -75,6 +76,7 @@ type PermintaanLaboratoriumMcuCreate struct {
 	Phs                    string `json:"phs"`
 	ImunologiLain          string `json:"imunologi_lain"`
 	PenandaTumor           string `json:"penanda_tumor"`
+	HasilUmumMcu           string `json:"hasil_umum_mcu"`
 }
 
 type PermintaanLaboratoriumMcuUpdate struct {
@@ -111,4 +113,5 @@ type PermintaanLaboratoriumMcuUpdate struct {
 	Phs                    string `json:"phs"`
 	ImunologiLain          string `json:"imunologi_lain"`
 	PenandaTumor           string `json:"penanda_tumor"`
+	HasilUmumMcu           string `json:"hasil_umum_mcu"`
 }

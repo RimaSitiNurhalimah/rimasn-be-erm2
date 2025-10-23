@@ -13,7 +13,7 @@ type HasilPemeriksaanEKGMCUService interface {
 	Update(input HasilPemeriksaanEKGMCUUpdate) (*HasilPemeriksaanEKGMCU, error)
 	Delete(id string) error
 	GetByID(id string) (*HasilPemeriksaanEKGMCU, error)
-	GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string) ([]HasilPemeriksaanEKGMCU, int64, error)
+	GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string, idItem string) ([]HasilPemeriksaanEKGMCU, int64, error)
 }
 
 type hasilPemeriksaanEKGMCUService struct {
@@ -69,7 +69,7 @@ func (s *hasilPemeriksaanEKGMCUService) GetByID(id string) (*HasilPemeriksaanEKG
 }
 
 // GET LIST
-func (s *hasilPemeriksaanEKGMCUService) GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string) (
+func (s *hasilPemeriksaanEKGMCUService) GetList(limit int64, offset int64, page int64, search string, noRegistrasi string, noRm string, sort string, order string, idItem string) (
 	[]HasilPemeriksaanEKGMCU, int64, error) {
 
 	var list []HasilPemeriksaanEKGMCU
@@ -87,13 +87,18 @@ func (s *hasilPemeriksaanEKGMCUService) GetList(limit int64, offset int64, page 
 		query = query.Where("no_registrasi = ?", noRegistrasi)
 	}
 
-	if search != "" {
-		searchQuery := "%" + strings.ToLower(search) + "%"
-		query = query.Where(
-			"LOWER(no_rm) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_registrasi) LIKE ?",
-			searchQuery, searchQuery, searchQuery,
-		)
-	}
+	if idItem != "" {
+    query = query.Where("id_item = ?", idItem)
+}
+
+if search != "" {
+    searchQuery := "%" + strings.ToLower(search) + "%"
+    query = query.Where(
+        "LOWER(no_rm) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_registrasi) LIKE ?",
+        searchQuery, searchQuery, searchQuery,
+    )
+}
+
 
 	countQuery := query.Session(&gorm.Session{})
 	if err := countQuery.Count(&totalRow).Error; err != nil {

@@ -18,6 +18,8 @@ type CatatanPerkembanganPasienTerintegrasi struct {
 	TanggalJam                          string    `json:"tanggal_jam" gorm:"type:varchar(255)"`
 	Profesi                             string    `json:"profesi" gorm:"type:varchar(255)"`
 	HasilPemeriksaanDenganTargetTerukur string    `json:"hasil_pemeriksaan_dengan_target_terukur" gorm:"type:varchar(255)"`
+	IntruksiTenagaKesehatan             string    `json:"intruksi_tenaga_kesehatan" gorm:"type:varchar(255)"`
+	VerifikasiDpjp                      string    `json:"verifikasi_dpjp" gorm:"type:varchar(255)"`
 	CreatedAt                           time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt                           time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -35,6 +37,8 @@ type CatatanPerkembanganPasienTerintegrasiCreate struct {
 	TanggalJam                          string `json:"tanggal_jam"`
 	Profesi                             string `json:"profesi"`
 	HasilPemeriksaanDenganTargetTerukur string `json:"hasil_pemeriksaan_dengan_target_terukur"`
+	IntruksiTenagaKesehatan             string `json:"intruksi_tenaga_kesehatan"`
+	VerifikasiDpjp                      string `json:"verifikasi_dpjp"`
 }
 
 type CatatanPerkembanganPasienTerintegrasiUpdate struct {
@@ -51,4 +55,6 @@ type CatatanPerkembanganPasienTerintegrasiUpdate struct {
 	TanggalJam                          string `json:"tanggal_jam"`
 	Profesi                             string `json:"profesi"`
 	HasilPemeriksaanDenganTargetTerukur string `json:"hasil_pemeriksaan_dengan_target_terukur"`
+	IntruksiTenagaKesehatan             string `json:"intruksi_tenaga_kesehatan"`
+	VerifikasiDpjp                      string `json:"verifikasi_dpjp"`
 }

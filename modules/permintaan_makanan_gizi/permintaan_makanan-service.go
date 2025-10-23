@@ -1,10 +1,13 @@
 package permintaan_makanan
 
 import (
+	"encoding/json"
+	"errors"
 	"fmt"
 	"strings"
 	"time"
 
+	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
 )
 
@@ -18,20 +21,24 @@ type PermintaanMakananService interface {
 	CreatePasien(data *PasienPermintaanGiziCreate) (*PasienPermintaanGizi, error)
 	UpdatePasien(id string, data *PasienPermintaanGiziUpdate) (*PasienPermintaanGizi, error)
 	DeletePasien(nomorOrder string) error
-	GetListPasien(limit, offset, page int, noRM string, search string) ([]PasienPermintaanGizi, int64, error)
+	GetListPasien(limit, offset, page int, noRM string, noRegistrasi string, search string) ([]PasienPermintaanGizi, int64, error)
 	GetPasienByID(id string) (*PasienPermintaanGizi, error)
 	GetPasienByNomorOrder(nomorOrder string) (*PasienPermintaanGizi, error)
 	GetPasienByNoRM(noRM string) ([]PasienPermintaanGizi, error)
 	GetPasienByNoRegistrasi(noRegistrasi string) ([]PasienPermintaanGizi, error)
+	GetListWithPasien(limit, offset, page int, ruangRawat string, search string, kdpetugasmedis int64, noRegistrasi string) ([]PermintaanMakananWithPasien, int64, error)
+	PublishPermintaanMakanan(nomorOrder string) error
 }
 
 type permintaanMakananService struct {
 	db *gorm.DB
+	nc *nats.Conn
 }
 
-func NewPermintaanMakananService(db *gorm.DB) PermintaanMakananService {
+func NewPermintaanMakananService(db *gorm.DB, nc *nats.Conn) PermintaanMakananService {
 	return &permintaanMakananService{
 		db: db,
+		nc: nc,
 	}
 }
 
@@ -52,6 +59,7 @@ func (s *permintaanMakananService) Create(input *PermintaanMakananCreate) (*Perm
 	permintaan := &PermintaanMakanan{
 		NomorOrder:       nomorOrder,
 		Tanggal:          input.Tanggal,
+		KDRuangRawat:     input.KDRuangRawat,
 		RuangRawat:       input.RuangRawat,
 		Kapasitas:        input.Kapasitas,
 		TanggalCetak:     input.TanggalCetak,
@@ -77,6 +85,7 @@ func (s *permintaanMakananService) Update(nomorOrder string, input *PermintaanMa
 	}
 
 	permintaan.Tanggal = input.Tanggal
+	permintaan.KDRuangRawat = input.KDRuangRawat
 	permintaan.RuangRawat = input.RuangRawat
 	permintaan.Kapasitas = input.Kapasitas
 	permintaan.TanggalCetak = input.TanggalCetak
@@ -272,15 +281,15 @@ func (s *permintaanMakananService) UpdatePasien(id string, input *PasienPerminta
 	return &pasien, nil
 }
 
-func (s *permintaanMakananService) DeletePasien(nomorOrder string) error {
-	if nomorOrder == "" {
-		return fmt.Errorf("nomor order tidak boleh kosong")
+func (s *permintaanMakananService) DeletePasien(id string) error {
+	if id == "" {
+		return fmt.Errorf("id tidak boleh kosong")
 	}
 
 	var existingData PasienPermintaanGizi
-	if err := s.db.Where("nomor_order = ?", nomorOrder).First(&existingData).Error; err != nil {
+	if err := s.db.Where("id = ?", id).First(&existingData).Error; err != nil {
 		if err == gorm.ErrRecordNotFound {
-			return fmt.Errorf("data dengan nomor order %s tidak ditemukan", nomorOrder)
+			return fmt.Errorf("data dengan id %s tidak ditemukan", id)
 		}
 		return fmt.Errorf("gagal mencari data: %w", err)
 	}
@@ -290,13 +299,13 @@ func (s *permintaanMakananService) DeletePasien(nomorOrder string) error {
 		return fmt.Errorf("gagal memulai transaction: %w", tx.Error)
 	}
 
-	if err := tx.Where("nomor_order = ?", nomorOrder).Delete(&PasienPermintaanGizi{}).Error; err != nil {
+	if err := tx.Where("id = ?", id).Delete(&PasienPermintaanGizi{}).Error; err != nil {
 		tx.Rollback()
 		return fmt.Errorf("gagal menghapus data: %w", err)
 	}
 
 	var checkData PasienPermintaanGizi
-	if err := tx.Where("nomor_order = ?", nomorOrder).First(&checkData).Error; err == nil {
+	if err := tx.Where("id = ?", id).First(&checkData).Error; err == nil {
 		tx.Rollback()
 		return fmt.Errorf("data masih ada setelah penghapusan")
 	}
@@ -308,7 +317,7 @@ func (s *permintaanMakananService) DeletePasien(nomorOrder string) error {
 	return nil
 }
 
-func (s *permintaanMakananService) GetListPasien(limit, offset, page int, noRM string, search string) ([]PasienPermintaanGizi, int64, error) {
+func (s *permintaanMakananService) GetListPasien(limit, offset, page int, noRM string, noRegistrasi string, search string) ([]PasienPermintaanGizi, int64, error) {
 	var pasien []PasienPermintaanGizi
 	var total int64
 
@@ -316,6 +325,10 @@ func (s *permintaanMakananService) GetListPasien(limit, offset, page int, noRM s
 
 	if noRM != "" {
 		query = query.Where("no_rm = ?", noRM)
+	}
+
+	if noRegistrasi != "" {
+		query = query.Where("no_registrasi = ?", noRegistrasi)
 	}
 
 	if search != "" {
@@ -373,4 +386,150 @@ func (s *permintaanMakananService) GetPasienByNoRegistrasi(noRegistrasi string) 
 		return nil, fmt.Errorf("data dengan no registrasi %s tidak ditemukan: %w", noRegistrasi, err)
 	}
 	return pasien, nil
+}
+
+func (s *permintaanMakananService) GetListWithPasien(limit, offset, page int, ruangRawat string, search string, kdpetugasmedis int64, noRegistrasi string) ([]PermintaanMakananWithPasien, int64, error) {
+	var orders []PermintaanMakanan
+	var total int64
+
+	// Build query untuk order makanan
+	query := s.db.Model(&PermintaanMakanan{})
+
+	if ruangRawat != "" {
+		query = query.Where("ruang_rawat = ?", ruangRawat)
+	}
+	if kdpetugasmedis > 0 {
+		query = query.Where("kd_petugas_medis = ?", kdpetugasmedis)
+	}
+	if search != "" {
+		searchLower := strings.ToLower(search)
+		query = query.Where("LOWER(nomor_order) LIKE ? OR LOWER(ruang_rawat) LIKE ? OR LOWER(nama_petugas_medis) LIKE ?",
+			"%"+searchLower+"%", "%"+searchLower+"%", "%"+searchLower+"%")
+	}
+
+	// Count total
+	if err := query.Count(&total).Error; err != nil {
+		return nil, 0, err
+	}
+
+	// Get orders
+	if err := query.Offset(offset).Limit(limit).Order("created_at DESC").Find(&orders).Error; err != nil {
+		return nil, 0, err
+	}
+
+	// Build response dengan data pasien
+	var result []PermintaanMakananWithPasien
+	for _, order := range orders {
+		// Get data pasien untuk setiap order
+		var pasien []PasienPermintaanGizi
+		pasienQuery := s.db.Model(&PasienPermintaanGizi{}).Where("nomor_order = ?", order.NomorOrder)
+
+		// Jika ada filter no_registrasi, tambahkan filter
+		if noRegistrasi != "" {
+			pasienQuery = pasienQuery.Where("no_registrasi = ?", noRegistrasi)
+		}
+
+		if err := pasienQuery.Find(&pasien).Error; err != nil {
+			// Jika error, tetap return order tapi tanpa data pasien
+			pasien = []PasienPermintaanGizi{}
+		}
+
+		// Hanya include order yang memiliki data pasien jika ada filter no_registrasi
+		if noRegistrasi != "" && len(pasien) == 0 {
+			continue
+		}
+
+		result = append(result, PermintaanMakananWithPasien{
+			NomorOrder:       order.NomorOrder,
+			Tanggal:          order.Tanggal,
+			KDRuangRawat:     order.KDRuangRawat,
+			RuangRawat:       order.RuangRawat,
+			Kapasitas:        order.Kapasitas,
+			TanggalCetak:     order.TanggalCetak,
+			KDPetugasMedis:   order.KDPetugasMedis,
+			NamaPetugasMedis: order.NamaPetugasMedis,
+			TipePetugasMedis: order.TipePetugasMedis,
+			DataPasien:       pasien,
+		})
+	}
+
+	return result, total, nil
+}
+
+func (s *permintaanMakananService) PublishPermintaanMakanan(nomorOrder string) error {
+	var permintaanMakanan PermintaanMakanan
+	var dataPasien []PasienPermintaanGizi
+
+	// Get permintaan makanan data
+	if err := s.db.Where("nomor_order = ?", nomorOrder).First(&permintaanMakanan).Error; err != nil {
+		if errors.Is(err, gorm.ErrRecordNotFound) {
+			return fmt.Errorf("nomor order tidak ditemukan: %s", nomorOrder)
+		}
+		return fmt.Errorf("gagal mencari data di database: %v", err)
+	}
+
+	// Get data pasien berdasarkan nomor order
+	if err := s.db.Where("nomor_order = ?", nomorOrder).Find(&dataPasien).Error; err != nil {
+		return fmt.Errorf("gagal mendapatkan data pasien: %v", err)
+	}
+
+	// Validasi: Harus ada data pasien minimal 1
+	if len(dataPasien) == 0 {
+		return fmt.Errorf("tidak dapat mengirim permintaan makanan ke gizi karena tidak ada data pasien untuk nomor order %s", nomorOrder)
+	}
+
+	// Validasi: Pastikan data pasien memiliki field yang diperlukan
+	for i, pasien := range dataPasien {
+		if pasien.NamaPasien == "" {
+			return fmt.Errorf("data pasien ke-%d tidak memiliki nama pasien", i+1)
+		}
+		if pasien.NoRegistrasi == "" {
+			return fmt.Errorf("data pasien ke-%d tidak memiliki nomor registrasi", i+1)
+		}
+		if pasien.NoRM == "" {
+			return fmt.Errorf("data pasien ke-%d tidak memiliki nomor RM", i+1)
+		}
+	}
+
+	now := time.Now()
+	formattedTime := now.Format("02-01-2006 15:04:05")
+
+	// Update status order
+	queryU := `UPDATE erm.permintaan_makanan
+		SET kirim_ke_gizi = ?,
+			status_order = ?
+		WHERE nomor_order = ?`
+
+	if err := s.db.Exec(queryU,
+		formattedTime,
+		"Terkirim ke gizi",
+		nomorOrder).Error; err != nil {
+		return fmt.Errorf("gagal update status KirimKeGizi permintaan makanan: %v", err)
+	}
+
+	// Get updated data
+	if err := s.db.Where("nomor_order = ?", nomorOrder).First(&permintaanMakanan).Error; err != nil {
+		return fmt.Errorf("gagal mendapatkan data permintaan yang diupdate: %v", err)
+	}
+
+	// Create payload
+	payload := PayloadPermintaanMakanan{
+		PermintaanMakanan: permintaanMakanan,
+		DataPasien:        dataPasien,
+	}
+
+	// Convert to JSON
+	dataJson, err := json.Marshal(payload)
+	if err != nil {
+		return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err)
+	}
+
+	fmt.Println("Data JSON yang akan dikirim:", string(dataJson))
+
+	// Send to NATS
+	if _, err := s.nc.Request("terima.permintaan.gizi", dataJson, 5*time.Second); err != nil {
+		return fmt.Errorf("gagal publish ke NATS: %v", err)
+	}
+
+	return nil
 }
