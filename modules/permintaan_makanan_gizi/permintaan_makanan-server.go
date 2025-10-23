@@ -63,3 +63,5 @@ func (s *PermintaanMakananServer) Init() {
 		pasienPermintaanGiziRouter.GET("/get-by-no-registrasi/:no_registrasi", permintaanMakananController.GetPasienByNoRegistrasi)
 	}
 }
+
+komen
