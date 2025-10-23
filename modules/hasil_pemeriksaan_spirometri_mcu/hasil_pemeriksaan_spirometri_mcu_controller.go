@@ -31,7 +31,7 @@ func (c *HasilPemeriksaanSpirometriMCUController) Create(ctx *gin.Context) {
 	data := HasilPemeriksaanSpirometriMCU{
 		ID:                input.ID,
 		NoRM:              input.NoRM,
-		IdItemMCU:         input.IdItemMCU,
+		IdItem:            input.IdItem,
 		NoRegistrasi:      input.NoRegistrasi,
 		Nama:              input.Nama,
 	    JenisKelamin:      input.JenisKelamin,        
