@@ -549,7 +549,7 @@ func (s *permintaanMakananService) UpdateDiterimaAdm(nomorOrder, diterimaAdm str
 		Where("nomor_order = ?", nomorOrder).
 		Updates(map[string]interface{}{
 			"diterima_adm":     diterimaAdm,
-			"status_order_adm": "Diterima",
+			"status_order_adm": "diterima",
 		})
 
 	if result.Error != nil {
@@ -618,7 +618,7 @@ func (s *permintaanMakananService) UpdateSelesaiAdm(nomorOrder, selesaiAdm strin
 		Where("nomor_order = ?", nomorOrder).
 		Updates(map[string]interface{}{
 			"selesai_adm":      selesaiAdm,
-			"status_order_adm": "Selesai",
+			"status_order_adm": "selesai",
 		})
 
 	if result.Error != nil {
