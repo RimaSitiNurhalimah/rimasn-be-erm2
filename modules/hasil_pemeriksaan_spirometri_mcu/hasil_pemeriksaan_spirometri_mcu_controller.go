@@ -31,7 +31,7 @@ func (c *HasilPemeriksaanSpirometriMCUController) Create(ctx *gin.Context) {
 	data := HasilPemeriksaanSpirometriMCU{
 		ID:                input.ID,
 		NoRM:              input.NoRM,
-		IdItemMCU:         input.IdItemMCU,
+		IdItem:            input.IdItem,
 		NoRegistrasi:      input.NoRegistrasi,
 		Nama:              input.Nama,
 	    JenisKelamin:      input.JenisKelamin,        
@@ -142,7 +142,7 @@ func (c *HasilPemeriksaanSpirometriMCUController) GetList(ctx *gin.Context) {
 	noRm := ctx.DefaultQuery("no_rm", "")
 	sort := ctx.DefaultQuery("sort", "")
 	order := ctx.DefaultQuery("order", "")
-	idItem := ctx.DefaultQuery("idItem", "")
+	idItem := ctx.DefaultQuery("id_item", "")
 
 	data, totalData, err := c.service.GetList(limit, offset, page, search, noRegistrasi, noRm, sort, order, idItem)
 	if err != nil {

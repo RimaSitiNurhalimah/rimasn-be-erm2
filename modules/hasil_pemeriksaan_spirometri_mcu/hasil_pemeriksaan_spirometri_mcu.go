@@ -5,7 +5,7 @@ import "time"
 type HasilPemeriksaanSpirometriMCU struct {
 	ID                  string    `json:"id" gorm:"primaryKey;type:varchar(50)"`
 	NoRM                string    `json:"no_rm" gorm:"type:varchar(50)"`          
-	IdItemMCU           string    `json:"id_item_mcu" gorm:"primaryKey;type:varchar(100)"`
+	IdItem              string    `json:"id_item" gorm:"primaryKey;type:varchar(100)"`
 	NoRegistrasi        string    `json:"no_registrasi" gorm:"type:varchar(50)"`  
 	Nama                string    `json:"nama" gorm:"type:varchar(100)"`     
 	JenisKelamin        string    `json:"jenis_kelamin" gorm:"type:varchar(10)"`
@@ -35,7 +35,7 @@ type HasilPemeriksaanSpirometriMCU struct {
 }
 type HasilPemeriksaanSpirometriMCUCreate struct {
 	NoRM                string    `json:"no_rm"`
-	IdItemMCU           string    `json:"id_item_mcu"`
+	IdItem              string    `json:"id_item"`
 	NoRegistrasi        string    `json:"no_registrasi"`
 	Nama                string    `json:"nama"`
 	JenisKelamin        string    `json:"jenis_kelamin"`
@@ -64,7 +64,7 @@ type HasilPemeriksaanSpirometriMCUCreate struct {
 type HasilPemeriksaanSpirometriMCUUpdate struct {
 	ID                  string    `json:"id"`
 	NoRM                string    `json:"no_rm"`
-	IdItemMCU           string    `json:"id_item_mcu"`
+	IdItem              string    `json:"id_item"`
 	NoRegistrasi        string    `json:"no_registrasi"`
 	Nama                string    `json:"nama"`
 	JenisKelamin        string    `json:"jenis_kelamin"`

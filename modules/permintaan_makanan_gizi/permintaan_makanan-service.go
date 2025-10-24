@@ -28,6 +28,9 @@ type PermintaanMakananService interface {
 	GetPasienByNoRegistrasi(noRegistrasi string) ([]PasienPermintaanGizi, error)
 	GetListWithPasien(limit, offset, page int, ruangRawat string, search string, kdpetugasmedis int64, noRegistrasi string) ([]PermintaanMakananWithPasien, int64, error)
 	PublishPermintaanMakanan(nomorOrder string) error
+	UpdateDiterimaAdm(nomorOrder, diterimaAdm string) error
+	UpdateSelesaiAdm(nomorOrder, selesaiAdm string) error
+	UpdateCeklisAdm(id string, ceklisAdm bool) error
 }
 
 type permintaanMakananService struct {
@@ -473,9 +476,22 @@ func (s *permintaanMakananService) PublishPermintaanMakanan(nomorOrder string) e
 		return fmt.Errorf("gagal mendapatkan data pasien: %v", err)
 	}
 
-	// Check if there's at least one patient data
+	// Validasi: Harus ada data pasien minimal 1
 	if len(dataPasien) == 0 {
-		return fmt.Errorf("tidak dapat mengirim permintaan makanan ke gizi karena tidak ada data pasien")
+		return fmt.Errorf("tidak dapat mengirim permintaan makanan ke gizi karena tidak ada data pasien untuk nomor order %s", nomorOrder)
+	}
+
+	// Validasi: Pastikan data pasien memiliki field yang diperlukan
+	for i, pasien := range dataPasien {
+		if pasien.NamaPasien == "" {
+			return fmt.Errorf("data pasien ke-%d tidak memiliki nama pasien", i+1)
+		}
+		if pasien.NoRegistrasi == "" {
+			return fmt.Errorf("data pasien ke-%d tidak memiliki nomor registrasi", i+1)
+		}
+		if pasien.NoRM == "" {
+			return fmt.Errorf("data pasien ke-%d tidak memiliki nomor RM", i+1)
+		}
 	}
 
 	now := time.Now()
@@ -516,6 +532,78 @@ func (s *permintaanMakananService) PublishPermintaanMakanan(nomorOrder string) e
 	// Send to NATS
 	if _, err := s.nc.Request("terima.permintaan.gizi", dataJson, 5*time.Second); err != nil {
 		return fmt.Errorf("gagal publish ke NATS: %v", err)
+	}
+
+	return nil
+}
+
+func (s *permintaanMakananService) UpdateDiterimaAdm(nomorOrder, diterimaAdm string) error {
+	if nomorOrder == "" {
+		return fmt.Errorf("nomor order tidak boleh kosong")
+	}
+	if diterimaAdm == "" {
+		return fmt.Errorf("diterima adm tidak boleh kosong")
+	}
+
+	result := s.db.Model(&PermintaanMakanan{}).
+		Where("nomor_order = ?", nomorOrder).
+		Updates(map[string]interface{}{
+			"diterima_adm":     diterimaAdm,
+			"status_order_adm": "Diterima",
+		})
+
+	if result.Error != nil {
+		return fmt.Errorf("gagal mengupdate diterima adm: %v", result.Error)
+	}
+
+	if result.RowsAffected == 0 {
+		return fmt.Errorf("nomor order %s tidak ditemukan", nomorOrder)
+	}
+
+	return nil
+}
+
+func (s *permintaanMakananService) UpdateSelesaiAdm(nomorOrder, selesaiAdm string) error {
+	if nomorOrder == "" {
+		return fmt.Errorf("nomor order tidak boleh kosong")
+	}
+	if selesaiAdm == "" {
+		return fmt.Errorf("selesai adm tidak boleh kosong")
+	}
+
+	result := s.db.Model(&PermintaanMakanan{}).
+		Where("nomor_order = ?", nomorOrder).
+		Updates(map[string]interface{}{
+			"selesai_adm":      selesaiAdm,
+			"status_order_adm": "Selesai",
+		})
+
+	if result.Error != nil {
+		return fmt.Errorf("gagal mengupdate selesai adm: %v", result.Error)
+	}
+
+	if result.RowsAffected == 0 {
+		return fmt.Errorf("nomor order %s tidak ditemukan", nomorOrder)
+	}
+
+	return nil
+}
+
+func (s *permintaanMakananService) UpdateCeklisAdm(id string, ceklisAdm bool) error {
+	if id == "" {
+		return fmt.Errorf("id tidak boleh kosong")
+	}
+
+	result := s.db.Model(&PasienPermintaanGizi{}).
+		Where("id = ?", id).
+		Update("ceklis_adm", ceklisAdm)
+
+	if result.Error != nil {
+		return fmt.Errorf("gagal mengupdate ceklis adm: %v", result.Error)
+	}
+
+	if result.RowsAffected == 0 {
+		return fmt.Errorf("id %s tidak ditemukan", id)
 	}
 
 	return nil

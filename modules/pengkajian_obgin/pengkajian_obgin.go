@@ -172,7 +172,13 @@ type PengkajianObgin struct {
 	JamRujukanGin				string  `json:"jam_rujukan_gin" gorm:"type:date"`
 	RiwayatPenyakitKeluargaKet  string  `json:"riwayat_penyakit_keluarga_ket" gorm:"type:text"` 
 	RujukTimTerapiGiziObsetri   string  `json:"rujuk_tim_terapi_gizi_obsetri" gorm:"type:text"`
-	RujukTimTerapiGiziGinekologi string `json:"rujuk_tim_terapi_gizi_ginekologi" gorm:"type:text"` 
+	RujukTimTerapiGiziGinekologi string `json:"rujuk_tim_terapi_gizi_ginekologi" gorm:"type:text"`
+	SumberData                   string `json:"sumber_data" gorm:"type:varchar(255)"`
+	SumberDataLain				 string `json:"sumber_data_lain" gorm:"type:varchar(255)"`
+	Rujukan                      string `json:"rujukan" gorm:"type:varchar(255)"`
+	AsalRujukan                  string `json:"asal_rujukan" gorm:"type:varchar(255)"`
+	Rs                           string `json:"rs" gorm:"type:varchar(255)"`
+	DiagnosaRujukan              string `json:"diagnosa_rujukan" gorm:"type:varchar(255)"`
 	CreatedAt                    time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt                    time.Time `json:"-" gorm:"autoUpdateTime"`
 }
@@ -346,7 +352,13 @@ type PengkajianObginCreate struct {
 	JamRujukanGin				string  `json:"jam_rujukan_gin"`
 	RiwayatPenyakitKeluargaKet  string  `json:"riwayat_penyakit_keluarga_ket"`
 	RujukTimTerapiGiziObsetri   string  `json:"rujuk_tim_terapi_gizi_obsetri"`
-	RujukTimTerapiGiziGinekologi string `json:"rujuk_tim_terapi_gizi_ginekologi"`   
+	RujukTimTerapiGiziGinekologi string `json:"rujuk_tim_terapi_gizi_ginekologi"`
+	SumberData                   string `json:"sumber_data"`
+	SumberDataLain				 string `json:"sumber_data_lain"`
+	Rujukan                      string `json:"rujukan"`
+	AsalRujukan                  string `json:"asal_rujukan"`
+	Rs                           string `json:"rs"`
+	DiagnosaRujukan              string `json:"diagnosa_rujukan"`   
 }
 type PengkajianObginUpdate struct {
 	ID                        string `json:"id" binding:"required"`
@@ -518,5 +530,11 @@ type PengkajianObginUpdate struct {
 	JamRujukanGin				string  `json:"jam_rujukan_gin"`
 	RiwayatPenyakitKeluargaKet  string  `json:"riwayat_penyakit_keluarga_ket"`
 	RujukTimTerapiGiziObsetri   string  `json:"rujuk_tim_terapi_gizi_obsetri"`
-	RujukTimTerapiGiziGinekologi string `json:"rujuk_tim_terapi_gizi_ginekologi"`  
+	RujukTimTerapiGiziGinekologi string `json:"rujuk_tim_terapi_gizi_ginekologi"`
+	SumberData                   string `json:"sumber_data"`
+	SumberDataLain				 string `json:"sumber_data_lain"`
+	Rujukan                      string `json:"rujukan"`
+	AsalRujukan                  string `json:"asal_rujukan"`
+	Rs                           string `json:"rs"`
+	DiagnosaRujukan              string `json:"diagnosa_rujukan"`     
 }

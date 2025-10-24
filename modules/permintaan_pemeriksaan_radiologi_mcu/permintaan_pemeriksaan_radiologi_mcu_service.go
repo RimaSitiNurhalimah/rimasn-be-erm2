@@ -90,6 +90,9 @@ func (s *permintaanPemeriksaanRadiologiMCUService) GetList(limit int64, offset i
 		query = query.Where("no_registrasi = ?", noRegistrasi)
 	}
 
+	if idItem != "" {
+    query = query.Where("id_item = ?", idItem)
+}
 	if search != "" {
 		searchQuery := "%" + strings.ToLower(search) + "%"
 		query = query.Where(

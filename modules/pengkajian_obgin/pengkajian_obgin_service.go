@@ -91,8 +91,8 @@ func (s *pengkajianObginService) GetList(limit int64, offset int64, page int64, 
 	if search != "" {
 		searchQuery := "%" + strings.ToLower(search) + "%"
 		query = query.Where(
-			"LOWER(no_rm) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_registrasi) LIKE ?",
-			searchQuery, searchQuery, searchQuery,
+			"LOWER(no_rm) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(no_registrasi) LIKE ? OR LOWER(keluhan_utama) LIKE ? OR LOWER(riwayat_penyakit_lalu_ket) LIKE ? OR LOWER(riwayat_penyakit_keluarga_ket) LIKE ? OR LOWER(riwayat_penyakit_keluarga_lain) LIKE ? OR LOWER(diagnosa_kerja) LIKE ? OR LOWER(tanggal_pengkajian) LIKE ? OR LOWER(terapi) LIKE ? OR LOWER(prognosis) LIKE ? OR LOWER(tanggal_prognosis) LIKE ?",
+			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery, searchQuery,  searchQuery,  searchQuery,  searchQuery,  searchQuery,  searchQuery,  searchQuery,  
 		)
 	}
 	if err := query.Count(&totalRow).Error; err != nil {
