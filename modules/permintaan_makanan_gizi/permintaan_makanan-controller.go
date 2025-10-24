@@ -251,3 +251,60 @@ func (c *PermintaanMakananController) PublishPermintaanMakanan(ctx *gin.Context)
 		"message": "Permintaan makanan berhasil dikirim ke gizi",
 	})
 }
+
+func (c *PermintaanMakananController) UpdateDiterimaAdm(ctx *gin.Context) {
+	var input UpdateDiterimaAdm
+
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
+		return
+	}
+
+	err := c.service.UpdateDiterimaAdm(input.NomorOrder, input.DiterimaAdm)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"message": "Status diterima adm berhasil diperbarui",
+	})
+}
+
+func (c *PermintaanMakananController) UpdateSelesaiAdm(ctx *gin.Context) {
+	var input UpdateSelesaiAdm
+
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
+		return
+	}
+
+	err := c.service.UpdateSelesaiAdm(input.NomorOrder, input.SelesaiAdm)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"message": "Status selesai adm berhasil diperbarui",
+	})
+}
+
+func (c *PermintaanMakananController) UpdateCeklisAdm(ctx *gin.Context) {
+	var input UpdateCeklisAdm
+
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
+		return
+	}
+
+	err := c.service.UpdateCeklisAdm(input.Id, input.CeklisAdm)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"message": "Status ceklis adm berhasil diperbarui",
+	})
+}

@@ -3,19 +3,24 @@ package permintaan_makanan
 import "time"
 
 type PermintaanMakanan struct {
-	NomorOrder       string    `json:"nomor_order" gorm:"primaryKey;column:nomor_order;type:varchar(255);"`
-	Tanggal          string    `json:"tanggal" gorm:"column:tanggal;type:varchar(255);"`
-	KDRuangRawat     int64     `json:"kd_ruang_rawat" gorm:"column:kd_ruang_rawat;type:int;"`
-	RuangRawat       string    `json:"ruang_rawat" gorm:"column:ruang_rawat;type:varchar(255);"`
-	Kapasitas        int       `json:"kapasitas" gorm:"column:kapasitas;type:int;"`
-	TanggalCetak     string    `json:"tanggal_cetak" gorm:"column:tanggal_cetak;type:varchar(255);"`
-	KDPetugasMedis   int64     `json:"kd_petugas_medis" gorm:"column:kd_petugas_medis;type:int;"`
-	NamaPetugasMedis string    `json:"nama_petugas_medis" gorm:"column:nama_petugas_medis;type:varchar(255);"`
-	TipePetugasMedis string    `json:"tipe_petugas_medis" gorm:"column:tipe_petugas_medis;type:varchar(255);"`
-	KirimKeGizi      string    `json:"kirim_ke_gizi" gorm:"column:kirim_ke_gizi;type:varchar(255);"`
-	StatusOrder      string    `json:"status_order" gorm:"column:status_order;type:varchar(255);"`
-	CreatedAt        time.Time `json:"_" gorm:"autoCreateTime"`
-	UpdatedAt        time.Time `json:"_" gorm:"autoUpdateTime"`
+	NomorOrder        string    `json:"nomor_order" gorm:"primaryKey;column:nomor_order;type:varchar(255);"`
+	Tanggal           string    `json:"tanggal" gorm:"column:tanggal;type:varchar(255);"`
+	KDRuangRawat      int64     `json:"kd_ruang_rawat" gorm:"column:kd_ruang_rawat;type:int;"`
+	RuangRawat        string    `json:"ruang_rawat" gorm:"column:ruang_rawat;type:varchar(255);"`
+	Kapasitas         int       `json:"kapasitas" gorm:"column:kapasitas;type:int;"`
+	TanggalCetak      string    `json:"tanggal_cetak" gorm:"column:tanggal_cetak;type:varchar(255);"`
+	KDPetugasMedis    int64     `json:"kd_petugas_medis" gorm:"column:kd_petugas_medis;type:int;"`
+	NamaPetugasMedis  string    `json:"nama_petugas_medis" gorm:"column:nama_petugas_medis;type:varchar(255);"`
+	TipePetugasMedis  string    `json:"tipe_petugas_medis" gorm:"column:tipe_petugas_medis;type:varchar(255);"`
+	KirimKeGizi       string    `json:"kirim_ke_gizi" gorm:"column:kirim_ke_gizi;type:varchar(255);"`
+	StatusOrder       string    `json:"status_order" gorm:"column:status_order;type:varchar(255);"`
+	DiterimaInstalasi string    `json:"diterima_instalasi" gorm:"column:diterima_instalasi;type:varchar(255);"`
+	SelesaiInstalasi  string    `json:"selesai_instalasi" gorm:"column:selesai_instalasi;type:varchar(255);"`
+	DiterimaAdm       string    `json:"diterima_adm" gorm:"column:diterima_adm;type:varchar(255);"`
+	SelesaiAdm        string    `json:"selesai_adm" gorm:"column:selesai_adm;type:varchar(255);"`
+	StatusOrderAdm    string    `json:"status_order_adm" gorm:"column:status_order_adm;type:varchar(255);"`
+	CreatedAt         time.Time `json:"_" gorm:"autoCreateTime"`
+	UpdatedAt         time.Time `json:"_" gorm:"autoUpdateTime"`
 }
 
 type PermintaanMakananCreate struct {
@@ -65,6 +70,8 @@ type PasienPermintaanGizi struct {
 	TKTP         string    `json:"tktp" gorm:"column:tktp;type:varchar(255);"`
 	DietKhusus   string    `json:"diet_khusus" gorm:"column:diet_khusus;type:varchar(255);"`
 	Keterangan   string    `json:"keterangan" gorm:"column:keterangan;type:text;"`
+	Ceklis       bool      `json:"ceklis" gorm:"column:ceklis;type:boolean;default:false;"`
+	CeklisAdm    bool      `json:"ceklis_adm" gorm:"column:ceklis_adm;type:boolean;default:false;"`
 	CreatedAt    time.Time `json:"_" gorm:"autoCreateTime"`
 	UpdatedAt    time.Time `json:"_" gorm:"autoUpdateTime"`
 }
@@ -115,4 +122,19 @@ type PermintaanMakananWithPasien struct {
 type PayloadPermintaanMakanan struct {
 	PermintaanMakanan PermintaanMakanan      `json:"permintaan_makanan"`
 	DataPasien        []PasienPermintaanGizi `json:"data_pasien"`
+}
+
+type UpdateDiterimaAdm struct {
+	NomorOrder  string `json:"nomor_order" binding:"required"`
+	DiterimaAdm string `json:"diterima_adm" binding:"required"`
+}
+
+type UpdateSelesaiAdm struct {
+	NomorOrder string `json:"nomor_order" binding:"required"`
+	SelesaiAdm string `json:"selesai_adm" binding:"required"`
+}
+
+type UpdateCeklisAdm struct {
+	Id        string `json:"id" binding:"required"`
+	CeklisAdm bool   `json:"ceklis_adm" binding:"required"`
 }
