@@ -560,7 +560,50 @@ func (s *permintaanMakananService) UpdateDiterimaAdm(nomorOrder, diterimaAdm str
 		return fmt.Errorf("nomor order %s tidak ditemukan", nomorOrder)
 	}
 
+	// Publish ke NATS
+	fmt.Printf("[UPDATE] Publishing update diterima_adm to NATS for nomor_order: %s\n", nomorOrder)
+	s.publishUpdateStatusAdmGizi(nomorOrder)
+
 	return nil
+}
+
+// Fungsi helper untuk publish update status adm gizi ke NATS
+func (s *permintaanMakananService) publishUpdateStatusAdmGizi(nomorOrder string) {
+	fmt.Printf("[NATS] Starting publish update status adm gizi for nomor_order: %s\n", nomorOrder)
+
+	// Publish ke NATS dengan payload yang sama seperti PublishPermintaanMakanan
+	var permintaanMakanan PermintaanMakanan
+	if err := s.db.Where("nomor_order = ?", nomorOrder).First(&permintaanMakanan).Error; err != nil {
+		fmt.Printf("[NATS] Error fetching permintaan makanan for NATS: %v\n", err)
+		return
+	}
+	fmt.Printf("[NATS] Successfully fetched permintaan makanan: %s\n", permintaanMakanan.NomorOrder)
+
+	var dataPasien []PasienPermintaanGizi
+	if err := s.db.Where("nomor_order = ?", nomorOrder).Find(&dataPasien).Error; err != nil {
+		fmt.Printf("[NATS] Error fetching data pasien for NATS: %v\n", err)
+		return
+	}
+	fmt.Printf("[NATS] Successfully fetched %d data pasien\n", len(dataPasien))
+
+	payload := PayloadPermintaanMakanan{
+		PermintaanMakanan: permintaanMakanan,
+		DataPasien:        dataPasien,
+	}
+
+	payloadJSON, err := json.Marshal(payload)
+	if err != nil {
+		fmt.Printf("[NATS] Error marshaling NATS payload: %v\n", err)
+		return
+	}
+	fmt.Printf("[NATS] Successfully marshaled payload, size: %d bytes\n", len(payloadJSON))
+
+	if err := s.nc.Publish("update.status.adm.gizi", payloadJSON); err != nil {
+		fmt.Printf("[NATS] Error publishing to NATS: %v\n", err)
+		return
+	}
+
+	fmt.Printf("[NATS] Successfully published to NATS topic 'update.status.adm.gizi' for nomor_order: %s\n", nomorOrder)
 }
 
 func (s *permintaanMakananService) UpdateSelesaiAdm(nomorOrder, selesaiAdm string) error {
@@ -586,6 +629,10 @@ func (s *permintaanMakananService) UpdateSelesaiAdm(nomorOrder, selesaiAdm strin
 		return fmt.Errorf("nomor order %s tidak ditemukan", nomorOrder)
 	}
 
+	// Publish ke NATS
+	fmt.Printf("[UPDATE] Publishing update selesai_adm to NATS for nomor_order: %s\n", nomorOrder)
+	s.publishUpdateStatusAdmGizi(nomorOrder)
+
 	return nil
 }
 
@@ -605,6 +652,17 @@ func (s *permintaanMakananService) UpdateCeklisAdm(id string, ceklisAdm bool) er
 	if result.RowsAffected == 0 {
 		return fmt.Errorf("id %s tidak ditemukan", id)
 	}
+
+	// Ambil nomor_order dari pasien untuk NATS publishing
+	var pasien PasienPermintaanGizi
+	if err := s.db.Where("id = ?", id).First(&pasien).Error; err != nil {
+		fmt.Printf("Error fetching pasien for NATS: %v\n", err)
+		return nil
+	}
+
+	// Publish ke NATS
+	fmt.Printf("[UPDATE] Publishing update ceklis_adm to NATS for nomor_order: %s\n", pasien.NomorOrder)
+	s.publishUpdateStatusAdmGizi(pasien.NomorOrder)
 
 	return nil
 }
