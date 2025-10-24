@@ -130,8 +130,11 @@ func (s *pemeriksaanLabMkMcuService) GetList(limit int64, offset int64, page int
 
 // Update
 func (s *pemeriksaanLabMkMcuService) Update(pemeriksaan *PemeriksaanLabMkMcu) error {
-	if err := s.db.Model(&PemeriksaanLabMkMcu{}).Where("id = ?", pemeriksaan.ID).Updates(pemeriksaan).Error; err != nil {
-		return fmt.Errorf("gagal memperbarui PemeriksaanLabMkMcuService: %v", err)
+	if err := s.db.Model(&PemeriksaanLabMkMcu{}).
+		Where("id = ?", pemeriksaan.ID).
+		Select("*"). 
+		Updates(pemeriksaan).Error; err != nil {
+		return fmt.Errorf("gagal memperbarui PemeriksaanLabMkMcu: %v", err)
 	}
 	return nil
 }

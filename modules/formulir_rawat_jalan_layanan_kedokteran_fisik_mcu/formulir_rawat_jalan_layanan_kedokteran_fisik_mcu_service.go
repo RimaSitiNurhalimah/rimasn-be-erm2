@@ -129,7 +129,10 @@ func (s *formulirRawatJalanLayananKedokteranFisikMcuService) GetList(limit int64
 
 // Update
 func (s *formulirRawatJalanLayananKedokteranFisikMcuService) Update(formulir *FormulirRawatJalanLayananKedokteranFisikMcu) error {
-	if err := s.db.Model(&FormulirRawatJalanLayananKedokteranFisikMcu{}).Where("id = ?", formulir.ID).Updates(formulir).Error; err != nil {
+	if err := s.db.Model(&FormulirRawatJalanLayananKedokteranFisikMcu{}).
+		Where("id = ?", formulir.ID).
+		Select("*"). 
+		Updates(formulir).Error; err != nil {
 		return fmt.Errorf("gagal memperbarui FormulirRawatJalanLayananKedokteranFisikMcu: %v", err)
 	}
 	return nil

@@ -132,11 +132,15 @@ func (s *hasilPemeriksaanObgynMcuService) GetList(limit int64, offset int64, pag
 
 // Update
 func (s *hasilPemeriksaanObgynMcuService) Update(hasil *HasilPemeriksaanObgynMcu) error {
-	if err := s.db.Model(&HasilPemeriksaanObgynMcu{}).Where("id = ?", hasil.ID).Updates(hasil).Error; err != nil {
-		return fmt.Errorf("gagal memperbarui HasilPemeriksaanObgynMcuService: %v", err)
+	if err := s.db.Model(&HasilPemeriksaanObgynMcu{}).
+		Where("id = ?", hasil.ID).
+		Select("*"). 
+		Updates(hasil).Error; err != nil {
+		return fmt.Errorf("gagal memperbarui HasilPemeriksaanObgynMcu: %v", err)
 	}
 	return nil
 }
+
 
 // Delete
 func (s *hasilPemeriksaanObgynMcuService) Delete(id string) error {

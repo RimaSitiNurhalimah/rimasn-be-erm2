@@ -117,8 +117,11 @@ func (s *permintaanPemeriksaanSitologiMcuService) GetList(limit int64, offset in
 }
 
 func (s *permintaanPemeriksaanSitologiMcuService) Update(permintaan *PermintaanPemeriksaanSitologiMcu) error {
-	if err := s.db.Model(&PermintaanPemeriksaanSitologiMcu{}).Where("id = ?", permintaan.ID).Updates(permintaan).Error; err != nil {
-		return fmt.Errorf("gagal memperbarui PermintaanPemeriksaanSitologiMcuService: %v", err)
+	if err := s.db.Model(&PermintaanPemeriksaanSitologiMcu{}).
+		Where("id = ?", permintaan.ID).
+		Select("*"). 
+		Updates(permintaan).Error; err != nil {
+		return fmt.Errorf("gagal memperbarui PermintaanPemeriksaanSitologiMcu: %v", err)
 	}
 	return nil
 }
