@@ -131,7 +131,10 @@ func (s *barthelIndeksMcuService) GetList(limit int64, offset int64, page int64,
 
 // Update
 func (s *barthelIndeksMcuService) Update(barthel *BarthelIndeksMcu) error {
-	if err := s.db.Model(&BarthelIndeksMcu{}).Where("id = ?", barthel.ID).Updates(barthel).Error; err != nil {
+	if err := s.db.Model(&BarthelIndeksMcu{}).
+		Where("id = ?", barthel.ID).
+		Select("*"). 
+		Updates(barthel).Error; err != nil {
 		return fmt.Errorf("gagal memperbarui BarthelIndeksMcu: %v", err)
 	}
 	return nil
