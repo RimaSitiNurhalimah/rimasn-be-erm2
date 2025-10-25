@@ -66,6 +66,7 @@ func (s *skriningLanjutanService) Create(input *SkriningLanjutanCreate) (*Skrini
 		NamaPetugasMedis: input.NamaPetugasMedis,
 		TipePetugasMedis: input.TipePetugasMedis,
 		TanggalInput:     input.TanggalInput,
+		JamInput:         input.JamInput,
 		CreatedAt:        now,
 		UpdatedAt:        now,
 	}
@@ -103,6 +104,7 @@ func (s *skriningLanjutanService) Update(id string, input *SkriningLanjutanUpdat
 	skrining.NamaPetugasMedis = input.NamaPetugasMedis
 	skrining.TipePetugasMedis = input.TipePetugasMedis
 	skrining.TanggalInput = input.TanggalInput
+	skrining.JamInput = input.JamInput
 	skrining.UpdatedAt = time.Now()
 
 	if err := s.db.Save(&skrining).Error; err != nil {

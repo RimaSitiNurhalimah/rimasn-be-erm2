@@ -61,6 +61,7 @@ func (s *skriningGiziMSTService) Create(input *SkriningGiziMSTCreate) (*Skrining
 		SkorAsupanMakan:      input.SkorAsupanMakan,
 		TotalSkor:            input.TotalSkor,
 		TanggalInput:         input.TanggalInput,
+		JamInput:             input.JamInput,
 		CreatedAt:            now,
 		UpdatedAt:            now,
 	}
@@ -93,6 +94,7 @@ func (s *skriningGiziMSTService) Update(id string, input *SkriningGiziMSTUpdate)
 	skrining.SkorAsupanMakan = input.SkorAsupanMakan
 	skrining.TotalSkor = input.TotalSkor
 	skrining.TanggalInput = input.TanggalInput
+	skrining.JamInput = input.JamInput
 	skrining.UpdatedAt = time.Now()
 
 	if err := s.db.Save(&skrining).Error; err != nil {
