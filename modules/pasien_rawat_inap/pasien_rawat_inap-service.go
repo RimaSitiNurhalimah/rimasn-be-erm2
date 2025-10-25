@@ -57,6 +57,7 @@ func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64
 	query := s.db.Model(&PasienRawatInap{}).
 		Select(`
 			pasien_rawat_inap.*,
+			COALESCE(skrining_risiko_malnutrisi.interpretasi_skor, '') as interpretasi_skor,
 			COALESCE(cppt_count.count, 0) as cppt,
 			COALESCE(radiologi_count.count, 0) as order_radiologi,
 			COALESCE(lab_count.count, 0) as order_lab,
@@ -157,6 +158,10 @@ func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64
 				FROM erm.asesmen_awal_medis 
 				GROUP BY no_registrasi
 			) asesmen_count ON asesmen_count.no_registrasi = pasien_rawat_inap.no_registrasi
+		`).
+		Joins(`
+			LEFT JOIN erm.skrining_risiko_malnutrisi 
+			ON skrining_risiko_malnutrisi.no_registrasi = pasien_rawat_inap.no_registrasi
 		`)
 
 	// Tambahkan filter conditions
@@ -321,6 +326,14 @@ func (s *pasienRawatInapService) GetListSelesaiLayanan(limit, offset, page int, 
 	}
 
 	query := s.db.Model(&PasienRawatInap{}).
+		Select(`
+			pasien_rawat_inap.*,
+			COALESCE(skrining_risiko_malnutrisi.interpretasi_skor, '') as interpretasi_skor
+		`).
+		Joins(`
+			LEFT JOIN erm.skrining_risiko_malnutrisi 
+			ON skrining_risiko_malnutrisi.no_registrasi = pasien_rawat_inap.no_registrasi
+		`).
 		Where("(status_selesai_layanan = ? OR status_layanan = ?) AND status_kedatangan = ?", true, "selesai", true)
 
 	if kdDokter > 0 {
@@ -451,7 +464,15 @@ func (s *pasienRawatInapService) GetByNoRegistrasi(noRegistrasi string) (*Pasien
 
 	var pasien PasienRawatInap
 	err := s.db.Model(&PasienRawatInap{}).
-		Where("no_registrasi = ?", noRegistrasi).
+		Select(`
+			pasien_rawat_inap.*,
+			COALESCE(skrining_risiko_malnutrisi.interpretasi_skor, '') as interpretasi_skor
+		`).
+		Joins(`
+			LEFT JOIN erm.skrining_risiko_malnutrisi 
+			ON skrining_risiko_malnutrisi.no_registrasi = pasien_rawat_inap.no_registrasi
+		`).
+		Where("pasien_rawat_inap.no_registrasi = ?", noRegistrasi).
 		First(&pasien).Error
 
 	if err != nil {
@@ -502,7 +523,6 @@ func (s *pasienRawatInapService) SendStatus(noRegistrasi string) error {
 		return fmt.Errorf("gagal mengirim status ke rawat.inap.status: %v", err)
 	}
 
-	
 	_, err = s.nc.Request("sync.data", dataJson, 500*time.Millisecond)
 	if err != nil {
 		log.Printf("gagal mengirim status ke sync.data: %v", err)
@@ -570,10 +590,15 @@ func (s *pasienRawatInapService) GetListKhususCasemix(limit, offset, page int, k
 	query := baseQuery.Session(&gorm.Session{}).
 		Select(`
 			pasien_rawat_inap.*,
+			COALESCE(skrining_risiko_malnutrisi.interpretasi_skor, '') as interpretasi_skor,
 			GREATEST(
 				(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_rawat_inap.no_registrasi),
 				(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rawat_inap.no_registrasi)
 			) as koding
+		`).
+		Joins(`
+			LEFT JOIN erm.skrining_risiko_malnutrisi 
+			ON skrining_risiko_malnutrisi.no_registrasi = pasien_rawat_inap.no_registrasi
 		`)
 
 	query = query.Where("status_kedatangan = ? AND (status_layanan != ? OR status_layanan IS NULL OR status_layanan = '' OR status_layanan = 'proses')", true, "batal")
