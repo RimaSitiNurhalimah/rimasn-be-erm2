@@ -244,19 +244,21 @@ func (s *permintaanMakananService) CreatePasien(input *PasienPermintaanGiziCreat
 	}
 
 	pasien := &PasienPermintaanGizi{
-		ID:           now.Format("20060102150405"),
-		NomorOrder:   input.NomorOrder,
-		NamaPasien:   input.NamaPasien,
-		NoRegistrasi: input.NoRegistrasi,
-		NoRM:         input.NoRM,
-		Umur:         input.Umur,
-		Kelas:        input.Kelas,
-		JenisMakanan: input.JenisMakanan,
-		TKTP:         input.TKTP,
-		DietKhusus:   input.DietKhusus,
-		Keterangan:   input.Keterangan,
-		CreatedAt:    now,
-		UpdatedAt:    now,
+		ID:                   now.Format("20060102150405"),
+		NomorOrder:           input.NomorOrder,
+		NamaPasien:           input.NamaPasien,
+		NoRegistrasi:         input.NoRegistrasi,
+		NoRM:                 input.NoRM,
+		Umur:                 input.Umur,
+		Kelas:                input.Kelas,
+		JenisMakanan:         input.JenisMakanan,
+		TKTP:                 input.TKTP,
+		DietKhusus:           input.DietKhusus,
+		Keterangan:           input.Keterangan,
+		SkorSkriningLanjutan: input.SkorSkriningLanjutan,
+		InterpretasiSkor:     input.InterpretasiSkor,
+		CreatedAt:            now,
+		UpdatedAt:            now,
 	}
 
 	if err := s.db.Create(pasien).Error; err != nil {
@@ -282,6 +284,8 @@ func (s *permintaanMakananService) UpdatePasien(id string, input *PasienPerminta
 	pasien.TKTP = input.TKTP
 	pasien.DietKhusus = input.DietKhusus
 	pasien.Keterangan = input.Keterangan
+	pasien.SkorSkriningLanjutan = input.SkorSkriningLanjutan
+	pasien.InterpretasiSkor = input.InterpretasiSkor
 	pasien.UpdatedAt = time.Now()
 
 	if err := s.db.Save(&pasien).Error; err != nil {

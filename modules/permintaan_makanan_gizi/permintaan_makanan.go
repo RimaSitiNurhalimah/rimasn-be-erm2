@@ -67,49 +67,55 @@ type PermintaanMakananResponse struct {
 }
 
 type PasienPermintaanGizi struct {
-	ID           string    `json:"id" gorm:"primaryKey;column:id;type:varchar(14);"`
-	NomorOrder   string    `json:"nomor_order" gorm:"column:nomor_order;type:varchar(255);"`
-	NamaPasien   string    `json:"nama_pasien" gorm:"column:nama_pasien;type:varchar(255);"`
-	NoRegistrasi string    `json:"no_registrasi" gorm:"column:no_registrasi;type:varchar(255);"`
-	NoRM         string    `json:"no_rm" gorm:"column:no_rm;type:varchar(255);"`
-	Umur         int       `json:"umur" gorm:"column:umur;type:int;"`
-	Kelas        string    `json:"kelas" gorm:"column:kelas;type:varchar(255);"`
-	JenisMakanan string    `json:"jenis_makanan" gorm:"column:jenis_makanan;type:varchar(255);"`
-	TKTP         string    `json:"tktp" gorm:"column:tktp;type:varchar(255);"`
-	DietKhusus   string    `json:"diet_khusus" gorm:"column:diet_khusus;type:varchar(255);"`
-	Keterangan   string    `json:"keterangan" gorm:"column:keterangan;type:text;"`
-	Ceklis       bool      `json:"ceklis" gorm:"column:ceklis;type:boolean;default:false;"`
-	CeklisAdm    bool      `json:"ceklis_adm" gorm:"column:ceklis_adm;type:boolean;default:false;"`
-	CreatedAt    time.Time `json:"_" gorm:"autoCreateTime"`
-	UpdatedAt    time.Time `json:"_" gorm:"autoUpdateTime"`
+	ID                   string    `json:"id" gorm:"primaryKey;column:id;type:varchar(14);"`
+	NomorOrder           string    `json:"nomor_order" gorm:"column:nomor_order;type:varchar(255);"`
+	NamaPasien           string    `json:"nama_pasien" gorm:"column:nama_pasien;type:varchar(255);"`
+	NoRegistrasi         string    `json:"no_registrasi" gorm:"column:no_registrasi;type:varchar(255);"`
+	NoRM                 string    `json:"no_rm" gorm:"column:no_rm;type:varchar(255);"`
+	Umur                 int       `json:"umur" gorm:"column:umur;type:int;"`
+	Kelas                string    `json:"kelas" gorm:"column:kelas;type:varchar(255);"`
+	JenisMakanan         string    `json:"jenis_makanan" gorm:"column:jenis_makanan;type:varchar(255);"`
+	TKTP                 string    `json:"tktp" gorm:"column:tktp;type:varchar(255);"`
+	DietKhusus           string    `json:"diet_khusus" gorm:"column:diet_khusus;type:varchar(255);"`
+	Keterangan           string    `json:"keterangan" gorm:"column:keterangan;type:text;"`
+	Ceklis               bool      `json:"ceklis" gorm:"column:ceklis;type:boolean;default:false;"`
+	CeklisAdm            bool      `json:"ceklis_adm" gorm:"column:ceklis_adm;type:boolean;default:false;"`
+	SkorSkriningLanjutan string    `json:"skor_skrining_lanjutan" gorm:"column:skor_skrining_lanjutan;type:varchar(255);"`
+	InterpretasiSkor     string    `json:"interpretasi_skor" gorm:"column:interpretasi_skor;type:varchar(255);"`
+	CreatedAt            time.Time `json:"_" gorm:"autoCreateTime"`
+	UpdatedAt            time.Time `json:"_" gorm:"autoUpdateTime"`
 }
 
 type PasienPermintaanGiziCreate struct {
-	ID           string `json:"id"`
-	NomorOrder   string `json:"nomor_order" binding:"required"`
-	NamaPasien   string `json:"nama_pasien" binding:"required"`
-	NoRegistrasi string `json:"no_registrasi" binding:"required"`
-	NoRM         string `json:"no_rm"`
-	Umur         int    `json:"umur"`
-	Kelas        string `json:"kelas"`
-	JenisMakanan string `json:"jenis_makanan"`
-	TKTP         string `json:"tktp"`
-	DietKhusus   string `json:"diet_khusus"`
-	Keterangan   string `json:"keterangan"`
+	ID                   string `json:"id"`
+	NomorOrder           string `json:"nomor_order" binding:"required"`
+	NamaPasien           string `json:"nama_pasien" binding:"required"`
+	NoRegistrasi         string `json:"no_registrasi" binding:"required"`
+	NoRM                 string `json:"no_rm"`
+	Umur                 int    `json:"umur"`
+	Kelas                string `json:"kelas"`
+	JenisMakanan         string `json:"jenis_makanan"`
+	TKTP                 string `json:"tktp"`
+	DietKhusus           string `json:"diet_khusus"`
+	Keterangan           string `json:"keterangan"`
+	SkorSkriningLanjutan string `json:"skor_skrining_lanjutan"`
+	InterpretasiSkor     string `json:"interpretasi_skor"`
 }
 
 type PasienPermintaanGiziUpdate struct {
-	ID           string `json:"id" binding:"required,len=14"`
-	NomorOrder   string `json:"nomor_order"`
-	NamaPasien   string `json:"nama_pasien" binding:"required"`
-	NoRegistrasi string `json:"no_registrasi" binding:"required"`
-	NoRM         string `json:"no_rm" binding:"required"`
-	Umur         int    `json:"umur"`
-	Kelas        string `json:"kelas"`
-	JenisMakanan string `json:"jenis_makanan"`
-	TKTP         string `json:"tktp"`
-	DietKhusus   string `json:"diet_khusus"`
-	Keterangan   string `json:"keterangan"`
+	ID                   string `json:"id" binding:"required,len=14"`
+	NomorOrder           string `json:"nomor_order"`
+	NamaPasien           string `json:"nama_pasien" binding:"required"`
+	NoRegistrasi         string `json:"no_registrasi" binding:"required"`
+	NoRM                 string `json:"no_rm" binding:"required"`
+	Umur                 int    `json:"umur"`
+	Kelas                string `json:"kelas"`
+	JenisMakanan         string `json:"jenis_makanan"`
+	TKTP                 string `json:"tktp"`
+	DietKhusus           string `json:"diet_khusus"`
+	Keterangan           string `json:"keterangan"`
+	SkorSkriningLanjutan string `json:"skor_skrining_lanjutan"`
+	InterpretasiSkor     string `json:"interpretasi_skor"`
 }
 
 // Response model untuk menggabungkan data order dengan data pasien
