@@ -200,6 +200,13 @@ func (s *permintaanMakananService) GetByNomorOrder(nomorOrder string, kdPetugasM
 		KDPetugasMedis:       permintaan.KDPetugasMedis,
 		NamaPetugasMedis:     permintaan.NamaPetugasMedis,
 		TipePetugasMedis:     permintaan.TipePetugasMedis,
+		KirimKeGizi:          permintaan.KirimKeGizi,
+		StatusOrder:          permintaan.StatusOrder,
+		DiterimaInstalasi:    permintaan.DiterimaInstalasi,
+		SelesaiInstalasi:     permintaan.SelesaiInstalasi,
+		DiterimaAdm:          permintaan.DiterimaAdm,
+		SelesaiAdm:           permintaan.SelesaiAdm,
+		StatusOrderAdm:       permintaan.StatusOrderAdm,
 		PasienPermintaanGizi: pasien,
 	}
 
@@ -443,16 +450,23 @@ func (s *permintaanMakananService) GetListWithPasien(limit, offset, page int, ru
 		}
 
 		result = append(result, PermintaanMakananWithPasien{
-			NomorOrder:       order.NomorOrder,
-			Tanggal:          order.Tanggal,
-			KDRuangRawat:     order.KDRuangRawat,
-			RuangRawat:       order.RuangRawat,
-			Kapasitas:        order.Kapasitas,
-			TanggalCetak:     order.TanggalCetak,
-			KDPetugasMedis:   order.KDPetugasMedis,
-			NamaPetugasMedis: order.NamaPetugasMedis,
-			TipePetugasMedis: order.TipePetugasMedis,
-			DataPasien:       pasien,
+			NomorOrder:        order.NomorOrder,
+			Tanggal:           order.Tanggal,
+			KDRuangRawat:      order.KDRuangRawat,
+			RuangRawat:        order.RuangRawat,
+			Kapasitas:         order.Kapasitas,
+			TanggalCetak:      order.TanggalCetak,
+			KDPetugasMedis:    order.KDPetugasMedis,
+			NamaPetugasMedis:  order.NamaPetugasMedis,
+			TipePetugasMedis:  order.TipePetugasMedis,
+			KirimKeGizi:       order.KirimKeGizi,
+			StatusOrder:       order.StatusOrder,
+			DiterimaInstalasi: order.DiterimaInstalasi,
+			SelesaiInstalasi:  order.SelesaiInstalasi,
+			DiterimaAdm:       order.DiterimaAdm,
+			SelesaiAdm:        order.SelesaiAdm,
+			StatusOrderAdm:    order.StatusOrderAdm,
+			DataPasien:        pasien,
 		})
 	}
 

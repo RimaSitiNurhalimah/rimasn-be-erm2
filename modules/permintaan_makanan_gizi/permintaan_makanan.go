@@ -47,14 +47,22 @@ type PermintaanMakananUpdate struct {
 }
 
 type PermintaanMakananResponse struct {
-	NomorOrder           string                 `json:"nomor_order"`
-	Tanggal              string                 `json:"tanggal"`
-	RuangRawat           string                 `json:"ruang_rawat"`
-	Kapasitas            int                    `json:"kapasitas"`
-	TanggalCetak         string                 `json:"tanggal_cetak"`
-	KDPetugasMedis       int64                  `json:"kd_petugas_medis"`
-	NamaPetugasMedis     string                 `json:"nama_petugas_medis"`
-	TipePetugasMedis     string                 `json:"tipe_petugas_medis"`
+	NomorOrder           string                 `json:"nomor_order" gorm:"primaryKey;column:nomor_order;type:varchar(255);"`
+	Tanggal              string                 `json:"tanggal" gorm:"column:tanggal;type:varchar(255);"`
+	KDRuangRawat         int64                  `json:"kd_ruang_rawat" gorm:"column:kd_ruang_rawat;type:int;"`
+	RuangRawat           string                 `json:"ruang_rawat" gorm:"column:ruang_rawat;type:varchar(255);"`
+	Kapasitas            int                    `json:"kapasitas" gorm:"column:kapasitas;type:int;"`
+	TanggalCetak         string                 `json:"tanggal_cetak" gorm:"column:tanggal_cetak;type:varchar(255);"`
+	KDPetugasMedis       int64                  `json:"kd_petugas_medis" gorm:"column:kd_petugas_medis;type:int;"`
+	NamaPetugasMedis     string                 `json:"nama_petugas_medis" gorm:"column:nama_petugas_medis;type:varchar(255);"`
+	TipePetugasMedis     string                 `json:"tipe_petugas_medis" gorm:"column:tipe_petugas_medis;type:varchar(255);"`
+	KirimKeGizi          string                 `json:"kirim_ke_gizi" gorm:"column:kirim_ke_gizi;type:varchar(255);"`
+	StatusOrder          string                 `json:"status_order" gorm:"column:status_order;type:varchar(255);"`
+	DiterimaInstalasi    string                 `json:"diterima_instalasi" gorm:"column:diterima_instalasi;type:varchar(255);"`
+	SelesaiInstalasi     string                 `json:"selesai_instalasi" gorm:"column:selesai_instalasi;type:varchar(255);"`
+	DiterimaAdm          string                 `json:"diterima_adm" gorm:"column:diterima_adm;type:varchar(255);"`
+	SelesaiAdm           string                 `json:"selesai_adm" gorm:"column:selesai_adm;type:varchar(255);"`
+	StatusOrderAdm       string                 `json:"status_order_adm" gorm:"column:status_order_adm;type:varchar(255);"`
 	PasienPermintaanGizi []PasienPermintaanGizi `json:"pasien_permintaan_gizi"`
 }
 
@@ -106,16 +114,23 @@ type PasienPermintaanGiziUpdate struct {
 
 // Response model untuk menggabungkan data order dengan data pasien
 type PermintaanMakananWithPasien struct {
-	NomorOrder       string                 `json:"nomor_order"`
-	Tanggal          string                 `json:"tanggal"`
-	KDRuangRawat     int64                  `json:"kd_ruang_rawat"`
-	RuangRawat       string                 `json:"ruang_rawat"`
-	Kapasitas        int                    `json:"kapasitas"`
-	TanggalCetak     string                 `json:"tanggal_cetak"`
-	KDPetugasMedis   int64                  `json:"kd_petugas_medis"`
-	NamaPetugasMedis string                 `json:"nama_petugas_medis"`
-	TipePetugasMedis string                 `json:"tipe_petugas_medis"`
-	DataPasien       []PasienPermintaanGizi `json:"data_pasien"`
+	NomorOrder        string                 `json:"nomor_order" gorm:"primaryKey;column:nomor_order;type:varchar(255);"`
+	Tanggal           string                 `json:"tanggal" gorm:"column:tanggal;type:varchar(255);"`
+	KDRuangRawat      int64                  `json:"kd_ruang_rawat" gorm:"column:kd_ruang_rawat;type:int;"`
+	RuangRawat        string                 `json:"ruang_rawat" gorm:"column:ruang_rawat;type:varchar(255);"`
+	Kapasitas         int                    `json:"kapasitas" gorm:"column:kapasitas;type:int;"`
+	TanggalCetak      string                 `json:"tanggal_cetak" gorm:"column:tanggal_cetak;type:varchar(255);"`
+	KDPetugasMedis    int64                  `json:"kd_petugas_medis" gorm:"column:kd_petugas_medis;type:int;"`
+	NamaPetugasMedis  string                 `json:"nama_petugas_medis" gorm:"column:nama_petugas_medis;type:varchar(255);"`
+	TipePetugasMedis  string                 `json:"tipe_petugas_medis" gorm:"column:tipe_petugas_medis;type:varchar(255);"`
+	KirimKeGizi       string                 `json:"kirim_ke_gizi" gorm:"column:kirim_ke_gizi;type:varchar(255);"`
+	StatusOrder       string                 `json:"status_order" gorm:"column:status_order;type:varchar(255);"`
+	DiterimaInstalasi string                 `json:"diterima_instalasi" gorm:"column:diterima_instalasi;type:varchar(255);"`
+	SelesaiInstalasi  string                 `json:"selesai_instalasi" gorm:"column:selesai_instalasi;type:varchar(255);"`
+	DiterimaAdm       string                 `json:"diterima_adm" gorm:"column:diterima_adm;type:varchar(255);"`
+	SelesaiAdm        string                 `json:"selesai_adm" gorm:"column:selesai_adm;type:varchar(255);"`
+	StatusOrderAdm    string                 `json:"status_order_adm" gorm:"column:status_order_adm;type:varchar(255);"`
+	DataPasien        []PasienPermintaanGizi `json:"data_pasien"`
 }
 
 // Payload untuk mengirim data ke gizi
