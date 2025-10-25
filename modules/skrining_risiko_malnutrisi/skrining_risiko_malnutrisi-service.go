@@ -74,6 +74,7 @@ func (s *skriningRisikoMalnutrisiService) Create(input *SkriningRisikoMalnutrisi
 		NamaPetugasMedis:        input.NamaPetugasMedis,
 		TipePetugasMedis:        input.TipePetugasMedis,
 		TanggalInput:            input.TanggalInput,
+		JamInput:                input.JamInput,
 		CreatedAt:               now,
 	}
 
@@ -105,6 +106,7 @@ func (s *skriningRisikoMalnutrisiService) Update(id string, input *SkriningRisik
 	skrining.NamaPetugasMedis = input.NamaPetugasMedis
 	skrining.TipePetugasMedis = input.TipePetugasMedis
 	skrining.TanggalInput = input.TanggalInput
+	skrining.JamInput = input.JamInput
 	skrining.UpdatedAt = time.Now()
 
 	if err := s.db.Save(&skrining).Error; err != nil {

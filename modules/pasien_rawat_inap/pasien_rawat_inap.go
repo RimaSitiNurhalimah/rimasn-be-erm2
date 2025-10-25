@@ -97,6 +97,7 @@ type PasienRawatInap struct {
 	JenisPesertaBpjs            string    `json:"jenis_peserta_bpjs" gorm:"type:varchar(255)"`
 	SelesaiDengan               string    `json:"selesai_dengan" gorm:"type:varchar(255)"`
 	InterpretasiSkor            string    `json:"interpretasi_skor" gorm:"type:text"`
+	SkorSkriningLanjutan        string    `json:"skor_skrining_lanjutan" gorm:"type:text"`
 }
 
 type PasienRawatInapStatus struct {

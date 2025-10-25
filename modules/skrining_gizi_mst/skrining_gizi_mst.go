@@ -18,6 +18,7 @@ type SkriningGiziMST struct {
 	SkorAsupanMakan      string    `json:"skor_asupan_makan"`
 	TotalSkor            string    `json:"total_skor"`
 	TanggalInput         string    `json:"tanggal_input" gorm:"type:varchar(255)"`
+	JamInput             string    `json:"jam_input" gorm:"type:varchar(255)"`
 	CreatedAt            time.Time `json:"_" gorm:"autoCreateTime`
 	UpdatedAt            time.Time `json:"_" gorm:"autoCreateTime`
 }
@@ -37,6 +38,7 @@ type SkriningGiziMSTCreate struct {
 	SkorAsupanMakan      string `json:"skor_asupan_makan"`
 	TotalSkor            string `json:"total_skor"`
 	TanggalInput         string `json:"tanggal_input"`
+	JamInput             string `json:"jam_input"`
 }
 
 type SkriningGiziMSTUpdate struct {
@@ -55,4 +57,5 @@ type SkriningGiziMSTUpdate struct {
 	SkorAsupanMakan      string `json:"skor_asupan_makan"`
 	TotalSkor            string `json:"total_skor"`
 	TanggalInput         string `json:"tanggal_input"`
+	JamInput             string `json:"jam_input"`
 }
