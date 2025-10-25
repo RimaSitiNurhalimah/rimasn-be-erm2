@@ -136,5 +136,5 @@ type UpdateSelesaiAdm struct {
 
 type UpdateCeklisAdm struct {
 	Id        string `json:"id" binding:"required"`
-	CeklisAdm bool   `json:"ceklis_adm" binding:"required"`
+	CeklisAdm bool   `json:"ceklis_adm"`
 }
