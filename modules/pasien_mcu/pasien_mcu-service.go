@@ -1,6 +1,7 @@
 package pasienmcu
 
 import (
+	"encoding/json"
 	"fmt"
 	"time"
 
@@ -11,6 +12,7 @@ import (
 type PasienMCUService interface {
 	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, tanggalRegistrasi string) ([]PasienMCU, int64, error)
 	UpdateStatus(noRegistrasi string) error
+	SendStatus(noRegistrasi string) error
 	GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, tanggalRegistrasi string) ([]PasienMCU, int64, error)
 	GetByNoRegistrasi(noRegistrasi string) (*PasienMCU, error)
 	GetByNoRegistrasiWithOrderLab(noRegistrasi string) (*PasienMCUWithOrderLab, error)
@@ -138,6 +140,13 @@ func (s *pasienMCUService) UpdateStatus(noRegistrasi string) error {
 	if result.RowsAffected == 0 {
 		return fmt.Errorf("no_registrasi %s tidak ditemukan", noRegistrasi)
 	}
+
+	// Kirim status setelah update berhasil
+	if err := s.SendStatus(noRegistrasi); err != nil {
+		// Log error tapi tidak return error agar update status tetap berhasil
+		fmt.Printf("Warning: gagal mengirim status untuk no_registrasi %s: %v\n", noRegistrasi, err)
+	}
+
 	return nil
 }
 
@@ -285,4 +294,47 @@ func (s *pasienMCUService) GetByNoRegistrasiWithOrderLab(noRegistrasi string) (*
 	}
 
 	return result, nil
+}
+
+// PasienMCUStatus untuk payload status MCU
+type PasienMCUStatus struct {
+	NoRegistrasi         string `json:"no_registrasi"`
+	StatusSelesaiLayanan bool   `json:"status_selesai_layanan"`
+	WaktuSelesaiLayanan  string `json:"waktu_selesai_layanan"`
+	StatusKedatangan     bool   `json:"status_kedatangan"`
+}
+
+func (s *pasienMCUService) SendStatus(noRegistrasi string) error {
+	if noRegistrasi == "" {
+		return fmt.Errorf("no_registrasi tidak boleh kosong")
+	}
+
+	var pasien PasienMCU
+	if err := s.db.Where("no_registrasi = ?", noRegistrasi).First(&pasien).Error; err != nil {
+		return fmt.Errorf("gagal mendapatkan data pasien: %v", err)
+	}
+
+	payload := PasienMCUStatus{
+		NoRegistrasi:         pasien.NoRegistrasi,
+		StatusSelesaiLayanan: pasien.StatusSelesaiLayanan,
+		WaktuSelesaiLayanan:  pasien.WaktuSelesaiLayanan,
+		StatusKedatangan:     pasien.StatusKedatangan,
+	}
+
+	dataJson, err := json.Marshal(payload)
+	if err != nil {
+		return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err)
+	}
+
+	// _, err = s.nc.Request("mcu.status", dataJson, 500*time.Millisecond)
+	// if err != nil {
+	// 	return fmt.Errorf("gagal mengirim status ke mcu.status: %v", err)
+	// }
+
+	_, err = s.nc.Request("rawat.jalan.status", dataJson, 500*time.Millisecond)
+	if err != nil {
+		return fmt.Errorf("gagal mengirim status ke rawat.jalan.status: %v", err)
+	}
+
+	return nil
 }
