@@ -54,6 +54,9 @@ func (s *skriningRisikoMalnutrisiService) Create(input *SkriningRisikoMalnutrisi
 	if input.InterpretasiSkor == "" {
 		return nil, fmt.Errorf("interpretasi skor tidak boleh kosong")
 	}
+	if input.TanggalInput == "" {
+		return nil, fmt.Errorf("tanggal input tidak boleh kosong")
+	}
 
 	skrining := &SkriningRisikoMalnutrisi{
 		ID:                      now.Format("20060102150405"),
@@ -70,6 +73,7 @@ func (s *skriningRisikoMalnutrisiService) Create(input *SkriningRisikoMalnutrisi
 		KdPetugasMedis:          input.KdPetugasMedis,
 		NamaPetugasMedis:        input.NamaPetugasMedis,
 		TipePetugasMedis:        input.TipePetugasMedis,
+		TanggalInput:            input.TanggalInput,
 		CreatedAt:               now,
 	}
 
@@ -100,6 +104,7 @@ func (s *skriningRisikoMalnutrisiService) Update(id string, input *SkriningRisik
 	skrining.KdPetugasMedis = input.KdPetugasMedis
 	skrining.NamaPetugasMedis = input.NamaPetugasMedis
 	skrining.TipePetugasMedis = input.TipePetugasMedis
+	skrining.TanggalInput = input.TanggalInput
 	skrining.UpdatedAt = time.Now()
 
 	if err := s.db.Save(&skrining).Error; err != nil {
