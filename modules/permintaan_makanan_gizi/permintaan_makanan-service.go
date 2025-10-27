@@ -69,6 +69,7 @@ func (s *permintaanMakananService) Create(input *PermintaanMakananCreate) (*Perm
 		KDPetugasMedis:   input.KDPetugasMedis,
 		TipePetugasMedis: input.TipePetugasMedis,
 		NamaPetugasMedis: input.TipePetugasMedis,
+		SesiMakan:        input.SesiMakan,
 		CreatedAt:        now,
 		UpdatedAt:        now,
 	}
@@ -95,6 +96,7 @@ func (s *permintaanMakananService) Update(nomorOrder string, input *PermintaanMa
 	permintaan.KDPetugasMedis = input.KDPetugasMedis
 	permintaan.NamaPetugasMedis = input.NamaPetugasMedis
 	permintaan.TipePetugasMedis = input.TipePetugasMedis
+	permintaan.SesiMakan = input.SesiMakan
 	permintaan.UpdatedAt = time.Now()
 
 	if err := s.db.Save(&permintaan).Error; err != nil {
