@@ -41,8 +41,21 @@ func (c *hasilPemeriksaanBedahMcuController) Create(ctx *gin.Context) {
 		return
 	}
 
-	if input.NoRm == "" || input.Nama == "" || input.NoRegistrasi == "" {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Field nama, no_rm, dan no_registrasi wajib diisi"})
+	if input.NoRm == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_rm tidak boleh kosong"})
+		return
+	}
+	if input.Nama == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nama tidak boleh kosong"})
+		return
+	}
+	if input.NoRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no registrasi tidak boleh kosong"})
+		return
+	}
+
+	if input.IdItem == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "id_item tidak boleh kosong"})
 		return
 	}
 

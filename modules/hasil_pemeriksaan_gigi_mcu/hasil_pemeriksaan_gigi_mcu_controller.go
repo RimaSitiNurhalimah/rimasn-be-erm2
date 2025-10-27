@@ -53,6 +53,11 @@ func (c *hasilPemeriksaanGigiMcuController) Create(ctx *gin.Context) {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
 		return
 	}
+	
+	if input.IdItem == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "id_item tidak boleh kosong"})
+		return
+	}
 
 	newData := &HasilPemeriksaanGigiMcu{
 		ID:               time.Now().Format("20060102150405"),
