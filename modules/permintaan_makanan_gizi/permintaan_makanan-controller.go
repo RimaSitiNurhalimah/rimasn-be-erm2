@@ -68,6 +68,7 @@ func (c *PermintaanMakananController) GetList(ctx *gin.Context) {
 	search := ctx.Query("search")
 	noRegistrasi := ctx.Query("no_registrasi")
 	kdPetugasMedis, _ := strconv.ParseInt(ctx.Query("kd_petugas_medis"), 10, 64)
+	statusOrder := ctx.Query("status_order")
 
 	// Jika ada filter no_registrasi, return data order dengan data pasien
 	if noRegistrasi != "" {
@@ -85,7 +86,7 @@ func (c *PermintaanMakananController) GetList(ctx *gin.Context) {
 	}
 
 	// Jika tidak ada filter no_registrasi, return data order makanan seperti biasa
-	permintaan, totalRow, err := c.service.GetList(limit, offset, page, ruangRawat, search, kdPetugasMedis)
+	permintaan, totalRow, err := c.service.GetList(limit, offset, page, ruangRawat, search, kdPetugasMedis, statusOrder)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
