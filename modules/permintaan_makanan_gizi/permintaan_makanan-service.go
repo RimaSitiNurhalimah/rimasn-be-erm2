@@ -15,7 +15,7 @@ type PermintaanMakananService interface {
 	Create(data *PermintaanMakananCreate) (*PermintaanMakanan, error)
 	Update(nomorOrder string, data *PermintaanMakananUpdate) (*PermintaanMakanan, error)
 	Delete(nomorOrder string) error
-	GetList(limit, offset, page int, ruangRawat string, search string, kdpetugasmedis int64) ([]PermintaanMakanan, int64, error)
+	GetList(limit, offset, page int, ruangRawat string, search string, kdpetugasmedis int64, statusOrder string) ([]PermintaanMakanan, int64, error)
 	GetByNomorOrder(nomorOrder string, kdPetugasMedis int64) (*PermintaanMakananResponse, error)
 	GetByRuangRawat(ruangRawat string) ([]PermintaanMakanan, error)
 	CreatePasien(data *PasienPermintaanGiziCreate) (*PasienPermintaanGizi, error)
@@ -69,6 +69,7 @@ func (s *permintaanMakananService) Create(input *PermintaanMakananCreate) (*Perm
 		KDPetugasMedis:   input.KDPetugasMedis,
 		TipePetugasMedis: input.TipePetugasMedis,
 		NamaPetugasMedis: input.TipePetugasMedis,
+		SesiMakan:        input.SesiMakan,
 		CreatedAt:        now,
 		UpdatedAt:        now,
 	}
@@ -95,6 +96,7 @@ func (s *permintaanMakananService) Update(nomorOrder string, input *PermintaanMa
 	permintaan.KDPetugasMedis = input.KDPetugasMedis
 	permintaan.NamaPetugasMedis = input.NamaPetugasMedis
 	permintaan.TipePetugasMedis = input.TipePetugasMedis
+	permintaan.SesiMakan = input.SesiMakan
 	permintaan.UpdatedAt = time.Now()
 
 	if err := s.db.Save(&permintaan).Error; err != nil {
@@ -140,7 +142,7 @@ func (s *permintaanMakananService) Delete(nomorOrder string) error {
 	return nil
 }
 
-func (s *permintaanMakananService) GetList(limit, offset, page int, ruangRawat string, search string, kdPetugasMedis int64) ([]PermintaanMakanan, int64, error) {
+func (s *permintaanMakananService) GetList(limit, offset, page int, ruangRawat string, search string, kdPetugasMedis int64, statusOrder string) ([]PermintaanMakanan, int64, error) {
 	var permintaan []PermintaanMakanan
 	var total int64
 
@@ -148,6 +150,12 @@ func (s *permintaanMakananService) GetList(limit, offset, page int, ruangRawat s
 
 	if ruangRawat != "" {
 		query = query.Where("ruang_rawat = ?", ruangRawat)
+	}
+
+	if statusOrder != "" {
+		query = query.Where("status_order_adm = ?", statusOrder)
+	} else {
+		query = query.Where("status_order_adm != ?", "selesai")
 	}
 
 	if kdPetugasMedis != 0 {
@@ -200,6 +208,14 @@ func (s *permintaanMakananService) GetByNomorOrder(nomorOrder string, kdPetugasM
 		KDPetugasMedis:       permintaan.KDPetugasMedis,
 		NamaPetugasMedis:     permintaan.NamaPetugasMedis,
 		TipePetugasMedis:     permintaan.TipePetugasMedis,
+		KirimKeGizi:          permintaan.KirimKeGizi,
+		StatusOrder:          permintaan.StatusOrder,
+		DiterimaInstalasi:    permintaan.DiterimaInstalasi,
+		SelesaiInstalasi:     permintaan.SelesaiInstalasi,
+		DiterimaAdm:          permintaan.DiterimaAdm,
+		SelesaiAdm:           permintaan.SelesaiAdm,
+		StatusOrderAdm:       permintaan.StatusOrderAdm,
+		SesiMakan:            permintaan.SesiMakan,	
 		PasienPermintaanGizi: pasien,
 	}
 
@@ -237,19 +253,21 @@ func (s *permintaanMakananService) CreatePasien(input *PasienPermintaanGiziCreat
 	}
 
 	pasien := &PasienPermintaanGizi{
-		ID:           now.Format("20060102150405"),
-		NomorOrder:   input.NomorOrder,
-		NamaPasien:   input.NamaPasien,
-		NoRegistrasi: input.NoRegistrasi,
-		NoRM:         input.NoRM,
-		Umur:         input.Umur,
-		Kelas:        input.Kelas,
-		JenisMakanan: input.JenisMakanan,
-		TKTP:         input.TKTP,
-		DietKhusus:   input.DietKhusus,
-		Keterangan:   input.Keterangan,
-		CreatedAt:    now,
-		UpdatedAt:    now,
+		ID:                   now.Format("20060102150405"),
+		NomorOrder:           input.NomorOrder,
+		NamaPasien:           input.NamaPasien,
+		NoRegistrasi:         input.NoRegistrasi,
+		NoRM:                 input.NoRM,
+		Umur:                 input.Umur,
+		Kelas:                input.Kelas,
+		JenisMakanan:         input.JenisMakanan,
+		TKTP:                 input.TKTP,
+		DietKhusus:           input.DietKhusus,
+		Keterangan:           input.Keterangan,
+		SkorSkriningLanjutan: input.SkorSkriningLanjutan,
+		InterpretasiSkor:     input.InterpretasiSkor,
+		CreatedAt:            now,
+		UpdatedAt:            now,
 	}
 
 	if err := s.db.Create(pasien).Error; err != nil {
@@ -275,6 +293,8 @@ func (s *permintaanMakananService) UpdatePasien(id string, input *PasienPerminta
 	pasien.TKTP = input.TKTP
 	pasien.DietKhusus = input.DietKhusus
 	pasien.Keterangan = input.Keterangan
+	pasien.SkorSkriningLanjutan = input.SkorSkriningLanjutan
+	pasien.InterpretasiSkor = input.InterpretasiSkor
 	pasien.UpdatedAt = time.Now()
 
 	if err := s.db.Save(&pasien).Error; err != nil {
@@ -443,16 +463,24 @@ func (s *permintaanMakananService) GetListWithPasien(limit, offset, page int, ru
 		}
 
 		result = append(result, PermintaanMakananWithPasien{
-			NomorOrder:       order.NomorOrder,
-			Tanggal:          order.Tanggal,
-			KDRuangRawat:     order.KDRuangRawat,
-			RuangRawat:       order.RuangRawat,
-			Kapasitas:        order.Kapasitas,
-			TanggalCetak:     order.TanggalCetak,
-			KDPetugasMedis:   order.KDPetugasMedis,
-			NamaPetugasMedis: order.NamaPetugasMedis,
-			TipePetugasMedis: order.TipePetugasMedis,
-			DataPasien:       pasien,
+			NomorOrder:        order.NomorOrder,
+			Tanggal:           order.Tanggal,
+			KDRuangRawat:      order.KDRuangRawat,
+			RuangRawat:        order.RuangRawat,
+			Kapasitas:         order.Kapasitas,
+			TanggalCetak:      order.TanggalCetak,
+			KDPetugasMedis:    order.KDPetugasMedis,
+			NamaPetugasMedis:  order.NamaPetugasMedis,
+			TipePetugasMedis:  order.TipePetugasMedis,
+			KirimKeGizi:       order.KirimKeGizi,
+			StatusOrder:       order.StatusOrder,
+			DiterimaInstalasi: order.DiterimaInstalasi,
+			SelesaiInstalasi:  order.SelesaiInstalasi,
+			DiterimaAdm:       order.DiterimaAdm,
+			SelesaiAdm:        order.SelesaiAdm,
+			StatusOrderAdm:    order.StatusOrderAdm,
+			SesiMakan:         order.SesiMakan,
+			DataPasien:        pasien,
 		})
 	}
 
@@ -549,7 +577,7 @@ func (s *permintaanMakananService) UpdateDiterimaAdm(nomorOrder, diterimaAdm str
 		Where("nomor_order = ?", nomorOrder).
 		Updates(map[string]interface{}{
 			"diterima_adm":     diterimaAdm,
-			"status_order_adm": "Diterima",
+			"status_order_adm": "diterima",
 		})
 
 	if result.Error != nil {
@@ -560,7 +588,50 @@ func (s *permintaanMakananService) UpdateDiterimaAdm(nomorOrder, diterimaAdm str
 		return fmt.Errorf("nomor order %s tidak ditemukan", nomorOrder)
 	}
 
+	// Publish ke NATS
+	fmt.Printf("[UPDATE] Publishing update diterima_adm to NATS for nomor_order: %s\n", nomorOrder)
+	s.publishUpdateStatusAdmGizi(nomorOrder)
+
 	return nil
+}
+
+// Fungsi helper untuk publish update status adm gizi ke NATS
+func (s *permintaanMakananService) publishUpdateStatusAdmGizi(nomorOrder string) {
+	fmt.Printf("[NATS] Starting publish update status adm gizi for nomor_order: %s\n", nomorOrder)
+
+	// Publish ke NATS dengan payload yang sama seperti PublishPermintaanMakanan
+	var permintaanMakanan PermintaanMakanan
+	if err := s.db.Where("nomor_order = ?", nomorOrder).First(&permintaanMakanan).Error; err != nil {
+		fmt.Printf("[NATS] Error fetching permintaan makanan for NATS: %v\n", err)
+		return
+	}
+	fmt.Printf("[NATS] Successfully fetched permintaan makanan: %s\n", permintaanMakanan.NomorOrder)
+
+	var dataPasien []PasienPermintaanGizi
+	if err := s.db.Where("nomor_order = ?", nomorOrder).Find(&dataPasien).Error; err != nil {
+		fmt.Printf("[NATS] Error fetching data pasien for NATS: %v\n", err)
+		return
+	}
+	fmt.Printf("[NATS] Successfully fetched %d data pasien\n", len(dataPasien))
+
+	payload := PayloadPermintaanMakanan{
+		PermintaanMakanan: permintaanMakanan,
+		DataPasien:        dataPasien,
+	}
+
+	payloadJSON, err := json.Marshal(payload)
+	if err != nil {
+		fmt.Printf("[NATS] Error marshaling NATS payload: %v\n", err)
+		return
+	}
+	fmt.Printf("[NATS] Successfully marshaled payload, size: %d bytes\n", len(payloadJSON))
+
+	if err := s.nc.Publish("update.status.adm.gizi", payloadJSON); err != nil {
+		fmt.Printf("[NATS] Error publishing to NATS: %v\n", err)
+		return
+	}
+
+	fmt.Printf("[NATS] Successfully published to NATS topic 'update.status.adm.gizi' for nomor_order: %s\n", nomorOrder)
 }
 
 func (s *permintaanMakananService) UpdateSelesaiAdm(nomorOrder, selesaiAdm string) error {
@@ -575,7 +646,7 @@ func (s *permintaanMakananService) UpdateSelesaiAdm(nomorOrder, selesaiAdm strin
 		Where("nomor_order = ?", nomorOrder).
 		Updates(map[string]interface{}{
 			"selesai_adm":      selesaiAdm,
-			"status_order_adm": "Selesai",
+			"status_order_adm": "selesai",
 		})
 
 	if result.Error != nil {
@@ -585,6 +656,10 @@ func (s *permintaanMakananService) UpdateSelesaiAdm(nomorOrder, selesaiAdm strin
 	if result.RowsAffected == 0 {
 		return fmt.Errorf("nomor order %s tidak ditemukan", nomorOrder)
 	}
+
+	// Publish ke NATS
+	fmt.Printf("[UPDATE] Publishing update selesai_adm to NATS for nomor_order: %s\n", nomorOrder)
+	s.publishUpdateStatusAdmGizi(nomorOrder)
 
 	return nil
 }
@@ -605,6 +680,17 @@ func (s *permintaanMakananService) UpdateCeklisAdm(id string, ceklisAdm bool) er
 	if result.RowsAffected == 0 {
 		return fmt.Errorf("id %s tidak ditemukan", id)
 	}
+
+	// Ambil nomor_order dari pasien untuk NATS publishing
+	var pasien PasienPermintaanGizi
+	if err := s.db.Where("id = ?", id).First(&pasien).Error; err != nil {
+		fmt.Printf("Error fetching pasien for NATS: %v\n", err)
+		return nil
+	}
+
+	// Publish ke NATS
+	fmt.Printf("[UPDATE] Publishing update ceklis_adm to NATS for nomor_order: %s\n", pasien.NomorOrder)
+	s.publishUpdateStatusAdmGizi(pasien.NomorOrder)
 
 	return nil
 }
