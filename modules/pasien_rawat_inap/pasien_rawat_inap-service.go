@@ -161,8 +161,14 @@ func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64
 			) asesmen_count ON asesmen_count.no_registrasi = pasien_rawat_inap.no_registrasi
 		`).
 		Joins(`
-			LEFT JOIN erm.skrining_lanjutan 
-			ON skrining_lanjutan.no_registrasi = pasien_rawat_inap.no_registrasi
+			LEFT JOIN (
+				SELECT DISTINCT ON (no_registrasi) 
+					no_registrasi, 
+					total_skor,
+					created_at
+				FROM erm.skrining_lanjutan 
+				ORDER BY no_registrasi, created_at DESC
+			) skrining_lanjutan ON skrining_lanjutan.no_registrasi = pasien_rawat_inap.no_registrasi
 		`).
 		Joins(`
 			LEFT JOIN erm.skrining_risiko_malnutrisi 
@@ -347,8 +353,14 @@ func (s *pasienRawatInapService) GetListSelesaiLayanan(limit, offset, page int, 
 			COALESCE(skrining_lanjutan.total_skor, '') as skor_skrining_lanjutan
 		`).
 		Joins(`
-			LEFT JOIN erm.skrining_lanjutan 
-			ON skrining_lanjutan.no_registrasi = pasien_rawat_inap.no_registrasi
+			LEFT JOIN (
+				SELECT DISTINCT ON (no_registrasi) 
+					no_registrasi, 
+					total_skor,
+					created_at
+				FROM erm.skrining_lanjutan 
+				ORDER BY no_registrasi, created_at DESC
+			) skrining_lanjutan ON skrining_lanjutan.no_registrasi = pasien_rawat_inap.no_registrasi
 		`).
 		Joins(`
 			LEFT JOIN erm.skrining_risiko_malnutrisi 
@@ -494,8 +506,14 @@ func (s *pasienRawatInapService) GetByNoRegistrasi(noRegistrasi string) (*Pasien
 			COALESCE(skrining_lanjutan.total_skor, '') as skor_skrining_lanjutan
 		`).
 		Joins(`
-			LEFT JOIN erm.skrining_lanjutan 
-			ON skrining_lanjutan.no_registrasi = pasien_rawat_inap.no_registrasi
+			LEFT JOIN (
+				SELECT DISTINCT ON (no_registrasi) 
+					no_registrasi, 
+					total_skor,
+					created_at
+				FROM erm.skrining_lanjutan 
+				ORDER BY no_registrasi, created_at DESC
+			) skrining_lanjutan ON skrining_lanjutan.no_registrasi = pasien_rawat_inap.no_registrasi
 		`).
 		Joins(`
 			LEFT JOIN erm.skrining_risiko_malnutrisi 
@@ -638,8 +656,14 @@ func (s *pasienRawatInapService) GetListKhususCasemix(limit, offset, page int, k
 			) as koding
 		`).
 		Joins(`
-			LEFT JOIN erm.skrining_lanjutan 
-			ON skrining_lanjutan.no_registrasi = pasien_rawat_inap.no_registrasi
+			LEFT JOIN (
+				SELECT DISTINCT ON (no_registrasi) 
+					no_registrasi, 
+					total_skor,
+					created_at
+				FROM erm.skrining_lanjutan 
+				ORDER BY no_registrasi, created_at DESC
+			) skrining_lanjutan ON skrining_lanjutan.no_registrasi = pasien_rawat_inap.no_registrasi
 		`).
 		Joins(`
 			LEFT JOIN erm.skrining_risiko_malnutrisi 
