@@ -7,7 +7,7 @@ type HasilPemeriksaanKulitKelaminMCU struct {
 	NoRegistrasi        string    `json:"no_registrasi" gorm:"type:varchar(50)"`
 	IdItem              string    `json:"id_item" gorm:"type:varchar(255)"`
 	NoRm                string    `json:"no_rm" gorm:"type:varchar(20)"`
-	NamaPasien          string    `json:"nama_pasien" gorm:"type:varchar(255)"`
+	Nama                string    `json:"nama" gorm:"type:varchar(255)"`
 	JenisKelamin        string    `json:"jenis_kelamin" gorm:"type:varchar(50)"`
 	KdJenisKelamin		int		  `json:"kd_jenis_kelamin" gorm:"type:int"`
 	Umur                string    `json:"umur" gorm:"type:varchar(50)"`
@@ -34,7 +34,7 @@ type HasilPemeriksaanKulitKelaminMCUCreate struct {
 	NoRegistrasi       string    `json:"no_registrasi"`
 	IdItem             string    `json:"id_item"`
 	NoRm               string    `json:"no_rm"`
-	NamaPasien         string    `json:"nama_pasien"`
+	Nama               string    `json:"nama"`
 	JenisKelamin       string    `json:"jenis_kelamin"`
 	KdJenisKelamin     int       `json:"kd_jenis_kelamin"`
 	Umur               string    `json:"umur"`
@@ -59,7 +59,7 @@ type HasilPemeriksaanKulitKelaminMCUUpdate struct {
 	NoRegistrasi       string    `json:"no_registrasi"`
 	IdItem             string    `json:"id_item"`
 	NoRm               string    `json:"no_rm"`
-	NamaPasien         string    `json:"nama_pasien"`
+	Nama               string    `json:"nama"`
 	JenisKelamin       string    `json:"jenis_kelamin"`
 	KdJenisKelamin     int       `json:"kd_jenis_kelamin"`
 	Umur               string    `json:"umur"`
