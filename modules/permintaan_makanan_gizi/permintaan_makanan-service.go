@@ -15,7 +15,7 @@ type PermintaanMakananService interface {
 	Create(data *PermintaanMakananCreate) (*PermintaanMakanan, error)
 	Update(nomorOrder string, data *PermintaanMakananUpdate) (*PermintaanMakanan, error)
 	Delete(nomorOrder string) error
-	GetList(limit, offset, page int, ruangRawat string, search string, kdpetugasmedis int64) ([]PermintaanMakanan, int64, error)
+	GetList(limit, offset, page int, ruangRawat string, search string, kdpetugasmedis int64, statusOrder string) ([]PermintaanMakanan, int64, error)
 	GetByNomorOrder(nomorOrder string, kdPetugasMedis int64) (*PermintaanMakananResponse, error)
 	GetByRuangRawat(ruangRawat string) ([]PermintaanMakanan, error)
 	CreatePasien(data *PasienPermintaanGiziCreate) (*PasienPermintaanGizi, error)
@@ -140,7 +140,7 @@ func (s *permintaanMakananService) Delete(nomorOrder string) error {
 	return nil
 }
 
-func (s *permintaanMakananService) GetList(limit, offset, page int, ruangRawat string, search string, kdPetugasMedis int64) ([]PermintaanMakanan, int64, error) {
+func (s *permintaanMakananService) GetList(limit, offset, page int, ruangRawat string, search string, kdPetugasMedis int64, statusOrder string) ([]PermintaanMakanan, int64, error) {
 	var permintaan []PermintaanMakanan
 	var total int64
 
@@ -148,6 +148,12 @@ func (s *permintaanMakananService) GetList(limit, offset, page int, ruangRawat s
 
 	if ruangRawat != "" {
 		query = query.Where("ruang_rawat = ?", ruangRawat)
+	}
+
+	if statusOrder != "" {
+		query = query.Where("status_order_adm = ?", statusOrder)
+	} else {
+		query = query.Where("status_order_adm != ?", "selesai")
 	}
 
 	if kdPetugasMedis != 0 {
