@@ -26,13 +26,30 @@ func (c *HasilPemeriksaanKulitKelaminMCUController) Create(ctx *gin.Context) {
 		})
 		return
 	}
+	if input.NoRm == "" {
+    ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_rm tidak boleh kosong"})
+    return
+  }
+  if input.Nama == "" {
+    ctx.JSON(http.StatusBadRequest, gin.H{"error": "nama tidak boleh kosong"})
+    return
+  }
+  if input.NoRegistrasi == "" {
+    ctx.JSON(http.StatusBadRequest, gin.H{"error": "no registrasi tidak boleh kosong"})
+    return
+  }
+
+  if input.IdItem == "" {
+    ctx.JSON(http.StatusBadRequest, gin.H{"error": "id_item tidak boleh kosong"})
+    return
+  }
 
 	data := HasilPemeriksaanKulitKelaminMCU{
 		ID:                  input.ID,
 		IdItem:              input.IdItem,
 		NoRegistrasi:        input.NoRegistrasi,
 		NoRm:                input.NoRm,
-		NamaPasien:          input.NamaPasien,
+		Nama:                input.Nama,
 		JenisKelamin:        input.JenisKelamin,
 		KdJenisKelamin:      input.KdJenisKelamin,
 		Umur:                input.Umur,
