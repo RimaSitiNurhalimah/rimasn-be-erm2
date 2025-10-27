@@ -19,7 +19,7 @@ type PasienRawatInapService interface {
 	GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, caraBayar string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, statusLayanan string, tanggalPulang string) ([]PasienRawatInap, int64, error)
 	GetByNoRegistrasi(noRegistrasi string) (*PasienRawatInap, error)
 	SendStatus(noRegistrasi string) error
-	GetListKhususCasemix(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) ([]PasienRawatInap, int64, error)
+	GetListKhususCasemix(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string, statusOrder string) ([]PasienRawatInap, int64, error)
 	BukaLayanan(noRegistrasi string) error
 	BatalLayanan(noRegistrasi string) error
 	SelesaiLayanan(noRegistrasi string) error
@@ -569,7 +569,7 @@ func (s *pasienRawatInapService) SendStatus(noRegistrasi string) error {
 	return nil
 }
 
-func (s *pasienRawatInapService) GetListKhususCasemix(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) ([]PasienRawatInap, int64, error) {
+func (s *pasienRawatInapService) GetListKhususCasemix(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string, statusOrder string) ([]PasienRawatInap, int64, error) {
 	var pasienRawatInap []PasienRawatInap
 	var totalRow int64
 
@@ -585,6 +585,11 @@ func (s *pasienRawatInapService) GetListKhususCasemix(limit, offset, page int, k
 	}
 	if kd_ruangan > 0 {
 		baseQuery = baseQuery.Where("kd_ruangan = ?", kd_ruangan)
+	}
+	if statusOrder != "" {
+		baseQuery = baseQuery.Where("status_order = ?", statusOrder)
+	} else {
+		baseQuery = baseQuery.Where("status_order != ?", "selesai")
 	}
 	if search != "" {
 		baseQuery = baseQuery.Where("LOWER(pasien_rawat_inap.nama_pasien) LIKE LOWER(?) OR pasien_rawat_inap.no_rm LIKE ? OR pasien_rawat_inap.no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
