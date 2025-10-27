@@ -28,7 +28,7 @@ type CatatanEdukasiTerintegrasiPasien struct {
 	TanggalDanTandaTangan      string    `json:"tanggal_dan_tanda_tangan" gorm:"column:tanggal_dan_tanda_tangan;type:varchar(255)"`
 	KdRuangan                  int64     `json:"kd_ruangan" gorm:"column:kd_ruangan;type:int"`
 	KdGedung                   int64     `json:"kd_gedung" gorm:"column:kd_gedung;type:int"`
-	Gedung                     string    `json:"gedung" gorm:"column:gedung;type:varchar(255)`
+	Gedung                     string    `json:"gedung" gorm:"column:gedung;type:varchar(255)"`
 	CreatedAt                  time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt                  time.Time `json:"-" gorm:"autoUpdateTime"`
 }

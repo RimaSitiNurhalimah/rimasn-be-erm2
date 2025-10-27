@@ -9,6 +9,7 @@ import (
 type AsesmenPopulasiTertentu struct {
 	ID 														string    `json:"id" gorm:"primary_key;type:varchar(20)"`
 	NoRm 													string    `json:"no_rm" gorm:"type:varchar(20)"`
+	NoRegistrasi                                            string    `json:"no_registrasi" gorm:"type:varchar(20)"`
 	NamaPasien 												string    `json:"nama_pasien" gorm:"type:varchar(100)"`
 	TanggalLahir 											string    `json:"tanggal_lahir" gorm:"type:varchar(50)"`
 	JenisKelamin 											string    `json:"jenis_kelamin" gorm:"type:varchar(10)"`
@@ -37,14 +38,16 @@ type AsesmenPopulasiTertentu struct {
 	TanggalAsesmen 											string    `json:"tanggal_asesmen" gorm:"type:varchar(255)"`
 	JamAsesmen 												string    `json:"jam_asesmen" gorm:"type:varchar(255)"`
 	PerawatAsesor 											string    `json:"perawat_asesor" gorm:"type:varchar(255)"`
+	KdPerawatAsesor											int       `json:"kd_perawat_asesor" gorm:"type:int"`
 	Dpjp 													string    `json:"dpjp" gorm:"type:varchar(255)"`
+	KdDpjp													int       `json:"kd_dpjp" gorm:"type:varchar(255)"`
 	CreatedAt 												time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt 												time.Time `json:"-" gorm:"autoUpdateTime"`
 }
 
 type AsesmenPopulasiTertentuCreate struct {
-	ID 														string `json:"id"`
 	NoRm 													string `json:"no_rm"`
+	NoRegistrasi                                            string  `json:"no_registrasi"`
 	NamaPasien 												string `json:"nama_pasien"`
 	TanggalLahir 											string `json:"tanggal_lahir"`
 	JenisKelamin 											string `json:"jenis_kelamin"`
@@ -73,12 +76,15 @@ type AsesmenPopulasiTertentuCreate struct {
 	TanggalAsesmen 											string `json:"tanggal_asesmen"`
 	JamAsesmen 												string `json:"jam_asesmen"`
 	PerawatAsesor 											string `json:"perawat_asesor"`
+	KdPerawatAsesor											int    `json:"kd_perawat_asesor"`
 	Dpjp 													string `json:"dpjp"`
+	KdDpjp													int    `json:"kd_dpjp"`
 }
 
 type AsesmenPopulasiTertentuUpdate struct {
 	ID 														string `json:"id" binding:"required"`
 	NoRm 													string `json:"no_rm"`
+	NoRegistrasi                                            string  `json:"no_registrasi"`
 	NamaPasien 												string `json:"nama_pasien"`
 	TanggalLahir 											string `json:"tanggal_lahir"`
 	JenisKelamin 											string `json:"jenis_kelamin"`
@@ -107,6 +113,9 @@ type AsesmenPopulasiTertentuUpdate struct {
 	TanggalAsesmen 											string `json:"tanggal_asesmen"`
 	JamAsesmen 												string `json:"jam_asesmen"`
 	PerawatAsesor 											string `json:"perawat_asesor"`
+	KdPerawatAsesor											int    `json:"kd_perawat_asesor"`
 	Dpjp 													string `json:"dpjp"`
+	KdDpjp													int    `json:"kd_dpjp"`
+
 }
 

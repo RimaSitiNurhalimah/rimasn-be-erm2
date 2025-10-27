@@ -6,6 +6,7 @@ type LaporanBrakhiterapiOvoid struct {
 	ID                         string    `json:"id" gorm:"primary_key;type:varchar(50)"`
 	NamaPasien                 string    `json:"nama_pasien" gorm:"type:varchar(255)"`
 	NoRm                       string    `json:"no_rm" gorm:"type:varchar(50)"`
+	NoRegistrasi               string    `json:"no_registrasi" gorm:"type:varchar(50)"`
 	TanggalLahir               string    `json:"tanggal_lahir" gorm:"type:varchar(50)"`
 	JenisKelamin               string    `json:"jenis_kelamin" gorm:"type:varchar(50)"`
 	KdJenisKelamin             int64     `json:"kd_jenis_kelamin" gorm:"type:int"`
@@ -16,10 +17,13 @@ type LaporanBrakhiterapiOvoid struct {
 	DokterPelaksana            string    `json:"dokter_pelaksana" gorm:"type:varchar(100)"`
 	KdDokterPelaksana          int64     `json:"kd_dokter_pelaksana" gorm:"type:int"`
 	Asisten                    string    `json:"asisten" gorm:"type:varchar(100)"`
+	KdAsisten                  int       `json:"kd_asisten" gorm:"type:int"`
 	DokterAnestesi             string    `json:"dokter_anestesi" gorm:"type:varchar(100)"`
 	KdDokterAnestesi           int64     `json:"kd_dokter_anestesi" gorm:"type:int"`
 	FisikaMedis                string    `json:"fisika_medis" gorm:"type:varchar(100)"`
+	KdFisikaMedis              int       `json:"kd_fisika_medis" gorm:"type:int"`
 	Radiografer                string    `json:"radiografer" gorm:"type:varchar(100)"`
+	KdRadiografer              int       `json:"kd_radiografer" gorm:"type:int"`
 	PasienPosisiLitotomi       string    `json:"pasien_posisi_litotomi" gorm:"type:text"`
 	TindakanAsepsisAntisepsis  string    `json:"tindakan_asepsis_antisepsis" gorm:"type:text"`
 	PasangKateterBuli          string    `json:"pasang_kateter_buli"  gorm:"type:varchar(100)"`
@@ -52,6 +56,7 @@ type LaporanBrakhiterapiOvoid struct {
 type LaporanBrakhiterapiOvoidCreate struct {
 	NamaPasien                 string `json:"nama_pasien"`
 	NoRm                       string `json:"no_rm"`
+	NoRegistrasi               string `json:"no_registrasi"`
 	TanggalLahir               string `json:"tanggal_lahir"`
 	JenisKelamin               string `json:"jenis_kelamin"`
 	KdJenisKelamin             int64  `json:"kd_jenis_kelamin"`
@@ -62,10 +67,13 @@ type LaporanBrakhiterapiOvoidCreate struct {
 	DokterPelaksana            string `json:"dokter_pelaksana"`
 	KdDokterPelaksana          int64  `json:"kd_dokter_pelaksana"`
 	Asisten                    string `json:"asisten"`
+	KdAsisten                  int    `json:"kd_asisten"`
 	DokterAnestesi             string `json:"dokter_anestesi"`
 	KdDokterAnestesi           int64  `json:"kd_dokter_anestesi"`
 	FisikaMedis                string `json:"fisika_medis"`
+	KdFisikaMedis              int    `json:"kd_fisika_medis"`
 	Radiografer                string `json:"radiografer"`
+	KdRadiografer              int    `json:"kd_radiografer"`
 	PasienPosisiLitotomi       string `json:"pasien_posisi_litotomi"`
 	TindakanAsepsisAntisepsis  string `json:"tindakan_asepsis_antisepsis"`
 	PasangKateterBuli          string `json:"pasang_kateter_buli"`
@@ -97,6 +105,7 @@ type LaporanBrakhiterapiOvoidUpdate struct {
 	ID                         string `json:"id" binding:"required"`
 	NamaPasien                 string `json:"nama_pasien"`
 	NoRm                       string `json:"no_rm"`
+	NoRegistrasi               string `json:"no_registrasi"`
 	TanggalLahir               string `json:"tanggal_lahir"`
 	JenisKelamin               string `json:"jenis_kelamin"`
 	KdJenisKelamin             int64  `json:"kd_jenis_kelamin"`
@@ -107,10 +116,13 @@ type LaporanBrakhiterapiOvoidUpdate struct {
 	DokterPelaksana            string `json:"dokter_pelaksana"`
 	KdDokterPelaksana          int64  `json:"kd_dokter_pelaksana"`
 	Asisten                    string `json:"asisten"`
+	KdAsisten                  int    `json:"kd_asisten"`
 	DokterAnestesi             string `json:"dokter_anestesi"`
 	KdDokterAnestesi           int64  `json:"kd_dokter_anestesi"`
 	FisikaMedis                string `json:"fisika_medis"`
+	KdFisikaMedis              int    `json:"kd_fisika_medis"`
 	Radiografer                string `json:"radiografer"`
+	KdRadiografer			   int    `json:"kd_radiografer"`
 	PasienPosisiLitotomi       string `json:"pasien_posisi_litotomi"`
 	TindakanAsepsisAntisepsis  string `json:"tindakan_asepsis_antisepsis"`
 	PasangKateterBuli          string `json:"pasang_kateter_buli"`

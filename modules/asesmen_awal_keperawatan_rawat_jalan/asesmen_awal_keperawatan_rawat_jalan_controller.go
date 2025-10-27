@@ -3,38 +3,35 @@ package AsesmenAwalKeperawatanRawatJalan
 import (
 	"net/http"
 	"strconv"
-	"strings"
 	"time"
 
 	"github.com/gin-gonic/gin"
 )
 
+// AsesmenAwalKeperawatanRawatJalanController handles HTTP requests for Asesmen Awal Keperawatan Rawat Jalan.
 type AsesmenAwalKeperawatanRawatJalanController struct {
 	service AsesmenAwalKeperawatanRawatJalanService
 }
 
+// NewAsesmenAwalKeperawatanRawatJalanController creates a new controller instance.
 func NewAsesmenAwalKeperawatanRawatJalanController(service AsesmenAwalKeperawatanRawatJalanService) *AsesmenAwalKeperawatanRawatJalanController {
-	return &AsesmenAwalKeperawatanRawatJalanController{
-		service: service,
-	}
+	return &AsesmenAwalKeperawatanRawatJalanController{service: service}
 }
 
-type ListResponse struct {
-	TotalRows int64                                `json:"total_row"`
-	Data      []AsesmenAwalKeperawatanRawatJalan `json:"data"`
-}
-
-// CREATE
+// CREATE handles the creation of a new Asesmen Awal Keperawatan Rawat Jalan.
 func (c *AsesmenAwalKeperawatanRawatJalanController) Create(ctx *gin.Context) {
 	var input AsesmenAwalKeperawatanRawatJalanCreate
 	if err := ctx.ShouldBindJSON(&input); err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format JSON tidak valid atau data tidak lengkap", "detail": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{
+			"error":  "Format JSON tidak valid atau data tidak lengkap",
+			"detail": err.Error(),
+		})
 		return
 	}
 
-	asesmen := AsesmenAwalKeperawatanRawatJalan{
+	data := AsesmenAwalKeperawatanRawatJalan{
 		ID:                      time.Now().Format("20060102150405"),
-		NoRegis:                 input.NoRegis,
+		NoRegistrasi:            input.NoRegistrasi,
 		Nama:                    input.Nama,
 		NoRM:                    input.NoRM,
 		TanggalLahir:            input.TanggalLahir,
@@ -87,12 +84,13 @@ func (c *AsesmenAwalKeperawatanRawatJalanController) Create(ctx *gin.Context) {
 		TempatPelaksanaan:       input.TempatPelaksanaan,
 		TanggalPelaksanaan:      input.TanggalPelaksanaan,
 		JamPelaksanaan:          input.JamPelaksanaan,
-		Perawat:      			 input.Perawat,
+		Perawat:                 input.Perawat,
+		KdPerawat:               input.KdPerawat,
 		CreatedAt:               time.Now(),
 		UpdatedAt:               time.Now(),
 	}
 
-	newAsesmen, err := c.service.Create(asesmen)
+	newData, err := c.service.Create(data)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
@@ -100,35 +98,34 @@ func (c *AsesmenAwalKeperawatanRawatJalanController) Create(ctx *gin.Context) {
 
 	ctx.JSON(http.StatusOK, gin.H{
 		"message": "Asesmen awal keperawatan rawat jalan berhasil dibuat",
-		"data":    newAsesmen,
+		"data":    newData,
 	})
 }
 
-// UPDATE
+// UPDATE handles the update of an existing Asesmen Awal Keperawatan Rawat Jalan.
 func (c *AsesmenAwalKeperawatanRawatJalanController) Update(ctx *gin.Context) {
 	var input AsesmenAwalKeperawatanRawatJalanUpdate
 	if err := ctx.ShouldBindJSON(&input); err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format JSON tidak valid atau ID tidak ada", "detail": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{
+			"error":  "Format JSON tidak valid atau ID tidak ada",
+			"detail": err.Error(),
+		})
 		return
 	}
 
-	updatedAsesmen, err := c.service.Update(input)
+	updatedData, err := c.service.Update(input)
 	if err != nil {
-		if strings.Contains(err.Error(), "tidak ditemukan") {
-			ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-			return
-		}
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
 	ctx.JSON(http.StatusOK, gin.H{
 		"message": "Asesmen awal keperawatan rawat jalan berhasil diperbarui",
-		"data":    updatedAsesmen,
+		"data":    updatedData,
 	})
 }
 
-// DELETE
+// DELETE handles the deletion of a record by ID.
 func (c *AsesmenAwalKeperawatanRawatJalanController) Delete(ctx *gin.Context) {
 	id := ctx.Param("id")
 	if id == "" {
@@ -136,12 +133,7 @@ func (c *AsesmenAwalKeperawatanRawatJalanController) Delete(ctx *gin.Context) {
 		return
 	}
 
-	err := c.service.Delete(id)
-	if err != nil {
-		if strings.Contains(err.Error(), "tidak ditemukan") {
-			ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-			return
-		}
+	if err := c.service.Delete(id); err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
@@ -149,7 +141,7 @@ func (c *AsesmenAwalKeperawatanRawatJalanController) Delete(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, gin.H{"message": "Asesmen awal keperawatan rawat jalan berhasil dihapus"})
 }
 
-// GET BY ID
+// GET BY ID retrieves data by its ID.
 func (c *AsesmenAwalKeperawatanRawatJalanController) GetByID(ctx *gin.Context) {
 	id := ctx.Param("id")
 	if id == "" {
@@ -157,45 +149,43 @@ func (c *AsesmenAwalKeperawatanRawatJalanController) GetByID(ctx *gin.Context) {
 		return
 	}
 
-	asesmen, err := c.service.GetByID(id)
+	data, err := c.service.GetByID(id)
 	if err != nil {
-		if strings.Contains(err.Error(), "tidak ditemukan") {
-			ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-			return
-		}
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
 	}
 
-	ctx.JSON(http.StatusOK, gin.H{"data": asesmen})
+	ctx.JSON(http.StatusOK, gin.H{"data": data})
 }
 
-// GET LIST
+// LIST RESPONSE
+type ListResponse struct {
+	TotalRow int64                               `json:"total_row"`
+	Data      []AsesmenAwalKeperawatanRawatJalan `json:"data"`
+}
+
 func (c *AsesmenAwalKeperawatanRawatJalanController) GetList(ctx *gin.Context) {
-	limitStr := ctx.DefaultQuery("limit", "10")
-	offsetStr := ctx.DefaultQuery("offset", "0")
+	limit, _ := strconv.ParseInt(ctx.DefaultQuery("limit", "10"), 10, 64)
+	offset, _ := strconv.ParseInt(ctx.DefaultQuery("offset", "0"), 10, 64)
+	page, _ := strconv.ParseInt(ctx.DefaultQuery("page", "1"), 10, 64)
 	search := ctx.DefaultQuery("search", "")
+	noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
+	noRm := ctx.DefaultQuery("no_rm", "")
+	sort := ctx.DefaultQuery("sort", "")
+	order := ctx.DefaultQuery("order", "")
 
-	limit, err := strconv.Atoi(limitStr)
+	data, totalData, err := c.service.GetList(limit, offset, page, search, noRegistrasi, noRm, sort, order)
 	if err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Parameter 'limit' harus berupa angka."})
+		ctx.JSON(http.StatusBadRequest, gin.H{
+			"error": err.Error(),
+		})
 		return
 	}
 
-	offset, err := strconv.Atoi(offsetStr)
-	if err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Parameter 'offset' harus berupa angka."})
-		return
+	response := ListResponse{
+		TotalRow: totalData,
+		Data:     data,
 	}
 
-	list, totalRows, err := c.service.GetList(limit, offset, search)
-	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal mengambil daftar data.", "detail": err.Error()})
-		return
-	}
-
-	ctx.JSON(http.StatusOK, gin.H{
-		"total_rows": totalRows,
-		"data":       list,
-	})
+	ctx.JSON(http.StatusOK, response)
 }

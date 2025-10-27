@@ -24,9 +24,11 @@ func main() {
 	schema := "erm"
 	tipeBaseUrl := "be-erm2"
 
-	configEnv, err := helper.LoadConfigFromAPI(apiBaseUrl, schema, tipeBaseUrl)
+	configEnv, err := helper.LoadConfigFromAPI(apiBaseUrl, schema, tipeBaseUrl, envConfig.Apig, envConfig.Token)
 	if err != nil {
 		log.Printf("Gagal memuat konfigurasi dari API: %v", err)
+		// Fallback ke config dari file jika API gagal
+		configEnv = envConfig
 	} else {
 		log.Println("Berhasil memuat konfigurasi dari API")
 	}
@@ -80,8 +82,8 @@ func main() {
 		})
 	})
 
-	m := modules.NewModules(mainServer, db, nc, "v1.0")
-	m.Init()
+	m := modules.NewVersion(&configEnv, mainServer, nc)
+	m.Run()
 	port := configEnv.Port
 	log.Printf("Starting server on port %s", port)
 	if err := mainServer.Run(":" + port); err != nil {

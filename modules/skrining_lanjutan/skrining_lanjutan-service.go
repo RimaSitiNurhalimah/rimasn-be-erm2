@@ -39,6 +39,9 @@ func (s *skriningLanjutanService) Create(input *SkriningLanjutanCreate) (*Skrini
 	if input.NamaPasien == "" {
 		return nil, fmt.Errorf("nama pasien tidak boleh kosong")
 	}
+	if input.TanggalInput == "" {
+		return nil, fmt.Errorf("tanggal input tidak boleh kosong")
+	}
 
 	id := now.Format("20060102150405")
 
@@ -62,6 +65,8 @@ func (s *skriningLanjutanService) Create(input *SkriningLanjutanCreate) (*Skrini
 		KdPetugasMedis:   input.KdPetugasMedis,
 		NamaPetugasMedis: input.NamaPetugasMedis,
 		TipePetugasMedis: input.TipePetugasMedis,
+		TanggalInput:     input.TanggalInput,
+		JamInput:         input.JamInput,
 		CreatedAt:        now,
 		UpdatedAt:        now,
 	}
@@ -98,6 +103,8 @@ func (s *skriningLanjutanService) Update(id string, input *SkriningLanjutanUpdat
 	skrining.KdPetugasMedis = input.KdPetugasMedis
 	skrining.NamaPetugasMedis = input.NamaPetugasMedis
 	skrining.TipePetugasMedis = input.TipePetugasMedis
+	skrining.TanggalInput = input.TanggalInput
+	skrining.JamInput = input.JamInput
 	skrining.UpdatedAt = time.Now()
 
 	if err := s.db.Save(&skrining).Error; err != nil {

@@ -17,6 +17,8 @@ type SkriningRisikoMalnutrisi struct {
 	KdPetugasMedis          int       `json:"kd_petugas_medis" gorm:"type:int"`
 	NamaPetugasMedis        string    `json:"nama_petugas_medis" gorm:"type:varchar(100)"`
 	TipePetugasMedis        string    `json:"tipe_petugas_medis" gorm:"type:varchar(50)"`
+	TanggalInput            string    `json:"tanggal_input" gorm:"type:varchar(255)"`
+	JamInput                string    `json:"jam_input" gorm:"type:varchar(255)"`
 	CreatedAt               time.Time `json:"_" gorm:"autoCreateTime"`
 	UpdatedAt               time.Time `json:"_" gorm:"autoUpdateTime"`
 }
@@ -35,6 +37,8 @@ type SkriningRisikoMalnutrisiCreate struct {
 	KdPetugasMedis          int    `json:"kd_petugas_medis" gorm:"type:int"`
 	NamaPetugasMedis        string `json:"nama_petugas_medis" gorm:"type:varchar(100)"`
 	TipePetugasMedis        string `json:"tipe_petugas_medis" gorm:"type:varchar(50)"`
+	TanggalInput            string `json:"tanggal_input"`
+	JamInput                string `json:"jam_input"`
 }
 
 type SkriningRisikoMalnutrisiUpdate struct {
@@ -52,6 +56,8 @@ type SkriningRisikoMalnutrisiUpdate struct {
 	KdPetugasMedis          int    `json:"kd_petugas_medis" gorm:"type:int"`
 	NamaPetugasMedis        string `json:"nama_petugas_medis" gorm:"type:varchar(100)"`
 	TipePetugasMedis        string `json:"tipe_petugas_medis" gorm:"type:varchar(50)"`
+	TanggalInput            string `json:"tanggal_input"`
+	JamInput                string `json:"jam_input"`
 }
 
 /*

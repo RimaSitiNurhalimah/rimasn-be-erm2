@@ -13,7 +13,7 @@ import (
 type CheklistPlanningBrakhiterapiService interface {
 	Create(data *CheklistPlanningBrakhiterapi) error
 	GetByID(id string) (*CheklistPlanningBrakhiterapi, error)
-	GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tgl string) ([]CheklistPlanningBrakhiterapi, int64)
+	GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRegistrasi string, noRm string, tanggal string) ([]CheklistPlanningBrakhiterapi, int64)
 	Update(data *CheklistPlanningBrakhiterapi) error
 	Delete(id string) error
 }
@@ -34,9 +34,15 @@ func NewCheklistPlanningBrakhiterapiService(db *gorm.DB, nc *nats.Conn) Cheklist
 
 // Create
 func (s *cheklistPlanningBrakhiterapiService) Create(data *CheklistPlanningBrakhiterapi) error {
-	if data.ID == "" {
-		return fmt.Errorf("ID tidak boleh kosong")
-	}
+	// var existingOrder CheklistPlanningBrakhiterapi
+	// if err := s.db.Table("erm.cheklist_planning_brakhiterapi").
+	// 	Where("no_registrasi = ? AND tanggal = ?", data.NoRegistrasi, data.Tanggal).
+	// 	First(&existingOrder).Error; err == nil {
+	// 	return fmt.Errorf(
+	// 		"cheklist planning brakhiterapi dengan nomor registrasi %s pada tanggal %s sudah ada",
+	// 		data.NoRegistrasi, data.Tanggal,
+	// 	)
+	// }
 	if err := s.db.Create(&data).Error; err != nil {
 		return fmt.Errorf("gagal menyimpan data: %v", err)
 	}
@@ -55,7 +61,7 @@ func (s *cheklistPlanningBrakhiterapiService) GetByID(id string) (*CheklistPlann
 }
 
 // GetList
-func (s *cheklistPlanningBrakhiterapiService) GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tgl string) ([]CheklistPlanningBrakhiterapi, int64) {
+func (s *cheklistPlanningBrakhiterapiService) GetList(limit int64, offset int64, page int64, sort string, order string, search string, nama string, noRm string, tanggal string, noRegistrasi string) ([]CheklistPlanningBrakhiterapi, int64) {
 	var list []CheklistPlanningBrakhiterapi
 	var total int64
 
@@ -64,19 +70,23 @@ func (s *cheklistPlanningBrakhiterapiService) GetList(limit int64, offset int64,
 	if search != "" {
 		searchQuery := "%" + strings.ToLower(search) + "%"
 		query = query.Where(
-			"LOWER(id) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(nama_pasien) LIKE ? OR LOWER(tanggal_qa) LIKE ?",
+			"LOWER(id) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(tanggal) LIKE ? OR LOWER(no_registrasi) LIKE ?",
 			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery,
 		)
 	}
 
 	if nama != "" {
-		query = query.Where("LOWER(nama_pasien) LIKE ?", "%"+strings.ToLower(nama)+"%")
+		query = query.Where("LOWER(nama) LIKE ?", "%"+strings.ToLower(nama)+"%")
 	}
-	if noRm != "" {
-		query = query.Where("TRIM(no_rm) = TRIM(?)", noRm)
+
+	if noRm != "" && noRegistrasi != "" {
+		query = query.Where("no_rm = ? AND no_registrasi <> ?", noRm, noRegistrasi)
+	} else if noRegistrasi != "" {
+		query = query.Where("no_registrasi = ?", noRegistrasi)
 	}
-	if tgl != "" {
-		query = query.Where("tanggal_qa = ?", tgl)
+
+	if tanggal != "" {
+		query = query.Where("tanggal = ?", tanggal)
 	}
 
 	if err := query.Count(&total).Error; err != nil {
@@ -89,7 +99,7 @@ func (s *cheklistPlanningBrakhiterapiService) GetList(limit int64, offset int64,
 
 	if sort != "" {
 		allowedFields := map[string]bool{
-			"id": true, "nama_pasien": true, "no_rm": true, "tanggal_qa": true,
+			"id": true, "nama": true, "no_rm": true, "tanggal": true, "no_registrasi": true,
 		}
 		if allowedFields[sort] {
 			if order != "desc" {
@@ -98,7 +108,7 @@ func (s *cheklistPlanningBrakhiterapiService) GetList(limit int64, offset int64,
 			query = query.Order(sort + " " + order)
 		}
 	} else {
-		query = query.Order("tanggal_qa desc")
+		query = query.Order("tanggal desc")
 	}
 
 	if limit > 0 {
@@ -118,12 +128,13 @@ func (s *cheklistPlanningBrakhiterapiService) GetList(limit int64, offset int64,
 }
 
 // Update
-func (s *cheklistPlanningBrakhiterapiService) Update(data *CheklistPlanningBrakhiterapi) error {
-	if err := s.db.Save(&data).Error; err != nil {
-		return fmt.Errorf("gagal memperbarui data: %v", err)
+func (s *cheklistPlanningBrakhiterapiService) Update(cheklist *CheklistPlanningBrakhiterapi) error {
+	if err := s.db.Model(&CheklistPlanningBrakhiterapi{}).Where("id = ?", cheklist.ID).Updates(cheklist).Error; err != nil {
+		return fmt.Errorf("gagal memperbarui CheklistPlanningBrakhiterapiService: %v", err)
 	}
 	return nil
 }
+
 
 // Delete
 func (s *cheklistPlanningBrakhiterapiService) Delete(id string) error {

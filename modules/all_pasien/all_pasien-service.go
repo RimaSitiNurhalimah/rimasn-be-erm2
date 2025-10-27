@@ -262,7 +262,7 @@ func (s *allPasienService) GetList(
 	}
 
 	if caraBayar != "" {
-		query = query.Where("all_pasien.cara_bayar = ?", caraBayar)
+		query = query.Where("all_pasien.LOWER(cara_bayar) = ?", strings.ToLower(caraBayar))
 	}
 
 	if kdInstalasiTujuan != "" {

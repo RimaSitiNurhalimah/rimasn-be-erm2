@@ -6,6 +6,7 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/nats-io/nats.go"
 	"gorm.io/gorm"
+	"be-erm/helper"
 )
 
 type TriaseServer interface {
@@ -17,21 +18,23 @@ type triaseServer struct {
 	database  *gorm.DB
 	nc        *nats.Conn
 	version   string
+	config    *helper.Config
 }
 
-func NewTriaseServer(apiR *gin.RouterGroup, db *gorm.DB, nc *nats.Conn, ver string) *triaseServer {
+func NewTriaseServer(apiR *gin.RouterGroup, db *gorm.DB, nc *nats.Conn, ver string, config *helper.Config) *triaseServer {
 
 	return &triaseServer{
 		apiRoutes: apiR,
 		database:  db,
 		nc:        nc,
 		version:   ver,
+		config:    config,
 	}
 }
 
 func (s *triaseServer) Init() {
 
-	triaseControl := NewTriaseController(s.database, s.nc)
+	triaseControl := NewTriaseController(s.database, s.nc, s.config)
 
 	s.apiRoutes.GET("/"+s.version+"/triase/getall", func(ctx *gin.Context) {
 		result := triaseControl.GetAll(ctx)

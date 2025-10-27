@@ -18,57 +18,52 @@ func NewAsesmenPopulasiTertentuController(service AsesmenPopulasiTertentuService
 	}
 }
 
-// Struct untuk respons list
-type ListResponse struct {
-	TotalRows int64 			    	`json:"total_row"`
-	Data 	  []AsesmenPopulasiTertentu `json:"data"`
-}
-
 // CREATE
 func (c *AsesmenPopulasiTertentuController) Create(ctx *gin.Context) {
-	var input AsesmenPopulasiTertentuCreate
+	var input AsesmenPopulasiTertentu
 	if err := ctx.ShouldBindJSON(&input); err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format JSON tidak valid atau data tidak lengkap", "detail": err.Error()})
-		return
-	}
-
-	if strings.TrimSpace(input.ID) == "" {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "ID tidak boleh kosong"})
+		ctx.JSON(http.StatusBadRequest, gin.H{
+			"error":  "Format JSON tidak valid atau data tidak lengkap",
+			"detail": err.Error(),
+		})
 		return
 	}
 
 	asesmenpopulasitertentu := AsesmenPopulasiTertentu{
-		ID: input.ID,
-		NoRm: input.NoRm,
-		NamaPasien: input.NamaPasien,
-		TanggalLahir: input.TanggalLahir,
-		JenisKelamin: input.JenisKelamin,
-		UnitRawat: input.UnitRawat,
-		DiagnosaMedis: input.DiagnosaMedis,
-		RiwayatGangguanJiwaSebelumnya: input.RiwayatGangguanJiwaSebelumnya,
-		RiwayatPengobatanSebelumnya: input.RiwayatPengobatanSebelumnya,
-		AnggotaKeluargaLainYangMengalamiGangguanJiwaSerupa: input.AnggotaKeluargaLainYangMengalamiGangguanJiwaSerupa,
-		KemampuanPasienMerawatDiriSendiri: input.KemampuanPasienMerawatDiriSendiri,
-		KemampuanPasienBerkomunikasiDenganBaik: input.KemampuanPasienBerkomunikasiDenganBaik,
-		ResikoMencederaiDiriSendiri: input.ResikoMencederaiDiriSendiri,
-		ResikoMencederaiOrangLain: input.ResikoMencederaiOrangLain,
-		PengobatanPasienSaatIni: input.PengobatanPasienSaatIni,
-		JenisPenyakitMenular: input.JenisPenyakitMenular,
-		AwalTerkena: input.AwalTerkena,
-		TindakanYangDilakukan: input.TindakanYangDilakukan,
-		PerkembanganPenyakitnya: input.PerkembanganPenyakitnya,
-		KebutuhanRuangIsolasi: input.KebutuhanRuangIsolasi,
-		PaparanInfeksiAtauPenularan: input.PaparanInfeksiAtauPenularan,
-		PasienMengertiPenyakitnyaSaatIni: input.PasienMengertiPenyakitnyaSaatIni,
-		SumberInformasiTentangPenyakit: input.SumberInformasiTentangPenyakit,
-		MenerimaInformasiDalamJangkaWaktu: input.MenerimaInformasiDalamJangkaWaktu,
-		Pengobatan: input.Pengobatan,
-		MelakukanPemeriksaanRutin: input.MelakukanPemeriksaanRutin,
-		PenyakitPenyerta: input.PenyakitPenyerta,
-		TanggalAsesmen: input.TanggalAsesmen,
-		JamAsesmen: input.JamAsesmen,
-		PerawatAsesor: input.PerawatAsesor,
-		Dpjp: input.Dpjp,
+		ID:															 input.ID,
+		NoRm: 														 input.NoRm,
+		NoRegistrasi:												 input.NoRegistrasi,
+		NamaPasien:													 input.NamaPasien,
+		TanggalLahir:												 input.TanggalLahir,
+		JenisKelamin: 												 input.JenisKelamin,
+		UnitRawat: 													 input.UnitRawat,
+		DiagnosaMedis: 												 input.DiagnosaMedis,
+		RiwayatGangguanJiwaSebelumnya:								 input.RiwayatGangguanJiwaSebelumnya,
+		RiwayatPengobatanSebelumnya:								 input.RiwayatPengobatanSebelumnya,
+		AnggotaKeluargaLainYangMengalamiGangguanJiwaSerupa:			 input.AnggotaKeluargaLainYangMengalamiGangguanJiwaSerupa,
+		KemampuanPasienMerawatDiriSendiri: 							 input.KemampuanPasienMerawatDiriSendiri,
+		KemampuanPasienBerkomunikasiDenganBaik:						 input.KemampuanPasienBerkomunikasiDenganBaik,
+		ResikoMencederaiDiriSendiri:								 input.ResikoMencederaiDiriSendiri,
+		ResikoMencederaiOrangLain:									 input.ResikoMencederaiOrangLain,
+		PengobatanPasienSaatIni:									 input.PengobatanPasienSaatIni,
+		JenisPenyakitMenular:										 input.JenisPenyakitMenular,
+		AwalTerkena:												 input.AwalTerkena,
+		TindakanYangDilakukan:										 input.TindakanYangDilakukan,
+		PerkembanganPenyakitnya:									 input.PerkembanganPenyakitnya,
+		KebutuhanRuangIsolasi:										 input.KebutuhanRuangIsolasi,
+		PaparanInfeksiAtauPenularan:								 input.PaparanInfeksiAtauPenularan,
+		PasienMengertiPenyakitnyaSaatIni:							 input.PasienMengertiPenyakitnyaSaatIni,
+		SumberInformasiTentangPenyakit:								 input.SumberInformasiTentangPenyakit,
+		MenerimaInformasiDalamJangkaWaktu:							 input.MenerimaInformasiDalamJangkaWaktu,
+		Pengobatan:													 input.Pengobatan,
+		MelakukanPemeriksaanRutin:									 input.MelakukanPemeriksaanRutin,
+		PenyakitPenyerta:											 input.PenyakitPenyerta,
+		TanggalAsesmen:												 input.TanggalAsesmen,
+		JamAsesmen:													 input.JamAsesmen,
+		PerawatAsesor:												 input.PerawatAsesor,
+		KdPerawatAsesor:                                             input.KdPerawatAsesor,
+		Dpjp: 														 input.Dpjp,
+		KdDpjp:                                                      input.KdDpjp,
 	}
 
 	newAsesmen, err := c.service.Create(asesmenpopulasitertentu)
@@ -150,22 +145,33 @@ func (c *AsesmenPopulasiTertentuController) GetByID(ctx *gin.Context) {
 }
 
 // GET LIST
+type ListResponse struct {
+  TotalRow int64                    `json:"total_row"`
+  Data      []AsesmenPopulasiTertentu `json:"data"`
+}
+
 func (c *AsesmenPopulasiTertentuController) GetList(ctx *gin.Context) {
-	limitStr := ctx.DefaultQuery("limit", "10")
-	offsetStr := ctx.DefaultQuery("offset", "0")
+	limit, _ := strconv.ParseInt(ctx.DefaultQuery("limit", "10"), 10, 64)
+	offset, _ := strconv.ParseInt(ctx.DefaultQuery("offset", "0"), 10, 64)
+	page, _ := strconv.ParseInt(ctx.DefaultQuery("page", "1"), 10, 64)
 	search := ctx.DefaultQuery("search", "")
+	noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
+	noRm := ctx.DefaultQuery("no_rm", "")
+	sort := ctx.DefaultQuery("sort", "")
+	order := ctx.DefaultQuery("order", "")
 
-	limit, _ := strconv.Atoi(limitStr)
-	offset, _ := strconv.Atoi(offsetStr)
-
-	list, totalRows, err := c.service.GetList(limit, offset, search)
+	data, totalData, err := c.service.GetList(limit, offset, page, search, noRegistrasi, noRm, sort, order)
 	if err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		ctx.JSON(http.StatusBadRequest, gin.H{
+			"error": err.Error(),
+		})
 		return
 	}
 
-	ctx.JSON(http.StatusOK, gin.H{
-		"total_rows": totalRows,
-		"data": list,
-	})
+	response := ListResponse{
+		TotalRow: totalData,
+		Data:     data,
+	}
+
+	ctx.JSON(http.StatusOK, response)
 }

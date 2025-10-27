@@ -6,7 +6,7 @@ import (
 
 type AsesmenAwalKeperawatanRawatJalan struct {
 	ID                      string    `json:"id" gorm:"primary_key;type:varchar(50)"`
-	NoRegis                 string    `json:"no_regis" gorm:"type:varchar(50)"`
+	NoRegistrasi            string    `json:"no_registrasi" gorm:"type:varchar(50)"`
 	Nama                    string    `json:"nama" gorm:"type:varchar(255)"`
 	NoRM                    string    `json:"no_rm" gorm:"type:varchar(50)"`
 	TanggalLahir            string    `json:"tanggal_lahir" gorm:"type:varchar(50)"`
@@ -59,13 +59,14 @@ type AsesmenAwalKeperawatanRawatJalan struct {
 	TempatPelaksanaan       string    `json:"tempat_pelaksanaan" gorm:"type:varchar(100)"` 
     TanggalPelaksanaan      string    `json:"tanggal_pelaksanaan" gorm:"type:varchar(50)"`  
     JamPelaksanaan          string    `json:"jam_pelaksanaan" gorm:"type:varchar(50)"`  
-    Perawat                 string    `json:"perawat" gorm:"type:varchar(100)"`  
+    Perawat                 string    `json:"perawat" gorm:"type:varchar(100)"` 
+	KdPerawat               int       `json:"kd_perawat" gorm:"type:int"`
 	CreatedAt               time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt               time.Time `json:"-" gorm:"autoUpdateTime"`
 }
 
 type AsesmenAwalKeperawatanRawatJalanCreate struct {	
-	NoRegis                 string    `json:"no_regis"`
+	NoRegistrasi            string    `json:"no_registrasi"`
 	Nama                    string    `json:"nama"`
 	NoRM                    string    `json:"no_rm"`
 	TanggalLahir            string    `json:"tanggal_lahir"`
@@ -119,12 +120,13 @@ type AsesmenAwalKeperawatanRawatJalanCreate struct {
 	TanggalPelaksanaan      string    `json:"tanggal_pelaksanaan"`
 	JamPelaksanaan          string    `json:"jam_pelaksanaan"`
 	Perawat                 string    `json:"perawat"`
+	KdPerawat               int       `json:"kd_perawat"`
 }
 	
 
 type AsesmenAwalKeperawatanRawatJalanUpdate struct {
 	ID                      string    `json:"id"`
-	NoRegis                 string    `json:"no_regis"`
+	NoRegistrasi            string    `json:"no_registrasi"`
 	Nama                    string    `json:"nama"`
 	NoRM                    string    `json:"no_rm"`
 	TanggalLahir            string    `json:"tanggal_lahir"`
@@ -178,4 +180,5 @@ type AsesmenAwalKeperawatanRawatJalanUpdate struct {
 	TanggalPelaksanaan      string    `json:"tanggal_pelaksanaan"`
 	JamPelaksanaan          string    `json:"jam_pelaksanaan"`
 	Perawat                 string    `json:"perawat"`
+	KdPerawat               int       `json:"kd_perawat"`
 }

@@ -17,26 +17,23 @@ type PasienRawatJalanServer struct {
 	db      *gorm.DB
 	nc      *nats.Conn
 	version string
+	config  *helper.Config
 }
 
-func NewPasienRawatJalanServer(router *gin.RouterGroup, db *gorm.DB, nc *nats.Conn) *PasienRawatJalanServer {
+func NewPasienRawatJalanServer(router *gin.RouterGroup, db *gorm.DB, nc *nats.Conn, config *helper.Config) *PasienRawatJalanServer {
 	return &PasienRawatJalanServer{
 		router:  router,
 		db:      db,
 		nc:      nc,
 		version: "/v1.0",
+		config:  config,
 	}
 }
 
 func (s *PasienRawatJalanServer) Init() {
-	configEnv, err := helper.LoadConfig(".")
-	if err != nil {
-		log.Fatal("Cannot load config:", err)
-	}
+	simrsClient := simrs_client.NewClient(s.config.SimrsBaseUrl, s.config.Apig, s.config.Token)
 
-	simrsClient := simrs_client.NewClient(configEnv.SimrsBaseUrl)
-
-	if configEnv.IsMigrate == "Y" {
+	if s.config.IsMigrate == "Y" {
 		err := s.db.AutoMigrate(&PasienRawatJalan{})
 		if err != nil {
 			log.Printf("Failed to auto migrate pasien rawat jalan: %v", err)
@@ -69,13 +66,13 @@ func (s *PasienRawatJalanServer) Init() {
 
 	pasienRawatJalan2Router := s.router.Group(s.version + "/pasien")
 	{
-		pasienRawatJalan2Router.PUT("/update-kirim-casemix/:no_registrasi", pasienRawatJalanController.UpdateKirimCasemix)
+		pasienRawatJalan2Router.PUT("/update-kirim-casemix/:no_sep", pasienRawatJalanController.UpdateKirimCasemix)
 		pasienRawatJalan2Router.GET("/get-by-no-registrasi-all/:no_registrasi", pasienRawatJalanController.GetByNoRegistrasiALL)
 		pasienRawatJalan2Router.GET("/get-by-no-referensi-all/:no_referensi", pasienRawatJalanController.GetByNoReferensiALL)
 		pasienRawatJalan2Router.GET("/get-status/:no_registrasi", pasienRawatJalanController.GetStatusByNoReg)
 		pasienRawatJalan2Router.PUT("/batal-kirim-casemix/:no_registrasi", pasienRawatJalanController.BatalKirimCasemix)
 	}
-
+// komen
 	pasienRawatJalanAntrianRouter := s.router.Group(s.version + "/pasien-antrian")
 	{
 		pasienRawatJalanAntrianRouter.GET("/count-all", pasienRawatJalanController.GetAllPatientsCount)

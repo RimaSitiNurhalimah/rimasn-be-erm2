@@ -460,9 +460,9 @@ func (c *PasienRawatJalanController) UpdateStatusSpri(ctx *gin.Context) {
 }
 
 func (c *PasienRawatJalanController) UpdateKirimCasemix(ctx *gin.Context) {
-	noRegistrasi := ctx.Param("no_registrasi")
-	if noRegistrasi == "" {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "No Registrasi tidak boleh kosong"})
+	noSep := ctx.Param("no_sep")
+	if noSep == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "No SEP tidak boleh kosong"})
 		return
 	}
 
@@ -472,7 +472,7 @@ func (c *PasienRawatJalanController) UpdateKirimCasemix(ctx *gin.Context) {
 		return
 	}
 
-	payload.NoRegistrasi = noRegistrasi
+	payload.NoSep = noSep
 
 	err := c.service.UpdateKirimCasemix(payload)
 	if err != nil {

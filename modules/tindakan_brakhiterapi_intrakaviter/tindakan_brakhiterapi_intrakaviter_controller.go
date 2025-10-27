@@ -19,10 +19,6 @@ func NewTindakanBrakhiterapiIntrakaviterController(service TindakanBrakhiterapiI
 	}
 }
 
-type ListResponse struct {
-	TotalRows int64                             `json:"total_row"`
-	Data      []TindakanBrakhiterapiIntrakaviter `json:"data"`
-}
 
 // CREATE
 func (c *TindakanBrakhiterapiIntrakaviterController) Create(ctx *gin.Context) {
@@ -35,6 +31,7 @@ func (c *TindakanBrakhiterapiIntrakaviterController) Create(ctx *gin.Context) {
 	tindakanBrakhiterapiIntrakaviter := TindakanBrakhiterapiIntrakaviter{
     ID:                        input.ID,
     NoRm:                      input.NoRm,
+	NoRegistrasi:              input.NoRegistrasi,
     NamaPasien:                input.NamaPasien,
     TanggalLahir:              input.TanggalLahir,
     JenisKelamin:              input.JenisKelamin,
@@ -158,33 +155,33 @@ func (c *TindakanBrakhiterapiIntrakaviterController) GetByID(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, gin.H{"data": tindakan})
 }
 
-// GET LIST
-func (c *TindakanBrakhiterapiIntrakaviterController) GetList(ctx *gin.Context) {
-    limitStr := ctx.DefaultQuery("limit", "10")
-    offsetStr := ctx.DefaultQuery("offset", "0")
-    search := ctx.DefaultQuery("search", "")
-
-    limit, err := strconv.Atoi(limitStr)
-    if err != nil {
-        ctx.JSON(http.StatusBadRequest, gin.H{"error": "Parameter 'limit' harus berupa angka."})
-        return
-    }
-
-    offset, err := strconv.Atoi(offsetStr)
-    if err != nil {
-        ctx.JSON(http.StatusBadRequest, gin.H{"error": "Parameter 'offset' harus berupa angka."})
-        return
-    }
-
-    list, totalRows, err := c.service.GetList(limit, offset, search)
-    if err != nil {
-        ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal mengambil daftar data.", "detail": err.Error()})
-        return
-    }
-
-    ctx.JSON(http.StatusOK, gin.H{
-        "total_rows": totalRows,
-        "data":       list,
-    })
+// LIST RESPONSE
+type ListResponse struct {
+	TotalRow int64                     `json:"total_row"`
+	Data     []TindakanBrakhiterapiIntrakaviter  `json:"data"`
 }
 
+// GET LIST
+func (c *TindakanBrakhiterapiIntrakaviterController) GetList(ctx *gin.Context) {
+    limit, _ := strconv.ParseInt(ctx.DefaultQuery("limit", "10"), 10, 64)
+    offset, _ := strconv.ParseInt(ctx.DefaultQuery("offset", "0"), 10, 64)
+    page, _ := strconv.ParseInt(ctx.DefaultQuery("page", "1"), 10, 64)
+    search := ctx.DefaultQuery("search", "")
+    noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
+    noRm := ctx.DefaultQuery("no_rm", "")
+    sort := ctx.DefaultQuery("sort", "")
+    order := ctx.DefaultQuery("order", "")
+
+    data, totalData, err := c.service.GetList(limit, offset, page, search, noRegistrasi, noRm, sort, order)
+    if err != nil {
+        ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+        return
+    }
+
+    response := ListResponse{
+        TotalRow: totalData,
+        Data:     data,
+    }
+
+    ctx.JSON(http.StatusOK, response)
+}

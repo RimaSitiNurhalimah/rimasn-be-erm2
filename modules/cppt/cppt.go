@@ -2,8 +2,6 @@ package cppt
 
 import "time"
 
-// import "gorm.io/gorm"
-
 type Cppt struct {
 	ID                       string `json:"id" gorm:"primary_key;type:varchar(25)"`
 	KDInstalasi              int64  `json:"kd_instalasi"`
@@ -269,6 +267,28 @@ type DiagnosaSekunderRekamMedikUpdate struct {
 	Kategori   string `json:"kategori"`
 }
 
+type DeskripsiTindakan struct {
+	Id           string    `json:"id"`
+	NoRegistrasi string    `json:"no_registrasi"`
+	Deskripsi    string    `json:"deskripsi"`
+	IDTindakan   string    `json:"id_tindakan"`
+	CreatedAt    time.Time `json:"-" gorm:"autoCreateTime"`
+	UpdatedAt    time.Time `json:"-" gorm:"autoUpdateTime"`
+}
+
+type DeskripsiTindakanCreate struct {
+	Deskripsi    string `json:"deskripsi"`
+	IDTindakan   string `json:"id_tindakan"`
+	NoRegistrasi string `json:"no_registrasi"`
+}
+
+type DeskripsiTindakanUpdate struct {
+	Id           string `json:"id"`
+	Deskripsi    string `json:"deskripsi"`
+	IDTindakan   string `json:"id_tindakan"`
+	NoRegistrasi string `json:"no_registrasi"`
+}
+
 func (Cppt) TableName() string {
 	return "erm.cppt"
 }
@@ -295,4 +315,8 @@ func (DiagnosaSekunderRekamMedik) TableName() string {
 
 func (TindakanCpptDokterRekamMedik) TableName() string {
 	return "erm.tindakan_cppt_dokter_rekam_medik"
+}
+
+func (DeskripsiTindakan) TableName() string {
+	return "erm.deskripsi_tindakan"
 }

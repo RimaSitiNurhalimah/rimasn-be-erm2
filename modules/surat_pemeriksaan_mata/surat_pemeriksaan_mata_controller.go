@@ -19,10 +19,6 @@ func NewSuratPemeriksaanMataController(service SuratPemeriksaanMataService) *Sur
 	}
 }
 
-type ListResponse struct {
-	TotalRows int64 `json:"total_row"`
-	Data      []SuratPemeriksaanMata `json:"data"`
-}
 
 // CREATE
 func (c *SuratPemeriksaanMataController) Create(ctx *gin.Context) {
@@ -142,32 +138,33 @@ func (c *SuratPemeriksaanMataController) GetByID(ctx *gin.Context) {
 	ctx.JSON(http.StatusOK, gin.H{"data": surat})
 }
 
+// LIST RESPONSE
+type ListResponse struct {
+	TotalRow int64                     `json:"total_row"`
+	Data     []SuratPemeriksaanMata  `json:"data"`
+}
+
 // GET LIST
 func (c *SuratPemeriksaanMataController) GetList(ctx *gin.Context) {
-	limitStr := ctx.DefaultQuery("limit", "10")
-	offsetStr := ctx.DefaultQuery("offset", "0")
-	search := ctx.DefaultQuery("search", "")
+    limit, _ := strconv.ParseInt(ctx.DefaultQuery("limit", "10"), 10, 64)
+    offset, _ := strconv.ParseInt(ctx.DefaultQuery("offset", "0"), 10, 64)
+    page, _ := strconv.ParseInt(ctx.DefaultQuery("page", "1"), 10, 64)
+    search := ctx.DefaultQuery("search", "")
+    noRegistrasi := ctx.DefaultQuery("no_registrasi", "")
+    noRm := ctx.DefaultQuery("no_rm", "")
+    sort := ctx.DefaultQuery("sort", "")
+    order := ctx.DefaultQuery("order", "")
 
-	limit, err := strconv.Atoi(limitStr)
-	if err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Parameter 'limit' harus berupa angka."})
-		return
-	}
+    data, totalData, err := c.service.GetList(limit, offset, page, search, noRegistrasi, noRm, sort, order)
+    if err != nil {
+        ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+        return
+    }
 
-	offset, err := strconv.Atoi(offsetStr)
-	if err != nil {
-		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Parameter 'offset' harus berupa angka."})
-		return
-	}
+    response := ListResponse{
+        TotalRow: totalData,
+        Data:     data,
+    }
 
-	list, totalRows, err := c.service.GetList(limit, offset, search)
-	if err != nil {
-		ctx.JSON(http.StatusInternalServerError, gin.H{"error": "Gagal mengambil daftar data.", "detail": err.Error()})
-		return
-	}
-
-	ctx.JSON(http.StatusOK, gin.H{
-		"total_rows": totalRows,
-		"data":       list,
-	})
+    ctx.JSON(http.StatusOK, response)
 }

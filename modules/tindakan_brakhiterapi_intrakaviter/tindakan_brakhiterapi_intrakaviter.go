@@ -7,6 +7,7 @@ import (
 type TindakanBrakhiterapiIntrakaviter struct {
     ID                        string    `json:"id" gorm:"primary_key;type:varchar(50)"`
     NoRm                      string    `json:"no_rm" gorm:"type:varchar(20)"`
+    NoRegistrasi              string    `json:"no_registrasi" gorm:"type:varchar(20)"`
     NamaPasien                string    `json:"nama_pasien" gorm:"type:varchar(255)"`
     TanggalLahir              string    `json:"tanggal_lahir" gorm:"type:varchar(255)"`
     JenisKelamin              string    `json:"jenis_kelamin" gorm:"type:varchar(255)"`
@@ -55,6 +56,7 @@ type TindakanBrakhiterapiIntrakaviter struct {
 type TindakanBrakhiterapiIntrakaviterCreate struct {
     ID                        string `json:"id"`
     NoRm                      string `json:"no_rm"`
+    NoRegistrasi              string `json:"no_registrasi"`
     NamaPasien                string `json:"nama_pasien"`
     TanggalLahir              string `json:"tanggal_lahir"`
     JenisKelamin              string `json:"jenis_kelamin"`
@@ -101,6 +103,7 @@ type TindakanBrakhiterapiIntrakaviterCreate struct {
 type TindakanBrakhiterapiIntrakaviterUpdate struct {
     ID                        string `json:"id" binding:"required"`
     NoRm                      string `json:"no_rm"`
+    NoRegistrasi              string `json:"no_registrasi"`
     NamaPasien                string `json:"nama_pasien"`
     TanggalLahir              string `json:"tanggal_lahir"`
     JenisKelamin              string `json:"jenis_kelamin"`
