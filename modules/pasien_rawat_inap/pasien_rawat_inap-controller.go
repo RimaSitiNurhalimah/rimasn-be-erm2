@@ -261,6 +261,7 @@ func (c *pasienRawatInapController) GetListKhususCasemix(ctx *gin.Context) {
 	statusSelesaiLayananStr := ctx.DefaultQuery("status_selesai_layanan", "")
 	caraBayar := ctx.DefaultQuery("cara_bayar", "")
 	statusLayanan := ctx.DefaultQuery("status_layanan", "")
+	statusOrder := ctx.DefaultQuery("status_order", "")
 
 	var statusSelesaiLayanan *bool
 
@@ -278,6 +279,7 @@ func (c *pasienRawatInapController) GetListKhususCasemix(ctx *gin.Context) {
 		statusSelesaiLayanan,
 		caraBayar,
 		statusLayanan,
+		statusOrder,
 	)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
