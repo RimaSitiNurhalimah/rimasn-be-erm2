@@ -54,6 +54,11 @@ func (c *pemeriksaanLabMkMcuControllerStruct) Create(ctx *gin.Context) {
 		return
 	}
 
+	if input.IdItem == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "id_item tidak boleh kosong"})
+		return
+	}
+	
 	newData := &PemeriksaanLabMkMcu{
 		ID:                             time.Now().Format("20060102150405"),
 		Nama:                           input.Nama,

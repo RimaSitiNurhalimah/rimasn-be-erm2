@@ -53,6 +53,11 @@ func (c *permintaanPemeriksaanSitologiMcuControllerStruct) Create(ctx *gin.Conte
 		return
 	}
 
+	if input.IdItem == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "id_item tidak boleh kosong"})
+		return
+	}
+
 	newData := &PermintaanPemeriksaanSitologiMcu{
 		ID:                               time.Now().Format("20060102150405"),
 		NamaPasien:                       input.NamaPasien,
