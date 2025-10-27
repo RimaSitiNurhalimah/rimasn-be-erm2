@@ -215,6 +215,7 @@ func (s *permintaanMakananService) GetByNomorOrder(nomorOrder string, kdPetugasM
 		DiterimaAdm:          permintaan.DiterimaAdm,
 		SelesaiAdm:           permintaan.SelesaiAdm,
 		StatusOrderAdm:       permintaan.StatusOrderAdm,
+		SesiMakan:            permintaan.SesiMakan,	
 		PasienPermintaanGizi: pasien,
 	}
 
@@ -478,6 +479,7 @@ func (s *permintaanMakananService) GetListWithPasien(limit, offset, page int, ru
 			DiterimaAdm:       order.DiterimaAdm,
 			SelesaiAdm:        order.SelesaiAdm,
 			StatusOrderAdm:    order.StatusOrderAdm,
+			SesiMakan:         order.SesiMakan,
 			DataPasien:        pasien,
 		})
 	}

@@ -65,6 +65,7 @@ type PermintaanMakananResponse struct {
 	SelesaiInstalasi     string                 `json:"selesai_instalasi" gorm:"column:selesai_instalasi;type:varchar(255);"`
 	DiterimaAdm          string                 `json:"diterima_adm" gorm:"column:diterima_adm;type:varchar(255);"`
 	SelesaiAdm           string                 `json:"selesai_adm" gorm:"column:selesai_adm;type:varchar(255);"`
+	SesiMakan            string                 `json:"sesi_makan" gorm:"column:sesi_makan;type:varchar(255);"`
 	StatusOrderAdm       string                 `json:"status_order_adm" gorm:"column:status_order_adm;type:varchar(255);"`
 	PasienPermintaanGizi []PasienPermintaanGizi `json:"pasien_permintaan_gizi"`
 }
@@ -139,6 +140,7 @@ type PermintaanMakananWithPasien struct {
 	DiterimaAdm       string                 `json:"diterima_adm" gorm:"column:diterima_adm;type:varchar(255);"`
 	SelesaiAdm        string                 `json:"selesai_adm" gorm:"column:selesai_adm;type:varchar(255);"`
 	StatusOrderAdm    string                 `json:"status_order_adm" gorm:"column:status_order_adm;type:varchar(255);"`
+	SesiMakan         string                 `json:"sesi_makan" gorm:"column:sesi_makan;type:varchar(255);"`
 	DataPasien        []PasienPermintaanGizi `json:"data_pasien"`
 }
 
