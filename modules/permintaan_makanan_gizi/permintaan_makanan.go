@@ -19,6 +19,7 @@ type PermintaanMakanan struct {
 	DiterimaAdm       string    `json:"diterima_adm" gorm:"column:diterima_adm;type:varchar(255);"`
 	SelesaiAdm        string    `json:"selesai_adm" gorm:"column:selesai_adm;type:varchar(255);"`
 	StatusOrderAdm    string    `json:"status_order_adm" gorm:"column:status_order_adm;type:varchar(255);"`
+	SesiMakan         string    `json:"sesi_makan" gorm:"column:sesi_makan;type:varchar(255);"`
 	CreatedAt         time.Time `json:"_" gorm:"autoCreateTime"`
 	UpdatedAt         time.Time `json:"_" gorm:"autoUpdateTime"`
 }
@@ -32,6 +33,7 @@ type PermintaanMakananCreate struct {
 	KDPetugasMedis   int64  `json:"kd_petugas_medis" binding:"required"`
 	NamaPetugasMedis string `json:"nama_petugas_medis" binding:"required"`
 	TipePetugasMedis string `json:"tipe_petugas_medis" binding:"required"`
+	SesiMakan        string `json:"sesi_makan" binding:"required"`
 }
 
 type PermintaanMakananUpdate struct {
@@ -44,6 +46,7 @@ type PermintaanMakananUpdate struct {
 	KDPetugasMedis   int64  `json:"kd_petugas_medis" binding:"required"`
 	NamaPetugasMedis string `json:"nama_petugas_medis" binding:"required"`
 	TipePetugasMedis string `json:"tipe_petugas_medis" binding:"required"`
+	SesiMakan        string `json:"sesi_makan" binding:"required"`
 }
 
 type PermintaanMakananResponse struct {
