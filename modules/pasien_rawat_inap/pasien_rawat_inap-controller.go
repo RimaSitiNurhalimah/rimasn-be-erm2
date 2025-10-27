@@ -53,6 +53,7 @@ func (c *pasienRawatInapController) GetList(ctx *gin.Context) {
 	caraBayar := ctx.DefaultQuery("cara_bayar", "")
 	statusLayanan := ctx.DefaultQuery("status_layanan", "")
 	InterpretasiSkor := ctx.DefaultQuery("interpretasi_skor", "")
+	SkorSkriningLanjutan := ctx.DefaultQuery("skor_skrining_lanjutan", "")
 
 	var statusSelesaiLayanan *bool
 
@@ -71,6 +72,7 @@ func (c *pasienRawatInapController) GetList(ctx *gin.Context) {
 		caraBayar,
 		statusLayanan,
 		InterpretasiSkor,
+		SkorSkriningLanjutan,
 	)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
