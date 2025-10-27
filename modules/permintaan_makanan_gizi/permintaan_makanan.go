@@ -33,7 +33,7 @@ type PermintaanMakananCreate struct {
 	KDPetugasMedis   int64  `json:"kd_petugas_medis" binding:"required"`
 	NamaPetugasMedis string `json:"nama_petugas_medis" binding:"required"`
 	TipePetugasMedis string `json:"tipe_petugas_medis" binding:"required"`
-	SesiMakan        string `json:"sesi_makan" binding:"required"`
+	SesiMakan        string `json:"sesi_makan"`
 }
 
 type PermintaanMakananUpdate struct {
@@ -46,7 +46,7 @@ type PermintaanMakananUpdate struct {
 	KDPetugasMedis   int64  `json:"kd_petugas_medis" binding:"required"`
 	NamaPetugasMedis string `json:"nama_petugas_medis" binding:"required"`
 	TipePetugasMedis string `json:"tipe_petugas_medis" binding:"required"`
-	SesiMakan        string `json:"sesi_makan" binding:"required"`
+	SesiMakan        string `json:"sesi_makan"`
 }
 
 type PermintaanMakananResponse struct {
