@@ -193,7 +193,7 @@ func (s *pasienMCUService) GetByNoRegistrasiWithOrderLab(noRegistrasi string) (*
 	// Debug: log nilai yang akan digunakan
 	fmt.Printf("Debug - noRegistrasi: %s, KDDokter: %d\n", noRegistrasi, pasien.KDDokter)
 
-	// Query untuk mengambil item MCU yang sesuai dengan kriteria
+	// Query untuk mengambil SEMUA item MCU berdasarkan no_registrasi
 	// Langsung join antara order_mcu dan order_mcu_items
 	query := `
 		SELECT 
@@ -210,13 +210,11 @@ func (s *pasienMCUService) GetByNoRegistrasiWithOrderLab(noRegistrasi string) (*
 			omi.harga_item
 		FROM erm.order_mcu_items omi
 		INNER JOIN erm.order_mcu om ON omi.nomor_order = om.nomor_order
-		WHERE om.no_registrasi = ? 
-		AND omi.kd_petugas_medis = ?
+		WHERE om.no_registrasi = ?
 	`
 
 	err = s.db.Raw(query,
 		noRegistrasi,
-		pasien.KDDokter,
 	).Scan(&orderLabItems).Error
 
 	fmt.Printf("Debug - Found %d items\n", len(orderLabItems))
