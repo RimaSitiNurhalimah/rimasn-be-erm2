@@ -205,10 +205,10 @@ func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64
 		query = query.Where("LOWER(cara_bayar) = ?", strings.ToLower(caraBayar))
 	}
 	if InterpretasiSkor != "" {
-		query = query.Where("interpretasi_skor = ?", InterpretasiSkor)
+		query = query.Where("COALESCE(skrining_gizi_mst.total_skor, skrining_risiko_malnutrisi.interpretasi_skor, '') = ?", InterpretasiSkor)
 	}
 	if SkorSkriningLanjutan != "" {
-		query = query.Where("skor_skrining_lanjutan = ?", SkorSkriningLanjutan)
+		query = query.Where("COALESCE(skrining_lanjutan.total_skor, '') = ?", SkorSkriningLanjutan)
 	}
 	if tanggalRegistrasi != "" {
 		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
@@ -604,12 +604,7 @@ func (s *pasienRawatInapService) GetListKhususCasemix(limit, offset, page int, k
 	if kd_ruangan > 0 {
 		baseQuery = baseQuery.Where("kd_ruangan = ?", kd_ruangan)
 	}
-	if interpretasiSkor != "" {
-		baseQuery = baseQuery.Where("interpretasi_skor = ?", interpretasiSkor)
-	}
-	if SkorSkriningLanjutan != "" {
-		baseQuery = baseQuery.Where("skor_skrining_lanjutan = ?", SkorSkriningLanjutan)
-	}
+	// Filter untuk interpretasi_skor dan skor_skrining_lanjutan akan diterapkan setelah JOIN
 
 	if search != "" {
 		baseQuery = baseQuery.Where("LOWER(pasien_rawat_inap.nama_pasien) LIKE LOWER(?) OR pasien_rawat_inap.no_rm LIKE ? OR pasien_rawat_inap.no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
@@ -686,6 +681,14 @@ func (s *pasienRawatInapService) GetListKhususCasemix(limit, offset, page int, k
 
 	if statusSelesaiLayanan != nil {
 		query = query.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
+	}
+
+	// Filter untuk interpretasi_skor dan skor_skrining_lanjutan menggunakan subquery
+	if interpretasiSkor != "" {
+		query = query.Where("COALESCE(skrining_gizi_mst.total_skor, skrining_risiko_malnutrisi.interpretasi_skor, '') = ?", interpretasiSkor)
+	}
+	if SkorSkriningLanjutan != "" {
+		query = query.Where("COALESCE(skrining_lanjutan.total_skor, '') = ?", SkorSkriningLanjutan)
 	}
 
 	err := query.Count(&totalRow).Error
