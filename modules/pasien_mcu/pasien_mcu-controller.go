@@ -12,9 +12,11 @@ import (
 type PasienMCUController interface {
 	GetList(ctx *gin.Context)
 	UpdateStatus(ctx *gin.Context)
+	UpdateStatusKhusus(ctx *gin.Context)
 	GetListSelesaiLayanan(ctx *gin.Context)
 	GetByNoRegistrasi(ctx *gin.Context)
 	GetByNoRegistrasiWithOrderLab(ctx *gin.Context)
+	GetByNoRegistrasiKhusus(ctx *gin.Context)
 }
 
 type pasienMCUController struct {
@@ -142,6 +144,61 @@ func (c *pasienMCUController) GetByNoRegistrasiWithOrderLab(ctx *gin.Context) {
 	}
 
 	pasienWithOrderLab, err := c.service.GetByNoRegistrasiWithOrderLab(noRegistrasi)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"data": pasienWithOrderLab,
+	})
+}
+
+func (c *pasienMCUController) UpdateStatusKhusus(ctx *gin.Context) {
+	noRegistrasi := ctx.Param("no_registrasi")
+	kdUnitLayananStr := ctx.Param("kd_unit_layanan")
+
+	if noRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
+		return
+	}
+
+	kdUnitLayanan, err := strconv.Atoi(kdUnitLayananStr)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "kd_unit_layanan harus berupa angka"})
+		return
+	}
+
+	err = c.service.UpdateStatusKhusus(noRegistrasi, kdUnitLayanan)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
+		return
+	}
+
+	tindakan := c.tindakanService.SendByNoReg(noRegistrasi)
+
+	ctx.JSON(http.StatusOK, gin.H{
+		"message":  "Status berhasil diperbarui",
+		"tindakan": tindakan,
+	})
+}
+
+func (c *pasienMCUController) GetByNoRegistrasiKhusus(ctx *gin.Context) {
+	noRegistrasi := ctx.Param("no_registrasi")
+	kdUnitLayananStr := ctx.Param("kd_unit_layanan")
+
+	if noRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
+		return
+	}
+
+	kdUnitLayanan, err := strconv.Atoi(kdUnitLayananStr)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "kd_unit_layanan harus berupa angka"})
+		return
+	}
+
+	pasienWithOrderLab, err := c.service.GetByNoRegistrasiKhusus(noRegistrasi, kdUnitLayanan)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
