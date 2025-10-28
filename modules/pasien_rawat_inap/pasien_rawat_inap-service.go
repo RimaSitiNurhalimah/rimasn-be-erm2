@@ -204,12 +204,6 @@ func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64
 	if caraBayar != "" {
 		query = query.Where("LOWER(cara_bayar) = ?", strings.ToLower(caraBayar))
 	}
-	if InterpretasiSkor != "" {
-		query = query.Where("COALESCE(skrining_gizi_mst.total_skor, skrining_risiko_malnutrisi.interpretasi_skor, '') = ?", InterpretasiSkor)
-	}
-	if SkorSkriningLanjutan != "" {
-		query = query.Where("COALESCE(skrining_lanjutan.total_skor, '') = ?", SkorSkriningLanjutan)
-	}
 	if tanggalRegistrasi != "" {
 		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
 	} else if tanggalAwal != "" || tanggalAkhir != "" {
@@ -230,6 +224,14 @@ func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64
 
 	if statusLayanan != "" {
 		query = query.Where("status_layanan = ?", statusLayanan)
+	}
+
+	// Filter untuk interpretasi_skor dan skor_skrining_lanjutan setelah semua JOIN selesai
+	if InterpretasiSkor != "" {
+		query = query.Where("COALESCE(skrining_gizi_mst.total_skor, skrining_risiko_malnutrisi.interpretasi_skor, '') = ?", InterpretasiSkor)
+	}
+	if SkorSkriningLanjutan != "" {
+		query = query.Where("COALESCE(skrining_lanjutan.total_skor, '') = ?", SkorSkriningLanjutan)
 	}
 
 	err := query.Count(&totalRow).Error
