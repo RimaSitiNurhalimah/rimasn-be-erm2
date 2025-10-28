@@ -46,6 +46,8 @@ func (s *PasienMCUServer) Init() {
 	{
 		pasienMCURouter.GET("/getlist", pasienMCUController.GetList)
 		pasienMCURouter.PUT("/update/status/:no_registrasi", pasienMCUController.UpdateStatus)
+		pasienMCURouter.PUT("/update/status-khusus/:no_registrasi/:kd_unit_layanan", pasienMCUController.UpdateStatusKhusus)
+		pasienMCURouter.GET("/getlist/by-no-registrasi-khusus/:no_registrasi/:kd_unit_layanan", pasienMCUController.GetByNoRegistrasiKhusus)
 		pasienMCURouter.GET("/getlist/selesai-layanan", pasienMCUController.GetListSelesaiLayanan)
 		pasienMCURouter.GET("/getlist/by-no-registrasi/:no_registrasi", pasienMCUController.GetByNoRegistrasiWithOrderLab)
 	}
