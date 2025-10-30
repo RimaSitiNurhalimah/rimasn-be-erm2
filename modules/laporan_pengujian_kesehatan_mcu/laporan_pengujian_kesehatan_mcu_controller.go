@@ -224,6 +224,24 @@ func (c *LaporanPengujianKesehatanMCUController) Update(ctx *gin.Context) {
 		return
 	}
 
+	 if input.NoRM == "" {
+    ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_rm tidak boleh kosong"})
+    return
+  }
+  if input.Nama == "" {
+    ctx.JSON(http.StatusBadRequest, gin.H{"error": "nama tidak boleh kosong"})
+    return
+  }
+  if input.NoRegistrasi == "" {
+    ctx.JSON(http.StatusBadRequest, gin.H{"error": "no registrasi tidak boleh kosong"})
+    return
+  }
+
+  if input.IdItem == "" {
+    ctx.JSON(http.StatusBadRequest, gin.H{"error": "id_item tidak boleh kosong"})
+    return
+  }
+
 	updatedData, err := c.service.Update(input)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
