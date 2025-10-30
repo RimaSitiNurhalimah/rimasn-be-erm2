@@ -37,11 +37,14 @@ func (s *hasilPemeriksaanKulitKelaminMCUService) Update(input HasilPemeriksaanKu
 	if err := s.db.First(&data, "id = ?", input.ID).Error; err != nil {
 		return nil, fmt.Errorf("data dengan ID %s tidak ditemukan", input.ID)
 	}
-	if err := s.db.Model(&data).Updates(input).Error; err != nil {
+
+	if err := s.db.Model(&data).Select("*").Updates(input).Error; err != nil {
 		return nil, fmt.Errorf("gagal memperbarui data: %v", err)
 	}
+
 	return &data, nil
 }
+
 
 func (s *hasilPemeriksaanKulitKelaminMCUService) Delete(id string) error {
 	var data HasilPemeriksaanKulitKelaminMCU
