@@ -47,6 +47,9 @@ func (s *PermintaanMakananServer) Init() {
 		permintaanMakananRouter.DELETE("/delete/:nomor_order", permintaanMakananController.Delete)
 		permintaanMakananRouter.GET("/getlist", permintaanMakananController.GetList)
 		permintaanMakananRouter.POST("/send-permintaan-makanan/:nomor_order", permintaanMakananController.PublishPermintaanMakanan)
+		permintaanMakananRouter.PUT("/update-diterima-adm", permintaanMakananController.UpdateDiterimaAdm)
+		permintaanMakananRouter.PUT("/update-selesai-adm", permintaanMakananController.UpdateSelesaiAdm)
+		permintaanMakananRouter.PUT("/update-status-pengembalian", permintaanMakananController.UpdateStatusPengembalian)
 		permintaanMakananRouter.GET("/get-by-nomor-order/:nomor_order", permintaanMakananController.GetByNomorOrder)
 		permintaanMakananRouter.GET("/get-by-ruang-rawat/:ruang_rawat", permintaanMakananController.GetByRuangRawat)
 	}
@@ -58,6 +61,8 @@ func (s *PermintaanMakananServer) Init() {
 		pasienPermintaanGiziRouter.DELETE("/delete/:id", permintaanMakananController.DeletePasien)
 		pasienPermintaanGiziRouter.GET("/getlist", permintaanMakananController.GetListPasien)
 		pasienPermintaanGiziRouter.GET("/get-by-id/:id", permintaanMakananController.GetPasienByID)
+		pasienPermintaanGiziRouter.PUT("/update-ceklis-adm", permintaanMakananController.UpdateCeklisAdm)
+		pasienPermintaanGiziRouter.PUT("/update-ceklis-alat-makan-gizi", permintaanMakananController.UpdateCeklisAlatMakanGizi)
 		pasienPermintaanGiziRouter.GET("/get-by-nomor-order/:nomor_order", permintaanMakananController.GetPasienByNomorOrder)
 		pasienPermintaanGiziRouter.GET("/get-by-no-rm/:no_rm", permintaanMakananController.GetPasienByNoRM)
 		pasienPermintaanGiziRouter.GET("/get-by-no-registrasi/:no_registrasi", permintaanMakananController.GetPasienByNoRegistrasi)

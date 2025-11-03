@@ -129,11 +129,15 @@ func (s *hasilPemeriksaanMantouxTestMcuService) GetList(limit int64, offset int6
 
 // Update
 func (s *hasilPemeriksaanMantouxTestMcuService) Update(hasil *HasilPemeriksaanMantouxTestMcu) error {
-	if err := s.db.Model(&HasilPemeriksaanMantouxTestMcu{}).Where("id = ?", hasil.ID).Updates(hasil).Error; err != nil {
+	if err := s.db.Model(&HasilPemeriksaanMantouxTestMcu{}).
+		Where("id = ?", hasil.ID).
+		Select("*"). 
+		Updates(hasil).Error; err != nil {
 		return fmt.Errorf("gagal memperbarui HasilPemeriksaanMantouxTestMcu: %v", err)
 	}
 	return nil
 }
+
 
 // Delete
 func (s *hasilPemeriksaanMantouxTestMcuService) Delete(id string) error {

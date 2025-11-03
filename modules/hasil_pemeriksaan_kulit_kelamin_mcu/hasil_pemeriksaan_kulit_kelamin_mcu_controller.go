@@ -26,32 +26,49 @@ func (c *HasilPemeriksaanKulitKelaminMCUController) Create(ctx *gin.Context) {
 		})
 		return
 	}
+	
+	if input.NoRm == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_rm tidak boleh kosong"})
+		return
+	}
+	if input.Nama == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nama tidak boleh kosong"})
+		return
+	}
+	if input.NoRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
+		return
+	}
+	if input.IdItem == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "id_item tidak boleh kosong"})
+		return
+	}
 
 	data := HasilPemeriksaanKulitKelaminMCU{
-		ID:                  input.ID,
-		IdItem:              input.IdItem,
-		NoRegistrasi:        input.NoRegistrasi,
-		NoRm:                input.NoRm,
-		NamaPasien:          input.NamaPasien,
-		JenisKelamin:        input.JenisKelamin,
-		KdJenisKelamin:      input.KdJenisKelamin,
-		Umur:                input.Umur,
-		Alamat:              input.Alamat,
-		UntukKeperluan:      input.UntukKeperluan,
-		GenitaliaExterna:    input.GenitaliaExterna,
-		GenitaliaInterna:    input.GenitaliaInterna,
-		EkstremitasAtas:     input.EkstremitasAtas,
-		EkstremitasBawah:    input.EkstremitasBawah,
-		Kesimpulan:          input.Kesimpulan,
-		TanggalPemeriksaan:  input.TanggalPemeriksaan,
-		TtdDokterPemeriksa:  input.TtdDokterPemeriksa,
-		KdDokterPemeriksa:   input.KdDokterPemeriksa,
-		KdPetugasMedis:      input.KdPetugasMedis,
-		NamaPetugasMedis:    input.NamaPetugasMedis,
-		TipePetugasMedis:    input.TipePetugasMedis,
-		HasilUmumMCU:        input.HasilUmumMCU,
-		CreatedAt:           time.Now(),
-		UpdatedAt:           time.Now(),
+		ID:                 input.ID,
+		IdItem:             input.IdItem,
+		NoRegistrasi:       input.NoRegistrasi,
+		NoRm:               input.NoRm,
+		Nama:               input.Nama,
+		JenisKelamin:       input.JenisKelamin,
+		KdJenisKelamin:     input.KdJenisKelamin,
+		Umur:               input.Umur,
+		Alamat:             input.Alamat,
+		UntukKeperluan:     input.UntukKeperluan,
+		GenitaliaExterna:   input.GenitaliaExterna,
+		GenitaliaInterna:   input.GenitaliaInterna,
+		EkstremitasAtas:    input.EkstremitasAtas,
+		EkstremitasBawah:   input.EkstremitasBawah,
+		Kesimpulan:         input.Kesimpulan,
+		TanggalPemeriksaan: input.TanggalPemeriksaan,
+		TtdDokterPemeriksa: input.TtdDokterPemeriksa,
+		KdDokterPemeriksa:  input.KdDokterPemeriksa,
+		KdPetugasMedis:     input.KdPetugasMedis,
+		NamaPetugasMedis:   input.NamaPetugasMedis,
+		TipePetugasMedis:   input.TipePetugasMedis,
+		HasilUmumMCU:       input.HasilUmumMCU,
+		CreatedAt:          time.Now(),
+		UpdatedAt:          time.Now(),
 	}
 
 	newData, err := c.service.Create(data)
@@ -77,7 +94,54 @@ func (c *HasilPemeriksaanKulitKelaminMCUController) Update(ctx *gin.Context) {
 		return
 	}
 
-	updatedData, err := c.service.Update(input)
+	if input.ID == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "ID tidak boleh kosong"})
+		return
+	}
+	if input.IdItem == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "id_item tidak boleh kosong"})
+		return
+	}
+	if input.NoRm == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_rm tidak boleh kosong"})
+		return
+	}
+	if input.NoRegistrasi == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_registrasi tidak boleh kosong"})
+		return
+	}
+	if input.Nama == "" {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "nama tidak boleh kosong"})
+		return
+	}
+
+	data := HasilPemeriksaanKulitKelaminMCU{
+		ID:                 input.ID,
+		IdItem:             input.IdItem,
+		NoRegistrasi:       input.NoRegistrasi,
+		NoRm:               input.NoRm,
+		Nama:               input.Nama,
+		JenisKelamin:       input.JenisKelamin,
+		KdJenisKelamin:     input.KdJenisKelamin,
+		Umur:               input.Umur,
+		Alamat:             input.Alamat,
+		UntukKeperluan:     input.UntukKeperluan,
+		GenitaliaExterna:   input.GenitaliaExterna,
+		GenitaliaInterna:   input.GenitaliaInterna,
+		EkstremitasAtas:    input.EkstremitasAtas,
+		EkstremitasBawah:   input.EkstremitasBawah,
+		Kesimpulan:         input.Kesimpulan,
+		TanggalPemeriksaan: input.TanggalPemeriksaan,
+		TtdDokterPemeriksa: input.TtdDokterPemeriksa,
+		KdDokterPemeriksa:  input.KdDokterPemeriksa,
+		KdPetugasMedis:     input.KdPetugasMedis,
+		NamaPetugasMedis:   input.NamaPetugasMedis,
+		TipePetugasMedis:   input.TipePetugasMedis,
+		HasilUmumMCU:       input.HasilUmumMCU,
+		UpdatedAt:          time.Now(),
+	}
+
+	updatedData, err := c.service.Update(data)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
 		return
@@ -124,7 +188,7 @@ func (c *HasilPemeriksaanKulitKelaminMCUController) GetByID(ctx *gin.Context) {
 
 // GET LIST
 type ListResponse struct {
-	TotalRow int64                            `json:"total_row"`
+	TotalRow int64                             `json:"total_row"`
 	Data     []HasilPemeriksaanKulitKelaminMCU `json:"data"`
 }
 

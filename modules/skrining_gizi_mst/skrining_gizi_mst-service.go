@@ -39,6 +39,9 @@ func (s *skriningGiziMSTService) Create(input *SkriningGiziMSTCreate) (*Skrining
 	if input.NamaPasien == "" {
 		return nil, fmt.Errorf("nama pasien tidak boleh kosong")
 	}
+	if input.TanggalInput == "" {
+		return nil, fmt.Errorf("tanggal input tidak boleh kosong")
+	}
 
 	id := now.Format("20060102150405")
 
@@ -57,6 +60,8 @@ func (s *skriningGiziMSTService) Create(input *SkriningGiziMSTCreate) (*Skrining
 		AsupanMakanBerkurang: input.AsupanMakanBerkurang,
 		SkorAsupanMakan:      input.SkorAsupanMakan,
 		TotalSkor:            input.TotalSkor,
+		TanggalInput:         input.TanggalInput,
+		JamInput:             input.JamInput,
 		CreatedAt:            now,
 		UpdatedAt:            now,
 	}
@@ -88,6 +93,8 @@ func (s *skriningGiziMSTService) Update(id string, input *SkriningGiziMSTUpdate)
 	skrining.AsupanMakanBerkurang = input.AsupanMakanBerkurang
 	skrining.SkorAsupanMakan = input.SkorAsupanMakan
 	skrining.TotalSkor = input.TotalSkor
+	skrining.TanggalInput = input.TanggalInput
+	skrining.JamInput = input.JamInput
 	skrining.UpdatedAt = time.Now()
 
 	if err := s.db.Save(&skrining).Error; err != nil {

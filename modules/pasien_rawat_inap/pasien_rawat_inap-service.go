@@ -13,13 +13,13 @@ import (
 )
 
 type PasienRawatInapService interface {
-	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) ([]PasienRawatInap, int64, error)
+	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string, InterpretasiSkor, SkorSkriningLanjutan string) ([]PasienRawatInap, int64, error)
 	GetCount(kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) (int64, int64, int64, int64, int64, error)
 	UpdateStatus(noRegistrasi string, status PasienRawatInapStatus) error
 	GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, caraBayar string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, statusLayanan string, tanggalPulang string) ([]PasienRawatInap, int64, error)
 	GetByNoRegistrasi(noRegistrasi string) (*PasienRawatInap, error)
 	SendStatus(noRegistrasi string) error
-	GetListKhususCasemix(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) ([]PasienRawatInap, int64, error)
+	GetListKhususCasemix(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string, interpretasiSkor string, SkorSkriningLanjutan string) ([]PasienRawatInap, int64, error)
 	BukaLayanan(noRegistrasi string) error
 	BatalLayanan(noRegistrasi string) error
 	SelesaiLayanan(noRegistrasi string) error
@@ -40,7 +40,7 @@ func NewPasienRawatInapService(db *gorm.DB, nc *nats.Conn, simrs *simrs_client.C
 	}
 }
 
-func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) ([]PasienRawatInap, int64, error) {
+func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string, InterpretasiSkor, SkorSkriningLanjutan string) ([]PasienRawatInap, int64, error) {
 	// Optimasi query tanpa cache - menggunakan database indexing dan query optimization
 
 	var pasienRawatInap []PasienRawatInap
@@ -57,6 +57,8 @@ func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64
 	query := s.db.Model(&PasienRawatInap{}).
 		Select(`
 			pasien_rawat_inap.*,
+			COALESCE(skrining_gizi_mst.total_skor, skrining_risiko_malnutrisi.interpretasi_skor, '') as interpretasi_skor,
+			COALESCE(skrining_lanjutan.total_skor, '') as skor_skrining_lanjutan,
 			COALESCE(cppt_count.count, 0) as cppt,
 			COALESCE(radiologi_count.count, 0) as order_radiologi,
 			COALESCE(lab_count.count, 0) as order_lab,
@@ -157,6 +159,24 @@ func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64
 				FROM erm.asesmen_awal_medis 
 				GROUP BY no_registrasi
 			) asesmen_count ON asesmen_count.no_registrasi = pasien_rawat_inap.no_registrasi
+		`).
+		Joins(`
+			LEFT JOIN (
+				SELECT DISTINCT ON (no_registrasi) 
+					no_registrasi, 
+					total_skor,
+					created_at
+				FROM erm.skrining_lanjutan 
+				ORDER BY no_registrasi, created_at DESC
+			) skrining_lanjutan ON skrining_lanjutan.no_registrasi = pasien_rawat_inap.no_registrasi
+		`).
+		Joins(`
+			LEFT JOIN erm.skrining_risiko_malnutrisi 
+			ON skrining_risiko_malnutrisi.no_registrasi = pasien_rawat_inap.no_registrasi
+		`).
+		Joins(`
+			LEFT JOIN erm.skrining_gizi_mst 
+			ON skrining_gizi_mst.no_registrasi = pasien_rawat_inap.no_registrasi
 		`)
 
 	// Tambahkan filter conditions
@@ -204,6 +224,14 @@ func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64
 
 	if statusLayanan != "" {
 		query = query.Where("status_layanan = ?", statusLayanan)
+	}
+
+	// Filter untuk interpretasi_skor dan skor_skrining_lanjutan setelah semua JOIN selesai
+	if InterpretasiSkor != "" {
+		query = query.Where("COALESCE(skrining_gizi_mst.total_skor, skrining_risiko_malnutrisi.interpretasi_skor, '') = ?", InterpretasiSkor)
+	}
+	if SkorSkriningLanjutan != "" {
+		query = query.Where("COALESCE(skrining_lanjutan.total_skor, '') = ?", SkorSkriningLanjutan)
 	}
 
 	err := query.Count(&totalRow).Error
@@ -321,6 +349,29 @@ func (s *pasienRawatInapService) GetListSelesaiLayanan(limit, offset, page int, 
 	}
 
 	query := s.db.Model(&PasienRawatInap{}).
+		Select(`
+			pasien_rawat_inap.*,
+			COALESCE(skrining_gizi_mst.total_skor, skrining_risiko_malnutrisi.interpretasi_skor, '') as interpretasi_skor,
+			COALESCE(skrining_lanjutan.total_skor, '') as skor_skrining_lanjutan
+		`).
+		Joins(`
+			LEFT JOIN (
+				SELECT DISTINCT ON (no_registrasi) 
+					no_registrasi, 
+					total_skor,
+					created_at
+				FROM erm.skrining_lanjutan 
+				ORDER BY no_registrasi, created_at DESC
+			) skrining_lanjutan ON skrining_lanjutan.no_registrasi = pasien_rawat_inap.no_registrasi
+		`).
+		Joins(`
+			LEFT JOIN erm.skrining_risiko_malnutrisi 
+			ON skrining_risiko_malnutrisi.no_registrasi = pasien_rawat_inap.no_registrasi
+		`).
+		Joins(`
+			LEFT JOIN erm.skrining_gizi_mst 
+			ON skrining_gizi_mst.no_registrasi = pasien_rawat_inap.no_registrasi
+		`).
 		Where("(status_selesai_layanan = ? OR status_layanan = ?) AND status_kedatangan = ?", true, "selesai", true)
 
 	if kdDokter > 0 {
@@ -451,7 +502,30 @@ func (s *pasienRawatInapService) GetByNoRegistrasi(noRegistrasi string) (*Pasien
 
 	var pasien PasienRawatInap
 	err := s.db.Model(&PasienRawatInap{}).
-		Where("no_registrasi = ?", noRegistrasi).
+		Select(`
+			pasien_rawat_inap.*,
+			COALESCE(skrining_gizi_mst.total_skor, skrining_risiko_malnutrisi.interpretasi_skor, '') as interpretasi_skor,
+			COALESCE(skrining_lanjutan.total_skor, '') as skor_skrining_lanjutan
+		`).
+		Joins(`
+			LEFT JOIN (
+				SELECT DISTINCT ON (no_registrasi) 
+					no_registrasi, 
+					total_skor,
+					created_at
+				FROM erm.skrining_lanjutan 
+				ORDER BY no_registrasi, created_at DESC
+			) skrining_lanjutan ON skrining_lanjutan.no_registrasi = pasien_rawat_inap.no_registrasi
+		`).
+		Joins(`
+			LEFT JOIN erm.skrining_risiko_malnutrisi 
+			ON skrining_risiko_malnutrisi.no_registrasi = pasien_rawat_inap.no_registrasi
+		`).
+		Joins(`
+			LEFT JOIN erm.skrining_gizi_mst 
+			ON skrining_gizi_mst.no_registrasi = pasien_rawat_inap.no_registrasi
+		`).
+		Where("pasien_rawat_inap.no_registrasi = ?", noRegistrasi).
 		First(&pasien).Error
 
 	if err != nil {
@@ -502,7 +576,6 @@ func (s *pasienRawatInapService) SendStatus(noRegistrasi string) error {
 		return fmt.Errorf("gagal mengirim status ke rawat.inap.status: %v", err)
 	}
 
-	
 	_, err = s.nc.Request("sync.data", dataJson, 500*time.Millisecond)
 	if err != nil {
 		log.Printf("gagal mengirim status ke sync.data: %v", err)
@@ -516,7 +589,7 @@ func (s *pasienRawatInapService) SendStatus(noRegistrasi string) error {
 	return nil
 }
 
-func (s *pasienRawatInapService) GetListKhususCasemix(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) ([]PasienRawatInap, int64, error) {
+func (s *pasienRawatInapService) GetListKhususCasemix(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string, interpretasiSkor string, SkorSkriningLanjutan string) ([]PasienRawatInap, int64, error) {
 	var pasienRawatInap []PasienRawatInap
 	var totalRow int64
 
@@ -533,6 +606,8 @@ func (s *pasienRawatInapService) GetListKhususCasemix(limit, offset, page int, k
 	if kd_ruangan > 0 {
 		baseQuery = baseQuery.Where("kd_ruangan = ?", kd_ruangan)
 	}
+	// Filter untuk interpretasi_skor dan skor_skrining_lanjutan akan diterapkan setelah JOIN
+
 	if search != "" {
 		baseQuery = baseQuery.Where("LOWER(pasien_rawat_inap.nama_pasien) LIKE LOWER(?) OR pasien_rawat_inap.no_rm LIKE ? OR pasien_rawat_inap.no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
 	}
@@ -570,10 +645,30 @@ func (s *pasienRawatInapService) GetListKhususCasemix(limit, offset, page int, k
 	query := baseQuery.Session(&gorm.Session{}).
 		Select(`
 			pasien_rawat_inap.*,
+			COALESCE(skrining_gizi_mst.total_skor, skrining_risiko_malnutrisi.interpretasi_skor, '') as interpretasi_skor,
+			COALESCE(skrining_lanjutan.total_skor, '') as skor_skrining_lanjutan,
 			GREATEST(
 				(SELECT COUNT(*) FROM erm.tindakan_cppt_dokter_rekam_medik WHERE tindakan_cppt_dokter_rekam_medik.no_registrasi = pasien_rawat_inap.no_registrasi),
 				(SELECT COUNT(*) FROM erm.diagnosa_sekunder_rekam_medik WHERE diagnosa_sekunder_rekam_medik.no_registrasi = pasien_rawat_inap.no_registrasi)
 			) as koding
+		`).
+		Joins(`
+			LEFT JOIN (
+				SELECT DISTINCT ON (no_registrasi) 
+					no_registrasi, 
+					total_skor,
+					created_at
+				FROM erm.skrining_lanjutan 
+				ORDER BY no_registrasi, created_at DESC
+			) skrining_lanjutan ON skrining_lanjutan.no_registrasi = pasien_rawat_inap.no_registrasi
+		`).
+		Joins(`
+			LEFT JOIN erm.skrining_risiko_malnutrisi 
+			ON skrining_risiko_malnutrisi.no_registrasi = pasien_rawat_inap.no_registrasi
+		`).
+		Joins(`
+			LEFT JOIN erm.skrining_gizi_mst 
+			ON skrining_gizi_mst.no_registrasi = pasien_rawat_inap.no_registrasi
 		`)
 
 	query = query.Where("status_kedatangan = ? AND (status_layanan != ? OR status_layanan IS NULL OR status_layanan = '' OR status_layanan = 'proses')", true, "batal")
@@ -588,6 +683,14 @@ func (s *pasienRawatInapService) GetListKhususCasemix(limit, offset, page int, k
 
 	if statusSelesaiLayanan != nil {
 		query = query.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
+	}
+
+	// Filter untuk interpretasi_skor dan skor_skrining_lanjutan menggunakan subquery
+	if interpretasiSkor != "" {
+		query = query.Where("COALESCE(skrining_gizi_mst.total_skor, skrining_risiko_malnutrisi.interpretasi_skor, '') = ?", interpretasiSkor)
+	}
+	if SkorSkriningLanjutan != "" {
+		query = query.Where("COALESCE(skrining_lanjutan.total_skor, '') = ?", SkorSkriningLanjutan)
 	}
 
 	err := query.Count(&totalRow).Error

@@ -27,6 +27,25 @@ func (c *permintaanPemeriksaanRadiologiMCUController) Create(ctx *gin.Context) {
 		return
 	}
 
+	if input.NoRm == "" {
+    ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_rm tidak boleh kosong"})
+    return
+  }
+  if input.Nama == "" {
+    ctx.JSON(http.StatusBadRequest, gin.H{"error": "nama tidak boleh kosong"})
+    return
+  }
+  if input.NoRegistrasi == "" {
+    ctx.JSON(http.StatusBadRequest, gin.H{"error": "no registrasi tidak boleh kosong"})
+    return
+  }
+
+  if input.IdItem == "" {
+    ctx.JSON(http.StatusBadRequest, gin.H{"error": "id_item tidak boleh kosong"})
+    return
+  }
+
+
 	data := PermintaanPemeriksaanRadiologiMCU{
 		ID:                         time.Now().Format("20060102150405"),
 		IdItem:                     input.IdItem,
@@ -163,6 +182,25 @@ func (c *permintaanPemeriksaanRadiologiMCUController) Update(ctx *gin.Context) {
 		})
 		return
 	}
+
+	if input.NoRm == "" {
+    ctx.JSON(http.StatusBadRequest, gin.H{"error": "no_rm tidak boleh kosong"})
+    return
+  }
+  if input.Nama == "" {
+    ctx.JSON(http.StatusBadRequest, gin.H{"error": "nama tidak boleh kosong"})
+    return
+  }
+  if input.NoRegistrasi == "" {
+    ctx.JSON(http.StatusBadRequest, gin.H{"error": "no registrasi tidak boleh kosong"})
+    return
+  }
+
+  if input.IdItem == "" {
+    ctx.JSON(http.StatusBadRequest, gin.H{"error": "id_item tidak boleh kosong"})
+    return
+  }
+
 
 	updatedData, err := c.service.Update(input)
 	if err != nil {
