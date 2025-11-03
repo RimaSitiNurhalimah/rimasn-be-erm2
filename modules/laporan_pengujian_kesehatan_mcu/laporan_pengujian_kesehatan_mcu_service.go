@@ -41,8 +41,8 @@ func (s *laporanPengujianKesehatanMCUService) Update(input LaporanPengujianKeseh
 	if err := s.db.First(&data, "id = ?", input.ID).Error; err != nil {
 		return nil, fmt.Errorf("laporan pengujian kesehatan MCU dengan ID %s tidak ditemukan", input.ID)
 	}
-	if err := s.db.Model(&data).Updates(input).Error; err != nil {
-		return nil, fmt.Errorf("gagal memperbarui laporan pengujian kesehatan MCU: %v", err)
+	if err := s.db.Model(&data).Select("*").Updates(input).Error; err != nil {
+		return nil, fmt.Errorf("gagal memperbarui data: %v", err)
 	}
 	return &data, nil
 }
