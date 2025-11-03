@@ -723,11 +723,13 @@ func (s *LaporanRanapSirsService) validateLaporanRules(laporan *LaporanRanapSirs
 			continue
 		}
 
-		// Aturan 14: Jumlah lama dirawat >= (pasien awal bulan + pasien masuk + pasien pindahan)
-		totalPasien := data.PasienAwalBulan + data.PasienMasuk + data.PasienPindahan
-		if data.JumlahLamaDirawat < totalPasien {
-			errors = append(errors, fmt.Sprintf("Aturan 14: %s - Jumlah lama dirawat (%d) kurang dari total pasien (%d)",
-				data.JenisPelayanan, data.JumlahLamaDirawat, totalPasien))
+		// Aturan 14: Jumlah lama dirawat >= jumlah pasien yang sudah keluar (hidup + mati)
+		// JumlahLamaDirawat hanya menghitung pasien yang sudah pulang dengan kd_kamar valid
+		// Jadi kita bandingkan dengan pasien yang sudah keluar
+		totalPasienKeluar := data.PasienKeluarHidup + data.PasienLakiLakiKeluarMati.Total + data.PasienPerempuanKeluarMati.Total
+		if totalPasienKeluar > 0 && data.JumlahLamaDirawat < totalPasienKeluar {
+			errors = append(errors, fmt.Sprintf("Aturan 14: %s - Jumlah lama dirawat (%d) kurang dari total pasien yang keluar (%d)",
+				data.JenisPelayanan, data.JumlahLamaDirawat, totalPasienKeluar))
 		}
 
 		// Aturan 15: Jumlah hari perawatan = (VVIP + VIP + I + II + III + Kelas Khusus) dan >= jumlah lama dirawat
