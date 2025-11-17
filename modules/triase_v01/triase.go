@@ -16,8 +16,8 @@ type Triase struct {
 	NoRm                         string    `json:"no_rm" gorm:"type:varchar(255)"`
 	KdDokter                     int       `json:"kd_dokter" gorm:"type:int"`
 	NamaDokter                   string    `json:"nama_dokter" gorm:"type:varchar(255)"`
-	TanggalMasuk                 string    `json:"tanggal_masuk" gorm:"type:varchar(255)"`
-	JamMasuk                     string    `json:"jam_masuk" gorm:"type:varchar(255)"`
+	TanggalMasuk                 string    `json:"-" gorm:"type:varchar(255)"`
+	JamMasuk                     string    `json:"-" gorm:"type:varchar(255)"`
 	SaranaTransportasiKedatangan string    `json:"sarana_transportasi_kedatangan" gorm:"type:varchar(255)"`
 	DikirimOleh                  string    `json:"dikirim_oleh" gorm:"type:varchar(255)"`
 	DiantarOleh                  string    `json:"diantar_oleh" gorm:"type:varchar(255)"`
@@ -47,9 +47,9 @@ type Triase struct {
 	KdCaraBayar                  int64     `json:"kd_cara_bayar" gorm:"type:int"`
 	CaraBayar                    string    `json:"cara_bayar" gorm:"type:varchar(255)"`
 	Published                    string    `json:"published" gorm:"column:published;type:varchar(255)"`
+	WaktuMasuk                   string    `json:"waktu_masuk" gorm:"type:varchar(255)"`
 	CreatedAt                    time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt                    time.Time `json:"-" gorm:"column:updated_at;autoUpdateTime"`
-
 }
 
 type TriaseCreate struct {
@@ -64,6 +64,7 @@ type TriaseCreate struct {
 	NoRm                         string `json:"no_rm"`
 	KdDokter                     int    `json:"kd_dokter"`
 	NamaDokter                   string `json:"nama_dokter"`
+	WaktuMasuk                   string `json:"waktu_masuk"`
 	TanggalMasuk                 string `json:"tanggal_masuk"`
 	JamMasuk                     string `json:"jam_masuk"`
 	SaranaTransportasiKedatangan string `json:"sarana_transportasi_kedatangan"`
@@ -100,8 +101,7 @@ type TriaseEdit struct {
 	NoRm                         string `json:"no_rm"`
 	KdDokter                     int    `json:"kd_dokter"`
 	NamaDokter                   string `json:"nama_dokter"`
-	TanggalMasuk                 string `json:"tanggal_masuk"`
-	JamMasuk                     string `json:"jam_masuk"`
+	WaktuMasuk                   string `json:"waktu_masuk"`
 	SaranaTransportasiKedatangan string `json:"sarana_transportasi_kedatangan"`
 	DikirimOleh                  string `json:"dikirim_oleh"`
 	DiantarOleh                  string `json:"diantar_oleh"`
