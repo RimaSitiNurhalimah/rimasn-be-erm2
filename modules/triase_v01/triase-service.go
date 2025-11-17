@@ -30,13 +30,12 @@ type TriaseService interface {
 }
 
 type triaseService struct {
-	db    *gorm.DB
+	db      *gorm.DB
 	nc      *nats.Conn
 	baseUrl string
 	apig    string
 	token   string
 	config  *helper.Config
-
 }
 
 func NewTriaseService(db *gorm.DB, nc *nats.Conn, config *helper.Config) TriaseService {
@@ -46,7 +45,7 @@ func NewTriaseService(db *gorm.DB, nc *nats.Conn, config *helper.Config) TriaseS
 	}
 
 	return &triaseService{
-		db:    db,
+		db:      db,
 		nc:      nc,
 		baseUrl: config.SimrsBaseUrl,
 		apig:    config.Apig,
@@ -153,8 +152,7 @@ func (service *triaseService) Update(triase Triase) (Triase, error) {
 		"no_rm":                          triase.NoRm,
 		"kd_dokter":                      triase.KdDokter,
 		"nama_dokter":                    triase.NamaDokter,
-		"tanggal_masuk":                  triase.TanggalMasuk,
-		"jam_masuk":                      triase.JamMasuk,
+		"waktu_masuk":                    triase.WaktuMasuk,
 		"sarana_transportasi_kedatangan": triase.SaranaTransportasiKedatangan,
 		"dikirim_oleh":                   triase.DikirimOleh,
 		"diantar_oleh":                   triase.DiantarOleh,
@@ -204,11 +202,8 @@ func (service *triaseService) Update(triase Triase) (Triase, error) {
 	if triase.NamaDokter == "" {
 		updateData["nama_dokter"] = existingTriase.NamaDokter
 	}
-	if triase.TanggalMasuk == "" {
-		updateData["tanggal_masuk"] = existingTriase.TanggalMasuk
-	}
-	if triase.JamMasuk == "" {
-		updateData["jam_masuk"] = existingTriase.JamMasuk
+	if triase.WaktuMasuk == "" {
+		updateData["waktu_masuk"] = existingTriase.WaktuMasuk
 	}
 	if triase.SaranaTransportasiKedatangan == "" {
 		updateData["sarana_transportasi_kedatangan"] = existingTriase.SaranaTransportasiKedatangan
@@ -331,7 +326,7 @@ func (service *triaseService) GetList(limit int64, offset int64, page int64, sor
 
 	if sort != "" {
 		allowedFields := map[string]bool{
-			"nomor_triase": true, "no_rm": true, "nama": true, "tanggal_masuk": true,
+			"nomor_triase": true, "no_rm": true, "nama": true, "waktu_masuk": true,
 			"nama_dokter": true, "kategori_triase": true,
 		}
 

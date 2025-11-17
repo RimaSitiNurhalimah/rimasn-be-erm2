@@ -134,6 +134,18 @@ func (c *triaseController) Create(ctx *gin.Context) (Triase, error) {
 		return Triase{}, errors.New("Format JSON tidak valid, silakan periksa kembali struktur data yang diberikan")
 	}
 
+	if triaseCreate.WaktuMasuk == "" {
+		return Triase{}, errors.New("Waktu masuk wajib diisi")
+	}
+
+	if triaseCreate.JenisKelamin == "" && triaseCreate.KdJenisKelamin == 0 {
+		return Triase{}, errors.New("Jenis kelamin wajib diisi")
+	}
+
+	if triaseCreate.NamaAlias == "" {
+		return Triase{}, errors.New("Nama pasien wajib diisi")
+	}
+
 	if triaseCreate.NIK != "" {
 		if c.service.CheckDuplicateNomorIdentitas(triaseCreate.NIK, triaseCreate.TanggalRegistrasi) {
 			return Triase{}, errors.New("NIK sudah terdaftar hari ini, silakan gunakan NIK yang berbeda")
@@ -161,10 +173,12 @@ func (c *triaseController) Create(ctx *gin.Context) (Triase, error) {
 		triase.FotoTriase = filename
 	}
 
+	triase.TanggalRegistrasi = time.Now().Format("02-01-2006")
 	triase.TanggalMasuk = time.Now().Format("02-01-2006")
 	triase.JamMasuk = time.Now().Format("15:04:05")
-	triase.TanggalRegistrasi = time.Now().Format("02-01-2006")
+	triase.WaktuMasuk = triase.TanggalMasuk + " " + triase.JamMasuk
 
+	// triase.WaktuMasuk = triaseCreate.WaktuMasuk
 	triase.NomorTriase = triaseCreate.NomorTriase
 	triase.NoRegistrasi = triaseCreate.NoRegistrasi
 	triase.NamaAlias = triaseCreate.NamaAlias
@@ -175,8 +189,6 @@ func (c *triaseController) Create(ctx *gin.Context) (Triase, error) {
 	triase.NoRm = triaseCreate.NoRm
 	triase.KdDokter = triaseCreate.KdDokter
 	triase.NamaDokter = triaseCreate.NamaDokter
-	triase.TanggalMasuk = triaseCreate.TanggalMasuk
-	triase.JamMasuk = triaseCreate.JamMasuk
 	triase.SaranaTransportasiKedatangan = triaseCreate.SaranaTransportasiKedatangan
 	triase.DikirimOleh = triaseCreate.DikirimOleh
 	triase.DiantarOleh = triaseCreate.DiantarOleh
@@ -329,8 +341,7 @@ func (c *triaseController) Update(ctx *gin.Context) (Triase, error) {
 	triase.NoRm = triaseEdit.NoRm
 	triase.KdDokter = triaseEdit.KdDokter
 	triase.NamaDokter = triaseEdit.NamaDokter
-	triase.TanggalMasuk = triaseEdit.TanggalMasuk
-	triase.JamMasuk = triaseEdit.JamMasuk
+	triase.WaktuMasuk = triaseEdit.WaktuMasuk
 	triase.SaranaTransportasiKedatangan = triaseEdit.SaranaTransportasiKedatangan
 	triase.DikirimOleh = triaseEdit.DikirimOleh
 	triase.DiantarOleh = triaseEdit.DiantarOleh
