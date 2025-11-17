@@ -12,10 +12,12 @@ import (
 type PasienMCUService interface {
 	GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, tanggalRegistrasi string) ([]PasienMCU, int64, error)
 	UpdateStatus(noRegistrasi string) error
+	UpdateStatusKhusus(noRegistrasi string, kdUnitLayanan int) error
 	SendStatus(noRegistrasi string) error
 	GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search, tanggalRegistrasi string) ([]PasienMCU, int64, error)
 	GetByNoRegistrasi(noRegistrasi string) (*PasienMCU, error)
 	GetByNoRegistrasiWithOrderLab(noRegistrasi string) (*PasienMCUWithOrderLab, error)
+	GetByNoRegistrasiKhusus(noRegistrasi string, kdUnitLayanan int) (*PasienMCUWithOrderLab, error)
 }
 
 type pasienMCUService struct {
@@ -150,6 +152,33 @@ func (s *pasienMCUService) UpdateStatus(noRegistrasi string) error {
 	return nil
 }
 
+func (s *pasienMCUService) UpdateStatusKhusus(noRegistrasi string, kdUnitLayanan int) error {
+	if noRegistrasi == "" {
+		return fmt.Errorf("no_registrasi tidak boleh kosong")
+	}
+
+	result := s.db.Model(&PasienMCU{}).
+		Where("no_registrasi = ? AND kd_unit_layanan = ?", noRegistrasi, kdUnitLayanan).
+		Update("status_selesai_layanan", true).
+		Update("waktu_selesai_layanan", time.Now().Format("2006-01-02 15:04:05"))
+
+	if result.Error != nil {
+		return fmt.Errorf("gagal mengupdate status: %v", result.Error)
+	}
+
+	if result.RowsAffected == 0 {
+		return fmt.Errorf("no_registrasi %s dengan kd_unit_layanan %d tidak ditemukan", noRegistrasi, kdUnitLayanan)
+	}
+
+	// Kirim status setelah update berhasil
+	if err := s.SendStatus(noRegistrasi); err != nil {
+		// Log error tapi tidak return error agar update status tetap berhasil
+		fmt.Printf("Warning: gagal mengirim status untuk no_registrasi %s: %v\n", noRegistrasi, err)
+	}
+
+	return nil
+}
+
 func (s *pasienMCUService) GetByNoRegistrasi(noRegistrasi string) (*PasienMCU, error) {
 	if noRegistrasi == "" {
 		return nil, fmt.Errorf("no_registrasi tidak boleh kosong")
@@ -193,7 +222,7 @@ func (s *pasienMCUService) GetByNoRegistrasiWithOrderLab(noRegistrasi string) (*
 	// Debug: log nilai yang akan digunakan
 	fmt.Printf("Debug - noRegistrasi: %s, KDDokter: %d\n", noRegistrasi, pasien.KDDokter)
 
-	// Query untuk mengambil item MCU yang sesuai dengan kriteria
+	// Query untuk mengambil SEMUA item MCU berdasarkan no_registrasi
 	// Langsung join antara order_mcu dan order_mcu_items
 	query := `
 		SELECT 
@@ -210,13 +239,11 @@ func (s *pasienMCUService) GetByNoRegistrasiWithOrderLab(noRegistrasi string) (*
 			omi.harga_item
 		FROM erm.order_mcu_items omi
 		INNER JOIN erm.order_mcu om ON omi.nomor_order = om.nomor_order
-		WHERE om.no_registrasi = ? 
-		AND omi.kd_petugas_medis = ?
+		WHERE om.no_registrasi = ?
 	`
 
 	err = s.db.Raw(query,
 		noRegistrasi,
-		pasien.KDDokter,
 	).Scan(&orderLabItems).Error
 
 	fmt.Printf("Debug - Found %d items\n", len(orderLabItems))
@@ -337,4 +364,129 @@ func (s *pasienMCUService) SendStatus(noRegistrasi string) error {
 	}
 
 	return nil
+}
+
+func (s *pasienMCUService) GetByNoRegistrasiKhusus(noRegistrasi string, kdUnitLayanan int) (*PasienMCUWithOrderLab, error) {
+	if noRegistrasi == "" {
+		return nil, fmt.Errorf("no_registrasi tidak boleh kosong")
+	}
+
+	var pasien PasienMCU
+	err := s.db.Model(&PasienMCU{}).
+		Where("no_registrasi = ? AND kd_unit_layanan = ?", noRegistrasi, kdUnitLayanan).
+		First(&pasien).Error
+
+	if err != nil {
+		if err == gorm.ErrRecordNotFound {
+			return nil, fmt.Errorf("no_registrasi %s dengan kd_unit_layanan %d tidak ditemukan", noRegistrasi, kdUnitLayanan)
+		}
+		return nil, fmt.Errorf("gagal mengambil data: %v", err)
+	}
+
+	// Ambil data item MCU berdasarkan no_registrasi dan kd_unit_layanan
+	var orderLabItems []map[string]interface{}
+
+	// Debug: log nilai yang akan digunakan
+	fmt.Printf("Debug - noRegistrasi: %s, kdUnitLayanan: %d\n", noRegistrasi, kdUnitLayanan)
+
+	// Query untuk mengambil item MCU berdasarkan no_registrasi dan kd_unit_layanan
+	query := `
+		SELECT 
+			omi.id,
+			omi.nomor_order,
+			omi.id_item,
+			omi.nama_item,
+			omi.tipe_item,
+			omi.tipe_petugas_medis,
+			omi.kd_petugas_medis,
+			omi.nama_petugas_medis,
+			omi.kd_unit_layanan,
+			omi.unit_layanan,
+			omi.harga_item
+		FROM erm.order_mcu_items omi
+		INNER JOIN erm.order_mcu om ON omi.nomor_order = om.nomor_order
+		WHERE om.no_registrasi = ? 
+		AND omi.kd_unit_layanan = ?
+	`
+
+	err = s.db.Raw(query,
+		noRegistrasi,
+		kdUnitLayanan,
+	).Scan(&orderLabItems).Error
+
+	fmt.Printf("Debug - Found %d items\n", len(orderLabItems))
+
+	if err != nil {
+		// Jika error, tetap return data pasien tapi tanpa orderlab
+		return &PasienMCUWithOrderLab{
+			NoRegistrasi:         pasien.NoRegistrasi,
+			TanggalRegistrasi:    pasien.TanggalRegistrasi,
+			JamMasuk:             pasien.JamMasuk,
+			NoPesertaBpjs:        pasien.NoPesertaBpjs,
+			CaraBayar:            pasien.CaraBayar,
+			NoRm:                 pasien.NoRm,
+			NoSep:                pasien.NoSep,
+			NamaPasien:           pasien.NamaPasien,
+			JenisKelamin:         pasien.JenisKelamin,
+			KdUnitLayanan:        pasien.KdUnitLayanan,
+			KdInstalasi:          pasien.KdInstalasi,
+			NamaInstalasi:        pasien.NamaInstalasi,
+			UnitLayanan:          pasien.UnitLayanan,
+			Kelas:                pasien.Kelas,
+			KdUnitBpjs:           pasien.KdUnitBpjs,
+			StandarPelayanan:     pasien.StandarPelayanan,
+			FotoURLPasien:        pasien.FotoURLPasien,
+			FotoURLIdentitas:     pasien.FotoURLIdentitas,
+			FotoPasien:           pasien.FotoPasien,
+			FotoIdentitas:        pasien.FotoIdentitas,
+			KDDokter:             pasien.KDDokter,
+			Dokter:               pasien.Dokter,
+			KDDokterBpjs:         pasien.KDDokterBpjs,
+			TipePetugasMedis:     pasien.TipePetugasMedis,
+			StatusSelesaiLayanan: pasien.StatusSelesaiLayanan,
+			WaktuSelesaiLayanan:  pasien.WaktuSelesaiLayanan,
+			StatusKedatangan:     pasien.StatusKedatangan,
+			TanggalLahir:         pasien.TanggalLahir,
+			OrderLab:             []map[string]interface{}{},
+		}, nil
+	}
+
+	// Pastikan OrderLab selalu array, bukan nil
+	if orderLabItems == nil {
+		orderLabItems = []map[string]interface{}{}
+	}
+
+	result := &PasienMCUWithOrderLab{
+		NoRegistrasi:         pasien.NoRegistrasi,
+		TanggalRegistrasi:    pasien.TanggalRegistrasi,
+		JamMasuk:             pasien.JamMasuk,
+		NoPesertaBpjs:        pasien.NoPesertaBpjs,
+		CaraBayar:            pasien.CaraBayar,
+		NoRm:                 pasien.NoRm,
+		NoSep:                pasien.NoSep,
+		NamaPasien:           pasien.NamaPasien,
+		JenisKelamin:         pasien.JenisKelamin,
+		KdUnitLayanan:        pasien.KdUnitLayanan,
+		KdInstalasi:          pasien.KdInstalasi,
+		NamaInstalasi:        pasien.NamaInstalasi,
+		UnitLayanan:          pasien.UnitLayanan,
+		Kelas:                pasien.Kelas,
+		KdUnitBpjs:           pasien.KdUnitBpjs,
+		StandarPelayanan:     pasien.StandarPelayanan,
+		FotoURLPasien:        pasien.FotoURLPasien,
+		FotoURLIdentitas:     pasien.FotoURLIdentitas,
+		FotoPasien:           pasien.FotoPasien,
+		FotoIdentitas:        pasien.FotoIdentitas,
+		KDDokter:             pasien.KDDokter,
+		Dokter:               pasien.Dokter,
+		KDDokterBpjs:         pasien.KDDokterBpjs,
+		TipePetugasMedis:     pasien.TipePetugasMedis,
+		StatusSelesaiLayanan: pasien.StatusSelesaiLayanan,
+		WaktuSelesaiLayanan:  pasien.WaktuSelesaiLayanan,
+		StatusKedatangan:     pasien.StatusKedatangan,
+		TanggalLahir:         pasien.TanggalLahir,
+		OrderLab:             orderLabItems,
+	}
+
+	return result, nil
 }

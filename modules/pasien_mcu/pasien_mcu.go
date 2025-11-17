@@ -59,7 +59,7 @@ type PasienMCUWithOrderLab struct {
 	FotoIdentitas        string      `json:"foto_identitas" gorm:"type:text"`
 	KDDokter             int64       `json:"kd_dokter"`
 	Dokter               string      `json:"dokter"`
-	KDDokterBpjs         string      `json:"kd_dokter_bpjs"`	
+	KDDokterBpjs         string      `json:"kd_dokter_bpjs"`
 	TipePetugasMedis     string      `json:"tipe_petugas_medis"`
 	StatusSelesaiLayanan bool        `json:"status_selesai_layanan" gorm:"type:boolean;default:false"`
 	WaktuSelesaiLayanan  string      `json:"waktu_selesai_layanan"`
