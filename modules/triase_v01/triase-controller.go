@@ -76,8 +76,8 @@ func (c *triaseController) GetList(ctx *gin.Context) ListResponse {
 	noRm := ctx.DefaultQuery("no_rm", "")
 	noTriase := ctx.DefaultQuery("nomor_triase", "")
 	tanggalRegistrasi := ctx.DefaultQuery("tanggal_registrasi", "")
-
-	data, totalData := c.service.GetList(limit, offset, page, sort, order, search, noRegistrasi, noRm, noTriase, tanggalRegistrasi)
+	waktuMasuk := ctx.DefaultQuery("waktu_masuk", "")
+	data, totalData := c.service.GetList(limit, offset, page, sort, order, search, noRegistrasi, noRm, noTriase, tanggalRegistrasi, waktuMasuk)
 
 	return ListResponse{
 		TotalRows: totalData,
