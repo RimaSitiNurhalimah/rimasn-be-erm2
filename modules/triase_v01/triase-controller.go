@@ -134,9 +134,9 @@ func (c *triaseController) Create(ctx *gin.Context) (Triase, error) {
 		return Triase{}, errors.New("Format JSON tidak valid, silakan periksa kembali struktur data yang diberikan")
 	}
 
-	if triaseCreate.WaktuMasuk == "" {
-		return Triase{}, errors.New("Waktu masuk wajib diisi")
-	}
+	// if triaseCreate.WaktuMasuk == "" {
+	// 	return Triase{}, errors.New("Waktu masuk wajib diisi")
+	// }
 
 	if triaseCreate.JenisKelamin == "" && triaseCreate.KdJenisKelamin == 0 {
 		return Triase{}, errors.New("Jenis kelamin wajib diisi")
@@ -208,7 +208,8 @@ func (c *triaseController) Create(ctx *gin.Context) (Triase, error) {
 	triase.DenyutJantung = triaseCreate.DenyutJantung
 	triase.Saturasi = triaseCreate.Saturasi
 	triase.KDDokterBpjs = triaseCreate.KDDokterBpjs
-
+	triase.KdPerawat = triaseCreate.KdPerawat
+	triase.NamaPerawat = triaseCreate.NamaPerawat
 	nomorTriase, err := c.service.Create(triase)
 	if err != nil {
 		return Triase{}, err
@@ -361,7 +362,8 @@ func (c *triaseController) Update(ctx *gin.Context) (Triase, error) {
 	triase.DenyutJantung = triaseEdit.DenyutJantung
 	triase.Saturasi = triaseEdit.Saturasi
 	triase.KDDokterBpjs = triaseEdit.KDDokterBpjs
-
+	triase.KdPerawat = triaseEdit.KdPerawat
+	triase.NamaPerawat = triaseEdit.NamaPerawat
 	result, err := c.service.Update(triase)
 	if err != nil {
 		return Triase{}, err
