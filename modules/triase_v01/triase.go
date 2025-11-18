@@ -48,6 +48,8 @@ type Triase struct {
 	CaraBayar                    string    `json:"cara_bayar" gorm:"type:varchar(255)"`
 	Published                    string    `json:"published" gorm:"column:published;type:varchar(255)"`
 	WaktuMasuk                   string    `json:"waktu_masuk" gorm:"type:varchar(255)"`
+	KdPerawat                    int64     `json:"kd_perawat" gorm:"type:int"`
+	NamaPerawat                  string    `json:"nama_perawat" gorm:"type:varchar(255)"`
 	CreatedAt                    time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt                    time.Time `json:"-" gorm:"column:updated_at;autoUpdateTime"`
 }
@@ -88,6 +90,8 @@ type TriaseCreate struct {
 	FotoTriase                   string `json:"foto_triase"`
 	FotoURLTriase                string `json:"foto_url_triase"`
 	KDDokterBpjs                 string `json:"kd_dokter_bpjs"`
+	KdPerawat                    int64  `json:"kd_perawat"`
+	NamaPerawat                  string `json:"nama_perawat"`
 }
 
 type TriaseEdit struct {
@@ -123,6 +127,8 @@ type TriaseEdit struct {
 	FotoTriase                   string `json:"foto_triase"`
 	FotoURLTriase                string `json:"foto_url_triase"`
 	KDDokterBpjs                 string `json:"kd_dokter_bpjs"`
+	KdPerawat                    int64  `json:"kd_perawat"`
+	NamaPerawat                  string `json:"nama_perawat"`
 }
 
 type PayloadTriase struct {
