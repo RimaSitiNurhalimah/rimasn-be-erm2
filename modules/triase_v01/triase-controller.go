@@ -210,6 +210,16 @@ func (c *triaseController) Create(ctx *gin.Context) (Triase, error) {
 	triase.KDDokterBpjs = triaseCreate.KDDokterBpjs
 	triase.KdPerawat = triaseCreate.KdPerawat
 	triase.NamaPerawat = triaseCreate.NamaPerawat
+	triase.KdGedung = triaseCreate.KdGedung
+	triase.NamaGedung = triaseCreate.NamaGedung
+	triase.KdRuangan = triaseCreate.KdRuangan
+	triase.NamaRuangan = triaseCreate.NamaRuangan
+	triase.KdKamar = triaseCreate.KdKamar
+	triase.NamaKamar = triaseCreate.NamaKamar
+	triase.KdBed = triaseCreate.KdBed
+	triase.NamaBed = triaseCreate.NamaBed
+	triase.KategoriWarna = triaseCreate.KategoriWarna
+	triase.Keluhan = triaseCreate.Keluhan
 	nomorTriase, err := c.service.Create(triase)
 	if err != nil {
 		return Triase{}, err
@@ -364,6 +374,16 @@ func (c *triaseController) Update(ctx *gin.Context) (Triase, error) {
 	triase.KDDokterBpjs = triaseEdit.KDDokterBpjs
 	triase.KdPerawat = triaseEdit.KdPerawat
 	triase.NamaPerawat = triaseEdit.NamaPerawat
+	triase.KdGedung = triaseEdit.KdGedung
+	triase.NamaGedung = triaseEdit.NamaGedung
+	triase.KdRuangan = triaseEdit.KdRuangan
+	triase.NamaRuangan = triaseEdit.NamaRuangan
+	triase.KdKamar = triaseEdit.KdKamar
+	triase.NamaKamar = triaseEdit.NamaKamar
+	triase.KdBed = triaseEdit.KdBed
+	triase.NamaBed = triaseEdit.NamaBed
+	triase.KategoriWarna = triaseEdit.KategoriWarna
+	triase.Keluhan = triaseEdit.Keluhan
 	result, err := c.service.Update(triase)
 	if err != nil {
 		return Triase{}, err
