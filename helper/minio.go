@@ -35,6 +35,7 @@ const (
 	FOTO_KEPALA            = "foto-kepala"
 	FOTO_BADAN             = "foto-badan"
 	BERKAS_DIGITAL         = "berkas-digital"
+	TRAUMA                 = "trauma"
 )
 
 func UploadToMinio(file *multipart.FileHeader, jenis string) (string, error) {
@@ -113,6 +114,8 @@ func UploadToMinio(file *multipart.FileHeader, jenis string) (string, error) {
 		bucketName = envConfig.MinioBucketNameFotoBadan
 	case BERKAS_DIGITAL:
 		bucketName = envConfig.MinioBucketNameBerkasDigital
+	case TRAUMA:
+		bucketName = envConfig.MinioBucketNameTrauma
 	default:
 		return "", fmt.Errorf("jenis tidak valid: %s", jenis)
 	}
@@ -199,7 +202,8 @@ func DeleteFromMinio(filename string, jenis string) error {
 		bucketName = envConfig.MinioBucketNameFotoBadan
 	case BERKAS_DIGITAL:
 		bucketName = envConfig.MinioBucketNameBerkasDigital
-
+	case TRAUMA:
+		bucketName = envConfig.MinioBucketNameTrauma
 	default:
 		return fmt.Errorf("jenis  tidak valid: %s", jenis)
 	}
@@ -290,7 +294,8 @@ func GetFileFromMinio(filename string, jenis string) (io.Reader, error) {
 		bucketName = config.MinioBucketNameFotoBadan
 	case BERKAS_DIGITAL:
 		bucketName = config.MinioBucketNameBerkasDigital
-
+	case TRAUMA:
+		bucketName = config.MinioBucketNameTrauma
 	default:
 		return nil, fmt.Errorf("jenis  tidak valid: %s", jenis)
 	}
@@ -378,7 +383,8 @@ func GetMinioURL(filename string, jenis string) (string, error) {
 		bucketName = config.MinioBucketNameFotoBadan
 	case BERKAS_DIGITAL:
 		bucketName = config.MinioBucketNameBerkasDigital
-
+	case TRAUMA:
+		bucketName = config.MinioBucketNameTrauma
 	default:
 		return "", fmt.Errorf("jenis tidak valid: %s", jenis)
 	}
@@ -460,6 +466,8 @@ func UploadToMinioTriase(file *multipart.FileHeader, jenis string, envConfig *Co
 		bucketName = envConfig.MinioBucketNameFotoBadan
 	case BERKAS_DIGITAL:
 		bucketName = envConfig.MinioBucketNameBerkasDigital
+	case TRAUMA:
+		bucketName = envConfig.MinioBucketNameTrauma
 	default:
 		return "", fmt.Errorf("jenis tidak valid: %s", jenis)
 	}
@@ -528,7 +536,8 @@ func DeleteFromMinioTriase(filename string, jenis string, envConfig *Config) err
 		bucketName = envConfig.MinioBucketNameFotoBadan
 	case BERKAS_DIGITAL:
 		bucketName = envConfig.MinioBucketNameBerkasDigital
-
+	case TRAUMA:	
+		bucketName = envConfig.MinioBucketNameTrauma
 	default:
 		return fmt.Errorf("jenis  tidak valid: %s", jenis)
 	}
@@ -601,7 +610,8 @@ func GetFileFromMinioTriase(filename string, jenis string, config *Config) (io.R
 		bucketName = config.MinioBucketNameFotoBadan
 	case BERKAS_DIGITAL:
 		bucketName = config.MinioBucketNameBerkasDigital
-
+	case TRAUMA:
+		bucketName = config.MinioBucketNameTrauma
 	default:
 		return nil, fmt.Errorf("jenis  tidak valid: %s", jenis)
 	}
@@ -670,7 +680,8 @@ func GetMinioURLTriase(filename string, jenis string, config *Config) (string, e
 		bucketName = config.MinioBucketNameFotoBadan
 	case BERKAS_DIGITAL:
 		bucketName = config.MinioBucketNameBerkasDigital
-
+	case TRAUMA:
+		bucketName = config.MinioBucketNameTrauma
 	default:
 		return "", fmt.Errorf("jenis tidak valid: %s", jenis)
 	}

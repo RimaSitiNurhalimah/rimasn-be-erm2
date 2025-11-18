@@ -45,6 +45,7 @@ type Config struct {
 	MinioBucketNameFotoKepala          string `mapstructure:"MINIO_BUCKET_NAME_FOTO_KEPALA"`
 	MinioBucketNameFotoBadan           string `mapstructure:"MINIO_BUCKET_NAME_FOTO_BADAN"`
 	MinioBucketNameBerkasDigital       string `mapstructure:"MINIO_BUCKET_NAME_BERKAS_DIGITAL"`
+	MinioBucketNameTrauma              string `mapstructure:"MINIO_BUCKET_NAME_TRAUMA"`
 	SimrsBaseUrl                       string `mapstructure:"SIMRS_BASE_URL"`
 	Apig                               string `mapstructure:"APIG"`
 	Token                              string `mapstructure:"TOKEN"`
@@ -106,6 +107,7 @@ func LoadConfigFromAPI(apiBaseUrl string, schema string, tipeBaseUrl string, api
 		config.MinioBucketNameFotoKepala = envConfig.MinioBucketNameFotoKepala
 		config.MinioBucketNameFotoBadan = envConfig.MinioBucketNameFotoBadan
 		config.MinioBucketNameBerkasDigital = envConfig.MinioBucketNameBerkasDigital
+		config.MinioBucketNameTrauma = envConfig.MinioBucketNameTrauma
 	}
 
 	return config, nil
