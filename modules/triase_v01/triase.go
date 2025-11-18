@@ -50,6 +50,16 @@ type Triase struct {
 	WaktuMasuk                   string    `json:"waktu_masuk" gorm:"type:varchar(255)"`
 	KdPerawat                    int64     `json:"kd_perawat" gorm:"type:int"`
 	NamaPerawat                  string    `json:"nama_perawat" gorm:"type:varchar(255)"`
+	KdGedung                     int64     `json:"kd_gedung" gorm:"type:int"`
+	NamaGedung                   string    `json:"nama_gedung" gorm:"type:varchar(255)"`
+	KdRuangan                    int64     `json:"kd_ruangan" gorm:"type:int"`
+	NamaRuangan                  string    `json:"nama_ruangan" gorm:"type:varchar(255)"`
+	KdKamar                      int64     `json:"kd_kamar" gorm:"type:int"`
+	NamaKamar                    string    `json:"nama_kamar" gorm:"type:varchar(255)"`
+	KdBed                        int64     `json:"kd_bed" gorm:"type:int"`
+	NamaBed                      string    `json:"nama_bed" gorm:"type:varchar(255)"`
+	KategoriWarna                string    `json:"kategori_warna" gorm:"type:varchar(255)"`
+	Keluhan                      string    `json:"keluhan" gorm:"type:varchar(255)"`
 	CreatedAt                    time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt                    time.Time `json:"-" gorm:"column:updated_at;autoUpdateTime"`
 }
@@ -92,6 +102,16 @@ type TriaseCreate struct {
 	KDDokterBpjs                 string `json:"kd_dokter_bpjs"`
 	KdPerawat                    int64  `json:"kd_perawat"`
 	NamaPerawat                  string `json:"nama_perawat"`
+	KdGedung                     int64  `json:"kd_gedung"`
+	NamaGedung                   string `json:"nama_gedung"`
+	KdRuangan                    int64  `json:"kd_ruangan"`
+	NamaRuangan                  string `json:"nama_ruangan"`
+	KdKamar                      int64  `json:"kd_kamar"`
+	NamaKamar                    string `json:"nama_kamar"`
+	KdBed                        int64  `json:"kd_bed"`
+	NamaBed                      string `json:"nama_bed"`
+	KategoriWarna                string `json:"kategori_warna"`
+	Keluhan                      string `json:"keluhan"`
 }
 
 type TriaseEdit struct {
@@ -129,6 +149,16 @@ type TriaseEdit struct {
 	KDDokterBpjs                 string `json:"kd_dokter_bpjs"`
 	KdPerawat                    int64  `json:"kd_perawat"`
 	NamaPerawat                  string `json:"nama_perawat"`
+	KdGedung                     int64  `json:"kd_gedung"`
+	NamaGedung                   string `json:"nama_gedung"`
+	KdRuangan                    int64  `json:"kd_ruangan"`
+	NamaRuangan                  string `json:"nama_ruangan"`
+	KdKamar                      int64  `json:"kd_kamar"`
+	NamaKamar                    string `json:"nama_kamar"`
+	KdBed                        int64  `json:"kd_bed"`
+	NamaBed                      string `json:"nama_bed"`
+	KategoriWarna                string `json:"kategori_warna"`
+	Keluhan                      string `json:"keluhan"`
 }
 
 type PayloadTriase struct {
@@ -149,4 +179,16 @@ type PayloadTriase struct {
 	KDUnitBpjs        string `json:"kd_unit_bpjs"`
 	KdDokter          int    `json:"kd_dokter"`
 	NamaDokter        string `json:"nama_dokter"`
+	KdGedung          int64  `json:"kd_gedung"`
+	NamaGedung        string `json:"nama_gedung"`
+	KdRuangan         int64  `json:"kd_ruangan"`
+	NamaRuangan       string `json:"nama_ruangan"`
+	KdKamar           int64  `json:"kd_kamar"`
+	NamaKamar         string `json:"nama_kamar"`
+	KdBed             int64  `json:"kd_bed"`
+	NamaBed           string `json:"nama_bed"`
+	KdPerawat         int64  `json:"kd_perawat"`
+	NamaPerawat       string `json:"nama_perawat"`
+	KategoriWarna     string `json:"kategori_warna"`
+	Keluhan           string `json:"keluhan"`
 }
