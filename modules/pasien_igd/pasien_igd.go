@@ -72,6 +72,16 @@ type PasienIgd struct {
 	StatusLayanan           string    `json:"status_layanan"`
 	JenisPesertaBpjs        string    `json:"jenis_peserta_bpjs" gorm:"type:varchar(255)"`
 	SelesaiDengan           string    `json:"selesai_dengan" gorm:"type:varchar(255)"`
+	KdGedung                int64     `json:"kd_gedung" gorm:"column:kd_gedung"`
+	NamaGedung              string    `json:"nama_gedung" gorm:"column:nama_gedung"`
+	KdRuangan               int64     `json:"kd_ruangan" gorm:"column:kd_ruangan"`
+	NamaRuangan             string    `json:"nama_ruangan" gorm:"column:nama_ruangan"`
+	KdKamar                 int64     `json:"kd_kamar" gorm:"column:kd_kamar"`
+	NamaKamar               string    `json:"nama_kamar" gorm:"column:nama_kamar"`
+	KdBed                   int64     `json:"kd_bed" gorm:"column:kd_bed"`
+	NamaBed                 string    `json:"nama_bed" gorm:"column:nama_bed"`
+	KdPerawat               int64     `json:"kd_perawat" gorm:"column:kd_perawat"`
+	NamaPerawat             string    `json:"nama_perawat" gorm:"column:nama_perawat"`
 	CreatedAt               time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt               time.Time `json:"-" gorm:"autoUpdateTime"`
 }

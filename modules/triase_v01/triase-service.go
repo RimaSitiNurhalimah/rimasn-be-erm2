@@ -344,7 +344,7 @@ func (service *triaseService) GetList(limit int64, offset int64, page int64, sor
 	if search != "" {
 		searchQuery := "%" + strings.ToLower(search) + "%"
 		query = query.Where(
-			"LOWER(nomor_triase) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(nama) LIKE ? OR LOWER(nik) LIKE ? OR LOWER(nama_dokter) LIKE ?",
+			"LOWER(nomor_triase) LIKE ? OR LOWER(no_rm) LIKE ? OR LOWER(nama_alias) LIKE ? OR LOWER(nik) LIKE ? OR LOWER(nama_dokter) LIKE ?",
 			searchQuery, searchQuery, searchQuery, searchQuery, searchQuery,
 		)
 	}
