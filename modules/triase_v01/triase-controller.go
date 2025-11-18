@@ -173,6 +173,15 @@ func (c *triaseController) Create(ctx *gin.Context) (Triase, error) {
 		triase.FotoTriase = filename
 	}
 
+	fileTrauma, err := ctx.FormFile("foto_trauma")
+	if err == nil {
+		filename, err := helper.UploadToMinioTriase(fileTrauma, helper.TRAUMA, c.config)
+		if err != nil {
+			return Triase{}, errors.New("Permintaan tidak dapat diproses saat mengupload foto trauma, silakan coba lagi")
+		}
+		triase.FotoTrauma = filename
+	}
+
 	triase.TanggalRegistrasi = time.Now().Format("02-01-2006")
 	triase.TanggalMasuk = time.Now().Format("02-01-2006")
 	triase.JamMasuk = time.Now().Format("15:04:05")
@@ -220,6 +229,29 @@ func (c *triaseController) Create(ctx *gin.Context) (Triase, error) {
 	triase.NamaBed = triaseCreate.NamaBed
 	triase.KategoriWarna = triaseCreate.KategoriWarna
 	triase.Keluhan = triaseCreate.Keluhan
+	triase.TanggalLahir = triaseCreate.TanggalLahir
+	triase.KategoriKeluhan = triaseCreate.KategoriKeluhan
+	triase.JalanNafas = triaseCreate.JalanNafas
+	triase.KategoriJalanNafas = triaseCreate.KategoriJalanNafas
+	triase.Pernafasan = triaseCreate.Pernafasan
+	triase.KategoriPernafasan = triaseCreate.KategoriPernafasan
+	triase.Sirkulasi = triaseCreate.Sirkulasi
+	triase.KategoriSirkulasi = triaseCreate.KategoriSirkulasi
+	triase.Kesadaran = triaseCreate.Kesadaran
+	triase.KategoriKesadaran = triaseCreate.KategoriKesadaran
+	triase.Nyeri = triaseCreate.Nyeri
+	triase.KategoriNyeri = triaseCreate.KategoriNyeri
+	triase.StatusPaliatifAtauDnr = triaseCreate.StatusPaliatifAtauDnr
+	triase.KriteriaIsolasi = triaseCreate.KriteriaIsolasi
+	triase.Trauma = triaseCreate.Trauma
+	triase.MetodeUkurNyeriVas = triaseCreate.MetodeUkurNyeriVas
+	triase.MetodeUkurFps = triaseCreate.MetodeUkurFps
+	triase.LokasiNyeri = triaseCreate.LokasiNyeri
+	triase.FrekuensiNyeri = triaseCreate.FrekuensiNyeri
+	triase.KarakteristikNyeri = triaseCreate.KarakteristikNyeri
+	triase.DurasiNyeri = triaseCreate.DurasiNyeri
+	triase.StatusPsikologi = triaseCreate.StatusPsikologi
+	triase.TanggalLahir = triaseCreate.TanggalLahir
 	nomorTriase, err := c.service.Create(triase)
 	if err != nil {
 		return Triase{}, err
@@ -279,7 +311,7 @@ func (c *triaseController) Update(ctx *gin.Context) (Triase, error) {
 	triase = triaseLama
 
 	file, err := ctx.FormFile("foto_triase")
-	if err == nil { // Ada file foto baru yang diupload
+	if err == nil {
 		if triaseLama.FotoTriase == "" {
 			filename, err := helper.UploadToMinioTriase(file, helper.TRIASE, c.config)
 			if err != nil {
@@ -344,6 +376,72 @@ func (c *triaseController) Update(ctx *gin.Context) (Triase, error) {
 		triase.FotoTriase = triaseLama.FotoTriase
 	}
 
+	fileTrauma, err := ctx.FormFile("foto_trauma")
+	if err == nil {
+		if triaseLama.FotoTrauma == "" {
+			filename, err := helper.UploadToMinioTriase(fileTrauma, helper.TRAUMA, c.config)
+			if err != nil {
+				return Triase{}, errors.New("permintaan tidak dapat diproses saat mengupload foto trauma, silakan coba lagi")
+			}
+			triase.FotoTrauma = filename
+		} else {
+			newFile, err := fileTrauma.Open()
+			if err != nil {
+				return Triase{}, errors.New("permintaan tidak dapat diproses saat membuka file foto trauma baru")
+			}
+			defer newFile.Close()
+
+			newHash := sha256.New()
+			if _, err := io.Copy(newHash, newFile); err != nil {
+				return Triase{}, errors.New("permintaan tidak dapat diproses saat membaca file foto trauma baru")
+			}
+			newFileHash := fmt.Sprintf("%x", newHash.Sum(nil))
+
+			oldFile, err := helper.GetFileFromMinioTriase(triaseLama.FotoTrauma, helper.TRAUMA, c.config)
+			if err != nil {
+				newFile.Seek(0, 0)
+				filename, err := helper.UploadToMinioTriase(fileTrauma, helper.TRAUMA, c.config)
+				if err != nil {
+					return Triase{}, errors.New("permintaan tidak dapat diproses saat mengupload foto trauma, silakan coba lagi")
+				}
+				if err := helper.DeleteFromMinioTriase(triaseLama.FotoTrauma, helper.TRAUMA, c.config); err != nil {
+					log.Printf("Peringatan: Gagal menghapus foto trauma lama dari storage")
+				}
+				triase.FotoTrauma = filename
+			} else {
+				oldHash := sha256.New()
+				if _, err := io.Copy(oldHash, oldFile); err != nil {
+					newFile.Seek(0, 0)
+					filename, err := helper.UploadToMinioTriase(fileTrauma, helper.TRAUMA, c.config)
+					if err != nil {
+						return Triase{}, errors.New("permintaan tidak dapat diproses saat mengupload foto trauma, silakan coba lagi")
+					}
+					if err := helper.DeleteFromMinioTriase(triaseLama.FotoTrauma, helper.TRAUMA, c.config); err != nil {
+						log.Printf("Peringatan: Gagal menghapus foto trauma lama dari storage")
+					}
+					triase.FotoTrauma = filename
+				} else {
+					oldFileHash := fmt.Sprintf("%x", oldHash.Sum(nil))
+					if newFileHash != oldFileHash {
+						newFile.Seek(0, 0)
+						filename, err := helper.UploadToMinioTriase(fileTrauma, helper.TRAUMA, c.config)
+						if err != nil {
+							return Triase{}, errors.New("permintaan tidak dapat diproses saat mengupload foto trauma, silakan coba lagi")
+						}
+						if err := helper.DeleteFromMinioTriase(triaseLama.FotoTrauma, helper.TRAUMA, c.config); err != nil {
+							log.Printf("Peringatan: Gagal menghapus foto trauma lama dari storage")
+						}
+						triase.FotoTrauma = filename
+					} else {
+						triase.FotoTrauma = triaseLama.FotoTrauma
+					}
+				}
+			}
+		}
+	} else {
+		triase.FotoTrauma = triaseLama.FotoTrauma
+	}
+
 	triase.NamaAlias = triaseEdit.NamaAlias
 	triase.NIK = triaseEdit.NIK
 	triase.Alamat = triaseEdit.Alamat
@@ -384,6 +482,30 @@ func (c *triaseController) Update(ctx *gin.Context) (Triase, error) {
 	triase.NamaBed = triaseEdit.NamaBed
 	triase.KategoriWarna = triaseEdit.KategoriWarna
 	triase.Keluhan = triaseEdit.Keluhan
+	triase.TanggalLahir = triaseEdit.TanggalLahir
+	triase.KategoriKeluhan = triaseEdit.KategoriKeluhan
+	triase.JalanNafas = triaseEdit.JalanNafas
+	triase.KategoriJalanNafas = triaseEdit.KategoriJalanNafas
+	triase.Pernafasan = triaseEdit.Pernafasan
+	triase.KategoriPernafasan = triaseEdit.KategoriPernafasan
+	triase.Sirkulasi = triaseEdit.Sirkulasi
+	triase.KategoriSirkulasi = triaseEdit.KategoriSirkulasi
+	triase.Kesadaran = triaseEdit.Kesadaran
+	triase.KategoriKesadaran = triaseEdit.KategoriKesadaran
+	triase.Nyeri = triaseEdit.Nyeri
+	triase.KategoriNyeri = triaseEdit.KategoriNyeri
+	triase.StatusPaliatifAtauDnr = triaseEdit.StatusPaliatifAtauDnr
+	triase.KriteriaIsolasi = triaseEdit.KriteriaIsolasi
+	triase.Trauma = triaseEdit.Trauma
+	triase.MetodeUkurNyeriVas = triaseEdit.MetodeUkurNyeriVas
+	triase.MetodeUkurFps = triaseEdit.MetodeUkurFps
+	triase.LokasiNyeri = triaseEdit.LokasiNyeri
+	triase.FrekuensiNyeri = triaseEdit.FrekuensiNyeri
+	triase.KarakteristikNyeri = triaseEdit.KarakteristikNyeri
+	triase.DurasiNyeri = triaseEdit.DurasiNyeri
+	triase.StatusPsikologi = triaseEdit.StatusPsikologi
+
+
 	result, err := c.service.Update(triase)
 	if err != nil {
 		return Triase{}, err

@@ -78,6 +78,15 @@ func (service *triaseService) GetAll() ([]Triase, error) {
 				result[i].FotoURLTriase = url
 			}
 		}
+
+		if result[i].FotoTrauma != "" {
+			url, err := helper.GetMinioURLTriase(result[i].FotoTrauma, helper.TRAUMA, service.config)
+			if err != nil {
+				log.Printf("Peringatan: Tidak dapat mengambil URL foto untuk %s: %v", result[i].NomorTriase, err)
+			} else {
+				result[i].FotoURLTrauma = url
+			}
+		}
 	}
 
 	return result, nil
@@ -108,6 +117,15 @@ func (service *triaseService) Create(triase Triase) (string, error) {
 		}
 	}
 
+	if triase.FotoTrauma != "" {
+		url, err := helper.GetMinioURLTriase(triase.FotoTrauma, helper.TRAUMA, service.config)
+		if err != nil {
+			log.Printf("Peringatan: Tidak dapat mengambil URL foto: %v", err)
+		} else {
+			triase.FotoURLTrauma = url
+		}
+	}
+
 	err := service.db.Create(&triase).Error
 	if err != nil {
 		return "", err
@@ -121,6 +139,16 @@ func (service *triaseService) Create(triase Triase) (string, error) {
 		}
 		triase.FotoTriase = filename
 	}
+
+	if strings.Contains(triase.FotoTrauma, "http") {
+		parts := strings.Split(triase.FotoTrauma, "/")
+		filename := parts[len(parts)-1]
+		if idx := strings.Index(filename, "?"); idx != -1 {
+			filename = filename[:idx]
+		}
+		triase.FotoTrauma = filename
+	}
+
 
 	return triase.NomorTriase, nil
 
@@ -140,6 +168,15 @@ func (service *triaseService) Update(triase Triase) (Triase, error) {
 			log.Printf("Peringatan: Tidak dapat mengambil URL foto: %v", err)
 		} else {
 			triase.FotoURLTriase = url
+		}
+	}
+
+	if triase.FotoTrauma != "" {
+		url, err := helper.GetMinioURLTriase(triase.FotoTrauma, helper.TRAUMA, service.config)
+		if err != nil {
+			log.Printf("Peringatan: Tidak dapat mengambil URL foto: %v", err)
+		} else {
+			triase.FotoURLTrauma = url
 		}
 	}
 
@@ -173,6 +210,8 @@ func (service *triaseService) Update(triase Triase) (Triase, error) {
 		"saturasi":                       triase.Saturasi,
 		"foto_triase":                    triase.FotoTriase,
 		"foto_url_triase":                triase.FotoURLTriase,
+		"foto_trauma":                    triase.FotoTrauma,
+		"foto_url_trauma":                triase.FotoURLTrauma,
 		"published":                      time.Now().Format("02-01-2006 15:04:05"),
 		"kd_dokter_bpjs":                 triase.KDDokterBpjs,
 		"kd_perawat":                     triase.KdPerawat,
@@ -187,6 +226,28 @@ func (service *triaseService) Update(triase Triase) (Triase, error) {
 		"nama_bed":                       triase.NamaBed,
 		"kategori_warna":                 triase.KategoriWarna,
 		"keluhan":                        triase.Keluhan,
+		"tanggal_lahir":                  triase.TanggalLahir,
+		"kategori_keluhan":               triase.KategoriKeluhan,
+		"jalan_nafas":                    triase.JalanNafas,
+		"kategori_jalan_nafas":           triase.KategoriJalanNafas,
+		"pernafasan":                     triase.Pernafasan,
+		"kategori_pernafasan":            triase.KategoriPernafasan,
+		"sirkulasi":                      triase.Sirkulasi,
+		"kategori_sirkulasi":             triase.KategoriSirkulasi,
+		"kesadaran":                      triase.Kesadaran,
+		"kategori_kesadaran":             triase.KategoriKesadaran,
+		"nyeri":                          triase.Nyeri,
+		"kategori_nyeri":                 triase.KategoriNyeri,
+		"status_paliatif_atau_dnr":       triase.StatusPaliatifAtauDnr,
+		"kriteria_isolasi":               triase.KriteriaIsolasi,
+		"trauma":                         triase.Trauma,
+		"metode_ukur_nyeri_vas":          triase.MetodeUkurNyeriVas,
+		"metode_ukur_fps":                triase.MetodeUkurFps,
+		"lokasi_nyeri":                   triase.LokasiNyeri,
+		"frekuensi_nyeri":                triase.FrekuensiNyeri,
+		"karakteristik_nyeri":            triase.KarakteristikNyeri,
+		"durasi_nyeri":                   triase.DurasiNyeri,
+		"status_psikologi":               triase.StatusPsikologi,
 	}
 
 	// Jika field kosong, gunakan nilai yang ada di existingTriase
@@ -275,6 +336,10 @@ func (service *triaseService) Update(triase Triase) (Triase, error) {
 		updateData["foto_triase"] = existingTriase.FotoTriase
 		updateData["foto_url_triase"] = existingTriase.FotoURLTriase
 	}
+	if triase.FotoTrauma == "" {
+		updateData["foto_trauma"] = existingTriase.FotoTrauma
+		updateData["foto_url_trauma"] = existingTriase.FotoURLTrauma
+	}
 	if triase.KdPerawat == 0 {
 		updateData["kd_perawat"] = existingTriase.KdPerawat
 	}
@@ -310,6 +375,72 @@ func (service *triaseService) Update(triase Triase) (Triase, error) {
 	}
 	if triase.Keluhan == "" {
 		updateData["keluhan"] = existingTriase.Keluhan
+	}
+	if triase.TanggalLahir == "" {
+		updateData["tanggal_lahir"] = existingTriase.TanggalLahir
+	}
+	if triase.KategoriKeluhan == "" {
+		updateData["kategori_keluhan"] = existingTriase.KategoriKeluhan
+	}
+	if triase.JalanNafas == "" {
+		updateData["jalan_nafas"] = existingTriase.JalanNafas
+	}
+	if triase.KategoriJalanNafas == "" {
+		updateData["kategori_jalan_nafas"] = existingTriase.KategoriJalanNafas
+	}
+	if triase.Pernafasan == "" {
+		updateData["pernafasan"] = existingTriase.Pernafasan
+	}
+	if triase.KategoriPernafasan == "" {
+		updateData["kategori_pernafasan"] = existingTriase.KategoriPernafasan
+	}
+	if triase.Sirkulasi == "" {
+		updateData["sirkulasi"] = existingTriase.Sirkulasi
+	}
+	if triase.KategoriSirkulasi == "" {
+		updateData["kategori_sirkulasi"] = existingTriase.KategoriSirkulasi
+	}
+	if triase.Kesadaran == "" {
+		updateData["kesadaran"] = existingTriase.Kesadaran
+	}
+	if triase.KategoriKesadaran == "" {
+		updateData["kategori_kesadaran"] = existingTriase.KategoriKesadaran
+	}
+	if triase.Nyeri == "" {
+		updateData["nyeri"] = existingTriase.Nyeri
+	}
+	if triase.KategoriNyeri == "" {
+		updateData["kategori_nyeri"] = existingTriase.KategoriNyeri
+	}
+	if triase.StatusPaliatifAtauDnr == "" {
+		updateData["status_paliatif_atau_dnr"] = existingTriase.StatusPaliatifAtauDnr
+	}
+	if triase.KriteriaIsolasi == "" {
+		updateData["kriteria_isolasi"] = existingTriase.KriteriaIsolasi
+	}
+	if triase.Trauma == "" {
+		updateData["trauma"] = existingTriase.Trauma
+	}
+	if triase.MetodeUkurNyeriVas == "" {
+		updateData["metode_ukur_nyeri_vas"] = existingTriase.MetodeUkurNyeriVas
+	}
+	if triase.MetodeUkurFps == "" {
+		updateData["metode_ukur_fps"] = existingTriase.MetodeUkurFps
+	}
+	if triase.LokasiNyeri == "" {
+		updateData["lokasi_nyeri"] = existingTriase.LokasiNyeri
+	}
+	if triase.FrekuensiNyeri == "" {
+		updateData["frekuensi_nyeri"] = existingTriase.FrekuensiNyeri
+	}
+	if triase.KarakteristikNyeri == "" {
+		updateData["karakteristik_nyeri"] = existingTriase.KarakteristikNyeri
+	}
+	if triase.DurasiNyeri == "" {
+		updateData["durasi_nyeri"] = existingTriase.DurasiNyeri
+	}
+	if triase.StatusPsikologi == "" {
+		updateData["status_psikologi"] = existingTriase.StatusPsikologi
 	}
 	err = service.db.Model(&Triase{}).
 		Where("nomor_triase = ?", triase.NomorTriase).
@@ -410,6 +541,15 @@ func (service *triaseService) GetList(limit int64, offset int64, page int64, sor
 				result[i].FotoURLTriase = url
 			}
 		}
+
+		if result[i].FotoTrauma != "" {
+			url, err := helper.GetMinioURLTriase(result[i].FotoTrauma, helper.TRAUMA, service.config)
+			if err != nil {
+				log.Printf("Peringatan: Tidak dapat mengambil URL foto untuk %s: %v", result[i].NomorTriase, err)
+			} else {
+				result[i].FotoURLTrauma = url
+			}
+		}
 	}
 
 	return result, totalData
@@ -430,6 +570,15 @@ func (service *triaseService) GetByNomorTriase(nomorTriase string) (Triase, erro
 			log.Printf("Peringatan: tidak dapat mengambil URL foto, silakan periksa kembali file foto yang diberikan")
 		} else {
 			triase.FotoURLTriase = url
+		}
+	}
+
+	if triase.FotoTrauma != "" {
+		url, err := helper.GetMinioURLTriase(triase.FotoTrauma, helper.TRAUMA, service.config)
+		if err != nil {
+			log.Printf("Peringatan: tidak dapat mengambil URL foto, silakan periksa kembali file foto yang diberikan")
+		} else {
+			triase.FotoURLTrauma = url
 		}
 	}
 
@@ -528,24 +677,28 @@ func (service *triaseService) GetByNoRegistrasi(noRegistrasi string) (Triase, er
 		}
 	}
 
+	if triase.FotoTrauma != "" {
+		url, err := helper.GetMinioURLTriase(triase.FotoTrauma, helper.TRAUMA, service.config)
+		if err != nil {
+			log.Printf("Peringatan: tidak dapat mengambil URL foto, silakan periksa kembali file foto yang diberikan")
+		} else {
+			triase.FotoURLTrauma = url
+		}
+	}
 	return triase, nil
 }
 
 func (s *triaseService) PublishDataTriaseWithNoRegistrasi(nomorTriase string) error {
-	// Log awal untuk memantau nomor triase yang sedang diproses
 	log.Printf("Starting to publish data for nomor triase: %s", nomorTriase)
 
-	// Ambil data triase berdasarkan nomor triase
 	triase, err := s.GetByNomorTriase(nomorTriase)
 	if err != nil {
 		log.Printf("Error fetching triase data for nomor triase: %s, error: %v", nomorTriase, err)
 		return fmt.Errorf("gagal mengambil data triase: %v", err)
 	}
 
-	// Log untuk memantau data yang diambil dari database
 	log.Printf("Fetched triase data: %+v", triase)
 
-	// Siapkan payload untuk dikirim
 	payload := PayloadTriase{
 		NomorTriase:    triase.NomorTriase,
 		NoRegistrasi:   triase.NoRegistrasi,
@@ -567,23 +720,19 @@ func (s *triaseService) PublishDataTriaseWithNoRegistrasi(nomorTriase string) er
 		Keluhan:        triase.Keluhan,
 	}
 
-	// Konversi payload ke JSON
 	dataJson, err := json.Marshal(payload)
 	if err != nil {
 		return fmt.Errorf("gagal mengkonversi data ke JSON: %v", err)
 	}
 
-	// Log payload dalam bentuk JSON
 	log.Printf("Payload JSON to be published: %s", string(dataJson))
 
-	// Publish data ke NATS
 	_, err_req := s.nc.Request("pendaftaran-igd-registrasi", dataJson, 500*time.Millisecond)
 	if err_req != nil {
 		log.Printf("Error publishing data to NATS for nomor triase: %s, error: %v", nomorTriase, err_req)
 		return fmt.Errorf("gagal publish data ke NATS: %v", err_req)
 	}
 
-	// Log pesan sukses publish
 	log.Printf("Published message for nomor triase: %s", nomorTriase)
 
 	return nil
