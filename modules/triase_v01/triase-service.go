@@ -175,6 +175,8 @@ func (service *triaseService) Update(triase Triase) (Triase, error) {
 		"foto_url_triase":                triase.FotoURLTriase,
 		"published":                      time.Now().Format("02-01-2006 15:04:05"),
 		"kd_dokter_bpjs":                 triase.KDDokterBpjs,
+		"kd_perawat":                      triase.KdPerawat,
+		"nama_perawat":                    triase.NamaPerawat,
 	}
 
 	// Jika field kosong, gunakan nilai yang ada di existingTriase
@@ -263,7 +265,12 @@ func (service *triaseService) Update(triase Triase) (Triase, error) {
 		updateData["foto_triase"] = existingTriase.FotoTriase
 		updateData["foto_url_triase"] = existingTriase.FotoURLTriase
 	}
-
+	if triase.KdPerawat == 0 {
+		updateData["kd_perawat"] = existingTriase.KdPerawat
+	}
+	if triase.NamaPerawat == "" {
+		updateData["nama_perawat"] = existingTriase.NamaPerawat
+	}
 	err = service.db.Model(&Triase{}).
 		Where("nomor_triase = ?", triase.NomorTriase).
 		Updates(updateData).Error
