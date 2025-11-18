@@ -60,6 +60,30 @@ type Triase struct {
 	NamaBed                      string    `json:"nama_bed" gorm:"type:varchar(255)"`
 	KategoriWarna                string    `json:"kategori_warna" gorm:"type:varchar(255)"`
 	Keluhan                      string    `json:"keluhan" gorm:"type:varchar(255)"`
+	TanggalLahir                 string    `json:"tanggal_lahir" gorm:"type:varchar(255)"`
+	KategoriKeluhan              string    `json:"kategori_keluhan" gorm:"type:varchar(255)"`
+	JalanNafas                   string    `json:"jalan_nafas" gorm:"type:varchar(255)"`
+	KategoriJalanNafas           string    `json:"kategori_jalan_nafas" gorm:"type:varchar(255)"`
+	Pernafasan                   string    `json:"pernafasan" gorm:"type:varchar(255)"`
+	KategoriPernafasan           string    `json:"kategori_pernafasan" gorm:"type:varchar(255)"`
+	Sirkulasi                    string    `json:"sirkulasi" gorm:"type:varchar(255)"`
+	KategoriSirkulasi            string    `json:"kategori_sirkulasi" gorm:"type:varchar(255)"`
+	Kesadaran                    string    `json:"kesadaran" gorm:"type:varchar(255)"`
+	KategoriKesadaran            string    `json:"kategori_kesadaran" gorm:"type:varchar(255)"`
+	Nyeri                        string    `json:"nyeri" gorm:"type:varchar(255)"`
+	KategoriNyeri                string    `json:"kategori_nyeri" gorm:"type:varchar(255)"`
+	StatusPaliatifAtauDnr        string    `json:"status_paliatif_atau_dnr" gorm:"type:varchar(255)"`
+	KriteriaIsolasi              string    `json:"kriteria_isolasi" gorm:"type:varchar(255)"`
+	Trauma                       string    `json:"trauma" gorm:"type:varchar(255)"`
+	FotoTrauma                   string    `json:"foto_trauma" gorm:"type:varchar(255)"`
+	FotoURLTrauma                string    `json:"foto_url_trauma" gorm:"type:text"`
+	MetodeUkurNyeriVas           string    `json:"metode_ukur_nyeri_vas" gorm:"type:varchar(255)"`
+	MetodeUkurFps                string    `json:"metode_ukur_fps" gorm:"type:varchar(255)"`
+	LokasiNyeri                  string    `json:"lokasi_nyeri" gorm:"type:varchar(255)"`
+	FrekuensiNyeri               string    `json:"frekuensi_nyeri" gorm:"type:varchar(255)"`
+	KarakteristikNyeri           string    `json:"karakteristik_nyeri" gorm:"type:varchar(255)"`
+	DurasiNyeri                  string    `json:"durasi_nyeri" gorm:"type:varchar(255)"`
+	StatusPsikologi              string    `json:"status_psikologi" gorm:"type:varchar(255)"`
 	CreatedAt                    time.Time `json:"-" gorm:"autoCreateTime"`
 	UpdatedAt                    time.Time `json:"-" gorm:"column:updated_at;autoUpdateTime"`
 }
@@ -112,6 +136,30 @@ type TriaseCreate struct {
 	NamaBed                      string `json:"nama_bed"`
 	KategoriWarna                string `json:"kategori_warna"`
 	Keluhan                      string `json:"keluhan"`
+	TanggalLahir                 string `json:"tanggal_lahir"`
+	KategoriKeluhan              string `json:"kategori_keluhan"`
+	JalanNafas                   string `json:"jalan_nafas"`
+	KategoriJalanNafas           string `json:"kategori_jalan_nafas"`
+	Pernafasan                   string `json:"pernafasan"`
+	KategoriPernafasan           string `json:"kategori_pernafasan"`
+	Sirkulasi                    string `json:"sirkulasi"`
+	KategoriSirkulasi            string `json:"kategori_sirkulasi"`
+	Kesadaran                    string `json:"kesadaran"`
+	KategoriKesadaran            string `json:"kategori_kesadaran"`
+	Nyeri                        string `json:"nyeri"`
+	KategoriNyeri                string `json:"kategori_nyeri"`
+	StatusPaliatifAtauDnr        string `json:"status_paliatif_atau_dnr"`
+	KriteriaIsolasi              string `json:"kriteria_isolasi"`
+	Trauma                       string `json:"trauma"`
+	FotoTrauma                   string `json:"foto_trauma"`
+	FotoURLTrauma                string `json:"foto_url_trauma"`
+	MetodeUkurNyeriVas           string `json:"metode_ukur_nyeri_vas"`
+	MetodeUkurFps                string `json:"metode_ukur_fps"`
+	LokasiNyeri                  string `json:"lokasi_nyeri"`
+	FrekuensiNyeri               string `json:"frekuensi_nyeri"`
+	KarakteristikNyeri           string `json:"karakteristik_nyeri"`
+	DurasiNyeri                  string `json:"durasi_nyeri"`
+	StatusPsikologi              string `json:"status_psikologi"`
 }
 
 type TriaseEdit struct {
@@ -159,6 +207,30 @@ type TriaseEdit struct {
 	NamaBed                      string `json:"nama_bed"`
 	KategoriWarna                string `json:"kategori_warna"`
 	Keluhan                      string `json:"keluhan"`
+	TanggalLahir                 string `json:"tanggal_lahir"`
+	KategoriKeluhan              string `json:"kategori_keluhan"`
+	JalanNafas                   string `json:"jalan_nafas"`
+	KategoriJalanNafas           string `json:"kategori_jalan_nafas"`
+	Pernafasan                   string `json:"pernafasan"`
+	KategoriPernafasan           string `json:"kategori_pernafasan"`
+	Sirkulasi                    string `json:"sirkulasi"`
+	KategoriSirkulasi            string `json:"kategori_sirkulasi"`
+	Kesadaran                    string `json:"kesadaran"`
+	KategoriKesadaran            string `json:"kategori_kesadaran"`
+	Nyeri                        string `json:"nyeri"`
+	KategoriNyeri                string `json:"kategori_nyeri"`
+	StatusPaliatifAtauDnr        string `json:"status_paliatif_atau_dnr"`
+	KriteriaIsolasi              string `json:"kriteria_isolasi"`
+	Trauma                       string `json:"trauma"`
+	FotoTrauma                   string `json:"foto_trauma"`
+	FotoURLTrauma                string `json:"foto_url_trauma"`
+	MetodeUkurNyeriVas           string `json:"metode_ukur_nyeri_vas"`
+	MetodeUkurFps                string `json:"metode_ukur_fps"`
+	LokasiNyeri                  string `json:"lokasi_nyeri"`
+	FrekuensiNyeri               string `json:"frekuensi_nyeri"`
+	KarakteristikNyeri           string `json:"karakteristik_nyeri"`
+	DurasiNyeri                  string `json:"durasi_nyeri"`
+	StatusPsikologi              string `json:"status_psikologi"`
 }
 
 type PayloadTriase struct {
