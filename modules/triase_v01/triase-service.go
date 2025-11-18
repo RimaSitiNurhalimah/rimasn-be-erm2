@@ -19,7 +19,7 @@ type TriaseService interface {
 	Create(Triase) (string, error)
 	Update(Triase) (Triase, error)
 	Delete(Triase) error
-	GetList(limit int64, offset int64, page int64, sort string, order string, search string, noRegistrasi string, noRm string, nomorTriase string, tanggalRegistrasi string) ([]Triase, int64)
+	GetList(limit int64, offset int64, page int64, sort string, order string, search string, noRegistrasi string, noRm string, nomorTriase string, tanggalRegistrasi string, waktuMasuk string) ([]Triase, int64)
 	GetByNomorTriase(nomorTriase string) (Triase, error)
 	GetAll() ([]Triase, error)
 	CheckDuplicateNomorIdentitas(nomorIdentitas string, tanggalRegistrasi string) bool
@@ -335,7 +335,7 @@ func (service *triaseService) Delete(triase Triase) error {
 	return nil
 }
 
-func (service *triaseService) GetList(limit int64, offset int64, page int64, sort string, order string, search string, noRegistrasi string, noRm string, nomorTriase string, tanggalRegistrasi string) ([]Triase, int64) {
+func (service *triaseService) GetList(limit int64, offset int64, page int64, sort string, order string, search string, noRegistrasi string, noRm string, nomorTriase string, tanggalRegistrasi string, waktuMasuk string) ([]Triase, int64) {
 	var triases []Triase
 	var totalData int64
 
@@ -363,6 +363,10 @@ func (service *triaseService) GetList(limit int64, offset int64, page int64, sor
 
 	if tanggalRegistrasi != "" {
 		query = query.Where("tanggal_registrasi = ?", tanggalRegistrasi)
+	}
+
+	if waktuMasuk != "" {
+		query = query.Where("waktu_masuk LIKE ?", "%"+waktuMasuk+"%")
 	}
 
 	query.Count(&totalData)
