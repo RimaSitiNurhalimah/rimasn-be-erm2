@@ -175,8 +175,18 @@ func (service *triaseService) Update(triase Triase) (Triase, error) {
 		"foto_url_triase":                triase.FotoURLTriase,
 		"published":                      time.Now().Format("02-01-2006 15:04:05"),
 		"kd_dokter_bpjs":                 triase.KDDokterBpjs,
-		"kd_perawat":                      triase.KdPerawat,
-		"nama_perawat":                    triase.NamaPerawat,
+		"kd_perawat":                     triase.KdPerawat,
+		"nama_perawat":                   triase.NamaPerawat,
+		"kd_gedung":                      triase.KdGedung,
+		"nama_gedung":                    triase.NamaGedung,
+		"kd_ruangan":                     triase.KdRuangan,
+		"nama_ruangan":                   triase.NamaRuangan,
+		"kd_kamar":                       triase.KdKamar,
+		"nama_kamar":                     triase.NamaKamar,
+		"kd_bed":                         triase.KdBed,
+		"nama_bed":                       triase.NamaBed,
+		"kategori_warna":                 triase.KategoriWarna,
+		"keluhan":                        triase.Keluhan,
 	}
 
 	// Jika field kosong, gunakan nilai yang ada di existingTriase
@@ -270,6 +280,36 @@ func (service *triaseService) Update(triase Triase) (Triase, error) {
 	}
 	if triase.NamaPerawat == "" {
 		updateData["nama_perawat"] = existingTriase.NamaPerawat
+	}
+	if triase.KdGedung == 0 {
+		updateData["kd_gedung"] = existingTriase.KdGedung
+	}
+	if triase.NamaGedung == "" {
+		updateData["nama_gedung"] = existingTriase.NamaGedung
+	}
+	if triase.KdRuangan == 0 {
+		updateData["kd_ruangan"] = existingTriase.KdRuangan
+	}
+	if triase.NamaRuangan == "" {
+		updateData["nama_ruangan"] = existingTriase.NamaRuangan
+	}
+	if triase.KdKamar == 0 {
+		updateData["kd_kamar"] = existingTriase.KdKamar
+	}
+	if triase.NamaKamar == "" {
+		updateData["nama_kamar"] = existingTriase.NamaKamar
+	}
+	if triase.KdBed == 0 {
+		updateData["kd_bed"] = existingTriase.KdBed
+	}
+	if triase.NamaBed == "" {
+		updateData["nama_bed"] = existingTriase.NamaBed
+	}
+	if triase.KategoriWarna == "" {
+		updateData["kategori_warna"] = existingTriase.KategoriWarna
+	}
+	if triase.Keluhan == "" {
+		updateData["keluhan"] = existingTriase.Keluhan
 	}
 	err = service.db.Model(&Triase{}).
 		Where("nomor_triase = ?", triase.NomorTriase).
@@ -425,6 +465,18 @@ func (s *triaseService) PublishDataTriaseByNomorTriase(nomorTriase string) error
 		KdDokter:          triase.KdDokter,
 		NamaDokter:        triase.NamaDokter,
 		TanggalRegistrasi: triase.TanggalRegistrasi,
+		KdGedung:          triase.KdGedung,
+		NamaGedung:        triase.NamaGedung,
+		KdRuangan:         triase.KdRuangan,
+		NamaRuangan:       triase.NamaRuangan,
+		KdKamar:           triase.KdKamar,
+		NamaKamar:         triase.NamaKamar,
+		KdBed:             triase.KdBed,
+		NamaBed:           triase.NamaBed,
+		KdPerawat:         triase.KdPerawat,
+		NamaPerawat:       triase.NamaPerawat,
+		KategoriWarna:     triase.KategoriWarna,
+		Keluhan:           triase.Keluhan,
 	}
 
 	// Konversi payload ke JSON
@@ -497,6 +549,18 @@ func (s *triaseService) PublishDataTriaseWithNoRegistrasi(nomorTriase string) er
 		NIK:            triase.NIK,
 		KdJenisKelamin: triase.KdJenisKelamin,
 		JenisKelamin:   triase.JenisKelamin,
+		KdGedung:       triase.KdGedung,
+		NamaGedung:     triase.NamaGedung,
+		KdRuangan:      triase.KdRuangan,
+		NamaRuangan:    triase.NamaRuangan,
+		KdKamar:        triase.KdKamar,
+		NamaKamar:      triase.NamaKamar,
+		KdBed:          triase.KdBed,
+		NamaBed:        triase.NamaBed,
+		KdPerawat:      triase.KdPerawat,
+		NamaPerawat:    triase.NamaPerawat,
+		KategoriWarna:  triase.KategoriWarna,
+		Keluhan:        triase.Keluhan,
 	}
 
 	// Konversi payload ke JSON
