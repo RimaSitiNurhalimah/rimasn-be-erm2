@@ -88,7 +88,9 @@ func (s *pengkajianAnakService) Create(input *PengkajianAnakCreate) (*Pengkajian
 		ReflekCahaya:                        input.ReflekCahaya,
 		Oedema:                              input.Oedema,
 		Telinga:                             input.Telinga,
+		Ruang:                               input.Ruang,
 		Hidung:                              input.Hidung,
+		RuangLain:                           input.RuangLain,
 		Tenggorokan:                         input.Tenggorokan,
 		Faring:                              input.Faring,
 		JVP:                                 input.JVP,
@@ -135,7 +137,6 @@ func (s *pengkajianAnakService) Create(input *PengkajianAnakCreate) (*Pengkajian
 		DisposisiJamKeluar:                  input.DisposisiJamKeluar,
 		DisposisiTanggal:                    input.DisposisiTanggal,
 		KontrolPoliKlinikTanggal:            input.KontrolPoliKlinikTanggal,
-		RuangLain:                           input.RuangLain,
 		Direview:                            input.Direview,
 		KDDokter:                            input.KDDokter,
 		NamaDokter:                          input.NamaDokter,
@@ -177,6 +178,8 @@ func (s *pengkajianAnakService) Update(id string, input *PengkajianAnakUpdate) (
 	pengkajianAnak.AsiEksklusif = input.AsiEksklusif
 	pengkajianAnak.AsiDurasi = input.AsiDurasi
 	pengkajianAnak.AsiFrekuensi = input.AsiFrekuensi
+	pengkajianAnak.Ruang = input.Ruang
+	pengkajianAnak.RuangLain = input.RuangLain
 	pengkajianAnak.SusuFormulaSejakUsia = input.SusuFormulaSejakUsia
 	pengkajianAnak.SusuFormulaFrekuensi = input.SusuFormulaFrekuensi
 	pengkajianAnak.BuburSusuSejakUsia = input.BuburSusuSejakUsia

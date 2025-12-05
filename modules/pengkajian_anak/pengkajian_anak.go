@@ -339,6 +339,7 @@ type PengkajianAnakUpdate struct {
 	DisposisiJamKeluar                  string `json:"disposisi_jam_keluar"`
 	DisposisiTanggal                    string `json:"disposisi_tanggal"`
 	KontrolPoliKlinikTanggal            string `json:"kontrol_poliklinik_tanggal"`
+	Ruang                               string `json:"ruang" gorm:"type:text"`
 	RuangLain                           string `json:"ruang_lain"`
 	Direview                            string `json:"direview"`
 	KDDokter                            *int64 `json:"kd_dokter"`
