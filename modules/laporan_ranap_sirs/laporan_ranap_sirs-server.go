@@ -23,17 +23,13 @@ func NewLaporanRanapSirsServer(router *gin.RouterGroup, db *gorm.DB, nc *nats.Co
 }
 
 func (s *LaporanRanapSirsServer) Init() {
-	// Inisialisasi service dan controller
 	laporanRanapSirsService := NewLaporanRanapSirsService(s.db)
 	laporanRanapSirsController := NewLaporanRanapSirsController(laporanRanapSirsService)
 
-	// Setup routing
 	laporanRanapSirsRouter := s.router.Group(s.version + "/erm/laporan-ranap-sirs")
 	{
-		// Endpoint untuk laporan RL 3.2 lengkap
 		laporanRanapSirsRouter.GET("/rl32", laporanRanapSirsController.GetLaporanRL32)
 
-		// Endpoint untuk ringkasan laporan RL 3.2
 		laporanRanapSirsRouter.GET("/rl32/summary", laporanRanapSirsController.GetLaporanRL32Summary)
 
 	}

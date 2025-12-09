@@ -55,7 +55,6 @@ func (c *LaporanRanapSirsController) GetLaporanRL32(ctx *gin.Context) {
 		return
 	}
 
-	// Konversi page dan limit ke int
 	page, err := strconv.Atoi(pageStr)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{
@@ -133,7 +132,6 @@ func (c *LaporanRanapSirsController) GetLaporanRL32Summary(ctx *gin.Context) {
 		return
 	}
 
-	// Konversi page dan limit ke int
 	page, err := strconv.Atoi(pageStr)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{
@@ -152,13 +150,11 @@ func (c *LaporanRanapSirsController) GetLaporanRL32Summary(ctx *gin.Context) {
 		return
 	}
 
-	// Buat filter
 	filter := RequestFilter{
 		Bulan: bulan,
 		Tahun: tahun,
 	}
 
-	// Generate laporan
 	laporan, err := c.service.GenerateLaporanRL32(filter, page, limit)
 	if err != nil {
 		ctx.JSON(http.StatusBadRequest, gin.H{

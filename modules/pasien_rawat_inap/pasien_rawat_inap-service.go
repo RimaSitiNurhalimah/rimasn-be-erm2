@@ -41,8 +41,6 @@ func NewPasienRawatInapService(db *gorm.DB, nc *nats.Conn, simrs *simrs_client.C
 }
 
 func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string, InterpretasiSkor, SkorSkriningLanjutan string) ([]PasienRawatInap, int64, error) {
-	// Optimasi query tanpa cache - menggunakan database indexing dan query optimization
-
 	var pasienRawatInap []PasienRawatInap
 	var totalRow int64
 	var kdUnitLayananArray []string
@@ -179,7 +177,6 @@ func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64
 			ON skrining_gizi_mst.no_registrasi = pasien_rawat_inap.no_registrasi
 		`)
 
-	// Tambahkan filter conditions
 	if kdDokter > 0 {
 		query = query.Where("kd_dokter = ?", kdDokter)
 	}
@@ -226,7 +223,6 @@ func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64
 		query = query.Where("status_layanan = ?", statusLayanan)
 	}
 
-	// Filter untuk interpretasi_skor dan skor_skrining_lanjutan setelah semua JOIN selesai
 	if InterpretasiSkor != "" {
 		query = query.Where("COALESCE(skrining_gizi_mst.total_skor, skrining_risiko_malnutrisi.interpretasi_skor, '') = ?", InterpretasiSkor)
 	}
@@ -251,13 +247,8 @@ func (s *pasienRawatInapService) GetList(limit, offset, page int, kdDokter int64
 		return nil, 0, err
 	}
 
-	// Untuk rawat inap, tidak perlu cek billing status
-	// karena fokus pada status layanan dan progress pasien
-
 	return pasienRawatInap, totalRow, nil
 }
-
-// Optimasi query tanpa cache - menggunakan database indexing dan query optimization
 
 func (s *pasienRawatInapService) GetCount(kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, caraBayar string, statusLayanan string) (int64, int64, int64, int64, int64, error) {
 	var totalRow, totalToday, belumKonfirmasi, sudahKonfirmasi, selesai int64
@@ -339,8 +330,6 @@ func (s *pasienRawatInapService) GetCount(kdDokter int64, dokter, kdDokterBpjs, 
 }
 
 func (s *pasienRawatInapService) GetListSelesaiLayanan(limit, offset, page int, kdDokter int64, dokter, kdDokterBpjs, search string, kd_ruangan int, kdUnitLayanan, kdInstalasi, tanggalRegistrasi string, caraBayar string, tanggalAwal, tanggalAkhir string, statusSelesaiLayanan *bool, statusLayanan string, tanggalPulang string) ([]PasienRawatInap, int64, error) {
-	// Optimasi query tanpa cache - menggunakan database indexing dan query optimization
-
 	var pasienRawatInap []PasienRawatInap
 	var totalRow int64
 
@@ -398,7 +387,6 @@ func (s *pasienRawatInapService) GetListSelesaiLayanan(limit, offset, page int, 
 	var kdUnitLayananArray []string
 
 	if kdUnitLayanan != "" {
-		// Split the KDUnitLayanan string by comma and create an array of values
 		kdUnitLayananArray = strings.Split(kdUnitLayanan, ",")
 		for i, v := range kdUnitLayananArray {
 			kdUnitLayananArray[i] = strings.TrimSpace(v)
@@ -451,13 +439,11 @@ func (s *pasienRawatInapService) UpdateStatus(noRegistrasi string, status Pasien
 		return fmt.Errorf("tanggal pulang tidak boleh kosong")
 	}
 
-	// Ambil data pasien terlebih dahulu untuk mengecek waktu_selesai_layanan
 	var pasien PasienRawatInap
 	if err := s.db.Where("no_registrasi = ?", noRegistrasi).First(&pasien).Error; err != nil {
 		return fmt.Errorf("gagal mendapatkan data pasien: %v", err)
 	}
 
-	// Cek apakah waktu_selesai_layanan sudah ada di database
 	waktuSelesai := time.Now().Format("2006-01-02 15:04:05")
 	updates := map[string]interface{}{
 		"status_selesai_layanan": true,
@@ -472,7 +458,6 @@ func (s *pasienRawatInapService) UpdateStatus(noRegistrasi string, status Pasien
 		"selesai_dengan":         status.SelesaiDengan,
 	}
 
-	// Hanya update waktu_selesai_layanan jika belum ada di database
 	if pasien.WaktuSelesaiLayanan == "" || pasien.WaktuSelesaiLayanan == "0001-01-01 00:00:00" {
 		updates["waktu_selesai_layanan"] = waktuSelesai
 		log.Printf("[INFO] Update waktu_selesai_layanan untuk no_registrasi %s: %s", noRegistrasi, waktuSelesai)
@@ -606,7 +591,6 @@ func (s *pasienRawatInapService) GetListKhususCasemix(limit, offset, page int, k
 	if kd_ruangan > 0 {
 		baseQuery = baseQuery.Where("kd_ruangan = ?", kd_ruangan)
 	}
-	// Filter untuk interpretasi_skor dan skor_skrining_lanjutan akan diterapkan setelah JOIN
 
 	if search != "" {
 		baseQuery = baseQuery.Where("LOWER(pasien_rawat_inap.nama_pasien) LIKE LOWER(?) OR pasien_rawat_inap.no_rm LIKE ? OR pasien_rawat_inap.no_registrasi LIKE ?", "%"+search+"%", "%"+search+"%", "%"+search+"%")
@@ -673,19 +657,10 @@ func (s *pasienRawatInapService) GetListKhususCasemix(limit, offset, page int, k
 
 	query = query.Where("status_kedatangan = ? AND (status_layanan != ? OR status_layanan IS NULL OR status_layanan = '' OR status_layanan = 'proses')", true, "batal")
 
-	// if statusSelesaiLayanan != nil {
-	// 	if *statusSelesaiLayanan == true {
-	// 		query = query.Where("status_selesai_layanan = ? AND status_layanan = ?", true, "selesai")
-	// 	} else if *statusSelesaiLayanan == false {
-	// 		query = query.Where("status_selesai_layanan = ? AND status_layanan = ?", false, "proses")
-	// 	}
-	// }
-
 	if statusSelesaiLayanan != nil {
 		query = query.Where("status_selesai_layanan = ?", *statusSelesaiLayanan)
 	}
 
-	// Filter untuk interpretasi_skor dan skor_skrining_lanjutan menggunakan subquery
 	if interpretasiSkor != "" {
 		query = query.Where("COALESCE(skrining_gizi_mst.total_skor, skrining_risiko_malnutrisi.interpretasi_skor, '') = ?", interpretasiSkor)
 	}
@@ -778,7 +753,6 @@ func (s *pasienRawatInapService) SelesaiLayanan(noRegistrasi string) error {
 		return fmt.Errorf("gagal mendapatkan data pasien: %v", err)
 	}
 
-	// Cek apakah waktu_selesai_layanan sudah ada
 	if pasien.WaktuSelesaiLayanan == "" || pasien.WaktuSelesaiLayanan == "0001-01-01 00:00:00" {
 		return fmt.Errorf("tidak dapat menyelesaikan layanan dari sini karena belum pernah selesai layanan, ini untuk yang sudah pernah selesai layanan")
 	}

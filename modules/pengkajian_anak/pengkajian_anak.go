@@ -114,6 +114,7 @@ type PengkajianAnak struct {
 	KDDokter                            *int64 `json:"kd_dokter" gorm:"type:bigint"`
 	NamaDokter                          string `json:"nama_dokter" gorm:"type:text"`
 	RiwayatAlergi                       string `json:"riwayat_alergi"`
+	Status                              string `json:"status"`
 }
 
 type PengkajianAnakCreate struct {
@@ -345,4 +346,9 @@ type PengkajianAnakUpdate struct {
 	KDDokter                            *int64 `json:"kd_dokter"`
 	NamaDokter                          string `json:"nama_dokter"`
 	RiwayatAlergi                       string `json:"riwayat_alergi"`
+}
+
+type PengkajianAnakUpdateStatus struct {
+	Id     string `json:"id"`
+	Status string `json:"status"`
 }

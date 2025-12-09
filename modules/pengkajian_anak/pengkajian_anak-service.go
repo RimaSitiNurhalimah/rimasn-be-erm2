@@ -10,6 +10,7 @@ import (
 
 type PengkajianAnakService interface {
 	Create(data *PengkajianAnakCreate) (*PengkajianAnak, error)
+	UpdateStatus(data *PengkajianAnakUpdateStatus) (*PengkajianAnak, error)
 	Update(id string, data *PengkajianAnakUpdate) (*PengkajianAnak, error)
 	Delete(id string) error
 	GetList(limit, offset, page int, noRegistrasi string, search string, noRm string) ([]PengkajianAnak, int64, error)
@@ -141,6 +142,7 @@ func (s *pengkajianAnakService) Create(input *PengkajianAnakCreate) (*Pengkajian
 		KDDokter:                            input.KDDokter,
 		NamaDokter:                          input.NamaDokter,
 		RiwayatAlergi:                       input.RiwayatAlergi,
+		Status:                              "Draft",
 	}
 
 	if err := s.db.Create(pengkajianAnak).Error; err != nil {
@@ -155,6 +157,10 @@ func (s *pengkajianAnakService) Update(id string, input *PengkajianAnakUpdate) (
 
 	if err := s.db.First(&pengkajianAnak, "id = ?", id).Error; err != nil {
 		return nil, fmt.Errorf("data dengan ID %s tidak ditemukan: %w", id, err)
+	}
+
+	if pengkajianAnak.Status == "active" {
+		return nil, fmt.Errorf("data dengan status active tidak dapat diupdate")
 	}
 
 	pengkajianAnak.RiwayatAlergiObat = input.RiwayatAlergiObat
@@ -277,6 +283,16 @@ func (s *pengkajianAnakService) Update(id string, input *PengkajianAnakUpdate) (
 }
 
 func (s *pengkajianAnakService) Delete(id string) error {
+	var pengkajianAnak PengkajianAnak
+
+	if err := s.db.First(&pengkajianAnak, "id = ?", id).Error; err != nil {
+		return fmt.Errorf("data dengan ID %s tidak ditemukan: %w", id, err)
+	}
+
+	if pengkajianAnak.Status == "active" {
+		return fmt.Errorf("data dengan status active tidak dapat dihapus")
+	}
+
 	if err := s.db.Delete(&PengkajianAnak{}, "id = ?", id).Error; err != nil {
 		return fmt.Errorf("gagal menghapus data dengan ID %s: %w", id, err)
 	}
@@ -320,4 +336,20 @@ func (s *pengkajianAnakService) GetList(limit, offset, page int, noRegistrasi st
 	}
 
 	return pengkajianAnakList, totalRow, nil
+}
+
+func (s *pengkajianAnakService) UpdateStatus(data *PengkajianAnakUpdateStatus) (*PengkajianAnak, error) {
+	var pengkajianAnak PengkajianAnak
+
+	if err := s.db.First(&pengkajianAnak, "id = ?", data.Id).Error; err != nil {
+		return nil, fmt.Errorf("data dengan ID %s tidak ditemukan: %w", data.Id, err)
+	}
+
+	pengkajianAnak.Status = data.Status
+
+	if err := s.db.Save(&pengkajianAnak).Error; err != nil {
+		return nil, fmt.Errorf("gagal menyimpan perubahan status untuk ID %s: %w", data.Id, err)
+	}
+
+	return &pengkajianAnak, nil
 }
