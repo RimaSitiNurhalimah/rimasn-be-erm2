@@ -188,7 +188,7 @@ func (s *LaporanRanapSirsService) getLaporanRanapSirsData(bulan, tahun int) ([]m
 			) AS pasien_tanpa_kelamin_keluar_mati_kurang_lebih_dari_2_hari,
 			SUM(
 				CASE 
-					WHEN prj.kd_kamar IS NOT NULL AND prj.kd_kamar <> 0
+					WHEN prj.kd_kamar IS NOT NULL AND prj.kd_kamar not in (0,77,103,108,81,76,66,67)
 						 AND prj.tanggal_pulang IS NOT NULL AND prj.tanggal_pulang <> ''
 					THEN (TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
 					ELSE 0
@@ -196,63 +196,92 @@ func (s *LaporanRanapSirsService) getLaporanRanapSirsData(bulan, tahun int) ([]m
 			) AS jumlah_lama_dirawat,
 			SUM(
 				CASE 
-					WHEN prj.kd_kamar IS NOT NULL AND prj.kd_kamar <> 0
-						 AND (upper(prj.kamar) like '%VVIP%')
-						 AND prj.tanggal_pulang IS NOT NULL AND prj.tanggal_pulang <> ''
-					THEN (TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+					WHEN (upper(prj.kamar) like '%VVIP%')
+					THEN (
+						CASE 
+							WHEN prj.tanggal_pulang IS NOT NULL AND prj.tanggal_pulang <> ''
+							THEN (TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+							ELSE (CURRENT_DATE - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+						END
+					)
 					ELSE 0
 				END
 			) AS kelas_vvip,
 			SUM(
 				CASE 
-					WHEN prj.kd_kamar IS NOT NULL AND prj.kd_kamar <> 0
-						 AND (upper(prj.kamar) like 'VIP')
-						 AND prj.tanggal_pulang IS NOT NULL AND prj.tanggal_pulang <> ''
-					THEN (TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+					WHEN (upper(prj.kamar) like 'VIP')
+					THEN (
+						CASE 
+							WHEN prj.tanggal_pulang IS NOT NULL AND prj.tanggal_pulang <> ''
+							THEN (TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+							ELSE (CURRENT_DATE - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+						END
+					)
 					ELSE 0
 				END
 			) AS kelas_vip,
 			SUM(
 				CASE 
-					WHEN prj.kd_kamar IS NOT NULL AND prj.kd_kamar <> 0
-						 AND (prj.kamar like 'I' or prj.kamar like 'kelas 1' or prj.kamar like 'bad 1')
-						 AND prj.tanggal_pulang IS NOT NULL AND prj.tanggal_pulang <> ''
-					THEN (TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+					WHEN (prj.kamar like 'I' or prj.kamar like 'kelas 1' or prj.kamar like 'bad 1')
+					THEN (
+						CASE 
+							WHEN prj.tanggal_pulang IS NOT NULL AND prj.tanggal_pulang <> ''
+							THEN (TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+							ELSE (CURRENT_DATE - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+						END
+					)
 					ELSE 0
 				END
 			) AS kelas_1,
 			SUM(
 				CASE 
-					WHEN prj.kd_kamar IS NOT NULL AND prj.kd_kamar <> 0
-						 AND (prj.kamar like 'II' or prj.kamar like 'kelas 2' or prj.kamar like 'II A')
-						 AND prj.tanggal_pulang IS NOT NULL AND prj.tanggal_pulang <> ''
-					THEN (TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+					WHEN (prj.kamar like 'II' or prj.kamar like 'kelas 2' or prj.kamar like 'II A')
+					THEN (
+						CASE 
+							WHEN prj.tanggal_pulang IS NOT NULL AND prj.tanggal_pulang <> ''
+							THEN (TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+							ELSE (CURRENT_DATE - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+						END
+					)
 					ELSE 0
 				END
 			) AS kelas_2,
 			SUM(
 				CASE 
-					WHEN prj.kd_kamar IS NOT NULL AND prj.kd_kamar <> 0
-						 AND (prj.kamar like 'III' or prj.kamar like 'Kelas 3')
-						 AND prj.tanggal_pulang IS NOT NULL AND prj.tanggal_pulang <> ''
-					THEN (TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+					WHEN (prj.kamar like 'III' or prj.kamar like 'Kelas 3')
+					THEN (
+						CASE 
+							WHEN prj.tanggal_pulang IS NOT NULL AND prj.tanggal_pulang <> ''
+							THEN (TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+							ELSE (CURRENT_DATE - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+						END
+					)
 					ELSE 0
 				END
 			) AS kelas_3,
 			SUM(
 				CASE 
-					WHEN prj.kd_kamar IS NOT NULL AND prj.kd_kamar <> 0
-						 AND (prj.kamar like 'Khusus')
-						 AND prj.tanggal_pulang IS NOT NULL AND prj.tanggal_pulang <> ''
-					THEN (TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+					WHEN (prj.kamar like 'Khusus')
+					THEN (
+						CASE 
+							WHEN prj.tanggal_pulang IS NOT NULL AND prj.tanggal_pulang <> ''
+							THEN (TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+							ELSE (CURRENT_DATE - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+						END
+					)
 					ELSE 0
 				END
 			) AS kelas_khusus,
 			SUM(
 				CASE 
-					WHEN prj.kd_kamar IS NOT NULL AND prj.kd_kamar <> 0
-						 AND prj.tanggal_pulang IS NOT NULL AND prj.tanggal_pulang <> ''
-					THEN (TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+					WHEN prj.kd_kamar IS NOT NULL AND prj.kd_kamar not in (0,77,103,108,81,76,66,67)
+					THEN (
+						CASE 
+							WHEN prj.tanggal_pulang IS NOT NULL AND prj.tanggal_pulang <> ''
+							THEN (TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+							ELSE (CURRENT_DATE - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+						END
+					)
 					ELSE 0
 				END
 			) AS jumlah_hari_perawatan_total
@@ -432,6 +461,7 @@ func (s *LaporanRanapSirsService) convertSirsDataToJenisPelayananRanapData(sirsD
 		pasienPerempuanKurang2Hari := convertToInt(item["pasien_perempuan_keluar_mati_kurang_dari_2_hari"])
 		pasienPerempuanLebih2Hari := convertToInt(item["pasien_perempuan_keluar_mati_kurang_lebih_dari_2_hari"])
 		jumlahLamaDirawat := convertToInt(item["jumlah_lama_dirawat"])
+		jumlahHariPerawatanTotal := convertToInt(item["jumlah_hari_perawatan_total"])
 		kelasVvip := convertToInt(item["kelas_vvip"])
 		kelasVip := convertToInt(item["kelas_vip"])
 		kelas1 := convertToInt(item["kelas_1"])
@@ -445,7 +475,7 @@ func (s *LaporanRanapSirsService) convertSirsDataToJenisPelayananRanapData(sirsD
 			pasienAwalBulan = val
 		}
 
-		// Hitung total hari perawatan dari rincian kelas (sesuai Aturan 15)
+		// Hitung total hari perawatan dari rincian kelas
 		totalHariPerawatan := kelasVvip + kelasVip + kelas1 + kelas2 + kelas3 + kelasKhusus
 
 		// Buat data JenisPelayananRanapData
@@ -466,7 +496,7 @@ func (s *LaporanRanapSirsService) convertSirsDataToJenisPelayananRanapData(sirsD
 				Total:       pasienPerempuanKurang2Hari + pasienPerempuanLebih2Hari,
 			},
 			JumlahLamaDirawat:   jumlahLamaDirawat,
-			JumlahHariPerawatan: totalHariPerawatan, // Aturan 15: Jumlah hari perawatan = rincian VVIP + VIP + I + II + III + Kelas Khusus
+			JumlahHariPerawatan: jumlahHariPerawatanTotal, // Gunakan total dari query, bukan dari rincian
 			RincianHariPerawatan: RincianHariPerawatanData{
 				VVIP:        kelasVvip,
 				VIP:         kelasVip,
@@ -505,7 +535,6 @@ func (s *LaporanRanapSirsService) convertSirsDataToJenisPelayananRanapData(sirsD
 		totalData.RincianHariPerawatan.KelasIII += item.RincianHariPerawatan.KelasIII
 		totalData.RincianHariPerawatan.KelasKhusus += item.RincianHariPerawatan.KelasKhusus
 		totalData.RincianHariPerawatan.Total += item.RincianHariPerawatan.Total
-		totalData.JumlahHariPerawatan += item.JumlahHariPerawatan
 	}
 
 	data = append(data, totalData)
@@ -683,10 +712,6 @@ func (s *LaporanRanapSirsService) calculateTotal(laporan *LaporanRanapSirsRL32Re
 	// Hitung total untuk pasien keluar mati
 	laporan.Data[totalIndex].PasienLakiLakiKeluarMati.Total = laporan.Data[totalIndex].PasienLakiLakiKeluarMati.Kurang48Jam + laporan.Data[totalIndex].PasienLakiLakiKeluarMati.Lebih48Jam
 	laporan.Data[totalIndex].PasienPerempuanKeluarMati.Total = laporan.Data[totalIndex].PasienPerempuanKeluarMati.Kurang48Jam + laporan.Data[totalIndex].PasienPerempuanKeluarMati.Lebih48Jam
-
-	// Aturan 15: Jumlah hari perawatan = rincian VVIP + VIP + I + II + III + Kelas Khusus
-	// Pastikan JumlahHariPerawatan di TOTAL sama dengan total rincian
-	laporan.Data[totalIndex].JumlahHariPerawatan = laporan.Data[totalIndex].RincianHariPerawatan.Total
 }
 
 // validateLaporanRules memvalidasi aturan 14 dan 15 untuk laporan
@@ -708,17 +733,17 @@ func (s *LaporanRanapSirsService) validateLaporanRules(laporan *LaporanRanapSirs
 		}
 
 		// Aturan 15: Jumlah hari perawatan = (VVIP + VIP + I + II + III + Kelas Khusus) dan >= jumlah lama dirawat
-		totalHariPerawatanDariRincian := data.RincianHariPerawatan.VVIP + data.RincianHariPerawatan.VIP +
+		totalHariPerawatan := data.RincianHariPerawatan.VVIP + data.RincianHariPerawatan.VIP +
 			data.RincianHariPerawatan.KelasI + data.RincianHariPerawatan.KelasII +
 			data.RincianHariPerawatan.KelasIII + data.RincianHariPerawatan.KelasKhusus
 
-		// Cek apakah jumlah hari perawatan sama dengan total rincian (Aturan 15: Jumlah hari perawatan = rincian)
-		if data.JumlahHariPerawatan != totalHariPerawatanDariRincian {
+		// Cek apakah jumlah hari perawatan sama dengan total rincian
+		if data.JumlahHariPerawatan != totalHariPerawatan {
 			errors = append(errors, fmt.Sprintf("Aturan 15a: %s - Jumlah hari perawatan (%d) tidak sama dengan total rincian (%d)",
-				data.JenisPelayanan, data.JumlahHariPerawatan, totalHariPerawatanDariRincian))
+				data.JenisPelayanan, data.JumlahHariPerawatan, totalHariPerawatan))
 		}
 
-		// Cek apakah jumlah hari perawatan >= jumlah lama dirawat (Aturan 15: Jumlah hari perawatan tidak kurang dari jumlah lama dirawat)
+		// Cek apakah jumlah hari perawatan >= jumlah lama dirawat
 		if data.JumlahHariPerawatan < data.JumlahLamaDirawat {
 			errors = append(errors, fmt.Sprintf("Aturan 15b: %s - Jumlah hari perawatan (%d) kurang dari jumlah lama dirawat (%d)",
 				data.JenisPelayanan, data.JumlahHariPerawatan, data.JumlahLamaDirawat))
