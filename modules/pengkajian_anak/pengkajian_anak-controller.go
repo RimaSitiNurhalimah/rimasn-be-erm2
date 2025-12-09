@@ -79,3 +79,19 @@ func (c *PengkajianAnakController) GetList(ctx *gin.Context) {
 		"total_row": totalRow,
 	})
 }
+
+func (c *PengkajianAnakController) UpdateStatus(ctx *gin.Context) {
+	var input PengkajianAnakUpdateStatus
+	if err := ctx.ShouldBindJSON(&input); err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Format data tidak valid: " + err.Error()})
+		return
+	}
+
+	pengkajianAnak, err := c.service.UpdateStatus(&input)
+	if err != nil {
+		ctx.JSON(http.StatusBadRequest, gin.H{"error": "Gagal memperbarui status: " + err.Error()})
+		return
+	}
+
+	ctx.JSON(http.StatusOK, pengkajianAnak)
+}
