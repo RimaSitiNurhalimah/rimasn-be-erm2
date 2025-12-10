@@ -31,6 +31,5 @@ func (s *LaporanRanapSirsServer) Init() {
 		laporanRanapSirsRouter.GET("/rl32", laporanRanapSirsController.GetLaporanRL32)
 
 		laporanRanapSirsRouter.GET("/rl32/summary", laporanRanapSirsController.GetLaporanRL32Summary)
-
 	}
 }
