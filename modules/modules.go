@@ -60,6 +60,7 @@ import (
 	laporanrl36 "be-erm/modules/laporan_rl_36"
 	laporanrl37 "be-erm/modules/laporan_rl_37"
 	laporanruangan "be-erm/modules/laporan_ruangan"
+	laporantindakankhusus "be-erm/modules/laporan_tindakan_khusus"
 	"be-erm/modules/mini_nutrional_assessment"
 	"be-erm/modules/order_ambulance"
 	orderamhp "be-erm/modules/order_amhp"
@@ -332,6 +333,7 @@ func (m *modules) Init() {
 	dokterpenanggungjawabpelayanandpjpjantung.NewDokterPenanggungJawabPelayananDpjpJantungServer(api, m.db, m.nc, m.version).Init()
 	laporan_igd_sirs.NewLaporanIgdSirsServer(api, m.db, m.nc).Init()
 	laporanranapsirs.NewLaporanRanapSirsServer(api, m.db, m.nc).Init()
+	laporantindakankhusus.NewLaporanTindakanKhususServer(api, m.db, m.nc).Init()
 	laporanrl36.NewLaporanRL36Server(api, m.db, m.nc).Init()
 	laporanrl37.NewLaporanRL37Server(api, m.db, m.nc).Init()
 	pengkajianawalkeperawatanrawatinapjantung.NewPengkajianAwalKeperawatanRawatInapJantungServer(api, m.db, m.nc).Init()
