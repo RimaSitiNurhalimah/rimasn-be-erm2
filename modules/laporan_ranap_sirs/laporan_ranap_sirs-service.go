@@ -77,11 +77,6 @@ func (s *LaporanRanapSirsService) GenerateLaporanRL32(filter RequestFilter, page
 	// Hitung pasien akhir bulan untuk setiap jenis pelayanan
 	s.calculatePasienAkhirBulan(laporan)
 
-	// Validasi aturan 14 dan 15
-	if err := s.validateLaporanRules(laporan); err != nil {
-		return nil, fmt.Errorf("validasi laporan gagal: %v", err)
-	}
-
 	return laporan, nil
 }
 
@@ -219,14 +214,7 @@ func (s *LaporanRanapSirsService) getLaporanRanapSirsData(bulan, tahun int) ([]m
 					WHEN prj.kd_kamar IS NOT NULL AND prj.kd_kamar not in (0,77,103,108,81,76,66,67)
 						 AND prj.tanggal_pulang IS NOT NULL AND prj.tanggal_pulang <> ''
 					THEN GREATEST(0, 
-						LEAST(
-							TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD'),
-							TO_DATE(?, 'YYYY-MM-DD')
-						) - 
-						GREATEST(
-							TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY'),
-							TO_DATE(?, 'YYYY-MM-DD')
-						) + 1
+						(TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY')) + 1
 					)
 					ELSE 0
 				END
@@ -372,8 +360,6 @@ func (s *LaporanRanapSirsService) getLaporanRanapSirsData(bulan, tahun int) ([]m
 	rows, err := s.db.Raw(query,
 		// Parameter untuk pasien_masuk
 		likeFilter,
-		// Parameter untuk jumlah_lama_dirawat (tanggal_akhir_bulan, tanggal_awal_bulan)
-		tanggalAkhirBulan, tanggalAwalBulan,
 		// Parameter untuk kelas_vvip
 		tanggalAkhirBulan, tanggalAkhirBulan, tanggalAwalBulan,
 		// Parameter untuk kelas_vip
