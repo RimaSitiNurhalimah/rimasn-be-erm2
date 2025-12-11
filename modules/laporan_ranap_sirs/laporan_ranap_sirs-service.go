@@ -18,9 +18,7 @@ func NewLaporanRanapSirsService(db *gorm.DB) *LaporanRanapSirsService {
 	}
 }
 
-// GenerateLaporanRL32 menghasilkan laporan RL 3.2
 func (s *LaporanRanapSirsService) GenerateLaporanRL32(filter RequestFilter, page, limit int) (*LaporanRanapSirsRL32Response, error) {
-	// Validasi parameter pagination
 	if page < 1 {
 		page = 1
 	}
@@ -119,10 +117,40 @@ func (s *LaporanRanapSirsService) getLaporanRanapSirsData(bulan, tahun int) ([]m
 	tahunStr := fmt.Sprintf("%04d", tahun)
 	likeFilter := fmt.Sprintf("%s-%s-%s", "%", bulanStr, tahunStr)
 
+	// Hitung tanggal awal dan akhir bulan periode
+	tanggalAwalBulan := fmt.Sprintf("%s-%s-01", tahunStr, bulanStr)
+	tanggalAkhirBulan := fmt.Sprintf("%s-%s-31", tahunStr, bulanStr)
+	if bulan == 2 {
+		if tahun%4 == 0 && (tahun%100 != 0 || tahun%400 == 0) {
+			tanggalAkhirBulan = fmt.Sprintf("%s-02-29", tahunStr)
+		} else {
+			tanggalAkhirBulan = fmt.Sprintf("%s-02-28", tahunStr)
+		}
+	} else if bulan == 4 || bulan == 6 || bulan == 9 || bulan == 11 {
+		tanggalAkhirBulan = fmt.Sprintf("%s-%s-30", tahunStr, bulanStr)
+	}
+
+	// Hitung bulan sebelumnya untuk mengambil pasien yang masih dirawat
+	bulanSebelumnya := bulan - 1
+	tahunSebelumnya := tahun
+	if bulanSebelumnya == 0 {
+		bulanSebelumnya = 12
+		tahunSebelumnya = tahun - 1
+	}
+	bulanSebelumnyaStr := fmt.Sprintf("%02d", bulanSebelumnya)
+	tahunSebelumnyaStr := fmt.Sprintf("%04d", tahunSebelumnya)
+	likeFilterSebelumnya := fmt.Sprintf("%s-%s-%s", "%", bulanSebelumnyaStr, tahunSebelumnyaStr)
+
 	query := `
 		SELECT
 			prj.unit_layanan,
-			COUNT(*) AS pasien_masuk,
+			SUM(
+				CASE 
+					WHEN prj.tanggal_registrasi like ?
+					THEN 1 
+					ELSE 0
+				END
+			) AS pasien_masuk,
 			SUM(
 				CASE 
 					WHEN prj.tanggal_pulang IS NOT NULL 
@@ -190,19 +218,31 @@ func (s *LaporanRanapSirsService) getLaporanRanapSirsData(bulan, tahun int) ([]m
 				CASE 
 					WHEN prj.kd_kamar IS NOT NULL AND prj.kd_kamar not in (0,77,103,108,81,76,66,67)
 						 AND prj.tanggal_pulang IS NOT NULL AND prj.tanggal_pulang <> ''
-					THEN (TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
+					THEN GREATEST(0, 
+						LEAST(
+							TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD'),
+							TO_DATE(?, 'YYYY-MM-DD')
+						) - 
+						GREATEST(
+							TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY'),
+							TO_DATE(?, 'YYYY-MM-DD')
+						) + 1
+					)
 					ELSE 0
 				END
 			) AS jumlah_lama_dirawat,
 			SUM(
 				CASE 
 					WHEN (upper(prj.kamar) like '%VVIP%')
-					THEN (
-						CASE 
-							WHEN prj.tanggal_pulang IS NOT NULL AND prj.tanggal_pulang <> ''
-							THEN (TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
-							ELSE (CURRENT_DATE - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
-						END
+					THEN GREATEST(0, 
+						LEAST(
+							COALESCE(TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD'), TO_DATE(?, 'YYYY-MM-DD')),
+							TO_DATE(?, 'YYYY-MM-DD')
+						) - 
+						GREATEST(
+							TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY'),
+							TO_DATE(?, 'YYYY-MM-DD')
+						) + 1
 					)
 					ELSE 0
 				END
@@ -210,12 +250,15 @@ func (s *LaporanRanapSirsService) getLaporanRanapSirsData(bulan, tahun int) ([]m
 			SUM(
 				CASE 
 					WHEN (upper(prj.kamar) like 'VIP')
-					THEN (
-						CASE 
-							WHEN prj.tanggal_pulang IS NOT NULL AND prj.tanggal_pulang <> ''
-							THEN (TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
-							ELSE (CURRENT_DATE - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
-						END
+					THEN GREATEST(0, 
+						LEAST(
+							COALESCE(TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD'), TO_DATE(?, 'YYYY-MM-DD')),
+							TO_DATE(?, 'YYYY-MM-DD')
+						) - 
+						GREATEST(
+							TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY'),
+							TO_DATE(?, 'YYYY-MM-DD')
+						) + 1
 					)
 					ELSE 0
 				END
@@ -223,12 +266,15 @@ func (s *LaporanRanapSirsService) getLaporanRanapSirsData(bulan, tahun int) ([]m
 			SUM(
 				CASE 
 					WHEN (prj.kamar like 'I' or prj.kamar like 'kelas 1' or prj.kamar like 'bad 1')
-					THEN (
-						CASE 
-							WHEN prj.tanggal_pulang IS NOT NULL AND prj.tanggal_pulang <> ''
-							THEN (TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
-							ELSE (CURRENT_DATE - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
-						END
+					THEN GREATEST(0, 
+						LEAST(
+							COALESCE(TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD'), TO_DATE(?, 'YYYY-MM-DD')),
+							TO_DATE(?, 'YYYY-MM-DD')
+						) - 
+						GREATEST(
+							TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY'),
+							TO_DATE(?, 'YYYY-MM-DD')
+						) + 1
 					)
 					ELSE 0
 				END
@@ -236,12 +282,15 @@ func (s *LaporanRanapSirsService) getLaporanRanapSirsData(bulan, tahun int) ([]m
 			SUM(
 				CASE 
 					WHEN (prj.kamar like 'II' or prj.kamar like 'kelas 2' or prj.kamar like 'II A')
-					THEN (
-						CASE 
-							WHEN prj.tanggal_pulang IS NOT NULL AND prj.tanggal_pulang <> ''
-							THEN (TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
-							ELSE (CURRENT_DATE - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
-						END
+					THEN GREATEST(0, 
+						LEAST(
+							COALESCE(TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD'), TO_DATE(?, 'YYYY-MM-DD')),
+							TO_DATE(?, 'YYYY-MM-DD')
+						) - 
+						GREATEST(
+							TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY'),
+							TO_DATE(?, 'YYYY-MM-DD')
+						) + 1
 					)
 					ELSE 0
 				END
@@ -249,12 +298,15 @@ func (s *LaporanRanapSirsService) getLaporanRanapSirsData(bulan, tahun int) ([]m
 			SUM(
 				CASE 
 					WHEN (prj.kamar like 'III' or prj.kamar like 'Kelas 3')
-					THEN (
-						CASE 
-							WHEN prj.tanggal_pulang IS NOT NULL AND prj.tanggal_pulang <> ''
-							THEN (TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
-							ELSE (CURRENT_DATE - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
-						END
+					THEN GREATEST(0, 
+						LEAST(
+							COALESCE(TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD'), TO_DATE(?, 'YYYY-MM-DD')),
+							TO_DATE(?, 'YYYY-MM-DD')
+						) - 
+						GREATEST(
+							TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY'),
+							TO_DATE(?, 'YYYY-MM-DD')
+						) + 1
 					)
 					ELSE 0
 				END
@@ -262,12 +314,15 @@ func (s *LaporanRanapSirsService) getLaporanRanapSirsData(bulan, tahun int) ([]m
 			SUM(
 				CASE 
 					WHEN (prj.kamar like 'Khusus')
-					THEN (
-						CASE 
-							WHEN prj.tanggal_pulang IS NOT NULL AND prj.tanggal_pulang <> ''
-							THEN (TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
-							ELSE (CURRENT_DATE - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
-						END
+					THEN GREATEST(0, 
+						LEAST(
+							COALESCE(TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD'), TO_DATE(?, 'YYYY-MM-DD')),
+							TO_DATE(?, 'YYYY-MM-DD')
+						) - 
+						GREATEST(
+							TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY'),
+							TO_DATE(?, 'YYYY-MM-DD')
+						) + 1
 					)
 					ELSE 0
 				END
@@ -275,12 +330,15 @@ func (s *LaporanRanapSirsService) getLaporanRanapSirsData(bulan, tahun int) ([]m
 			SUM(
 				CASE 
 					WHEN prj.kd_kamar IS NOT NULL AND prj.kd_kamar not in (0,77,103,108,81,76,66,67)
-					THEN (
-						CASE 
-							WHEN prj.tanggal_pulang IS NOT NULL AND prj.tanggal_pulang <> ''
-							THEN (TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
-							ELSE (CURRENT_DATE - TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY') + 1)
-						END
+					THEN GREATEST(0, 
+						LEAST(
+							COALESCE(TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD'), TO_DATE(?, 'YYYY-MM-DD')),
+							TO_DATE(?, 'YYYY-MM-DD')
+						) - 
+						GREATEST(
+							TO_DATE(prj.tanggal_registrasi, 'DD-MM-YYYY'),
+							TO_DATE(?, 'YYYY-MM-DD')
+						) + 1
 					)
 					ELSE 0
 				END
@@ -288,12 +346,50 @@ func (s *LaporanRanapSirsService) getLaporanRanapSirsData(bulan, tahun int) ([]m
 		FROM erm.pasien_rawat_inap prj
 		WHERE prj.status_layanan <> 'batal'
 		AND prj.status_kedatangan = true
-		AND prj.tanggal_registrasi like ?
+		AND (
+			-- Pasien yang registrasi di bulan periode
+			prj.tanggal_registrasi like ?
+			OR
+			-- Pasien yang registrasi di bulan sebelumnya dan:
+			-- 1. Belum pulang (masih dirawat), ATAU
+			-- 2. Pulang di bulan periode - BUKAN yang sudah pulang di bulan sebelumnya
+			(prj.tanggal_registrasi like ? 
+			 AND (
+				 -- Belum pulang sama sekali
+				 (prj.tanggal_pulang IS NULL OR prj.tanggal_pulang = '')
+				 OR
+				 -- Sudah pulang tapi di bulan periode - bukan di bulan sebelumnya
+				 (prj.tanggal_pulang IS NOT NULL 
+				  AND prj.tanggal_pulang <> ''
+				  AND TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') >= TO_DATE(?, 'YYYY-MM-DD')
+				  AND TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') <= TO_DATE(?, 'YYYY-MM-DD'))
+			 ))
+		)
 		GROUP BY prj.unit_layanan
 		ORDER BY prj.unit_layanan
 	`
 
-	rows, err := s.db.Raw(query, likeFilter).Rows()
+	rows, err := s.db.Raw(query,
+		// Parameter untuk pasien_masuk
+		likeFilter,
+		// Parameter untuk jumlah_lama_dirawat (tanggal_akhir_bulan, tanggal_awal_bulan)
+		tanggalAkhirBulan, tanggalAwalBulan,
+		// Parameter untuk kelas_vvip
+		tanggalAkhirBulan, tanggalAkhirBulan, tanggalAwalBulan,
+		// Parameter untuk kelas_vip
+		tanggalAkhirBulan, tanggalAkhirBulan, tanggalAwalBulan,
+		// Parameter untuk kelas_1
+		tanggalAkhirBulan, tanggalAkhirBulan, tanggalAwalBulan,
+		// Parameter untuk kelas_2
+		tanggalAkhirBulan, tanggalAkhirBulan, tanggalAwalBulan,
+		// Parameter untuk kelas_3
+		tanggalAkhirBulan, tanggalAkhirBulan, tanggalAwalBulan,
+		// Parameter untuk kelas_khusus
+		tanggalAkhirBulan, tanggalAkhirBulan, tanggalAwalBulan,
+		// Parameter untuk jumlah_hari_perawatan_total
+		tanggalAkhirBulan, tanggalAkhirBulan, tanggalAwalBulan,
+		// Parameter untuk WHERE clause (likeFilter, likeFilterSebelumnya, tanggalAwalBulan, tanggalAkhirBulan)
+		likeFilter, likeFilterSebelumnya, tanggalAwalBulan, tanggalAkhirBulan).Rows()
 	if err != nil {
 		return nil, err
 	}
@@ -350,9 +446,22 @@ func (s *LaporanRanapSirsService) getPasienAwalBulanData(bulan, tahun int) (map[
 	bulanSebelumnyaStr := fmt.Sprintf("%02d", bulanSebelumnya)
 	tahunSebelumnyaStr := fmt.Sprintf("%04d", tahunSebelumnya)
 
-	// Format untuk query bulan saat ini (untuk mencari yang belum pulang)
+	// Format untuk query bulan saat ini
 	bulanSaatIniStr := fmt.Sprintf("%02d", bulan)
 	tahunSaatIniStr := fmt.Sprintf("%04d", tahun)
+
+	// Hitung tanggal awal dan akhir bulan periode
+	tanggalAwalBulan := fmt.Sprintf("%s-%s-01", tahunSaatIniStr, bulanSaatIniStr)
+	tanggalAkhirBulan := fmt.Sprintf("%s-%s-31", tahunSaatIniStr, bulanSaatIniStr)
+	if bulan == 2 {
+		if tahun%4 == 0 && (tahun%100 != 0 || tahun%400 == 0) {
+			tanggalAkhirBulan = fmt.Sprintf("%s-02-29", tahunSaatIniStr)
+		} else {
+			tanggalAkhirBulan = fmt.Sprintf("%s-02-28", tahunSaatIniStr)
+		}
+	} else if bulan == 4 || bulan == 6 || bulan == 9 || bulan == 11 {
+		tanggalAkhirBulan = fmt.Sprintf("%s-%s-30", tahunSaatIniStr, bulanSaatIniStr)
+	}
 
 	query := `
 		SELECT 
@@ -363,13 +472,14 @@ func (s *LaporanRanapSirsService) getPasienAwalBulanData(bulan, tahun int) (map[
 		AND prj.status_kedatangan = true
 		AND prj.tanggal_registrasi LIKE ?
 		AND (
-			-- Pasien yang registrasi di bulan sebelumnya dan belum pulang sampai akhir bulan
-			(prj.tanggal_pulang IS NULL OR prj.tanggal_pulang = '' OR 
-			 TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') > TO_DATE(?, 'YYYY-MM-DD'))
+			-- Pasien yang registrasi di bulan sebelumnya dan belum pulang sama sekali
+			(prj.tanggal_pulang IS NULL OR prj.tanggal_pulang = '')
 			OR
-			-- Pasien yang registrasi di bulan sebelumnya dan pulang di bulan saat ini
-			(prj.tanggal_pulang IS NOT NULL AND prj.tanggal_pulang <> '' AND
-			 prj.tanggal_pulang LIKE ?)
+			-- Pasien yang registrasi di bulan sebelumnya dan pulang di bulan periode (bukan di bulan sebelumnya)
+			(prj.tanggal_pulang IS NOT NULL 
+			 AND prj.tanggal_pulang <> ''
+			 AND TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') >= TO_DATE(?, 'YYYY-MM-DD')
+			 AND TO_DATE(prj.tanggal_pulang, 'YYYY-MM-DD') <= TO_DATE(?, 'YYYY-MM-DD'))
 		)
 		GROUP BY prj.unit_layanan
 		ORDER BY prj.unit_layanan
@@ -378,23 +488,7 @@ func (s *LaporanRanapSirsService) getPasienAwalBulanData(bulan, tahun int) (map[
 	// Pattern untuk bulan sebelumnya
 	likeFilterSebelumnya := fmt.Sprintf("%s-%s-%s", "%", bulanSebelumnyaStr, tahunSebelumnyaStr)
 
-	// Tanggal akhir bulan sebelumnya
-	tanggalAkhirBulanSebelumnya := fmt.Sprintf("%s-%s-31", tahunSebelumnyaStr, bulanSebelumnyaStr)
-	if bulanSebelumnya == 2 {
-		// Februari - cek tahun kabisat
-		if tahunSebelumnya%4 == 0 && (tahunSebelumnya%100 != 0 || tahunSebelumnya%400 == 0) {
-			tanggalAkhirBulanSebelumnya = fmt.Sprintf("%s-02-29", tahunSebelumnyaStr)
-		} else {
-			tanggalAkhirBulanSebelumnya = fmt.Sprintf("%s-02-28", tahunSebelumnyaStr)
-		}
-	} else if bulanSebelumnya == 4 || bulanSebelumnya == 6 || bulanSebelumnya == 9 || bulanSebelumnya == 11 {
-		tanggalAkhirBulanSebelumnya = fmt.Sprintf("%s-%s-30", tahunSebelumnyaStr, bulanSebelumnyaStr)
-	}
-
-	// Pattern untuk bulan saat ini (untuk yang pulang di bulan saat ini)
-	likeFilterSaatIni := fmt.Sprintf("%s-%s-%s", "%", bulanSaatIniStr, tahunSaatIniStr)
-
-	rows, err := s.db.Raw(query, likeFilterSebelumnya, tanggalAkhirBulanSebelumnya, likeFilterSaatIni).Rows()
+	rows, err := s.db.Raw(query, likeFilterSebelumnya, tanggalAwalBulan, tanggalAkhirBulan).Rows()
 	if err != nil {
 		return nil, err
 	}
