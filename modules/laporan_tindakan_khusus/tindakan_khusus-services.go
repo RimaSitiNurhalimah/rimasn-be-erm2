@@ -33,17 +33,16 @@ func (s *LaporanTindakanKhususService) GenerateLaporanTindakanKhusus(filter Requ
 	// Buat data lengkap dengan semua jenis kegiatan
 	var allData []JenisKegiatanData
 	for i, jenis := range allJenisKegiatan {
+		// Skip TOTAL, akan ditambahkan di akhir dengan no 99
+		if jenis == "TOTAL" {
+			continue
+		}
 		jumlah := 0
 		if val, exists := dataMap[jenis]; exists {
 			jumlah = val
 		}
-		no := i + 1
-		// Skip nomor 99 untuk TOTAL, akan ditambahkan di akhir
-		if no == 99 {
-			continue
-		}
 		allData = append(allData, JenisKegiatanData{
-			No:            no,
+			No:            i + 1,
 			JenisKegiatan: jenis,
 			Jumlah:        jumlah,
 		})
